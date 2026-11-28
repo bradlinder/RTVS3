@@ -21,8 +21,14 @@ def format_subtitle_timestamp(seconds: float, vtt: bool = False) -> str:
     ms = int(round((s - int(s)) * 1000))
     sec = int(s)
     if ms >= 1000:
-        sec += 1
         ms = 0
+        sec += 1
+        if sec >= 60:
+            sec = 0
+            m += 1
+            if m >= 60:
+                m = 0
+                h += 1
     delimiter = "." if vtt else ","
     return f"{h:02d}:{m:02d}:{sec:02d}{delimiter}{ms:03d}"
 
@@ -78,7 +84,7 @@ def generate_cue_sheet(
     """Generate a standard red-book compatible .cue sheet from story segments."""
     lines = []
     title_to_use = project_title if project_title is not None else album_title
-    clean_title = (title_to_use or "Album").replace('"', "'")
+    clean_title = " ".join((title_to_use or "Album").replace('"', "'").split())
     lines.append(f'TITLE "{clean_title}"')
     if media_filename:
         ext = Path(media_filename).suffix.lower()
@@ -97,7 +103,7 @@ def generate_cue_sheet(
             val = s.get("title", default_lbl)
         else:
             val = getattr(s, "title", default_lbl)
-        return (str(val).strip() if val else default_lbl).replace('"', "'")
+        return " ".join((str(val).strip() if val else default_lbl).replace('"', "'").split())
 
     sorted_stories = sorted(stories or [], key=_story_start)
     for i, story in enumerate(sorted_stories, 1):

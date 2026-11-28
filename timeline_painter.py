@@ -88,24 +88,42 @@ def render_waveform_buffer(canvas: Any, width: int, height: int) -> QPixmap:
             t_min = max(0.0, canvas.scroll_offset - dt_buffer)
             t_max = min(canvas.duration, canvas.scroll_offset + vis_dur + dt_buffer)
 
-            ts_list = [item[0] for item in canvas.video_thumbnails]
+            ts_key = (id(canvas.video_thumbnails), len(canvas.video_thumbnails))
+            if getattr(canvas, "_thumb_ts_key", None) != ts_key:
+                canvas._thumb_ts_list = [item[0] for item in canvas.video_thumbnails]
+                canvas._thumb_ts_key = ts_key
+            ts_list = canvas._thumb_ts_list
             start_idx = max(0, bisect_left(ts_list, t_min) - 1)
             end_idx = min(len(canvas.video_thumbnails), bisect_right(ts_list, t_max) + 1)
+
+            scaled_cache = getattr(canvas, "_scaled_thumb_cache", None)
+            if scaled_cache is None:
+                scaled_cache = {}
+                canvas._scaled_thumb_cache = scaled_cache
+            if getattr(canvas, "_scaled_thumb_dims", None) != (target_w, target_h) or len(scaled_cache) > 512:
+                scaled_cache.clear()
+                canvas._scaled_thumb_dims = (target_w, target_h)
 
             last_drawn_right = -100000.0
             min_gap_px = 2.0
 
             for i in range(start_idx, end_idx):
                 timestamp, pix = canvas.video_thumbnails[i]
+                if pix is None or pix.isNull():
+                    continue
                 x = canvas.time_to_x(timestamp, width)
                 if x + target_w < 0 or x - target_w > width:
                     continue
-                scaled = pix.scaled(
-                    target_w,
-                    target_h,
-                    Qt.AspectRatioMode.KeepAspectRatio,
-                    Qt.TransformationMode.SmoothTransformation,
-                )
+                cache_key = (id(pix), pix.cacheKey(), target_w, target_h)
+                scaled = scaled_cache.get(cache_key)
+                if scaled is None:
+                    scaled = pix.scaled(
+                        target_w,
+                        target_h,
+                        Qt.AspectRatioMode.KeepAspectRatio,
+                        Qt.TransformationMode.SmoothTransformation,
+                    )
+                    scaled_cache[cache_key] = scaled
                 draw_x = int(x - scaled.width() // 2)
                 if draw_x < (last_drawn_right + min_gap_px):
                     continue

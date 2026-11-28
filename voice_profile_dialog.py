@@ -877,8 +877,20 @@ class VoiceProfileMatchDialog(QDialog):
             self.chk_master.setText("Deselect All" if all_selected else "Select All")
             self.chk_master.blockSignals(False)
 
-    def _on_apply(self):
+    def _cleanup_resources(self):
+        timer = getattr(self, "_slider_timer", None)
+        if timer is not None and timer.isActive():
+            timer.stop()
         self._stop_playback()
+        player = getattr(getattr(self, "parent_window", None), "player", None)
+        if player is not None and hasattr(player, "playbackStateChanged"):
+            try:
+                player.playbackStateChanged.disconnect(self._on_playback_state_changed)
+            except Exception:
+                pass
+
+    def _on_apply(self):
+        self._cleanup_resources()
         target = self.spk_combo.currentText().strip()
         if not target:
             QMessageBox.warning(
@@ -894,8 +906,12 @@ class VoiceProfileMatchDialog(QDialog):
         self.accept()
 
     def reject(self):
-        self._stop_playback()
+        self._cleanup_resources()
         super().reject()
+
+    def closeEvent(self, event):
+        self._cleanup_resources()
+        super().closeEvent(event)
 
     def _seek_to_time(self, seconds: float):
         if self.parent_window and hasattr(self.parent_window, "seek_to"):

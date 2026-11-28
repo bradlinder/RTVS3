@@ -758,23 +758,27 @@ class WordPressExportTabWidget(QWidget):
                     pass
             self._temp_preview_files.clear()
 
-    def closeEvent(self, event: Any) -> None:
-        """Persist current post state, stop background thumbnail workers, and clean up temp files."""
+    def cleanup(self) -> None:
+        """Stop timers, background thumbnail workers, and clean up temp files."""
+        timer = getattr(self, "_wp_scrub_timer", None)
+        if timer is not None and timer.isActive():
+            timer.stop()
         worker = getattr(self, "_yt_thumb_worker", None)
         if worker is not None:
+            try: worker.finished_signal.disconnect()
+            except Exception: pass
             try:
                 if worker.isRunning():
-                    worker.requestInterruption()
-                    worker.wait(500)
-            except RuntimeError:
-                pass
+                    worker.requestInterruption(); worker.wait(500)
+            except RuntimeError: pass
             self._yt_thumb_worker = None
         try:
-            if hasattr(self, "save_all_posts_to_project"):
-                self.save_all_posts_to_project()
-        except Exception:
-            pass
+            if hasattr(self, "save_all_posts_to_project"): self.save_all_posts_to_project()
+        except Exception: pass
         self._cleanup_temp_files()
+
+    def closeEvent(self, event: Any) -> None:
+        self.cleanup()
         super().closeEvent(event)
 
     def select_full_episode(self) -> bool:

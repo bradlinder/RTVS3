@@ -20,6 +20,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import threading
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import parse_qs, urlparse
@@ -303,7 +304,7 @@ def install_or_update_yt_dlp(
     try:
         req = urllib.request.Request(sums_url, headers={"User-Agent": "RadioTVStorySegmenter"})
         with urllib.request.urlopen(req, timeout=30) as resp:
-            sums_text = resp.read().decode("utf-8", errors="replace")
+            sums_text = resp.read(2 * 1024 * 1024).decode("utf-8", errors="replace")
         expected_sha = parse_sha256_sums(sums_text, asset)
     except Exception as exc:
         raise RuntimeError(f"Could not download yt-dlp release checksums: {exc}") from exc
@@ -780,7 +781,26 @@ def download_youtube_video(
 
     reported_paths: List[str] = []
     stdout_lines: List[str] = []
+    stderr_chunks: List[str] = []
+    stderr_thread: Optional[threading.Thread] = None
+
+    def _drain_stderr():
+        total = 0
+        try:
+            while proc.stderr is not None:
+                chunk = proc.stderr.read(4096)
+                if not chunk:
+                    break
+                if total < 65536:
+                    stderr_chunks.append(chunk[:65536 - total])
+                    total += len(chunk)
+        except Exception:
+            pass
+
     try:
+        if proc.stderr is not None:
+            stderr_thread = threading.Thread(target=_drain_stderr, daemon=True)
+            stderr_thread.start()
         assert proc.stdout is not None
         for line in proc.stdout:
             if cancel_check and cancel_check():
@@ -807,9 +827,20 @@ def download_youtube_video(
                 if p_cand.exists() and p_cand.is_file():
                     reported_paths.append(str(p_cand))
 
-        stderr_text = proc.stderr.read() if proc.stderr else ""
-        returncode = proc.wait()
+        returncode = proc.wait(timeout=60)
+        if stderr_thread is not None:
+            stderr_thread.join(timeout=2.0)
+        stderr_text = "".join(stderr_chunks)
     finally:
+        if proc.poll() is None:
+            try:
+                proc.terminate()
+                proc.wait(timeout=2)
+            except Exception:
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
         if process_callback:
             process_callback(None)
 

@@ -1715,8 +1715,8 @@ class UnifiedExportDialog(QDialog):
         elif event.type() == QEvent.Type.WindowActivate:
             self.refresh_from_main_window()
 
-    def closeEvent(self, event):
-        """Persist draft edits and propagate close to embedded plugin tabs so workers/temp files clean up."""
+    def _cleanup_embedded_plugin_tabs(self):
+        """Persist draft edits and clean up embedded plugin tabs (timers/workers/temp files)."""
         try:
             self._persist_plugin_draft_states()
         except Exception:
@@ -1728,8 +1728,18 @@ class UnifiedExportDialog(QDialog):
                     continue
                 closed_widgets.add(id(widget))
                 try:
+                    if hasattr(widget, "cleanup") and callable(widget.cleanup):
+                        widget.cleanup()
                     if hasattr(widget, "close"):
                         widget.close()
                 except Exception:
                     pass
+
+    def done(self, r):
+        self._cleanup_embedded_plugin_tabs()
+        super().done(r)
+
+    def closeEvent(self, event):
+        """Persist draft edits and propagate close to embedded plugin tabs so workers/temp files clean up."""
+        self._cleanup_embedded_plugin_tabs()
         super().closeEvent(event)

@@ -297,8 +297,6 @@ class WordPressPublishDialog(QDialog):
             timestamp = start
             if hasattr(self.app, "_get_transcript_text_slice"):
                 content = self.app._get_transcript_text_slice(start, end)
-            elif hasattr(self.app, "get_story_transcript"):
-                content = self.app.get_story_transcript(self.story)
             elif hasattr(self.app, "transcript"):
                 raw_t = self.app.transcript
                 if isinstance(raw_t, dict):
@@ -314,8 +312,6 @@ class WordPressPublishDialog(QDialog):
                 timestamp = st.start
                 if hasattr(self.app, "_get_transcript_text_slice"):
                     content = self.app._get_transcript_text_slice(st.start, st.end)
-                elif hasattr(self.app, "get_story_transcript"):
-                    content = self.app.get_story_transcript(st)
 
         if not title and hasattr(self.app, "audio_file") and self.app.audio_file:
             title = Path(self.app.audio_file).stem
@@ -425,8 +421,6 @@ class WordPressPublishDialog(QDialog):
         if self.story:
             if hasattr(self.app, "_get_transcript_text_slice"):
                 content = self.app._get_transcript_text_slice(getattr(self.story, "start", None), getattr(self.story, "end", None))
-            elif hasattr(self.app, "get_story_transcript"):
-                content = self.app.get_story_transcript(self.story)
         elif hasattr(self.app, "transcript_view") and hasattr(self.app.transcript_view, "toPlainText"):
             content = self.app.transcript_view.toPlainText()
 

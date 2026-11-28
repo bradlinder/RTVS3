@@ -804,6 +804,9 @@ def render_temp_daw_wav_clip(
     out_dir = Path(tempfile.gettempdir()) / "rtvs3_daw_clips"
     try:
         out_dir.mkdir(parents=True, exist_ok=True)
+        existing_wavs = sorted(out_dir.glob("*.wav"), key=lambda p: p.stat().st_mtime, reverse=True)
+        for old_wav in existing_wavs[20:]:
+            old_wav.unlink(missing_ok=True)
     except Exception:
         pass
 

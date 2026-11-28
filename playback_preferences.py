@@ -564,6 +564,8 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
 
     def trigger_silent_update_check(self):
         """Perform a background update check without showing UI unless an update is found."""
+        if getattr(self, "_is_closing", False):
+            return
         try:
             from updater import CheckUpdateWorker
             settings = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)

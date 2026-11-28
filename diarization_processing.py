@@ -150,9 +150,10 @@ class DiarizationProcessingMixin:
             self.expected_speakers = expected_speakers
         else:
             # During automated pipelines, batch jobs, or when prompting is disabled,
-            # default directly to auto speaker detection.
-            expected_speakers = "auto"
-            self.expected_speakers = "auto"
+            # preserve an explicitly configured value (e.g. from batch settings) if valid.
+            curr_exp = str(getattr(self, "expected_speakers", "") or "").strip()
+            expected_speakers = curr_exp if curr_exp in {"auto", "1", "2", "3+"} else "auto"
+            self.expected_speakers = expected_speakers
 
         # Pre-transcribed bypass: with a single expected speaker there is
         # nothing to detect that the transcript doesn't already imply --
@@ -649,11 +650,13 @@ class DiarizationProcessingMixin:
         self._diar_last_overall_percent = 0
         self.pending_diarization = False
         self.pipeline_speaker_detection_requested = False
-        self.pipeline_active = False
-        self.pipeline_queue = []
-        self.pipeline_rerun_confirmed = False
+        was_pipeline = bool(getattr(self, "pipeline_active", False))
+        pending_queue = list(getattr(self, "pipeline_queue", []) or [])
         self.pending_auto_detect_stories = False
         if getattr(self, "batch_active", False):
+            self.pipeline_active = False
+            self.pipeline_queue = []
+            self.pipeline_rerun_confirmed = False
             self.log_activity(f"[BATCH ERROR] Speaker detection error: {message}")
             if hasattr(self, "_batch_media_error"):
                 self._batch_media_error(message)
@@ -667,12 +670,15 @@ class DiarizationProcessingMixin:
         self.set_tools_actions_enabled(True)
 
         if message == "Process canceled by user.":
+            self.pipeline_active = False
+            self.pipeline_queue = []
+            self.pipeline_rerun_confirmed = False
             self.statusBar().showMessage("Speaker detection canceled by user.")
             self.log_activity("[SPEAKER DETECT] Canceled by user.")
         else:
             self.log_activity(f"[SPEAKER DETECT] Error: {message}")
-            if getattr(self, "pipeline_active", False) and getattr(self, "pipeline_queue", []):
-                next_stage = self.pipeline_queue[0]
+            if was_pipeline and pending_queue:
+                next_stage = pending_queue[0]
                 reply = QMessageBox.question(
                     self,
                     "Speaker Detection Failed",
@@ -689,6 +695,9 @@ class DiarizationProcessingMixin:
                     self.pipeline_queue = []
                     self.pipeline_rerun_confirmed = False
             else:
+                self.pipeline_active = False
+                self.pipeline_queue = []
+                self.pipeline_rerun_confirmed = False
                 QMessageBox.critical(self, "Speaker Detection Error", message)
 
 

@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter v3.10.39-beta — transcript story responsibilities.
+"""Radio & TV Segmenter v3.10.41-beta — transcript story responsibilities.
 
 Methods intentionally retain the MainWindow-facing API so behavior remains
 maintaining the established MainWindow-facing API while responsibilities are isolated.
@@ -8,7 +8,7 @@ from typing import List, Optional, Tuple
 import html
 import re
 from prs_shared import *
-from core_utils import make_dialog_maximizable, apply_window_titlebar_theme, get_active_theme_mode
+from core_utils import make_dialog_maximizable, apply_window_titlebar_theme, get_active_theme_mode, format_clock_duration
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox,
     QRadioButton, QButtonGroup, QSlider, QTableWidget, QTableWidgetItem,
@@ -331,6 +331,26 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
             or MIN_WORDS_PER_PARAGRAPH
         )
 
+        eff_speakers = []
+        _scan_spk = None
+        for token in word_tokens:
+            _s = token["speaker_name"]
+            if _scan_spk is None:
+                _scan_spk = _s
+            elif not _s and _scan_spk:
+                _s = _scan_spk
+            else:
+                _scan_spk = _s
+            eff_speakers.append(_s)
+
+        n_tokens = len(word_tokens)
+        rem_same_spk = [0] * n_tokens
+        for i in range(n_tokens - 1, -1, -1):
+            if i + 1 < n_tokens and eff_speakers[i + 1] == eff_speakers[i]:
+                rem_same_spk[i] = 1 + rem_same_spk[i + 1]
+            else:
+                rem_same_spk[i] = 1
+
         for token_idx, token in enumerate(word_tokens):
             spk_name = token["speaker_name"]
             raw_spk = token["raw_speaker"]
@@ -362,12 +382,7 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
             # paragraph instead of creating an unnatural single-sentence paragraph.
             leave_orphan = False
             if word_count >= min_words and prev_word_ended_sentence and not speaker_changed:
-                rem_speaker_words = 0
-                for nxt in word_tokens[token_idx:]:
-                    nxt_spk = nxt["speaker_name"] or curr_speaker_name
-                    if nxt_spk != curr_speaker_name:
-                        break
-                    rem_speaker_words += 1
+                rem_speaker_words = rem_same_spk[token_idx]
                 if 0 < rem_speaker_words < 25 and word_count < (min_words * 2):
                     leave_orphan = True
 
@@ -477,9 +492,21 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
         if selected_range:
             self.last_position_source = "transcript"
             self.timeline.set_transcript_selection_range(*selected_range)
-            self.statusBar().showMessage(
-                f"Transcript selection: {format_time(selected_range[0])} – {format_time(selected_range[1])}"
-            )
+            saved_sels = getattr(self.transcript_view, "saved_selections", None) or []
+            if (
+                getattr(self.transcript_view, "selection_mode", "replace") == "keep"
+                and saved_sels
+                and not self.transcript_view.textCursor().hasSelection()
+                and hasattr(self.transcript_view, "format_multi_selection_status")
+            ):
+                self.statusBar().showMessage(self.transcript_view.format_multi_selection_status(saved_sels))
+            else:
+                s_t = min(float(selected_range[0]), float(selected_range[1]))
+                e_t = max(float(selected_range[0]), float(selected_range[1]))
+                clock_dur = format_clock_duration(max(0.0, e_t - s_t), include_millis=True)
+                self.statusBar().showMessage(
+                    f"Transcript selection: {clock_dur} [{format_time(s_t)} – {format_time(e_t)}]"
+                )
         else:
             if not getattr(self.transcript_view, "has_active_selection", lambda: False)():
                 self.timeline.set_transcript_selection_range(None, None)

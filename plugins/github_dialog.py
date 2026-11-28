@@ -594,6 +594,8 @@ class GitHubPluginsDialog(QDialog):
             try:
                 is_running_fn = getattr(worker, "isRunning", None)
                 if callable(is_running_fn) and is_running_fn():
+                    if callable(getattr(worker, "cancel", None)):
+                        worker.cancel()
                     worker.requestInterruption()
                     worker.setParent(None)
                     _DETACHED_PLUGIN_WORKERS.add(worker)

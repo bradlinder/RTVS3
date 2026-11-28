@@ -52,10 +52,16 @@ class VoiceProfileMatchDialog(QDialog):
     def _update_action_summary(self):
         ...
 
+    def _cleanup_resources(self):
+        ...
+
     def _on_apply(self):
         ...
 
     def reject(self):
+        ...
+
+    def closeEvent(self, event):
         ...
 
     def _seek_to_time(self, seconds: float):

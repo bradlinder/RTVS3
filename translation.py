@@ -370,6 +370,11 @@ class TranslationMixin:
         worker = getattr(self, "_translation_env_worker", None)
         if worker is not None:
             try:
+                if callable(getattr(worker, "cancel", None)):
+                    worker.cancel()
+            except Exception:
+                pass
+            try:
                 worker.progress.disconnect()
             except Exception:
                 pass
@@ -380,6 +385,7 @@ class TranslationMixin:
         thread = getattr(self, "_translation_env_qthread", None)
         if thread is not None:
             try:
+                thread.requestInterruption()
                 thread.quit()
                 thread.wait(200)
             except Exception:
@@ -556,24 +562,26 @@ class TranslationMixin:
 
         if error:
             self.log_activity(f"[TRANSLATION] Environment setup error: {error}", mark_dirty=False)
-            self._on_translation_error(error)
             if on_finished:
                 try:
                     on_finished(-1, error, "")
                 except Exception:
                     pass
+            else:
+                self._on_translation_error(error)
             return
 
         manager = _translation_runtime_manager(self)
         py_exe = manager.get_executable("translate")
         if not py_exe or not Path(py_exe).exists():
             err = "The isolated translation Python runtime is unavailable."
-            self._on_translation_error(err)
             if on_finished:
                 try:
                     on_finished(-1, err, "")
                 except Exception:
                     pass
+            else:
+                self._on_translation_error(err)
             return
 
         # Advance to next stage in pipeline (e.g. Model Download or Translation)
@@ -642,12 +650,27 @@ class TranslationMixin:
         proc._rtvs_request_file = request_file
         proc._rtvs_output = ""
         proc._rtvs_line_buffer = ""
+        proc._rtvs_stderr_chunks = []
+        proc._rtvs_stderr_len = 0
+        proc._rtvs_error_emitted = False
+        proc._rtvs_audio_file = str(getattr(self, "audio_file", "") or "")
         proc._rtvs_callback = on_finished
         self.translation_process = proc
         # Keep compatibility with existing busy checks.
         self.translation_thread = proc
 
+        def read_stderr():
+            err_data = bytes(proc.readAllStandardError()).decode("utf-8", errors="replace")
+            if err_data:
+                proc._rtvs_stderr_chunks.append(err_data)
+                proc._rtvs_stderr_len += len(err_data)
+                while proc._rtvs_stderr_len > 32768 and len(proc._rtvs_stderr_chunks) > 1:
+                    removed = proc._rtvs_stderr_chunks.pop(0)
+                    proc._rtvs_stderr_len -= len(removed)
+
         def read_output(force_flush=False):
+            if proc is not self.translation_process:
+                return
             data = bytes(proc.readAllStandardOutput()).decode("utf-8", errors="replace")
             proc._rtvs_output += data
             proc._rtvs_line_buffer += data
@@ -672,6 +695,9 @@ class TranslationMixin:
                     self._on_translation_progress(msg.get("percent", 0), msg.get("message", ""))
                 elif kind == "finished":
                     if not request.get("installation_only"):
+                        if proc._rtvs_audio_file != str(getattr(self, "audio_file", "") or ""):
+                            self.log_activity("[TRANSLATION] Ignored stale translation result after media switch.", mark_dirty=False)
+                            continue
                         try:
                             self._on_translation_finished(msg.get("result", []), msg.get("key", ""))
                         except Exception as exc:
@@ -679,30 +705,36 @@ class TranslationMixin:
                 elif kind == "cancelled":
                     self._on_translation_cancelled(msg.get("result", []), msg.get("key", ""))
                 elif kind == "error":
+                    proc._rtvs_error_emitted = True
                     self._on_translation_error(msg.get("message", "Unknown translation error"))
 
         def finished(exit_code, exit_status):
-            read_output(force_flush=True)
+            read_stderr()
+            is_current = (proc is self.translation_process)
+            if is_current:
+                read_output(force_flush=True)
             unregister_process(proc)
-            stderr = bytes(proc.readAllStandardError()).decode("utf-8", errors="replace").strip()
-            if proc._rtvs_callback:
-                try:
-                    proc._rtvs_callback(exit_code, stderr, proc._rtvs_output)
-                except Exception as exc:
-                    self.log_activity(f"[TRANSLATION] Runtime callback error: {exc}", mark_dirty=False)
-            if exit_code != 0 or exit_status == QProcess.ExitStatus.CrashExit:
-                err_msg = stderr[-4000:] if stderr else f"Process crashed or exited with code {exit_code}."
-                self._on_translation_error(err_msg)
+            stderr = "".join(proc._rtvs_stderr_chunks).strip()
+            if is_current:
+                if proc._rtvs_callback:
+                    try:
+                        proc._rtvs_callback(exit_code, stderr, proc._rtvs_output)
+                    except Exception as exc:
+                        self.log_activity(f"[TRANSLATION] Runtime callback error: {exc}", mark_dirty=False)
+                if (exit_code != 0 or exit_status == QProcess.ExitStatus.CrashExit) and not proc._rtvs_error_emitted:
+                    err_msg = stderr[-4000:] if stderr else f"Process crashed or exited with code {exit_code}."
+                    self._on_translation_error(err_msg)
+                self.translation_process = None
+                self.translation_thread = None
+                self.translation_worker = None
             try:
                 proc._rtvs_request_file.unlink(missing_ok=True)
             except Exception:
                 pass
-            self.translation_process = None
-            self.translation_thread = None
-            self.translation_worker = None
             proc.deleteLater()
 
         proc.readyReadStandardOutput.connect(read_output)
+        proc.readyReadStandardError.connect(read_stderr)
         proc.finished.connect(finished)
         proc.errorOccurred.connect(lambda _err: unregister_process(proc))
         register_process(proc)

@@ -76,7 +76,37 @@ class DiagnosticSystemRuntimeTestsMixin:
             dlg = updater.CheckUpdateDialog(parent=None, auto_start=False)
             assert dlg.repo
             assert dlg.action_btn is not None
+            assert dlg._display_release is not None
             dlg.close()
+
+            # Phase 1 Security & Reliability Regression Checks
+            import tarfile, zipfile
+            from core_utils import safe_extract_tar
+            tar_p = Path(tmp_dir) / "evil.tar.gz"
+            with tarfile.open(tar_p, "w:gz") as tf:
+                ti = tarfile.TarInfo("evil_link")
+                ti.type = tarfile.SYMTYPE
+                ti.linkname = "../../etc/passwd"
+                tf.addfile(ti)
+            tar_rejected = False
+            try:
+                safe_extract_tar(tar_p, Path(tmp_dir) / "tar_out")
+            except PermissionError:
+                tar_rejected = True
+            assert tar_rejected, "safe_extract_tar did not reject symlink entry"
+
+            from plugins.manager import PluginManager
+            pm = PluginManager(app=None)
+            pm.get_user_plugins_dir = lambda: Path(tmp_dir) / "user_plugins"
+            bad_addon = Path(tmp_dir) / "bad.rtvs-addon"
+            with zipfile.ZipFile(bad_addon, "w") as zf:
+                zf.writestr("manifest.json", json.dumps({"id": "../../evil", "name": "Evil", "version": "1.0.0"}))
+            id_rejected = False
+            try:
+                pm.install_addon(bad_addon)
+            except ValueError:
+                id_rejected = True
+            assert id_rejected, "PluginManager.install_addon did not reject traversal manifest.id"
 
             # Source-mode checks: headless core/workers isolation & PyInstaller HIDDEN_IMPORTS
             for headless_mod_name in ("updater_core.py", "updater_workers.py"):

@@ -101,6 +101,9 @@ Always adhere strictly to the invariants defined in `ARCHITECTURE.md`:
   - If the user chooses to delete, permanently remove the scripts and their temporary outputs.
 
 ## 9. Comprehensive Codebase Audit Directive
+- **Opt-In Deep Audit Playbook Prompt (`scripts/perf_reliability_audit_playbook.md`)**:
+  Whenever the user asks to check for bugs, look for performance/reliability/stability issues, or audit the app (without naming a specific file or playbook), **first ask the user** whether they want to run the structured 4-stage deep audit playbook (`scripts/perf_reliability_audit_playbook.md`: deterministic AST probe → 5 parallel `flash` subsystem subagents → main-model line-by-line verification & P0/P1/P2 triage → report + approval gate) or do a quick targeted check instead. Do **not** launch the full playbook automatically by default — always ask first so the user chooses the depth.
+
 When instructed to audit the codebase (e.g. "audit the code", "run a code audit", "check for bloat/security/performance", "audit the full app"), the agent MUST NOT rely solely on running pre-existing diagnostic unit test suites (`test_runner.py`). Pre-existing unit tests only test what was previously conceived and often test isolated model components rather than full UI wiring.
 
 Instead, the agent MUST actively perform deep, adversarial code-level inspection across the actual execution paths, UI plumbing, data structures, and lifecycle handlers covering ALL of the following pillars:

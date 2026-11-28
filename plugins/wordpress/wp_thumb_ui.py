@@ -232,13 +232,16 @@ def on_youtube_thumbnail_fetched(tab_widget: Any, video_id: str, local_path: str
     if resolve_post_youtube_video_id(post, tab_widget.main_window) != video_id:
         return
 
-    if local_path and Path(local_path).is_file():
-        desc = f"YouTube default thumbnail ({Path(local_path).name})"
-        tab_widget.wp_thumb_path_label.setText(desc)
-        _set_preview_pixmap(tab_widget, local_path, source_description=desc)
-    else:
-        tab_widget.wp_thumb_path_label.setText("YouTube default thumbnail (will download on export)")
-        clear_preview_pixmap(tab_widget, "YouTube\nThumbnail")
+    try:
+        if local_path and Path(local_path).is_file():
+            desc = f"YouTube default thumbnail ({Path(local_path).name})"
+            tab_widget.wp_thumb_path_label.setText(desc)
+            _set_preview_pixmap(tab_widget, local_path, source_description=desc)
+        else:
+            tab_widget.wp_thumb_path_label.setText("YouTube default thumbnail (will download on export)")
+            clear_preview_pixmap(tab_widget, "YouTube\nThumbnail")
+    except RuntimeError:
+        return
 
 
 def load_featured_image_from_post(tab_widget: Any, index: int, post: Dict[str, Any]) -> None:

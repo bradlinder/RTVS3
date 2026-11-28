@@ -435,7 +435,7 @@ class YouTubeExportTabWidget(QWidget):
     def _on_yt_scrub_timer_timeout(self):
         if not self._is_video_project or not self.yt_rad_frame_grab.isChecked():
             return
-        video_path = getattr(self.main_window, "current_media_path", None)
+        video_path = getattr(self.main_window, "audio_file", None) or getattr(self.main_window, "current_media_path", None)
         if not video_path or not Path(video_path).exists():
             return
         import tempfile
@@ -472,20 +472,17 @@ class YouTubeExportTabWidget(QWidget):
                     logger.debug(f"Failed to remove temp file {temp_f}: {exc}")
             self._temp_preview_files.clear()
 
+    def cleanup(self) -> None:
+        """Stop scrub timer and purge temporary thumbnail frame grabs."""
+        timer = getattr(self, "_yt_scrub_timer", None)
+        if timer is not None and timer.isActive():
+            timer.stop()
+        self._cleanup_temp_files()
+
     def closeEvent(self, event: Any) -> None:
-        """Clean up temporary thumbnail files on closure."""
-        self._cleanup_temp_files()
+        """Clean up temporary thumbnail files and timers on closure."""
+        self.cleanup()
         super().closeEvent(event)
-
-    def reject(self) -> None:
-        """Ensure temp preview files are purged on dialog rejection."""
-        self._cleanup_temp_files()
-        super().reject()
-
-    def done(self, r: int) -> None:
-        """Ensure temp preview files are purged on dialog completion."""
-        self._cleanup_temp_files()
-        super().done(r)
 
     def populate_metadata(self):
         """Builds default title, description, chapter timestamps, and speaker credits from current stories."""

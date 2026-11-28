@@ -120,7 +120,7 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
 
         self.quick_save_button = QPushButton("Save Project", self)
         self.quick_save_button.setObjectName("quick_save_button")
-        self.quick_save_button.clicked.connect(self.save_project)
+        self.quick_save_button.clicked.connect(lambda _checked=False: self.save_project(force=True))
         controls_row.addWidget(self.quick_save_button)
 
         controls_panel_layout.addLayout(controls_row)
@@ -1002,12 +1002,18 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
             if not hasattr(st, "metadata") or st.metadata is None:
                 st.metadata = {}
             if st.metadata.get("excerpt", "") != txt:
+                before_state = self._capture_project_state() if hasattr(self, "_capture_project_state") else None
                 st.metadata["excerpt"] = txt
                 wp_meta = st.metadata.setdefault("wordpress", {})
                 wp_meta["excerpt"] = txt
-                self.project_dirty = True
-                if hasattr(self, "update_window_title"):
-                    self.update_window_title()
+                if before_state is not None and hasattr(self, "_commit_project_state_change") and not getattr(self, "is_restoring_undo", False):
+                    self._commit_project_state_change(before_state, "Edit Story Excerpt")
+                if hasattr(self, "mark_project_dirty"):
+                    self.mark_project_dirty("Story excerpt edited")
+                else:
+                    self.project_dirty = True
+                    if hasattr(self, "update_window_title"):
+                        self.update_window_title()
 
     def toggle_maximize_stories_panel(self):
         """Toggle maximize/restore of the stories panel across the full application window."""

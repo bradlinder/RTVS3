@@ -180,6 +180,11 @@ class DownloadUpdateWorker(QThread):
             self.finished.emit(str(destination))
 
         except Exception as exc:
+            try:
+                if "temp_dest" in locals():
+                    temp_dest.unlink(missing_ok=True)
+            except Exception:
+                pass
             self.error.emit(f"Download failed: {exc}")
 
 

@@ -17,10 +17,10 @@ from export.timeline import generate_reaper_project, generate_samplitude_edl, ge
 
 class ExportStoryPipelineMixin:
 
-    def _export_story_files(self, stories_with_indices: List[Tuple[int, Any]], formats: Dict[str, bool], base: str, options: Dict[str, Any], directory: str, start_idx: int=..., total_batch: Optional[int]=..., is_custom_location: bool=...) -> bool:
+    def _export_story_files(self, stories_with_indices: List[Tuple[int, Any]], formats: Dict[str, bool], base: str, options: Dict[str, Any], directory: str, start_idx: int=..., total_batch: Optional[int]=..., is_custom_location: bool=..., export_daw: bool=...) -> bool:
         ...
 
-    def _do_export_story_files(self, stories_with_indices: List[Tuple[int, Any]], formats: Dict[str, bool], base: str, options: Dict[str, Any], directory: str, start_idx: int=..., total_batch: Optional[int]=..., is_custom_location: bool=...) -> bool:
+    def _do_export_story_files(self, stories_with_indices: List[Tuple[int, Any]], formats: Dict[str, bool], base: str, options: Dict[str, Any], directory: str, start_idx: int=..., total_batch: Optional[int]=..., is_custom_location: bool=..., export_daw: bool=...) -> bool:
         ...
 
     def _export_daw_interchange_files(self, formats: Dict[str, bool], stories: List[Any], base: str, transcripts_out: Path, audio_file: Optional[Path], options: Dict[str, Any], default_track: str=..., default_scope: str=...) -> None:

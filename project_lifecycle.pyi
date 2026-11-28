@@ -8,6 +8,7 @@ import sys
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+from core_utils import safe_replace
 from PySide6.QtCore import QDir, QTime, QTimer, QUrl, Qt
 from PySide6.QtWidgets import QCheckBox, QDialog, QFileDialog, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMessageBox, QPushButton, QVBoxLayout
 from prs_shared import PROJECT_VERSION, cleanup_old_thumbnail_cache, read_rtvs_project_file, safe_filename, write_rtvs_project_file, write_waveform_peak_cache, make_dialog_maximizable, ProjectMetadataDict

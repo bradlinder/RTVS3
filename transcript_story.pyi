@@ -4,7 +4,7 @@ from typing import List, Optional, Tuple
 import html
 import re
 from prs_shared import *
-from core_utils import make_dialog_maximizable, apply_window_titlebar_theme, get_active_theme_mode
+from core_utils import make_dialog_maximizable, apply_window_titlebar_theme, get_active_theme_mode, format_clock_duration
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox, QRadioButton, QButtonGroup, QSlider, QTableWidget, QTableWidgetItem, QHeaderView, QGroupBox, QWidget, QCheckBox, QAbstractItemView, QMessageBox, QFrame, QLineEdit, QInputDialog, QListWidgetItem, QDoubleSpinBox, QFormLayout, QProgressDialog, QApplication
 from PySide6.QtCore import Qt, QTimer, QSettings, QObject
 from PySide6.QtGui import QColor, QBrush, QFont, QTextCursor

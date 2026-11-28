@@ -8,6 +8,7 @@ import os
 import shutil
 import sys
 import tempfile
+import types
 import urllib.error
 import urllib.request
 import zipfile
@@ -385,6 +386,25 @@ class PluginManager:
             py_file = (folder / f"{module_name}.py") if (folder and folder.is_dir()) else None
             if py_file and py_file.exists():
                 try:
+                    user_root = self.get_user_plugins_dir().resolve()
+                    folder_res = folder.resolve()
+                    if folder_res.parent == user_root:
+                        pkg_prefix = f"plugins.{plugin_id}"
+                        for m_name in [k for k in list(sys.modules) if k == pkg_prefix or k.startswith(pkg_prefix + ".")]:
+                            m_file = getattr(sys.modules.get(m_name), "__file__", None)
+                            if m_file:
+                                try:
+                                    Path(m_file).resolve().relative_to(folder_res)
+                                except Exception:
+                                    sys.modules.pop(m_name, None)
+                            else:
+                                sys.modules.pop(m_name, None)
+                        pkg_stub = types.ModuleType(pkg_prefix)
+                        pkg_stub.__path__ = [str(folder_res)]
+                        init_py = folder_res / "__init__.py"
+                        if init_py.is_file():
+                            pkg_stub.__file__ = str(init_py)
+                        sys.modules[pkg_prefix] = pkg_stub
                     spec = importlib.util.spec_from_file_location(f"rtvs_plugin_{plugin_id}", py_file)
                     if spec and spec.loader:
                         mod = importlib.util.module_from_spec(spec)
@@ -563,9 +583,8 @@ class PluginManager:
                 raise ValueError(f"Integrity check failed: package SHA-256 does not match expected checksum.")
 
         user_dir = self.get_user_plugins_dir()
-        temp_extract = user_dir / ".tmp_install"
-        shutil.rmtree(temp_extract, ignore_errors=True)
-        temp_extract.mkdir(parents=True, exist_ok=True)
+        user_dir.mkdir(parents=True, exist_ok=True)
+        temp_extract = Path(tempfile.mkdtemp(prefix=".tmp_install_", dir=str(user_dir)))
 
         try:
             with zipfile.ZipFile(package_path, "r") as z:
@@ -587,7 +606,12 @@ class PluginManager:
                 raise ValueError("The package does not contain a valid manifest.json")
 
             manifest = PluginManifest.from_file(manifest_file)
-            dest = user_dir / manifest.id
+            plugin_id_str = str(manifest.id or "")
+            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", plugin_id_str):
+                raise ValueError(f"Unsafe plugin id in manifest.json: {manifest.id!r}")
+            dest = (user_dir / plugin_id_str).resolve()
+            if dest.parent != user_dir.resolve():
+                raise ValueError(f"Invalid plugin install destination: {dest}")
             if dest.exists():
                 shutil.rmtree(dest, ignore_errors=True)
 

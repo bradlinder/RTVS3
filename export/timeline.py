@@ -526,7 +526,7 @@ def generate_fcp7_xml(
 ) -> str:
     """Generate Final Cut Pro 7 XML (xmeml v5) interchange format for Premiere Pro and Audition."""
     clean_title = _xml_escape(project_title or "Segmented Project")
-    clean_track = _xml_escape(track_name or "Segmented Stories")
+    raw_track = track_name or "Segmented Stories"
     media_name = _xml_escape(Path(media_filename or "audio.wav").name)
     timebase = 30
 
@@ -542,7 +542,7 @@ def generate_fcp7_xml(
         ]
     else:
         track_configs = [
-            (clean_track, build_timeline_clips(stories, total_duration, unselected_audio_mode, scope="all_stories", all_stories=all_stories)),
+            (raw_track, build_timeline_clips(stories, total_duration, unselected_audio_mode, scope="all_stories", all_stories=all_stories)),
         ]
 
     lines: List[str] = [
@@ -753,7 +753,7 @@ def generate_hindenburg_session(
 ) -> str:
     """Generate a Hindenburg Broadcast Session (.nhx) for Hindenburg Journalist and Broadcaster."""
     clean_title = _xml_escape(project_title or "Segmented Project")
-    clean_track = _xml_escape(track_name or "Segmented Stories")
+    raw_track = track_name or "Segmented Stories"
     media_name = _xml_escape(Path(media_filename or "audio.wav").name)
 
     norm_scope = str(scope or "all_stories").lower().strip()
@@ -768,7 +768,7 @@ def generate_hindenburg_session(
         ]
     else:
         track_configs = [
-            (clean_track, build_timeline_clips(stories, total_duration, unselected_audio_mode, apply_fades=apply_fades, scope="all_stories", all_stories=all_stories)),
+            (raw_track, build_timeline_clips(stories, total_duration, unselected_audio_mode, apply_fades=apply_fades, scope="all_stories", all_stories=all_stories)),
         ]
 
     lines: List[str] = [
@@ -830,7 +830,8 @@ def generate_audacity_labels(
     clips = build_timeline_clips(stories, total_duration, unselected_audio_mode, scope=scope, all_stories=all_stories)
     lines: List[str] = []
     for clip in clips:
-        lines.append(f"{clip['start']:.6f}\t{clip['end']:.6f}\t{clip['title']}")
+        clean_lbl = " ".join(str(clip["title"]).split())
+        lines.append(f"{clip['start']:.6f}\t{clip['end']:.6f}\t{clean_lbl}")
     return "\n".join(lines) + ("\n" if lines else "")
 
 

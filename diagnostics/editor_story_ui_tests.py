@@ -868,6 +868,31 @@ class DiagnosticEditorStoryUiTestsMixin:
         assert "Selection: 00:20.0" in tip, f"Unexpected selection tooltip: {tip}"
         assert "Selection: 00:20.0" in stat, f"Unexpected selection status: {stat}"
 
+        # Transcript selection hover (both in empty gap and when overlapping an existing story)
+        canvas.selection_start = None
+        canvas.selection_end = None
+        canvas.transcript_selection_range = (260.0, 285.5)
+        tip, stat = get_timeline_hover_info(canvas, pos_x=450.0, pos_y=50.0, width=1000)
+        assert "Transcript Selection: 00:25.5" in tip, f"Unexpected transcript selection tooltip: {tip}"
+        assert "Transcript selection: 00:25.5 [04:20.000 – 04:45.500]" == stat, f"Unexpected transcript selection status: {stat}"
+
+        # Transcript selection overlapping Story #1 (10.0–160.5) should surface the selection duration on hover
+        canvas.transcript_selection_range = (40.0, 65.0)
+        tip, stat = get_timeline_hover_info(canvas, pos_x=83.0, pos_y=50.0, width=1000)
+        assert "Transcript Selection: 00:25.0" in tip, f"Expected transcript selection over story, got: {tip}"
+        assert "Transcript selection: 00:25.0 [00:40.000 – 01:05.000]" == stat
+
+        # Transcript selection status bar helpers (single + merged multi-selection total)
+        from transcript_selection_mixin import TranscriptSelectionMixin
+        single_stat = TranscriptSelectionMixin.format_selection_status(12.5, 45.0)
+        assert single_stat == "Transcript selection: 00:32.5 [00:12.500 – 00:45.000]", f"Got: {single_stat}"
+        multi_stat = TranscriptSelectionMixin.format_multi_selection_status([
+            {"start_time": 10.0, "end_time": 25.0},
+            {"start_time": 20.0, "end_time": 35.0},  # overlaps first -> merged 10..35 = 25s
+            {"start_time": 100.0, "end_time": 115.5},  # + 15.5s -> total 40.5s
+        ])
+        assert "Selected 3 sections: 00:40.5 [00:10.000 – 01:55.500]" in multi_stat, f"Got: {multi_stat}"
+
         # Live selection drag formatting (e.g. 15.0s drag from 5.0 to 20.0)
         sel_tip, sel_stat = format_selection_drag_info(5.0, 20.0)
         assert "Selection: 00:15.0" in sel_tip
@@ -881,4 +906,4 @@ class DiagnosticEditorStoryUiTestsMixin:
         assert "Lead Story (Start): 00:15.000 (Duration: 02:30.5)" == edge_stat
 
         item.status = "PASS"
-        item.message = "Story clock duration field below Range, Fade Out badge language, timeline hover tooltips, and selection drag indicators verified"
+        item.message = "Story clock duration field below Range, Fade Out badge language, timeline & transcript selection hover tooltips, and selection duration readouts verified"

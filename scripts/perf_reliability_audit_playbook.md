@@ -1,0 +1,162 @@
+# RTVS3 Deep Performance & Reliability Audit Playbook
+
+- **Workspace:** `d:\rtvs3`
+- **Purpose:** Reusable, version-agnostic 4-stage deep audit workflow for catching cross-subsystem reliability, data-loss, security, deadlock, packaging, and performance bugs without saturating the main context window.
+
+---
+
+## Operating Rules (Token Efficiency & Safety)
+
+1. **Read-only audit first:** Do **not** modify any workspace source files until findings are verified and the user approves fixes.
+2. **Stubs & symbol index first:** Consult [`.codemaps/INDEX.md`](file:///d:/rtvs3/.codemaps/INDEX.md) and module `.pyi` stubs before targeted `read_file(StartLine, EndLine)` reads. Never ingest whole large files.
+3. **Do not duplicate existing static gates:** [`scripts/dev_check.py`](file:///d:/rtvs3/scripts/dev_check.py) already enforces syntax, `.pyi` sync, orphan-window flashes, `MainWindow`/mixin contracts, `QDialog` `QThread` teardown (`closeEvent` + `reject`/`done`), `QPixmap.scaled` null guards, and Windows `CREATE_NO_WINDOW`. Focus on **gaps** beyond those checks.
+4. **Follow [`AGENTS.md`](file:///d:/rtvs3/AGENTS.md) §9 & §11** throughout.
+
+---
+
+## Stage 1 — Zero-Token Deterministic Python AST & Static Probes
+
+Run a single in-memory `python -c` AST scan via PowerShell here-string (do **not** write scratch scripts to the workspace) across all production `.py` files (excluding `.git`, `.archive`, `.snapshots`, `__pycache__`, `build`, `dist`, `node_modules`, `diagnostics`, `scripts`, `tests`, `.venv`, and dev/test helper scripts) to surface candidate hotspots before launching subagents:
+
+```powershell
+@'
+import ast, pathlib
+
+skip = {'.git','.archive','.snapshots','__pycache__','build','dist','node_modules','diagnostics','scripts','tests','.venv'}
+hits = {k: [] for k in (
+    'ui_blocking_io','timers','qthread_defs','subprocess_sync','silent_except',
+    'relpath_unguarded','raw_div','qsettings_geom','unbounded_read','archive_extract',
+    'signal_bool_traps'
+)}
+methods = {}
+connects = []
+
+for p in sorted(pathlib.Path('.').rglob('*.py')):
+    if any(part in skip for part in p.parts) or p.name.startswith(('test_','diagnostic','bump_','sync','preview_','snapshot_','build_','roadmap_')):
+        continue
+    rel = p.as_posix()
+    src = p.read_text(encoding='utf-8', errors='ignore')
+    try:
+        t = ast.parse(src)
+    except Exception:
+        continue
+    has_qt_ui = any(x in src for x in ('QWidget','QDialog','QMainWindow'))
+
+    valerr_guarded = set()
+    for n in ast.walk(t):
+        if isinstance(n, ast.Try):
+            catches_ve = any(
+                h.type is None or
+                (isinstance(h.type, ast.Name) and h.type.id in ('ValueError','Exception','BaseException')) or
+                (isinstance(h.type, ast.Tuple) and any(isinstance(e, ast.Name) and e.id in ('ValueError','Exception','BaseException') for e in h.type.elts))
+                for h in n.handlers
+            )
+            if catches_ve:
+                for sub in ast.walk(n):
+                    valerr_guarded.add(id(sub))
+
+    for n in ast.walk(t):
+        if isinstance(n, ast.ClassDef):
+            bases = [ast.unparse(b) for b in n.bases]
+            if any('QThread' in b for b in bases):
+                hits['qthread_defs'].append(f'{rel}:{n.lineno} class {n.name}({",".join(bases)})')
+        elif isinstance(n, ast.FunctionDef) and n.args.args and n.args.args[0].arg == 'self':
+            if len(n.args.args) >= 2:
+                num_pos = len(n.args.args)
+                num_def = len(n.args.defaults)
+                first_def_idx = num_pos - num_def
+                arg1 = n.args.args[1].arg
+                default_val = None
+                if 1 >= first_def_idx:
+                    default_val = ast.unparse(n.args.defaults[1 - first_def_idx])
+                methods.setdefault(n.name, []).append((rel, n.lineno, arg1, default_val))
+        elif isinstance(n, ast.ExceptHandler):
+            if len(n.body) == 1 and isinstance(n.body[0], ast.Pass):
+                if n.type is None or (isinstance(n.type, ast.Name) and n.type.id in ('Exception','BaseException')):
+                    hits['silent_except'].append(f'{rel}:{n.lineno}')
+        elif isinstance(n, ast.Call):
+            fn = ast.unparse(n.func)
+            if isinstance(n.func, ast.Attribute) and n.func.attr == 'connect':
+                if isinstance(n.func.value, ast.Attribute) and n.func.value.attr in ('triggered', 'clicked'):
+                    if n.args and isinstance(n.args[0], ast.Attribute) and isinstance(n.args[0].value, ast.Name) and n.args[0].value.id == 'self':
+                        connects.append((rel, n.lineno, n.func.value.attr, n.args[0].attr))
+            if has_qt_ui and any(x in fn for x in ('urllib.request.urlopen','requests.get','requests.post','time.sleep','shutil.rmtree','.rglob','subprocess.run','subprocess.check_output','os.walk')):
+                hits['ui_blocking_io'].append(f'{rel}:{n.lineno} {fn}')
+            if any(x in fn for x in ('subprocess.run','subprocess.check_output','subprocess.call')):
+                hits['subprocess_sync'].append(f'{rel}:{n.lineno} {fn}')
+            if 'relpath' in fn:
+                tag = 'guarded' if id(n) in valerr_guarded else 'UNGUARDED'
+                hits['relpath_unguarded'].append(f'{rel}:{n.lineno} [{tag}] {fn}')
+            if fn.endswith(('.restoreGeometry','.restoreState')):
+                hits['qsettings_geom'].append(f'{rel}:{n.lineno} {fn}')
+            if 'QTimer' in fn and ('start' in fn or fn.endswith('QTimer')):
+                hits['timers'].append(f'{rel}:{n.lineno} {fn}')
+            if fn.endswith(('.read_bytes','.readlines')) or (fn.endswith('.read') and not n.args):
+                hits['unbounded_read'].append(f'{rel}:{n.lineno} {fn}')
+            if fn.endswith(('.extractall','.extract')):
+                hits['archive_extract'].append(f'{rel}:{n.lineno} {fn}')
+        elif isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Div, ast.FloorDiv)):
+            r = ast.unparse(n.right)
+            if any(k in r.lower() for k in ('duration','width','height','total','count','fps','rate')) and 'max(' not in r:
+                hits['raw_div'].append(f'{rel}:{n.lineno} / {r}')
+
+for rel, ln, sig, mname in connects:
+    for mrel, mln, arg1, dval in methods.get(mname, []):
+        if dval is None or (arg1 not in ('checked', '_checked', 'state', 'enabled')):
+            hits['signal_bool_traps'].append(f'{rel}:{ln} .{sig}.connect(self.{mname}) -> {mrel}:{mln} def {mname}(self, {arg1}={dval})')
+
+for k, v in hits.items():
+    print(f'=== {k} ({len(v)}) ===')
+    for x in v[:50]:
+        print(' ', x)
+'@ | python -
+```
+
+---
+
+## Stage 2 — 5 Parallel `research` Subagents (`Model="flash"`)
+
+Launch all 5 `research` subagents **in parallel in a single turn** (`invoke_subagent(TypeName="research", Model="flash", ...)`). Pass each subagent:
+- Its assigned subsystem & file list below
+- Relevant Stage 1 AST hits
+- A strict output budget: **max 15–20 concise bullet lines**, reporting **only** verified bugs/bottlenecks with `file:Lstart-Lend`, root cause, and concrete user impact (zero style nits or speculative padding).
+
+1. **Agent 1 — Core Qt UI, Timeline, Playback & Undo/Redo**
+   - Scope: `RadioTVSegmenter.py`, `ui_layout.py`, `ui_menus.py`, `timeline_widgets.py`, `timeline_painter.py`, `timeline_overview_widget.py`, `transcript_editor.py`, `transcript_story.py`, `story_crud_mixin.py`, `playback_controller.py`, `playback_preferences.py`, `preferences_dialog.py`, `preferences_tabs_core.py`, `speaker_dialogs.py`, `voice_profile_dialog.py`, `voice_profile_ops_mixin.py`, `project_state_mixin.py`, `speaker_editing_mixin.py`.
+   - Focus: Event-loop stalls, unthrottled `paintEvent`/`update()` during playback/scrubbing, quadratic loops, `QTimer` leaks on close, undo/redo state-mutation gaps (`_commit_project_state_change` / `undo_stack` / `mark_project_dirty`), off-screen `QSettings` geometry restoration without `QGuiApplication.screens()` bounds check, and `QAction.triggered(bool)` / `clicked(bool)` parameter traps.
+
+2. **Agent 2 — Media, Audio/Video, Thumbnails & AI Pipelines**
+   - Scope: `media_batch.py`, `batch_dialog.py`, `processing.py`, `background_workers.py`, `thumbnail_workers.py`, `worker_asr_engines.py`, `worker_diarization_engine.py`, `worker_diarization_clustering.py`, `worker_clustering.py`, `worker_story_engine.py`, `diarization_processing.py`, `radio_tv_story_segmenter_worker.py`, `audio_normalization.py`, `audio_normalization_worker.py`, `translation.py`.
+   - Focus: Multi-hour media memory growth, synchronous FFmpeg/probe/`rglob`/`rmtree` calls on the GUI thread, stale worker signal completion after project/media switch (`self.audio_file` mismatch), double-click re-entrancy races, orphaned subprocesses on cancel/close, dual-pipe `stdout`/`stderr` deadlocks, and zero-duration / VBR MP3 `ZeroDivisionError` traps.
+
+3. **Agent 3 — Persistence, Caches, Backup, Updater, Models & Runtimes**
+   - Scope: `core_utils.py`, `project_lifecycle.py`, `project_serialization.py`, `cache_manager.py`, `cache_workers.py`, `remote_media_cache.py`, `backup_manager.py`, `runtime_manager.py`, `bootstrap.py`, `updater_core.py`, `updater_workers.py`, `updater_dialog.py`, `model_management.py`, `model_cleanup_dialog.py`, `gpu_acceleration.py`.
+   - Focus: Non-atomic disk writes (writing directly without temp+fsync+replace), cross-drive `os.path.relpath`/`Path.relative_to` `ValueError` crashes on Windows, path-traversal guards on `.zip`/`.tar.gz`/`.rtvs` loads, slow network/UNC share probes, Qt thread-affinity violations, and `except Exception:` blocks silently hiding save/restore/update failures.
+
+4. **Agent 4 — Export Engines & DAW/Media Packaging**
+   - Scope: `project_export.py`, `export/dialog.py`, `export/audio.py`, `export/docx.py`, `export/pdf.py`, `export/daw.py`, `export/subtitles.py`, `export/timeline.py`, `export/story_selector.py`, `export/reorder_dialog.py`, `export_media_clipper.py`, `export_story_pipeline.py`, `reaper_bridge.py`, `id3_editor.py`.
+   - Focus: Synchronous FFmpeg/clipping/PDF/DOCX/DAW export on the GUI thread, non-ASCII/space/quote/XML-special-char escaping bugs in DAW/subtitle/metadata outputs (`.rpp`, `.edl`, FCPXML, Audacity labels, SRT/VTT, DOCX/PDF), story-slice boundary/empty-transcript edge cases, and unclosed temp files or silent export failures.
+
+5. **Agent 5 — Plugins & Frozen Build Packaging**
+   - Scope: `plugins/manager.py`, `plugins/manager_dialog.py`, `plugins/github_dialog.py`, `plugins/installer_workers.py`, `plugins/version_utils.py`, `plugins/base.py`, `plugins/wordpress/*`, `plugins/youtube/*`, `plugins/translation/*`, `installer/build_tools/*`, `installer/pyinstaller/torch_dll_hook.py`.
+   - Focus: Synchronous HTTP requests/FFmpeg/`rmtree` in Qt UI/tab initialization, missing `QThread`/`QTimer` teardown on non-`QDialog` `QWidget` tabs, plugin error swallowing, `manifest.id` path traversal, PyInstaller `HIDDEN_IMPORTS`/`COLLECT_ALL_PACKAGES` gaps, and `yt_dlp_runner.py` pipe deadlocks.
+
+---
+
+## Stage 3 — Main-Model Adversarial Verification & Triage
+
+1. For every candidate finding returned by Stages 1–2, read **only the cited `StartLine`–`EndLine` range** via `read_file` to verify it directly in the current code.
+2. Discard false positives and distinguish intentional workarounds (e.g., Windows SMB/UNC fallback in `safe_replace`) from genuine defects.
+3. When uncertain about subtle Qt signal/timer behavior, run a fast read-only `QT_QPA_PLATFORM=offscreen` reproduction snippet via `python -`.
+4. Deduplicate and rank confirmed findings by severity, explicitly noting any conditional triggers or caveats:
+   - **P0 (Crash / UI Freeze / Data Loss / Security)**
+   - **P1 (Significant Performance Bottleneck or Major Reliability Bug)**
+   - **P2 (Secondary Reliability / Edge-Case Trap)**
+5. Identify any recurring bug class that should become a permanent static check in [`scripts/dev_check.py`](file:///d:/rtvs3/scripts/dev_check.py).
+
+---
+
+## Stage 4 — Report & Approval Gate
+
+1. Present a concise, prioritized report (or save a full audit report artifact if >15 findings) with clickable `file:///d:/rtvs3/...#L...` links, concrete user impact, and a proposed remediation plan.
+2. **Stop and wait for user approval** before editing any files.

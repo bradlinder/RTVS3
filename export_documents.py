@@ -57,8 +57,14 @@ class ExportDocumentsMixin:
         ms = int(round((s - int(s)) * 1000))
         sec = int(s)
         if ms >= 1000:
-            sec += 1
             ms = 0
+            sec += 1
+            if sec >= 60:
+                sec = 0
+                m += 1
+                if m >= 60:
+                    m = 0
+                    h += 1
         return f"{h:02d}:{m:02d}:{sec:02d}{'.' if vtt else ','}{ms:03d}"
 
     def write_subtitles(self, blocks: List[Dict[str, Any]], path: str, fmt: str = "srt", include_speakers: bool = True):

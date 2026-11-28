@@ -404,11 +404,19 @@ class ProjectExportMixin(
         except Exception:
             pass
 
+        self._is_closing = True
         try:
-            if hasattr(self, "auto_save_timer"):
-                self.auto_save_timer.stop()
-            if hasattr(self, "scrub_timer"):
-                self.scrub_timer.stop()
+            for t_name in (
+                "auto_save_timer",
+                "scrub_timer",
+                "fade_preview_timer",
+                "_transcript_undo_timer",
+                "_progress_tick_timer",
+                "_debounced_save_timer",
+            ):
+                t_obj = getattr(self, t_name, None)
+                if t_obj is not None and hasattr(t_obj, "stop"):
+                    t_obj.stop()
         except Exception:
             pass
 

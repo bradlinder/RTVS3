@@ -100,8 +100,6 @@ def _robust_urlretrieve(url: str, destination: Path, timeout: float = 45.0) -> N
             ssl_ctx = ssl._create_unverified_context()
 
     req = urllib.request.Request(url, headers={"User-Agent": "Radio-TV-Story-Segmenter-RuntimeManager"})
-    old_timeout = socket.getdefaulttimeout()
-    socket.setdefaulttimeout(timeout)
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=ssl_ctx) as resp, temp.open("wb") as out:
             while True:
@@ -110,17 +108,15 @@ def _robust_urlretrieve(url: str, destination: Path, timeout: float = 45.0) -> N
                     break
                 out.write(chunk)
             out.flush()
+            try: os.fsync(out.fileno())
+            except OSError: pass
         if not temp.exists() or temp.stat().st_size == 0:
             raise RuntimeError(f"Downloaded file '{destination.name}' is empty.")
-        if destination.exists():
-            destination.unlink(missing_ok=True)
-        temp.replace(destination)
+        from core_utils import safe_replace
+        safe_replace(temp, destination)
     finally:
-        socket.setdefaulttimeout(old_timeout)
-        try:
-            temp.unlink(missing_ok=True)
-        except Exception:
-            pass
+        try: temp.unlink(missing_ok=True)
+        except Exception: pass
 
 
 def _emit_progress(progress_cb, percent: float, message: str):
@@ -493,7 +489,7 @@ class RuntimeManager:
         bin_dir.mkdir(parents=True, exist_ok=True)
         binary_name = "uv.exe" if sys.platform == "win32" else "uv"
         uv_dest = bin_dir / binary_name
-        if uv_dest.is_file():
+        if uv_dest.is_file() and uv_dest.stat().st_size > 0:
             if sys.platform != "win32":
                 try:
                     uv_dest.chmod(0o755)
@@ -503,6 +499,7 @@ class RuntimeManager:
 
         archive_ext = ".zip" if url.endswith(".zip") else ".tar.gz"
         archive_path = bin_dir / f"uv_download{archive_ext}"
+        uv_tmp = bin_dir / f".{binary_name}.{os.getpid()}.tmp"
         try:
             if progress_cb:
                 progress_cb(f"Downloading isolated runtime manager (uv {UV_VERSION})…")
@@ -511,18 +508,22 @@ class RuntimeManager:
                 with zipfile.ZipFile(archive_path) as zf:
                     member = next((n for n in zf.namelist() if n.lower().endswith("/" + binary_name) or n.lower() == binary_name), None)
                     if member:
-                        with zf.open(member) as src, uv_dest.open("wb") as dst:
+                        with zf.open(member) as src, uv_tmp.open("wb") as dst:
                             shutil.copyfileobj(src, dst)
+                            dst.flush()
             else:
                 with tarfile.open(archive_path, "r:gz") as tf:
-                    member = next((m for m in tf.getmembers() if m.name.endswith("/" + binary_name) or m.name == binary_name), None)
+                    member = next((m for m in tf.getmembers() if m.isfile() and (m.name.endswith("/" + binary_name) or m.name == binary_name)), None)
                     if member:
                         extracted = tf.extractfile(member)
                         if extracted:
-                            with extracted as src, uv_dest.open("wb") as dst:
+                            with extracted as src, uv_tmp.open("wb") as dst:
                                 shutil.copyfileobj(src, dst)
+                                dst.flush()
 
-            if uv_dest.is_file():
+            if uv_tmp.is_file() and uv_tmp.stat().st_size > 0:
+                from core_utils import safe_replace
+                safe_replace(uv_tmp, uv_dest)
                 if sys.platform != "win32":
                     try:
                         uv_dest.chmod(0o755)
@@ -533,6 +534,7 @@ class RuntimeManager:
         except Exception as exc:
             logger.warning("Could not auto-download uv: %s", exc)
         finally:
+            uv_tmp.unlink(missing_ok=True)
             archive_path.unlink(missing_ok=True)
 
         return None
@@ -810,8 +812,17 @@ class RuntimeManager:
             "resolved_python_binary": python_used,
             "packages": packages if packages is not None else config.get("packages", [])
         }
-        with open(manifest_path, "w", encoding="utf-8") as f:
-            json.dump(manifest_data, f, indent=2)
+        tmp_manifest = manifest_path.with_name(manifest_path.name + f".{os.getpid()}.tmp")
+        try:
+            with open(tmp_manifest, "w", encoding="utf-8") as f:
+                json.dump(manifest_data, f, indent=2)
+                f.flush()
+                try: os.fsync(f.fileno())
+                except OSError: pass
+            from core_utils import safe_replace
+            safe_replace(tmp_manifest, manifest_path)
+        finally:
+            tmp_manifest.unlink(missing_ok=True)
 
     def ensure_environment(self, feature_name: str, force_rebuild: bool = False, progress_cb=None, plugin_dir: Path = None, cancel_event: threading.Event = None) -> bool:
         """Creates or upgrades an isolated feature environment."""

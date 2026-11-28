@@ -138,7 +138,7 @@ class ModelCleanupDialog(QDialog):
             name.setMinimumWidth(260)
             status = QLabel("✓ Installed" if installed else "Not installed")
             status.setMinimumWidth(130)
-            size = QLabel(format_directory_size(path) if installed else "—")
+            size = QLabel("—")
             size.setMinimumWidth(80)
             install_btn = QPushButton("Repair / Reinstall" if installed else "Download / Install")
             install_btn.setMinimumHeight(28)
@@ -397,16 +397,19 @@ class ModelCleanupDialog(QDialog):
                 if item["kind"] == "translation_runtime":
                     _stop_and_remove_runtime_env(self.owner, "translate")
                 elif item["kind"] in ("diarize_model", "diarize_runtime"):
+                    diar_errors = []
                     for p in [get_models_storage_dir() / "wespeaker", Path.home() / ".wespeaker"]:
                         if p.exists():
                             try:
                                 shutil.rmtree(p)
-                            except Exception:
-                                pass
+                            except Exception as exc:
+                                diar_errors.append(f"{p}: {exc}")
                     try:
                         _stop_and_remove_runtime_env(self.owner, "diarize")
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        diar_errors.append(f"diarize runtime: {exc}")
+                    if diar_errors:
+                        raise RuntimeError("; ".join(diar_errors))
                 elif item["kind"] == "installer_cache":
                     from updater import cleanup_old_installers
 

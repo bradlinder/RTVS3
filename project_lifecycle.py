@@ -13,6 +13,8 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from core_utils import safe_replace
+
 from PySide6.QtCore import QDir, QTime, QTimer, QUrl, Qt
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -622,7 +624,12 @@ class ProjectLifecycleMixin:
                 )
                 need_backup = (not backup_file.exists()) or (proj_key != last_key) or ((now_mono - last_ts) >= min_interval)
                 if need_backup:
-                    shutil.copy2(self.project_file, backup_file)
+                    backup_tmp = backup_file.with_name(backup_file.name + ".tmp")
+                    try:
+                        shutil.copy2(self.project_file, backup_tmp)
+                        safe_replace(backup_tmp, backup_file)
+                    finally:
+                        backup_tmp.unlink(missing_ok=True)
                     self._last_backup_project_key = proj_key
                     self._last_backup_monotonic = now_mono
                     if hasattr(self, "log_activity"):

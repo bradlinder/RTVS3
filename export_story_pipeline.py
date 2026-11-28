@@ -46,6 +46,7 @@ class ExportStoryPipelineMixin:
         start_idx: int = 0,
         total_batch: Optional[int] = None,
         is_custom_location: bool = False,
+        export_daw: bool = True,
     ) -> bool:
         self.is_exporting = True
         try:
@@ -58,6 +59,7 @@ class ExportStoryPipelineMixin:
                 start_idx=start_idx,
                 total_batch=total_batch,
                 is_custom_location=is_custom_location,
+                export_daw=export_daw,
             )
         except Exception as exc:
             if "Export cancelled by user" in str(exc) or getattr(self, "export_cancelled", False):
@@ -78,6 +80,7 @@ class ExportStoryPipelineMixin:
         start_idx: int = 0,
         total_batch: Optional[int] = None,
         is_custom_location: bool = False,
+        export_daw: bool = True,
     ) -> bool:
         out = Path(directory)
         settings_store = getattr(self, "settings_store", None)
@@ -229,7 +232,7 @@ class ExportStoryPipelineMixin:
                 # Export DOCX
                 if formats.get("docx"):
                     docx_file = transcripts_out / f"{file_base}.docx"
-                    create_story_docx(
+                    docx_ok = create_story_docx(
                         title=story_title,
                         blocks=blocks,
                         output_path=docx_file,
@@ -245,6 +248,8 @@ class ExportStoryPipelineMixin:
                         source_segments=(self.transcript.get("segments", []) if getattr(self, "transcript", None) else None),
                         color_speakers=options.get("color_speakers", options.get("colorize_speakers", False)),
                     )
+                    if docx_ok is False and hasattr(self, "log_activity"):
+                        self.log_activity(f"[WARNING] DOCX export returned False for '{file_base}.docx'.", mark_dirty=False)
 
                 # Export PDF
                 if formats.get("pdf"):
@@ -301,50 +306,56 @@ class ExportStoryPipelineMixin:
 
             # Export Media Clip
             if formats.get("media") and audio_file:
-                media_file = media_out / f"{story_base}{audio_file.suffix.lower()}"
-                apply_fades = bool(options.get("apply_audio_fades", True))
-                f_in = getattr(story, "fade_in", 0.0) if apply_fades else 0.0
-                f_out = getattr(story, "fade_out", 0.0) if apply_fades else 0.0
-                try:
-                    self.extract_media(story.start, story.end, media_file, fade_in=f_in, fade_out=f_out)
-                except RuntimeError as exc:
-                    if "Export cancelled by user" in str(exc) or getattr(self, "export_cancelled", False):
-                        if hasattr(self, "log_activity"):
-                            self.log_activity("[EXPORT] Export operation stopped by user.")
-                        return False
-                    raise
-
-                # Embed ID3 tags if exported media is MP3
-                if media_file.suffix.lower() == ".mp3" and media_file.is_file():
+                if float(getattr(story, "end", 0.0) or 0.0) <= float(getattr(story, "start", 0.0) or 0.0):
+                    if hasattr(self, "log_activity"):
+                        self.log_activity(f"[WARNING] Skipped empty media clip for story {idx} (end <= start).", mark_dirty=False)
+                else:
+                    media_file = media_out / f"{story_base}{audio_file.suffix.lower()}"
+                    apply_fades = bool(options.get("apply_audio_fades", True))
+                    f_in = getattr(story, "fade_in", 0.0) if apply_fades else 0.0
+                    f_out = getattr(story, "fade_out", 0.0) if apply_fades else 0.0
                     try:
-                        import datetime
-                        from id3_editor import write_id3_tags
-                        st_title = getattr(story, "title", "") or getattr(story, "suggestion", "") or f"Story {idx}"
-                        st_spk = getattr(story, "speaker", "") or getattr(story, "speaker_label", "") or ""
-                        write_id3_tags(
-                            str(media_file),
-                            {
-                                "title": st_title,
-                                "artist": st_spk,
-                                "album": base,
-                                "track": str(idx),
-                                "year": str(datetime.datetime.now().year),
-                                "composer": "Radio & TV Segmenter",
-                            },
-                        )
-                    except Exception:
-                        pass
+                        self.extract_media(story.start, story.end, media_file, fade_in=f_in, fade_out=f_out)
+                    except RuntimeError as exc:
+                        if "Export cancelled by user" in str(exc) or getattr(self, "export_cancelled", False):
+                            if hasattr(self, "log_activity"):
+                                self.log_activity("[EXPORT] Export operation stopped by user.")
+                            return False
+                        raise
 
-        self._export_daw_interchange_files(
-            formats,
-            [s for _, s in stories_with_indices] if stories_with_indices else [],
-            base,
-            transcripts_out,
-            audio_file,
-            options,
-            default_track="Segmented Stories",
-            default_scope="selected_stories",
-        )
+                    # Embed ID3 tags if exported media is MP3
+                    if media_file.suffix.lower() == ".mp3" and media_file.is_file():
+                        try:
+                            import datetime
+                            from id3_editor import write_id3_tags
+                            st_title = getattr(story, "title", "") or getattr(story, "suggestion", "") or f"Story {idx}"
+                            st_spk = getattr(story, "speaker", "") or getattr(story, "speaker_label", "") or ""
+                            write_id3_tags(
+                                str(media_file),
+                                {
+                                    "title": st_title,
+                                    "artist": st_spk,
+                                    "album": base,
+                                    "track": str(idx),
+                                    "year": str(datetime.datetime.now().year),
+                                    "composer": "Radio & TV Segmenter",
+                                },
+                            )
+                        except Exception as id3_exc:
+                            if hasattr(self, "log_activity"):
+                                self.log_activity(f"[WARNING] ID3 tagging skipped for '{media_file.name}': {id3_exc}", mark_dirty=False)
+
+        if export_daw:
+            self._export_daw_interchange_files(
+                formats,
+                [s for _, s in stories_with_indices] if stories_with_indices else [],
+                base,
+                transcripts_out,
+                audio_file,
+                options,
+                default_track="Segmented Stories",
+                default_scope="selected_stories",
+            )
 
         return True
 
@@ -395,16 +406,16 @@ class ExportStoryPipelineMixin:
                 ))
         if formats.get("audacity"):
             with open(transcripts_out / f"{base}_labels.txt", "w", encoding="utf-8") as f:
-                f.write(generate_audacity_labels(effective_stories, total_duration=tot_dur, unselected_audio_mode=unselected_mode))
+                f.write(generate_audacity_labels(effective_stories, total_duration=tot_dur, unselected_audio_mode=unselected_mode, scope=scp, all_stories=all_st))
         if formats.get("audition_xml"):
             with open(transcripts_out / f"{base}.xml", "w", encoding="utf-8") as f:
                 f.write(generate_audition_xml(
                     effective_stories, media_name, base, sample_rate=s_rate,
-                    total_duration=tot_dur, unselected_audio_mode=unselected_mode,
+                    total_duration=tot_dur, unselected_audio_mode=unselected_mode, track_name=trk_name, scope=scp, all_stories=all_st,
                 ))
         if formats.get("daw_csv"):
             with open(transcripts_out / f"{base}_markers.csv", "w", encoding="utf-8") as f:
-                f.write(generate_daw_marker_csv(effective_stories, total_duration=tot_dur, unselected_audio_mode=unselected_mode))
+                f.write(generate_daw_marker_csv(effective_stories, total_duration=tot_dur, unselected_audio_mode=unselected_mode, scope=scp, all_stories=all_st))
 
     def export_selected_stories(
         self,
@@ -585,17 +596,21 @@ class ExportStoryPipelineMixin:
                 self.update_processing_progress(0, "Exporting full episode...")
             safe_process_events()
 
+            full_opts = dict(options)
+            if stories_to_export and "scope" not in full_opts:
+                full_opts["scope"] = "full_and_all_stories"
             ok = self.export_full_episode(
                 custom_formats=formats,
                 custom_base=base,
-                custom_options=options,
+                custom_options=full_opts,
                 directory=directory,
                 show_completion=False,
                 is_custom_location=is_custom_location,
             )
 
+            stories_ok = True
             if ok and not self.export_cancelled and stories_to_export:
-                self._export_story_files(
+                stories_ok = self._export_story_files(
                     stories_to_export,
                     formats,
                     base,
@@ -604,9 +619,10 @@ class ExportStoryPipelineMixin:
                     start_idx=1,
                     total_batch=total_items,
                     is_custom_location=is_custom_location,
+                    export_daw=False,
                 )
 
-            if not self.export_cancelled:
+            if ok and stories_ok and not self.export_cancelled:
                 if hasattr(self, "update_processing_progress"):
                     self.update_processing_progress(100, "Export complete.")
                 if hasattr(self, "log_activity"):
@@ -895,6 +911,8 @@ class ExportStoryPipelineMixin:
                 media_file = media_out / f"{base}{audio_file.suffix.lower()}"
                 cancel_chk = lambda: bool(getattr(self, "export_cancelled", False) or (progress_dialog and progress_dialog.wasCanceled()))
                 dur = float(getattr(self, "duration", 0.0) or getattr(self, "audio_duration", 0.0) or 0.0)
+                if dur <= 0.0:
+                    raise RuntimeError("Cannot export full-episode media because media duration is zero or unavailable.")
                 try:
                     self.extract_media(0, dur, media_file, cancel_check=cancel_chk)
                 except RuntimeError as exc:
@@ -947,8 +965,13 @@ class ExportStoryPipelineMixin:
         show_completion: bool = False,
         is_custom_location: bool = False,
     ) -> bool:
+        self.export_cancelled = False
         stories = target_stories if target_stories is not None else getattr(self, "stories", [])
         if not stories:
+            return False
+        if not directory and hasattr(self, "get_default_save_directory"):
+            directory = str(self.get_default_save_directory())
+        if not directory:
             return False
         project_file = getattr(self, "project_file", None)
         audio_file = getattr(self, "audio_file", None)

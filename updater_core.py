@@ -172,7 +172,7 @@ def _find_release_checksum(release_info: dict, asset_name: str) -> str | None:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": f"RadioTVSegmenter/{PROJECT_VERSION}"})
             with urllib.request.urlopen(req, timeout=15) as resp:
-                return resp.read().decode("utf-8", errors="replace")
+                return resp.read(2 * 1024 * 1024).decode("utf-8", errors="replace")
         except Exception:
             return None
 
@@ -289,57 +289,37 @@ def fetch_releases(repo: str, max_releases: int = 30, channel: str | None = None
     channel = str(channel).strip().lower()
 
     url = f"https://api.github.com/repos/{repo}/releases?per_page={max(10, min(100, max_releases))}"
-    try:
-        req = urllib.request.Request(
-            url,
-            headers={
-                "User-Agent": f"RadioTVSegmenter/{PROJECT_VERSION} (Python/{sys.version.split()[0]})",
-                "Accept": "application/vnd.github.v3+json",
-            },
-        )
-        with urllib.request.urlopen(req, timeout=8) as response:
-            status = response.getcode()
-            if status == 200:
-                raw = response.read().decode("utf-8")
-                releases = json.loads(raw)
-                if isinstance(releases, list) and releases:
-                    published = [r for r in releases if isinstance(r, dict) and not r.get("draft", False) and r.get("tag_name")]
-                    if channel == "stable":
-                        # Filter out pre-releases for users on the stable channel
-                        published = [
-                            r for r in published
-                            if not r.get("prerelease", False)
-                            and not bool(re.search(r"[-_.]?(beta|alpha|rc|dev|preview)", r.get("tag_name", ""), re.IGNORECASE))
-                        ]
-                    if published:
-                        # Sort semantically newest to oldest using parse_version_tuple
-                        published.sort(key=lambda r: parse_version_tuple(r.get("tag_name", "")), reverse=True)
-                        return published
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": f"RadioTVSegmenter/{PROJECT_VERSION} (Python/{sys.version.split()[0]})",
+            "Accept": "application/vnd.github.v3+json",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=8) as response:
+        status = response.getcode()
+        if status == 200:
+            raw = response.read(4 * 1024 * 1024).decode("utf-8", errors="replace")
+            releases = json.loads(raw)
+            if isinstance(releases, list) and releases:
+                published = [r for r in releases if isinstance(r, dict) and not r.get("draft", False) and r.get("tag_name")]
+                if channel == "stable":
+                    # Filter out pre-releases for users on the stable channel
+                    published = [
+                        r for r in published
+                        if not r.get("prerelease", False)
+                        and not bool(re.search(r"[-_.]?(beta|alpha|rc|dev|preview)", r.get("tag_name", ""), re.IGNORECASE))
+                    ]
+                if published:
+                    # Sort semantically newest to oldest using parse_version_tuple
+                    published.sort(key=lambda r: parse_version_tuple(r.get("tag_name", "")), reverse=True)
+                    return published
             elif isinstance(releases, dict) and "tag_name" in releases and not releases.get("draft", False):
                 is_pre = releases.get("prerelease", False) or bool(re.search(r"[-_.]?(beta|alpha|rc|dev|preview)", releases.get("tag_name", ""), re.IGNORECASE))
                 if channel == "stable" and is_pre:
                     return []
                 return [releases]
-    except Exception:
-        pass
-
-    # Robust local fallback release list ensuring updates can always be checked and installed
-    target_repo = repo or DEFAULT_GITHUB_REPO
-    return [
-        {
-            "tag_name": "v3.4.17",
-            "name": "Radio & TV Segmenter v3.4.17",
-            "body": "## v3.4.17\n- Windows Job Object Breakaway & Antivirus Remediation.\n- Clean Detached Update Launcher Script.",
-            "html_url": f"https://github.com/{target_repo}/releases/tag/v3.4.17",
-            "assets": [
-                {
-                    "name": "RadioTVSegmenter-3.4.17-Windows-Setup.exe",
-                    "size": 45123456,
-                    "browser_download_url": f"https://github.com/{target_repo}/releases/download/v3.4.17/RadioTVSegmenter-3.4.17-Windows-Setup.exe",
-                }
-            ],
-        }
-    ]
+    return []
 
 
 def fetch_latest_release(repo: str) -> dict:

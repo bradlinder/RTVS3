@@ -13,6 +13,7 @@ import json
 import os
 import shutil
 import tempfile
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -154,6 +155,7 @@ class RemoteMediaCacheManager:
     def __init__(self, cache_dir: Optional[Path | str] = None):
         self.cache_dir: Path = get_remote_media_cache_dir(cache_dir)
         self.index_path: Path = self.cache_dir / CACHE_INDEX_FILENAME
+        self._lock = threading.RLock()
         self._entries: Dict[str, Dict[str, Any]] = {}
         self.load_index()
 
@@ -168,65 +170,74 @@ class RemoteMediaCacheManager:
 
     def load_index(self) -> Dict[str, Dict[str, Any]]:
         """Load and reconcile index.json against actual files on disk."""
-        raw_entries: Dict[str, Dict[str, Any]] = {}
-        if self.index_path.exists():
-            try:
-                with open(self.index_path, "r", encoding="utf-8") as f:
-                    payload = json.load(f)
-                if isinstance(payload, dict) and isinstance(payload.get("entries"), dict):
-                    raw_entries = payload["entries"]
-            except Exception:
-                raw_entries = {}
+        with self._lock:
+            raw_entries: Dict[str, Dict[str, Any]] = {}
+            if self.index_path.exists():
+                try:
+                    with open(self.index_path, "r", encoding="utf-8") as f:
+                        payload = json.load(f)
+                    if isinstance(payload, dict) and isinstance(payload.get("entries"), dict):
+                        raw_entries = payload["entries"]
+                except Exception:
+                    raw_entries = {}
 
-        reconciled: Dict[str, Dict[str, Any]] = {}
-        changed = False
-        for key, item in raw_entries.items():
-            if not isinstance(item, dict):
-                changed = True
-                continue
-            fp_raw = str(item.get("file_path") or "").strip()
-            if not fp_raw or not is_path_inside_cache(fp_raw, self.cache_dir):
-                changed = True
-                continue
-            fp = Path(fp_raw)
-            if not fp.exists() or not fp.is_file():
-                changed = True
-                continue
-            try:
-                actual_size = fp.stat().st_size
-            except OSError:
-                changed = True
-                continue
-            entry = dict(item)
-            entry["cache_key"] = str(key)
-            entry["file_path"] = str(fp.resolve())
-            if entry.get("size_bytes") != actual_size:
-                entry["size_bytes"] = actual_size
-                changed = True
-            reconciled[str(key)] = entry
+            reconciled: Dict[str, Dict[str, Any]] = {}
+            changed = False
+            for key, item in raw_entries.items():
+                if not isinstance(item, dict):
+                    changed = True
+                    continue
+                fp_raw = str(item.get("file_path") or "").strip()
+                if not fp_raw or not is_path_inside_cache(fp_raw, self.cache_dir):
+                    changed = True
+                    continue
+                fp = Path(fp_raw)
+                if not fp.exists() or not fp.is_file():
+                    changed = True
+                    continue
+                try:
+                    actual_size = fp.stat().st_size
+                except OSError:
+                    changed = True
+                    continue
+                entry = dict(item)
+                entry["cache_key"] = str(key)
+                entry["file_path"] = str(fp.resolve())
+                if entry.get("size_bytes") != actual_size:
+                    entry["size_bytes"] = actual_size
+                    changed = True
+                reconciled[str(key)] = entry
 
-        self._entries = reconciled
-        if changed:
-            self.save_index()
-        return self._entries
+            self._entries = reconciled
+            if changed:
+                self.save_index()
+            return self._entries
 
     def save_index(self) -> None:
-        """Atomically persist index.json using temp-file + fsync + os.replace."""
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
-        payload = {
-            "version": 1,
-            "updated_at": _utc_now_iso(),
-            "entries": self._entries,
-        }
-        tmp_path = self.index_path.with_suffix(".json.tmp")
-        with open(tmp_path, "w", encoding="utf-8") as f:
-            json.dump(payload, f, indent=2, ensure_ascii=False)
-            f.flush()
+        """Atomically persist index.json using temp-file + fsync + safe_replace."""
+        with self._lock:
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
+            payload = {
+                "version": 1,
+                "updated_at": _utc_now_iso(),
+                "entries": self._entries,
+            }
+            tmp_path = self.cache_dir / f"{self.index_path.name}.{os.getpid()}.{threading.get_ident()}.tmp"
             try:
-                os.fsync(f.fileno())
-            except OSError:
-                pass
-        os.replace(tmp_path, self.index_path)
+                with open(tmp_path, "w", encoding="utf-8") as f:
+                    json.dump(payload, f, indent=2, ensure_ascii=False)
+                    f.flush()
+                    try:
+                        os.fsync(f.fileno())
+                    except OSError:
+                        pass
+                from core_utils import safe_replace
+                safe_replace(tmp_path, self.index_path)
+            finally:
+                try:
+                    tmp_path.unlink(missing_ok=True)
+                except Exception:
+                    pass
 
     def _normalize_protected_set(self, protected_paths: Iterable[Path | str] = ()) -> Set[str]:
         out: Set[str] = set()

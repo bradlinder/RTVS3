@@ -551,7 +551,7 @@ class InteractiveTranscriptEdit(
             if (pos - press_pos).manhattanLength() >= drag_dist:
                 self._is_right_dragging = True
                 curr_pos = self.cursorForPosition(pos).position()
-                start_pos = getattr(self, "_right_drag_start_cursor_pos", curr_pos)
+                start_pos = getattr(self, "_right_press_cursor_pos", curr_pos)
 
                 cursor = QTextCursor(self.document())
                 cursor.setPosition(start_pos)

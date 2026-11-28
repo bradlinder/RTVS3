@@ -6,7 +6,7 @@ Provides:
 """
 
 from typing import Optional, List, Dict, Any, Tuple
-from core_utils import format_time
+from core_utils import format_clock_duration, format_time
 
 try:
     from PySide6.QtCore import Qt
@@ -351,6 +351,42 @@ class TranscriptSelectionMixin:
             self.timeline_selection_span = None
         self.update_extra_selections()
 
+    @staticmethod
+    def format_selection_status(start_t: float, end_t: float) -> str:
+        """Format single transcript selection readout matching timeline Selection format."""
+        s = min(float(start_t), float(end_t))
+        e = max(float(start_t), float(end_t))
+        clock_dur = format_clock_duration(max(0.0, e - s), include_millis=True)
+        return f"Transcript selection: {clock_dur} [{format_time(s)} – {format_time(e)}]"
+
+    @staticmethod
+    def format_multi_selection_status(selections: List[Dict[str, Any]]) -> str:
+        """Format multi-selection readout with merged non-overlapping total duration and span."""
+        intervals: List[Tuple[float, float]] = []
+        for sel in selections or []:
+            if sel.get("has_timestamps", True) is False:
+                continue
+            s = sel.get("start_time")
+            e = sel.get("end_time")
+            if s is not None and e is not None:
+                a, b = min(float(s), float(e)), max(float(s), float(e))
+                intervals.append((a, b))
+        count = len(selections or [])
+        if not intervals:
+            return f"Selected {count} sections. Right-click or click 'Add Story' to save."
+        intervals.sort()
+        merged: List[Tuple[float, float]] = [intervals[0]]
+        for a, b in intervals[1:]:
+            if a <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+            else:
+                merged.append((a, b))
+        total_dur = sum(max(0.0, b - a) for a, b in merged)
+        clock_dur = format_clock_duration(total_dur, include_millis=True)
+        span_s = merged[0][0]
+        span_e = merged[-1][1]
+        return f"Selected {count} sections: {clock_dur} [{format_time(span_s)} – {format_time(span_e)}]. Right-click or click 'Add Story' to save."
+
     def _on_selection_completed(self, cursor):
         if not cursor.hasSelection():
             return
@@ -360,6 +396,7 @@ class TranscriptSelectionMixin:
             return
 
         t_range = self.get_time_range_for_char_span(start_char, end_char)
+        has_real_timestamps = t_range is not None
         if not t_range:
             main_win = self.window()
             start_t = getattr(main_win, "current_position", 0.0)
@@ -378,6 +415,7 @@ class TranscriptSelectionMixin:
                     merged_tr = self.get_time_range_for_char_span(s["start_char"], s["end_char"])
                     if merged_tr:
                         s["start_time"], s["end_time"] = merged_tr
+                        s["has_timestamps"] = True
                     c = QTextCursor(self.document())
                     c.setPosition(s["start_char"])
                     c.setPosition(s["end_char"], QTextCursor.MoveMode.KeepAnchor)
@@ -390,6 +428,7 @@ class TranscriptSelectionMixin:
                     "end_char": end_char,
                     "start_time": t_range[0],
                     "end_time": t_range[1],
+                    "has_timestamps": has_real_timestamps,
                     "text": selected_text
                 })
 
@@ -400,18 +439,25 @@ class TranscriptSelectionMixin:
             self.update_extra_selections()
 
             main_win = self.window()
+            if hasattr(main_win, "timeline") and has_real_timestamps:
+                timed = [s for s in self.saved_selections if s.get("has_timestamps", True)]
+                if timed:
+                    main_win.timeline.set_transcript_selection_range(
+                        min(s["start_time"] for s in timed),
+                        max(s["end_time"] for s in timed),
+                    )
             if hasattr(main_win, "statusBar"):
-                count = len(self.saved_selections)
-                main_win.statusBar().showMessage(f"Selected {count} sections. Right-click or click 'Add Story' to save.")
+                main_win.statusBar().showMessage(self.format_multi_selection_status(self.saved_selections))
         else:
             # Single selection mode: replace previous selection
             self.saved_selections = []
             self.setExtraSelections([])
             main_win = self.window()
-            if hasattr(main_win, "timeline") and t_range:
-                main_win.timeline.set_transcript_selection_range(t_range[0], t_range[1])
-            if hasattr(main_win, "statusBar") and t_range:
-                main_win.statusBar().showMessage(f"Transcript selection: {format_time(t_range[0])} – {format_time(t_range[1])}")
+            if has_real_timestamps:
+                if hasattr(main_win, "timeline"):
+                    main_win.timeline.set_transcript_selection_range(t_range[0], t_range[1])
+                if hasattr(main_win, "statusBar"):
+                    main_win.statusBar().showMessage(self.format_selection_status(t_range[0], t_range[1]))
 
         main_win = self.window()
         show_floating = str(getattr(main_win, "show_floating_selection_toolbar", getattr(self, "show_floating_selection_toolbar", True))).lower() in {"1", "true", "yes"}

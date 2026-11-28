@@ -46,7 +46,7 @@ COLLECT_ALL_PACKAGES = [
     "faster_whisper", "ctranslate2", "huggingface_hub", "soundfile",
     "diarize", "silero_vad", "wespeakerruntime", "onnxruntime", "sherpa_onnx",
     "keyring", "docx", "pypdf", "numpy", "scipy", "sklearn", "torchaudio", "certifi",
-    "spellchecker",
+    "spellchecker", "requests", "cryptography",
 ]
 
 COPY_METADATA_PACKAGES = [
@@ -142,6 +142,9 @@ HIDDEN_IMPORTS = [
     "speaker_profiles_dialog",
     "user_guide_dialog",
     "plugins.manager",
+    "requests",
+    "cryptography",
+    "cryptography.fernet",
 ]
 
 

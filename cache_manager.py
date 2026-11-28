@@ -90,6 +90,32 @@ def cleanup_old_thumbnail_cache(
     Guards against race conditions and ensures active session thumbnail directories
     are never deleted while a project is open.
     """
+    # Collect active Qt thumbnail directories on the calling GUI thread only
+    qt_active_dirs: set[str] = set()
+    try:
+        from PySide6.QtCore import QThread
+        from PySide6.QtWidgets import QApplication
+        app = QApplication.instance()
+        if app is not None and QThread.currentThread() == app.thread():
+            for widget in app.topLevelWidgets():
+                vtd = getattr(widget, "video_thumbnail_dir", None)
+                if vtd:
+                    try:
+                        qt_active_dirs.add(str(Path(vtd).resolve()))
+                    except Exception:
+                        pass
+                af = getattr(widget, "audio_file", None)
+                if af:
+                    try:
+                        from background_workers import get_video_thumbnail_cache_dir
+                        cache_d = get_video_thumbnail_cache_dir(af)
+                        if cache_d:
+                            qt_active_dirs.add(str(Path(cache_d).resolve()))
+                    except Exception:
+                        pass
+    except Exception:
+        pass
+
     def _worker():
         try:
             base = Path(base_dir) if base_dir is not None else (Path(tempfile.gettempdir()) / "radio_tv_story_segmenter_thumbnails")
@@ -98,7 +124,7 @@ def cleanup_old_thumbnail_cache(
             cutoff = time.time() - (max(0.001, float(max_age_hours)) * 3600)
 
             # Collect all active thumbnail directories that must be preserved
-            active_set: set[str] = set()
+            active_set: set[str] = set(qt_active_dirs)
             with _ACTIVE_DIRS_LOCK:
                 active_set.update(_ACTIVE_THUMBNAIL_DIRS)
             if active_dir:
@@ -113,30 +139,6 @@ def cleanup_old_thumbnail_cache(
                             active_set.add(str(Path(ed).resolve()))
                         except Exception:
                             pass
-
-            # Inspect active Qt application main window and open projects if present
-            try:
-                from PySide6.QtWidgets import QApplication
-                app = QApplication.instance()
-                if app:
-                    for widget in app.topLevelWidgets():
-                        vtd = getattr(widget, "video_thumbnail_dir", None)
-                        if vtd:
-                            try:
-                                active_set.add(str(Path(vtd).resolve()))
-                            except Exception:
-                                pass
-                        af = getattr(widget, "audio_file", None)
-                        if af:
-                            try:
-                                from background_workers import get_video_thumbnail_cache_dir
-                                cache_d = get_video_thumbnail_cache_dir(af)
-                                if cache_d:
-                                    active_set.add(str(Path(cache_d).resolve()))
-                            except Exception:
-                                pass
-            except Exception:
-                pass
 
             try:
                 subdirs = list(base.iterdir())

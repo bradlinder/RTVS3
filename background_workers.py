@@ -721,12 +721,14 @@ class WaveformWorker(QObject):
         self.project_file = project_file
         self.error_message = ""
         self._cancel_event = threading.Event()
+        self._process_lock = threading.Lock()
         self._process = None
 
     def cancel(self):
         """Thread-safe cancellation request; also stops the FFmpeg child process."""
         self._cancel_event.set()
-        process = self._process
+        with self._process_lock:
+            process = self._process
         if process is not None and process.poll() is None:
             try:
                 process.kill()
@@ -736,13 +738,16 @@ class WaveformWorker(QObject):
     def run(self):
         """Build a compact peak envelope without loading the whole recording into RAM."""
         process = None
+        stderr_thread = None
+        stderr_chunks = []
         try:
             # Keep the waveform envelope bounded for multi-hour recordings.
             # We still stream decoded PCM through FFmpeg; only the compact peak
             # envelope is retained in memory.
             effective_pps = int(self.points_per_second)
+            duration = 0.0
+            creationflags = subprocess.CREATE_NO_WINDOW if sys.platform == 'win32' else 0
             try:
-                creationflags = subprocess.CREATE_NO_WINDOW if sys.platform == 'win32' else 0
                 probe = subprocess.run(
                     [ffprobe_path() or "ffprobe", "-v", "error", "-show_entries", "format=duration",
                      "-of", "default=noprint_wrappers=1:nokey=1", self.audio_file],
@@ -769,8 +774,34 @@ class WaveformWorker(QObject):
                 bufsize=1024 * 1024,
                 creationflags=creationflags,
             )
-            self._process = process
+            with self._process_lock:
+                self._process = process
+                if self._cancel_event.is_set():
+                    try:
+                        process.kill()
+                    except Exception:
+                        pass
+                    process.wait()
+                    self.finished.emit([], True)
+                    return
             register_process(process)
+
+            def _drain_stderr(pipe, chunks, max_bytes=65536):
+                total = 0
+                try:
+                    while pipe is not None:
+                        data = pipe.read(4096)
+                        if not data:
+                            break
+                        if total < max_bytes:
+                            chunks.append(data[:max_bytes - total])
+                            total += len(data)
+                except Exception:
+                    pass
+
+            if process.stderr is not None:
+                stderr_thread = threading.Thread(target=_drain_stderr, args=(process.stderr, stderr_chunks), daemon=True)
+                stderr_thread.start()
 
             peaks = []
             max_possible_val = 32768.0
@@ -838,12 +869,14 @@ class WaveformWorker(QObject):
                     self.progress.emit(list(peaks), float(effective_pps), pct)
 
             return_code = process.wait()
+            if stderr_thread is not None:
+                stderr_thread.join(timeout=2.0)
             if self._cancel_event.is_set():
                 self.finished.emit([], True)
                 return
             if return_code != 0:
                 try:
-                    raw_err = process.stderr.read() if process.stderr else b""
+                    raw_err = b"".join(stderr_chunks)
                     self.error_message = raw_err.decode("utf-8", errors="replace").strip()
                 except Exception:
                     pass
@@ -864,7 +897,9 @@ class WaveformWorker(QObject):
 
             envelope = WaveformEnvelope(peaks, levels=levels)
             self.finished.emit(envelope, False)
-        except Exception:
+        except Exception as exc:
+            if not self._cancel_event.is_set() and not self.error_message:
+                self.error_message = str(exc)
             if process is not None:
                 try:
                     process.kill()
@@ -875,7 +910,8 @@ class WaveformWorker(QObject):
         finally:
             if process is not None:
                 unregister_process(process)
-            self._process = None
+            with self._process_lock:
+                self._process = None
 
 
 # ============================================================

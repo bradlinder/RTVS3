@@ -69,13 +69,16 @@ class SpeakerEditingMixin(SpeakerDialogRefinementMixin):
             return False
 
         if seg_idx is None or seg_idx < 0 or seg_idx >= len(segments):
+            matched_idx = None
             for i, seg in enumerate(segments):
                 s_start = float(seg.get("start", 0.0))
                 s_end = float(seg.get("end", s_start))
                 if s_start <= split_time <= s_end:
-                    seg_idx = i
+                    matched_idx = i
                     break
-            if seg_idx is None:
+            if matched_idx is not None:
+                seg_idx = matched_idx
+            else:
                 seg_idx = max(0, min(len(segments) - 1, int(seg_idx or 0)))
 
         if name is None:

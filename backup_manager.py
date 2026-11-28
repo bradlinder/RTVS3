@@ -24,7 +24,7 @@ except ImportError:
         from prs_shared import INTERNAL_APP_ID, make_dialog_maximizable, PROJECT_VERSION
     except Exception:
         INTERNAL_APP_ID = "RadioTVStorySegmenter"
-        PROJECT_VERSION = "3.10.39-beta"
+        PROJECT_VERSION = "3.10.41-beta"
         def make_dialog_maximizable(dlg): pass
 
 logger = logging.getLogger(__name__)
@@ -373,15 +373,30 @@ def export_local_backup(
     shortcuts_mgr=None,
     main_window=None,
 ) -> Tuple[bool, str]:
-    """Writes a verified state backup archive to a local file."""
+    """Writes a verified state backup archive to a local file atomically."""
+    tmp_path = None
     try:
+        from core_utils import safe_replace
         payload = create_backup_payload(settings_store, shortcuts_mgr, main_window)
         p = Path(target_path)
         p.parent.mkdir(parents=True, exist_ok=True)
         content = json.dumps(payload, indent=2, ensure_ascii=False)
-        p.write_text(content, encoding="utf-8")
+        tmp_path = p.with_name(f".{p.name}.{os.getpid()}.tmp")
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            f.write(content)
+            f.flush()
+            try:
+                os.fsync(f.fileno())
+            except OSError:
+                pass
+        safe_replace(tmp_path, p)
         return True, str(p)
     except Exception as exc:
+        if tmp_path is not None:
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except Exception:
+                pass
         return False, str(exc)
 
 
@@ -560,8 +575,11 @@ if HAS_QT:
 
             ok, err = export_local_backup(save_path, main_window=self.main_window)
             if ok:
-                payload = create_backup_payload(main_window=self.main_window)
-                cs = payload.get("archive_checksum", "")
+                cs = ""
+                try:
+                    cs = json.loads(Path(save_path).read_text(encoding="utf-8")).get("archive_checksum", "")
+                except Exception:
+                    pass
                 self.log_text.append(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] Exported settings file: {save_path}")
                 self.log_text.append(f"       SHA-256 Digest: {cs}")
                 QMessageBox.information(

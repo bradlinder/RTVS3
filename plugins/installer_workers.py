@@ -75,7 +75,7 @@ class GitHubPluginsWorker(QThread):
         try:
             with urllib.request.urlopen(req, timeout=10) as response:
                 if response.status == 200:
-                    releases = json.loads(response.read().decode("utf-8"))
+                    releases = json.loads(response.read(4 * 1024 * 1024).decode("utf-8", errors="replace"))
                     best_assets: Dict[str, Dict[str, Any]] = {}
                     catalog_by_id = {item["id"]: item for item in plugins_catalog}
 
@@ -151,7 +151,7 @@ class GitHubDownloadWorker(QThread):
 
                 with open(self.local_dest, "wb") as f:
                     while True:
-                        if self._is_cancelled:
+                        if self._is_cancelled or self.isInterruptionRequested():
                             self.finished.emit(False, "", "Download cancelled by user.")
                             return
                         chunk = response.read(chunk_size)
@@ -214,7 +214,7 @@ class GitHubBatchDownloadWorker(QThread):
         bundled_addons = self.manager.get_bundled_addons()
 
         for idx, item in enumerate(self.items):
-            if self._is_cancelled:
+            if self._is_cancelled or self.isInterruptionRequested():
                 errors.append("Batch download cancelled by user.")
                 break
 
@@ -243,7 +243,7 @@ class GitHubBatchDownloadWorker(QThread):
 
                         with open(dest_file, "wb") as f:
                             while True:
-                                if self._is_cancelled:
+                                if self._is_cancelled or self.isInterruptionRequested():
                                     break
                                 chunk = response.read(chunk_size)
                                 if not chunk:
@@ -253,7 +253,7 @@ class GitHubBatchDownloadWorker(QThread):
                                 if total_size > 0:
                                     item_pct = min(int((bytes_so_far / total_size) * (next_pct - base_pct)), next_pct - base_pct)
                                     self.progress.emit(base_pct + item_pct, f"Downloading ({idx + 1}/{total}): {plugin_name} ({bytes_so_far // 1024} KB / {total_size // 1024} KB)...")
-                    if not self._is_cancelled and dest_file.exists() and dest_file.stat().st_size > 0:
+                    if not (self._is_cancelled or self.isInterruptionRequested()) and dest_file.exists() and dest_file.stat().st_size > 0:
                         success = True
                 except Exception as exc:
                     last_error = str(exc)

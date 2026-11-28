@@ -466,6 +466,9 @@ class MediaBatchMixin:
                 pass
 
     def _waveform_finished(self, peaks, cancelled=False):
+        worker = self.sender()
+        if worker is not None and worker is not getattr(self, "wf_worker", None):
+            return
         if hasattr(self, "timeline"):
             try:
                 self.timeline.set_background_generation_active("waveform", False)

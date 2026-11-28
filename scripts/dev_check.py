@@ -320,9 +320,7 @@ def check_mainwindow_contracts(root_dir: Path | None = None) -> Tuple[bool, str]
                     pass
 
     qapp_allow = {"exec", "processEvents", "instance", "quit", "topLevelWidgets", "primaryScreen", "clipboard", "setPalette", "setStyleSheet", "setFont"}
-    legacy_allow = {
-        ("plugins/wordpress/wp_publish_dialog.py", "get_story_transcript"),
-    }
+    legacy_allow: set[tuple[str, str]] = set()
     violations: List[str] = []
 
     for cname, p in mixin_files:
@@ -363,10 +361,13 @@ def check_mainwindow_contracts(root_dir: Path | None = None) -> Tuple[bool, str]
 
 
 def check_qt_safety_hygiene(root_dir: Path | None = None) -> Tuple[bool, str]:
-    """Static guard: QDialog classes starting QThread/Worker must handle closeEvent & reject/done; no unguarded QPixmap().scaled()."""
+    """Static guard: QDialog QThread teardown, QPixmap.scaled, QWidget reject/done, and triggered(bool) traps."""
     base = Path(root_dir) if root_dir is not None else ROOT_DIR
     violations: List[str] = []
     files = _iter_prod_py_files(base)
+    methods_by_name: dict[str, list[tuple[str, int, str, str | None, str]]] = {}
+    connects: list[tuple[str, int, str, str]] = []
+
     for p in files:
         text = p.read_text(encoding="utf-8", errors="ignore")
         rel = p.relative_to(base).as_posix()
@@ -380,16 +381,63 @@ def check_qt_safety_hygiene(root_dir: Path | None = None) -> Tuple[bool, str]:
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef):
                 bases = [ast.unparse(b) for b in node.bases]
+                seg = ast.get_source_segment(text, node) or ""
                 if any(b == "QDialog" or b.endswith(".QDialog") for b in bases):
-                    seg = ast.get_source_segment(text, node) or ""
                     if ".start()" in seg and ("Worker" in seg or "QThread" in seg):
                         methods = {n.name for n in node.body if isinstance(n, ast.FunctionDef)}
                         if not ("closeEvent" in methods and ("reject" in methods or "done" in methods)):
                             violations.append(f"{rel}:{node.lineno} {node.name} missing closeEvent+reject/done worker teardown")
+                elif any(b == "QWidget" or b.endswith(".QWidget") for b in bases):
+                    if "super().reject(" in seg or "super().done(" in seg:
+                        violations.append(f"{rel}:{node.lineno} QWidget {node.name} illegally calls super().reject/done()")
+            elif isinstance(node, ast.FunctionDef) and node.args.args and node.args.args[0].arg == "self":
+                if len(node.args.args) >= 2:
+                    num_pos = len(node.args.args)
+                    first_def_idx = num_pos - len(node.args.defaults)
+                    arg1 = node.args.args[1].arg
+                    dval = ast.unparse(node.args.defaults[1 - first_def_idx]) if 1 >= first_def_idx else None
+                    fseg = ast.get_source_segment(text, node) or ""
+                    methods_by_name.setdefault(node.name, []).append((rel, node.lineno, arg1, dval, fseg))
+            elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "connect":
+                if isinstance(node.func.value, ast.Attribute) and node.func.value.attr in ("triggered", "clicked"):
+                    if node.args and isinstance(node.args[0], ast.Attribute) and isinstance(node.args[0].value, ast.Name) and node.args[0].value.id == "self":
+                        connects.append((rel, node.lineno, node.func.value.attr, node.args[0].attr))
+
+    for rel, ln, sig, mname in connects:
+        for _mrel, _mln, arg1, dval, fseg in methods_by_name.get(mname, []):
+            if dval == "True" and arg1 not in ("checked", "_checked", "state", "enabled") and f"isinstance({arg1}, bool)" not in fseg:
+                violations.append(f"{rel}:{ln} .{sig}.connect(self.{mname}) passes bool into {arg1}=True")
 
     if violations:
         return False, f"{len(violations)} Qt safety violation(s): " + "; ".join(violations[:4])
-    return True, f"Scanned {len(files)} modules (0 unguarded QPixmap.scaled or QDialog thread leaks)"
+    return True, f"Scanned {len(files)} modules (0 Qt lifecycle, QPixmap.scaled, or triggered(bool) traps)"
+
+
+def check_security_and_pipe_hygiene(root_dir: Path | None = None) -> Tuple[bool, str]:
+    """Static guard: tarfile extraction link/filter safety and subprocess dual-pipe deadlock checks."""
+    base = Path(root_dir) if root_dir is not None else ROOT_DIR
+    violations: List[str] = []
+    files = _iter_prod_py_files(base)
+    for p in files:
+        text = p.read_text(encoding="utf-8", errors="ignore")
+        rel = p.relative_to(base).as_posix()
+        try:
+            tree = ast.parse(text)
+        except Exception:
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef):
+                seg = ast.get_source_segment(text, node) or ""
+                if ".extractall(" in seg and "tar" in node.name.lower():
+                    if "filter=" not in seg and ("issym()" not in seg or "islnk()" not in seg):
+                        violations.append(f"{rel}:{node.lineno} {node.name} tar extractall missing filter/link guard")
+                if "subprocess.Popen(" in seg and "stdout=subprocess.PIPE" in seg and "stderr=subprocess.PIPE" in seg:
+                    if ".communicate(" not in seg and "Thread(" not in seg:
+                        violations.append(f"{rel}:{node.lineno} {node.name} Popen(stdout=PIPE, stderr=PIPE) without concurrent stderr drain")
+
+    if violations:
+        return False, f"{len(violations)} security/pipe violation(s): " + "; ".join(violations[:4])
+    return True, f"Verified {len(files)} modules for safe tar extraction & pipe draining"
 
 
 def check_windows_and_frozen_hygiene(root_dir: Path | None = None) -> Tuple[bool, str]:
@@ -460,9 +508,10 @@ def main() -> None:
         ("4. Modular Budget Guard (<1k lines)", check_modular_budget),
         ("5. Qt Orphan-Window Flash Guard", check_qt_orphan_widget_flashes),
         ("6. MainWindow & Mixin Contract Guard", check_mainwindow_contracts),
-        ("7. Qt Thread Teardown & QPixmap Guard", check_qt_safety_hygiene),
+        ("7. Qt Safety & Signal Hygiene", check_qt_safety_hygiene),
         ("8. Windows & Frozen-Test Hygiene", check_windows_and_frozen_hygiene),
-        ("9. Change-Aware Regression Tests", check_regression_tests),
+        ("9. Archive & Pipe Deadlock Hygiene", check_security_and_pipe_hygiene),
+        ("10. Change-Aware Regression Tests", check_regression_tests),
     ]
 
     all_passed = True

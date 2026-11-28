@@ -272,16 +272,13 @@ def write_id3_tags(file_path: str, tags: Dict[str, Any]) -> None:
         except Exception as exc:
             print(f"[ID3] mutagen write warning: {exc}, using pure-Python writer")
 
-    # Pure-Python ID3v2.3 Writer Fallback
-    with open(path, "rb") as f:
-        file_bytes = f.read()
-
+    # Pure-Python ID3v2.3 Writer Fallback (streaming + atomic replace + valid UTF-16 BOM)
     audio_offset = 0
-    if file_bytes.startswith(b"ID3") and len(file_bytes) >= 10:
-        tag_size = _decode_synchsafe(file_bytes[6:10])
-        audio_offset = 10 + tag_size
-
-    raw_audio = file_bytes[audio_offset:]
+    with open(path, "rb") as f:
+        hdr = f.read(10)
+        if hdr.startswith(b"ID3") and len(hdr) >= 10:
+            tag_size = _decode_synchsafe(hdr[6:10])
+            audio_offset = 10 + tag_size
 
     # Build ID3v2.3 frames
     frame_blocks = []
@@ -289,7 +286,7 @@ def write_id3_tags(file_path: str, tags: Dict[str, Any]) -> None:
     def _build_text_frame(frame_id: str, text_val: str) -> bytes:
         if not text_val:
             return b""
-        payload = b"\x03" + text_val.encode("utf-8")
+        payload = b"\x01" + text_val.encode("utf-16")
         fid = frame_id.encode("latin1")
         fsize = len(payload).to_bytes(4, "big")
         flags = b"\x00\x00"
@@ -312,7 +309,7 @@ def write_id3_tags(file_path: str, tags: Dict[str, Any]) -> None:
     if tags.get("comment"):
         comm_val = str(tags["comment"]).strip()
         if comm_val:
-            payload = b"\x03eng\x00" + comm_val.encode("utf-8")
+            payload = b"\x01eng\x00\x00" + comm_val.encode("utf-16")
             fsize = len(payload).to_bytes(4, "big")
             frame_blocks.append(b"COMM" + fsize + b"\x00\x00" + payload)
 
@@ -327,10 +324,26 @@ def write_id3_tags(file_path: str, tags: Dict[str, Any]) -> None:
     synch_size = _encode_synchsafe(len(frames_data))
     header = b"ID3\x03\x00\x00" + synch_size
 
-    new_file_bytes = header + frames_data + raw_audio
-
-    with open(path, "wb") as f:
-        f.write(new_file_bytes)
+    tmp_path = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        with open(path, "rb") as src_f, open(tmp_path, "wb") as dst_f:
+            dst_f.write(header)
+            dst_f.write(frames_data)
+            src_f.seek(audio_offset)
+            while True:
+                chunk = src_f.read(1024 * 1024)
+                if not chunk:
+                    break
+                dst_f.write(chunk)
+            dst_f.flush()
+            try:
+                os.fsync(dst_f.fileno())
+            except OSError:
+                pass
+        from core_utils import safe_replace
+        safe_replace(tmp_path, path)
+    finally:
+        tmp_path.unlink(missing_ok=True)
 
 
 class ID3TagEditorDialog(QDialog):

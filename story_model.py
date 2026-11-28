@@ -202,8 +202,10 @@ class SetStoriesCommand(QUndoCommand):
         if hasattr(self.main_window, "timeline"):
             self.main_window.timeline.set_stories(self.main_window.stories, self.main_window.current_selected_story_indices)
             self.main_window.timeline.update()
-        if hasattr(self.main_window, "save_project"):
-            self.main_window.save_project()
+        if hasattr(self.main_window, "mark_project_dirty"):
+            self.main_window.mark_project_dirty("Undo story changes")
+        if getattr(self.main_window, "project_file", None) and hasattr(self.main_window, "save_project"):
+            self.main_window.save_project(force=True)
 
     def redo(self):
         self.main_window.stories = [Story.from_dict(s.to_dict()) for s in self.new_stories]
@@ -211,8 +213,10 @@ class SetStoriesCommand(QUndoCommand):
         if hasattr(self.main_window, "timeline"):
             self.main_window.timeline.set_stories(self.main_window.stories, self.main_window.current_selected_story_indices)
             self.main_window.timeline.update()
-        if hasattr(self.main_window, "save_project"):
-            self.main_window.save_project()
+        if hasattr(self.main_window, "mark_project_dirty"):
+            self.main_window.mark_project_dirty("Redo story changes")
+        if getattr(self.main_window, "project_file", None) and hasattr(self.main_window, "save_project"):
+            self.main_window.save_project(force=True)
 
 
 class StoryBoundaryChangeCommand(QUndoCommand):

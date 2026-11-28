@@ -173,6 +173,9 @@ class WordPressExportTabWidget(QWidget):
     def _cleanup_temp_files(self) -> None:
         ...
 
+    def cleanup(self) -> None:
+        ...
+
     def closeEvent(self, event: Any) -> None:
         ...
 

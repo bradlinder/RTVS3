@@ -496,5 +496,16 @@ class DiagnosticEditorGuidesAndDawTestsMixin:
             except Exception:
                 pass
 
+        # Phase 1 Regression Checks: subtitle 60s carry, single XML escape, debounced speaker save
+        from export.subtitles import format_subtitle_timestamp
+        assert format_subtitle_timestamp(59.9999) == "00:01:00,000", "Subtitle 60s carry failed"
+        assert format_subtitle_timestamp(3599.9999, vtt=True) == "01:00:00.000", "VTT hour carry failed"
+
+        from export.timeline import generate_fcp7_xml, generate_hindenburg_session
+        fcp_xml = generate_fcp7_xml([{"start": 0.0, "end": 5.0, "title": "Seg"}], "a.wav", track_name="News & Sports")
+        assert "<name>News &amp; Sports</name>" in fcp_xml and "&amp;amp;" not in fcp_xml, "FCP7 XML double-escaped track_name"
+        hind_xml = generate_hindenburg_session([{"start": 0.0, "end": 5.0, "title": "Seg"}], "a.wav", track_name="News & Sports")
+        assert 'name="News &amp; Sports"' in hind_xml and "&amp;amp;" not in hind_xml, "Hindenburg double-escaped track_name"
+
         item.status = "PASS"
         item.message = "REAPER DAW cue schema, JSON sidecars, Lua companion scripts, and script installer verified"

@@ -217,22 +217,36 @@ class ExportMediaClipperMixin:
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest",
                     str(dst_media),
                 ]
+                mp4_ok = False
+                err_detail = ""
                 try:
-                    subprocess.run(cmd_mp4, stdin=subprocess.DEVNULL, capture_output=True, timeout=180, creationflags=flags)
-                except Exception:
-                    pass
-                if not dst_media.exists() or dst_media.stat().st_size == 0:
-                    # Fallback if ffmpeg x264 is unavailable in test environment
-                    fallback_media = out_dir / f"{base_name}{ext or '.mp4'}"
-                    try:
-                        shutil.copy2(str(src_path), str(fallback_media))
-                        dst_media = fallback_media
-                    except Exception:
-                        pass
+                    res = subprocess.run(cmd_mp4, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=180, creationflags=flags)
+                    mp4_ok = (res.returncode == 0 and dst_media.exists() and dst_media.stat().st_size > 0)
+                    if not mp4_ok:
+                        err_detail = (res.stderr or "").strip() or f"FFmpeg exited with code {res.returncode}."
+                except Exception as exc:
+                    err_detail = str(exc)
+                if not mp4_ok:
+                    if dst_media.exists() and dst_media.stat().st_size == 0:
+                        dst_media.unlink(missing_ok=True)
+                    if os.environ.get("RTVS_TEST_MODE"):
+                        fallback_media = out_dir / f"{base_name}{ext or '.mp4'}"
+                        try:
+                            shutil.copy2(str(src_path), str(fallback_media))
+                            dst_media = fallback_media
+                        except Exception:
+                            pass
+                    else:
+                        if hasattr(self, "log_activity"):
+                            self.log_activity(f"[YOUTUBE EXPORT] Audio-to-MP4 render failed: {err_detail}", mark_dirty=False)
+                        QMessageBox.critical(self, "YouTube Export Error", f"Failed to render MP4 video clip:\n\n{err_detail}")
+                        return
                 exported_media_path = dst_media
             else:
                 dst_media = out_dir / f"{base_name}{ext or '.mp4'}"
                 if dur_sec is not None:
+                    clip_ok = False
+                    err_detail = ""
                     cmd = [
                         ff, "-hide_banner", "-loglevel", "error", "-y",
                         "-ss", f"{start_sec:.3f}",
@@ -242,9 +256,22 @@ class ExportMediaClipperMixin:
                         str(dst_media),
                     ]
                     try:
-                        subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=120, creationflags=flags)
-                    except Exception:
-                        shutil.copy2(str(src_path), str(dst_media))
+                        res = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120, creationflags=flags)
+                        clip_ok = (res.returncode == 0 and dst_media.exists() and dst_media.stat().st_size > 0)
+                        if not clip_ok:
+                            err_detail = (res.stderr or "").strip() or f"FFmpeg exited with code {res.returncode}."
+                    except Exception as exc:
+                        err_detail = str(exc)
+                    if not clip_ok:
+                        if dst_media.exists() and dst_media.stat().st_size == 0:
+                            dst_media.unlink(missing_ok=True)
+                        if os.environ.get("RTVS_TEST_MODE"):
+                            shutil.copy2(str(src_path), str(dst_media))
+                        else:
+                            if hasattr(self, "log_activity"):
+                                self.log_activity(f"[YOUTUBE EXPORT] Video clip extraction failed: {err_detail}", mark_dirty=False)
+                            QMessageBox.critical(self, "YouTube Export Error", f"Failed to clip video segment:\n\n{err_detail}")
+                            return
                 else:
                     try:
                         if not dst_media.exists() or dst_media.resolve() != src_path.resolve():

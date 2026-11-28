@@ -254,7 +254,28 @@ class CheckUpdateDialog(QDialog):
             pass
         self.start_check()
 
+    def _stop_check_worker(self):
+        worker = getattr(self, "check_worker", None)
+        if worker is None:
+            return
+        self.check_worker = None
+        for sig in (worker.releases_loaded, worker.update_available, worker.up_to_date, worker.error):
+            try:
+                sig.disconnect()
+            except Exception:
+                pass
+        try:
+            if worker.isRunning():
+                worker.requestInterruption()
+                worker.setParent(None)
+                _DETACHED_UPDATE_WORKERS.add(worker)
+                worker.finished.connect(lambda w=worker: _DETACHED_UPDATE_WORKERS.discard(w))
+                worker.finished.connect(worker.deleteLater)
+        except RuntimeError:
+            pass
+
     def start_check(self):
+        self._stop_check_worker()
         chan = get_update_channel()
         if hasattr(self, "channel_combo") and self.channel_combo:
             chan = self.channel_combo.currentData() or chan
@@ -401,7 +422,7 @@ class CheckUpdateDialog(QDialog):
             updates_dir = get_app_data_dir() / "updates"
             existing_file = (updates_dir / Path(asset_name).name).resolve() if asset_name else None
             expected_size = int(self.asset_info.get("size", 0))
-            is_cached = bool(existing_file and existing_file.is_file() and (expected_size <= 0 or existing_file.stat().st_size >= expected_size * 0.95))
+            is_cached = bool(existing_file and existing_file.is_file() and (expected_size <= 0 or existing_file.stat().st_size == expected_size))
 
             if is_current:
                 self.downloaded_path = str(existing_file) if is_cached else None
@@ -558,7 +579,30 @@ class CheckUpdateDialog(QDialog):
         if not self.downloaded_path:
             return
 
-        is_verified = getattr(self.download_worker, "checksum_verified", True)
+        is_verified = bool(getattr(self.download_worker, "checksum_verified", False))
+        if not is_verified and self.download_worker is None and getattr(self, "release_info", None):
+            try:
+                from updater_core import _find_release_checksum
+                import hashlib
+                pkg_path = Path(self.downloaded_path)
+                expected_sha = _find_release_checksum(self.release_info, pkg_path.name)
+                if expected_sha and pkg_path.is_file():
+                    h = hashlib.sha256()
+                    with open(pkg_path, "rb") as fh:
+                        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                            h.update(chunk)
+                    if h.hexdigest().lower() != expected_sha.lower():
+                        pkg_path.unlink(missing_ok=True)
+                        self.downloaded_path = None
+                        QMessageBox.critical(
+                            self,
+                            "Corrupted Update Package",
+                            f"The cached update package ({pkg_path.name}) failed SHA-256 verification and has been removed.\n\nPlease download it again.",
+                        )
+                        return
+                    is_verified = True
+            except Exception:
+                pass
         if not is_verified:
             warn = QMessageBox.warning(
                 self,

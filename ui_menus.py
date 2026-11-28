@@ -139,7 +139,7 @@ class UiMenusMixin:
 
         close_proj_act = QAction("&Close Project", self)
         close_proj_act.setShortcut(QKeySequence.Close)
-        close_proj_act.triggered.connect(self.close_project)
+        close_proj_act.triggered.connect(lambda _checked=False: self.close_project(prompt=True))
         self.close_proj_action = close_proj_act
         file_menu.addAction(close_proj_act)
 
@@ -148,7 +148,7 @@ class UiMenusMixin:
         # 3. Project Persistence
         self.save_action = QAction("&Save Project", self)
         self.save_action.setShortcut(QKeySequence.Save)
-        self.save_action.triggered.connect(self.save_project)
+        self.save_action.triggered.connect(lambda _checked=False: self.save_project(force=True))
         file_menu.addAction(self.save_action)
 
         self.save_as_action = QAction("Save Project &As...", self)
@@ -652,7 +652,7 @@ class UiMenusMixin:
 
         update_act = QAction("Check for &Updates...", self)
         update_act.setShortcut(platform_seq("Ctrl+Alt+U"))
-        update_act.triggered.connect(self.check_for_updates)
+        update_act.triggered.connect(lambda _checked=False: self.check_for_updates(interactive=True))
         self.update_action = update_act
         help_menu.addAction(update_act)
 

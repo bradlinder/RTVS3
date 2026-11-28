@@ -147,18 +147,8 @@ def get_timeline_hover_info(canvas: Any, pos_x: float, pos_y: float, width: int)
         status_text = f"{title} — {edge_type.capitalize()} Boundary (Right-click and drag to adjust)"
         return tooltip_text, status_text
 
-    # Story body hover
+    # Active selection region hover (right-click timeline drag selection or transcript text selection)
     time_at_cursor = canvas.x_to_time(pos_x, width)
-    story_idx = find_story_at_time(canvas, time_at_cursor)
-    if story_idx is not None and 0 <= story_idx < len(getattr(canvas, "stories", [])):
-        story = canvas.stories[story_idx]
-        dur = max(0.0, float(story.end) - float(story.start))
-        clock_dur = format_clock_duration(dur, include_millis=True)
-        tooltip_text = f"Segment #{story_idx+1}: {story.title}\n{format_time(story.start)} – {format_time(story.end)} (Duration: {clock_dur})"
-        status_text = f"Segment #{story_idx+1}: {story.title} [{format_time(story.start)} – {format_time(story.end)}] (Duration: {clock_dur})"
-        return tooltip_text, status_text
-
-    # Selection region hover
     sel_start = getattr(canvas, "selection_start", None)
     sel_end = getattr(canvas, "selection_end", None)
     if sel_start is not None and sel_end is not None:
@@ -170,6 +160,27 @@ def get_timeline_hover_info(canvas: Any, pos_x: float, pos_y: float, width: int)
             tooltip_text = f"Selection: {clock_dur}\n{format_time(s)} – {format_time(e)}"
             status_text = f"Selection: {clock_dur} [{format_time(s)} – {format_time(e)}]"
             return tooltip_text, status_text
+    else:
+        tr_range = getattr(canvas, "transcript_selection_range", None)
+        if tr_range is not None and len(tr_range) >= 2 and tr_range[0] is not None and tr_range[1] is not None:
+            s = min(float(tr_range[0]), float(tr_range[1]))
+            e = max(float(tr_range[0]), float(tr_range[1]))
+            if (e - s) >= 0.05 and s <= time_at_cursor <= e:
+                sel_dur = max(0.0, e - s)
+                clock_dur = format_clock_duration(sel_dur, include_millis=True)
+                tooltip_text = f"Transcript Selection: {clock_dur}\n{format_time(s)} – {format_time(e)}"
+                status_text = f"Transcript selection: {clock_dur} [{format_time(s)} – {format_time(e)}]"
+                return tooltip_text, status_text
+
+    # Story body hover
+    story_idx = find_story_at_time(canvas, time_at_cursor)
+    if story_idx is not None and 0 <= story_idx < len(getattr(canvas, "stories", [])):
+        story = canvas.stories[story_idx]
+        dur = max(0.0, float(story.end) - float(story.start))
+        clock_dur = format_clock_duration(dur, include_millis=True)
+        tooltip_text = f"Segment #{story_idx+1}: {story.title}\n{format_time(story.start)} – {format_time(story.end)} (Duration: {clock_dur})"
+        status_text = f"Segment #{story_idx+1}: {story.title} [{format_time(story.start)} – {format_time(story.end)}] (Duration: {clock_dur})"
+        return tooltip_text, status_text
 
     return "", ""
 

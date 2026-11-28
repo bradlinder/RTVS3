@@ -594,7 +594,17 @@ class PlaybackControllerMixin:
             return
 
         master_vol = getattr(self, "master_volume", 1.0)
-        if hasattr(self, "settings_store") and str(self.settings_store.value("apply_boost_playback", "false")).lower() in {"1", "true", "yes"}:
+        boost_enabled = False
+        if hasattr(self, "settings_store"):
+            import time as _time
+            now_mono = _time.monotonic()
+            cached = getattr(self, "_boost_playback_cache", None)
+            if cached is not None and (now_mono - cached[1]) < 0.5:
+                boost_enabled = cached[0]
+            else:
+                boost_enabled = str(self.settings_store.value("apply_boost_playback", "false")).lower() in {"1", "true", "yes"}
+                self._boost_playback_cache = (boost_enabled, now_mono)
+        if boost_enabled:
             proj_meta = getattr(self, "project_metadata", None)
             if isinstance(proj_meta, dict):
                 norm_info = proj_meta.get("audio_normalization", {})

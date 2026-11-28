@@ -494,6 +494,7 @@ class SpeakerManagerDialog(QDialog):
         btn_row.addWidget(close_btn)
         layout.addLayout(btn_row)
 
+        self._save_pending = False
         self._save_debounce_timer = QTimer(self)
         self._save_debounce_timer.setSingleShot(True)
         self._save_debounce_timer.setInterval(500)
@@ -501,15 +502,22 @@ class SpeakerManagerDialog(QDialog):
 
     def _schedule_debounced_save(self):
         """Schedule a debounced full-project save 500ms after the last speaker rename."""
+        self._save_pending = True
         if getattr(self, "_save_debounce_timer", None) is not None:
             self._save_debounce_timer.start(500)
 
     def _flush_debounced_save(self):
         """Immediately execute any pending debounced project save."""
+        if not getattr(self, "_save_pending", False):
+            return
+        self._save_pending = False
         if hasattr(self, "_save_debounce_timer") and self._save_debounce_timer is not None and self._save_debounce_timer.isActive():
             self._save_debounce_timer.stop()
-            if self.main_win and hasattr(self.main_win, "save_project"):
-                self.main_win.save_project()
+        if self.main_win:
+            if getattr(self.main_win, "project_file", None) and hasattr(self.main_win, "save_project"):
+                self.main_win.save_project(force=True)
+            elif hasattr(self.main_win, "mark_project_dirty"):
+                self.main_win.mark_project_dirty("Speaker renamed")
 
     def _populate(self):
         self._is_populating = True
@@ -748,6 +756,8 @@ class SpeakerManagerDialog(QDialog):
 
         if before_state is not None and hasattr(self.main_win, "_commit_project_state_change"):
             self.main_win._commit_project_state_change(before_state, f"Rename Speaker: {current_name} → {target}")
+        if hasattr(self.main_win, "mark_project_dirty"):
+            self.main_win.mark_project_dirty("Rename speaker")
 
         self.main_win.render_transcript()
         try:
