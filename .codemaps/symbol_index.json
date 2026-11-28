@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-28 21:36:05",
+  "generated_at": "2026-11-28 22:01:50",
   "total_files": 211,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 684,
-      "summary": "Radio & TV Segmenter \u2014 v3.10.41-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.10.42-beta",
       "exports": null,
       "classes": [
         {
@@ -20706,7 +20706,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.10.41-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.10.42-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

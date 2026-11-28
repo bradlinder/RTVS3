@@ -3,8 +3,8 @@ Radio & TV Story Segmenter - Third-Party Notices and Licenses
 ===============================================================================
 
 This software bundles, links to, or interfaces with third-party open source
-libraries, models, and assets. Their respective copyright notices and license
-terms are reproduced below.
+libraries, models, external binaries, and assets. Their respective copyright
+notices and license terms are reproduced below.
 
 -------------------------------------------------------------------------------
 1. PySide6 / Qt 6
@@ -34,11 +34,22 @@ terms are reproduced below.
    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-   SOFTWARE.
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+   THE SOFTWARE.
 
 -------------------------------------------------------------------------------
-3. Silero VAD
+3. NVIDIA NeMo Parakeet TDT & FastConformer Models (ONNX Exports)
+   Models:  nvidia/parakeet-tdt-0.6b-v2, NVIDIA NeMo FastConformer CTC
+            (distributed as quantized ONNX exports via sherpa-onnx /
+            csukuangfj on Hugging Face)
+   License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+            https://creativecommons.org/licenses/by/4.0/
+            (NVIDIA NeMo framework / conversion scripts: Apache License 2.0)
+   Attribution: Original pre-trained ASR models by NVIDIA Corporation.
+   Downloaded on demand by the user at runtime; not bundled in the installer.
+-------------------------------------------------------------------------------
+
+4. Silero VAD
    License: MIT License
    Copyright (c) 2020 Silero Team
 
@@ -55,17 +66,19 @@ terms are reproduced below.
    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
 
 -------------------------------------------------------------------------------
-4. diarize, sherpa-onnx, WeSpeaker & onnxruntime
-   diarize:      License: Apache License, Version 2.0
-                 Copyright (c) 2024 FoxNoseTech
-   sherpa-onnx:  License: Apache License, Version 2.0
-                 Copyright (c) 2022-2024 Xiaomi Corporation / sherpa-onnx contributors
-   WeSpeaker:    License: Apache License, Version 2.0
-                 Copyright (c) 2022 WeSpeaker contributors
-   onnxruntime:  License: MIT License
-                 Copyright (c) Microsoft Corporation
+5. diarize, sherpa-onnx, WeSpeaker, wespeakerruntime & onnxruntime
+   diarize:          License: Apache License, Version 2.0
+                     Copyright (c) 2024 FoxNoseTech
+   sherpa-onnx:      License: Apache License, Version 2.0
+                     Copyright (c) 2022-2026 Xiaomi Corporation / sherpa-onnx contributors
+   WeSpeaker /
+   wespeakerruntime: License: Apache License, Version 2.0
+                     Copyright (c) 2022 WeSpeaker contributors
+   onnxruntime:      License: MIT License
+                     Copyright (c) Microsoft Corporation
 
-   Licensed under the Apache License, Version 2.0 (for diarize, sherpa-onnx, and WeSpeaker):
+   Licensed under the Apache License, Version 2.0 (for diarize, sherpa-onnx,
+   WeSpeaker, and wespeakerruntime):
        http://www.apache.org/licenses/LICENSE-2.0
 
    Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -73,13 +86,20 @@ terms are reproduced below.
    in the Software without restriction, subject to the conditions of the MIT License.
 
 -------------------------------------------------------------------------------
-5. Hugging Face Transformers, Tokenizers & Helsinki-NLP MarianMT
-   License: Apache License, Version 2.0
-   Copyright 2018-present The Hugging Face team and Helsinki-NLP contributors.
+6. Hugging Face Transformers, huggingface-hub, Tokenizers, SentencePiece,
+   Sacremoses & Helsinki-NLP MarianMT (Optional Translation Plugin Runtime)
+   Transformers /
+   huggingface-hub /
+   Tokenizers /
+   MarianMT:      License: Apache License, Version 2.0
+                  Copyright 2018-present The Hugging Face team and
+                  Helsinki-NLP contributors.
+   SentencePiece: License: Apache License, Version 2.0
+                  Copyright 2016 Google Inc.
+   Sacremoses:    License: MIT License
+                  Copyright (c) Liling Tan & Moses contributors.
 
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at:
+   Licensed under the Apache License, Version 2.0:
        http://www.apache.org/licenses/LICENSE-2.0
 
    Unless required by applicable law or agreed to in writing, software
@@ -89,50 +109,71 @@ terms are reproduced below.
    limitations under the License.
 
 -------------------------------------------------------------------------------
-6. FFmpeg
+7. PyTorch & torchaudio
+   License: BSD 3-Clause License
+   Copyright (c) 2016-present Facebook, Inc. / Meta Platforms, Inc. and
+   PyTorch contributors.
+   https://github.com/pytorch/pytorch/blob/main/LICENSE
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the copyright notices and
+   BSD 3-Clause conditions are met.
+
+-------------------------------------------------------------------------------
+8. FFmpeg
    License: LGPL v2.1+ / GPL v2+ (depending on build flags)
    Copyright (c) the FFmpeg developers.
    Radio & TV Story Segmenter executes FFmpeg as an external process.
    Source code for FFmpeg is available at https://ffmpeg.org.
 
 -------------------------------------------------------------------------------
-7. React, Vite, Tailwind CSS (Frontend UI / Web Components)
-   License: MIT License
-   React:        Copyright (c) Meta Platforms, Inc. and affiliates.
-   Vite:         Copyright (c) 2019-present Evan You & Vite Contributors.
-   Tailwind CSS: Copyright (c) Tailwind Labs, Inc.
-
-   Permission is hereby granted, free of charge, to any person obtaining a copy
-   of this software and associated documentation files.
-   (Standard MIT conditions apply as stated above.)
+9. yt-dlp (Optional On-Demand Binary for YouTube Plugin)
+   License: The Unlicense (Public Domain Dedication)
+   https://github.com/yt-dlp/yt-dlp
+   Radio & TV Story Segmenter's YouTube plugin downloads and executes the
+   standalone yt-dlp binary on demand as an external process.
 
 -------------------------------------------------------------------------------
-8. Iconography & Graphical Assets
-   - noun_electronicmedia_5929933.svg
-     Created via The Noun Project.
-     Licensed under Creative Commons Attribution 3.0 (CC BY 3.0 US).
-     https://creativecommons.org/licenses/by/3.0/us/
-     Attribution: "Electronic Media" icon from The Noun Project.
+10. NumPy, SciPy & scikit-learn
+    License: BSD 3-Clause License
+    NumPy:        Copyright (c) 2005-2026 NumPy Developers.
+    SciPy:        Copyright (c) 2001-2002 Enthought, Inc. 2003-2026 SciPy Developers.
+    scikit-learn: Copyright (c) 2007-2026 The scikit-learn developers.
+
+    Redistribution and use in source and binary forms, with or without modification,
+    are permitted provided that the copyright notices and BSD conditions are met.
 
 -------------------------------------------------------------------------------
-9. SciPy & scikit-learn
-   License: BSD 3-Clause License
-   SciPy:        Copyright (c) 2001-2002 Enthought, Inc. 2003-2024 SciPy Developers.
-   scikit-learn: Copyright (c) 2007-2024 The scikit-learn developers.
-
-   Redistribution and use in source and binary forms, with or without modification,
-   are permitted provided that the copyright notices and BSD conditions are met.
-
--------------------------------------------------------------------------------
-10. cryptography & keyring
-   cryptography: Dual-licensed under Apache License, Version 2.0 and BSD 3-Clause
-                 Copyright (c) Individual contributors.
-   keyring:      License: MIT License
-                 Copyright Jason R. Coombs and contributors.
+11. Document, Spellcheck, Audio, Networking & Desktop Utility Libraries
+    python-docx:    MIT License — Copyright (c) 2013 Steve Canny
+    pypdf:          BSD 3-Clause License — Copyright (c) Mathieu Fenniak & pypdf contributors
+    pyspellchecker: MIT License — Copyright (c) Tyler Barrus
+    soundfile:      BSD 3-Clause License — Copyright (c) Bastian Bechtold
+                    (interfaces with libsndfile, licensed under LGPL v2.1+)
+    psutil:         BSD 3-Clause License — Copyright (c) 2009 Giampaolo Rodola
+    requests:       Apache License, Version 2.0 — Copyright Kenneth Reitz & contributors
+    certifi:        Mozilla Public License 2.0 (MPL-2.0) — https://mozilla.org/MPL/2.0/
+    pywin32-ctypes: BSD 3-Clause License — Copyright (c) Enthought, Inc. (Windows)
+    pywinstyles:    MIT License — Copyright (c) Akash Bora (Windows)
 
 -------------------------------------------------------------------------------
-11. uv (Astral Software)
-   License: Dual-licensed under MIT License and Apache License, Version 2.0
-   Copyright (c) 2024 Astral Software Inc.
-   https://github.com/astral-sh/uv
+12. cryptography & keyring
+    cryptography: Dual-licensed under Apache License, Version 2.0 and BSD 3-Clause
+                  Copyright (c) Individual contributors.
+    keyring:      License: MIT License
+                  Copyright Jason R. Coombs and contributors.
+
+-------------------------------------------------------------------------------
+13. uv (Astral Software)
+    License: Dual-licensed under MIT License and Apache License, Version 2.0
+    Copyright (c) 2024 Astral Software Inc.
+    https://github.com/astral-sh/uv
+
+-------------------------------------------------------------------------------
+14. Iconography & Graphical Assets
+    - noun_electronicmedia_5929933.svg
+      Created via The Noun Project.
+      Licensed under Creative Commons Attribution 3.0 (CC BY 3.0 US).
+      https://creativecommons.org/licenses/by/3.0/us/
+      Attribution: "Electronic Media" icon from The Noun Project.
 ===============================================================================

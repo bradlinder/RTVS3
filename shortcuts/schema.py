@@ -270,7 +270,7 @@ SHORTCUT_DEFINITIONS: List[ShortcutDef] = [
         category="File & Project",
         default_seq="Ctrl+Alt+G",
         default_mac="Meta+Alt+G",
-        description="Configure CUDA, ROCm, or DirectML GPU hardware acceleration",
+        description="Configure optional NVIDIA CUDA GPU hardware acceleration (Windows)",
         attr_name="gpu_action",
     ),
     ShortcutDef(

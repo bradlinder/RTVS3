@@ -6,12 +6,13 @@ Radio & TV Segmenter is a cross-platform desktop application built with Python a
 
 ## Features
 
-* Automated Speech Transcription: Powered by faster-whisper (CTranslate2) with local Whisper models (tiny through large-v3) and fast `sherpa-onnx` Parakeet TDT support.
+* Automated Speech Transcription: Defaults to fast **NVIDIA Parakeet ONNX (`parakeet-onnx`)** via `sherpa-onnx` for English broadcasts (with automatic non-English fallback to **faster-whisper**), alongside local CTranslate2 Whisper models (`tiny` through `large-v3`) and FastConformer ONNX models.
 * Speaker Diarization & Station Voice Profiles: Uses Silero VAD + WeSpeaker ONNX (`wespeakerruntime`) to attribute speakers without heavy PyTorch dependencies in core, with persistent **Station Voice Profiles**, opt-in **Save to Station Voices**, and **Fix Speaker Names...** cleanup.
 * Bilingual Translation: Direct in-app Spanish/English translation using local Helsinki-NLP MarianMT / CTranslate2 models via an isolated plugin runtime.
-* Interactive Transcript Editor & Offline Spellcheck: Click-to-seek playback navigation, inline text correction, editorial comments (`Ctrl+M`), inline red-underline offline spellcheck with **Glossary & Custom Vocabulary** (`Ctrl+Alt+V`) allowlisting, and customizable font scaling.
+* Interactive Transcript Editor & Offline Spellcheck: Click-to-seek playback navigation, live selection duration readouts in the status bar and timeline hover, inline text correction, editorial comments (`Ctrl+M`), inline red-underline offline spellcheck with **Glossary & Custom Vocabulary** (`Ctrl+Alt+V`) allowlisting, and customizable font scaling.
 * Broadcast Loudness Probing & Normalization: Non-destructive EBU R128 / ITU BS.1770 loudness analysis (`Tools > Normalize Audio Loudness...`, `Ctrl+Alt+N`) and optional auto-boost.
-* Visual Waveform Timeline: Synchronized timeline with zoom up to 300x, scrub markers, region selection, configurable **Thumbnail Density** presets (`Standard (2 per min)` through `Extra High (16 per min)`) accessible in Preferences or by right-clicking anywhere on the timeline, and real-time audio fade curve previews.
+* Visual Waveform Timeline: Synchronized timeline with zoom up to 300x, scrub markers, region selection with live duration tooltips, configurable **Thumbnail Density** presets (`Standard (2 per min)` through `Extra High (16 per min)`) accessible in Preferences or by right-clicking anywhere on the timeline, and real-time audio fade curve previews.
+* Remote Episode Import & Media Cache Management: Import back-catalog episodes directly from YouTube (`File > Open Remote Episode > From YouTube Video...`, `Ctrl+Alt+Y`, via auto-managed `yt-dlp`) or published WordPress posts into a managed media cache, run media-only **Batch Processing** (`Ctrl+Shift+B`), and reclaim temporary workspace disk space asynchronously via **Tools > Clear Temporary Cache...**.
 * Hardware Acceleration: Optional NVIDIA CUDA acceleration (Windows) for faster-whisper transcription via an on-demand download, keeping the default application CPU-first and lightweight across platforms.
 * Multi-Format Publishing & Exports (with **Custom Selection** checkable sidebar for mixing **Full Episode** and any subset of segments):
   * Standard Subtitles (`SRT`, `VTT`) and Red Book CUE (`CUE`)
@@ -44,8 +45,8 @@ Linux / macOS:
 python3 -m venv venv
 source venv/bin/activate
 
-Install standard application requirements:
-pip install -r installer/requirements.txt
+Install standard application requirements (using the CPU PyTorch wheel index on Windows/Linux to avoid pulling a >1 GB CUDA build unnecessarily; macOS ignores this flag):
+pip install -r installer/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
 
 ### 3. GPU Hardware Acceleration (Optional - Windows NVIDIA)
 
@@ -73,7 +74,7 @@ Run_RadioTVSegmenter.bat
 
 1. Load Media: Drag and drop an audio or video file onto the timeline canvas, select **File > Open Media...** (`Ctrl+O`) or **File > Open Document...** (`Ctrl+Alt+O`), or import back-catalog episodes via **File > Open Remote Episode** (**From YouTube Video...** `Ctrl+Alt+Y` or **From Existing WordPress Post...**).
 2. Process Pipeline: Use **Tools > Multi-Stage Processing...** (`Ctrl+R` / `Cmd+R`) to run transcription, speaker detection, and automated segment detection in sequence, or run **Tools > Detect Segments...** (`Ctrl+Shift+A`) standalone with optional one-time threshold overrides via **Adjust Settings...**.
-3. Refine Segments: Highlight text in the transcript or drag region handles on the timeline, mark in/out points with `[` and `]`, or click **Add Segment**.
+3. Refine Segments: Highlight text in the transcript or drag region handles on the timeline (both display live selection duration and start/end times in the status bar and when hovering over the selection on the timeline), mark in/out points with `[` and `]`, or click **Add Segment**.
 
 ### REAPER DAW & Digital Audio Workstation Live Bridge
 
@@ -129,7 +130,7 @@ All keyboard shortcuts can be viewed at any time by pressing <kbd>F1</kbd> (or <
 | **File & Project** | Preferences... | `Ctrl+P` | `Cmd+P` | Open application settings, audio playback, theming, and shortcuts |
 | **File & Project** | Customize Keyboard Shortcuts... | `F8` | `F8` | Open Preferences directly on the Keyboard Shortcuts page |
 | **File & Project** | Manage Plugins & Add-ons... | `Ctrl+Shift+X` | `Cmd+Shift+X` | Enable, disable, or inspect external plugins and integrations |
-| **File & Project** | GPU Acceleration Settings... | `Ctrl+Alt+G` | `Cmd+Alt+G` | Configure CUDA, ROCm, or DirectML GPU hardware acceleration |
+| **File & Project** | GPU Acceleration Settings... | `Ctrl+Alt+G` | `Cmd+Alt+G` | Configure optional NVIDIA CUDA GPU hardware acceleration (Windows) |
 | **File & Project** | Exit Application | `Ctrl+Q` | `Cmd+Q` | Close the application |
 | **AI Pipeline & Tools** | Transcribe Audio... | `Ctrl+T` | `Cmd+T` | Run automated speech-to-text transcription on loaded media |
 | **AI Pipeline & Tools** | Detect Speakers (Diarization)... | `Ctrl+D` | `Cmd+D` | Perform speaker diarization and voice cluster detection |
@@ -212,19 +213,25 @@ The web preview in Google AI Studio runs via the zero-dependency `node server.js
 
 Radio & TV Segmenter is released under the MIT License.
 
-This application incorporates or interfaces with several open source libraries and pre-trained models:
+This application incorporates or interfaces with several open source libraries, external tools, and pre-trained models:
 
-* faster-whisper & CTranslate2: MIT License
-* diarize: Apache 2.0 License (FoxNoseTech)
-* Silero VAD: MIT License
-* WeSpeaker & sherpa-onnx: Apache 2.0 License
-* onnxruntime: MIT License
-* Hugging Face Transformers & MarianMT (Translation Plugin): Apache 2.0 License
-* uv (Isolated Python & Dependency Packaging): MIT / Apache 2.0 License (Astral Software)
 * PySide6 / Qt 6: LGPL v3 / Commercial
-* scipy & scikit-learn: BSD 3-Clause License
-* cryptography & keyring: Apache 2.0 / PSF License
+* faster-whisper & CTranslate2: MIT License
+* NVIDIA NeMo Parakeet TDT & FastConformer ONNX Models: CC BY 4.0 (downloaded on demand via `sherpa-onnx` / Hugging Face)
+* Silero VAD: MIT License
+* diarize: Apache 2.0 License (FoxNoseTech)
+* WeSpeaker, wespeakerruntime & sherpa-onnx: Apache 2.0 License
+* onnxruntime: MIT License
+* PyTorch & torchaudio: BSD 3-Clause License
+* Hugging Face Transformers, huggingface-hub, SentencePiece & MarianMT (Translation Plugin): Apache 2.0 License (Sacremoses: MIT)
+* NumPy, SciPy & scikit-learn: BSD 3-Clause License
+* python-docx, pyspellchecker & pywinstyles: MIT License
+* pypdf, soundfile (libsndfile: LGPL v2.1+), psutil & pywin32-ctypes: BSD 3-Clause License
+* requests (Apache 2.0) & certifi (MPL-2.0)
+* cryptography (Apache 2.0 / BSD 3-Clause) & keyring (MIT)
+* uv (Isolated Python & Dependency Packaging): MIT / Apache 2.0 License (Astral Software)
 * FFmpeg: LGPL v2.1+ / GPL v2+ (executed externally)
+* yt-dlp: The Unlicense (downloaded on demand and executed externally by the YouTube plugin)
 
 For full license texts and copyright acknowledgments, see NOTICES.txt or open Help -> Third-Party Licenses within the application.
 
