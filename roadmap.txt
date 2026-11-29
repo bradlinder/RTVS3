@@ -38,13 +38,13 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: Transcript Selection Duration Readout & Timeline Hover Parity (`timeline_snap.py`, `transcript_selection_mixin.py`, `transcript_story.py`, `diagnostics/editor_story_ui_tests.py`) [x] [COMPLETED in v3.10.41-beta]
-   [x] 1.1 Live Status Bar Selection Duration (`transcript_story.py`, `transcript_selection_mixin.py`): Updated single transcript selections to show `Transcript selection: <duration> [<start> – <end>]` live while dragging and on release, updated multi-selection ("Keep" mode) to display the merged non-overlapping total duration and span across sections, and omitted fabricated fallback durations on untimed documents.
-   [x] 1.2 Timeline Hover Parity & Regression Tests (`timeline_snap.py`, `diagnostics/editor_story_ui_tests.py`): Updated `get_timeline_hover_info()` to show `Transcript Selection: <duration>\n<start> – <end>` tooltips and status readouts when hovering over `transcript_selection_range` (including over existing story bodies), and expanded Test #71 with standalone, overlapping, single, and multi-selection regression checks.
+1. Immediate Predecessor Release: Licensing Attributions, README Sync & Windows Installer License Packaging (`NOTICES.txt`, `README.md`, `shortcuts/schema.py`, `installer/Windows/RadioTVStorySegmenter.iss`) [x] [COMPLETED in v3.10.42-beta]
+   [x] 1.1 Third-Party Notices & Model Attributions (`NOTICES.txt`): Added NVIDIA NeMo Parakeet TDT / FastConformer CC-BY-4.0 attribution, PyTorch / torchaudio, NumPy, document/spellcheck/audio/utility packages (`python-docx`, `pypdf`, `pyspellchecker`, `soundfile`, `psutil`, `requests`, `certifi`, `pywin32-ctypes`, `pywinstyles`, `wespeakerruntime`), `yt-dlp`, `SentencePiece`, and `Sacremoses`; removed obsolete React / Vite / Tailwind CSS notice.
+   [x] 1.2 README, Shortcut & Installer Packaging Sync (`README.md`, `shortcuts/schema.py`, `installer/Windows/RadioTVStorySegmenter.iss`): Added CPU PyTorch wheel index flag to source install instructions, documented Parakeet ONNX default ASR and recent features, aligned GPU shortcut text, synced README notices with `NOTICES.txt`, and copied `LICENSE` alongside `NOTICES.txt` in the Windows installer.
 
-2. Active Release: Licensing Attributions, README Sync & Windows Installer License Packaging (`NOTICES.txt`, `README.md`, `shortcuts/schema.py`, `installer/Windows/RadioTVStorySegmenter.iss`) [x] [COMPLETED in v3.10.42-beta]
-   [x] 2.1 Third-Party Notices & Model Attributions (`NOTICES.txt`): Added NVIDIA NeMo Parakeet TDT / FastConformer CC-BY-4.0 attribution, PyTorch / torchaudio, NumPy, document/spellcheck/audio/utility packages (`python-docx`, `pypdf`, `pyspellchecker`, `soundfile`, `psutil`, `requests`, `certifi`, `pywin32-ctypes`, `pywinstyles`, `wespeakerruntime`), `yt-dlp`, `SentencePiece`, and `Sacremoses`; removed obsolete React / Vite / Tailwind CSS notice.
-   [x] 2.2 README, Shortcut & Installer Packaging Sync (`README.md`, `shortcuts/schema.py`, `installer/Windows/RadioTVStorySegmenter.iss`): Added CPU PyTorch wheel index flag to source install instructions, documented Parakeet ONNX default ASR and recent features, aligned GPU shortcut text, synced README notices with `NOTICES.txt`, and copied `LICENSE` alongside `NOTICES.txt` in the Windows installer.
+2. Active Release: Stable Release v3.11.0 — Consolidated Highlights, Installer Hygiene & Plugin Promotion (`build_installer.py`, `plugins/wordpress/manifest.json`, `plugins/youtube/manifest.json`, `CHANGELOG.md`) [x] [COMPLETED in v3.11.0]
+   [x] 2.1 Installer Bundle Hygiene (`build_installer.py`): Excluded internal developer `docs/audit/` directory from PyInstaller `--add-data` and `shutil.copytree()` outputs so packaged installers contain only end-user documentation and guides.
+   [x] 2.2 Plugin Stable Promotion & Release Rollup (`plugins/wordpress/`, `plugins/youtube/`, `CHANGELOG.md`): Promoted `wordpress` and `youtube` manifests and repackaged `.rtvs-addon` archives to `3.11.0`, consolidated user-facing v3.11.0 release notes, synchronized all core version locations, and created local `v3.11.0-stable` snapshot and `stable` branch.
 
 3. Deferred Milestone: Domain Separation & Purpose-Driven Monolithic File Modularization [-] [IN-PROGRESS]
    - *Purpose*: Systematic architectural refactoring prioritizing **file purpose, single responsibility, and domain cohesion** alongside line count reduction (<800 lines target, 1,000 lines ceiling), systematically decoupling grandfathered multi-domain monoliths into focused submodules with 100% backward-compatible facade re-exports.
@@ -100,21 +100,21 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: TRANSCRIPT SELECTION DURATION READOUT & TIMELINE HOVER PARITY (`timeline_snap.py`, `transcript_selection_mixin.py`, `transcript_story.py`, `diagnostics/editor_story_ui_tests.py`):
-- Purpose: Match timeline selection duration readouts for transcript text selections in the bottom status bar and on timeline hover.
-- Target Release: v3.10.41-beta (Immediate Predecessor Release)
-- Technical References: `timeline_snap.py`, `transcript_selection_mixin.py`, `transcript_story.py`, `diagnostics/editor_story_ui_tests.py`.
-- Implementation Details:
-  * [x] Status Bar Duration & Merged Multi-Selection Total (`transcript_story.py`, `transcript_selection_mixin.py`): Live duration + start/end readout while dragging and after selection completion, merged non-overlapping multi-selection totals, and untimed-document guards.
-  * [x] Timeline Hover Over `transcript_selection_range` (`timeline_snap.py`): Displays `Transcript Selection: <duration>\n<start> – <end>` on hover (including over existing story bodies), covered by Test #71.
-
-2. ACTIVE RELEASE: LICENSING ATTRIBUTIONS, README SYNC & WINDOWS INSTALLER LICENSE PACKAGING (`NOTICES.txt`, `README.md`, `shortcuts/schema.py`, `installer/Windows/RadioTVStorySegmenter.iss`):
-- Purpose: Keep third-party legal notices, README setup/feature documentation, and Windows installer license bundling accurate for the current v3.10.42-beta codebase.
-- Target Release: v3.10.42-beta (Active Release)
+1. IMMEDIATE PREDECESSOR RELEASE: LICENSING ATTRIBUTIONS, README SYNC & WINDOWS INSTALLER LICENSE PACKAGING (`NOTICES.txt`, `README.md`, `shortcuts/schema.py`, `installer/Windows/RadioTVStorySegmenter.iss`):
+- Purpose: Keep third-party legal notices, README setup/feature documentation, and Windows installer license bundling accurate before the v3.11.0 stable cut.
+- Target Release: v3.10.42-beta (Immediate Predecessor Release)
 - Technical References: `NOTICES.txt`, `README.md`, `shortcuts/schema.py`, `installer/Windows/RadioTVStorySegmenter.iss`.
 - Implementation Details:
   * [x] Complete `NOTICES.txt` Attributions: Added NVIDIA NeMo Parakeet / FastConformer CC-BY-4.0 notice, bundled Python/audio/document/spellcheck libraries, PyTorch/torchaudio, `yt-dlp`, `SentencePiece`, and `Sacremoses`; removed obsolete React/Vite/Tailwind section.
-  * [x] Documentation & Packaging Alignment: Updated `README.md` (`pip install` CPU wheel index, Parakeet ONNX default, recent features, third-party notices), aligned `gpu_settings` shortcut description in `shortcuts/schema.py`, and included `LICENSE` in `RadioTVStorySegmenter.iss`.
+  * [x] Documentation & Packaging Alignment: Updated `README.md`, aligned `gpu_settings` shortcut description in `shortcuts/schema.py`, and included `LICENSE` in `RadioTVStorySegmenter.iss`.
+
+2. ACTIVE RELEASE: STABLE RELEASE v3.11.0 — CONSOLIDATED HIGHLIGHTS, INSTALLER HYGIENE & PLUGIN PROMOTION (`build_installer.py`, `plugins/wordpress/manifest.json`, `plugins/youtube/manifest.json`, `CHANGELOG.md`):
+- Purpose: Finalize the v3.11.0 stable release with clean end-user installer packaging, stable-versioned WordPress/YouTube `.rtvs-addon` archives, consolidated release notes, and local `stable` snapshot/branch parity.
+- Target Release: v3.11.0 (Active Stable Release)
+- Technical References: `build_installer.py`, `plugins/wordpress/manifest.json`, `plugins/youtube/manifest.json`, `CHANGELOG.md`, `snapshot_manager.py`.
+- Implementation Details:
+  * [x] Installer Docs Hygiene (`build_installer.py`): Excluded internal `docs/audit/` developer reports from PyInstaller `--add-data` and `shutil.copytree()` bundling.
+  * [x] Plugin Stable Promotion & Snapshot (`plugins/wordpress/`, `plugins/youtube/`, `snapshot_manager.py`): Promoted `wordpress` and `youtube` manifests/archives to `3.11.0`, consolidated user-facing v3.11.0 notes in `CHANGELOG.md`, bumped core version to `3.11.0`, and created the local `v3.11.0-stable` snapshot and `stable` branch.
 
 3. DEFERRED MILESTONE: DOMAIN SEPARATION & PURPOSE-DRIVEN MONOLITHIC FILE MODULARIZATION:
 - Purpose: Systematic architectural refactoring ordered by **safety and payoff** — prioritizing low-blast-radius monoliths and SRP fixes first (`3.1`), moderate-risk monoliths and warning-zone files second (`3.2`), and deferring higher-risk core, subprocess, and interactive canvas modules (`3.3`) unless actively modifying them with frozen-build verification.

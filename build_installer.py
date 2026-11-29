@@ -44,7 +44,7 @@ try:
 except ImportError as e:
     print(f"[BUILD] Warning: Could not import prs_shared ({e}), using fallback values")
     APP_DISPLAY_NAME = "Radio & TV Segmenter"
-    PROJECT_VERSION = "3.10.42-beta"
+    PROJECT_VERSION = "3.11.0"
 except Exception as e:
     print(f"[BUILD] Unexpected error importing prs_shared: {type(e).__name__}: {e}")
     raise
@@ -218,8 +218,13 @@ def main() -> None:
         doc_file = ROOT / doc
         if doc_file.exists():
             doc_flags.extend(["--add-data", f"{doc_file}{os.pathsep}."])
-    if (ROOT / "docs").exists():
-        doc_flags.extend(["--add-data", f"{ROOT / 'docs'}{os.pathsep}docs"])
+    docs_root = ROOT / "docs"
+    if docs_root.exists():
+        for doc_entry in sorted(docs_root.iterdir()):
+            if doc_entry.name == "audit":
+                continue
+            dest_rel = f"docs/{doc_entry.name}" if doc_entry.is_dir() else "docs"
+            doc_flags.extend(["--add-data", f"{doc_entry}{os.pathsep}{dest_rel}"])
     if (ROOT / "scripts" / "reaper").exists():
         doc_flags.extend(["--add-data", f"{ROOT / 'scripts' / 'reaper'}{os.pathsep}scripts/reaper"])
 
@@ -297,15 +302,16 @@ def main() -> None:
                 resources_bundle.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(doc_file, resources_bundle / doc)
 
-    # Bundle documentation and user guides directly into the application directory
+    # Bundle documentation and user guides directly into the application directory (excluding internal dev audits)
     docs_source = ROOT / "docs"
     docs_dest = app_root / "docs"
     if docs_source.exists():
-        shutil.copytree(docs_source, docs_dest, dirs_exist_ok=True)
+        docs_ignore = shutil.ignore_patterns("audit")
+        shutil.copytree(docs_source, docs_dest, dirs_exist_ok=True, ignore=docs_ignore)
         print(f"[BUILD] Bundled documentation & user guides into {docs_dest}")
         if sys.platform == "darwin":
             resources_docs = app_root.parent / "Resources" / "docs"
-            shutil.copytree(docs_source, resources_docs, dirs_exist_ok=True)
+            shutil.copytree(docs_source, resources_docs, dirs_exist_ok=True, ignore=docs_ignore)
 
     # Bundle REAPER ReaScript Lua companion scripts into the application directory
     reaper_scripts_source = ROOT / "scripts" / "reaper"
