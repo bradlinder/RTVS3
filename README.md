@@ -1,5 +1,7 @@
 # Radio & TV Segmenter v3
 
+![Radio & TV Segmenter v3](docs/images/hero_screenshot.jpg)
+
 Radio & TV Segmenter is a cross-platform desktop application built with Python and PySide6. Designed for broadcast journalists, audio producers, podcasters, and researchers, it transcribes long-form audio and video recordings, labels distinct speakers, translates text across languages, and segments programs into independent, publishable segments.
 
 ---
