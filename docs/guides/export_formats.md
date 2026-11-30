@@ -50,12 +50,12 @@ Rather than manually exporting files, you can copy selections directly from RTVS
 - **Cockos REAPER Live Companion Bridge**:
   - Press standard **Ctrl+C** on any transcript or timeline selection in RTVS3.
   - In REAPER, trigger `Script: rtvs_reaper_companion.lua` (assignable to a shortcut) to paste the clip immediately at the edit cursor.
-  - Features zero-generation sample-accurate referencing of the master media, verbatim transcripts in **Item Notes (`P_NOTES`)**, speaker color coding, non-destructive fades, customizable take markers, and dynamic transcript auto-sync when clips are trimmed or split on the REAPER timeline.
+  - Features zero-generation sample-accurate referencing of the master media, verbatim transcripts in **Item Notes**, speaker color coding, non-destructive fades, customizable take markers, and dynamic transcript auto-sync when clips are trimmed or split on the REAPER timeline.
   - Includes an optional dockable ReaImGui browser (`rtvs_reaper_dock.lua`) for searching and inserting quotes live from within REAPER.
   - See the dedicated **[REAPER & DAW Live Bridge Guide](reaper_and_daw_integration.md)** for full step-by-step setup instructions.
 - **Universal Audio Clipboard for Other DAWs (Audition, Premiere, DaVinci Resolve)**:
   - Enable **Enable WAV audio clip rendering (Ctrl+Shift+C) for non-REAPER DAWs** under **Settings > Preferences... > External Audio & Video Editors**.
-  - Press **Ctrl+Shift+C** (or right-click and choose **Copy as Audio Clip**) to attach a lossless uncompressed WAV slice to the OS file clipboard (`CF_HDROP` / `text/uri-list`), allowing direct **Ctrl+V** pasting into Adobe Audition, Premiere Pro, DaVinci Resolve, and Pro Tools.
+  - Press **Ctrl+Shift+C** (or right-click and choose **Copy as Audio Clip**) to place a lossless uncompressed WAV slice onto your OS file clipboard, allowing direct **Ctrl+V** pasting into Adobe Audition, Premiere Pro, DaVinci Resolve, and Pro Tools.
 
 ### Timeline File Exports:
 - **Cockos REAPER Project (.rpp)**:

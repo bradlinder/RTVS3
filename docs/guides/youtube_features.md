@@ -55,7 +55,7 @@ When publishing articles about individual segments of a show, you can embed the 
 6. Choose **Embed Placement**:
    - **Top**: Places the video player above the transcript.
    - **Bottom**: Places the video player below the transcript.
-7. When exported to WordPress, RTVS3 generates a responsive 16:9 Gutenberg player that works smoothly on mobile devices and bypasses server-side oEmbed issues on scheduled or unlisted videos.
+7. When exported to WordPress, RTVS3 generates a responsive 16:9 player that scales cleanly on mobile devices and works reliably even on scheduled or unlisted videos.
 
 ---
 

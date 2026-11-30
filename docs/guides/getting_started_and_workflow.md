@@ -21,8 +21,8 @@ You can load media into RTVS3 in several ways:
 - **Video**: MP4, MOV, MKV, WEBM, AVI, WMV, MPEG, TS, M4V.
 
 When media is loaded:
-- RTVS3 automatically generates a multi-resolution waveform pyramid on the timeline.
-- For video files, a thumbnail filmstrip is generated along the timeline. Configure **Thumbnail Placement** (*Below* or *Above* waveform) and **Thumbnail Density** (**Standard (2 per min)**, **Detailed (4 per min)**, **High (8 per min)**, or **Extra High (16 per min)**—scaled automatically to video duration within safe memory caps) in **Settings > Preferences... > Playback & Timeline**, or right-click anywhere on the timeline (even over existing segments) to run **Regenerate Waveform** (**Ctrl+Shift+W**) or **Regenerate Video Thumbnails** (**Ctrl+Shift+T**).
+- RTVS3 automatically generates a visual waveform on the timeline.
+- For video files, a thumbnail filmstrip is generated along the timeline. Configure **Thumbnail Placement** (*Below* or *Above* waveform) and **Thumbnail Density** (**Standard (2 per min)**, **Detailed (4 per min)**, **High (8 per min)**, or **Extra High (16 per min)**) in **Settings > Preferences... > Playback & Timeline**, or right-click anywhere on the timeline (even over existing segments) to run **Regenerate Waveform** (**Ctrl+Shift+W**) or **Regenerate Video Thumbnails** (**Ctrl+Shift+T**).
 - Press **Ctrl+Shift+V** (**View > Timeline > Video Preview Window**) to open a floating video player that synchronizes with timeline scrubbing.
 - **Broadcast Loudness Normalization**: Press **Ctrl+Alt+N** (**Tools > Normalize Audio Loudness...**) to inspect EBU R128 / ITU BS.1770 metrics (Integrated LUFS, LRA, True Peak) with non-destructive boost preview, or configure automatic normalization in **Settings > Preferences... > Audio Settings**.
 
@@ -43,7 +43,7 @@ When media is loaded:
 RTVS3 uses state-of-the-art AI speech models running locally on your computer to convert spoken audio into aligned text.
 
 1. Click **Transcribe Audio...** (**Ctrl+T**) or **Detect Speakers...** (**Ctrl+D**), or launch the full pipeline via **Tools > Multi-Stage Processing...** (**Ctrl+R**).
-2. Choose your ASR engine and language (English, Spanish, or Auto-Detect): **faster-whisper** models (Tiny, Base, Small, Medium, Large) or **Parakeet TDT** (`sherpa-onnx`) for ultra-fast local English transcription.
+2. Choose your speech engine and language (English, Spanish, or Auto-Detect): **Parakeet ONNX** (the fast local English default, with automatic Whisper fallback for non-English speech) or **faster-whisper** models (Tiny, Base, Small, Medium, Large).
 3. Tune **Minimum Segment Length** and diarization defaults under **Settings > Preferences... > Detection**.
 4. The processing panel shows live progress through each stage:
    - **VAD (Voice Activity Detection)**: Isolates spoken speech from background silence or noise.
@@ -75,7 +75,7 @@ Press **Ctrl+Shift+A** (**Tools > Detect Segments...**). A lightweight confirmat
 
 ### Manual Segment Creation:
 1. Press `[` to mark a segment start and `]` to mark a segment end at the current playhead position.
-2. Or **right-click and drag** across any region on the timeline waveform to draw a selection, then right-click and choose **Add Segment from Selection**.
+2. Or highlight text in the transcript or **right-click and drag** across the timeline waveform (both show the selection's duration and start/end times in the status bar and when hovering over the selection on the timeline), then choose **Add Segment from Selection**.
 3. A new segment appears in the right-hand **Segments** panel.
 
 ### Adjusting Segment Boundaries & Fades:
@@ -90,4 +90,4 @@ Press **Ctrl+Shift+A** (**Tools > Detect Segments...**). A lightweight confirmat
 - **Unified Export Center**: Press **Ctrl+E** (**File > Export...**) to export split audio cuts, Word/PDF cue sheets, WordPress draft posts, or DAW timelines. Choose **Export Scope > Custom Selection** to reveal the checkable **Items to Export:** sidebar (**Full Episode** plus individual segments, with **Select All** and **Clear** controls) across every export destination.
 - **Copy YouTube Chapters**: Press **Ctrl+Shift+Y** (**File > Copy YouTube Chapters to Clipboard**) to copy formatted chapter markers instantly.
 - **Batch Processing Center**: Go to **Tools > Batch Processing...** (**Ctrl+Shift+B**) to queue and process multiple episodes or media files sequentially in the background.
-- **Settings, Shortcuts & Maintenance**: Customize hotkeys under **Settings > Customize Keyboard Shortcuts...** (**F8**), back up/restore settings via **Settings > Backup & Restore Settings...**, free cached waveforms/sidecars via **Tools > Clear Temporary Cache...**, inspect/cap/clear downloaded YouTube & WordPress episodes via **Tools > Manage Cached Remote Media...** (or **Settings > Preferences... > Cleanup Data**), or selectively reset open project data under **Edit > Clear / Purge Project Data...**.
+- **Settings, Shortcuts & Maintenance**: Customize hotkeys under **Settings > Customize Keyboard Shortcuts...** (**F8**), back up/restore settings via **Settings > Backup & Restore Settings...**, free cached waveforms and temporary files via **Tools > Clear Temporary Cache...**, inspect/cap/clear downloaded YouTube & WordPress episodes via **Tools > Manage Cached Remote Media...** (or **Settings > Preferences... > Cleanup Data**), or selectively reset open project data under **Edit > Clear / Purge Project Data...**.

@@ -343,12 +343,16 @@ class DiagnosticYouTubeImportCacheTestsMixin:
         readme_path = PROJECT_ROOT / "README.md"
         if readme_path.is_file():
             readme_text = readme_path.read_text(encoding="utf-8")
-            assert "Ctrl+Alt+Y" in readme_text
-            assert "Open Remote Episode" in readme_text
-            assert "Manage Cached Remote Media" in readme_text
-        assert "Open Remote Episode" in embedded_guides.get_embedded_guide("workflow")
-        assert "From YouTube Video" in embedded_guides.get_embedded_guide("video_shows")
-        assert "Managed Remote Media Cache" in embedded_guides.get_embedded_guide("youtube")
+            assert "docs/guides/getting_started_and_workflow.md" in readme_text
+            assert "docs/guides/youtube_features.md" in readme_text
+            assert "NOTICES.txt" in readme_text
+        wf_guide = embedded_guides.get_embedded_guide("workflow") or ""
+        vs_guide = embedded_guides.get_embedded_guide("video_shows") or ""
+        yt_guide = embedded_guides.get_embedded_guide("youtube") or ""
+        assert "Open Remote Episode" in wf_guide and "Ctrl+Alt+Y" in wf_guide
+        assert "Manage Cached Remote Media" in wf_guide
+        assert "From YouTube Video" in vs_guide
+        assert "Managed Remote Media Cache" in yt_guide and "Ctrl+Alt+Y" in yt_guide
 
         # 5. Core module NameError & MainWindow shortcut-binding regression guards
         import playback_preferences as _pp_mod
