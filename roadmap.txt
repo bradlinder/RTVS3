@@ -38,13 +38,14 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: Licensing Attributions, README Sync & Windows Installer License Packaging (`NOTICES.txt`, `README.md`, `shortcuts/schema.py`, `installer/Windows/RadioTVStorySegmenter.iss`) [x] [COMPLETED in v3.10.42-beta]
-   [x] 1.1 Third-Party Notices & Model Attributions (`NOTICES.txt`): Added NVIDIA NeMo Parakeet TDT / FastConformer CC-BY-4.0 attribution, PyTorch / torchaudio, NumPy, document/spellcheck/audio/utility packages (`python-docx`, `pypdf`, `pyspellchecker`, `soundfile`, `psutil`, `requests`, `certifi`, `pywin32-ctypes`, `pywinstyles`, `wespeakerruntime`), `yt-dlp`, `SentencePiece`, and `Sacremoses`; removed obsolete React / Vite / Tailwind CSS notice.
-   [x] 1.2 README, Shortcut & Installer Packaging Sync (`README.md`, `shortcuts/schema.py`, `installer/Windows/RadioTVStorySegmenter.iss`): Added CPU PyTorch wheel index flag to source install instructions, documented Parakeet ONNX default ASR and recent features, aligned GPU shortcut text, synced README notices with `NOTICES.txt`, and copied `LICENSE` alongside `NOTICES.txt` in the Windows installer.
+1. Immediate Predecessor Release: Stable Release v3.11.0 — Consolidated Highlights, Installer Hygiene & Plugin Promotion (`build_installer.py`, `plugins/wordpress/manifest.json`, `plugins/youtube/manifest.json`, `CHANGELOG.md`) [x] [COMPLETED in v3.11.0]
+   [x] 1.1 Installer Bundle Hygiene (`build_installer.py`): Excluded internal developer `docs/audit/` directory from PyInstaller `--add-data` and `shutil.copytree()` outputs so packaged installers contain only end-user documentation and guides.
+   [x] 1.2 Plugin Stable Promotion & Release Rollup (`plugins/wordpress/`, `plugins/youtube/`, `CHANGELOG.md`): Promoted `wordpress` and `youtube` manifests and repackaged `.rtvs-addon` archives to `3.11.0`, consolidated user-facing v3.11.0 release notes, synchronized all core version locations, and created local `v3.11.0-stable` snapshot and `stable` branch.
 
-2. Active Release: Stable Release v3.11.0 — Consolidated Highlights, Installer Hygiene & Plugin Promotion (`build_installer.py`, `plugins/wordpress/manifest.json`, `plugins/youtube/manifest.json`, `CHANGELOG.md`) [x] [COMPLETED in v3.11.0]
-   [x] 2.1 Installer Bundle Hygiene (`build_installer.py`): Excluded internal developer `docs/audit/` directory from PyInstaller `--add-data` and `shutil.copytree()` outputs so packaged installers contain only end-user documentation and guides.
-   [x] 2.2 Plugin Stable Promotion & Release Rollup (`plugins/wordpress/`, `plugins/youtube/`, `CHANGELOG.md`): Promoted `wordpress` and `youtube` manifests and repackaged `.rtvs-addon` archives to `3.11.0`, consolidated user-facing v3.11.0 release notes, synchronized all core version locations, and created local `v3.11.0-stable` snapshot and `stable` branch.
+2. Active Release: Streamlined GitHub README, Hero Screenshot & User Guide Cleanup (`README.md`, `docs/images/hero_screenshot.jpg`, `docs/guides/*.md`, `embedded_guides.py`, `diagnostics/youtube_import_cache_tests.py`) [x] [COMPLETED in v3.11.1]
+   [x] 2.1 Installer-First README & Hero Screenshot (`README.md`, `docs/images/hero_screenshot.jpg`): Replaced the verbose 240-line README with a concise ~85-line overview featuring the workspace hero screenshot, GitHub Releases download link, collapsible developer source-install instructions, and direct links to user guides, `LICENSE`, and `NOTICES.txt`.
+   [x] 2.2 User Guide Cleanup, Embedded Help Sync & Parity Guard (`docs/guides/*.md`, `embedded_guides.py`, `diagnostics/youtube_import_cache_tests.py`): Removed Mermaid flowcharts, "Architectural Overview" framing, raw HTML snippets, outdated macOS `AVPlayer` engineering notes, and internal API/clipboard jargon across all 6 user guides; resynced `embedded_guides.py`; and updated Test #78 documentation parity checks.
+   [x] 2.3 Retired Obsolete Local-AI Dev Files (`docs/README.md`, `README.md`, `AGENTS.md`): Removed `docs/VERSION_CONTROL_GUIDE.md` and orphaned `scripts/setup_local_ai.pyi` and cleaned up all references.
 
 3. Deferred Milestone: Domain Separation & Purpose-Driven Monolithic File Modularization [-] [IN-PROGRESS]
    - *Purpose*: Systematic architectural refactoring prioritizing **file purpose, single responsibility, and domain cohesion** alongside line count reduction (<800 lines target, 1,000 lines ceiling), systematically decoupling grandfathered multi-domain monoliths into focused submodules with 100% backward-compatible facade re-exports.
@@ -100,21 +101,22 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: LICENSING ATTRIBUTIONS, README SYNC & WINDOWS INSTALLER LICENSE PACKAGING (`NOTICES.txt`, `README.md`, `shortcuts/schema.py`, `installer/Windows/RadioTVStorySegmenter.iss`):
-- Purpose: Keep third-party legal notices, README setup/feature documentation, and Windows installer license bundling accurate before the v3.11.0 stable cut.
-- Target Release: v3.10.42-beta (Immediate Predecessor Release)
-- Technical References: `NOTICES.txt`, `README.md`, `shortcuts/schema.py`, `installer/Windows/RadioTVStorySegmenter.iss`.
-- Implementation Details:
-  * [x] Complete `NOTICES.txt` Attributions: Added NVIDIA NeMo Parakeet / FastConformer CC-BY-4.0 notice, bundled Python/audio/document/spellcheck libraries, PyTorch/torchaudio, `yt-dlp`, `SentencePiece`, and `Sacremoses`; removed obsolete React/Vite/Tailwind section.
-  * [x] Documentation & Packaging Alignment: Updated `README.md`, aligned `gpu_settings` shortcut description in `shortcuts/schema.py`, and included `LICENSE` in `RadioTVStorySegmenter.iss`.
-
-2. ACTIVE RELEASE: STABLE RELEASE v3.11.0 — CONSOLIDATED HIGHLIGHTS, INSTALLER HYGIENE & PLUGIN PROMOTION (`build_installer.py`, `plugins/wordpress/manifest.json`, `plugins/youtube/manifest.json`, `CHANGELOG.md`):
+1. IMMEDIATE PREDECESSOR RELEASE: STABLE RELEASE v3.11.0 — CONSOLIDATED HIGHLIGHTS, INSTALLER HYGIENE & PLUGIN PROMOTION (`build_installer.py`, `plugins/wordpress/manifest.json`, `plugins/youtube/manifest.json`, `CHANGELOG.md`):
 - Purpose: Finalize the v3.11.0 stable release with clean end-user installer packaging, stable-versioned WordPress/YouTube `.rtvs-addon` archives, consolidated release notes, and local `stable` snapshot/branch parity.
-- Target Release: v3.11.0 (Active Stable Release)
+- Target Release: v3.11.0 (Immediate Predecessor Release)
 - Technical References: `build_installer.py`, `plugins/wordpress/manifest.json`, `plugins/youtube/manifest.json`, `CHANGELOG.md`, `snapshot_manager.py`.
 - Implementation Details:
   * [x] Installer Docs Hygiene (`build_installer.py`): Excluded internal `docs/audit/` developer reports from PyInstaller `--add-data` and `shutil.copytree()` bundling.
   * [x] Plugin Stable Promotion & Snapshot (`plugins/wordpress/`, `plugins/youtube/`, `snapshot_manager.py`): Promoted `wordpress` and `youtube` manifests/archives to `3.11.0`, consolidated user-facing v3.11.0 notes in `CHANGELOG.md`, bumped core version to `3.11.0`, and created the local `v3.11.0-stable` snapshot and `stable` branch.
+
+2. ACTIVE RELEASE: STREAMLINED GITHUB README, HERO SCREENSHOT & USER GUIDE CLEANUP (`README.md`, `docs/images/hero_screenshot.jpg`, `docs/guides/*.md`, `embedded_guides.py`, `diagnostics/youtube_import_cache_tests.py`):
+- Purpose: Make the GitHub README and built-in user guides concise, installer-first, and free of raw Mermaid diagrams or developer implementation jargon.
+- Target Release: v3.11.1 (Active Release)
+- Technical References: `README.md`, `docs/images/hero_screenshot.jpg`, `docs/guides/*.md`, `embedded_guides.py`, `diagnostics/youtube_import_cache_tests.py`.
+- Implementation Details:
+  * [x] Installer-First README & Hero Screenshot (`README.md`, `docs/images/hero_screenshot.jpg`): Streamlined GitHub overview with hero screenshot, Releases link, collapsible developer instructions, and links to user guides and notices.
+  * [x] User Guides & Embedded Help Sync (`docs/guides/*.md`, `embedded_guides.py`, `diagnostics/youtube_import_cache_tests.py`): Cleaned all 6 user guides, resynced `embedded_guides.py`, and updated Test #78 parity assertions.
+  * [x] Retired Local-AI Dev Files (`docs/README.md`, `README.md`, `AGENTS.md`): Deleted `docs/VERSION_CONTROL_GUIDE.md` and `scripts/setup_local_ai.pyi` and removed all links/references.
 
 3. DEFERRED MILESTONE: DOMAIN SEPARATION & PURPOSE-DRIVEN MONOLITHIC FILE MODULARIZATION:
 - Purpose: Systematic architectural refactoring ordered by **safety and payoff** — prioritizing low-blast-radius monoliths and SRP fixes first (`3.1`), moderate-risk monoliths and warning-zone files second (`3.2`), and deferring higher-risk core, subprocess, and interactive canvas modules (`3.3`) unless actively modifying them with frozen-build verification.

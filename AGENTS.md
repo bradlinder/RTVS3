@@ -233,17 +233,9 @@ Instead, the agent MUST actively perform deep, adversarial code-level inspection
   - **Immediate (On-Change)**: Whenever modifying or adding public methods, classes, or exported interfaces in large modules (>800 lines), update the corresponding `.pyi` stub or run `python scripts/generate_pyi_stubs.py --file <path>`.
   - **Periodic Full Scan (Release / Version Bump Sync)**: During version bumps (`bump_version.py`), release audits, or snapshot creation, a full scan (`python scripts/generate_pyi_stubs.py --all` and `python scripts/generate_symbol_index.py`) runs automatically to ensure `.codemaps/symbol_index.json` and all 29 `.pyi` stubs remain 100% synchronized with zero drift.
 
-## 14. Version Control, AI Safety & Pre-Flight Gate Directive
-- **3-Tier Branching & AI Safety (`docs/VERSION_CONTROL_GUIDE.md`)**:
-  - The repository maintains three primary branch levels: `stable` (production releases), `beta` (pre-release candidate testing), and `dev` (active integration).
-  - All AI agents (local and cloud) MUST work exclusively in disposable task branches (`ai/<feature>` or `fix/<bug>`) branched from `dev`. Never execute AI work directly on `stable` or `main`.
-  - Consult `docs/VERSION_CONTROL_GUIDE.md` for standard workflows, emergency rollbacks (`git restore .`, `git reset --hard`), and promotion procedures.
-- **Reverse-Caller & Blast-Radius Tracing (`task_router.py --impact <symbol>`)**:
-  - Before modifying existing functions, methods, or signatures, run `python scripts/task_router.py --impact <symbol>` to inspect all AST definitions and caller sites across the codebase in <1s.
-- **One-Shot Context Bundling (`scripts/bundle_context.py <symbol>`)**:
-  - Use `python scripts/bundle_context.py <symbol>` to generate a token-bounded (~1,000-1,500 token) markdown bundle containing source slice, `.pyi` typing stub, caller sites, and targeted test command for copy-pasting into local AI chats.
+## 14. Version Control & Pre-Flight Gate Directive
 - **Pre-Flight Verification Gate (`scripts/dev_check.py`)**:
-  - Before committing or merging any task branch into `dev`, run `python scripts/dev_check.py` to verify syntax compilation, `.pyi` stub sync, preview sync, modular budget, and Tier 2 regression tests in <10s.
+  - Before committing or tagging releases, run `python scripts/dev_check.py` to verify Python syntax compilation, `.pyi` stub sync, zero-dependency preview sync, modular/SRP budget, Qt orphan-window/signal safety, Windows hygiene, archive/pipe safety, and change-aware regression tests.
 
 ## 15. Interaction Protocol: Consultation Before Action & One-Time Scope Discipline
 - **Consultation & Clarification Invariant (Questions Require Answers, Not Code Edits)**:

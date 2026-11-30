@@ -14,7 +14,6 @@ Welcome to the documentation library for Radio & TV Segmenter (RTVS3).
 | [Video Shows & YouTube Publishing](guides/video_shows_and_youtube_publishing.md) | End-to-end walkthrough for transcribing, segmenting, and publishing video shows with responsive 16:9 players. |
 | [REAPER & DAW Live Bridge](guides/reaper_and_daw_integration.md) | Real-time copy/paste bridge, trim/split auto-sync ReaScripts, and `Ctrl+Shift+C` universal WAV clipboard for Audition, Premiere, and Resolve. |
 | [Export Formats & DAW Integration](guides/export_formats.md) | Exporting split audio cuts with fades, Word/PDF documents, REAPER DAW projects, and NLE timeline interchange formats. |
-| [Version Control & Release Workflow](VERSION_CONTROL_GUIDE.md) | Standard Git branching workflows and release procedures for developers and maintainers. |
 
 ---
 

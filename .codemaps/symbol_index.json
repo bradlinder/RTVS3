@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-29 14:39:44",
+  "generated_at": "2026-11-30 02:25:17",
   "total_files": 211,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 684,
-      "summary": "Radio & TV Segmenter \u2014 v3.11.0",
+      "summary": "Radio & TV Segmenter \u2014 v3.11.1",
       "exports": null,
       "classes": [
         {
@@ -2916,7 +2916,7 @@
     },
     "diagnostics/youtube_import_cache_tests.py": {
       "path": "diagnostics/youtube_import_cache_tests.py",
-      "lines": 369,
+      "lines": 373,
       "summary": "Diagnostic tests for YouTube Episode Import, yt-dlp runner, Managed Remote Media Cache, and Shortcut/Guide sync.",
       "exports": [
         "DiagnosticYouTubeImportCacheTestsMixin"
@@ -2926,7 +2926,7 @@
           "name": "DiagnosticYouTubeImportCacheTestsMixin",
           "bases": [],
           "start_line": 10,
-          "end_line": 366,
+          "end_line": 370,
           "doc": "Automated verification mixin for YouTube import & Managed Remote Media Cache.",
           "methods": [
             {
@@ -2940,7 +2940,7 @@
               "name": "_test_managed_remote_media_cache_and_menu_shortcut_sync",
               "sig": "_test_managed_remote_media_cache_and_menu_shortcut_sync(self, item)",
               "start_line": 249,
-              "end_line": 366,
+              "end_line": 370,
               "doc": ""
             }
           ]
@@ -20706,7 +20706,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.11.0 \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.11.1 \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

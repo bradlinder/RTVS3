@@ -34,7 +34,7 @@ pip install -r installer/requirements.txt --extra-index-url https://download.pyt
 python RadioTVSegmenter.py
 ```
 
-For architecture notes and release procedures, see [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`docs/VERSION_CONTROL_GUIDE.md`](docs/VERSION_CONTROL_GUIDE.md).
+For architecture notes, see [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 </details>
 
