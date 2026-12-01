@@ -38,13 +38,12 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: Main Toolbar & Transcript Control Bar Polish (`ui_layout.py`, `processing.py`, `comment_widgets.py`) [x] [COMPLETED in v3.11.3]
-   [x] 1.1 Quick `Process Audio...` Button (`ui_layout.py`, `processing.py`): Added a `Process Audio...` button next to `Save Project` in the top controls bar to launch the Multi-Stage Processing options dialog (`Ctrl+R`), synchronized with `set_tools_actions_enabled()`.
-   [x] 1.2 Compact Find Buttons & Comments Count Badge (`ui_layout.py`, `comment_widgets.py`): Consolidated `Find Prev`/`Find Next` into compact `‹`/`›` buttons and added a live `Comments (N)` count badge to the `Comments` toggle button.
+1. Immediate Predecessor Release: Voice Profile Workflow & Modeless Manager Improvements (`voice_profile_ops_mixin.py`, `story_crud_mixin.py`, `processing.py`, `speaker_profiles_dialog.py`, `transcript_context_menu_mixin.py`) [x] [COMPLETED in v3.11.4]
+   [x] 1.1 Modeless Voice Profiles Manager (`voice_profile_ops_mixin.py`, `story_crud_mixin.py`): Converted `ManageVoiceProfilesDialog` to a non-modal floating window that raises if already open and closes cleanly on `close_project()`.
+   [x] 1.2 Auto-Match in `Process Audio...`, 2-Tier Match Review & Right-Click Assignment (`processing.py`, `speaker_profiles_dialog.py`, `transcript_context_menu_mixin.py`): Added an `Auto-match saved voice profiles` checkbox under `Detect Speakers`, upgraded profile matching to show 55%–74% possible matches + manual speaker-group assignment + optional embedding blending, and added `Assign Saved Voice Profile` to the transcript speaker context menu.
 
-2. Active Release: Voice Profile Workflow & Modeless Manager Improvements (`voice_profile_ops_mixin.py`, `story_crud_mixin.py`, `processing.py`, `speaker_profiles_dialog.py`, `transcript_context_menu_mixin.py`) [x] [COMPLETED in v3.11.4]
-   [x] 2.1 Modeless Voice Profiles Manager (`voice_profile_ops_mixin.py`, `story_crud_mixin.py`): Converted `ManageVoiceProfilesDialog` to a non-modal floating window that raises if already open and closes cleanly on `close_project()`.
-   [x] 2.2 Auto-Match in `Process Audio...`, 2-Tier Match Review & Right-Click Assignment (`processing.py`, `speaker_profiles_dialog.py`, `transcript_context_menu_mixin.py`): Added an `Auto-match saved voice profiles` checkbox under `Detect Speakers`, upgraded profile matching to show 55%–74% possible matches + manual speaker-group assignment + optional embedding blending, and added `Assign Saved Voice Profile` to the transcript speaker context menu.
+2. Active Release: File → New Window (`ui_menus.py`, `project_lifecycle.py`, `RadioTVSegmenter.py`) [x] [COMPLETED in v3.11.5]
+   [x] 2.1 Independent Window Launcher (`ui_menus.py`, `project_lifecycle.py`, `RadioTVSegmenter.py`): Added **File → New Window** (`Ctrl+Shift+N`) to spawn an independent OS process with `--new-window` so users can open a second window directly from the File menu.
 
 3. Deferred Milestone: Domain Separation & Purpose-Driven Monolithic File Modularization [-] [IN-PROGRESS]
    - *Purpose*: Systematic architectural refactoring prioritizing **file purpose, single responsibility, and domain cohesion** alongside line count reduction (<800 lines target, 1,000 lines ceiling), systematically decoupling grandfathered multi-domain monoliths into focused submodules with 100% backward-compatible facade re-exports.

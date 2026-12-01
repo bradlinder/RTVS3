@@ -214,6 +214,22 @@ class ProjectLifecycleMixin:
         if self.close_project(prompt=True):
             self.open_audio()
 
+    def open_new_window(self):
+        """Launch a new independent application window in a separate process."""
+        import sys
+        from PySide6.QtCore import QProcess
+        if getattr(sys, "frozen", False):
+            program = sys.executable
+            args = ["--new-window"]
+        else:
+            program = sys.executable
+            entry_script = str(Path(__file__).resolve().parent / "RadioTVSegmenter.py")
+            args = [entry_script, "--new-window"]
+        started = QProcess.startDetached(program, args)
+        if not started and hasattr(self, "statusBar"):
+            self.statusBar().showMessage("Could not launch a new window.")
+        return bool(started)
+
     def project_audio_reference(self):
         if not self.audio_file:
             return None

@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.11.5
+- **File → New Window (`ui_menus.py`, `project_lifecycle.py`, `RadioTVSegmenter.py`)**:
+  - Added **File → New Window** (`Ctrl+Shift+N`) to launch a new independent application window in a separate process via `QProcess.startDetached(...)` with `--new-window`, bypassing single-instance handoff when explicitly requested.
+
 ## v3.11.4
 - **Voice Profile Workflow & Modeless Manager Improvements (`voice_profile_ops_mixin.py`, `story_crud_mixin.py`, `processing.py`, `speaker_profiles_dialog.py`, `transcript_context_menu_mixin.py`)**:
   - **Modeless Voice Profiles Manager**: Switched `ManageVoiceProfilesDialog` to a non-blocking floating dialog registered in `_close_floating_dialogs()`, allowing audio playback and transcript inspection while managing profiles.

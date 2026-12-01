@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-30 20:17:14",
+  "generated_at": "2026-11-30 20:24:55",
   "total_files": 211,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
-      "lines": 684,
-      "summary": "Radio & TV Segmenter \u2014 v3.11.4",
+      "lines": 685,
+      "summary": "Radio & TV Segmenter \u2014 v3.11.5",
       "exports": null,
       "classes": [
         {
@@ -97,7 +97,7 @@
           "name": "main",
           "sig": "main()",
           "start_line": 584,
-          "end_line": 680,
+          "end_line": 681,
           "doc": ""
         }
       ]
@@ -11556,7 +11556,7 @@
     },
     "project_lifecycle.py": {
       "path": "project_lifecycle.py",
-      "lines": 1024,
+      "lines": 1040,
       "summary": "Radio & TV Story Segmenter \u2014 Project Lifecycle & Persistence Management.",
       "exports": [
         "ProjectLifecycleMixin",
@@ -11567,7 +11567,7 @@
           "name": "ProjectLifecycleMixin",
           "bases": [],
           "start_line": 51,
-          "end_line": 1020,
+          "end_line": 1036,
           "doc": "Provides project lifecycle and persistence methods for MainWindow.",
           "methods": [
             {
@@ -11585,122 +11585,129 @@
               "doc": ""
             },
             {
+              "name": "open_new_window",
+              "sig": "open_new_window(self)",
+              "start_line": 217,
+              "end_line": 231,
+              "doc": "Launch a new independent application window in a separate process."
+            },
+            {
               "name": "project_audio_reference",
               "sig": "project_audio_reference(self)",
-              "start_line": 217,
-              "end_line": 225,
+              "start_line": 233,
+              "end_line": 241,
               "doc": ""
             },
             {
               "name": "project_data",
               "sig": "project_data(self)",
-              "start_line": 227,
-              "end_line": 267,
+              "start_line": 243,
+              "end_line": 283,
               "doc": ""
             },
             {
               "name": "_write_project_file",
               "sig": "_write_project_file(self, file_path)",
-              "start_line": 269,
-              "end_line": 338,
+              "start_line": 285,
+              "end_line": 354,
               "doc": "Writes project state dictionary directly to disk."
             },
             {
               "name": "prepare_export_directories",
               "sig": "prepare_export_directories(self, target_base_dir, default_name, prompt_user)",
-              "start_line": 340,
-              "end_line": 401,
+              "start_line": 356,
+              "end_line": 417,
               "doc": "Resolves project export subfolders (Transcripts, Media)."
             },
             {
               "name": "get_default_save_directory",
               "sig": "get_default_save_directory(self)",
-              "start_line": 403,
-              "end_line": 416,
+              "start_line": 419,
+              "end_line": 432,
               "doc": "Returns target base directory based on preferences and loaded media."
             },
             {
               "name": "validate_project_data",
               "sig": "validate_project_data(self, data)",
-              "start_line": 418,
-              "end_line": 476,
+              "start_line": 434,
+              "end_line": 492,
               "doc": "Return a list of structural project-data problems before saving."
             },
             {
               "name": "save_project_as",
               "sig": "save_project_as(self)",
-              "start_line": 478,
-              "end_line": 528,
+              "start_line": 494,
+              "end_line": 544,
               "doc": ""
             },
             {
               "name": "schedule_project_save",
               "sig": "schedule_project_save(self, delay_ms)",
-              "start_line": 530,
-              "end_line": 550,
+              "start_line": 546,
+              "end_line": 566,
               "doc": "Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects."
             },
             {
               "name": "_run_debounced_save",
               "sig": "_run_debounced_save(self)",
-              "start_line": 552,
-              "end_line": 558,
+              "start_line": 568,
+              "end_line": 574,
               "doc": ""
             },
             {
               "name": "cancel_pending_project_save",
               "sig": "cancel_pending_project_save(self)",
-              "start_line": 560,
-              "end_line": 565,
+              "start_line": 576,
+              "end_line": 581,
               "doc": "Cancel any queued debounced save timer without writing to disk."
             },
             {
               "name": "flush_pending_project_save",
               "sig": "flush_pending_project_save(self)",
-              "start_line": 567,
-              "end_line": 576,
+              "start_line": 583,
+              "end_line": 592,
               "doc": "Immediately execute any pending debounced project save."
             },
             {
               "name": "save_project",
               "sig": "save_project(self, force)",
-              "start_line": 578,
-              "end_line": 696,
+              "start_line": 594,
+              "end_line": 712,
               "doc": ""
             },
             {
               "name": "open_backup_restore_dialog",
               "sig": "open_backup_restore_dialog(self)",
-              "start_line": 698,
-              "end_line": 705,
+              "start_line": 714,
+              "end_line": 721,
               "doc": "Opens the unified Backup & Restore Center dialog."
             },
             {
               "name": "load_project_file",
               "sig": "load_project_file(self, filename, prompt, preserve_media, preloaded_data)",
-              "start_line": 707,
-              "end_line": 859,
+              "start_line": 723,
+              "end_line": 875,
               "doc": ""
             },
             {
               "name": "load_project",
               "sig": "load_project(self, filename)",
-              "start_line": 861,
-              "end_line": 875,
+              "start_line": 877,
+              "end_line": 891,
               "doc": ""
             },
             {
               "name": "open_purge_project_data_dialog",
               "sig": "open_purge_project_data_dialog(self)",
-              "start_line": 877,
-              "end_line": 889,
+              "start_line": 893,
+              "end_line": 905,
               "doc": "Open the modal dialog allowing users to selectively wipe project data."
             },
             {
               "name": "purge_project_data",
               "sig": "purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)",
-              "start_line": 891,
-              "end_line": 1020,
+              "start_line": 907,
+              "end_line": 1036,
               "doc": "Selectively wipe project components while preserving user undo history."
             }
           ]
@@ -20706,7 +20713,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.11.4 \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.11.5 \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -21584,7 +21591,7 @@
     },
     "ui_menus.py": {
       "path": "ui_menus.py",
-      "lines": 923,
+      "lines": 931,
       "summary": "Main application menu bar and action assembly for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -21617,77 +21624,77 @@
           "name": "UiMenusMixin",
           "bases": [],
           "start_line": 79,
-          "end_line": 922,
+          "end_line": 930,
           "doc": "Mixin providing menu construction, action shortcut wiring, and menu synchronization.",
           "methods": [
             {
               "name": "build_menus",
               "sig": "build_menus(self)",
               "start_line": 81,
-              "end_line": 690,
+              "end_line": 698,
               "doc": "Construct the main application menu bar and associated keyboard shortcuts."
             },
             {
               "name": "apply_user_shortcuts",
               "sig": "apply_user_shortcuts(self)",
-              "start_line": 692,
-              "end_line": 697,
+              "start_line": 700,
+              "end_line": 705,
               "doc": "Rebind all menu actions and application shortcuts according to user preferences."
             },
             {
               "name": "_refresh_recent_projects_menu",
               "sig": "_refresh_recent_projects_menu(self)",
-              "start_line": 699,
-              "end_line": 727,
+              "start_line": 707,
+              "end_line": 735,
               "doc": "Update recent projects submenu items based on user settings store."
             },
             {
               "name": "_check_external_dependencies",
               "sig": "_check_external_dependencies(self)",
-              "start_line": 729,
-              "end_line": 743,
+              "start_line": 737,
+              "end_line": 751,
               "doc": "Check bundled media tools and record actionable diagnostics."
             },
             {
               "name": "_sync_undo_redo_actions",
               "sig": "_sync_undo_redo_actions(self)",
-              "start_line": 745,
-              "end_line": 754,
+              "start_line": 753,
+              "end_line": 762,
               "doc": "Synchronize undo/redo action states with QUndoStack."
             },
             {
               "name": "_remember_directory",
               "sig": "_remember_directory(self, path)",
-              "start_line": 756,
-              "end_line": 766,
+              "start_line": 764,
+              "end_line": 774,
               "doc": "Persist directory of chosen file to improve user file dialog experience."
             },
             {
               "name": "update_processing_menu_status",
               "sig": "update_processing_menu_status(self)",
-              "start_line": 769,
-              "end_line": 785,
+              "start_line": 777,
+              "end_line": 793,
               "doc": "Update label annotations on Tools actions reflecting pipeline stage completion."
             },
             {
               "name": "refresh_plugin_menus",
               "sig": "refresh_plugin_menus(self)",
-              "start_line": 788,
-              "end_line": 882,
+              "start_line": 796,
+              "end_line": 890,
               "doc": "Dynamically populate plugin export actions, tools menu actions, and core UI controls."
             },
             {
               "name": "trigger_smart_copy",
               "sig": "trigger_smart_copy(self)",
-              "start_line": 884,
-              "end_line": 904,
+              "start_line": 892,
+              "end_line": 912,
               "doc": "Smart copy routing: active text cursor selection -> focused widget -> highlighted story transcript."
             },
             {
               "name": "trigger_deselect_all",
               "sig": "trigger_deselect_all(self)",
-              "start_line": 906,
-              "end_line": 922,
+              "start_line": 914,
+              "end_line": 930,
               "doc": "Clear all active selections across stories, timeline range, and transcript."
             }
           ]

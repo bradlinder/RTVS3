@@ -23,6 +23,9 @@ class ProjectLifecycleMixin:
     def new_project(self):
         ...
 
+    def open_new_window(self):
+        ...
+
     def project_audio_reference(self):
         ...
 

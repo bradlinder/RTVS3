@@ -128,6 +128,14 @@ class UiMenusMixin:
         self.new_proj_action = new_proj_act
         file_menu.addAction(new_proj_act)
 
+        new_window_act = QAction("New &Window", self)
+        new_window_act.setShortcut(platform_seq("Ctrl+Shift+N"))
+        new_window_act.setToolTip("Open a new independent application window")
+        new_window_act.setStatusTip("Open a new independent application window")
+        new_window_act.triggered.connect(lambda _checked=False: getattr(self, "open_new_window", lambda: None)())
+        self.new_window_action = new_window_act
+        file_menu.addAction(new_window_act)
+
         open_proj_act = QAction("Open &Project...", self)
         open_proj_act.setShortcut(platform_seq("Ctrl+Shift+O"))
         open_proj_act.triggered.connect(self.open_project_dialog)

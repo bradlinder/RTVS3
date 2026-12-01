@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.11.4
+"""Radio & TV Segmenter — v3.11.5
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -593,8 +593,9 @@ def main():
     server_name = "RadioTVStorySegmenter_IPC_Server"
     settings = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
     single_instance_mode = str(settings.value("single_instance_mode", "single")).strip().lower()
+    force_new_window = "--new-window" in sys.argv[1:]
 
-    if single_instance_mode == "single":
+    if single_instance_mode == "single" and not force_new_window:
         socket = QLocalSocket()
         socket.connectToServer(server_name)
         if socket.waitForConnected(500):
