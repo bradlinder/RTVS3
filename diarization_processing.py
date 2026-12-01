@@ -112,6 +112,15 @@ class DiarizationProcessingMixin:
             self.log_activity("[SPEAKER DETECT] A job is already running.")
             return
 
+        if not getattr(self, "pipeline_active", False) and not getattr(self, "batch_active", False):
+            from ai_job_guard import confirm_concurrent_ai_job
+            if not confirm_concurrent_ai_job(self, "Speaker Detection"):
+                self.log_activity("[SPEAKER DETECT] User canceled due to concurrent AI job in another window.")
+                return
+
+        from ai_job_guard import register_active_ai_job
+        register_active_ai_job("Speaker Detection")
+
         expected_speakers = str(getattr(self, "expected_speakers", "auto") or "auto")
         # Interactive speaker estimate: batch processing and multi-stage automated pipelines
         # are deliberately non-interactive and use auto without prompting, while standalone
@@ -440,6 +449,8 @@ class DiarizationProcessingMixin:
         self.diarization_error("Speaker Detection ended without returning results.")
 
     def cleanup_diarization_process(self):
+        from ai_job_guard import unregister_active_ai_job
+        unregister_active_ai_job()
         process = self.diarization_process
         if process is not None and not getattr(self, "diarization_result_received", False):
             self._diarization_canceled_by_user = True

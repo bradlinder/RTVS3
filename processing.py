@@ -621,6 +621,11 @@ class ProcessingMixin(
         self.pending_auto_detect_stories = False
         self.pipeline_speaker_detection_requested = False
         self.pipeline_active = False
+        try:
+            from ai_job_guard import unregister_active_ai_job
+            unregister_active_ai_job()
+        except Exception:
+            pass
         return ok
 
     def confirm_stop_processing_for_media_change(self):
@@ -846,6 +851,10 @@ class ProcessingMixin(
                 return
             if not self._confirm_pipeline_rerun_if_needed(selected, parent=dialog):
                 return
+            if any(k in ("transcription", "diarization") for k in selected):
+                from ai_job_guard import confirm_concurrent_ai_job
+                if not confirm_concurrent_ai_job(dialog, "Multi-Stage Processing"):
+                    return
             dialog.accept()
             if auto_match_vp_cb is not None:
                 self.enable_voice_profiles = bool(auto_match_vp_cb.isChecked())

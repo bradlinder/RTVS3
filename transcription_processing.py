@@ -55,8 +55,17 @@ class TranscriptionProcessingMixin:
             self.log_activity("[TRANSCRIPTION] A transcription job is already running.")
             return
 
+        if not getattr(self, "pipeline_active", False) and not getattr(self, "batch_active", False):
+            from ai_job_guard import confirm_concurrent_ai_job
+            if not confirm_concurrent_ai_job(self, "Transcription"):
+                self.log_activity("[TRANSCRIPTION] User canceled due to concurrent AI job in another window.")
+                return
+
         if not self._ensure_runtime_environment_responsive("transcribe"):
             return
+
+        from ai_job_guard import register_active_ai_job
+        register_active_ai_job("Transcription")
 
         self._transcription_source_media = str(Path(self.audio_file).resolve()) if getattr(self, "audio_file", None) else None
         self.set_tools_actions_enabled(False)
@@ -398,6 +407,8 @@ class TranscriptionProcessingMixin:
         )
 
     def cleanup_transcription_process(self):
+        from ai_job_guard import unregister_active_ai_job
+        unregister_active_ai_job()
         process = self.transcription_process
         self.transcription_process = None
         self.transcription_output_buffer = ""
