@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.11.2
+- **Project Close Cleanup & Diagnostic Test Fix (`project_lifecycle.py`, `media_batch.py`, `transcription_processing.py`, `diagnostics/editor_guides_and_daw_tests.py`)**:
+  - **Comments & Project State Cleanup on Close (`project_lifecycle.py`, `media_batch.py`, `transcription_processing.py`)**: Cleared `comments_panel` when closing a project, importing a new audio file, or starting transcription so comments from a previous project do not linger; also reset `translations`, `translation_display_mode`, `transcript_search_input`, timeline transcript selection range, `processing_status`, diarization caches, and pipeline flags in `close_project()`.
+  - **User Guide Build Test Assertion (`diagnostics/editor_guides_and_daw_tests.py`)**: Updated the `build_installer.py` `docs` copytree assertion to match `dirs_exist_ok=True, ignore=docs_ignore`.
+
 ## v3.11.1
 - **Streamlined GitHub README, Hero Screenshot & User Guide Cleanup (`README.md`, `docs/images/hero_screenshot.jpg`, `docs/guides/*.md`, `embedded_guides.py`, `diagnostics/youtube_import_cache_tests.py`)**:
   - **Installer-First GitHub `README.md` & Hero Screenshot**: Simplified `README.md` into a concise ~85-line overview featuring `docs/images/hero_screenshot.jpg`, a prominent GitHub Releases download link, a collapsible developer source-install block, scannable feature/workflow highlights, and direct links to `docs/guides/`, `LICENSE`, and `NOTICES.txt`.

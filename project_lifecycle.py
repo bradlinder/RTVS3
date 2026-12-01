@@ -105,9 +105,16 @@ class ProjectLifecycleMixin:
         self.audio_file = None
         self.project_file = None
         self.transcript = None
+        self.transcript_notes = ""
         self.diarization = None
+        self.diarization_result = None
+        self._diar_index_key = None
+        self._diar_sorted_segments = None
+        self._diar_speaker_labels = set()
         self.speaker_names = {}
         self.segment_speaker_overrides = {}
+        self.translations = {}
+        self.translation_display_mode = "en"
         self.stories = []
         self.project_metadata = ProjectMetadataDict()
         self.custom_speakers = []
@@ -115,6 +122,16 @@ class ProjectLifecycleMixin:
         self.duration = 0
         self.current_position = 0
         self.project_dirty = False
+        if hasattr(self, "transcription_result_received"):
+            self.transcription_result_received = False
+        self.pending_diarization = False
+        self.pipeline_active = False
+        self.pipeline_queue = []
+        self.pipeline_rerun_confirmed = False
+        self.pipeline_speaker_detection_requested = False
+        if hasattr(self, "processing_status") and isinstance(self.processing_status, dict):
+            for _stage_key in ("transcription", "diarization", "translation", "stories"):
+                self.processing_status[_stage_key] = False
         self.cancel_pending_project_save()
         self._last_backup_project_key = None
         self._last_backup_monotonic = 0.0
@@ -141,6 +158,12 @@ class ProjectLifecycleMixin:
         if hasattr(self, "transcript_view"):
             self.transcript_view.clear()
             self.transcript_view.set_char_timestamp_map([])
+        if hasattr(self, "comments_panel") and self.comments_panel:
+            self.comments_panel.set_comments([])
+        if hasattr(self, "transcript_search_input") and self.transcript_search_input:
+            self.transcript_search_input.clear()
+        if hasattr(self, "update_translation_language_selector"):
+            self.update_translation_language_selector()
         if hasattr(self, "story_list"):
             self.story_list.clear()
         if hasattr(self, "activity_list"):
@@ -163,6 +186,8 @@ class ProjectLifecycleMixin:
             self.timeline.set_zoom(1.0)
             self.timeline.scroll_offset = 0.0
             self.timeline.set_audio_filename(None)
+            if hasattr(self.timeline, "set_transcript_selection_range"):
+                self.timeline.set_transcript_selection_range(None, None)
             if hasattr(self.timeline, "set_video_thumbnails"):
                 self.timeline.set_video_thumbnails([])
         try:

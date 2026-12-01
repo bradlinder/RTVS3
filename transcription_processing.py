@@ -135,6 +135,8 @@ class TranscriptionProcessingMixin:
             self.transcript_view.setReadOnly(True)
             self.transcript_view.clear()
             self.transcript_view.set_char_timestamp_map([])
+        if hasattr(self, "comments_panel") and self.comments_panel:
+            self.comments_panel.set_comments([])
         self.streaming_transcript_segments = []
         self.log_activity(
             f"[TRANSCRIPTION] Started local Whisper transcription (Model: '{model_name}')."

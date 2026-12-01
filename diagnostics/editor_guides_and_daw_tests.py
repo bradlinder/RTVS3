@@ -270,7 +270,7 @@ class DiagnosticEditorGuidesAndDawTestsMixin:
             if pkg_path.is_file():
                 build_text += "\n" + pkg_path.read_text(encoding="utf-8")
             assert 'test_dir_names = {"tests", "testing", "test", "benchmark", "benchmarks", "sample_files"}' in build_text, "test_dir_names in build_installer.py pruned docs"
-            assert 'shutil.copytree(docs_source, docs_dest, dirs_exist_ok=True)' in build_text, "build_installer.py missing docs copytree step"
+            assert 'shutil.copytree(docs_source, docs_dest, dirs_exist_ok=True' in build_text, "build_installer.py missing docs copytree step"
             assert 'shutil.copytree(reaper_scripts_source, reaper_scripts_dest, dirs_exist_ok=True)' in build_text, "build_installer.py missing REAPER Lua scripts copytree step"
 
         # 6. Verify responsive image scaling on compact viewports

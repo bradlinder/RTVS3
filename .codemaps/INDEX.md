@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-11-30 02:25:17 | Total Files: 211
+> Generated: 2026-11-30 19:02:23 | Total Files: 211
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 684 | Radio & TV Segmenter — v3.11.1 | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 684 | Radio & TV Segmenter — v3.11.2 | `MainWindow`, `main()` |
 | `audio_normalization.py` | 477 | Radio & TV Story Segmenter — Audio Loudness Probing & Nor... | `LoudnessReport`, `parse_ebur128_summary()`, `probe_media_duration_seconds()`, `probe_media_loudness()` *(+2 more)* |
 | `audio_normalization_worker.py` | 89 | Background QThread worker for non-blocking EBU R128 loudn... | `AudioLoudnessProbeWorker` |
 | `background_workers.py` | 947 | Radio & TV Story Segmenter — Background Worker Threads & ... | `StoryAutoDetectWorker`, `WaveformWorker`, `get_waveform_peak_cache_path()`, `read_waveform_peak_cache()` *(+2 more)* |
@@ -73,7 +73,7 @@
 | `installer/build_tools/env_checks.py` | 188 | Environment validation, external tool resolution, and sub... | `exe_name()`, `find_tool()`, `check_cpu_only_torch()`, `torch_windows_binary_flags()` *(+1 more)* |
 | `installer/build_tools/packaging.py` | 368 | Bundle pruning, plugin archive packaging, runtime tools, ... | `provision_optional_runtime_tools()`, `prune_unneeded_bundled_files()`, `sync_installer_scripts()`, `compile_windows_installer()` *(+1 more)* |
 | `installer/pyinstaller/torch_dll_hook.py` | 70 | PyInstaller runtime hook for Windows ML/native DLL resolu... | - |
-| `media_batch.py` | 1893 | Radio & TV Segmenter v1.1.1 — media batch responsibilities. | `MediaBatchMixin` |
+| `media_batch.py` | 1895 | Radio & TV Segmenter v1.1.1 — media batch responsibilities. | `MediaBatchMixin` |
 | `model_cleanup_dialog.py` | 471 | Manage Models dialog and shared runtime cleanup helpers f... | `ModelCleanupDialog`, `format_directory_size()` |
 | `model_install_workers.py` | 189 | Radio & TV Segmenter — Model Download and Installation Ba... | `WhisperModelInstallWorker`, `DiarizationModelInstallWorker`, `get_diarization_model_dir()`, `is_diarization_model_available()` |
 | `model_management.py` | 621 | Radio & TV Segmenter v1.1.1 — model management responsibi... | `_DummyTranslationWorker`, `ModelManagementMixin` |
@@ -129,7 +129,7 @@
 | `processing.py` | 1272 | Radio & TV Segmenter v3.3.29 — processing responsibilities. | `RuntimeSetupWorker`, `ProcessingMixin` |
 | `project_data_purge_dialog.py` | 169 | Modal dialog allowing users to selectively clear/purge pr... | `ProjectDataPurgeDialog` |
 | `project_export.py` | 466 | Radio & TV Story Segmenter — Unified Project & Media Expo... | `ProjectExportMixin` |
-| `project_lifecycle.py` | 999 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
+| `project_lifecycle.py` | 1024 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
 | `project_serialization.py` | 126 | Radio & TV Segmenter — Project file serialization and saf... | `sanitize_project_data_for_storage()`, `serialize_rtvs_project()`, `deserialize_rtvs_project()`, `read_rtvs_project_file()` *(+1 more)* |
 | `project_state_mixin.py` | 364 | Radio & TV Story Segmenter — Project State, Undo/Redo & P... | `ProjectStateMixin` |
 | `prs_shared.py` | 1538 |  | `ProjectMetadataDict`, `ResizableTextEdit`, `CollapsibleSection`, `ExportDialog` *(+9 more)* |
@@ -193,10 +193,10 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 883 | Radio & TV Segmenter v3.11.1 — transcript story responsib... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 883 | Radio & TV Segmenter v3.11.2 — transcript story responsib... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 655 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
-| `transcription_processing.py` | 579 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
+| `transcription_processing.py` | 581 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
 | `translation.py` | 954 | Radio & TV Segmenter — Local Translation Mixin. | `TranslationEnvSetupWorker`, `TranslationMixin` |
 | `ui_dialog_launchers.py` | 373 | Dialog launchers and external modal helpers for Radio & T... | `UiDialogLaunchersMixin` |
 | `ui_layout.py` | 1109 | Radio & TV Segmenter — UI Layout & Menu Construction Mixin. | `UiLayoutMixin` |
@@ -222,7 +222,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (684 lines)
-*Radio & TV Segmenter — v3.11.1*
+*Radio & TV Segmenter — v3.11.2*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 160–581):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L178-L353]
@@ -1088,9 +1088,9 @@
 ### `installer/pyinstaller/torch_dll_hook.py` (70 lines)
 *PyInstaller runtime hook for Windows ML/native DLL resolution.*
 
-### `media_batch.py` (1893 lines)
+### `media_batch.py` (1895 lines)
 *Radio & TV Segmenter v1.1.1 — media batch responsibilities.*
-- **class `MediaBatchMixin`** (lines 25–1893):
+- **class `MediaBatchMixin`** (lines 25–1895):
   - `probe_media_duration(self, path)` [L26-L40] — *Probe duration locally so video timelines can be populated immediately.*
   - `_track_worker_thread(self, thread)` [L42-L54] — *Keep a strong reference to active worker threads so Python GC never destroys them while executing.*
   - `stop_waveform_worker(self, timeout_ms)` [L56-L87] — *Stop the current waveform worker completely before replacing it or closing.*
@@ -1146,10 +1146,10 @@
   - `_get_batch_project_target_path(self, base_name)` [L1603-L1630] — *Determines consistent target .rtvs project file path during batch processing.*
   - `_batch_save_project_file(self)` [L1632-L1647] — *Saves project .rtvs to dedicated directory structure during batch processing.*
   - `_batch_export_current(self)` [L1649-L1733] — *Handles automatic export or project saving during batch processing.*
-  - `load_media_file(self, filename, source, restore_adjacent_project)` [L1735-L1852]
-  - `update_active_media_source(self)` [L1854-L1887] — *Update media player source and refresh waveform when normalization state changes.*
-  - `open_audio(self)` [L1889-L1890]
-  - `handle_media_drop(self, filename)` [L1892-L1893]
+  - `load_media_file(self, filename, source, restore_adjacent_project)` [L1735-L1854]
+  - `update_active_media_source(self)` [L1856-L1889] — *Update media player source and refresh waveform when normalization state changes.*
+  - `open_audio(self)` [L1891-L1892]
+  - `handle_media_drop(self, filename)` [L1894-L1895]
 
 ### `model_cleanup_dialog.py` (471 lines)
 *Manage Models dialog and shared runtime cleanup helpers for Radio & TV Segmenter.*
@@ -2155,30 +2155,30 @@
   - `resolve_project_media(self, project_file, audio_reference, audio_file_abs)` [L205-L263] — *Resolves portable or absolute project media reference with security extension validation.*
   - `closeEvent(self, event)` [L265-L466] — *MainWindow close event handling shutdown, worker cancellation, and QSettings sync.*
 
-### `project_lifecycle.py` (999 lines)
+### `project_lifecycle.py` (1024 lines)
 *Radio & TV Story Segmenter — Project Lifecycle & Persistence Management.*
 - **Public Exports (`__all__`)**: ProjectLifecycleMixin, ProjectDataPurgeDialog
-- **class `ProjectLifecycleMixin`** (lines 51–995):
+- **class `ProjectLifecycleMixin`** (lines 51–1020):
   *Provides project lifecycle and persistence methods for MainWindow.*
-  - `close_project(self, prompt)` [L54-L186]
-  - `new_project(self)` [L188-L190]
-  - `project_audio_reference(self)` [L192-L200]
-  - `project_data(self)` [L202-L242]
-  - `_write_project_file(self, file_path)` [L244-L313] — *Writes project state dictionary directly to disk.*
-  - `prepare_export_directories(self, target_base_dir, default_name, prompt_user)` [L315-L376] — *Resolves project export subfolders (Transcripts, Media).*
-  - `get_default_save_directory(self)` [L378-L391] — *Returns target base directory based on preferences and loaded media.*
-  - `validate_project_data(self, data)` [L393-L451] — *Return a list of structural project-data problems before saving.*
-  - `save_project_as(self)` [L453-L503]
-  - `schedule_project_save(self, delay_ms)` [L505-L525] — *Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects.*
-  - `_run_debounced_save(self)` [L527-L533]
-  - `cancel_pending_project_save(self)` [L535-L540] — *Cancel any queued debounced save timer without writing to disk.*
-  - `flush_pending_project_save(self)` [L542-L551] — *Immediately execute any pending debounced project save.*
-  - `save_project(self, force)` [L553-L671]
-  - `open_backup_restore_dialog(self)` [L673-L680] — *Opens the unified Backup & Restore Center dialog.*
-  - `load_project_file(self, filename, prompt, preserve_media, preloaded_data)` [L682-L834]
-  - `load_project(self, filename)` [L836-L850]
-  - `open_purge_project_data_dialog(self)` [L852-L864] — *Open the modal dialog allowing users to selectively wipe project data.*
-  - `purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)` [L866-L995] — *Selectively wipe project components while preserving user undo history.*
+  - `close_project(self, prompt)` [L54-L211]
+  - `new_project(self)` [L213-L215]
+  - `project_audio_reference(self)` [L217-L225]
+  - `project_data(self)` [L227-L267]
+  - `_write_project_file(self, file_path)` [L269-L338] — *Writes project state dictionary directly to disk.*
+  - `prepare_export_directories(self, target_base_dir, default_name, prompt_user)` [L340-L401] — *Resolves project export subfolders (Transcripts, Media).*
+  - `get_default_save_directory(self)` [L403-L416] — *Returns target base directory based on preferences and loaded media.*
+  - `validate_project_data(self, data)` [L418-L476] — *Return a list of structural project-data problems before saving.*
+  - `save_project_as(self)` [L478-L528]
+  - `schedule_project_save(self, delay_ms)` [L530-L550] — *Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects.*
+  - `_run_debounced_save(self)` [L552-L558]
+  - `cancel_pending_project_save(self)` [L560-L565] — *Cancel any queued debounced save timer without writing to disk.*
+  - `flush_pending_project_save(self)` [L567-L576] — *Immediately execute any pending debounced project save.*
+  - `save_project(self, force)` [L578-L696]
+  - `open_backup_restore_dialog(self)` [L698-L705] — *Opens the unified Backup & Restore Center dialog.*
+  - `load_project_file(self, filename, prompt, preserve_media, preloaded_data)` [L707-L859]
+  - `load_project(self, filename)` [L861-L875]
+  - `open_purge_project_data_dialog(self)` [L877-L889] — *Open the modal dialog allowing users to selectively wipe project data.*
+  - `purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)` [L891-L1020] — *Selectively wipe project components while preserving user undo history.*
 
 ### `project_serialization.py` (126 lines)
 *Radio & TV Segmenter — Project file serialization and safe decompression.*
@@ -3620,7 +3620,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (883 lines)
-*Radio & TV Segmenter v3.11.1 — transcript story responsibilities.*
+*Radio & TV Segmenter v3.11.2 — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–882):
   - `render_transcript(self)` [L64-L486]
@@ -3668,19 +3668,19 @@
   - `clear_highlight(self)` [L564-L570]
   - `highlight_word_at_time(self, seconds, transcript_data, auto_scroll)` [L572-L655]
 
-### `transcription_processing.py` (579 lines)
+### `transcription_processing.py` (581 lines)
 *Transcription background process management for Radio & TV Story Segmenter.*
-- **class `TranscriptionProcessingMixin`** (lines 32–578):
-  - `start_transcription(self)` [L33-L210]
-  - `on_transcription_output(self, force_flush)` [L212-L296]
-  - `on_transcription_stderr(self)` [L298-L321] — *Route the worker's stderr (third-party library warnings, C-level*
-  - `_handle_live_streaming_segment(self, segment)` [L323-L362] — *Append an incoming live transcript chunk directly to the view without rebuilding the map.*
-  - `on_transcription_process_finished(self, exit_code, exit_status)` [L364-L387]
-  - `on_transcription_process_error(self, error)` [L389-L396]
-  - `cleanup_transcription_process(self)` [L398-L415]
-  - `transcription_progress(self, message, percent)` [L417-L418]
-  - `transcription_finished(self, transcript)` [L420-L533]
-  - `transcription_error(self, message)` [L535-L578]
+- **class `TranscriptionProcessingMixin`** (lines 32–580):
+  - `start_transcription(self)` [L33-L212]
+  - `on_transcription_output(self, force_flush)` [L214-L298]
+  - `on_transcription_stderr(self)` [L300-L323] — *Route the worker's stderr (third-party library warnings, C-level*
+  - `_handle_live_streaming_segment(self, segment)` [L325-L364] — *Append an incoming live transcript chunk directly to the view without rebuilding the map.*
+  - `on_transcription_process_finished(self, exit_code, exit_status)` [L366-L389]
+  - `on_transcription_process_error(self, error)` [L391-L398]
+  - `cleanup_transcription_process(self)` [L400-L417]
+  - `transcription_progress(self, message, percent)` [L419-L420]
+  - `transcription_finished(self, transcript)` [L422-L535]
+  - `transcription_error(self, message)` [L537-L580]
 
 ### `translation.py` (954 lines)
 *Radio & TV Segmenter — Local Translation Mixin.*

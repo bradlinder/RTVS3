@@ -20,7 +20,7 @@ except ImportError:
     try:
         from prs_shared import PROJECT_VERSION
     except Exception:
-        PROJECT_VERSION = "3.11.1"
+        PROJECT_VERSION = "3.11.2"
 
 from updater_core import (
     APP_DISPLAY_NAME,

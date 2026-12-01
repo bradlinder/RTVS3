@@ -1761,6 +1761,8 @@ class MediaBatchMixin:
             self.project_metadata = ProjectMetadataDict()
             if hasattr(self, "transcript_view"):
                 self.transcript_view.clear()
+            if hasattr(self, "comments_panel") and self.comments_panel:
+                self.comments_panel.set_comments([])
             if hasattr(self, "story_list"):
                 self.story_list.clear()
 
