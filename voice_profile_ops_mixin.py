@@ -723,8 +723,74 @@ class VoiceProfileOpsMixin:
             )
         return removed
 
+    def assign_saved_voice_profile_to_speaker(self, seg_idx: int, raw_speaker: str, profile_id: str):
+        """Assign a saved station voice profile to a speaker and optionally strengthen the profile."""
+        store = self._get_station_voice_store()
+        prof = store.get_profile(profile_id) if store else None
+        if not prof:
+            return
+        if hasattr(self, "execute_speaker_rename"):
+            self.execute_speaker_rename(seg_idx, raw_speaker, prof.name)
+        else:
+            override_key = f"SEG_{seg_idx}_SPEAKER"
+            self.speaker_names[override_key] = prof.name
+            self.segment_speaker_overrides[seg_idx] = override_key
+            if hasattr(self, "render_transcript"):
+                self.render_transcript()
+
+        # Collect embeddings for this segment (and any matching speaker turns) to optionally strengthen the profile
+        segs = self.transcript.get("segments", []) if isinstance(getattr(self, "transcript", None), dict) else []
+        embs = []
+        if 0 <= seg_idx < len(segs):
+            seg_emb = segs[seg_idx].get("embedding")
+            if seg_emb:
+                embs.append(seg_emb)
+        if raw_speaker and segs:
+            for idx, s in enumerate(segs):
+                if idx == seg_idx:
+                    continue
+                if s.get("speaker") == raw_speaker and s.get("embedding"):
+                    embs.append(s["embedding"])
+
+        if embs:
+            res = QMessageBox.question(
+                self,
+                "Update Saved Voice Profile",
+                f"Assigned '{prof.name}'.\n\n"
+                f"Also add {len(embs)} voice sample(s) from this recording to '{prof.name}'s saved profile "
+                f"to improve future automatic matching?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.Yes,
+            )
+            if res == QMessageBox.StandardButton.Yes:
+                blended = centroid(embs)
+                if blended:
+                    store.add_or_update_profile(
+                        name=prof.name,
+                        vector=blended,
+                        sample_count=prof.sample_count + len(embs),
+                        profile_id=prof.profile_id,
+                    )
+                    if hasattr(self, "statusBar"):
+                        self.statusBar().showMessage(f"Updated saved voice profile '{prof.name}' with {len(embs)} sample(s).")
+
     def open_manage_voice_profiles_dialog(self):
         from speaker_profiles_dialog import ManageVoiceProfilesDialog
+        existing = getattr(self, "_active_voice_profiles_dialog", None)
+        if existing is not None:
+            try:
+                if existing.isVisible():
+                    existing.raise_()
+                    existing.activateWindow()
+                    return
+            except RuntimeError:
+                self._active_voice_profiles_dialog = None
         store = self._get_station_voice_store()
-        dialog = ManageVoiceProfilesDialog(parent=self, store=store)
-        dialog.exec()
+        dialog = ManageVoiceProfilesDialog(parent=self, store=store, main_win=self)
+        dialog.setModal(False)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        self._active_voice_profiles_dialog = dialog
+        dialog.destroyed.connect(lambda: setattr(self, "_active_voice_profiles_dialog", None))
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()

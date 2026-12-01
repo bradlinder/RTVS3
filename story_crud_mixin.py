@@ -903,7 +903,7 @@ class StoryCrudMixin:
 
     def _notify_floating_dialogs(self):
         """Refresh any open non-modal export, metadata, or speaker management floating windows after main window edits."""
-        for attr in ("_active_export_dialog", "_active_metadata_dialog", "_active_speaker_manager_dialog", "_active_preferences_dialog"):
+        for attr in ("_active_export_dialog", "_active_metadata_dialog", "_active_speaker_manager_dialog", "_active_preferences_dialog", "_active_voice_profiles_dialog"):
             dlg = getattr(self, attr, None)
             if dlg is not None and dlg.isVisible() and not dlg.isActiveWindow():
                 if hasattr(dlg, "refresh_from_main_window"):
@@ -919,7 +919,7 @@ class StoryCrudMixin:
 
     def _close_floating_dialogs(self, persist_drafts: bool = True):
         """Persist drafts and close any active non-modal floating windows on project close or shutdown."""
-        for attr in ("_active_export_dialog", "_active_metadata_dialog", "_active_speaker_manager_dialog", "_active_preferences_dialog"):
+        for attr in ("_active_export_dialog", "_active_metadata_dialog", "_active_speaker_manager_dialog", "_active_preferences_dialog", "_active_voice_profiles_dialog"):
             dlg = getattr(self, attr, None)
             if dlg is not None:
                 try:

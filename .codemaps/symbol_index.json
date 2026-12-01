@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-30 19:59:13",
+  "generated_at": "2026-11-30 20:17:14",
   "total_files": 211,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 684,
-      "summary": "Radio & TV Segmenter \u2014 v3.11.3",
+      "summary": "Radio & TV Segmenter \u2014 v3.11.4",
       "exports": null,
       "classes": [
         {
@@ -11192,7 +11192,7 @@
     },
     "processing.py": {
       "path": "processing.py",
-      "lines": 1274,
+      "lines": 1301,
       "summary": "Radio & TV Segmenter v3.3.29 \u2014 processing responsibilities.",
       "exports": null,
       "classes": [
@@ -11236,7 +11236,7 @@
             "StoryDetectionProcessingMixin"
           ],
           "start_line": 92,
-          "end_line": 1273,
+          "end_line": 1300,
           "doc": "",
           "methods": [
             {
@@ -11355,91 +11355,91 @@
               "name": "start_full_auto_pipeline",
               "sig": "start_full_auto_pipeline(self)",
               "start_line": 686,
-              "end_line": 844,
+              "end_line": 871,
               "doc": "Open a chooser for the processing stages to run, then run them in order."
             },
             {
               "name": "_confirm_pipeline_rerun_if_needed",
               "sig": "_confirm_pipeline_rerun_if_needed(self, stages, parent)",
-              "start_line": 846,
-              "end_line": 915,
+              "start_line": 873,
+              "end_line": 942,
               "doc": "Look ahead at stages about to run in a pipeline. If any have already"
             },
             {
               "name": "_run_next_selected_processing",
               "sig": "_run_next_selected_processing(self)",
-              "start_line": 917,
-              "end_line": 997,
+              "start_line": 944,
+              "end_line": 1024,
               "doc": ""
             },
             {
               "name": "start_transcribe_and_diarize",
               "sig": "start_transcribe_and_diarize(self)",
-              "start_line": 999,
-              "end_line": 1018,
+              "start_line": 1026,
+              "end_line": 1045,
               "doc": ""
             },
             {
               "name": "_processing_choice",
               "sig": "_processing_choice(self, kind)",
-              "start_line": 1020,
-              "end_line": 1059,
+              "start_line": 1047,
+              "end_line": 1086,
               "doc": "Return: run, continue, start_over, or cancel based on current state."
             },
             {
               "name": "_worker_command",
               "sig": "_worker_command(self, args)",
-              "start_line": 1061,
-              "end_line": 1080,
+              "start_line": 1088,
+              "end_line": 1107,
               "doc": "Return (executable, args, env_overrides) for the local AI worker,"
             },
             {
               "name": "_resolve_worker_command",
               "sig": "_resolve_worker_command(self, args)",
-              "start_line": 1082,
-              "end_line": 1129,
+              "start_line": 1109,
+              "end_line": 1156,
               "doc": "Return (executable, args, env_overrides) for the local AI worker."
             },
             {
               "name": "_apply_worker_env_overrides",
               "sig": "_apply_worker_env_overrides(self, process, env_overrides)",
-              "start_line": 1132,
-              "end_line": 1168,
+              "start_line": 1159,
+              "end_line": 1195,
               "doc": "Applies extra environment variables (e.g. GPU device selection, SSL certs,"
             },
             {
               "name": "_download_model_and_continue_transcription",
               "sig": "_download_model_and_continue_transcription(self, model_name, label)",
-              "start_line": 1170,
-              "end_line": 1203,
+              "start_line": 1197,
+              "end_line": 1230,
               "doc": "Asynchronously download a missing model with responsive in-dialog progress and auto-resume."
             },
             {
               "name": "_on_transcription_dl_progress",
               "sig": "_on_transcription_dl_progress(self, pct, msg)",
-              "start_line": 1205,
-              "end_line": 1215,
+              "start_line": 1232,
+              "end_line": 1242,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_cancel",
               "sig": "_on_transcription_dl_cancel(self)",
-              "start_line": 1217,
-              "end_line": 1224,
+              "start_line": 1244,
+              "end_line": 1251,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_finished",
               "sig": "_on_transcription_dl_finished(self, err)",
-              "start_line": 1226,
-              "end_line": 1259,
+              "start_line": 1253,
+              "end_line": 1286,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_thread_cleanup",
               "sig": "_on_transcription_dl_thread_cleanup(self)",
-              "start_line": 1261,
-              "end_line": 1273,
+              "start_line": 1288,
+              "end_line": 1300,
               "doc": ""
             }
           ]
@@ -16790,7 +16790,7 @@
     },
     "speaker_profiles_dialog.py": {
       "path": "speaker_profiles_dialog.py",
-      "lines": 425,
+      "lines": 529,
       "summary": "speaker_profiles_dialog.py \u2014 UI management dialog for persistent Station Voice Profiles.",
       "exports": [
         "ManageVoiceProfilesDialog"
@@ -16802,7 +16802,7 @@
             "QDialog"
           ],
           "start_line": 62,
-          "end_line": 425,
+          "end_line": 529,
           "doc": "Management dialog for inspecting, auditing, adding, or deleting persistent station voice profiles.",
           "methods": [
             {
@@ -16844,28 +16844,28 @@
               "name": "_on_match_project",
               "sig": "_on_match_project(self, prof)",
               "start_line": 241,
-              "end_line": 298,
+              "end_line": 402,
               "doc": ""
             },
             {
               "name": "_on_add_from_active_turn",
               "sig": "_on_add_from_active_turn(self)",
-              "start_line": 300,
-              "end_line": 365,
+              "start_line": 404,
+              "end_line": 469,
               "doc": ""
             },
             {
               "name": "_on_export",
               "sig": "_on_export(self)",
-              "start_line": 367,
-              "end_line": 395,
+              "start_line": 471,
+              "end_line": 499,
               "doc": ""
             },
             {
               "name": "_on_import",
               "sig": "_on_import(self)",
-              "start_line": 397,
-              "end_line": 425,
+              "start_line": 501,
+              "end_line": 529,
               "doc": ""
             }
           ]
@@ -19848,7 +19848,7 @@
     },
     "transcript_context_menu_mixin.py": {
       "path": "transcript_context_menu_mixin.py",
-      "lines": 749,
+      "lines": 775,
       "summary": "Radio & TV Story Segmenter \u2014 Interactive Transcript Context Menu & Bubble Actions Mixin.",
       "exports": null,
       "classes": [
@@ -19856,7 +19856,7 @@
           "name": "TranscriptContextMenuMixin",
           "bases": [],
           "start_line": 51,
-          "end_line": 748,
+          "end_line": 774,
           "doc": "Mixin for context menu construction and selection bubble quick-actions.",
           "methods": [
             {
@@ -19898,28 +19898,28 @@
               "name": "show_context_menu",
               "sig": "show_context_menu(self, position)",
               "start_line": 97,
-              "end_line": 500,
+              "end_line": 526,
               "doc": ""
             },
             {
               "name": "copy_highlighted_selection",
               "sig": "copy_highlighted_selection(self)",
-              "start_line": 502,
-              "end_line": 631,
+              "start_line": 528,
+              "end_line": 657,
               "doc": "Copy the active story or timeline selection span to clipboard when no cursor text is selected."
             },
             {
               "name": "copy_selection_for_reaper",
               "sig": "copy_selection_for_reaper(self)",
-              "start_line": 633,
-              "end_line": 698,
+              "start_line": 659,
+              "end_line": 724,
               "doc": "Explicitly build and copy REAPER DAW clip cue payload for the active text or story selection."
             },
             {
               "name": "copy_selection_as_daw_wav",
               "sig": "copy_selection_as_daw_wav(self)",
-              "start_line": 700,
-              "end_line": 748,
+              "start_line": 726,
+              "end_line": 774,
               "doc": "Render temporary WAV audio clip and copy it to the OS clipboard (CF_HDROP) for any DAW."
             }
           ]
@@ -20706,7 +20706,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.11.3 \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.11.4 \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -22592,7 +22592,7 @@
     },
     "voice_profile_ops_mixin.py": {
       "path": "voice_profile_ops_mixin.py",
-      "lines": 730,
+      "lines": 796,
       "summary": "Radio & TV Story Segmenter \u2014 Voice Profile Matching & Embedding Extraction Mixin.",
       "exports": null,
       "classes": [
@@ -22600,7 +22600,7 @@
           "name": "VoiceProfileOpsMixin",
           "bases": [],
           "start_line": 45,
-          "end_line": 730,
+          "end_line": 796,
           "doc": "Mixin for acoustic voice profile matching, WeSpeaker embeddings, and voice training.",
           "methods": [
             {
@@ -22688,10 +22688,17 @@
               "doc": ""
             },
             {
+              "name": "assign_saved_voice_profile_to_speaker",
+              "sig": "assign_saved_voice_profile_to_speaker(self, seg_idx, raw_speaker, profile_id)",
+              "start_line": 726,
+              "end_line": 775,
+              "doc": "Assign a saved station voice profile to a speaker and optionally strengthen the profile."
+            },
+            {
               "name": "open_manage_voice_profiles_dialog",
               "sig": "open_manage_voice_profiles_dialog(self)",
-              "start_line": 726,
-              "end_line": 730,
+              "start_line": 777,
+              "end_line": 796,
               "doc": ""
             }
           ]

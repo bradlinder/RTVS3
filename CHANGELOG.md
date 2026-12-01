@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.11.4
+- **Voice Profile Workflow & Modeless Manager Improvements (`voice_profile_ops_mixin.py`, `story_crud_mixin.py`, `processing.py`, `speaker_profiles_dialog.py`, `transcript_context_menu_mixin.py`)**:
+  - **Modeless Voice Profiles Manager**: Switched `ManageVoiceProfilesDialog` to a non-blocking floating dialog registered in `_close_floating_dialogs()`, allowing audio playback and transcript inspection while managing profiles.
+  - **Auto-Match Option in `Process Audio...`**: Added an `Auto-match saved voice profiles` checkbox directly under `Detect Speakers` in the Multi-Stage Processing dialog whenever saved profiles exist.
+  - **2-Tier Match Review & Profile Strengthening**: Upgraded `_on_match_project()` to show both Confident (≥75%, pre-checked) and Possible (55%–74%) matches, added a manual speaker-group assignment dropdown for any detected speaker, and added an option to blend matched audio embeddings into the saved voice profile.
+  - **Transcript Right-Click Profile Assignment**: Added an `Assign Saved Voice Profile` submenu (with live similarity percentages) when right-clicking a speaker label in the transcript, with optional profile sample blending.
+
 ## v3.11.3
 - **Main Toolbar & Transcript Control Bar Polish (`ui_layout.py`, `processing.py`, `comment_widgets.py`)**:
   - **Quick `Process Audio...` Button**: Added a `Process Audio...` button next to `Save Project` in the top controls bar that opens the Multi-Stage Processing check-box dialog (`Ctrl+R`) and automatically enables/disables with media state.

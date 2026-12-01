@@ -756,6 +756,31 @@ class ProcessingMixin(
             layout.addLayout(row)
             boxes.append((key, cb))
 
+        auto_match_vp_cb = None
+        try:
+            vp_store = self._get_station_voice_store() if hasattr(self, "_get_station_voice_store") else None
+            if vp_store is None:
+                from speaker_profiles import StationVoiceProfileStore
+                vp_store = StationVoiceProfileStore()
+            saved_profiles = vp_store.list_profiles() if vp_store else []
+            if saved_profiles:
+                vp_row = QHBoxLayout()
+                vp_row.setContentsMargins(20, 0, 0, 0)
+                auto_match_vp_cb = QCheckBox(f"Auto-match saved voice profiles ({len(saved_profiles)} saved)")
+                auto_match_vp_cb.setChecked(bool(getattr(self, "enable_voice_profiles", True)))
+                auto_match_vp_cb.setToolTip(
+                    "Automatically assign saved station voice profiles after speaker detection completes"
+                )
+                diar_cb = next((b for k, b in boxes if k == "diarization"), None)
+                if diar_cb is not None:
+                    auto_match_vp_cb.setEnabled(diar_cb.isChecked())
+                    diar_cb.toggled.connect(auto_match_vp_cb.setEnabled)
+                vp_row.addWidget(auto_match_vp_cb)
+                vp_row.addStretch()
+                layout.addLayout(vp_row)
+        except Exception:
+            auto_match_vp_cb = None
+
         layout.addSpacing(8)
         buttons = QHBoxLayout()
         select_all = QPushButton("Select All")
@@ -822,6 +847,8 @@ class ProcessingMixin(
             if not self._confirm_pipeline_rerun_if_needed(selected, parent=dialog):
                 return
             dialog.accept()
+            if auto_match_vp_cb is not None:
+                self.enable_voice_profiles = bool(auto_match_vp_cb.isChecked())
             self._save_pipeline_stage_prefs(
                 [(k, cb.isChecked(), existing_map.get(k, False), k in user_toggled) for k, cb in boxes]
             )

@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-11-30 19:59:13 | Total Files: 211
+> Generated: 2026-11-30 20:17:14 | Total Files: 211
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 684 | Radio & TV Segmenter — v3.11.3 | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 684 | Radio & TV Segmenter — v3.11.4 | `MainWindow`, `main()` |
 | `audio_normalization.py` | 477 | Radio & TV Story Segmenter — Audio Loudness Probing & Nor... | `LoudnessReport`, `parse_ebur128_summary()`, `probe_media_duration_seconds()`, `probe_media_loudness()` *(+2 more)* |
 | `audio_normalization_worker.py` | 89 | Background QThread worker for non-blocking EBU R128 loudn... | `AudioLoudnessProbeWorker` |
 | `background_workers.py` | 947 | Radio & TV Story Segmenter — Background Worker Threads & ... | `StoryAutoDetectWorker`, `WaveformWorker`, `get_waveform_peak_cache_path()`, `read_waveform_peak_cache()` *(+2 more)* |
@@ -126,7 +126,7 @@
 | `preferences_tabs_media.py` | 731 | Radio & TV Story Segmenter — Preferences Modal Media & Wo... | `build_playback_timeline_tab()`, `build_detection_tab()`, `build_batch_tab()`, `build_cleanup_tab()` *(+1 more)* |
 | `preview_manager.py` | 270 | AI Studio Web Preview Manager for Radio & TV Story Segmen... | `get_project_version()`, `restore_preview()`, `sync_version()`, `main()` |
 | `process_lifecycle.py` | 191 | Radio & TV Segmenter — Subprocess tracking and OS-level j... | `init_child_process_job_isolation()`, `bind_subprocess_to_job()`, `register_process()`, `unregister_process()` *(+2 more)* |
-| `processing.py` | 1274 | Radio & TV Segmenter v3.3.29 — processing responsibilities. | `RuntimeSetupWorker`, `ProcessingMixin` |
+| `processing.py` | 1301 | Radio & TV Segmenter v3.3.29 — processing responsibilities. | `RuntimeSetupWorker`, `ProcessingMixin` |
 | `project_data_purge_dialog.py` | 169 | Modal dialog allowing users to selectively clear/purge pr... | `ProjectDataPurgeDialog` |
 | `project_export.py` | 466 | Radio & TV Story Segmenter — Unified Project & Media Expo... | `ProjectExportMixin` |
 | `project_lifecycle.py` | 1024 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
@@ -163,7 +163,7 @@
 | `speaker_name_matcher.py` | 583 | speaker_name_matcher.py — Headless phonetic and fuzzy cle... | `SpeakerNameCandidate`, `is_generic_speaker_label()`, `is_generic_role_label()`, `preserve_case_replace()` *(+7 more)* |
 | `speaker_palette.py` | 148 | Accessible adaptive speaker color palette for Radio & TV ... | `SpeakerColor`, `SpeakerColorAssigner`, `get_speaker_index()`, `get_speaker_color()` *(+3 more)* |
 | `speaker_profiles.py` | 249 | speaker_profiles.py — Persistent Station Voice Profile Ma... | `StationVoiceProfile`, `StationVoiceProfileStore` |
-| `speaker_profiles_dialog.py` | 425 | speaker_profiles_dialog.py — UI management dialog for per... | `ManageVoiceProfilesDialog` |
+| `speaker_profiles_dialog.py` | 529 | speaker_profiles_dialog.py — UI management dialog for per... | `ManageVoiceProfilesDialog` |
 | `spellcheck_helper.py` | 779 | spellcheck_helper.py — Headless Tier 1 Offline Spellcheck... | `SpellIssue`, `OfflineSpellChecker`, `is_pyspellchecker_available()`, `match_case()` *(+5 more)* |
 | `spellcheck_widgets.py` | 697 | spellcheck_widgets.py — Inline Qt Spellcheck Highlighting... | `SpellCheckHighlighter`, `_LineEditSpellOverlay`, `SpellCheckController`, `add_word_to_glossary()` *(+2 more)* |
 | `story_crud_mixin.py` | 936 | Radio & TV Story Segmenter — Story CRUD & Timeline Select... | `StoryCrudMixin` |
@@ -186,14 +186,14 @@
 | `timeline_snap.py` | 206 | Timeline snapping algorithms, edge detection, and collisi... | `snap_time()`, `find_edge_at_pos()`, `find_fade_handle_at_pos()`, `find_story_at_time()` *(+4 more)* |
 | `timeline_widgets.py` | 995 | Radio & TV Story Segmenter — Timeline Ruler, Track Views,... | `TimelineCanvas`, `TimelineWidget` |
 | `transcript_cleaner.py` | 216 | Radio & TV Segmenter — Transcript cleaning, loop collapsi... | `collapse_repeating_ngrams()`, `strip_hallucination_phrases()`, `trim_trailing_degenerate_tail()`, `scrub_transcript_segments()` *(+1 more)* |
-| `transcript_context_menu_mixin.py` | 749 | Radio & TV Story Segmenter — Interactive Transcript Conte... | `TranscriptContextMenuMixin` |
+| `transcript_context_menu_mixin.py` | 775 | Radio & TV Story Segmenter — Interactive Transcript Conte... | `TranscriptContextMenuMixin` |
 | `transcript_editor.py` | 953 | transcript_editor.py - Interactive Transcript Editor & Vi... | `InteractiveTranscriptEdit` |
 | `transcript_editor_dialogs.py` | 808 | transcript_editor_dialogs.py - Dialog and floating toolba... | `FindReplaceDialog`, `TranscriptSelectionBubble` |
 | `transcript_formatting_mixin.py` | 340 | Radio & TV Story Segmenter — Interactive Transcript Forma... | `TranscriptFormattingMixin` |
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 883 | Radio & TV Segmenter v3.11.3 — transcript story responsib... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 883 | Radio & TV Segmenter v3.11.4 — transcript story responsib... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 655 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 581 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -210,7 +210,7 @@
 | `utils/constants.py` | 41 | Application constants and environment configuration. | - |
 | `utils/time_format.py` | 19 | Time formatting and parsing utilities. | - |
 | `voice_profile_dialog.py` | 1022 | voice_profile_dialog.py — Dialog for finding and reassign... | `VoiceProfileMatchDialog` |
-| `voice_profile_ops_mixin.py` | 730 | Radio & TV Story Segmenter — Voice Profile Matching & Emb... | `VoiceProfileOpsMixin` |
+| `voice_profile_ops_mixin.py` | 796 | Radio & TV Story Segmenter — Voice Profile Matching & Emb... | `VoiceProfileOpsMixin` |
 | `waveform_envelope.py` | 55 | Waveform envelope data structures, downsampling pyramids,... | `WaveformEnvelope`, `build_waveform_pyramid()` |
 | `worker_asr_engines.py` | 959 | worker_asr_engines.py - Faster-Whisper, CTranslate2 & She... | `set_emit_callback()`, `get_optimal_transcription_threads()`, `get_app_data_dir_pure()`, `get_models_storage_dir_pure()` *(+4 more)* |
 | `worker_clustering.py` | 457 | worker_clustering.py - Acoustic clustering, VAD pause bri... | `normalize_audio_for_diarization()`, `configure_optimal_pytorch_threads()`, `fast_cluster_ahc()`, `apply_clustering_patches()` *(+2 more)* |
@@ -222,7 +222,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (684 lines)
-*Radio & TV Segmenter — v3.11.3*
+*Radio & TV Segmenter — v3.11.4*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 160–581):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L178-L353]
@@ -2098,14 +2098,14 @@
   - `get_registered_processes()` [L152-L154] — *Return a snapshot list of currently registered processes.*
   - `terminate_all_registered_processes()` [L160-L184] — *Terminate and wait on all active child processes upon application close.*
 
-### `processing.py` (1274 lines)
+### `processing.py` (1301 lines)
 *Radio & TV Segmenter v3.3.29 — processing responsibilities.*
 - **class `RuntimeSetupWorker(QThread)`** (lines 56–85):
   *Runs runtime_manager.ensure_environment() off the GUI thread, so that*
   - `__init__(self, runtime_mgr, feature, parent, ensure_kwargs)` [L64-L69]
   - `cancel(self)` [L71-L72]
   - `run(self)` [L74-L85]
-- **class `ProcessingMixin(TranscriptionProcessingMixin, DiarizationProcessingMixin, StoryDetectionProcessingMixin)`** (lines 92–1273):
+- **class `ProcessingMixin(TranscriptionProcessingMixin, DiarizationProcessingMixin, StoryDetectionProcessingMixin)`** (lines 92–1300):
   - `_ensure_runtime_environment_responsive(self, feature, **ensure_kwargs)` [L103-L193] — *Make sure the isolated venv for `feature` is ready before*
   - `cancel_current_process(self)` [L195-L328]
   - `update_skip_stage_button_visibility(self)` [L330-L340] — *Show or hide the 'Skip Stage' button based on active pipeline state.*
@@ -2122,19 +2122,19 @@
   - `worker_thread_finished(self)` [L656-L658]
   - `_get_pipeline_stage_default(self, key, model_installed)` [L660-L675] — *Return remembered Run Processing checkbox state for a stage.*
   - `_save_pipeline_stage_prefs(self, stage_states)` [L677-L684] — *Persist user-chosen Run Processing checkbox defaults without clobbering already-complete stages.*
-  - `start_full_auto_pipeline(self)` [L686-L844] — *Open a chooser for the processing stages to run, then run them in order.*
-  - `_confirm_pipeline_rerun_if_needed(self, stages, parent)` [L846-L915] — *Look ahead at stages about to run in a pipeline. If any have already*
-  - `_run_next_selected_processing(self)` [L917-L997]
-  - `start_transcribe_and_diarize(self)` [L999-L1018]
-  - `_processing_choice(self, kind)` [L1020-L1059] — *Return: run, continue, start_over, or cancel based on current state.*
-  - `_worker_command(self, args)` [L1061-L1080] — *Return (executable, args, env_overrides) for the local AI worker,*
-  - `_resolve_worker_command(self, args)` [L1082-L1129] — *Return (executable, args, env_overrides) for the local AI worker.*
-  - `_apply_worker_env_overrides(self, process, env_overrides)` [L1132-L1168] — *Applies extra environment variables (e.g. GPU device selection, SSL certs,*
-  - `_download_model_and_continue_transcription(self, model_name, label)` [L1170-L1203] — *Asynchronously download a missing model with responsive in-dialog progress and auto-resume.*
-  - `_on_transcription_dl_progress(self, pct, msg)` [L1205-L1215]
-  - `_on_transcription_dl_cancel(self)` [L1217-L1224]
-  - `_on_transcription_dl_finished(self, err)` [L1226-L1259]
-  - `_on_transcription_dl_thread_cleanup(self)` [L1261-L1273]
+  - `start_full_auto_pipeline(self)` [L686-L871] — *Open a chooser for the processing stages to run, then run them in order.*
+  - `_confirm_pipeline_rerun_if_needed(self, stages, parent)` [L873-L942] — *Look ahead at stages about to run in a pipeline. If any have already*
+  - `_run_next_selected_processing(self)` [L944-L1024]
+  - `start_transcribe_and_diarize(self)` [L1026-L1045]
+  - `_processing_choice(self, kind)` [L1047-L1086] — *Return: run, continue, start_over, or cancel based on current state.*
+  - `_worker_command(self, args)` [L1088-L1107] — *Return (executable, args, env_overrides) for the local AI worker,*
+  - `_resolve_worker_command(self, args)` [L1109-L1156] — *Return (executable, args, env_overrides) for the local AI worker.*
+  - `_apply_worker_env_overrides(self, process, env_overrides)` [L1159-L1195] — *Applies extra environment variables (e.g. GPU device selection, SSL certs,*
+  - `_download_model_and_continue_transcription(self, model_name, label)` [L1197-L1230] — *Asynchronously download a missing model with responsive in-dialog progress and auto-resume.*
+  - `_on_transcription_dl_progress(self, pct, msg)` [L1232-L1242]
+  - `_on_transcription_dl_cancel(self)` [L1244-L1251]
+  - `_on_transcription_dl_finished(self, err)` [L1253-L1286]
+  - `_on_transcription_dl_thread_cleanup(self)` [L1288-L1300]
 
 ### `project_data_purge_dialog.py` (169 lines)
 *Modal dialog allowing users to selectively clear/purge project components.*
@@ -2980,20 +2980,20 @@
 - **Functions**:
   - `__getattr__(name)` [L245-L249]
 
-### `speaker_profiles_dialog.py` (425 lines)
+### `speaker_profiles_dialog.py` (529 lines)
 *speaker_profiles_dialog.py — UI management dialog for persistent Station Voice Profiles.*
 - **Public Exports (`__all__`)**: ManageVoiceProfilesDialog
-- **class `ManageVoiceProfilesDialog(QDialog)`** (lines 62–425):
+- **class `ManageVoiceProfilesDialog(QDialog)`** (lines 62–529):
   *Management dialog for inspecting, auditing, adding, or deleting persistent station voice profiles.*
   - `__init__(self, parent, store, main_win)` [L65-L76]
   - `_init_ui(self)` [L78-L135]
   - `_populate_table(self)` [L137-L212]
   - `_on_rename(self, profile_id, old_name)` [L214-L227]
   - `_on_delete(self, profile_id, name)` [L229-L239]
-  - `_on_match_project(self, prof)` [L241-L298]
-  - `_on_add_from_active_turn(self)` [L300-L365]
-  - `_on_export(self)` [L367-L395]
-  - `_on_import(self)` [L397-L425]
+  - `_on_match_project(self, prof)` [L241-L402]
+  - `_on_add_from_active_turn(self)` [L404-L469]
+  - `_on_export(self)` [L471-L499]
+  - `_on_import(self)` [L501-L529]
 
 ### `spellcheck_helper.py` (779 lines)
 *spellcheck_helper.py — Headless Tier 1 Offline Spellcheck Engine.*
@@ -3481,19 +3481,19 @@
   - `scrub_transcript_segments(segments, collapse_loops)` [L124-L202] — *Comprehensive scrubber for transcript segment lists:*
   - `scrub_transcript(transcript)` [L205-L216] — *Clean and sanitize a complete transcript payload dictionary.*
 
-### `transcript_context_menu_mixin.py` (749 lines)
+### `transcript_context_menu_mixin.py` (775 lines)
 *Radio & TV Story Segmenter — Interactive Transcript Context Menu & Bubble Actions Mixin.*
-- **class `TranscriptContextMenuMixin`** (lines 51–748):
+- **class `TranscriptContextMenuMixin`** (lines 51–774):
   *Mixin for context menu construction and selection bubble quick-actions.*
   - `_on_bubble_play(self)` [L54-L59]
   - `_on_bubble_story(self)` [L61-L66]
   - `_on_bubble_note(self)` [L68-L81]
   - `_on_bubble_cut(self)` [L83-L88]
   - `_on_bubble_export(self)` [L90-L95]
-  - `show_context_menu(self, position)` [L97-L500]
-  - `copy_highlighted_selection(self)` [L502-L631] — *Copy the active story or timeline selection span to clipboard when no cursor text is selected.*
-  - `copy_selection_for_reaper(self)` [L633-L698] — *Explicitly build and copy REAPER DAW clip cue payload for the active text or story selection.*
-  - `copy_selection_as_daw_wav(self)` [L700-L748] — *Render temporary WAV audio clip and copy it to the OS clipboard (CF_HDROP) for any DAW.*
+  - `show_context_menu(self, position)` [L97-L526]
+  - `copy_highlighted_selection(self)` [L528-L657] — *Copy the active story or timeline selection span to clipboard when no cursor text is selected.*
+  - `copy_selection_for_reaper(self)` [L659-L724] — *Explicitly build and copy REAPER DAW clip cue payload for the active text or story selection.*
+  - `copy_selection_as_daw_wav(self)` [L726-L774] — *Render temporary WAV audio clip and copy it to the OS clipboard (CF_HDROP) for any DAW.*
 
 ### `transcript_editor.py` (953 lines)
 *transcript_editor.py - Interactive Transcript Editor & Viewer Components*
@@ -3620,7 +3620,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (883 lines)
-*Radio & TV Segmenter v3.11.3 — transcript story responsibilities.*
+*Radio & TV Segmenter v3.11.4 — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–882):
   - `render_transcript(self)` [L64-L486]
@@ -3918,9 +3918,9 @@
   - `eventFilter(self, watched, event)` [L986-L1004] — *Intercept Spacebar on the table widget for playback and Return/Enter/X for checkbox toggling.*
   - `keyPressEvent(self, event)` [L1006-L1020]
 
-### `voice_profile_ops_mixin.py` (730 lines)
+### `voice_profile_ops_mixin.py` (796 lines)
 *Radio & TV Story Segmenter — Voice Profile Matching & Embedding Extraction Mixin.*
-- **class `VoiceProfileOpsMixin`** (lines 45–730):
+- **class `VoiceProfileOpsMixin`** (lines 45–796):
   *Mixin for acoustic voice profile matching, WeSpeaker embeddings, and voice training.*
   - `get_segment_embedding(self, seg_idx)` [L48-L163] — *Retrieve a genuine 256-dimensional acoustic embedding for this segment.*
   - `get_composite_embedding(self, seg_indices)` [L165-L175]
@@ -3934,7 +3934,8 @@
   - `has_speaker_voice_embedding_source(self, speaker_name, seg_indices)` [L612-L632]
   - `save_speaker_to_station_voices(self, speaker_name, seg_indices, allow_extract)` [L634-L708]
   - `remove_speaker_from_station_voices(self, speaker_name)` [L710-L724]
-  - `open_manage_voice_profiles_dialog(self)` [L726-L730]
+  - `assign_saved_voice_profile_to_speaker(self, seg_idx, raw_speaker, profile_id)` [L726-L775] — *Assign a saved station voice profile to a speaker and optionally strengthen the profile.*
+  - `open_manage_voice_profiles_dialog(self)` [L777-L796]
 
 ### `waveform_envelope.py` (55 lines)
 *Waveform envelope data structures, downsampling pyramids, and cache helpers.*

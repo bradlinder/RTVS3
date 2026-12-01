@@ -247,55 +247,159 @@ class ManageVoiceProfilesDialog(QDialog):
             QMessageBox.information(self, "Empty Transcript", "No transcript blocks found to match.")
             return
 
-        # Score segments with embeddings
-        matches = []
+        from PySide6.QtWidgets import QCheckBox, QComboBox, QListWidget, QListWidgetItem
+        from speaker_identity import centroid
+
+        # Score all segments with embeddings and group by detected speaker label
+        confident_matches = []   # >= 0.75
+        possible_matches = []    # 0.55 - 0.749
+        speaker_groups = {}      # display_label -> {"indices": [...], "sims": [...], "embs": [...]}
+
         for idx, s in enumerate(segs):
+            raw_spk = None
+            if hasattr(self.main_win, "get_effective_speaker_for_segment"):
+                try:
+                    raw_spk = self.main_win.get_effective_speaker_for_segment(idx)
+                except Exception:
+                    raw_spk = None
+            if not raw_spk:
+                raw_spk = s.get("speaker") or "Unassigned"
+            grp = speaker_groups.setdefault(str(raw_spk), {"indices": [], "sims": [], "embs": []})
+            grp["indices"].append(idx)
+
             emb = s.get("embedding")
             if not emb:
                 continue
             sim = cosine_similarity(prof.vector, emb)
+            grp["sims"].append(sim)
+            grp["embs"].append(emb)
             if sim >= 0.75:
-                matches.append((idx, sim, s))
+                confident_matches.append((idx, sim, s))
+            elif sim >= 0.55:
+                possible_matches.append((idx, sim, s))
 
-        if not matches:
-            QMessageBox.information(
-                self,
-                "No Matches Found",
-                f"No transcript blocks matched '{prof.name}' above 75% similarity.",
-            )
+        # Build 2-tier review & manual assignment dialog
+        dlg = QDialog(self)
+        dlg.setWindowTitle(f"Match Voice Profile: {prof.name}")
+        dlg.setMinimumWidth(560)
+        dlg.setMinimumHeight(400)
+        dlay = QVBoxLayout(dlg)
+
+        summary = QLabel(
+            f"Confident matches (>= 75%): {len(confident_matches)}   |   "
+            f"Possible matches (55% - 74%): {len(possible_matches)}",
+            dlg,
+        )
+        summary.setWordWrap(True)
+        dlay.addWidget(summary)
+
+        # Manual speaker-group assignment dropdown (works even when < 55%)
+        spk_row = QHBoxLayout()
+        spk_row.addWidget(QLabel("Or assign to all turns of speaker:", dlg))
+        spk_combo = QComboBox(dlg)
+        spk_combo.addItem("(None — use checked segments below)", None)
+        sorted_speakers = sorted(
+            speaker_groups.items(),
+            key=lambda kv: (sum(kv[1]["sims"]) / len(kv[1]["sims"])) if kv[1]["sims"] else -1.0,
+            reverse=True,
+        )
+        for spk_lbl, info in sorted_speakers:
+            avg_sim = (sum(info["sims"]) / len(info["sims"])) if info["sims"] else None
+            if avg_sim is not None:
+                item_text = f"{spk_lbl} ({len(info['indices'])} turns, avg {avg_sim:.1%})"
+            else:
+                item_text = f"{spk_lbl} ({len(info['indices'])} turns)"
+            spk_combo.addItem(item_text, spk_lbl)
+        spk_row.addWidget(spk_combo, 1)
+        dlay.addLayout(spk_row)
+
+        seg_list = QListWidget(dlg)
+        all_candidates = sorted(confident_matches + possible_matches, key=lambda x: x[1], reverse=True)
+        for idx, sim, seg in all_candidates:
+            tier = "Confident" if sim >= 0.75 else "Possible match"
+            snippet = (seg.get("text") or "").strip().replace("\n", " ")[:72]
+            item = QListWidgetItem(f"[{sim:.1%} - {tier}] Seg #{idx + 1}: {snippet}")
+            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            item.setCheckState(Qt.CheckState.Checked if sim >= 0.75 else Qt.CheckState.Unchecked)
+            item.setData(Qt.ItemDataRole.UserRole, idx)
+            seg_list.addItem(item)
+        if not all_candidates:
+            empty_item = QListWidgetItem("No segments scored >= 55%. Choose a speaker from the dropdown above to assign manually.")
+            empty_item.setFlags(Qt.ItemFlag.NoItemFlags)
+            seg_list.addItem(empty_item)
+        dlay.addWidget(seg_list, 1)
+
+        update_prof_cb = QCheckBox(
+            f"Also add matched audio sample(s) to '{prof.name}'s voice profile (improves future matching)",
+            dlg,
+        )
+        update_prof_cb.setChecked(len(confident_matches) == 0)
+        dlay.addWidget(update_prof_cb)
+
+        btn_row = QHBoxLayout()
+        btn_row.addStretch()
+        apply_btn = QPushButton(f"Assign '{prof.name}'", dlg)
+        cancel_btn = QPushButton("Cancel", dlg)
+        apply_btn.clicked.connect(dlg.accept)
+        cancel_btn.clicked.connect(dlg.reject)
+        btn_row.addWidget(apply_btn)
+        btn_row.addWidget(cancel_btn)
+        dlay.addLayout(btn_row)
+
+        if dlg.exec() != QDialog.DialogCode.Accepted:
             return
 
-        res = QMessageBox.question(
-            self,
-            "Matches Found",
-            f"Found {len(matches)} segment(s) matching '{prof.name}' (highest: {max(m[1] for m in matches):.1%}).\n"
-            f"Would you like to assign '{prof.name}' to these segments?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes,
-        )
-        if res == QMessageBox.StandardButton.Yes:
-            matched_indices = [m[0] for m in matches]
-            if hasattr(self.main_win, "flush_pending_transcript_undo"):
-                self.main_win.flush_pending_transcript_undo()
-            if hasattr(self.main_win, "_capture_project_state"):
-                before_state = self.main_win._capture_project_state()
-            elif hasattr(self.main_win, "get_project_state"):
-                before_state = self.main_win.get_project_state()
-            else:
-                before_state = None
-            for idx in matched_indices:
-                override_key = f"SEG_{idx}_SPEAKER"
-                self.main_win.speaker_names[override_key] = prof.name
-                self.main_win.segment_speaker_overrides[idx] = override_key
-            if before_state is not None and hasattr(self.main_win, "_commit_project_state_change"):
-                self.main_win._commit_project_state_change(before_state, f"Match Voice Profile: {prof.name}")
-            if hasattr(self.main_win, "render_transcript"):
-                self.main_win.render_transcript()
-            if hasattr(self.main_win, "save_project"):
-                self.main_win.save_project()
-            if hasattr(self.main_win, "statusBar"):
-                self.main_win.statusBar().showMessage(f"Assigned '{prof.name}' to {len(matched_indices)} segment(s).")
-            QMessageBox.information(self, "Assigned", f"Successfully assigned '{prof.name}' to {len(matched_indices)} segment(s).")
+        selected_indices = set()
+        chosen_spk = spk_combo.currentData()
+        if chosen_spk and chosen_spk in speaker_groups:
+            selected_indices.update(speaker_groups[chosen_spk]["indices"])
+        for row_i in range(seg_list.count()):
+            it = seg_list.item(row_i)
+            idx_val = it.data(Qt.ItemDataRole.UserRole)
+            if idx_val is not None and it.checkState() == Qt.CheckState.Checked:
+                selected_indices.add(int(idx_val))
+
+        if not selected_indices:
+            QMessageBox.information(self, "Nothing Selected", "No segments or speaker selected to assign.")
+            return
+
+        matched_indices = sorted(selected_indices)
+        if hasattr(self.main_win, "flush_pending_transcript_undo"):
+            self.main_win.flush_pending_transcript_undo()
+        if hasattr(self.main_win, "_capture_project_state"):
+            before_state = self.main_win._capture_project_state()
+        elif hasattr(self.main_win, "get_project_state"):
+            before_state = self.main_win.get_project_state()
+        else:
+            before_state = None
+        for idx in matched_indices:
+            override_key = f"SEG_{idx}_SPEAKER"
+            self.main_win.speaker_names[override_key] = prof.name
+            self.main_win.segment_speaker_overrides[idx] = override_key
+        if before_state is not None and hasattr(self.main_win, "_commit_project_state_change"):
+            self.main_win._commit_project_state_change(before_state, f"Match Voice Profile: {prof.name}")
+
+        # Optionally blend matched embeddings into the saved voice profile
+        if update_prof_cb.isChecked():
+            new_embs = [segs[i].get("embedding") for i in matched_indices if 0 <= i < len(segs) and segs[i].get("embedding")]
+            if new_embs:
+                blended = centroid(new_embs)
+                if blended:
+                    self.store.add_or_update_profile(
+                        name=prof.name,
+                        vector=blended,
+                        sample_count=prof.sample_count + len(new_embs),
+                        profile_id=prof.profile_id,
+                    )
+                    self._populate_table()
+
+        if hasattr(self.main_win, "render_transcript"):
+            self.main_win.render_transcript()
+        if hasattr(self.main_win, "save_project"):
+            self.main_win.save_project()
+        if hasattr(self.main_win, "statusBar"):
+            self.main_win.statusBar().showMessage(f"Assigned '{prof.name}' to {len(matched_indices)} segment(s).")
+        QMessageBox.information(self, "Assigned", f"Successfully assigned '{prof.name}' to {len(matched_indices)} segment(s).")
 
     def _on_add_from_active_turn(self):
         if not self.main_win or not getattr(self.main_win, "transcript", None):

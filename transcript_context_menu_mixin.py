@@ -233,6 +233,32 @@ class TranscriptContextMenuMixin:
                 lambda _, i=seg_idx, s=raw_speaker: main_win.execute_speaker_rename(i, s, "__NEW__")
             )
 
+            try:
+                vp_store = main_win._get_station_voice_store() if hasattr(main_win, "_get_station_voice_store") else None
+                saved_profiles = vp_store.list_profiles() if vp_store else []
+                if saved_profiles and hasattr(main_win, "assign_saved_voice_profile_to_speaker"):
+                    vp_menu = menu.addMenu("Assign Saved Voice Profile")
+                    seg_emb = None
+                    segs = main_win.transcript.get("segments", []) if isinstance(getattr(main_win, "transcript", None), dict) else []
+                    if 0 <= seg_idx < len(segs):
+                        seg_emb = segs[seg_idx].get("embedding")
+                    scored_profiles = []
+                    if seg_emb:
+                        from speaker_identity import cosine_similarity
+                        for p in saved_profiles:
+                            scored_profiles.append((cosine_similarity(p.vector, seg_emb), p))
+                        scored_profiles.sort(key=lambda x: x[0], reverse=True)
+                    else:
+                        scored_profiles = [(None, p) for p in saved_profiles]
+                    for sim_val, prof in scored_profiles:
+                        lbl = f"{prof.name} ({sim_val:.0%})" if sim_val is not None else prof.name
+                        vp_act = vp_menu.addAction(lbl)
+                        vp_act.triggered.connect(
+                            lambda _, i=seg_idx, s=raw_speaker, pid=prof.profile_id: main_win.assign_saved_voice_profile_to_speaker(i, s, pid)
+                        )
+            except Exception:
+                pass
+
             remove_action = QAction("Remove Speaker Label", self)
             remove_action.setEnabled(seg_idx > 0)
             remove_action.triggered.connect(
