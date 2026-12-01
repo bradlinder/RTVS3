@@ -781,6 +781,8 @@ class ProjectLifecycleMixin:
                 self.timeline.set_audio_filename(self.audio_file.name)
                 if hasattr(self, "update_video_preview_state"):
                     self.update_video_preview_state()
+        elif hasattr(self, "transcript_search_input") and self.transcript_search_input:
+            self.transcript_search_input.clear()
 
         self.project_file = project_path
         self._last_backup_project_key = None

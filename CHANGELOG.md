@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.11.8
+- **Clear Transcript Search on Media & Project Load (`media_batch.py`, `project_lifecycle.py`)**:
+  - Cleared `transcript_search_input` (along with its match badge and search highlights) inside `load_media_file()` and `load_project_file(..., preserve_media=True)` so previous search terms never persist when loading new media or starting a new project.
+
 ## v3.11.7
 - **Concurrent AI Job Warning & Find Button Styling (`ai_job_guard.py`, `transcription_processing.py`, `diarization_processing.py`, `processing.py`, `ui_layout.py`, `theme_qss.py`)**:
   - **Cross-Window Concurrent AI Job Guard (`ai_job_guard.py`)**: Added PID-based active AI job tracking and a non-blocking confirmation warning when starting Transcription, Speaker Detection, or Multi-Stage Processing while another RTVS window is already running an AI job.
