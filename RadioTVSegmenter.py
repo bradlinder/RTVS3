@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.11.6
+"""Radio & TV Segmenter — v3.11.7
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files

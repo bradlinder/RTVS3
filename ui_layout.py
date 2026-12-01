@@ -232,14 +232,14 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         self.transcript_search_count_lbl.setStyleSheet("color: #94a3b8; font-size: 11px; font-weight: 600; padding: 0 4px;")
         search_bar.addWidget(self.transcript_search_count_lbl)
 
-        self.find_prev_btn = QPushButton("‹", self)
+        self.find_prev_btn = QPushButton("▲", self)
         self.find_prev_btn.setObjectName("find_prev_btn")
         self.find_prev_btn.setFixedWidth(28)
         self.find_prev_btn.setToolTip("Find previous occurrence of search term in transcript (Shift+Enter / Ctrl+Shift+G)")
         self.find_prev_btn.clicked.connect(self.trigger_find_prev)
         search_bar.addWidget(self.find_prev_btn)
 
-        self.find_next_btn = QPushButton("›", self)
+        self.find_next_btn = QPushButton("▼", self)
         self.find_next_btn.setObjectName("find_next_btn")
         self.find_next_btn.setFixedWidth(28)
         self.find_next_btn.setToolTip("Find next occurrence of search term in transcript (Ctrl+G / Enter)")

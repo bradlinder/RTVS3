@@ -38,11 +38,12 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: File → New Window (`ui_menus.py`, `project_lifecycle.py`, `RadioTVSegmenter.py`) [x] [COMPLETED in v3.11.5]
-   [x] 1.1 Independent Window Launcher (`ui_menus.py`, `project_lifecycle.py`, `RadioTVSegmenter.py`): Added **File → New Window** (`Ctrl+Shift+N`) to spawn an independent OS process with `--new-window` so users can open a second window directly from the File menu.
+1. Immediate Predecessor Release: Blank Workspace on `File → New Window` (`RadioTVSegmenter.py`) [x] [COMPLETED in v3.11.6]
+   [x] 1.1 Skip Last-Project Auto-Restore (`RadioTVSegmenter.py`): Bypassed `restore_last_opened()` when launched with `--new-window` so new windows always open to a blank workspace.
 
-2. Active Release: Blank Workspace on `File → New Window` (`RadioTVSegmenter.py`) [x] [COMPLETED in v3.11.6]
-   [x] 2.1 Skip Last-Project Auto-Restore (`RadioTVSegmenter.py`): Bypassed `restore_last_opened()` when launched with `--new-window` so new windows always open to a blank workspace.
+2. Active Release: Concurrent AI Job Warning & Find Button Styling (`ai_job_guard.py`, `ui_layout.py`, `theme_qss.py`) [x] [COMPLETED in v3.11.7]
+   [x] 2.1 Cross-Window Concurrent AI Job Guard (`ai_job_guard.py`, `transcription_processing.py`, `diarization_processing.py`, `processing.py`): Added PID-based active AI job registry with stale-lock pruning and a confirmation warning when starting AI processing while another window is active.
+   [x] 2.2 Find Prev / Next Arrow Visibility (`ui_layout.py`, `theme_qss.py`): Updated Find Prev/Next labels to `▲`/`▼` and fixed horizontal padding on `#find_prev_btn`/`#find_next_btn` so arrows are never clipped.
 
 3. Deferred Milestone: Domain Separation & Purpose-Driven Monolithic File Modularization [-] [IN-PROGRESS]
    - *Purpose*: Systematic architectural refactoring prioritizing **file purpose, single responsibility, and domain cohesion** alongside line count reduction (<800 lines target, 1,000 lines ceiling), systematically decoupling grandfathered multi-domain monoliths into focused submodules with 100% backward-compatible facade re-exports.

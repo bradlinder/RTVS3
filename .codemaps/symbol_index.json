@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-30 21:04:52",
-  "total_files": 211,
+  "generated_at": "2026-11-30 21:39:55",
+  "total_files": 212,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 686,
-      "summary": "Radio & TV Segmenter \u2014 v3.11.6",
+      "summary": "Radio & TV Segmenter \u2014 v3.11.7",
       "exports": null,
       "classes": [
         {
@@ -99,6 +99,50 @@
           "start_line": 585,
           "end_line": 682,
           "doc": ""
+        }
+      ]
+    },
+    "ai_job_guard.py": {
+      "path": "ai_job_guard.py",
+      "lines": 122,
+      "summary": "ai_job_guard.py \u2014 Cross-process active AI job registry and contention warning.",
+      "exports": null,
+      "classes": [],
+      "functions": [
+        {
+          "name": "_is_pid_alive",
+          "sig": "_is_pid_alive(pid)",
+          "start_line": 16,
+          "end_line": 44,
+          "doc": "Return True if a process with the given PID is currently running."
+        },
+        {
+          "name": "register_active_ai_job",
+          "sig": "register_active_ai_job(stage, pid)",
+          "start_line": 47,
+          "end_line": 56,
+          "doc": "Record an active AI job for the current process."
+        },
+        {
+          "name": "unregister_active_ai_job",
+          "sig": "unregister_active_ai_job(pid)",
+          "start_line": 59,
+          "end_line": 67,
+          "doc": "Remove the active AI job marker for the current process."
+        },
+        {
+          "name": "get_other_active_ai_jobs",
+          "sig": "get_other_active_ai_jobs(current_pid)",
+          "start_line": 70,
+          "end_line": 96,
+          "doc": "Return active (pid, stage) pairs for other running RTVS windows, pruning stale entries."
+        },
+        {
+          "name": "confirm_concurrent_ai_job",
+          "sig": "confirm_concurrent_ai_job(parent, requested_stage)",
+          "start_line": 99,
+          "end_line": 122,
+          "doc": "Warn if another RTVS window is already running an AI job. Returns True to proceed."
         }
       ]
     },
@@ -3077,7 +3121,7 @@
     },
     "diarization_processing.py": {
       "path": "diarization_processing.py",
-      "lines": 781,
+      "lines": 792,
       "summary": "Speaker diarization process management for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -3085,7 +3129,7 @@
           "name": "DiarizationProcessingMixin",
           "bases": [],
           "start_line": 24,
-          "end_line": 781,
+          "end_line": 792,
           "doc": "",
           "methods": [
             {
@@ -3099,91 +3143,91 @@
               "name": "start_diarization",
               "sig": "start_diarization(self)",
               "start_line": 81,
-              "end_line": 279,
+              "end_line": 288,
               "doc": ""
             },
             {
               "name": "on_diarization_output",
               "sig": "on_diarization_output(self, force_flush)",
-              "start_line": 281,
-              "end_line": 384,
+              "start_line": 290,
+              "end_line": 393,
               "doc": ""
             },
             {
               "name": "on_diarization_stderr",
               "sig": "on_diarization_stderr(self)",
-              "start_line": 386,
-              "end_line": 405,
+              "start_line": 395,
+              "end_line": 414,
               "doc": "Route the worker's stderr straight to the log, separate from the"
             },
             {
               "name": "on_diarization_process_finished",
               "sig": "on_diarization_process_finished(self, exit_code, exit_status)",
-              "start_line": 407,
-              "end_line": 440,
+              "start_line": 416,
+              "end_line": 449,
               "doc": ""
             },
             {
               "name": "cleanup_diarization_process",
               "sig": "cleanup_diarization_process(self)",
-              "start_line": 442,
-              "end_line": 476,
+              "start_line": 451,
+              "end_line": 487,
               "doc": ""
             },
             {
               "name": "diarization_progress",
               "sig": "diarization_progress(self, message, percent)",
-              "start_line": 478,
-              "end_line": 479,
+              "start_line": 489,
+              "end_line": 490,
               "doc": ""
             },
             {
               "name": "diarization_finished",
               "sig": "diarization_finished(self, result)",
-              "start_line": 481,
-              "end_line": 520,
+              "start_line": 492,
+              "end_line": 531,
               "doc": ""
             },
             {
               "name": "_apply_diarization_result",
               "sig": "_apply_diarization_result(self, result)",
-              "start_line": 522,
-              "end_line": 645,
+              "start_line": 533,
+              "end_line": 656,
               "doc": ""
             },
             {
               "name": "diarization_error",
               "sig": "diarization_error(self, message)",
-              "start_line": 647,
-              "end_line": 701,
+              "start_line": 658,
+              "end_line": 712,
               "doc": ""
             },
             {
               "name": "_diar_segments_cache_key",
               "sig": "_diar_segments_cache_key(self)",
-              "start_line": 704,
-              "end_line": 708,
+              "start_line": 715,
+              "end_line": 719,
               "doc": ""
             },
             {
               "name": "_ensure_diar_speaker_index",
               "sig": "_ensure_diar_speaker_index(self)",
-              "start_line": 710,
-              "end_line": 740,
+              "start_line": 721,
+              "end_line": 751,
               "doc": ""
             },
             {
               "name": "speaker_at_time",
               "sig": "speaker_at_time(self, start, end)",
-              "start_line": 742,
-              "end_line": 775,
+              "start_line": 753,
+              "end_line": 786,
               "doc": ""
             },
             {
               "name": "get_effective_speaker_name",
               "sig": "get_effective_speaker_name(self, seg_idx, segment)",
-              "start_line": 777,
-              "end_line": 781,
+              "start_line": 788,
+              "end_line": 792,
               "doc": ""
             }
           ]
@@ -11192,7 +11236,7 @@
     },
     "processing.py": {
       "path": "processing.py",
-      "lines": 1301,
+      "lines": 1310,
       "summary": "Radio & TV Segmenter v3.3.29 \u2014 processing responsibilities.",
       "exports": null,
       "classes": [
@@ -11236,7 +11280,7 @@
             "StoryDetectionProcessingMixin"
           ],
           "start_line": 92,
-          "end_line": 1300,
+          "end_line": 1309,
           "doc": "",
           "methods": [
             {
@@ -11320,126 +11364,126 @@
               "name": "stop_all_processing",
               "sig": "stop_all_processing(self, timeout_ms)",
               "start_line": 609,
-              "end_line": 624,
+              "end_line": 629,
               "doc": "Stop every local processing job before changing media/projects or exiting."
             },
             {
               "name": "confirm_stop_processing_for_media_change",
               "sig": "confirm_stop_processing_for_media_change(self)",
-              "start_line": 626,
-              "end_line": 654,
+              "start_line": 631,
+              "end_line": 659,
               "doc": ""
             },
             {
               "name": "worker_thread_finished",
               "sig": "worker_thread_finished(self)",
-              "start_line": 656,
-              "end_line": 658,
+              "start_line": 661,
+              "end_line": 663,
               "doc": ""
             },
             {
               "name": "_get_pipeline_stage_default",
               "sig": "_get_pipeline_stage_default(self, key, model_installed)",
-              "start_line": 660,
-              "end_line": 675,
+              "start_line": 665,
+              "end_line": 680,
               "doc": "Return remembered Run Processing checkbox state for a stage."
             },
             {
               "name": "_save_pipeline_stage_prefs",
               "sig": "_save_pipeline_stage_prefs(self, stage_states)",
-              "start_line": 677,
-              "end_line": 684,
+              "start_line": 682,
+              "end_line": 689,
               "doc": "Persist user-chosen Run Processing checkbox defaults without clobbering already-complete stages."
             },
             {
               "name": "start_full_auto_pipeline",
               "sig": "start_full_auto_pipeline(self)",
-              "start_line": 686,
-              "end_line": 871,
+              "start_line": 691,
+              "end_line": 880,
               "doc": "Open a chooser for the processing stages to run, then run them in order."
             },
             {
               "name": "_confirm_pipeline_rerun_if_needed",
               "sig": "_confirm_pipeline_rerun_if_needed(self, stages, parent)",
-              "start_line": 873,
-              "end_line": 942,
+              "start_line": 882,
+              "end_line": 951,
               "doc": "Look ahead at stages about to run in a pipeline. If any have already"
             },
             {
               "name": "_run_next_selected_processing",
               "sig": "_run_next_selected_processing(self)",
-              "start_line": 944,
-              "end_line": 1024,
+              "start_line": 953,
+              "end_line": 1033,
               "doc": ""
             },
             {
               "name": "start_transcribe_and_diarize",
               "sig": "start_transcribe_and_diarize(self)",
-              "start_line": 1026,
-              "end_line": 1045,
+              "start_line": 1035,
+              "end_line": 1054,
               "doc": ""
             },
             {
               "name": "_processing_choice",
               "sig": "_processing_choice(self, kind)",
-              "start_line": 1047,
-              "end_line": 1086,
+              "start_line": 1056,
+              "end_line": 1095,
               "doc": "Return: run, continue, start_over, or cancel based on current state."
             },
             {
               "name": "_worker_command",
               "sig": "_worker_command(self, args)",
-              "start_line": 1088,
-              "end_line": 1107,
+              "start_line": 1097,
+              "end_line": 1116,
               "doc": "Return (executable, args, env_overrides) for the local AI worker,"
             },
             {
               "name": "_resolve_worker_command",
               "sig": "_resolve_worker_command(self, args)",
-              "start_line": 1109,
-              "end_line": 1156,
+              "start_line": 1118,
+              "end_line": 1165,
               "doc": "Return (executable, args, env_overrides) for the local AI worker."
             },
             {
               "name": "_apply_worker_env_overrides",
               "sig": "_apply_worker_env_overrides(self, process, env_overrides)",
-              "start_line": 1159,
-              "end_line": 1195,
+              "start_line": 1168,
+              "end_line": 1204,
               "doc": "Applies extra environment variables (e.g. GPU device selection, SSL certs,"
             },
             {
               "name": "_download_model_and_continue_transcription",
               "sig": "_download_model_and_continue_transcription(self, model_name, label)",
-              "start_line": 1197,
-              "end_line": 1230,
+              "start_line": 1206,
+              "end_line": 1239,
               "doc": "Asynchronously download a missing model with responsive in-dialog progress and auto-resume."
             },
             {
               "name": "_on_transcription_dl_progress",
               "sig": "_on_transcription_dl_progress(self, pct, msg)",
-              "start_line": 1232,
-              "end_line": 1242,
+              "start_line": 1241,
+              "end_line": 1251,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_cancel",
               "sig": "_on_transcription_dl_cancel(self)",
-              "start_line": 1244,
-              "end_line": 1251,
+              "start_line": 1253,
+              "end_line": 1260,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_finished",
               "sig": "_on_transcription_dl_finished(self, err)",
-              "start_line": 1253,
-              "end_line": 1286,
+              "start_line": 1262,
+              "end_line": 1295,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_thread_cleanup",
               "sig": "_on_transcription_dl_thread_cleanup(self)",
-              "start_line": 1288,
-              "end_line": 1300,
+              "start_line": 1297,
+              "end_line": 1309,
               "doc": ""
             }
           ]
@@ -18635,7 +18679,7 @@
     },
     "theme_qss.py": {
       "path": "theme_qss.py",
-      "lines": 330,
+      "lines": 334,
       "summary": "Targeted QSS for the Radio & TV Segmenter visual design system.",
       "exports": null,
       "classes": [],
@@ -20713,7 +20757,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.11.6 \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.11.7 \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -21021,7 +21065,7 @@
     },
     "transcription_processing.py": {
       "path": "transcription_processing.py",
-      "lines": 581,
+      "lines": 592,
       "summary": "Transcription background process management for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -21029,77 +21073,77 @@
           "name": "TranscriptionProcessingMixin",
           "bases": [],
           "start_line": 32,
-          "end_line": 580,
+          "end_line": 591,
           "doc": "",
           "methods": [
             {
               "name": "start_transcription",
               "sig": "start_transcription(self)",
               "start_line": 33,
-              "end_line": 212,
+              "end_line": 221,
               "doc": ""
             },
             {
               "name": "on_transcription_output",
               "sig": "on_transcription_output(self, force_flush)",
-              "start_line": 214,
-              "end_line": 298,
+              "start_line": 223,
+              "end_line": 307,
               "doc": ""
             },
             {
               "name": "on_transcription_stderr",
               "sig": "on_transcription_stderr(self)",
-              "start_line": 300,
-              "end_line": 323,
+              "start_line": 309,
+              "end_line": 332,
               "doc": "Route the worker's stderr (third-party library warnings, C-level"
             },
             {
               "name": "_handle_live_streaming_segment",
               "sig": "_handle_live_streaming_segment(self, segment)",
-              "start_line": 325,
-              "end_line": 364,
+              "start_line": 334,
+              "end_line": 373,
               "doc": "Append an incoming live transcript chunk directly to the view without rebuilding the map."
             },
             {
               "name": "on_transcription_process_finished",
               "sig": "on_transcription_process_finished(self, exit_code, exit_status)",
-              "start_line": 366,
-              "end_line": 389,
+              "start_line": 375,
+              "end_line": 398,
               "doc": ""
             },
             {
               "name": "on_transcription_process_error",
               "sig": "on_transcription_process_error(self, error)",
-              "start_line": 391,
-              "end_line": 398,
+              "start_line": 400,
+              "end_line": 407,
               "doc": ""
             },
             {
               "name": "cleanup_transcription_process",
               "sig": "cleanup_transcription_process(self)",
-              "start_line": 400,
-              "end_line": 417,
+              "start_line": 409,
+              "end_line": 428,
               "doc": ""
             },
             {
               "name": "transcription_progress",
               "sig": "transcription_progress(self, message, percent)",
-              "start_line": 419,
-              "end_line": 420,
+              "start_line": 430,
+              "end_line": 431,
               "doc": ""
             },
             {
               "name": "transcription_finished",
               "sig": "transcription_finished(self, transcript)",
-              "start_line": 422,
-              "end_line": 535,
+              "start_line": 433,
+              "end_line": 546,
               "doc": ""
             },
             {
               "name": "transcription_error",
               "sig": "transcription_error(self, message)",
-              "start_line": 537,
-              "end_line": 580,
+              "start_line": 548,
+              "end_line": 591,
               "doc": ""
             }
           ]

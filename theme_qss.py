@@ -159,6 +159,10 @@ QPushButton#find_next_btn:hover, QPushButton#find_prev_btn:hover, QPushButton#tr
     border-color: #38bdf8;
     color: #ffffff;
 }
+QPushButton#find_prev_btn, QPushButton#find_next_btn {
+    padding: 4px 0px;
+    font-size: 11px;
+}
 
 QPushButton#skip_backward_button, QPushButton#skip_forward_button {
     background: transparent;

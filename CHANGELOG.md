@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.11.7
+- **Concurrent AI Job Warning & Find Button Styling (`ai_job_guard.py`, `transcription_processing.py`, `diarization_processing.py`, `processing.py`, `ui_layout.py`, `theme_qss.py`)**:
+  - **Cross-Window Concurrent AI Job Guard (`ai_job_guard.py`)**: Added PID-based active AI job tracking and a non-blocking confirmation warning when starting Transcription, Speaker Detection, or Multi-Stage Processing while another RTVS window is already running an AI job.
+  - **Find Prev / Next Arrow Visibility (`ui_layout.py`, `theme_qss.py`)**: Switched Find Prev / Find Next buttons to `▲` / `▼` and overrode the `14px` horizontal QSS padding on `#find_prev_btn` / `#find_next_btn` so the arrows render crisply inside the `28px` buttons.
+
 ## v3.11.6
 - **Blank Workspace on `File → New Window` (`RadioTVSegmenter.py`)**:
   - Skipped `restore_last_opened()` on startup when `--new-window` is passed so opening a second window starts with a clean, blank project instead of reopening the active project from the first window.
