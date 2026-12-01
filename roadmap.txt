@@ -74,16 +74,12 @@ TABLE OF CONTENTS & STATUS OVERVIEW
    [x] 3.9 WordPress Publishing UI Consolidation & Worker Extraction (`plugins/wordpress/wp_tab_widget.py`, `wp_ui_builder.py`, `wp_publish_dialog.py`, `wp_workers.py`, `wordpress_dialog.py`, `plugin.py` — COMPLETED in v3.10.14-beta): Consolidated `wordpress_dialog.py` (903 → 28 lines) into a facade over canonical `wp_tab_widget.py` / `export_destination.py` / `wp_post_builder.py`, extracted `WordPressPublishWorker` into `wp_workers.py` (78 lines) and `WordPressPublishDialog` into `wp_publish_dialog.py` (524 lines), pruned dead `WordPressStoryMetadataWidget` and duplicate `capture_video_frame()`, and reduced `plugin.py` (980 → 89 lines) with 0 SRP collisions.
    [ ] 3.10 Opportunistic Dead-Code & Duplicate-Helper Pruning Policy: Whenever decomposing a monolith under items 3.1–3.4 or modifying a module for a feature/bug fix, prune confirmed dead legacy paths and duplicated helpers in-place rather than relocating bloat into new submodules. Explicitly out of scope (not worth the regression risk): replacing the `QMainWindow` mixin/state architecture, building a generic declarative Qt form wrapper, or rewriting `qt_compat.py` / the diagnostic test suite.
 
-4. Optional Future Milestone: Interactive Text-Based Media Assembly & Multi-Asset Ripple Editing Engine (`assembly/bin_model.py`, `assembly/clipboard.py`, `assembly/ripple_engine.py`, `transcript_editor.py`, `export/timeline.py`) [PLANNED for v4.2.0] [OPTIONAL] [NOT STARTED]
-   [ ] 4.1 Multi-Asset Project Container & Media Bin Submodule (`assembly/bin_model.py`, `project_lifecycle.py`)
-   [ ] 4.2 Dynamic Uncapped Tabbed Document Workspace (`assembly/tab_workspace.py`, `ui_layout.py`)
-   [ ] 4.3 Rich Media Clipboard Engine (`assembly/clipboard.py` — `application/x-rtvs-clip+json`)
-   [ ] 4.4 Non-Destructive Multi-Source Playout Engine (`assembly/playout_engine.py`)
-   [ ] 4.5 Text-Driven Audio/Video Ripple Cut Engine (`assembly/ripple_engine.py`)
-   [ ] 4.6 Paper-Cut Story Assembly Workflow (`assembly/paper_cut_mixin.py`)
-   [ ] 4.7 Document Revisions & Snapshot Version History (`assembly/revision_history.py`)
-   [ ] 4.8 Word-Level Timecode Sync, NLE Markers & Multi-Track DAW Timeline Export (`export/timeline.py`)
-   [ ] 4.9 Automated Diagnostic Test Suite (`test_runner.py`)
+4. Planned Milestone: Multi-Window Paper-Edit & Story Assembly Project Mode (`assembly/model.py`, `assembly/clipboard.py`, `assembly/preview_renderer.py`, `assembly/canvas_widget.py`, `assembly/exporter.py`) [PLANNED for v3.12.0] [NOT STARTED]
+   [ ] 4.1 Assembly Project Model, Dual-Format Clipboard & `.rtvs` Serialization (`assembly/model.py`, `assembly/clipboard.py`, `project_lifecycle.py`): Introduce `"project_type": "assembly"` inside `.rtvs` projects storing clips by value (`source_audio`, `source_project`, `start`, `end`, `speaker`, `text`, `words`, `track_role`, `pad_in`, `pad_out`), portable relative/absolute paths + missing-media relink, and dual-format OS clipboard (`text/plain` + `application/x-rtvs-clip+json`) with smart paste (plain text auto-converts to Narration/Script Note blocks).
+   [ ] 4.2 Isolated Assembly Mode UI, Source Bin & Background Stitched Preview (`assembly/canvas_widget.py`, `assembly/preview_renderer.py`, `ui_layout.py`, `ui_menus.py`): Swap standard vs. assembly workspaces via `QStackedWidget` (zero changes to standard-project code paths), show `[Assembly]` title + live total broadcast runtime counter, clip reorder list, lead-in/out padding nudges, Narration/Script placeholder cards, collapsible Source Bin ("Add Source Project...", "Import Marked Segments", right-click "Open Source at Timestamp"), and debounced background FFmpeg preview stitching with sample-rate/channel normalization and alternating temp WAVs to avoid Windows `QMediaPlayer` file locks.
+   [ ] 4.3 Multi-Track DAW/NLE, Rough-Cut Audio & Script Exports (`assembly/exporter.py`, `export/timeline.py`, `export/dialog.py`): Export stitched rough-cut WAV/MP3 (with optional loudness matching via `audio_normalization.py`), non-destructive multi-track REAPER `.rpp` / EDL / FCPXML / AAF referencing full original source media with handles and grouped by Track Role (`Narration`, `Interview`, `Nat Sound`), and printable broadcast scripts (DOCX/PDF).
+   [ ] 4.4 Inline Word/Phrase Trimming & Clip Splitting (`assembly/trim_engine.py`, `assembly/canvas_widget.py`): Allow highlighting and deleting words/phrases inside pasted clips (adjusting `start`/`end` on edges or splitting mid-clip into sub-clips with default micro-crossfades and optional zero-crossing/silence edge snapping) with full `QUndoStack` undo/redo parity.
+   [ ] 4.5 Keyboard Shortcuts, User Guides & Automated Diagnostic Tests (`shortcuts/schema.py`, `docs/guides/*.md`, `embedded_guides.py`, `README.md`, `test_runner.py`): Register all Assembly menu/editor shortcuts in `shortcuts/schema.py` and the Shortcuts dialog, document the Multi-Window Story Assembly workflow in `docs/guides/` and `README.md`, resynchronize `embedded_guides.py`, and add headless + UI diagnostic tests verifying clipboard round-trip, `.rtvs` serialization, preview rendering, and multi-track exports.
 
 5. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
    [ ] 5.1 Social Reel Plugin Architecture & Manifest (`plugins/social_reel/plugin.py`, `plugins/social_reel/manifest.json`, `plugins/social_reel/export_destination.py`)
@@ -121,10 +117,14 @@ DETAILED MILESTONE SPECIFICATIONS
 - Target Release: In-Progress (Phase 3.1a Completed in v3.10.19-beta)
 - Technical References: `scripts/modular_audit.py`, `background_workers.py`, `plugins/wordpress/client.py`, `export/dialog.py`, `media_batch.py`, `project_lifecycle.py`.
 
-4. OPTIONAL FUTURE MILESTONE: INTERACTIVE TEXT-BASED MEDIA ASSEMBLY & MULTI-ASSET RIPPLE EDITING ENGINE:
-- Purpose: Multi-document tabbed workspace allowing non-destructive audio/video assembly, text-based ripple cutting, and rich media clipboard interchange.
-- Target Release: v4.2.0 (Optional / Planned)
-- Technical References: Full architectural data models, `bin_model.py` schemas, and ripple playout engine specifications in `ARCHITECTURE.md` (Section 3).
+4. PLANNED MILESTONE: MULTI-WINDOW PAPER-EDIT & STORY ASSEMBLY PROJECT MODE:
+- Purpose: Enable broadcast producers to open multiple source projects (interviews + narration) across windows, copy/paste audio snippets into a dedicated Assembly project (`"project_type": "assembly"`), optionally write narration placeholders and trim/split words inside pasted clips, audition a stitched preview waveform, and export rough-cut WAV/MP3, printable scripts, or non-destructive multi-track DAW/NLE timelines (REAPER `.rpp`, EDL, XML, AAF).
+- Target Release: v3.12.0 (Planned)
+- Architectural & Safety Boundaries:
+  * Dedicated `assembly/` sub-package isolated behind a `QStackedWidget` workspace swap so standard single-file projects run untouched.
+  * Explicitly leaves multi-track music beds, EQ/compression, volume automation, and custom crossfade curve drawing to dedicated DAWs/NLEs.
+  * Clips are stored by value with portable paths; DAW exports reference full original source media with non-destructive handles; preview stitching normalizes sample rate/channels and uses alternating temp WAVs to prevent Windows `QMediaPlayer` file locks.
+  * Includes full keyboard shortcut registration (`shortcuts/schema.py`), updated user guides (`docs/guides/*.md`, `embedded_guides.py`, `README.md`), and diagnostic tests (`test_runner.py`).
 
 5. OPTIONAL FUTURE MILESTONE: SOCIAL REEL & SHORT VIDEO EXPORT PLUGIN:
 - Purpose: Vertical 9:16 video renderer with animated audiograms, platform safe-zone margin enforcement, and burned-in subtitles for social platforms.
