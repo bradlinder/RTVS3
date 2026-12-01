@@ -329,6 +329,11 @@ class CommentsPanel(QWidget):
                     self.cards_layout.insertWidget(self.cards_layout.count() - 1, card)
 
         self.title_lbl.setText(f"<b>Comments ({comment_count})</b>")
+        win = self.window()
+        if win and hasattr(win, "comments_toggle_btn") and win.comments_toggle_btn is not None:
+            is_es = getattr(win, "language", "en") == "es"
+            base_lbl = "Comentarios" if is_es else "Comments"
+            win.comments_toggle_btn.setText(f"{base_lbl} ({comment_count})" if comment_count > 0 else base_lbl)
         if comment_count > 0:
             self.empty_lbl.hide()
             self.scroll_area.show()

@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.11.3
+- **Main Toolbar & Transcript Control Bar Polish (`ui_layout.py`, `processing.py`, `comment_widgets.py`)**:
+  - **Quick `Process Audio...` Button**: Added a `Process Audio...` button next to `Save Project` in the top controls bar that opens the Multi-Stage Processing check-box dialog (`Ctrl+R`) and automatically enables/disables with media state.
+  - **Compact Find Navigation (`‹` / `›`)**: Consolidated `Find Prev` and `Find Next` into compact chevron buttons in the transcript search bar to reduce horizontal crowding on narrower windows.
+  - **Live Comments Count Badge**: Updated the `Comments` toggle button to display a live count badge (`Comments (N)` / `Comentarios (N)`) whenever comments exist and reset cleanly when comments are cleared.
+
 ## v3.11.2
 - **Project Close Cleanup & Diagnostic Test Fix (`project_lifecycle.py`, `media_batch.py`, `transcription_processing.py`, `diagnostics/editor_guides_and_daw_tests.py`)**:
   - **Comments & Project State Cleanup on Close (`project_lifecycle.py`, `media_batch.py`, `transcription_processing.py`)**: Cleared `comments_panel` when closing a project, importing a new audio file, or starting transcription so comments from a previous project do not linger; also reset `translations`, `translation_display_mode`, `transcript_search_input`, timeline transcript selection range, `processing_status`, diarization caches, and pipeline flags in `close_project()`.

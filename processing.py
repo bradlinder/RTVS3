@@ -549,6 +549,8 @@ class ProcessingMixin(
         self.auto_detect_action.setEnabled(has_audio)
         self.transcribe_diarize_action.setEnabled(has_audio)
         self.transcribe_diarize_detect_action.setEnabled(has_audio)
+        if hasattr(self, "process_audio_button"):
+            self.process_audio_button.setEnabled(has_audio)
         self.translate_action.setEnabled(has_transcript)
         self.translation_model_action.setEnabled(True)
         if hasattr(self, "voice_tools_menu"):

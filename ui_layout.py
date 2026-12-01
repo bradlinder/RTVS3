@@ -118,6 +118,13 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         self.save_state_label.setStyleSheet("color: #888888; font-size: 11px;")
         controls_row.addWidget(self.save_state_label)
 
+        self.process_audio_button = QPushButton("Process Audio...", self)
+        self.process_audio_button.setObjectName("process_audio_button")
+        self.process_audio_button.setToolTip("Open Multi-Stage Processing options (Ctrl+R)")
+        self.process_audio_button.setEnabled(False)
+        self.process_audio_button.clicked.connect(lambda _checked=False: self.start_full_auto_pipeline())
+        controls_row.addWidget(self.process_audio_button)
+
         self.quick_save_button = QPushButton("Save Project", self)
         self.quick_save_button.setObjectName("quick_save_button")
         self.quick_save_button.clicked.connect(lambda _checked=False: self.save_project(force=True))
@@ -225,14 +232,16 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         self.transcript_search_count_lbl.setStyleSheet("color: #94a3b8; font-size: 11px; font-weight: 600; padding: 0 4px;")
         search_bar.addWidget(self.transcript_search_count_lbl)
 
-        self.find_prev_btn = QPushButton("Find Prev", self)
+        self.find_prev_btn = QPushButton("‹", self)
         self.find_prev_btn.setObjectName("find_prev_btn")
+        self.find_prev_btn.setFixedWidth(28)
         self.find_prev_btn.setToolTip("Find previous occurrence of search term in transcript (Shift+Enter / Ctrl+Shift+G)")
         self.find_prev_btn.clicked.connect(self.trigger_find_prev)
         search_bar.addWidget(self.find_prev_btn)
 
-        self.find_next_btn = QPushButton("Find Next", self)
+        self.find_next_btn = QPushButton("›", self)
         self.find_next_btn.setObjectName("find_next_btn")
+        self.find_next_btn.setFixedWidth(28)
         self.find_next_btn.setToolTip("Find next occurrence of search term in transcript (Ctrl+G / Enter)")
         self.find_next_btn.clicked.connect(self.trigger_find_next)
         search_bar.addWidget(self.find_next_btn)
@@ -339,7 +348,7 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
             show_hl = str(self.settings_store.value("show_comment_highlights", "true")).lower() in {"1", "true", "yes"}
         self.show_comment_highlights = show_hl
 
-        self.comments_toggle_btn = QPushButton("💬 Comments", self)
+        self.comments_toggle_btn = QPushButton("Comments", self)
         self.comments_toggle_btn.setObjectName("comments_toggle_btn")
         self.comments_toggle_btn.setCheckable(True)
         self.comments_toggle_btn.setChecked(self.show_comments)
