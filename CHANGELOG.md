@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.11.6
+- **Blank Workspace on `File → New Window` (`RadioTVSegmenter.py`)**:
+  - Skipped `restore_last_opened()` on startup when `--new-window` is passed so opening a second window starts with a clean, blank project instead of reopening the active project from the first window.
+
 ## v3.11.5
 - **File → New Window (`ui_menus.py`, `project_lifecycle.py`, `RadioTVSegmenter.py`)**:
   - Added **File → New Window** (`Ctrl+Shift+N`) to launch a new independent application window in a separate process via `QProcess.startDetached(...)` with `--new-window`, bypassing single-instance handoff when explicitly requested.

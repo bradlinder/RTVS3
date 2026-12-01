@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.11.5
+"""Radio & TV Segmenter — v3.11.6
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -343,7 +343,8 @@ class MainWindow(
 
         self.update_window_title()
         self._load_user_preferences()
-        QTimer.singleShot(150, self.restore_last_opened)
+        if "--new-window" not in sys.argv[1:]:
+            QTimer.singleShot(150, self.restore_last_opened)
 
         self._setup_shortcuts_and_actions()
 

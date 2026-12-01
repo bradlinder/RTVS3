@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-30 20:24:55",
+  "generated_at": "2026-11-30 21:04:52",
   "total_files": 211,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
-      "lines": 685,
-      "summary": "Radio & TV Segmenter \u2014 v3.11.5",
+      "lines": 686,
+      "summary": "Radio & TV Segmenter \u2014 v3.11.6",
       "exports": null,
       "classes": [
         {
@@ -23,70 +23,70 @@
             "QMainWindow"
           ],
           "start_line": 160,
-          "end_line": 581,
+          "end_line": 582,
           "doc": "Main application window for Radio & TV Segmenter.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self)",
               "start_line": 178,
-              "end_line": 353,
+              "end_line": 354,
               "doc": ""
             },
             {
               "name": "_setup_shortcuts_and_actions",
               "sig": "_setup_shortcuts_and_actions(self)",
-              "start_line": 355,
-              "end_line": 402,
+              "start_line": 356,
+              "end_line": 403,
               "doc": "Register customizable QShortcut and QAction objects on MainWindow."
             },
             {
               "name": "handle_external_open_request",
               "sig": "handle_external_open_request(self, file_path)",
-              "start_line": 404,
-              "end_line": 429,
+              "start_line": 405,
+              "end_line": 430,
               "doc": "Called when another instance attempts to open a project file in single-instance mode."
             },
             {
               "name": "load_persistent_settings",
               "sig": "load_persistent_settings(self)",
-              "start_line": 431,
-              "end_line": 526,
+              "start_line": 432,
+              "end_line": 527,
               "doc": "Loads all persistent user preferences from QSettings into MainWindow attributes."
             },
             {
               "name": "toggle_transcript_auto_scroll",
               "sig": "toggle_transcript_auto_scroll(self, checked)",
-              "start_line": 528,
-              "end_line": 538,
+              "start_line": 529,
+              "end_line": 539,
               "doc": "Toggle transcript auto-scrolling during playback and persist setting."
             },
             {
               "name": "changeEvent",
               "sig": "changeEvent(self, event)",
-              "start_line": 540,
-              "end_line": 547,
+              "start_line": 541,
+              "end_line": 548,
               "doc": "Handle window state changes (e.g. maximize, restore, minimize) safely."
             },
             {
               "name": "dragEnterEvent",
               "sig": "dragEnterEvent(self, event)",
-              "start_line": 549,
-              "end_line": 556,
+              "start_line": 550,
+              "end_line": 557,
               "doc": ""
             },
             {
               "name": "dragMoveEvent",
               "sig": "dragMoveEvent(self, event)",
-              "start_line": 558,
-              "end_line": 565,
+              "start_line": 559,
+              "end_line": 566,
               "doc": ""
             },
             {
               "name": "dropEvent",
               "sig": "dropEvent(self, event)",
-              "start_line": 567,
-              "end_line": 581,
+              "start_line": 568,
+              "end_line": 582,
               "doc": ""
             }
           ]
@@ -96,8 +96,8 @@
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 584,
-          "end_line": 681,
+          "start_line": 585,
+          "end_line": 682,
           "doc": ""
         }
       ]
@@ -20713,7 +20713,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.11.5 \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.11.6 \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

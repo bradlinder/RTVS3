@@ -38,12 +38,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: Voice Profile Workflow & Modeless Manager Improvements (`voice_profile_ops_mixin.py`, `story_crud_mixin.py`, `processing.py`, `speaker_profiles_dialog.py`, `transcript_context_menu_mixin.py`) [x] [COMPLETED in v3.11.4]
-   [x] 1.1 Modeless Voice Profiles Manager (`voice_profile_ops_mixin.py`, `story_crud_mixin.py`): Converted `ManageVoiceProfilesDialog` to a non-modal floating window that raises if already open and closes cleanly on `close_project()`.
-   [x] 1.2 Auto-Match in `Process Audio...`, 2-Tier Match Review & Right-Click Assignment (`processing.py`, `speaker_profiles_dialog.py`, `transcript_context_menu_mixin.py`): Added an `Auto-match saved voice profiles` checkbox under `Detect Speakers`, upgraded profile matching to show 55%–74% possible matches + manual speaker-group assignment + optional embedding blending, and added `Assign Saved Voice Profile` to the transcript speaker context menu.
+1. Immediate Predecessor Release: File → New Window (`ui_menus.py`, `project_lifecycle.py`, `RadioTVSegmenter.py`) [x] [COMPLETED in v3.11.5]
+   [x] 1.1 Independent Window Launcher (`ui_menus.py`, `project_lifecycle.py`, `RadioTVSegmenter.py`): Added **File → New Window** (`Ctrl+Shift+N`) to spawn an independent OS process with `--new-window` so users can open a second window directly from the File menu.
 
-2. Active Release: File → New Window (`ui_menus.py`, `project_lifecycle.py`, `RadioTVSegmenter.py`) [x] [COMPLETED in v3.11.5]
-   [x] 2.1 Independent Window Launcher (`ui_menus.py`, `project_lifecycle.py`, `RadioTVSegmenter.py`): Added **File → New Window** (`Ctrl+Shift+N`) to spawn an independent OS process with `--new-window` so users can open a second window directly from the File menu.
+2. Active Release: Blank Workspace on `File → New Window` (`RadioTVSegmenter.py`) [x] [COMPLETED in v3.11.6]
+   [x] 2.1 Skip Last-Project Auto-Restore (`RadioTVSegmenter.py`): Bypassed `restore_last_opened()` when launched with `--new-window` so new windows always open to a blank workspace.
 
 3. Deferred Milestone: Domain Separation & Purpose-Driven Monolithic File Modularization [-] [IN-PROGRESS]
    - *Purpose*: Systematic architectural refactoring prioritizing **file purpose, single responsibility, and domain cohesion** alongside line count reduction (<800 lines target, 1,000 lines ceiling), systematically decoupling grandfathered multi-domain monoliths into focused submodules with 100% backward-compatible facade re-exports.
