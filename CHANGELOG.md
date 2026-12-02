@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.3-beta
+- **Story Builder Search `Enter`-to-Timeline Focus & Workspace `Esc` Shortcut (`assembly/canvas_widget.py`, `docs/guides/story_builder_workflow.md`, `embedded_guides.py`)**:
+  - **Enter Exits Search to Timeline**: Pressing `Enter` in Story Builder's script search box now removes focus from the search input and focuses the preview timeline (keeping search highlights visible) so plain `Space` immediately toggles play/pause while `Ctrl+G` / `Ctrl+Shift+G` (or `▲`/`▼`) continue stepping through matches.
+  - **Workspace-Scoped `Esc` Shortcut**: Bound `Esc` directly on `StoryBuilderWorkspace` (`WidgetWithChildrenShortcut`) so `Esc` reliably clears the search query and returns focus to the timeline (instead of being blocked by MainWindow's `WidgetShortcut`-scoped `deselect_action`).
+
 ## v3.12.2-beta
 - **Story Builder Safer Drag-Cut `Delete` Guard (`assembly/canvas_widget.py`)**:
   - Prevented plain `Delete` / `Backspace` from falling through to delete a previously selected clip while a drag-highlight range is active in **Safer (`Shift+Delete` only)** mode, and cleared clip selection automatically when a range highlight is drawn.

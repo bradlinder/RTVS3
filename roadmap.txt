@@ -38,11 +38,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: Story Builder Split-Seam Clamping & Non-Destructive Heal Split (`assembly/trim_engine.py`, `assembly/canvas_widget.py`, `timeline_widgets.py`, `timeline_painter.py`) [x] [COMPLETED in v3.12.1-beta]
-   [x] 1.1 Visually Distinct Split Seams, Same-Source Clamping & Heal Split: Added dashed vertical split dividers for contiguous same-source splits, same-source outward edge clamping to prevent double-audio playback, and right-click non-destructive **Heal Split** with full `Ctrl+Z` undo/redo.
+1. Immediate Predecessor Release: Story Builder Safer Drag-Cut `Delete` Guard (`assembly/canvas_widget.py`) [x] [COMPLETED in v3.12.2-beta]
+   [x] 1.1 Safer Drag-Cut `Delete` Isolation (`assembly/canvas_widget.py`): Prevented plain `Delete`/`Backspace` from falling through to whole-clip deletion when a drag-highlight range is active in **Safer (`Shift+Delete` only)** mode, and cleared clip selection automatically when drawing a range highlight.
 
-2. Active Release: Story Builder Safer Drag-Cut `Delete` Guard (`assembly/canvas_widget.py`) [x] [COMPLETED in v3.12.2-beta]
-   [x] 2.1 Safer Drag-Cut `Delete` Isolation (`assembly/canvas_widget.py`): Prevented plain `Delete`/`Backspace` from falling through to whole-clip deletion when a drag-highlight range is active in **Safer (`Shift+Delete` only)** mode, and cleared clip selection automatically when drawing a range highlight.
+2. Active Release: Story Builder Search `Enter`-to-Timeline Focus & `Esc` Routing (`assembly/canvas_widget.py`, `docs/guides/story_builder_workflow.md`) [x] [COMPLETED in v3.12.3-beta]
+   [x] 2.1 Search `Enter`-to-Timeline Focus & Workspace `Esc` (`assembly/canvas_widget.py`): Changed `Enter` in Story Builder's script search box to move focus to the preview timeline (keeping match highlights intact for `Space` play/pause and `Ctrl+G`/`Ctrl+Shift+G` match stepping), and added a workspace-scoped `Esc` shortcut so `Esc` reliably clears search and focuses the timeline.
 
 3. Deferred Milestone: Domain Separation & Purpose-Driven Monolithic File Modularization [-] [IN-PROGRESS]
    - *Purpose*: Systematic architectural refactoring prioritizing **file purpose, single responsibility, and domain cohesion** alongside line count reduction (<800 lines target, 1,000 lines ceiling), systematically decoupling grandfathered multi-domain monoliths into focused submodules with 100% backward-compatible facade re-exports.

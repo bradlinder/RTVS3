@@ -642,6 +642,8 @@ class DiagnosticAssemblyModelClipboardTestsMixin:
             assert ws.find_count_label.text() == "1 / 1"
             assert ws.find_in_script(forward=True) is True
             assert len(seek_hits) >= 1
+            ws._on_search_return_pressed()
+            assert ws.find_input.text() == "beta"
             ws.handle_escape_action()
             assert ws.find_input.text() == ""
             assert ws.find_count_label.text() == "0 / 0"

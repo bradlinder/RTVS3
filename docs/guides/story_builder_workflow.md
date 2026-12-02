@@ -35,7 +35,7 @@ The Story Builder script behaves like a continuous word processor:
 - **Delete words to trim audio**: Selecting and deleting words from the beginning, middle, or end of an audio clip automatically trims or splits the underlying audio.
 - **Insert Narration between quotes**: Press **Enter** inside an audio clip to split it and start a new unrecorded Narration paragraph between the two halves.
 - **Speaker labels & voice profiles**: Click inside any audio clip to edit its **Role** (`Interview`, `Nat Sound`, `Narration`), **Speaker** name, or click **Rename...** to rename that speaker across the entire story. Right-click any clip to assign a saved **Station Voice Profile** or add selected text to your **Glossary**.
-- **Always-visible Script Search**: Type in the top **Search script...** box (or press **Ctrl+F**) to highlight matches, step with **Ctrl+G** / **Ctrl+Shift+G** (or `▲` / `▼`), and automatically jump the timeline playhead to each match.
+- **Always-visible Script Search**: Type in the top **Search script...** box (or press **Ctrl+F**) to highlight matches and jump the timeline playhead automatically; press **Enter** to move focus out of the search box onto the timeline (so **Space** immediately plays/pauses), step matches with **Ctrl+G** / **Ctrl+Shift+G** (or `▲` / `▼`), and press **Esc** to clear the search and return focus to the timeline.
 - **Full Undo / Redo**: Press **Ctrl+Z** / **Ctrl+Y** (`Ctrl+Shift+Z`) to undo or redo any text edit, trim, split, cut, or clip deletion.
 
 ---

@@ -371,10 +371,13 @@ class StoryBuilderWorkspace(QWidget):
 
         self.find_input = QLineEdit(self.script_pane)
         self.find_input.setPlaceholderText("Search script... (Ctrl+F)")
+        self.find_input.setToolTip(
+            "Search script text (Enter: focus timeline for Space play/pause, Ctrl+G: Next, Ctrl+Shift+G: Previous, Esc: clear search)"
+        )
         self.find_input.setClearButtonEnabled(True)
         self.find_input.setMaximumWidth(240)
         self.find_input.textChanged.connect(self._on_search_text_changed)
-        self.find_input.returnPressed.connect(lambda: self.find_in_script(forward=True))
+        self.find_input.returnPressed.connect(self._on_search_return_pressed)
 
         self.find_prev_btn = QPushButton("▲", self.script_pane)
         self.find_prev_btn.setObjectName("find_prev_btn")
@@ -443,6 +446,10 @@ class StoryBuilderWorkspace(QWidget):
         self._sc_play_pause = QShortcut(QKeySequence("Ctrl+Space"), self)
         self._sc_play_pause.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_play_pause.activated.connect(self.toggle_preview_playback)
+
+        self._sc_escape = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
+        self._sc_escape.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_escape.activated.connect(self.handle_escape_action)
 
         # Focused timeline-only shortcuts (never interfere with typing in transcript)
         self._sc_tl_split = QShortcut(QKeySequence(Qt.Key.Key_S), self.preview_timeline)
@@ -910,6 +917,16 @@ class StoryBuilderWorkspace(QWidget):
         cur_idx, total = self.script_editor.set_search_query(text)
         self.find_count_label.setText(f"{cur_idx} / {total}")
 
+    def _on_search_return_pressed(self) -> None:
+        """Exit the search box on Enter and focus the timeline so Space toggles play/pause."""
+        if hasattr(self.find_input, "clearFocus"):
+            self.find_input.clearFocus()
+        canvas = getattr(self.preview_timeline, "canvas", None)
+        if canvas is not None:
+            canvas.setFocus()
+        else:
+            self.preview_timeline.setFocus()
+
     def find_in_script(self, forward: bool = True) -> bool:
         if not self.find_input.text().strip():
             return False
@@ -925,9 +942,10 @@ class StoryBuilderWorkspace(QWidget):
             self.script_editor.copy()
 
     def handle_escape_action(self) -> None:
-        if self.find_input.text():
-            self.find_input.clear()
-            self.script_editor.setFocus()
+        if self.find_input.text() or self.find_input.hasFocus():
+            if self.find_input.text():
+                self.find_input.clear()
+            self._on_search_return_pressed()
             return
         c = self.preview_timeline.canvas
         if c.selection_start is not None or c.selection_end is not None:

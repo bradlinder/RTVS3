@@ -134,6 +134,9 @@ class StoryBuilderWorkspace(QWidget):
     def _on_search_text_changed(self, text: str) -> None:
         ...
 
+    def _on_search_return_pressed(self) -> None:
+        ...
+
     def find_in_script(self, forward: bool=...) -> bool:
         ...
 
