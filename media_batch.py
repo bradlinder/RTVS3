@@ -1057,6 +1057,11 @@ class MediaBatchMixin:
         self.render_transcript()
 
     def toggle_waveform_view(self, checked):
+        if getattr(self, "_is_assembly_mode", lambda: False)():
+            sb = getattr(self, "story_builder_workspace", None)
+            if sb is not None and hasattr(sb, "set_view_panel_visible"):
+                sb.set_view_panel_visible("waveform", bool(checked), persist=True)
+            return
         self.timeline_show_waveform = bool(checked)
         self.settings_store.setValue("timeline_show_waveform", self.timeline_show_waveform)
         if hasattr(self, "timeline"):

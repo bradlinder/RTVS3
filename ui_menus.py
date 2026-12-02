@@ -116,6 +116,107 @@ class UiMenusMixin:
                     self.redo_action.setText(f"&Redo {r_desc}".strip() if can_r else "&Redo")
         except RuntimeError:
             pass
+        self._sync_view_menu_for_mode()
+
+    def _toggle_view_panel_1(self, checked: bool) -> None:
+        if self._is_assembly_mode():
+            self.story_builder_workspace.set_view_panel_visible("timeline", bool(checked), persist=True)
+        elif hasattr(self, "timeline"):
+            self.timeline.setVisible(bool(checked))
+
+    def _toggle_view_panel_2(self, checked: bool) -> None:
+        if self._is_assembly_mode():
+            self.story_builder_workspace.set_view_panel_visible("transport", bool(checked), persist=True)
+        elif hasattr(self, "transcript_panel"):
+            self.transcript_panel.setVisible(bool(checked))
+
+    def _toggle_view_panel_3(self, checked: bool) -> None:
+        if self._is_assembly_mode():
+            self.story_builder_workspace.set_view_panel_visible("inspector", bool(checked), persist=True)
+        elif hasattr(self, "stories_panel"):
+            self.stories_panel.setVisible(bool(checked))
+
+    def _toggle_view_panel_4(self, checked: bool) -> None:
+        if self._is_assembly_mode():
+            self.story_builder_workspace.set_view_panel_visible("source_bin", bool(checked), persist=True)
+        elif hasattr(self, "activity_panel"):
+            self.activity_panel.setVisible(bool(checked))
+
+    def _sync_view_menu_for_mode(self) -> None:
+        if not hasattr(self, "toggle_timeline_action"):
+            return
+        try:
+            is_sb = self._is_assembly_mode()
+            if is_sb:
+                states = self.story_builder_workspace.get_view_panel_states()
+                pairs = (
+                    (self.toggle_timeline_action, "&Timeline Panel", states["timeline"]),
+                    (self.toggle_transcript_action, "Preview T&ransport Bar", states["transport"]),
+                    (self.toggle_stories_action, "&Clip Inspector Bar", states["inspector"]),
+                    (self.toggle_activity_action, "&Source Bin Panel", states["source_bin"]),
+                )
+                for act, label, checked in pairs:
+                    act.blockSignals(True)
+                    act.setText(label)
+                    act.setVisible(True)
+                    act.setChecked(bool(checked))
+                    act.blockSignals(False)
+                if hasattr(self, "toggle_comments_action"):
+                    self.toggle_comments_action.setVisible(False)
+                if hasattr(self, "show_waveform_action"):
+                    self.show_waveform_action.blockSignals(True)
+                    self.show_waveform_action.setChecked(bool(states["waveform"]))
+                    self.show_waveform_action.blockSignals(False)
+                if hasattr(self, "show_thumbnails_action"):
+                    self.show_thumbnails_action.setVisible(False)
+                if hasattr(self, "video_preview_action"):
+                    self.video_preview_action.setVisible(False)
+                if hasattr(self, "_transcript_submenu") and self._transcript_submenu is not None:
+                    self._transcript_submenu.menuAction().setVisible(False)
+            else:
+                vocab = get_story_vocabulary(self)
+                pairs = (
+                    (
+                        self.toggle_timeline_action,
+                        "&Timeline Panel",
+                        not self.timeline.isHidden() if hasattr(self, "timeline") else True,
+                    ),
+                    (
+                        self.toggle_transcript_action,
+                        "&Transcript Panel",
+                        not self.transcript_panel.isHidden() if hasattr(self, "transcript_panel") else True,
+                    ),
+                    (
+                        self.toggle_stories_action,
+                        f"&{vocab.panel_title}",
+                        not self.stories_panel.isHidden() if hasattr(self, "stories_panel") else True,
+                    ),
+                    (
+                        self.toggle_activity_action,
+                        "&Activity History Panel",
+                        not self.activity_panel.isHidden() if hasattr(self, "activity_panel") else True,
+                    ),
+                )
+                for act, label, checked in pairs:
+                    act.blockSignals(True)
+                    act.setText(label)
+                    act.setVisible(True)
+                    act.setChecked(bool(checked))
+                    act.blockSignals(False)
+                if hasattr(self, "toggle_comments_action"):
+                    self.toggle_comments_action.setVisible(True)
+                if hasattr(self, "show_waveform_action"):
+                    self.show_waveform_action.blockSignals(True)
+                    self.show_waveform_action.setChecked(bool(getattr(self, "timeline_show_waveform", True)))
+                    self.show_waveform_action.blockSignals(False)
+                if hasattr(self, "show_thumbnails_action"):
+                    self.show_thumbnails_action.setVisible(True)
+                if hasattr(self, "video_preview_action"):
+                    self.video_preview_action.setVisible(True)
+                if hasattr(self, "_transcript_submenu") and self._transcript_submenu is not None:
+                    self._transcript_submenu.menuAction().setVisible(True)
+        except RuntimeError:
+            pass
 
     def _trigger_undo(self) -> None:
         if self._is_assembly_mode():
@@ -410,21 +511,23 @@ class UiMenusMixin:
         # View Menu
         # ==========================================
         view_menu = PersistentMenu("&View", self)
+        self._view_menu = view_menu
+        view_menu.aboutToShow.connect(self._sync_view_menu_for_mode)
         menubar.addMenu(view_menu)
 
-        # Main Panel Visibility Toggles (Alt+1-5 on Win/Linux, Ctrl+Alt+1-5 on Mac)
+        # Main Panel Visibility Toggles (Alt+1-4 on Win/Linux, Ctrl+Alt+1-4 on Mac)
         panel_mod = "Ctrl+Alt" if sys.platform == "darwin" else "Alt"
 
         self.toggle_timeline_action = QAction("&Timeline Panel", self, checkable=True)
         self.toggle_timeline_action.setShortcut(QKeySequence(f"{panel_mod}+1"))
         self.toggle_timeline_action.setChecked(True)
-        self.toggle_timeline_action.toggled.connect(lambda checked: self.timeline.setVisible(checked))
+        self.toggle_timeline_action.toggled.connect(self._toggle_view_panel_1)
         view_menu.addAction(self.toggle_timeline_action)
 
         self.toggle_transcript_action = QAction("&Transcript Panel", self, checkable=True)
         self.toggle_transcript_action.setShortcut(QKeySequence(f"{panel_mod}+2"))
         self.toggle_transcript_action.setChecked(True)
-        self.toggle_transcript_action.toggled.connect(lambda checked: self.transcript_panel.setVisible(checked))
+        self.toggle_transcript_action.toggled.connect(self._toggle_view_panel_2)
         view_menu.addAction(self.toggle_transcript_action)
 
         vocab = get_story_vocabulary(self)
@@ -432,13 +535,13 @@ class UiMenusMixin:
         self.toggle_stories_action = QAction(f"&{vocab.panel_title}", self, checkable=True)
         self.toggle_stories_action.setShortcut(QKeySequence(f"{panel_mod}+3"))
         self.toggle_stories_action.setChecked(True)
-        self.toggle_stories_action.toggled.connect(lambda checked: self.stories_panel.setVisible(checked))
+        self.toggle_stories_action.toggled.connect(self._toggle_view_panel_3)
         view_menu.addAction(self.toggle_stories_action)
 
         self.toggle_activity_action = QAction("&Activity History Panel", self, checkable=True)
         self.toggle_activity_action.setShortcut(QKeySequence(f"{panel_mod}+4"))
         self.toggle_activity_action.setChecked(True)
-        self.toggle_activity_action.toggled.connect(lambda checked: self.activity_panel.setVisible(checked))
+        self.toggle_activity_action.toggled.connect(self._toggle_view_panel_4)
         view_menu.addAction(self.toggle_activity_action)
 
         self.toggle_comments_action = QAction("&Comments Sidebar Panel", self, checkable=True)
@@ -453,6 +556,7 @@ class UiMenusMixin:
 
         # 1. Timeline Submenu
         timeline_menu = view_menu.addMenu("&Timeline")
+        self._timeline_submenu = timeline_menu
 
         self.show_waveform_action = QAction("Show &Waveform", self, checkable=True)
         self.show_waveform_action.setShortcut(platform_seq("Ctrl+Alt+W"))
@@ -476,6 +580,7 @@ class UiMenusMixin:
 
         # 2. Transcript Submenu
         transcript_menu = view_menu.addMenu("T&ranscript")
+        self._transcript_submenu = transcript_menu
 
         self.show_speaker_labels_action = QAction("Show &Speaker Labels", self, checkable=True)
         self.show_speaker_labels_action.setShortcut(platform_seq("Ctrl+Alt+S"))

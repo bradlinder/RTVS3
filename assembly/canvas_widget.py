@@ -52,7 +52,7 @@ from .model import (
     AssemblySourceRef,
     resolve_portable_path,
 )
-from .preferences import load_story_builder_prefs
+from .preferences import load_story_builder_prefs, set_story_builder_view_pref
 from .preview_renderer import (
     AssemblyPreviewRenderWorker,
     AssemblyPreviewSession,
@@ -61,8 +61,10 @@ from .preview_renderer import (
 from .script_editor import StoryScriptDocumentEdit
 from .source_bin import build_source_ref_from_rtvs, extract_marked_clips_from_source
 from .speaker_relabel import prompt_relabel_story_speaker
+from .background_worker import ClipWaveformPeaksWorker
 from .trim_engine import (
     adjacent_same_source_extend_limit,
+    apply_trim_padding_to_clip,
     are_contiguous_split_clips,
     cut_time_range_from_clips,
     delete_clip_by_id,
@@ -92,6 +94,7 @@ class StoryBuilderWorkspace(QWidget):
 
     project_modified = Signal(str)
     open_source_requested = Signal(str, float)
+    view_state_changed = Signal()
 
     def __init__(self, parent: Optional[QWidget] = None):
         super().__init__(parent)
@@ -109,6 +112,9 @@ class StoryBuilderWorkspace(QWidget):
         self._last_audio_sig: tuple = ()
         self._clip_stop_at_ms: Optional[int] = None
         self._edge_peak_cache: Dict[tuple, List[float]] = {}
+        self._edge_peaks_token: int = 0
+        self._edge_peaks_worker: Optional[ClipWaveformPeaksWorker] = None
+        self._edge_peaks_context: Optional[Dict[str, Any]] = None
         self._reloading_preview: bool = False
         self._pending_seek_ms: Optional[int] = None
         self._pending_auto_play: bool = False
@@ -172,7 +178,7 @@ class StoryBuilderWorkspace(QWidget):
 
         self.paste_btn = QPushButton("Paste Clip", self)
         self.paste_btn.setToolTip("Paste RTVS audio clip or plain text at cursor (Ctrl+V)")
-        self.paste_btn.clicked.connect(self.paste_from_clipboard)
+        self.paste_btn.clicked.connect(lambda _checked=False: self.paste_from_clipboard())
 
         self.source_bin_toggle_btn = QPushButton("Source Bin", self)
         self.source_bin_toggle_btn.setCheckable(True)
@@ -200,6 +206,7 @@ class StoryBuilderWorkspace(QWidget):
 
         # 2. Compact Stitched Audio Preview Transport Bar
         preview_frame = QFrame(self)
+        self.preview_transport_bar = preview_frame
         preview_frame.setFrameShape(QFrame.Shape.StyledPanel)
         preview_row = QHBoxLayout(preview_frame)
         preview_row.setContentsMargins(8, 4, 8, 4)
@@ -216,12 +223,12 @@ class StoryBuilderWorkspace(QWidget):
         self.split_clip_btn = QPushButton("Split", preview_frame)
         self.split_clip_btn.setToolTip("Split audio clip at playhead (S)")
         self.split_clip_btn.setEnabled(False)
-        self.split_clip_btn.clicked.connect(self.split_clip_at_playhead)
+        self.split_clip_btn.clicked.connect(lambda _checked=False: self.split_clip_at_playhead())
 
         self.delete_clip_btn = QPushButton("Delete Clip", preview_frame)
         self.delete_clip_btn.setToolTip("Delete selected clip from timeline (Delete)")
         self.delete_clip_btn.setEnabled(False)
-        self.delete_clip_btn.clicked.connect(self.delete_selected_timeline_clip)
+        self.delete_clip_btn.clicked.connect(lambda _checked=False: self.delete_selected_timeline_clip())
 
         self.cut_selection_btn = QPushButton("Cut Selection", preview_frame)
         self.cut_selection_btn.setToolTip("Remove highlighted silence/audio from the waveform (Shift+Delete)")
@@ -575,6 +582,8 @@ class StoryBuilderWorkspace(QWidget):
         self._selected_timeline_clip_id = None
         self._preview_wav_path = ""
         self._preview_session.clear_cache()
+        self._cancel_edge_peaks_worker()
+        self._edge_peak_cache.clear()
         self._text_undo_timer.stop()
         self.undo_stack.clear()
         self._restoring_undo = False
@@ -592,6 +601,7 @@ class StoryBuilderWorkspace(QWidget):
             self.find_input.clear()
             self.find_count_label.setText("0 / 0")
             self.show_source_times_cb.setChecked(bool(self._sb_prefs.get("sb_default_show_source_times", False)))
+            self.script_editor.set_narration_wpm(self._project.narration_wpm)
             self.script_editor.load_clips(self._project.clips)
         finally:
             self._syncing = False
@@ -613,12 +623,65 @@ class StoryBuilderWorkspace(QWidget):
     def cleanup(self) -> None:
         self._preview_timer.stop()
         self._cancel_active_render()
+        self._cancel_edge_peaks_worker()
+        self._edge_peak_cache.clear()
         self.stop_preview_playback()
         self._player.setSource(QUrl())
         self._preview_session.cleanup()
 
     def _on_toggle_source_bin(self, visible: bool) -> None:
-        self.source_bin_panel.setVisible(bool(visible))
+        self.set_view_panel_visible("source_bin", bool(visible), persist=True)
+
+    def get_view_panel_states(self) -> Dict[str, bool]:
+        """Return current visibility states for all toggleable Story Builder UI panels."""
+        return {
+            "timeline": not self.preview_timeline.isHidden(),
+            "transport": not self.preview_transport_bar.isHidden(),
+            "inspector": not self.context_bar.isHidden(),
+            "source_bin": not self.source_bin_panel.isHidden(),
+            "waveform": bool(getattr(self.preview_timeline.canvas, "show_waveform", True)),
+        }
+
+    def set_view_panel_visible(self, panel_key: str, visible: bool, *, persist: bool = True) -> None:
+        """Show or hide a Story Builder panel (`timeline`, `transport`, `inspector`, `source_bin`, `waveform`)."""
+        v = bool(visible)
+        pref_key = None
+        if panel_key == "timeline":
+            self.preview_timeline.setVisible(v)
+            pref_key = "sb_view_timeline"
+        elif panel_key == "transport":
+            self.preview_transport_bar.setVisible(v)
+            pref_key = "sb_view_transport"
+        elif panel_key == "inspector":
+            self.context_bar.setVisible(v)
+            pref_key = "sb_view_inspector"
+        elif panel_key == "source_bin":
+            self.source_bin_panel.setVisible(v)
+            self.source_bin_toggle_btn.blockSignals(True)
+            self.source_bin_toggle_btn.setChecked(v)
+            self.source_bin_toggle_btn.blockSignals(False)
+            pref_key = "sb_view_source_bin"
+        elif panel_key == "waveform":
+            if hasattr(self.preview_timeline, "set_timeline_views"):
+                self.preview_timeline.set_timeline_views(v, False)
+            elif hasattr(self.preview_timeline.canvas, "set_timeline_views"):
+                self.preview_timeline.canvas.set_timeline_views(v, False)
+            pref_key = "sb_view_waveform"
+        else:
+            return
+
+        if pref_key:
+            self._sb_prefs[pref_key] = v
+            if persist:
+                set_story_builder_view_pref(pref_key, v)
+        self.view_state_changed.emit()
+
+    def _apply_saved_view_panel_states(self) -> None:
+        self.set_view_panel_visible("timeline", bool(self._sb_prefs.get("sb_view_timeline", True)), persist=False)
+        self.set_view_panel_visible("transport", bool(self._sb_prefs.get("sb_view_transport", True)), persist=False)
+        self.set_view_panel_visible("inspector", bool(self._sb_prefs.get("sb_view_inspector", True)), persist=False)
+        self.set_view_panel_visible("source_bin", bool(self._sb_prefs.get("sb_view_source_bin", False)), persist=False)
+        self.set_view_panel_visible("waveform", bool(self._sb_prefs.get("sb_view_waveform", True)), persist=False)
 
     def _on_title_edited(self, text: str) -> None:
         if self._syncing:
@@ -630,7 +693,9 @@ class StoryBuilderWorkspace(QWidget):
         """Reload Story Builder preferences from QSettings and apply live to timeline and renderer."""
         old_fade = int(self._sb_prefs.get("sb_micro_fade_ms", 15))
         old_pps = int(self._sb_prefs.get("sb_waveform_pps", 160))
+        old_wpm = float(self._sb_prefs.get("sb_default_wpm", 150.0))
         self._sb_prefs = load_story_builder_prefs()
+        self._apply_saved_view_panel_states()
 
         c = self.preview_timeline.canvas
         c.sb_enable_edge_drag = bool(self._sb_prefs["sb_enable_edge_drag"])
@@ -645,6 +710,14 @@ class StoryBuilderWorkspace(QWidget):
         if drag_mode == "disabled":
             self._clear_timeline_selection()
         self.apply_shortcuts()
+
+        new_wpm = max(30.0, float(self._sb_prefs.get("sb_default_wpm", 150.0)))
+        if re_render and abs(new_wpm - old_wpm) > 1e-4:
+            self._project.narration_wpm = new_wpm
+            self.script_editor.set_narration_wpm(new_wpm)
+            self._update_runtime_and_missing_indicators()
+        else:
+            self.script_editor.set_narration_wpm(self._project.narration_wpm)
 
         new_fade = int(self._sb_prefs["sb_micro_fade_ms"])
         new_pps = int(self._sb_prefs["sb_waveform_pps"])
@@ -793,6 +866,10 @@ class StoryBuilderWorkspace(QWidget):
             delay = 0 if self._immediate_next_render else 350
             self._immediate_next_render = False
             self.schedule_preview_render(delay_ms=delay)
+        elif self._preview_offsets:
+            stories = self._build_colored_timeline_stories(self._project.clips, self._preview_offsets)
+            self.preview_timeline.canvas.set_stories(stories)
+            self.preview_timeline.canvas.update()
 
     def _on_active_clip_changed(self, info: Dict[str, Any]) -> None:
         self._syncing = True
@@ -825,7 +902,8 @@ class StoryBuilderWorkspace(QWidget):
             idx = self.ctx_role_combo.findText(role)
             if idx >= 0:
                 self.ctx_role_combo.setCurrentIndex(idx)
-            self.ctx_speaker_input.setText(spk)
+            if not (self.ctx_speaker_input.hasFocus() and self.ctx_speaker_input.text().strip() == spk):
+                self.ctx_speaker_input.setText(spk)
             self.ctx_pad_in_spin.setValue(float(info.get("pad_in") or 0.0))
             self.ctx_pad_out_spin.setValue(float(info.get("pad_out") or 0.0))
         finally:
@@ -994,6 +1072,8 @@ class StoryBuilderWorkspace(QWidget):
     # Clip Operations & Export
     # ------------------------------------------------------------------
     def paste_from_clipboard(self, clipboard: Any = None) -> int:
+        if isinstance(clipboard, bool):
+            clipboard = None
         clips, _kind = paste_clips_from_clipboard(
             clipboard=clipboard,
             default_wpm=self._project.narration_wpm,
@@ -1184,6 +1264,8 @@ class StoryBuilderWorkspace(QWidget):
             self.split_clip_btn.setEnabled(False)
             self.delete_clip_btn.setEnabled(False)
             self.cut_selection_btn.setEnabled(False)
+            self.ctx_play_clip_btn.setEnabled(False)
+            self.script_editor.set_preview_offsets([])
             self.preview_timeline.canvas.set_duration(1.0)
             self.preview_timeline.canvas.set_waveform_peaks([])
             self.preview_timeline.canvas.set_stories([])
@@ -1301,6 +1383,8 @@ class StoryBuilderWorkspace(QWidget):
             return False
         if not self._preview_offsets:
             return False
+        if isinstance(split_time_sec, bool):
+            split_time_sec = None
         t_sec = (
             float(split_time_sec)
             if split_time_sec is not None
@@ -1385,7 +1469,7 @@ class StoryBuilderWorkspace(QWidget):
             menu.addSeparator()
 
         if split_on:
-            split_act = QAction(f"Split at Playhead{self._shortcut_suffix('sb_split_playhead', 'S')}", menu)
+            split_act = QAction(f"Split Here{self._shortcut_suffix('sb_split_playhead', 'S')}", menu)
             split_act.setEnabled(bool(self._preview_offsets))
             split_act.triggered.connect(lambda: self.split_clip_at_playhead(click_time))
             menu.addAction(split_act)
@@ -1552,6 +1636,40 @@ class StoryBuilderWorkspace(QWidget):
                 self._active_clip_id = cid
                 self.open_trim_dialog()
 
+    def _cancel_edge_peaks_worker(self) -> None:
+        self._edge_peaks_token += 1
+        self._edge_peaks_context = None
+        worker = self._edge_peaks_worker
+        if worker is not None:
+            try:
+                worker.cancel()
+                if worker.isRunning():
+                    worker.wait(500)
+            except Exception:
+                pass
+            self._edge_peaks_worker = None
+
+    def _on_edge_peaks_ready(self, token: int, peaks: list) -> None:
+        if token != self._edge_peaks_token:
+            return
+        self._edge_peaks_worker = None
+        ctx = self._edge_peaks_context
+        if not ctx:
+            return
+        cache_key = ctx.get("cache_key")
+        if cache_key is not None and peaks:
+            if len(self._edge_peak_cache) >= 64:
+                self._edge_peak_cache.clear()
+            self._edge_peak_cache[cache_key] = list(peaks)
+        self.preview_timeline.canvas.set_sb_edge_preview_data(
+            list(peaks),
+            ctx["actual_span"],
+            ctx["segments"],
+            ctx["eff_start"],
+            ctx["eff_end"],
+            max_extend_sec=ctx["max_ext"],
+        )
+
     def _on_timeline_edge_drag_started(self, clip_idx: int, edge_side: str) -> None:
         if not (0 <= clip_idx < len(self._preview_offsets)):
             return
@@ -1572,22 +1690,6 @@ class StoryBuilderWorkspace(QWidget):
             h_e = cl.effective_end + span
         actual_span = max(0.0, h_e - h_s)
 
-        peaks: List[float] = []
-        if actual_span > 0.05:
-            ghost_bins = max(240, min(2000, int(round(actual_span * 150.0))))
-            cache_key = (str(audio_path), round(h_s, 1), round(h_e, 1), ghost_bins)
-            if cache_key in self._edge_peak_cache:
-                peaks = self._edge_peak_cache[cache_key]
-            else:
-                try:
-                    from .preview_renderer import extract_clip_waveform_peaks
-                    peaks = extract_clip_waveform_peaks(
-                        audio_path, h_s, h_e, ffmpeg_exe=ffmpeg_path(), num_bins=ghost_bins
-                    )
-                    self._edge_peak_cache[cache_key] = peaks
-                except Exception:
-                    peaks = []
-
         segments: List[Dict[str, Any]] = []
         proj_path = cl.resolve_project_path(base_dir=self._project_base_dir)
         if proj_path is not None and proj_path.exists():
@@ -1602,6 +1704,38 @@ class StoryBuilderWorkspace(QWidget):
         max_ext = adjacent_same_source_extend_limit(
             self._project.clips, self._preview_offsets, clip_idx, edge_side
         )
+
+        self._cancel_edge_peaks_worker()
+        peaks: List[float] = []
+        cache_key = None
+        if actual_span > 0.05:
+            ghost_bins = max(240, min(2000, int(round(actual_span * 150.0))))
+            cache_key = (str(audio_path), round(h_s, 1), round(h_e, 1), ghost_bins)
+            if cache_key in self._edge_peak_cache:
+                peaks = self._edge_peak_cache[cache_key]
+            else:
+                token = self._edge_peaks_token
+                self._edge_peaks_context = {
+                    "cache_key": cache_key,
+                    "actual_span": actual_span,
+                    "segments": segments,
+                    "eff_start": cl.effective_start,
+                    "eff_end": cl.effective_end,
+                    "max_ext": max_ext,
+                }
+                worker = ClipWaveformPeaksWorker(
+                    token=token,
+                    audio_path=audio_path,
+                    start_sec=h_s,
+                    end_sec=h_e,
+                    ffmpeg_exe=ffmpeg_path(),
+                    num_bins=ghost_bins,
+                    parent=self,
+                )
+                worker.peaks_ready.connect(self._on_edge_peaks_ready)
+                self._edge_peaks_worker = worker
+                worker.start()
+
         self.preview_timeline.canvas.set_sb_edge_preview_data(
             peaks, actual_span, segments, cl.effective_start, cl.effective_end, max_extend_sec=max_ext
         )
@@ -1670,16 +1804,24 @@ class StoryBuilderWorkspace(QWidget):
             return
         from .trim_dialog import ClipTrimDialog
 
-        dlg = ClipTrimDialog(active_clip, audio_path, parent=self)
+        dlg = ClipTrimDialog(active_clip, audio_path, base_dir=self._project_base_dir, parent=self)
         if dlg.exec():
             pad_in, pad_out = dlg.result_padding()
+            recover_txt = bool(self._sb_prefs.get("sb_auto_recover_text", True))
             new_clips: List[AssemblyClip] = []
             for cl in self._project.clips:
-                d = cl.to_dict()
                 if cl.id == active_clip.id and cl.is_audio:
-                    d["pad_in"] = float(pad_in)
-                    d["pad_out"] = float(pad_out)
-                new_clips.append(AssemblyClip.from_dict(d))
+                    new_clips.append(
+                        apply_trim_padding_to_clip(
+                            cl,
+                            pad_in,
+                            pad_out,
+                            base_dir=self._project_base_dir,
+                            recover_text=recover_txt,
+                        )
+                    )
+                else:
+                    new_clips.append(cl)
             self.commit_clips_edit(new_clips, "Trim audio clip", immediate_render=True)
 
     def _on_preview_render_finished(self, token: int, wav_path: str, offsets: list, peaks: list) -> None:

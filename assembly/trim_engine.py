@@ -541,6 +541,72 @@ def extend_or_trim_clip_edge(
     )
 
 
+def apply_trim_padding_to_clip(
+    clip: AssemblyClip,
+    pad_in: float,
+    pad_out: float,
+    *,
+    base_dir: Optional[Path] = None,
+    recover_text: bool = True,
+) -> AssemblyClip:
+    """Apply `pad_in` / `pad_out` from the visual Trim Audio dialog and synchronize script text/words."""
+    if not clip.is_audio:
+        return clip
+
+    new_s = max(0.0, min(clip.end - 0.05, clip.start - float(pad_in or 0.0)))
+    new_e = max(new_s + 0.05, clip.end + float(pad_out or 0.0))
+    extending = (new_s < clip.effective_start - 0.02) or (new_e > clip.effective_end + 0.02)
+
+    new_words = list(clip.words) if clip.words else ensure_clip_words(clip)
+    new_text = clip.text
+
+    recovered = False
+    if extending and recover_text:
+        proj_path = clip.resolve_project_path(base_dir=base_dir)
+        if proj_path is not None and proj_path.exists():
+            try:
+                from prs_shared import read_rtvs_project_file
+                from .source_bin import extract_transcript_snippet
+
+                data = read_rtvs_project_file(proj_path)
+                if isinstance(data, dict) and data.get("transcript"):
+                    snippet, _spk, rec_words = extract_transcript_snippet(data["transcript"], new_s, new_e)
+                    if rec_words:
+                        new_words = rec_words
+                        new_text = snippet or " ".join(w["word"] for w in rec_words)
+                        recovered = True
+            except Exception:
+                pass
+
+    if not recovered:
+        kept = [
+            dict(w)
+            for w in new_words
+            if float(w.get("end", 0.0) or 0.0) > new_s + 0.02 and float(w.get("start", 0.0) or 0.0) < new_e - 0.02
+        ]
+        if kept:
+            new_words = kept
+            new_text = " ".join(w["word"] for w in kept)
+
+    return AssemblyClip(
+        id=_new_id(),
+        clip_type=CLIP_TYPE_AUDIO,
+        source_audio=clip.source_audio,
+        source_audio_abs=clip.source_audio_abs,
+        source_project=clip.source_project,
+        source_project_abs=clip.source_project_abs,
+        start=new_s,
+        end=new_e,
+        speaker=clip.speaker,
+        text=new_text,
+        words=new_words,
+        track_role=clip.track_role,
+        pad_in=0.0,
+        pad_out=0.0,
+        notes=clip.notes,
+    )
+
+
 def split_clip_at_timeline_time(
     clips: Sequence[AssemblyClip],
     preview_offsets: Sequence[Dict[str, Any]],

@@ -1016,6 +1016,77 @@ class DiagnosticAssemblyModelClipboardTestsMixin:
                 ws_keep._on_timeline_delete_key()
                 assert len(ws_keep.get_project().clips) == 1
                 assert "Cut Selection" in ws_keep.preview_status_label.text()
+
+                # v3.12.4-beta regressions: SMPTE rollover, Source Bin speaker resolution, Trim text sync,
+                # Qt clicked(bool) guards, Narration WPM sync, and empty-preview cleanup
+                from assembly.exporter import _format_tc_smpte
+                from assembly.source_bin import extract_transcript_snippet
+                from assembly.trim_engine import apply_trim_padding_to_clip
+
+                assert _format_tc_smpte(59.999, 30) == "00:01:00:00"
+                assert _format_tc_smpte(3599.999, 30) == "01:00:00:00"
+
+                src_tx = {
+                    "segments": [
+                        {"start": 0.0, "end": 2.0, "speaker": "SPEAKER_00", "text": "Hello world"},
+                        {"start": 2.0, "end": 4.0, "speaker": "SPEAKER_00", "text": "Second line"},
+                    ]
+                }
+                _t1, spk_renamed, _w1 = extract_transcript_snippet(
+                    src_tx, 0.0, 2.0, speaker_names={"SPEAKER_00": "Jane Doe"}
+                )
+                assert spk_renamed == "Jane Doe"
+                _t2, spk_overridden, _w2 = extract_transcript_snippet(
+                    src_tx,
+                    2.1,
+                    3.9,
+                    speaker_names={"SPEAKER_00": "Jane Doe", "SPEAKER_01": "Bob Smith"},
+                    segment_speaker_overrides={"1": "SPEAKER_01"},
+                )
+                assert spk_overridden == "Bob Smith"
+
+                trimmed_cl = apply_trim_padding_to_clip(spl_clip, -1.0, -1.0, recover_text=False)
+                assert abs(trimmed_cl.start - 1.0) < 1e-4 and abs(trimmed_cl.end - 3.0) < 1e-4
+                assert trimmed_cl.text == "beta gamma"
+
+                # Passing Qt clicked(False) bool must not crash Paste or force Split to 0.0s
+                ws_keep.set_project(AssemblyProject(title="BoolGuard", clips=[spl_clip]), base_dir=proj_dir)
+                ws_keep._preview_offsets = [{"clip_id": spl_clip.id, "timeline_start": 0.0, "timeline_end": 4.0}]
+                ws_keep.preview_timeline.canvas.position = 2.0
+                assert ws_keep.split_clip_at_playhead(False) is True
+                assert len(ws_keep.get_project().clips) == 2
+
+                # Narration WPM sync and empty-preview cleanup
+                ws_keep.script_editor.set_narration_wpm(120.0)
+                assert abs(ws_keep.script_editor._narration_wpm - 120.0) < 1e-4
+                ws_keep.set_project(AssemblyProject(title="EmptyTest", clips=[]), base_dir=proj_dir)
+                ws_keep._start_preview_render()
+                assert ws_keep.script_editor._preview_offset_map == {}
+                assert ws_keep.ctx_play_clip_btn.isEnabled() is False
+
+                # Story Builder View menu panel visibility toggles & QSettings persistence
+                from assembly.preferences import set_story_builder_view_pref
+
+                set_story_builder_view_pref("sb_view_timeline", False, settings_store=mem_s)
+                set_story_builder_view_pref("sb_view_source_bin", True, settings_store=mem_s)
+                loaded_vp = load_story_builder_prefs(settings_store=mem_s)
+                assert loaded_vp["sb_view_timeline"] is False
+                assert loaded_vp["sb_view_source_bin"] is True
+
+                ws_keep.set_view_panel_visible("timeline", False, persist=False)
+                ws_keep.set_view_panel_visible("transport", False, persist=False)
+                ws_keep.set_view_panel_visible("inspector", False, persist=False)
+                ws_keep.set_view_panel_visible("source_bin", True, persist=False)
+                ws_keep.set_view_panel_visible("waveform", False, persist=False)
+                vp_states = ws_keep.get_view_panel_states()
+                assert vp_states == {
+                    "timeline": False,
+                    "transport": False,
+                    "inspector": False,
+                    "source_bin": True,
+                    "waveform": False,
+                }
+                assert ws_keep.source_bin_toggle_btn.isChecked() is True
             finally:
                 ws_keep.cleanup()
                 ws_keep.deleteLater()

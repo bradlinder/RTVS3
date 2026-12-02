@@ -27,6 +27,11 @@ STORY_BUILDER_PREF_DEFAULTS: Dict[str, Any] = {
     "sb_default_wpm": 150,
     "sb_default_show_source_times": False,
     "sb_side_by_side_ratio": "50_50",
+    "sb_view_timeline": True,
+    "sb_view_transport": True,
+    "sb_view_inspector": True,
+    "sb_view_source_bin": False,
+    "sb_view_waveform": True,
 }
 
 
@@ -87,6 +92,11 @@ def load_story_builder_prefs(settings_store: Any = None) -> Dict[str, Any]:
             d["sb_default_show_source_times"],
         ),
         "sb_side_by_side_ratio": ratio,
+        "sb_view_timeline": _to_bool(store.value("sb_view_timeline", d["sb_view_timeline"]), d["sb_view_timeline"]),
+        "sb_view_transport": _to_bool(store.value("sb_view_transport", d["sb_view_transport"]), d["sb_view_transport"]),
+        "sb_view_inspector": _to_bool(store.value("sb_view_inspector", d["sb_view_inspector"]), d["sb_view_inspector"]),
+        "sb_view_source_bin": _to_bool(store.value("sb_view_source_bin", d["sb_view_source_bin"]), d["sb_view_source_bin"]),
+        "sb_view_waveform": _to_bool(store.value("sb_view_waveform", d["sb_view_waveform"]), d["sb_view_waveform"]),
     }
 
 
@@ -113,6 +123,24 @@ def reset_story_builder_prefs(settings_store: Any = None) -> Dict[str, Any]:
     return save_story_builder_prefs(dict(STORY_BUILDER_PREF_DEFAULTS), settings_store=settings_store)
 
 
+def set_story_builder_view_pref(key: str, visible: bool, settings_store: Any = None) -> bool:
+    """Persist a single Story Builder panel visibility flag to QSettings."""
+    val = bool(visible)
+    if key not in (
+        "sb_view_timeline",
+        "sb_view_transport",
+        "sb_view_inspector",
+        "sb_view_source_bin",
+        "sb_view_waveform",
+    ):
+        return val
+    store = _get_store(settings_store)
+    store.setValue(key, "true" if val else "false")
+    if hasattr(store, "sync"):
+        store.sync()
+    return val
+
+
 def side_by_side_left_fraction(ratio_key: Optional[str]) -> float:
     """Return the left-window width fraction for Story Builder Side-by-Side tiling."""
     key = str(ratio_key or "50_50").strip()
@@ -131,5 +159,6 @@ __all__ = [
     "load_story_builder_prefs",
     "save_story_builder_prefs",
     "reset_story_builder_prefs",
+    "set_story_builder_view_pref",
     "side_by_side_left_fraction",
 ]

@@ -81,6 +81,9 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         self.story_builder_workspace.undo_stack.canRedoChanged.connect(
             lambda _avail: getattr(self, "_sync_undo_redo_actions", lambda: None)()
         )
+        self.story_builder_workspace.view_state_changed.connect(
+            lambda: getattr(self, "_sync_view_menu_for_mode", lambda: None)()
+        )
         self.workspace_stack.addWidget(self.story_builder_workspace)
         self.workspace_stack.setCurrentIndex(0)
 

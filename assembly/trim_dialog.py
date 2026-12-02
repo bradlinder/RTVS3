@@ -23,12 +23,9 @@ from PySide6.QtWidgets import (
 )
 
 from prs_shared import ffmpeg_path
+from .background_worker import ClipAuditionRenderWorker, ClipWaveformPeaksWorker
 from .model import AssemblyClip
-from .preview_renderer import (
-    AssemblyPreviewSession,
-    build_preview_ffmpeg_command,
-    extract_clip_waveform_peaks,
-)
+from .preview_renderer import AssemblyPreviewSession
 
 
 class _TrimWaveformCanvas(QWidget):
@@ -59,6 +56,10 @@ class _TrimWaveformCanvas(QWidget):
         self._dragging: Optional[str] = None
         self.setMinimumHeight(110)
         self.setCursor(Qt.CursorShape.SplitHCursor)
+
+    def set_peaks(self, peaks: List[float]) -> None:
+        self._peaks = list(peaks) if peaks else [0.0] * 120
+        self.update()
 
     def set_padding(self, pad_in: float, pad_out: float) -> None:
         self._pad_in = pad_in
@@ -148,17 +149,29 @@ class _TrimWaveformCanvas(QWidget):
 class ClipTrimDialog(QDialog):
     """Modal mini-waveform trimmer dialog returning `(pad_in, pad_out)` on Accept."""
 
-    def __init__(self, clip: AssemblyClip, audio_path: Path, parent: Optional[QWidget] = None):
+    def __init__(
+        self,
+        clip: AssemblyClip,
+        audio_path: Path,
+        *,
+        base_dir: Optional[Path] = None,
+        parent: Optional[QWidget] = None,
+    ):
         super().__init__(parent)
         self._clip = clip
         self._audio_path = audio_path
+        self._base_dir = base_dir
         self._pad_in = clip.pad_in
         self._pad_out = clip.pad_out
         self._win_start = max(0.0, clip.start - 2.0)
         self._win_end = clip.end + 2.0
+        self._peaks_token = 0
+        self._peaks_worker: Optional[ClipWaveformPeaksWorker] = None
+        self._audition_token = 0
+        self._audition_worker: Optional[ClipAuditionRenderWorker] = None
         self._source_transcript = None
         try:
-            proj_p = clip.resolve_project_path()
+            proj_p = clip.resolve_project_path(base_dir=base_dir)
             if proj_p is not None and proj_p.exists():
                 from prs_shared import read_rtvs_project_file
                 data = read_rtvs_project_file(proj_p)
@@ -176,6 +189,7 @@ class ClipTrimDialog(QDialog):
         self.setWindowTitle("Trim Audio Clip")
         self.setMinimumWidth(560)
         self._build_ui()
+        self._start_peaks_load()
 
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
@@ -188,11 +202,8 @@ class ClipTrimDialog(QDialog):
         )
         layout.addWidget(info)
 
-        peaks = extract_clip_waveform_peaks(
-            self._audio_path, self._win_start, self._win_end, ffmpeg_exe=ffmpeg_path()
-        )
         self.canvas = _TrimWaveformCanvas(
-            peaks,
+            [],
             self._win_start,
             self._win_end,
             self._clip.start,
@@ -298,26 +309,92 @@ class ClipTrimDialog(QDialog):
         self.in_spin.setValue(0.0)
         self.out_spin.setValue(0.0)
 
-    def _play_trimmed(self) -> None:
-        import os
-        import subprocess
+    def _start_peaks_load(self) -> None:
+        self._cancel_peaks_worker()
+        token = self._peaks_token
+        worker = ClipWaveformPeaksWorker(
+            token=token,
+            audio_path=self._audio_path,
+            start_sec=self._win_start,
+            end_sec=self._win_end,
+            ffmpeg_exe=ffmpeg_path(),
+            parent=self,
+        )
+        worker.peaks_ready.connect(self._on_peaks_ready)
+        self._peaks_worker = worker
+        worker.start()
 
+    def _cancel_peaks_worker(self) -> None:
+        self._peaks_token += 1
+        worker = self._peaks_worker
+        if worker is not None:
+            try:
+                worker.cancel()
+                if worker.isRunning():
+                    worker.wait(500)
+            except Exception:
+                pass
+            self._peaks_worker = None
+
+    def _on_peaks_ready(self, token: int, peaks: list) -> None:
+        if token != self._peaks_token:
+            return
+        self._peaks_worker = None
+        if peaks:
+            self.canvas.set_peaks(list(peaks))
+
+    def _cancel_audition_worker(self) -> None:
+        self._audition_token += 1
+        worker = self._audition_worker
+        if worker is not None:
+            try:
+                worker.cancel()
+                if worker.isRunning():
+                    worker.wait(500)
+            except Exception:
+                pass
+            self._audition_worker = None
+
+    def _play_trimmed(self) -> None:
         eff_start = max(0.0, min(self._clip.end, self._clip.start - self._pad_in))
         eff_end = max(eff_start + 0.05, self._clip.end + self._pad_out)
         out_wav = self._session.next_output_path()
-        cmd = build_preview_ffmpeg_command(
-            [{"path": self._audio_path, "start": eff_start, "end": eff_end}],
-            output_wav=out_wav,
-            ffmpeg_exe=ffmpeg_path(),
-        )
-        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if os.name == "nt" else 0
         self._player.stop()
         self._player.setSource(QUrl())
-        res = subprocess.run(cmd, capture_output=True, creationflags=flags)
-        if res.returncode == 0 and out_wav.exists():
-            self._play_eff_start = eff_start
-            self._player.setSource(QUrl.fromLocalFile(str(out_wav)))
-            self._player.play()
+        self._cancel_audition_worker()
+        token = self._audition_token
+        self.play_btn.setEnabled(False)
+        self.play_btn.setText("Preparing...")
+        worker = ClipAuditionRenderWorker(
+            token=token,
+            audio_path=self._audio_path,
+            eff_start=eff_start,
+            eff_end=eff_end,
+            output_wav=out_wav,
+            ffmpeg_exe=ffmpeg_path(),
+            parent=self,
+        )
+        worker.audition_ready.connect(self._on_audition_ready)
+        worker.audition_failed.connect(self._on_audition_failed)
+        self._audition_worker = worker
+        worker.start()
+
+    def _on_audition_ready(self, token: int, wav_path: str, eff_start: float) -> None:
+        if token != self._audition_token:
+            return
+        self._audition_worker = None
+        self.play_btn.setEnabled(True)
+        self.play_btn.setText("Play Trimmed Clip")
+        self._play_eff_start = eff_start
+        self._player.setSource(QUrl.fromLocalFile(wav_path))
+        self._player.play()
+
+    def _on_audition_failed(self, token: int, _error_msg: str) -> None:
+        if token != self._audition_token:
+            return
+        self._audition_worker = None
+        self.play_btn.setEnabled(True)
+        self.play_btn.setText("Play Trimmed Clip")
 
     def _on_pos_changed(self, pos_ms: int) -> None:
         eff_s = getattr(self, "_play_eff_start", self._clip.start)
@@ -331,7 +408,17 @@ class ClipTrimDialog(QDialog):
         return (self._pad_in, self._pad_out)
 
     def done(self, result: int) -> None:
+        self._cancel_peaks_worker()
+        self._cancel_audition_worker()
         self._player.stop()
         self._player.setSource(QUrl())
         self._session.cleanup()
         super().done(result)
+
+    def closeEvent(self, event) -> None:
+        self._cancel_peaks_worker()
+        self._cancel_audition_worker()
+        self._player.stop()
+        self._player.setSource(QUrl())
+        self._session.cleanup()
+        super().closeEvent(event)

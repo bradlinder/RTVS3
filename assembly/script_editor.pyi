@@ -54,6 +54,9 @@ class StoryScriptDocumentEdit(QTextEdit):
     def set_show_source_times(self, enabled: bool) -> None:
         ...
 
+    def set_narration_wpm(self, wpm: float) -> None:
+        ...
+
     def set_preview_offsets(self, offsets: Sequence[Dict[str, Any]]) -> None:
         ...
 

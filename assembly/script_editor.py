@@ -130,6 +130,7 @@ class StoryScriptDocumentEdit(QTextEdit):
         self._search_sels: List[QTextEdit.ExtraSelection] = []
         self._search_matches: List[Tuple[int, int]] = []
         self._search_index: int = -1
+        self._narration_wpm: float = DEFAULT_NARRATION_WPM
 
         self.setAcceptRichText(False)
         self.viewport().setMouseTracking(True)
@@ -163,6 +164,11 @@ class StoryScriptDocumentEdit(QTextEdit):
     # ------------------------------------------------------------------
     def set_show_source_times(self, enabled: bool) -> None:
         self._show_source_times = bool(enabled)
+        self._rebuild_header_entries(self.reconcile_to_clips())
+        self.viewport().update()
+
+    def set_narration_wpm(self, wpm: float) -> None:
+        self._narration_wpm = max(30.0, float(wpm or DEFAULT_NARRATION_WPM))
         self._rebuild_header_entries(self.reconcile_to_clips())
         self.viewport().update()
 
@@ -325,7 +331,7 @@ class StoryScriptDocumentEdit(QTextEdit):
         narration_times: List[float] = []
         t_cur = 0.0
         for c in clips:
-            dur = c.duration(narration_wpm=DEFAULT_NARRATION_WPM)
+            dur = c.duration(narration_wpm=self._narration_wpm)
             if c.is_audio:
                 clip_start_times[c.id] = t_cur
                 self._clip_eff_start_map[c.id] = c.effective_start
@@ -789,8 +795,16 @@ class StoryScriptDocumentEdit(QTextEdit):
 
         txt = event.text()
         if txt and not (event.modifiers() & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier)):
-            if cur.atBlockEnd():
-                self.setCurrentCharFormat(plain_fmt)
+            if not cur.hasSelection():
+                blk = cur.block()
+                if not blk.text().strip():
+                    self.setCurrentCharFormat(plain_fmt)
+                elif cur.atBlockEnd():
+                    prev_cf = self._char_format_at(cur.position() - 1)
+                    if prev_cf is not None and bool(prev_cf.property(PROP_IS_AUDIO)):
+                        self.setCurrentCharFormat(prev_cf)
+                    else:
+                        self.setCurrentCharFormat(plain_fmt)
 
         super().keyPressEvent(event)
 

@@ -171,6 +171,27 @@ class PlaybackControllerMixin:
                 Qt.Key.Key_MediaStop, Qt.Key.Key_MediaNext, Qt.Key.Key_MediaPrevious,
             }
             if key in media_keys:
+                if getattr(self, "_is_assembly_mode", lambda: False)():
+                    sb = getattr(self, "story_builder_workspace", None)
+                    if sb is not None:
+                        if key in (Qt.Key.Key_MediaPlay, Qt.Key.Key_MediaTogglePlayPause):
+                            sb.toggle_preview_playback()
+                        elif key == Qt.Key.Key_MediaPause:
+                            if hasattr(sb, "_player") and sb._player is not None:
+                                sb._player.pause()
+                        elif key == Qt.Key.Key_MediaStop:
+                            sb.stop_preview_playback()
+                        elif key in (Qt.Key.Key_MediaNext, Qt.Key.Key_MediaPrevious):
+                            player = getattr(sb, "_player", None)
+                            if player is not None and getattr(sb, "_preview_wav_path", ""):
+                                delta_ms = int(getattr(self, "skip_seconds", 5) * 1000)
+                                if key == Qt.Key.Key_MediaPrevious:
+                                    delta_ms = -delta_ms
+                                dur_ms = max(0, int(player.duration() or 0))
+                                new_pos = max(0, min(dur_ms, int(player.position()) + delta_ms))
+                                player.setPosition(new_pos)
+                    event.accept()
+                    return True
                 if key in (Qt.Key.Key_MediaPlay, Qt.Key.Key_MediaTogglePlayPause):
                     self.toggle_play()
                 elif key == Qt.Key.Key_MediaPause:
@@ -193,8 +214,19 @@ class PlaybackControllerMixin:
                     sb_text_fields = (
                         getattr(sb, "title_input", None),
                         getattr(sb, "find_input", None),
+                        getattr(sb, "ctx_speaker_input", None),
+                        getattr(sb, "ctx_pad_in_spin", None),
+                        getattr(sb, "ctx_pad_out_spin", None),
                     )
-                    if focused_widget not in sb_text_fields:
+                    is_sb_inline_editor = (
+                        focused_widget in sb_text_fields
+                        or (
+                            focused_widget is not None
+                            and focused_widget is not getattr(sb, "script_editor", None)
+                            and isinstance(focused_widget, (QLineEdit, QAbstractSpinBox))
+                        )
+                    )
+                    if not is_sb_inline_editor:
                         is_redo = bool(
                             key == Qt.Key.Key_Y or (event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
                         )

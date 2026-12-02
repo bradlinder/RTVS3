@@ -26,14 +26,7 @@ from PySide6.QtWidgets import (
 )
 
 from prs_shared import ffmpeg_path, safe_filename
-from .exporter import (
-    export_assembly_edl,
-    export_assembly_fcpxml,
-    export_assembly_reaper_rpp,
-    export_assembly_rough_cut_audio,
-    export_assembly_script_docx,
-    export_assembly_script_pdf,
-)
+from .background_worker import StoryBuilderExportWorker
 from .model import STORY_BUILDER_NAME, AssemblyProject
 
 _EXPORT_TARGETS = [
@@ -60,6 +53,8 @@ class StoryBuilderExportDialog(QDialog):
         super().__init__(parent)
         self._project = project
         self._base_dir = base_dir
+        self._export_worker: Optional[StoryBuilderExportWorker] = None
+        self._active_export_label: str = ""
         self.setWindowTitle(f"Export {STORY_BUILDER_NAME}")
         self.setMinimumWidth(420)
         self._build_ui()
@@ -93,15 +88,19 @@ class StoryBuilderExportDialog(QDialog):
         self.note_label.setWordWrap(True)
         layout.addWidget(self.note_label)
 
+        self.status_label = QLabel("", self)
+        self.status_label.setWordWrap(True)
+        layout.addWidget(self.status_label)
+
         btn_row = QHBoxLayout()
         btn_row.addStretch(1)
-        cancel_btn = QPushButton("Cancel", self)
-        cancel_btn.clicked.connect(self.reject)
-        export_btn = QPushButton("Export...", self)
-        export_btn.setDefault(True)
-        export_btn.clicked.connect(self._run_export)
-        btn_row.addWidget(cancel_btn)
-        btn_row.addWidget(export_btn)
+        self.cancel_btn = QPushButton("Cancel", self)
+        self.cancel_btn.clicked.connect(self.reject)
+        self.export_btn = QPushButton("Export...", self)
+        self.export_btn.setDefault(True)
+        self.export_btn.clicked.connect(self._run_export)
+        btn_row.addWidget(self.cancel_btn)
+        btn_row.addWidget(self.export_btn)
         layout.addLayout(btn_row)
 
         self._on_format_changed(0)
@@ -111,7 +110,17 @@ class StoryBuilderExportDialog(QDialog):
         self.loudnorm_check.setVisible(is_audio)
         self.lufs_spin.setVisible(is_audio)
 
+    def _set_busy(self, busy: bool, message: str = "") -> None:
+        self.format_combo.setEnabled(not busy)
+        self.loudnorm_check.setEnabled(not busy)
+        self.lufs_spin.setEnabled(not busy)
+        self.export_btn.setEnabled(not busy)
+        self.cancel_btn.setEnabled(not busy)
+        self.status_label.setText(message)
+
     def _run_export(self) -> None:
+        if self._export_worker is not None and self._export_worker.isRunning():
+            return
         idx = self.format_combo.currentIndex()
         label, ext, file_filter = _EXPORT_TARGETS[idx]
         stem = safe_filename(self._project.title or "story_builder")
@@ -128,30 +137,43 @@ class StoryBuilderExportDialog(QDialog):
         if out_path.suffix.lower() != f".{ext}":
             out_path = out_path.with_suffix(f".{ext}")
 
-        try:
-            if ext in ("wav", "mp3"):
-                export_assembly_rough_cut_audio(
-                    self._project,
-                    out_path,
-                    base_dir=self._base_dir,
-                    ffmpeg_exe=ffmpeg_path(),
-                    audio_format=ext,
-                    normalize_loudness=self.loudnorm_check.isChecked(),
-                    target_lufs=self.lufs_spin.value(),
-                )
-            elif ext == "rpp":
-                export_assembly_reaper_rpp(self._project, out_path, base_dir=self._base_dir)
-            elif ext == "edl":
-                export_assembly_edl(self._project, out_path, base_dir=self._base_dir)
-            elif ext == "fcpxml":
-                export_assembly_fcpxml(self._project, out_path, base_dir=self._base_dir)
-            elif ext == "docx":
-                export_assembly_script_docx(self._project, out_path, base_dir=self._base_dir)
-            elif ext == "pdf":
-                export_assembly_script_pdf(self._project, out_path, base_dir=self._base_dir)
-        except Exception as exc:
-            QMessageBox.critical(self, "Export Failed", f"Could not export {label}:\n\n{exc}")
-            return
+        self._active_export_label = label
+        self._set_busy(True, f"Exporting {label}...")
+        worker = StoryBuilderExportWorker(
+            self._project,
+            out_path,
+            ext,
+            base_dir=self._base_dir,
+            ffmpeg_exe=ffmpeg_path(),
+            normalize_loudness=self.loudnorm_check.isChecked(),
+            target_lufs=self.lufs_spin.value(),
+            parent=self,
+        )
+        worker.export_finished.connect(self._on_export_finished)
+        worker.export_failed.connect(self._on_export_failed)
+        self._export_worker = worker
+        worker.start()
 
-        QMessageBox.information(self, "Export Complete", f"Exported successfully to:\n{out_path}")
+    def _on_export_finished(self, out_path_str: str) -> None:
+        self._export_worker = None
+        self._set_busy(False, "")
+        QMessageBox.information(self, "Export Complete", f"Exported successfully to:\n{out_path_str}")
         self.accept()
+
+    def _on_export_failed(self, error_msg: str) -> None:
+        self._export_worker = None
+        self._set_busy(False, "")
+        label = self._active_export_label or "project"
+        QMessageBox.critical(self, "Export Failed", f"Could not export {label}:\n\n{error_msg}")
+
+    def reject(self) -> None:
+        if self._export_worker is not None and self._export_worker.isRunning():
+            return
+        super().reject()
+
+    def closeEvent(self, event) -> None:
+        worker = self._export_worker
+        if worker is not None and worker.isRunning():
+            event.ignore()
+            return
+        super().closeEvent(event)

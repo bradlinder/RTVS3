@@ -20,23 +20,75 @@ from .model import (
 )
 
 
-def extract_transcript_snippet(transcript: Any, start: float, end: float) -> Tuple[str, str, List[Dict[str, Any]]]:
+def _resolve_diarization_speaker(diarization: Any, start: float, end: float) -> str:
+    """Return the speaker with greatest overlap in `diarization` for `[start, end]`."""
+    if not isinstance(diarization, list) or end <= start:
+        return ""
+    best_spk = ""
+    best_overlap = 0.0
+    for span in diarization:
+        if not isinstance(span, dict):
+            continue
+        sp_s = float(span.get("start", 0.0) or 0.0)
+        sp_e = float(span.get("end", 0.0) or 0.0)
+        ov = min(end, sp_e) - max(start, sp_s)
+        if ov > best_overlap:
+            spk = str(span.get("speaker") or "").strip()
+            if spk:
+                best_overlap = ov
+                best_spk = spk
+    return best_spk
+
+
+def _resolve_display_speaker(
+    raw_speaker: str,
+    speaker_names: Optional[Dict[str, Any]] = None,
+) -> str:
+    spk = str(raw_speaker or "").strip()
+    if not spk:
+        return ""
+    if isinstance(speaker_names, dict):
+        mapped = speaker_names.get(spk)
+        if mapped:
+            return str(mapped).strip()
+    return spk
+
+
+def extract_transcript_snippet(
+    transcript: Any,
+    start: float,
+    end: float,
+    *,
+    speaker_names: Optional[Dict[str, Any]] = None,
+    segment_speaker_overrides: Optional[Dict[Any, Any]] = None,
+    diarization: Any = None,
+) -> Tuple[str, str, List[Dict[str, Any]]]:
     """Extract concatenated text, primary speaker, and words overlapping [start, end]."""
     if not isinstance(transcript, dict):
         return ("", "", [])
     segments = transcript.get("segments") or []
+    overrides = segment_speaker_overrides if isinstance(segment_speaker_overrides, dict) else {}
     texts: List[str] = []
     words: List[Dict[str, Any]] = []
     speaker = ""
-    for seg in segments:
+    for seg_idx, seg in enumerate(segments):
         if not isinstance(seg, dict):
             continue
         seg_s = float(seg.get("start", 0.0) or 0.0)
         seg_e = float(seg.get("end", 0.0) or 0.0)
         if seg_e < start or seg_s > end:
             continue
-        if not speaker and seg.get("speaker"):
-            speaker = str(seg.get("speaker")).strip()
+        if not speaker:
+            raw_spk = overrides.get(seg_idx)
+            if not raw_spk:
+                raw_spk = overrides.get(str(seg_idx))
+            if not raw_spk:
+                raw_spk = seg.get("speaker")
+            if not raw_spk and diarization:
+                raw_spk = _resolve_diarization_speaker(diarization, seg_s, seg_e)
+            resolved_spk = _resolve_display_speaker(str(raw_spk or ""), speaker_names)
+            if resolved_spk:
+                speaker = resolved_spk
         seg_words = seg.get("words") if isinstance(seg.get("words"), list) else []
         if seg_words:
             for w in seg_words:
@@ -53,6 +105,11 @@ def extract_transcript_snippet(transcript: Any, start: float, end: float) -> Tup
             st = str(seg.get("text") or "").strip()
             if st:
                 texts.append(st)
+    if not speaker and diarization:
+        speaker = _resolve_display_speaker(
+            _resolve_diarization_speaker(diarization, start, end),
+            speaker_names,
+        )
     return (" ".join(texts).strip(), speaker, words)
 
 
@@ -117,6 +174,13 @@ def extract_marked_clips_from_source(
         return ([], f"Could not locate the source media file for '{proj_path.name}'.")
 
     transcript = data.get("transcript")
+    speaker_names = data.get("speaker_names") if isinstance(data.get("speaker_names"), dict) else None
+    segment_speaker_overrides = (
+        data.get("segment_speaker_overrides")
+        if isinstance(data.get("segment_speaker_overrides"), dict)
+        else None
+    )
+    diarization = data.get("diarization")
     imported: List[AssemblyClip] = []
     for story in stories:
         if not isinstance(story, dict):
@@ -128,7 +192,14 @@ def extract_marked_clips_from_source(
             continue
         if en <= st:
             continue
-        snippet, speaker, words = extract_transcript_snippet(transcript, st, en)
+        snippet, speaker, words = extract_transcript_snippet(
+            transcript,
+            st,
+            en,
+            speaker_names=speaker_names,
+            segment_speaker_overrides=segment_speaker_overrides,
+            diarization=diarization,
+        )
         title = str(story.get("title") or "").strip()
         imported.append(
             build_clip_from_transcript_selection(

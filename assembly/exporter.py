@@ -34,14 +34,15 @@ from .preview_renderer import (
 
 def _format_tc_smpte(seconds: float, fps: int = 30) -> str:
     """Format seconds as HH:MM:SS:FF SMPTE timecode for EDL."""
+    fps_i = max(1, int(fps or 30))
     total = max(0.0, float(seconds or 0.0))
-    hours = int(total // 3600)
-    minutes = int((total % 3600) // 60)
-    secs = int(total % 60)
-    frames = int(round((total - int(total)) * fps))
-    if frames >= fps:
-        frames = 0
-        secs += 1
+    total_frames = int(round(total * fps_i))
+    frames = total_frames % fps_i
+    total_secs = total_frames // fps_i
+    secs = total_secs % 60
+    total_mins = total_secs // 60
+    minutes = total_mins % 60
+    hours = total_mins // 60
     return f"{hours:02d}:{minutes:02d}:{secs:02d}:{frames:02d}"
 
 

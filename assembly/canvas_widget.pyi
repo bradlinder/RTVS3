@@ -16,12 +16,13 @@ from transcript_story import Story
 from .clipboard import paste_clips_from_clipboard
 from .export_dialog import StoryBuilderExportDialog
 from .model import CLIP_TYPE_NARRATION, STORY_BUILDER_NAME, TRACK_ROLE_NARRATION, VALID_TRACK_ROLES, AssemblyClip, AssemblyProject, AssemblySourceRef, resolve_portable_path
-from .preferences import load_story_builder_prefs
+from .preferences import load_story_builder_prefs, set_story_builder_view_pref
 from .preview_renderer import AssemblyPreviewRenderWorker, AssemblyPreviewSession, resolve_playable_preview_segments
 from .script_editor import StoryScriptDocumentEdit
 from .source_bin import build_source_ref_from_rtvs, extract_marked_clips_from_source
 from .speaker_relabel import prompt_relabel_story_speaker
-from .trim_engine import adjacent_same_source_extend_limit, are_contiguous_split_clips, cut_time_range_from_clips, delete_clip_by_id, extend_or_trim_clip_edge, heal_split_between_clips, split_clip_at_timeline_time
+from .background_worker import ClipWaveformPeaksWorker
+from .trim_engine import adjacent_same_source_extend_limit, apply_trim_padding_to_clip, are_contiguous_split_clips, cut_time_range_from_clips, delete_clip_by_id, extend_or_trim_clip_edge, heal_split_between_clips, split_clip_at_timeline_time
 from .undo_stack import StoryBuilderClipsCommand, serialize_clips_snapshot
 
 def format_broadcast_runtime(seconds: float) -> str:
@@ -30,6 +31,7 @@ def format_broadcast_runtime(seconds: float) -> str:
 class StoryBuilderWorkspace(QWidget):
     project_modified = ...
     open_source_requested = ...
+    view_state_changed = ...
 
     def __init__(self, parent: Optional[QWidget]=...):
         ...
@@ -72,6 +74,15 @@ class StoryBuilderWorkspace(QWidget):
         ...
 
     def _on_toggle_source_bin(self, visible: bool) -> None:
+        ...
+
+    def get_view_panel_states(self) -> Dict[str, bool]:
+        ...
+
+    def set_view_panel_visible(self, panel_key: str, visible: bool, *, persist: bool=...) -> None:
+        ...
+
+    def _apply_saved_view_panel_states(self) -> None:
         ...
 
     def _on_title_edited(self, text: str) -> None:
@@ -261,6 +272,12 @@ class StoryBuilderWorkspace(QWidget):
         ...
 
     def _on_timeline_story_double_clicked(self, story_idx: int) -> None:
+        ...
+
+    def _cancel_edge_peaks_worker(self) -> None:
+        ...
+
+    def _on_edge_peaks_ready(self, token: int, peaks: list) -> None:
         ...
 
     def _on_timeline_edge_drag_started(self, clip_idx: int, edge_side: str) -> None:
