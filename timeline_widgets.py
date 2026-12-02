@@ -128,6 +128,7 @@ class TimelineCanvas(QWidget):
         self._sb_preview_segments = []
         self._sb_preview_eff_start = 0.0
         self._sb_preview_eff_end = 0.0
+        self._sb_max_extend_sec = None
         self._last_tooltip_text = ""
 
         self.stories = []
@@ -264,13 +265,22 @@ class TimelineCanvas(QWidget):
         else:
             self.background_status_text = ""
 
-    def set_sb_edge_preview_data(self, peaks, span_sec: float, segments, eff_start: float, eff_end: float):
-        """Store decoded handle peaks and source transcript segments for live edge-drag preview."""
+    def set_sb_edge_preview_data(
+        self,
+        peaks,
+        span_sec: float,
+        segments,
+        eff_start: float,
+        eff_end: float,
+        max_extend_sec: Optional[float] = None,
+    ):
+        """Store decoded handle peaks, source segments, and optional same-source outward clamp."""
         self._sb_preview_peaks = list(peaks or [])
         self._sb_preview_span_sec = max(0.0, float(span_sec or 0.0))
         self._sb_preview_segments = list(segments or [])
         self._sb_preview_eff_start = float(eff_start or 0.0)
         self._sb_preview_eff_end = float(eff_end or 0.0)
+        self._sb_max_extend_sec = None if max_extend_sec is None else max(0.0, float(max_extend_sec))
         self.update()
 
     def _sb_find_clip_edge(self, pos_x: float, width: int) -> Optional[Tuple[int, str]]:
@@ -672,12 +682,27 @@ class TimelineCanvas(QWidget):
             if self._sb_edge_drag is not None:
                 e_idx, e_side, orig_x = self._sb_edge_drag
                 delta_sec = ((pos_x - orig_x) / max(1, width)) * self.visible_duration()
+                clamped_at_neighbor = False
+                max_ext = getattr(self, "_sb_max_extend_sec", None)
+                if max_ext is not None:
+                    if e_side == "start" and delta_sec < -max_ext:
+                        delta_sec = -max_ext
+                        clamped_at_neighbor = True
+                    elif e_side == "end" and delta_sec > max_ext:
+                        delta_sec = max_ext
+                        clamped_at_neighbor = True
                 self._sb_edge_drag_delta = delta_sec
                 lbl = getattr(self.stories[e_idx], "title", "Clip") if 0 <= e_idx < len(self.stories) else "Clip"
                 side_txt = "End" if e_side == "end" else "Start"
                 is_ext = (e_side == "start" and delta_sec < -0.02) or (e_side == "end" and delta_sec > 0.02)
                 tip = f"{lbl} ({side_txt}): {delta_sec:+.2f}s"
-                if is_ext and self._sb_preview_segments:
+                if clamped_at_neighbor:
+                    tip += (
+                        " — contiguous split (right-click to Heal Split)"
+                        if (max_ext is not None and max_ext <= 0.02)
+                        else " — reached adjacent clip boundary"
+                    )
+                elif is_ext and self._sb_preview_segments:
                     if e_side == "start":
                         r_s = max(0.0, self._sb_preview_eff_start + delta_sec)
                         r_e = self._sb_preview_eff_start
@@ -1148,13 +1173,22 @@ class TimelineWidget(QWidget):
         if hasattr(self, "canvas") and hasattr(self.canvas, "set_background_generation_active"):
             self.canvas.set_background_generation_active(task_name, active)
 
-    def set_sb_edge_preview_data(self, peaks, span_sec: float, segments, eff_start: float, eff_end: float):
-        """Store decoded handle peaks and source transcript segments for live edge-drag preview."""
+    def set_sb_edge_preview_data(
+        self,
+        peaks,
+        span_sec: float,
+        segments,
+        eff_start: float,
+        eff_end: float,
+        max_extend_sec: Optional[float] = None,
+    ):
+        """Store decoded handle peaks, source segments, and optional same-source outward clamp."""
         self._sb_preview_peaks = list(peaks or [])
         self._sb_preview_span_sec = max(0.0, float(span_sec or 0.0))
         self._sb_preview_segments = list(segments or [])
         self._sb_preview_eff_start = float(eff_start or 0.0)
         self._sb_preview_eff_end = float(eff_end or 0.0)
+        self._sb_max_extend_sec = None if max_extend_sec is None else max(0.0, float(max_extend_sec))
         self.update()
 
     def _sb_find_clip_edge(self, pos_x: float, width: int) -> Optional[Tuple[int, str]]:

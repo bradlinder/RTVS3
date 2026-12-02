@@ -467,6 +467,7 @@ def extend_or_trim_clip_edge(
     delta_sec: float,
     *,
     base_dir: Optional[Path] = None,
+    min_source_start: Optional[float] = None,
     max_source_duration: Optional[float] = None,
     recover_text: bool = True,
 ) -> AssemblyClip:
@@ -481,7 +482,8 @@ def extend_or_trim_clip_edge(
     eff_s = clip.effective_start
     eff_e = clip.effective_end
     if edge_side == "start":
-        new_s = max(0.0, min(eff_e - 0.05, eff_s + float(delta_sec)))
+        floor_s = max(0.0, float(min_source_start)) if min_source_start is not None else 0.0
+        new_s = max(floor_s, min(eff_e - 0.05, eff_s + float(delta_sec)))
         new_e = eff_e
         extending = new_s < eff_s - 0.02
     else:
@@ -638,3 +640,114 @@ def delete_clip_by_id(clips: Sequence[AssemblyClip], clip_id: str) -> List[Assem
     if not cid:
         return list(clips)
     return [c for c in clips if c.id != cid]
+
+
+def _normalized_audio_key(clip: AssemblyClip) -> str:
+    raw = str(clip.source_audio_abs or clip.source_audio or "").strip()
+    if not raw:
+        return ""
+    try:
+        return str(Path(raw)).lower()
+    except Exception:
+        return raw.lower()
+
+
+def are_contiguous_split_clips(
+    left: Optional[AssemblyClip],
+    right: Optional[AssemblyClip],
+    tol_sec: float = 0.05,
+) -> bool:
+    """Return True when two audio clips come from the same source and meet with no deleted gap."""
+    if left is None or right is None or not left.is_audio or not right.is_audio:
+        return False
+    lk = _normalized_audio_key(left)
+    if not lk or lk != _normalized_audio_key(right):
+        return False
+    return abs(float(left.effective_end) - float(right.effective_start)) <= float(tol_sec)
+
+
+def adjacent_same_source_extend_limit(
+    clips: Sequence[AssemblyClip],
+    preview_offsets: Sequence[Dict[str, Any]],
+    clip_idx: int,
+    edge_side: str,
+) -> Optional[float]:
+    """Return max safe outward extension (in seconds) before overlapping an adjacent same-source clip.
+
+    Returns `0.0` at a contiguous split seam, `gap_sec` when a deleted gap exists between
+    sequential clips from the same source, or `None` when there is no sequential same-source neighbor.
+    """
+    if not (0 <= clip_idx < len(preview_offsets)):
+        return None
+    clip_map = {c.id: c for c in clips if c.is_audio}
+    cur_cid = str(preview_offsets[clip_idx].get("clip_id") or "")
+    cur = clip_map.get(cur_cid)
+    if cur is None:
+        return None
+
+    neighbor_idx = clip_idx - 1 if edge_side == "start" else clip_idx + 1
+    if not (0 <= neighbor_idx < len(preview_offsets)):
+        return None
+    nb_cid = str(preview_offsets[neighbor_idx].get("clip_id") or "")
+    nb = clip_map.get(nb_cid)
+    if nb is None:
+        return None
+
+    ck = _normalized_audio_key(cur)
+    if not ck or ck != _normalized_audio_key(nb):
+        return None
+
+    if edge_side == "start":
+        if nb.effective_end <= cur.effective_start + 0.05:
+            return max(0.0, float(cur.effective_start) - float(nb.effective_end))
+        return None
+    else:
+        if cur.effective_end <= nb.effective_start + 0.05:
+            return max(0.0, float(nb.effective_start) - float(cur.effective_end))
+        return None
+
+
+def heal_split_between_clips(
+    clips: Sequence[AssemblyClip],
+    left_clip_id: str,
+    right_clip_id: str,
+    *,
+    tol_sec: float = 0.05,
+) -> List[AssemblyClip]:
+    """Non-destructively merge two adjacent contiguous split clips back into a single clip."""
+    clip_list = list(clips)
+    left_idx = next((i for i, c in enumerate(clip_list) if c.id == left_clip_id), None)
+    right_idx = next((i for i, c in enumerate(clip_list) if c.id == right_clip_id), None)
+    if left_idx is None or right_idx is None or right_idx != left_idx + 1:
+        return clip_list
+
+    left = clip_list[left_idx]
+    right = clip_list[right_idx]
+    if not are_contiguous_split_clips(left, right, tol_sec=tol_sec):
+        return clip_list
+
+    l_words = list(left.words) if left.words else ensure_clip_words(left)
+    r_words = list(right.words) if right.words else ensure_clip_words(right)
+    merged_words = [dict(w) for w in l_words] + [dict(w) for w in r_words]
+    merged_text = " ".join(w["word"] for w in merged_words if str(w.get("word") or "").strip()).strip()
+    if not merged_text:
+        merged_text = f"{left.text} {right.text}".strip()
+
+    merged = AssemblyClip(
+        id=_new_id(),
+        clip_type=CLIP_TYPE_AUDIO,
+        source_audio=left.source_audio,
+        source_audio_abs=left.source_audio_abs,
+        source_project=left.source_project,
+        source_project_abs=left.source_project_abs,
+        start=left.effective_start,
+        end=right.effective_end,
+        speaker=left.speaker or right.speaker,
+        text=merged_text,
+        words=merged_words,
+        track_role=left.track_role,
+        pad_in=0.0,
+        pad_out=0.0,
+        notes=left.notes or right.notes,
+    )
+    return clip_list[:left_idx] + [merged] + clip_list[right_idx + 1 :]

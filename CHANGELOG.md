@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.12.1-beta
+- **Story Builder Split-Seam Clarity, Same-Source Clamping & Non-Destructive Heal Split (`assembly/trim_engine.py`, `assembly/canvas_widget.py`, `timeline_widgets.py`, `timeline_painter.py`)**:
+  - **Visually Distinct Contiguous Splits vs. Clip Borders (`timeline_painter.py`, `assembly/canvas_widget.py`)**: Contiguous same-source splits (no deleted gap) now render as subtle dashed vertical dividers, automatically transitioning to solid clip borders whenever audio is trimmed or deleted between them.
+  - **Same-Source Outward Clamping (`assembly/trim_engine.py`, `timeline_widgets.py`, `assembly/canvas_widget.py`)**: Extending a split or trimmed clip edge outward now clamps cleanly at an adjacent sequential same-source clip's boundary, preventing accidental double-audio playback while still allowing full recovery of deleted audio up to that boundary.
+  - **Non-Destructive `Heal Split` (`assembly/trim_engine.py`, `assembly/canvas_widget.py`)**: Added right-click **Heal Split with Previous / Next Clip** to merge contiguous same-source split clips back into one continuous clip (zero new audio files on disk, full `Ctrl+Z` undo/redo).
+
 ## v3.12.0-beta
 - **Milestone 4.1 — Story Builder Project Model, Dual-Format Clipboard & `.rtvs` Serialization (`assembly/model.py`, `assembly/clipboard.py`, `project_lifecycle.py`, `project_state_mixin.py`, `RadioTVSegmenter.py`)**:
   - **Headless Assembly Data Model (`assembly/model.py`)**: Added `AssemblyProject`, `AssemblyClip`, `AssemblySourceRef`, centralized `STORY_BUILDER_NAME = "Story Builder"` display constant, `"project_type": "assembly"` schema validation, clip-by-value storage (`source_audio`, `source_project`, `start`, `end`, `speaker`, `text`, `words`, `track_role`, `pad_in`, `pad_out`), portable relative/absolute path resolution (Windows cross-drive safe), and missing-media detection + relinking (`find_missing_media`, `relink_media`, `relink_media_in_directory`).

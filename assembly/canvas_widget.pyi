@@ -21,7 +21,7 @@ from .preview_renderer import AssemblyPreviewRenderWorker, AssemblyPreviewSessio
 from .script_editor import StoryScriptDocumentEdit
 from .source_bin import build_source_ref_from_rtvs, extract_marked_clips_from_source
 from .speaker_relabel import prompt_relabel_story_speaker
-from .trim_engine import cut_time_range_from_clips, delete_clip_by_id, extend_or_trim_clip_edge, split_clip_at_timeline_time
+from .trim_engine import adjacent_same_source_extend_limit, are_contiguous_split_clips, cut_time_range_from_clips, delete_clip_by_id, extend_or_trim_clip_edge, heal_split_between_clips, split_clip_at_timeline_time
 from .undo_stack import StoryBuilderClipsCommand, serialize_clips_snapshot
 
 def format_broadcast_runtime(seconds: float) -> str:
@@ -234,6 +234,9 @@ class StoryBuilderWorkspace(QWidget):
         ...
 
     def delete_selected_timeline_clip(self, clip_id: Optional[str]=...) -> bool:
+        ...
+
+    def heal_split_at(self, left_clip_id: str, right_clip_id: str) -> bool:
         ...
 
     def _show_timeline_context_menu(self, global_pos, click_time: float, clip_idx: int) -> None:

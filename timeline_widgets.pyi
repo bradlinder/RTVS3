@@ -62,7 +62,7 @@ class TimelineCanvas(QWidget):
     def _update_background_status_text(self):
         ...
 
-    def set_sb_edge_preview_data(self, peaks, span_sec: float, segments, eff_start: float, eff_end: float):
+    def set_sb_edge_preview_data(self, peaks, span_sec: float, segments, eff_start: float, eff_end: float, max_extend_sec: Optional[float]=...):
         ...
 
     def _sb_find_clip_edge(self, pos_x: float, width: int) -> Optional[Tuple[int, str]]:
@@ -201,7 +201,7 @@ class TimelineWidget(QWidget):
     def set_background_generation_active(self, task_name: str, active: bool):
         ...
 
-    def set_sb_edge_preview_data(self, peaks, span_sec: float, segments, eff_start: float, eff_end: float):
+    def set_sb_edge_preview_data(self, peaks, span_sec: float, segments, eff_start: float, eff_end: float, max_extend_sec: Optional[float]=...):
         ...
 
     def _sb_find_clip_edge(self, pos_x: float, width: int) -> Optional[Tuple[int, str]]:

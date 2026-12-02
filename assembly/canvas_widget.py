@@ -62,9 +62,12 @@ from .script_editor import StoryScriptDocumentEdit
 from .source_bin import build_source_ref_from_rtvs, extract_marked_clips_from_source
 from .speaker_relabel import prompt_relabel_story_speaker
 from .trim_engine import (
+    adjacent_same_source_extend_limit,
+    are_contiguous_split_clips,
     cut_time_range_from_clips,
     delete_clip_by_id,
     extend_or_trim_clip_edge,
+    heal_split_between_clips,
     split_clip_at_timeline_time,
 )
 from .undo_stack import (
@@ -1314,6 +1317,14 @@ class StoryBuilderWorkspace(QWidget):
         self.commit_clips_edit(new_clips, "Delete clip", immediate_render=True)
         return True
 
+    def heal_split_at(self, left_clip_id: str, right_clip_id: str) -> bool:
+        """Non-destructively merge two contiguous same-source split clips back into one clip."""
+        new_clips = heal_split_between_clips(self._project.clips, left_clip_id, right_clip_id)
+        if len(new_clips) == len(self._project.clips):
+            return False
+        self._apply_optimistic_timeline_update(new_clips)
+        return self.commit_clips_edit(new_clips, "Heal split", immediate_render=True)
+
     def _show_timeline_context_menu(self, global_pos, click_time: float, clip_idx: int) -> None:
         menu = QMenu(self)
         split_on = bool(self._sb_prefs.get("sb_enable_split_delete", True))
@@ -1322,6 +1333,28 @@ class StoryBuilderWorkspace(QWidget):
             if 0 <= clip_idx < len(self._preview_offsets)
             else ""
         )
+        clip_map = {c.id: c for c in self._project.clips if c.is_audio}
+        # Detect contiguous same-source splits adjacent to the clicked clip (or seam)
+        heal_actions_added = False
+        if 0 <= clip_idx < len(self._preview_offsets):
+            cur_cl = clip_map.get(cid)
+            if clip_idx > 0:
+                prev_cid = str(self._preview_offsets[clip_idx - 1].get("clip_id") or "")
+                if are_contiguous_split_clips(clip_map.get(prev_cid), cur_cl):
+                    h_prev = QAction("Heal Split with Previous Clip", menu)
+                    h_prev.triggered.connect(lambda _chk=False, l=prev_cid, r=cid: self.heal_split_at(l, r))
+                    menu.addAction(h_prev)
+                    heal_actions_added = True
+            if clip_idx + 1 < len(self._preview_offsets):
+                next_cid = str(self._preview_offsets[clip_idx + 1].get("clip_id") or "")
+                if are_contiguous_split_clips(cur_cl, clip_map.get(next_cid)):
+                    h_next = QAction("Heal Split with Next Clip", menu)
+                    h_next.triggered.connect(lambda _chk=False, l=cid, r=next_cid: self.heal_split_at(l, r))
+                    menu.addAction(h_next)
+                    heal_actions_added = True
+        if heal_actions_added:
+            menu.addSeparator()
+
         if split_on:
             split_act = QAction(f"Split at Playhead{self._shortcut_suffix('sb_split_playhead', 'S')}", menu)
             split_act.setEnabled(bool(self._preview_offsets))
@@ -1374,12 +1407,17 @@ class StoryBuilderWorkspace(QWidget):
         assigner = SpeakerColorAssigner()
         clip_map = {cl.id: cl for cl in clips}
         stories: List[Story] = []
-        for off in offsets:
+        for idx_o, off in enumerate(offsets):
             cid = str(off.get("clip_id") or "")
             cl = clip_map.get(cid)
             lbl = (cl.speaker or cl.track_role) if cl is not None else "Clip"
             st = Story(start=float(off["timeline_start"]), end=float(off["timeline_end"]), title=lbl)
             st.sb_speaker_color = assigner.get_hex(lbl, dark_mode=is_dark, high_contrast=is_hc)
+            if idx_o + 1 < len(offsets):
+                nxt_cid = str(offsets[idx_o + 1].get("clip_id") or "")
+                st.sb_contiguous_right = are_contiguous_split_clips(cl, clip_map.get(nxt_cid))
+            else:
+                st.sb_contiguous_right = False
             stories.append(st)
         return stories
 
@@ -1532,8 +1570,11 @@ class StoryBuilderWorkspace(QWidget):
             except Exception:
                 segments = []
 
+        max_ext = adjacent_same_source_extend_limit(
+            self._project.clips, self._preview_offsets, clip_idx, edge_side
+        )
         self.preview_timeline.canvas.set_sb_edge_preview_data(
-            peaks, actual_span, segments, cl.effective_start, cl.effective_end
+            peaks, actual_span, segments, cl.effective_start, cl.effective_end, max_extend_sec=max_ext
         )
 
     def _on_timeline_edge_trimmed(self, clip_idx: int, edge_side: str, delta_sec: float) -> None:
@@ -1542,6 +1583,16 @@ class StoryBuilderWorkspace(QWidget):
         off = self._preview_offsets[clip_idx]
         target_cid = str(off.get("clip_id") or "")
         if not target_cid:
+            return
+        max_ext = adjacent_same_source_extend_limit(
+            self._project.clips, self._preview_offsets, clip_idx, edge_side
+        )
+        if max_ext is not None:
+            if edge_side == "start" and delta_sec < -max_ext:
+                delta_sec = -max_ext
+            elif edge_side == "end" and delta_sec > max_ext:
+                delta_sec = max_ext
+        if abs(delta_sec) < 0.02:
             return
         tl_edge = float(off["timeline_start"]) if edge_side == "start" else float(off["timeline_end"])
         recover_txt = bool(self._sb_prefs.get("sb_auto_recover_text", True))

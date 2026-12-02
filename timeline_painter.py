@@ -346,6 +346,14 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
                 QRectF(rect_start, canvas.RULER_HEIGHT, max(1, rect_end - rect_start), 3.0),
                 QColor(base_c.red(), base_c.green(), base_c.blue(), 220 if is_selected else 160),
             )
+            if index < len(canvas.stories) - 1 and 0 <= end_x <= width:
+                if getattr(story, "sb_contiguous_right", False):
+                    split_pen = QPen(QColor(226, 232, 240, 150), 1.5, Qt.PenStyle.DashLine)
+                    painter.setPen(split_pen)
+                else:
+                    border_pen = QPen(QColor(248, 250, 252, 220), 1.8, Qt.PenStyle.SolidLine)
+                    painter.setPen(border_pen)
+                painter.drawLine(QPointF(end_x, canvas.RULER_HEIGHT), QPointF(end_x, height))
         else:
             painter.fillRect(
                 seg_rect,

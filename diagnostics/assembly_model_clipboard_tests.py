@@ -965,6 +965,46 @@ class DiagnosticAssemblyModelClipboardTestsMixin:
                 sc_mgr.set_shortcut("sb_split_playhead", "None")
                 ws_keep.apply_shortcuts(sc_mgr)
                 assert "(" not in ws_keep.split_clip_btn.toolTip()
+
+                # Contiguous split seam detection, same-source outward clamping & non-destructive Heal Split
+                from assembly.trim_engine import (
+                    adjacent_same_source_extend_limit,
+                    are_contiguous_split_clips,
+                    heal_split_between_clips,
+                )
+
+                sp_l, sp_r = split_clip_at_timeline_time(
+                    [spl_clip],
+                    [{"clip_id": "spl_1", "timeline_start": 0.0, "timeline_end": 4.0}],
+                    2.0,
+                )
+                assert are_contiguous_split_clips(sp_l, sp_r) is True
+                sp_offs = [
+                    {"clip_id": sp_l.id, "timeline_start": 0.0, "timeline_end": 2.0},
+                    {"clip_id": sp_r.id, "timeline_start": 2.0, "timeline_end": 4.0},
+                ]
+                # Contiguous split clamps outward extension to 0.0s (no accidental double-audio)
+                assert adjacent_same_source_extend_limit([sp_l, sp_r], sp_offs, 0, "end") == 0.0
+                assert adjacent_same_source_extend_limit([sp_l, sp_r], sp_offs, 1, "start") == 0.0
+                # Trimming a 0.5s gap turns it into a normal clip border with 0.5s safe recovery limit
+                sp_l_trimmed = extend_or_trim_clip_edge(sp_l, "end", -0.5, recover_text=False)
+                assert are_contiguous_split_clips(sp_l_trimmed, sp_r) is False
+                gap_offs = [
+                    {"clip_id": sp_l_trimmed.id, "timeline_start": 0.0, "timeline_end": 1.5},
+                    {"clip_id": sp_r.id, "timeline_start": 1.5, "timeline_end": 3.5},
+                ]
+                assert abs(adjacent_same_source_extend_limit([sp_l_trimmed, sp_r], gap_offs, 0, "end") - 0.5) < 1e-4
+                assert abs(adjacent_same_source_extend_limit([sp_l_trimmed, sp_r], gap_offs, 1, "start") - 0.5) < 1e-4
+                # Different-source neighbor is unclamped (None)
+                assert adjacent_same_source_extend_limit([sp_l, c_src_b1], [{"clip_id": sp_l.id, "timeline_start": 0.0, "timeline_end": 2.0}, {"clip_id": c_src_b1.id, "timeline_start": 2.0, "timeline_end": 3.0}], 0, "end") is None
+
+                # Heal Split merges contiguous split non-destructively and supports Undo/Redo
+                ws_keep.set_project(AssemblyProject(title="HealTest", clips=[sp_l, sp_r]), base_dir=proj_dir)
+                assert ws_keep.heal_split_at(sp_l.id, sp_r.id) is True
+                assert len(ws_keep.get_project().clips) == 1
+                assert ws_keep.get_project().clips[0].text == "Alpha beta gamma delta"
+                assert ws_keep.undo() is True and len(ws_keep.get_project().clips) == 2
+                assert ws_keep.redo() is True and len(ws_keep.get_project().clips) == 1
             finally:
                 ws_keep.cleanup()
                 ws_keep.deleteLater()
