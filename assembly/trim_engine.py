@@ -1,0 +1,640 @@
+"""assembly/trim_engine.py — Headless Word-Level Trimming, Clip Splitting & Document Reconciler.
+
+100% headless engine (zero PySide6/Qt GUI dependencies) that powers the Descript-style
+single-document Word-processor Story Builder:
+  - Synthesizes proportional per-word timestamps whenever a clip lacks ASR word timings.
+  - Trims edges or splits audio clips when words/phrases are deleted mid-clip.
+  - Splits an audio clip cleanly at any word boundary (e.g. pressing Enter to insert narration).
+  - Reconciles a flat stream of styled document runs back into an ordered `List[AssemblyClip]`.
+"""
+from __future__ import annotations
+
+import re
+import uuid
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from .model import (
+    CLIP_TYPE_AUDIO,
+    CLIP_TYPE_NARRATION,
+    TRACK_ROLE_INTERVIEW,
+    TRACK_ROLE_NARRATION,
+    AssemblyClip,
+)
+
+_MIN_AUDIO_SPAN = 0.02
+
+
+def _new_id() -> str:
+    return uuid.uuid4().hex[:12]
+
+
+def ensure_clip_words(clip: AssemblyClip) -> List[Dict[str, Any]]:
+    """Return a clean list of per-word timing dicts covering `clip.text` within `[start, end]`.
+
+    If `clip.words` already contains valid timed entries, normalizes and clamps
+    them into `[clip.start, clip.end]`. Otherwise, interpolates word timings
+    proportionally by character length across `clip.text`.
+    """
+    start_f = max(0.0, float(clip.start or 0.0))
+    end_f = max(start_f, float(clip.end or start_f))
+
+    if clip.words:
+        timed: List[Dict[str, Any]] = []
+        for raw in clip.words:
+            if not isinstance(raw, dict):
+                continue
+            w_text = str(raw.get("word") if raw.get("word") is not None else raw.get("text", "")).strip()
+            if not w_text:
+                continue
+            try:
+                ws = float(raw.get("start", start_f))
+                we = float(raw.get("end", ws))
+            except (TypeError, ValueError):
+                ws, we = start_f, start_f
+            ws = max(start_f, min(end_f, ws))
+            we = max(ws, min(end_f, we))
+            entry: Dict[str, Any] = {"word": w_text, "start": round(ws, 4), "end": round(we, 4)}
+            if raw.get("speaker"):
+                entry["speaker"] = str(raw["speaker"])
+            timed.append(entry)
+        if timed:
+            return timed
+
+    tokens = re.findall(r"\S+", str(clip.text or "").strip())
+    if not tokens:
+        return []
+    total_dur = max(0.0, end_f - start_f)
+    weights = [max(1, len(tok)) for tok in tokens]
+    total_weight = float(sum(weights))
+    cursor = start_f
+    result: List[Dict[str, Any]] = []
+    for tok, w in zip(tokens, weights):
+        span = (total_dur * (w / total_weight)) if total_weight > 0 else 0.0
+        nxt = min(end_f, cursor + span)
+        result.append({"word": tok, "start": round(cursor, 4), "end": round(nxt, 4)})
+        cursor = nxt
+    if result:
+        result[-1]["end"] = round(end_f, 4)
+    return result
+
+
+def trim_or_split_clip_by_word_indices(
+    clip: AssemblyClip,
+    kept_indices: Sequence[int],
+) -> List[AssemblyClip]:
+    """Return 0, 1 (edge-trimmed), or N (mid-split) AssemblyClips for the surviving word indices."""
+    if not clip.is_audio:
+        return [clip]
+    words = ensure_clip_words(clip)
+    if not words:
+        return [clip] if kept_indices else []
+
+    valid_sorted = sorted({int(i) for i in kept_indices if 0 <= int(i) < len(words)})
+    if not valid_sorted:
+        return []
+
+    runs: List[List[int]] = []
+    cur_run: List[int] = [valid_sorted[0]]
+    for idx in valid_sorted[1:]:
+        if idx == cur_run[-1] + 1:
+            cur_run.append(idx)
+        else:
+            runs.append(cur_run)
+            cur_run = [idx]
+    runs.append(cur_run)
+
+    total_words = len(words)
+    out_clips: List[AssemblyClip] = []
+    for run_pos, run in enumerate(runs):
+        first_i, last_i = run[0], run[-1]
+        sub_words = [dict(words[i]) for i in run]
+        new_start = clip.start if first_i == 0 else float(sub_words[0]["start"])
+        new_end = clip.end if last_i == total_words - 1 else float(sub_words[-1]["end"])
+        if new_end < new_start + _MIN_AUDIO_SPAN:
+            new_end = min(clip.end, new_start + _MIN_AUDIO_SPAN)
+        new_pad_in = clip.pad_in if first_i == 0 else 0.0
+        new_pad_out = clip.pad_out if last_i == total_words - 1 else 0.0
+        new_id = clip.id if (len(runs) == 1 and run_pos == 0) else _new_id()
+        out_clips.append(
+            AssemblyClip(
+                id=new_id,
+                clip_type=CLIP_TYPE_AUDIO,
+                source_audio=clip.source_audio,
+                source_audio_abs=clip.source_audio_abs,
+                source_project=clip.source_project,
+                source_project_abs=clip.source_project_abs,
+                start=new_start,
+                end=new_end,
+                speaker=clip.speaker,
+                text=" ".join(w["word"] for w in sub_words),
+                words=sub_words,
+                track_role=clip.track_role,
+                pad_in=new_pad_in,
+                pad_out=new_pad_out,
+                notes=clip.notes,
+            )
+        )
+    return out_clips
+
+
+def split_clip_at_word_index(
+    clip: AssemblyClip,
+    split_index: int,
+) -> Tuple[Optional[AssemblyClip], Optional[AssemblyClip]]:
+    """Split an audio clip into `(left_clip, right_clip)` at `split_index`."""
+    words = ensure_clip_words(clip)
+    n = len(words)
+    if n == 0 or split_index <= 0:
+        return (None, clip)
+    if split_index >= n:
+        return (clip, None)
+    left_list = trim_or_split_clip_by_word_indices(clip, list(range(0, split_index)))
+    right_list = trim_or_split_clip_by_word_indices(clip, list(range(split_index, n)))
+    return (left_list[0] if left_list else None, right_list[0] if right_list else None)
+
+
+def reconcile_runs_to_clips(
+    runs: Sequence[Dict[str, Any]],
+    clip_meta_registry: Dict[str, Dict[str, Any]],
+) -> List[AssemblyClip]:
+    """Compile flat document runs from `QTextDocument` into an ordered `List[AssemblyClip]`."""
+    result: List[AssemblyClip] = []
+    narration_buf: List[Tuple[int, str]] = []
+    audio_group: Optional[Dict[str, Any]] = None
+    used_clip_ids: set[str] = set()
+
+    def _flush_narration() -> None:
+        if not narration_buf:
+            return
+        parts: List[str] = []
+        last_blk: Optional[int] = None
+        for blk, txt in narration_buf:
+            if last_blk is not None and blk != last_blk:
+                parts.append("\n")
+            parts.append(txt)
+            last_blk = blk
+        narration_buf.clear()
+        combined = "".join(parts).strip()
+        if combined:
+            result.append(
+                AssemblyClip(
+                    clip_type=CLIP_TYPE_NARRATION,
+                    track_role=TRACK_ROLE_NARRATION,
+                    text=combined,
+                )
+            )
+
+    def _flush_audio() -> None:
+        nonlocal audio_group
+        if audio_group is None:
+            return
+        grp = audio_group
+        audio_group = None
+
+        words_list: List[Dict[str, Any]] = []
+        for tok in grp["tokens"]:
+            w_clean = str(tok["text"]).strip()
+            if not w_clean:
+                continue
+            words_list.append(
+                {
+                    "word": w_clean,
+                    "start": round(float(tok["word_start"]), 4),
+                    "end": round(float(tok["word_end"]), 4),
+                }
+            )
+        if not words_list:
+            return
+
+        orig_id = grp["clip_id"]
+        meta = clip_meta_registry.get(orig_id, {})
+        orig_count = int(meta.get("orig_word_count") or 0)
+        first_idx = grp["first_word_idx"]
+        last_idx = grp["last_word_idx"]
+
+        start_s = (
+            float(meta.get("orig_start", words_list[0]["start"]))
+            if first_idx == 0 and "orig_start" in meta
+            else float(words_list[0]["start"])
+        )
+        end_s = (
+            float(meta.get("orig_end", words_list[-1]["end"]))
+            if orig_count > 0 and last_idx == orig_count - 1 and "orig_end" in meta
+            else float(words_list[-1]["end"])
+        )
+        if end_s < start_s + _MIN_AUDIO_SPAN:
+            end_s = start_s + _MIN_AUDIO_SPAN
+
+        pad_in = float(meta.get("pad_in", 0.0) or 0.0) if first_idx == 0 else 0.0
+        pad_out = float(meta.get("pad_out", 0.0) or 0.0) if (orig_count > 0 and last_idx == orig_count - 1) else 0.0
+
+        cid = orig_id if orig_id and orig_id not in used_clip_ids else _new_id()
+        used_clip_ids.add(cid)
+
+        result.append(
+            AssemblyClip(
+                id=cid,
+                clip_type=CLIP_TYPE_AUDIO,
+                source_audio=str(meta.get("source_audio") or ""),
+                source_audio_abs=str(meta.get("source_audio_abs") or ""),
+                source_project=str(meta.get("source_project") or ""),
+                source_project_abs=str(meta.get("source_project_abs") or ""),
+                start=start_s,
+                end=end_s,
+                speaker=str(meta.get("speaker") or ""),
+                text=" ".join(w["word"] for w in words_list),
+                words=words_list,
+                track_role=str(meta.get("track_role") or TRACK_ROLE_INTERVIEW),
+                pad_in=pad_in,
+                pad_out=pad_out,
+                notes=str(meta.get("notes") or ""),
+            )
+        )
+
+    for run in runs:
+        is_audio = bool(run.get("is_audio"))
+        text = str(run.get("text") or "")
+        blk = int(run.get("block_idx", 0))
+
+        if not is_audio:
+            if text.strip() == "" and audio_group is not None and audio_group["block_idx"] == blk:
+                continue
+            _flush_audio()
+            if text:
+                narration_buf.append((blk, text))
+            continue
+
+        if text.strip() == "":
+            continue
+        _flush_narration()
+
+        cid = str(run.get("clip_id") or "")
+        w_idx = int(run.get("word_idx", 0))
+        ws = float(run.get("word_start", 0.0) or 0.0)
+        we = float(run.get("word_end", ws) or ws)
+
+        can_append = (
+            audio_group is not None
+            and audio_group["clip_id"] == cid
+            and audio_group["block_idx"] == blk
+            and (w_idx == audio_group["last_word_idx"] or w_idx == audio_group["last_word_idx"] + 1)
+        )
+
+        if can_append:
+            if w_idx == audio_group["last_word_idx"] and audio_group["tokens"]:
+                audio_group["tokens"][-1]["text"] += text
+            else:
+                audio_group["tokens"].append({"text": text, "word_start": ws, "word_end": we})
+                audio_group["last_word_idx"] = w_idx
+        else:
+            _flush_audio()
+            audio_group = {
+                "clip_id": cid,
+                "block_idx": blk,
+                "first_word_idx": w_idx,
+                "last_word_idx": w_idx,
+                "tokens": [{"text": text, "word_start": ws, "word_end": we}],
+            }
+
+    _flush_audio()
+    _flush_narration()
+    return result
+
+
+def cut_time_range_from_clips(
+    clips: Sequence[AssemblyClip],
+    preview_offsets: Sequence[Dict[str, Any]],
+    cut_start: float,
+    cut_end: float,
+) -> List[AssemblyClip]:
+    """Remove a highlighted `[cut_start, cut_end]` span on the stitched preview waveform.
+
+    Maps preview timeline offsets back to source media times. Assigns fresh clip IDs
+    to trimmed/split clips so `StoryScriptDocumentEdit._clip_meta` retains the original
+    metadata for 1-keystroke `Ctrl+Z` undo.
+    """
+    c_start = max(0.0, float(cut_start or 0.0))
+    c_end = max(c_start, float(cut_end or c_start))
+    if c_end <= c_start + _MIN_AUDIO_SPAN:
+        return list(clips)
+
+    offset_map: Dict[str, Tuple[float, float]] = {
+        str(o["clip_id"]): (float(o["timeline_start"]), float(o["timeline_end"]))
+        for o in (preview_offsets or [])
+        if isinstance(o, dict) and o.get("clip_id")
+    }
+
+    out: List[AssemblyClip] = []
+    for clip in clips:
+        if not clip.is_audio or clip.id not in offset_map:
+            out.append(clip)
+            continue
+
+        tl_start, tl_end = offset_map[clip.id]
+        if c_end <= tl_start + 0.01 or c_start >= tl_end - 0.01:
+            out.append(clip)
+            continue
+
+        ov_s = max(tl_start, c_start)
+        ov_e = min(tl_end, c_end)
+        eff_s = clip.effective_start
+        eff_e = clip.effective_end
+        src_cut_s = eff_s + (ov_s - tl_start)
+        src_cut_e = eff_s + (ov_e - tl_start)
+
+        # Full cover -> drop clip
+        if src_cut_s <= eff_s + 0.03 and src_cut_e >= eff_e - 0.03:
+            continue
+
+        words = list(clip.words) if clip.words else ensure_clip_words(clip)
+
+        def _word_kept_for_head(w: Dict[str, Any]) -> bool:
+            ws = float(w.get("start", 0.0) or 0.0)
+            we = float(w.get("end", ws) or ws)
+            dur = max(0.01, we - ws)
+            cut_ov = max(0.0, min(we, src_cut_e) - max(ws, src_cut_s))
+            return (cut_ov / dur) < 0.80 and we > src_cut_e - 0.02
+
+        def _word_kept_for_tail(w: Dict[str, Any]) -> bool:
+            ws = float(w.get("start", 0.0) or 0.0)
+            we = float(w.get("end", ws) or ws)
+            dur = max(0.01, we - ws)
+            cut_ov = max(0.0, min(we, src_cut_e) - max(ws, src_cut_s))
+            return (cut_ov / dur) < 0.80 and ws < src_cut_s + 0.02
+
+        # Head trim (including tiny <0.15s edge slivers)
+        if src_cut_s <= eff_s + 0.15:
+            kept = [dict(w) for w in words if _word_kept_for_head(w)]
+            txt = " ".join(w["word"] for w in kept).strip() if kept else clip.text
+            out.append(
+                AssemblyClip(
+                    id=_new_id(),
+                    clip_type=CLIP_TYPE_AUDIO,
+                    source_audio=clip.source_audio,
+                    source_audio_abs=clip.source_audio_abs,
+                    source_project=clip.source_project,
+                    source_project_abs=clip.source_project_abs,
+                    start=src_cut_e,
+                    end=max(src_cut_e + _MIN_AUDIO_SPAN, eff_e),
+                    speaker=clip.speaker,
+                    text=txt,
+                    words=kept if kept else words,
+                    track_role=clip.track_role,
+                    pad_in=0.0,
+                    pad_out=0.0,
+                    notes=clip.notes,
+                )
+            )
+            continue
+
+        # Tail trim (including tiny <0.15s edge slivers)
+        if src_cut_e >= eff_e - 0.15:
+            kept = [dict(w) for w in words if _word_kept_for_tail(w)]
+            txt = " ".join(w["word"] for w in kept).strip() if kept else clip.text
+            out.append(
+                AssemblyClip(
+                    id=_new_id(),
+                    clip_type=CLIP_TYPE_AUDIO,
+                    source_audio=clip.source_audio,
+                    source_audio_abs=clip.source_audio_abs,
+                    source_project=clip.source_project,
+                    source_project_abs=clip.source_project_abs,
+                    start=eff_s,
+                    end=max(eff_s + _MIN_AUDIO_SPAN, src_cut_s),
+                    speaker=clip.speaker,
+                    text=txt,
+                    words=kept if kept else words,
+                    track_role=clip.track_role,
+                    pad_in=0.0,
+                    pad_out=0.0,
+                    notes=clip.notes,
+                )
+            )
+            continue
+
+        # Interior pause cut -> split into 2 trimmed sub-clips
+        left_words = [dict(w) for w in words if _word_kept_for_tail(w)]
+        right_words = [dict(w) for w in words if _word_kept_for_head(w)]
+        left_txt = " ".join(w["word"] for w in left_words).strip() if left_words else "[audio]"
+        right_txt = " ".join(w["word"] for w in right_words).strip() if right_words else "[audio]"
+
+        out.append(
+            AssemblyClip(
+                id=_new_id(),
+                clip_type=CLIP_TYPE_AUDIO,
+                source_audio=clip.source_audio,
+                source_audio_abs=clip.source_audio_abs,
+                source_project=clip.source_project,
+                source_project_abs=clip.source_project_abs,
+                start=eff_s,
+                end=max(eff_s + _MIN_AUDIO_SPAN, src_cut_s),
+                speaker=clip.speaker,
+                text=left_txt,
+                words=left_words,
+                track_role=clip.track_role,
+                pad_in=0.0,
+                pad_out=0.0,
+                notes=clip.notes,
+            )
+        )
+        out.append(
+            AssemblyClip(
+                id=_new_id(),
+                clip_type=CLIP_TYPE_AUDIO,
+                source_audio=clip.source_audio,
+                source_audio_abs=clip.source_audio_abs,
+                source_project=clip.source_project,
+                source_project_abs=clip.source_project_abs,
+                start=src_cut_e,
+                end=max(src_cut_e + _MIN_AUDIO_SPAN, eff_e),
+                speaker=clip.speaker,
+                text=right_txt,
+                words=right_words,
+                track_role=clip.track_role,
+                pad_in=0.0,
+                pad_out=0.0,
+                notes=clip.notes,
+            )
+        )
+
+    return out
+
+
+def extend_or_trim_clip_edge(
+    clip: AssemblyClip,
+    edge_side: str,
+    delta_sec: float,
+    *,
+    base_dir: Optional[Path] = None,
+    max_source_duration: Optional[float] = None,
+    recover_text: bool = True,
+) -> AssemblyClip:
+    """Trim inward or extend outward a clip's `start` or `end` edge non-destructively.
+
+    When extending outward and `recover_text` is True and `clip.resolve_project_path(base_dir)` exists,
+    automatically recovers spoken words for `[new_start, new_end]` from the source `.rtvs`.
+    """
+    if not clip.is_audio or abs(float(delta_sec or 0.0)) < 0.01:
+        return clip
+
+    eff_s = clip.effective_start
+    eff_e = clip.effective_end
+    if edge_side == "start":
+        new_s = max(0.0, min(eff_e - 0.05, eff_s + float(delta_sec)))
+        new_e = eff_e
+        extending = new_s < eff_s - 0.02
+    else:
+        new_s = eff_s
+        raw_e = max(eff_s + 0.05, eff_e + float(delta_sec))
+        if max_source_duration is not None and max_source_duration > eff_s + 0.05:
+            raw_e = min(float(max_source_duration), raw_e)
+        new_e = raw_e
+        extending = new_e > eff_e + 0.02
+
+    new_words = list(clip.words) if clip.words else ensure_clip_words(clip)
+    new_text = clip.text
+
+    if extending and recover_text:
+        proj_path = clip.resolve_project_path(base_dir=base_dir)
+        if proj_path is not None and proj_path.exists():
+            try:
+                from prs_shared import read_rtvs_project_file
+                from .source_bin import extract_transcript_snippet
+
+                data = read_rtvs_project_file(proj_path)
+                if isinstance(data, dict) and data.get("transcript"):
+                    snippet, _spk, rec_words = extract_transcript_snippet(data["transcript"], new_s, new_e)
+                    if rec_words:
+                        new_words = rec_words
+                        new_text = snippet or " ".join(w["word"] for w in rec_words)
+            except Exception:
+                pass
+    else:
+        kept = [
+            dict(w)
+            for w in new_words
+            if float(w.get("end", 0.0) or 0.0) > new_s + 0.02 and float(w.get("start", 0.0) or 0.0) < new_e - 0.02
+        ]
+        if kept:
+            new_words = kept
+            new_text = " ".join(w["word"] for w in kept)
+
+    return AssemblyClip(
+        id=_new_id(),
+        clip_type=CLIP_TYPE_AUDIO,
+        source_audio=clip.source_audio,
+        source_audio_abs=clip.source_audio_abs,
+        source_project=clip.source_project,
+        source_project_abs=clip.source_project_abs,
+        start=new_s,
+        end=new_e,
+        speaker=clip.speaker,
+        text=new_text,
+        words=new_words,
+        track_role=clip.track_role,
+        pad_in=0.0,
+        pad_out=0.0,
+        notes=clip.notes,
+    )
+
+
+def split_clip_at_timeline_time(
+    clips: Sequence[AssemblyClip],
+    preview_offsets: Sequence[Dict[str, Any]],
+    split_time_sec: float,
+) -> List[AssemblyClip]:
+    """Split the audio clip spanning `split_time_sec` on the stitched preview timeline into two clips.
+
+    Requires at least 0.05s of audio on each side of the split point. Assigns fresh clip IDs
+    to both halves so `StoryScriptDocumentEdit._clip_meta` preserves 1-keystroke `Ctrl+Z` undo.
+    """
+    t_split = float(split_time_sec or 0.0)
+    offset_map: Dict[str, Tuple[float, float]] = {
+        str(o["clip_id"]): (float(o["timeline_start"]), float(o["timeline_end"]))
+        for o in (preview_offsets or [])
+        if isinstance(o, dict) and o.get("clip_id")
+    }
+
+    out: List[AssemblyClip] = []
+    did_split = False
+    for clip in clips:
+        if did_split or not clip.is_audio or clip.id not in offset_map:
+            out.append(clip)
+            continue
+        tl_start, tl_end = offset_map[clip.id]
+        if not (tl_start + 0.05 <= t_split <= tl_end - 0.05):
+            out.append(clip)
+            continue
+
+        eff_s = clip.effective_start
+        eff_e = clip.effective_end
+        src_split = eff_s + (t_split - tl_start)
+        if not (eff_s + 0.05 <= src_split <= eff_e - 0.05):
+            out.append(clip)
+            continue
+
+        words = list(clip.words) if clip.words else ensure_clip_words(clip)
+        left_words: List[Dict[str, Any]] = []
+        right_words: List[Dict[str, Any]] = []
+        for w in words:
+            ws = float(w.get("start", eff_s) or eff_s)
+            we = float(w.get("end", ws) or ws)
+            mid = 0.5 * (ws + we)
+            if mid <= src_split:
+                left_words.append(dict(w))
+            else:
+                right_words.append(dict(w))
+
+        left_txt = " ".join(w["word"] for w in left_words).strip() if left_words else "[audio]"
+        right_txt = " ".join(w["word"] for w in right_words).strip() if right_words else "[audio]"
+
+        out.append(
+            AssemblyClip(
+                id=_new_id(),
+                clip_type=CLIP_TYPE_AUDIO,
+                source_audio=clip.source_audio,
+                source_audio_abs=clip.source_audio_abs,
+                source_project=clip.source_project,
+                source_project_abs=clip.source_project_abs,
+                start=eff_s,
+                end=src_split,
+                speaker=clip.speaker,
+                text=left_txt,
+                words=left_words,
+                track_role=clip.track_role,
+                pad_in=0.0,
+                pad_out=0.0,
+                notes=clip.notes,
+            )
+        )
+        out.append(
+            AssemblyClip(
+                id=_new_id(),
+                clip_type=CLIP_TYPE_AUDIO,
+                source_audio=clip.source_audio,
+                source_audio_abs=clip.source_audio_abs,
+                source_project=clip.source_project,
+                source_project_abs=clip.source_project_abs,
+                start=src_split,
+                end=eff_e,
+                speaker=clip.speaker,
+                text=right_txt,
+                words=right_words,
+                track_role=clip.track_role,
+                pad_in=0.0,
+                pad_out=0.0,
+                notes=clip.notes,
+            )
+        )
+        did_split = True
+
+    return out
+
+
+def delete_clip_by_id(clips: Sequence[AssemblyClip], clip_id: str) -> List[AssemblyClip]:
+    """Return a new clip list with the clip matching `clip_id` removed."""
+    cid = str(clip_id or "")
+    if not cid:
+        return list(clips)
+    return [c for c in clips if c.id != cid]

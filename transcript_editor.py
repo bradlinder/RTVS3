@@ -301,6 +301,16 @@ class InteractiveTranscriptEdit(
                         plain_text=plain_txt,
                         clip_type="selection",
                     )
+                    if getattr(main_win, "audio_file", None):
+                        from PySide6.QtCore import QByteArray
+                        from assembly.clipboard import (
+                            RTVS_CLIP_MIME_TYPE,
+                            extract_clip_from_main_window,
+                            serialize_clips_payload,
+                        )
+                        asm_clip = extract_clip_from_main_window(main_win, time_range[0], time_range[1], plain_txt)
+                        if asm_clip is not None:
+                            mime_data.setData(RTVS_CLIP_MIME_TYPE, QByteArray(serialize_clips_payload([asm_clip])))
             except Exception:
                 pass
         return mime_data

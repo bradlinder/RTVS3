@@ -45,6 +45,7 @@ For architecture notes, see [`ARCHITECTURE.md`](ARCHITECTURE.md).
 * **Offline AI Transcription:** Runs locally using fast **NVIDIA Parakeet ONNX** (default for English, with automatic non-English fallback) and **faster-whisper** models (`tiny` through `large-v3`), with no per-minute cloud fees.
 * **Speaker Identification & Voice Profiles:** Automatically labels distinct speakers using Silero VAD and WeSpeaker ONNX, with persistent **Station Voice Profiles** to recognize recurring hosts and guests across episodes.
 * **Visual Timeline & Interactive Transcript:** Synchronized waveform and video-thumbnail timeline with click-to-seek transcripts, live selection duration readouts, inline proofreading, editorial comments, and offline spellcheck with a custom station glossary.
+* **Multi-Window Story Builder & Paper-Edit Mode:** Assemble multi-source stories side-by-side (`Ctrl+Shift+Alt+S`) by copying quotes from transcripts into a single-document script editor with live stitched audio preview, word-level trimming, NLE clip-edge recovery, Split/Delete timeline controls, and multi-track REAPER/EDL/FCPXML or printable DOCX/PDF script exports.
 * **Broadcast Audio Tools:** Non-destructive EBU R128 / ITU BS.1770 loudness analysis and normalization, configurable fade curves with real-time preview, and MP3 ID3v2 tagging.
 * **Remote Episode Import & Batching:** Open local audio, video, or text documents, pull back-catalog episodes directly from YouTube (`yt-dlp`) or existing WordPress posts, or batch-process folders of recordings unattended.
 * **Bilingual Translation (Plugin):** Local Spanish/English transcript translation powered by Helsinki-NLP MarianMT / CTranslate2.
@@ -65,6 +66,7 @@ For architecture notes, see [`ARCHITECTURE.md`](ARCHITECTURE.md).
 All guides are also built into the app under **Help > User Guides & Documentation** (`Shift+F2`), and you can press **F1** (`Cmd+?` on macOS) at any time to view or customize all keyboard shortcuts.
 
 * [Getting Started & Essential Workflow](docs/guides/getting_started_and_workflow.md)
+* [Story Builder & Multi-Window Paper-Edit](docs/guides/story_builder_workflow.md)
 * [Export Formats & DAW Integration](docs/guides/export_formats.md)
 * [REAPER & DAW Live Bridge](docs/guides/reaper_and_daw_integration.md)
 * [WordPress Exporting & Setup](docs/guides/wordpress_exporting.md)

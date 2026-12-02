@@ -22,6 +22,33 @@ class PersistentMenu(QMenu):
 
 class UiMenusMixin:
 
+    def _is_assembly_mode(self) -> bool:
+        ...
+
+    def _sync_undo_redo_actions(self) -> None:
+        ...
+
+    def _trigger_undo(self) -> None:
+        ...
+
+    def _trigger_redo(self) -> None:
+        ...
+
+    def _trigger_copy(self) -> None:
+        ...
+
+    def _trigger_deselect_all(self) -> None:
+        ...
+
+    def _trigger_find(self) -> None:
+        ...
+
+    def _trigger_find_next(self) -> None:
+        ...
+
+    def _trigger_find_prev(self) -> None:
+        ...
+
     def build_menus(self):
         ...
 
@@ -32,9 +59,6 @@ class UiMenusMixin:
         ...
 
     def _check_external_dependencies(self):
-        ...
-
-    def _sync_undo_redo_actions(self):
         ...
 
     def _remember_directory(self, path):

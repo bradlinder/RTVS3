@@ -41,6 +41,14 @@ from prs_shared import (
     ProjectMetadataDict,
 )
 from transcript_story import Story
+from assembly.model import (
+    PROJECT_TYPE_ASSEMBLY,
+    PROJECT_TYPE_STANDARD,
+    STORY_BUILDER_NAME,
+    VALID_PROJECT_TYPES,
+    AssemblyProject,
+    validate_assembly_payload,
+)
 
 
 from project_data_purge_dialog import ProjectDataPurgeDialog
@@ -51,27 +59,38 @@ RECOVERY_BACKUP_MIN_INTERVAL_SEC = 300.0
 class ProjectLifecycleMixin:
     """Provides project lifecycle and persistence methods for MainWindow."""
 
-    def close_project(self, prompt=True):
+    def close_project(self, prompt=True, confirm_if_open=False):
         is_empty = self.is_project_empty() if hasattr(self, "is_project_empty") else (
             not getattr(self, "audio_file", None) and not getattr(self, "project_file", None)
         )
         if prompt and getattr(self, "_debounced_save_pending", False) and getattr(self, "project_file", None):
             self.flush_pending_project_save()
-        if prompt and getattr(self, "project_dirty", False) and not is_empty:
-            answer = QMessageBox.question(
-                self,
-                "Close Project",
-                "You have unsaved changes in the current project. Would you like to save before closing?",
-                QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
-                QMessageBox.StandardButton.Save,
-            )
-            if answer == QMessageBox.StandardButton.Cancel:
-                return False
-            if answer == QMessageBox.StandardButton.Save:
-                if not self.save_project(force=True):
+        if prompt and not is_empty:
+            if getattr(self, "project_dirty", False):
+                answer = QMessageBox.question(
+                    self,
+                    "Close Project",
+                    "You have unsaved changes in the current project. Would you like to save before closing?",
+                    QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+                    QMessageBox.StandardButton.Save,
+                )
+                if answer == QMessageBox.StandardButton.Cancel:
                     return False
-            self.project_dirty = False
-            self.cancel_pending_project_save()
+                if answer == QMessageBox.StandardButton.Save:
+                    if not self.save_project(force=True):
+                        return False
+                self.project_dirty = False
+                self.cancel_pending_project_save()
+            elif confirm_if_open:
+                answer = QMessageBox.question(
+                    self,
+                    "Close Current Project?",
+                    "A project or media file is currently open. Would you like to close it and start a new project?",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+                    QMessageBox.StandardButton.Yes,
+                )
+                if answer != QMessageBox.StandardButton.Yes:
+                    return False
 
         try:
             if hasattr(self, "stop_video_thumbnail_worker") and not self.stop_video_thumbnail_worker():
@@ -198,6 +217,17 @@ class ProjectLifecycleMixin:
         self.video_thumbnail_dir = None
         self._loaded_thumbnail_key = None
         self._active_thumbnail_key = None
+        self.project_type = PROJECT_TYPE_STANDARD
+        self.assembly_project = None
+        if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
+            try:
+                self.story_builder_workspace.cleanup()
+            except Exception:
+                pass
+        if hasattr(self, "workspace_stack") and self.workspace_stack is not None:
+            self.workspace_stack.setCurrentIndex(0)
+        if hasattr(self, "_sync_undo_redo_actions"):
+            self._sync_undo_redo_actions()
 
         if hasattr(self, "update_window_title"):
             self.update_window_title()
@@ -211,10 +241,113 @@ class ProjectLifecycleMixin:
         return True
 
     def new_project(self):
-        if self.close_project(prompt=True):
+        if self.close_project(prompt=True, confirm_if_open=True):
             self.open_audio()
 
-    def open_new_window(self):
+    def new_story_builder_project(self, prompt: bool = True) -> bool:
+        """Close any open project (prompting to save/close) and enter Story Builder mode."""
+        if prompt:
+            if not self.close_project(prompt=True, confirm_if_open=True):
+                return False
+        else:
+            if not self.close_project(prompt=False):
+                return False
+
+        from assembly.preferences import load_story_builder_prefs
+        sb_prefs = load_story_builder_prefs(getattr(self, "settings_store", None))
+        self.project_type = PROJECT_TYPE_ASSEMBLY
+        self.assembly_project = AssemblyProject(narration_wpm=float(sb_prefs["sb_default_wpm"]))
+        self.duration = 0.0
+        self.project_dirty = False
+
+        if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
+            self.story_builder_workspace.set_project(self.assembly_project, base_dir=None)
+        if hasattr(self, "workspace_stack") and self.workspace_stack is not None:
+            self.workspace_stack.setCurrentIndex(1)
+        if hasattr(self, "_sync_undo_redo_actions"):
+            self._sync_undo_redo_actions()
+        if hasattr(self, "save_action"):
+            self.save_action.setEnabled(True)
+        if hasattr(self, "save_as_action"):
+            self.save_as_action.setEnabled(True)
+        if hasattr(self, "quick_save_button"):
+            self.quick_save_button.setEnabled(True)
+        if hasattr(self, "set_tools_actions_enabled"):
+            self.set_tools_actions_enabled(True)
+        if hasattr(self, "_sync_undo_redo_actions"):
+            self._sync_undo_redo_actions()
+        if hasattr(self, "update_window_title"):
+            self.update_window_title()
+        if hasattr(self, "statusBar"):
+            self.statusBar().showMessage(f"Started new {STORY_BUILDER_NAME} project.")
+        return True
+
+    def on_assembly_project_loaded(self, project_path: Path) -> None:
+        """Bind a loaded AssemblyProject into the Story Builder workspace and show it."""
+        if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
+            self.story_builder_workspace.set_project(
+                self.assembly_project,
+                base_dir=project_path.parent if project_path else None,
+            )
+        if hasattr(self, "workspace_stack") and self.workspace_stack is not None:
+            self.workspace_stack.setCurrentIndex(1)
+        if hasattr(self, "_sync_undo_redo_actions"):
+            self._sync_undo_redo_actions()
+
+    def _on_story_builder_modified(self, reason: str = "") -> None:
+        """Sync duration and dirty/autosave state when the Story Builder workspace changes."""
+        if getattr(self, "project_type", PROJECT_TYPE_STANDARD) != PROJECT_TYPE_ASSEMBLY:
+            return
+        if isinstance(getattr(self, "assembly_project", None), AssemblyProject):
+            self.duration = self.assembly_project.total_duration()
+        if getattr(self, "project_file", None):
+            self.schedule_project_save()
+        elif hasattr(self, "mark_project_dirty"):
+            self.mark_project_dirty(reason=reason or None)
+        else:
+            self.project_dirty = True
+            if hasattr(self, "update_window_title"):
+                self.update_window_title()
+
+    def open_source_at_timestamp(self, target_path: str, start_seconds: float = 0.0) -> bool:
+        """Open a clip's source project or audio file in a new window at the given timestamp."""
+        return self.open_new_window(
+            story_builder=False,
+            open_file=str(target_path),
+            seek_seconds=max(0.0, float(start_seconds or 0.0)),
+        )
+
+    def open_story_builder_side_by_side(self) -> bool:
+        """Snap current window to the left half of its screen and open Story Builder on the right."""
+        from PySide6.QtGui import QGuiApplication
+
+        screen = self.screen() if hasattr(self, "screen") else None
+        if screen is None:
+            screen = QGuiApplication.primaryScreen()
+        if screen is None:
+            return self.open_new_window(story_builder=True)
+
+        from assembly.preferences import load_story_builder_prefs, side_by_side_left_fraction
+        sb_prefs = load_story_builder_prefs(getattr(self, "settings_store", None))
+        left_frac = side_by_side_left_fraction(sb_prefs.get("sb_side_by_side_ratio"))
+        avail = screen.availableGeometry()
+        left_w = max(320, int(round(avail.width() * left_frac)))
+        right_w = max(320, avail.width() - left_w)
+        if hasattr(self, "isMaximized") and self.isMaximized():
+            self.showNormal()
+        self.setGeometry(avail.x(), avail.y(), left_w, avail.height())
+        return self.open_new_window(
+            story_builder=True,
+            window_geometry=(avail.x() + left_w, avail.y(), right_w, avail.height()),
+        )
+
+    def open_new_window(
+        self,
+        story_builder: bool = False,
+        open_file: Optional[str] = None,
+        seek_seconds: Optional[float] = None,
+        window_geometry: Optional[Tuple[int, int, int, int]] = None,
+    ):
         """Launch a new independent application window in a separate process."""
         import sys
         from PySide6.QtCore import QProcess
@@ -225,6 +358,15 @@ class ProjectLifecycleMixin:
             program = sys.executable
             entry_script = str(Path(__file__).resolve().parent / "RadioTVSegmenter.py")
             args = [entry_script, "--new-window"]
+        if story_builder:
+            args.append("--new-story-builder")
+        if seek_seconds is not None and float(seek_seconds) > 0.0:
+            args.extend(["--seek", f"{float(seek_seconds):.3f}"])
+        if window_geometry is not None and len(window_geometry) == 4:
+            gx, gy, gw, gh = (int(v) for v in window_geometry)
+            args.extend(["--window-geometry", f"{gx},{gy},{gw},{gh}"])
+        if open_file:
+            args.append(str(open_file))
         started = QProcess.startDetached(program, args)
         if not started and hasattr(self, "statusBar"):
             self.statusBar().showMessage("Could not launch a new window.")
@@ -241,9 +383,14 @@ class ProjectLifecycleMixin:
         return str(self.audio_file)
 
     def project_data(self) -> Dict[str, Any]:
-        return {
+        project_type = str(getattr(self, "project_type", PROJECT_TYPE_STANDARD) or PROJECT_TYPE_STANDARD).strip().lower()
+        if project_type not in VALID_PROJECT_TYPES:
+            project_type = PROJECT_TYPE_STANDARD
+
+        payload: Dict[str, Any] = {
             "format": "Radio & TV Story Segmenter Project",
             "version": PROJECT_VERSION,
+            "project_type": project_type,
             "audio_file": self.project_audio_reference(),
             "audio_file_abs": str(Path(self.audio_file).resolve()) if self.audio_file else None,
             "duration": self.duration,
@@ -281,6 +428,14 @@ class ProjectLifecycleMixin:
                 ),
             },
         }
+        if project_type == PROJECT_TYPE_ASSEMBLY:
+            asm_proj = getattr(self, "assembly_project", None)
+            if not isinstance(asm_proj, AssemblyProject):
+                asm_proj = AssemblyProject()
+            base_dir = self.project_file.parent if getattr(self, "project_file", None) else None
+            payload["assembly"] = asm_proj.to_dict(base_dir=base_dir)
+            payload["duration"] = asm_proj.total_duration()
+        return payload
 
     def _write_project_file(self, file_path: str):
         """Writes project state dictionary directly to disk."""
@@ -348,6 +503,8 @@ class ProjectLifecycleMixin:
             raise ValueError("Validation failed: " + "; ".join(errors))
 
         write_rtvs_project_file(destination, data)
+        if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
+            self.story_builder_workspace.set_project_base_dir(destination.parent)
         self.project_dirty = False
         self._remember_saved_project(str(destination))
         if hasattr(self, "update_window_title"):
@@ -436,6 +593,11 @@ class ProjectLifecycleMixin:
         errors = []
         if data.get("format") != "Radio & TV Story Segmenter Project":
             errors.append("Invalid project format.")
+        project_type = str(data.get("project_type") or PROJECT_TYPE_STANDARD).strip().lower()
+        if project_type not in VALID_PROJECT_TYPES:
+            errors.append(f"Unsupported project type: {project_type}")
+        elif project_type == PROJECT_TYPE_ASSEMBLY:
+            errors.extend(validate_assembly_payload(data.get("assembly")))
         duration = data.get("duration", 0)
         try:
             if float(duration) < 0:
@@ -492,7 +654,8 @@ class ProjectLifecycleMixin:
         return errors
 
     def save_project_as(self) -> bool:
-        if not self.audio_file and not self.transcript:
+        is_assembly = getattr(self, "project_type", PROJECT_TYPE_STANDARD) == PROJECT_TYPE_ASSEMBLY
+        if not is_assembly and not self.audio_file and not self.transcript:
             return False
 
         # Determine starting folder for the file dialog (avoid defaulting inside the hidden AppData remote cache)
@@ -516,6 +679,10 @@ class ProjectLifecycleMixin:
             default_name = f"{safe_filename(suggested_stem)}.rtvs"
         elif self.audio_file:
             default_name = f"{safe_filename(Path(self.audio_file).stem)}.rtvs"
+        elif is_assembly:
+            asm_proj = getattr(self, "assembly_project", None)
+            asm_title = getattr(asm_proj, "title", "") if asm_proj else ""
+            default_name = f"{safe_filename(asm_title)}.rtvs" if asm_title else "story_builder.rtvs"
         else:
             default_name = "project.rtvs"
 
@@ -593,7 +760,8 @@ class ProjectLifecycleMixin:
 
     def save_project(self, force=True):
         self.cancel_pending_project_save()
-        if not self.audio_file and not self.transcript:
+        is_assembly = getattr(self, "project_type", PROJECT_TYPE_STANDARD) == PROJECT_TYPE_ASSEMBLY
+        if not is_assembly and not self.audio_file and not self.transcript:
             return False
         if not self.project_file:
             if getattr(self, "batch_active", False):
@@ -757,6 +925,56 @@ class ProjectLifecycleMixin:
             message = "Project file validation failed:\n\n" + "\n".join(f"• {item}" for item in errors)
             QMessageBox.critical(self, "Invalid Project", message)
             return False
+
+        project_type = str(data.get("project_type") or PROJECT_TYPE_STANDARD).strip().lower()
+        if project_type == PROJECT_TYPE_ASSEMBLY:
+            if not preserve_media:
+                if not self.close_project(prompt=False):
+                    return False
+            self.project_type = PROJECT_TYPE_ASSEMBLY
+            self.project_file = project_path
+            self._last_backup_project_key = None
+            self._last_backup_monotonic = 0.0
+            self.assembly_project = AssemblyProject.from_dict(data.get("assembly") or {})
+            self.duration = self.assembly_project.total_duration()
+            self.project_metadata = ProjectMetadataDict(
+                data.get("project_metadata", {}) if isinstance(data.get("project_metadata"), dict) else {}
+            )
+            self.plugins_project_data = data.get("plugins_data", {})
+            if hasattr(self, "save_action"):
+                self.save_action.setEnabled(True)
+            if hasattr(self, "save_as_action"):
+                self.save_as_action.setEnabled(True)
+            if hasattr(self, "quick_save_button"):
+                self.quick_save_button.setEnabled(True)
+            if hasattr(self, "set_tools_actions_enabled"):
+                self.set_tools_actions_enabled(True)
+            self.project_dirty = False
+            if hasattr(self, "on_assembly_project_loaded"):
+                self.on_assembly_project_loaded(project_path)
+            if hasattr(self, "update_window_title"):
+                self.update_window_title()
+            self._remember_saved_project(str(project_path))
+            missing = self.assembly_project.find_missing_media(base_dir=project_path.parent)
+            if missing:
+                self.statusBar().showMessage(
+                    f"{STORY_BUILDER_NAME} project loaded ({len(missing)} missing source file(s) need relinking): {project_path.name}"
+                )
+            else:
+                self.statusBar().showMessage(f"{STORY_BUILDER_NAME} project loaded: {project_path.name}")
+            return True
+
+        self.project_type = PROJECT_TYPE_STANDARD
+        self.assembly_project = None
+        if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
+            try:
+                self.story_builder_workspace.cleanup()
+            except Exception:
+                pass
+        if hasattr(self, "workspace_stack") and self.workspace_stack is not None:
+            self.workspace_stack.setCurrentIndex(0)
+        if hasattr(self, "_sync_undo_redo_actions"):
+            self._sync_undo_redo_actions()
 
         ref = data.get("audio_file")
         resolved_audio = None

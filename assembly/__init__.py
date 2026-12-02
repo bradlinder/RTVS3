@@ -1,0 +1,87 @@
+"""assembly — Multi-Window Paper-Edit & Story Builder Project Subsystem.
+
+Provides the headless data model, `.rtvs` serialization/validation,
+portable media path resolution & relinking, and dual-format OS clipboard
+handling for Story Builder (`"project_type": "assembly"`) projects.
+"""
+from __future__ import annotations
+
+from .model import (
+    DEFAULT_CROSSFADE_MS,
+    DEFAULT_NARRATION_WPM,
+    PROJECT_TYPE_ASSEMBLY,
+    PROJECT_TYPE_STANDARD,
+    STORY_BUILDER_NAME,
+    TRACK_ROLE_INTERVIEW,
+    TRACK_ROLE_NARRATION,
+    TRACK_ROLE_NAT_SOUND,
+    VALID_CLIP_TYPES,
+    VALID_PROJECT_TYPES,
+    VALID_TRACK_ROLES,
+    AssemblyClip,
+    AssemblyProject,
+    AssemblySourceRef,
+    estimate_reading_duration,
+    make_portable_path,
+    resolve_portable_path,
+    story_builder_title_tag,
+    validate_assembly_payload,
+)
+from .clipboard import (
+    CLIPBOARD_SCHEMA_VERSION,
+    RTVS_CLIP_MIME_TYPE,
+    build_clip_from_transcript_selection,
+    copy_clips_to_clipboard,
+    deserialize_clips_payload,
+    extract_clip_from_main_window,
+    format_clips_as_plain_text,
+    parse_clipboard_content,
+    paste_clips_from_clipboard,
+    serialize_clips_payload,
+)
+from .trim_engine import (
+    cut_time_range_from_clips,
+    ensure_clip_words,
+    extend_or_trim_clip_edge,
+    reconcile_runs_to_clips,
+    split_clip_at_word_index,
+    trim_or_split_clip_by_word_indices,
+)
+
+__all__ = [
+    "STORY_BUILDER_NAME",
+    "PROJECT_TYPE_STANDARD",
+    "PROJECT_TYPE_ASSEMBLY",
+    "VALID_PROJECT_TYPES",
+    "TRACK_ROLE_NARRATION",
+    "TRACK_ROLE_INTERVIEW",
+    "TRACK_ROLE_NAT_SOUND",
+    "VALID_TRACK_ROLES",
+    "VALID_CLIP_TYPES",
+    "DEFAULT_NARRATION_WPM",
+    "DEFAULT_CROSSFADE_MS",
+    "AssemblyClip",
+    "AssemblySourceRef",
+    "AssemblyProject",
+    "story_builder_title_tag",
+    "estimate_reading_duration",
+    "make_portable_path",
+    "resolve_portable_path",
+    "validate_assembly_payload",
+    "RTVS_CLIP_MIME_TYPE",
+    "CLIPBOARD_SCHEMA_VERSION",
+    "build_clip_from_transcript_selection",
+    "extract_clip_from_main_window",
+    "format_clips_as_plain_text",
+    "serialize_clips_payload",
+    "deserialize_clips_payload",
+    "parse_clipboard_content",
+    "copy_clips_to_clipboard",
+    "paste_clips_from_clipboard",
+    "cut_time_range_from_clips",
+    "ensure_clip_words",
+    "extend_or_trim_clip_edge",
+    "trim_or_split_clip_by_word_indices",
+    "split_clip_at_word_index",
+    "reconcile_runs_to_clips",
+]

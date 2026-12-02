@@ -169,7 +169,10 @@ class ShortcutsManager(QObject):
                                     else Qt.ShortcutContext.ApplicationShortcut
                                 )
                         else:
-                            target.setShortcut(qt_seq)
+                            if defn.action_id == "redo" and not qt_seq.isEmpty():
+                                target.setShortcuts([qt_seq, QKeySequence(QKeySequence.StandardKey.Redo)])
+                            else:
+                                target.setShortcut(qt_seq)
                             if hasattr(target, "setShortcutContext"):
                                 target.setShortcutContext(
                                     Qt.ShortcutContext.WidgetShortcut
@@ -213,3 +216,10 @@ class ShortcutsManager(QObject):
                         btn.setToolTip(f"{base_text} ({disp_str})")
                     else:
                         btn.setToolTip(base_text)
+
+        sb_ws = getattr(window, "story_builder_workspace", None)
+        if sb_ws is not None and hasattr(sb_ws, "apply_shortcuts"):
+            try:
+                sb_ws.apply_shortcuts(self)
+            except Exception as exc:
+                print(f"[SHORTCUTS] Failed to sync Story Builder shortcuts: {exc}")

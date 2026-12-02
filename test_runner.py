@@ -57,6 +57,7 @@ from diagnostic_editor_tests import DiagnosticEditorTestsMixin
 from diagnostic_speaker_cleanup_tests import DiagnosticSpeakerCleanupTestsMixin
 from diagnostic_wordpress_tests import DiagnosticWordPressTestsMixin
 from diagnostics.youtube_import_cache_tests import DiagnosticYouTubeImportCacheTestsMixin
+from diagnostics.assembly_model_clipboard_tests import DiagnosticAssemblyModelClipboardTestsMixin
 
 
 # ---------------------------------------------------------------------------
@@ -73,6 +74,7 @@ class DiagnosticEngine(
     DiagnosticSpeakerCleanupTestsMixin,
     DiagnosticWordPressTestsMixin,
     DiagnosticYouTubeImportCacheTestsMixin,
+    DiagnosticAssemblyModelClipboardTestsMixin,
 ):
     """Executes tests across Core File Formats, Subtitle Generators, AI Runtimes,
     and Download Pipelines with optional progress reporting.
@@ -563,6 +565,11 @@ class DiagnosticEngine(
                 "Diarization Zero-Padding, VAD Trimming & Speaker Labels",
                 "Audio Diarization & VAD",
                 "Validates exact-length zero-padding-free WeSpeaker batching, <1.0s tail right-alignment, Silero VAD transcript pause trimming, embedding-gated A->B->A island smoothing, and 1-based display_speaker() numbering",
+            ),
+            DiagnosticItem(
+                "Story Builder Model, Dual-Format Clipboard & .rtvs Serialization",
+                "Core Logic & File I/O",
+                "Validates Story Builder headless model, portable relative/absolute paths, missing-media relink, dual-format OS clipboard smart paste, and .rtvs project_type=assembly round-trip",
             ),
         ]
 

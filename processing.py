@@ -553,8 +553,11 @@ class ProcessingMixin(
             self.process_audio_button.setEnabled(has_audio)
         self.translate_action.setEnabled(has_transcript)
         self.translation_model_action.setEnabled(True)
+        is_assembly = getattr(self, "project_type", "standard") == "assembly"
         if hasattr(self, "voice_tools_menu"):
-            self.voice_tools_menu.setEnabled(has_transcript)
+            self.voice_tools_menu.setEnabled(has_transcript or (is_assembly and enabled))
+        if hasattr(self, "manage_voice_profiles_action"):
+            self.manage_voice_profiles_action.setEnabled(True)
         if hasattr(self, "teach_voice_action"):
             self.teach_voice_action.setEnabled(has_transcript)
         if hasattr(self, "ref_profile_new_spk_action"):

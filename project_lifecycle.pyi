@@ -13,17 +13,33 @@ from PySide6.QtCore import QDir, QTime, QTimer, QUrl, Qt
 from PySide6.QtWidgets import QCheckBox, QDialog, QFileDialog, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMessageBox, QPushButton, QVBoxLayout
 from prs_shared import PROJECT_VERSION, cleanup_old_thumbnail_cache, read_rtvs_project_file, safe_filename, write_rtvs_project_file, write_waveform_peak_cache, make_dialog_maximizable, ProjectMetadataDict
 from transcript_story import Story
+from assembly.model import PROJECT_TYPE_ASSEMBLY, PROJECT_TYPE_STANDARD, STORY_BUILDER_NAME, VALID_PROJECT_TYPES, AssemblyProject, validate_assembly_payload
 from project_data_purge_dialog import ProjectDataPurgeDialog
 
 class ProjectLifecycleMixin:
 
-    def close_project(self, prompt=...):
+    def close_project(self, prompt=..., confirm_if_open=...):
         ...
 
     def new_project(self):
         ...
 
-    def open_new_window(self):
+    def new_story_builder_project(self, prompt: bool=...) -> bool:
+        ...
+
+    def on_assembly_project_loaded(self, project_path: Path) -> None:
+        ...
+
+    def _on_story_builder_modified(self, reason: str=...) -> None:
+        ...
+
+    def open_source_at_timestamp(self, target_path: str, start_seconds: float=...) -> bool:
+        ...
+
+    def open_story_builder_side_by_side(self) -> bool:
+        ...
+
+    def open_new_window(self, story_builder: bool=..., open_file: Optional[str]=..., seek_seconds: Optional[float]=..., window_geometry: Optional[Tuple[int, int, int, int]]=...):
         ...
 
     def project_audio_reference(self):

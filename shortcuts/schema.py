@@ -874,6 +874,82 @@ SHORTCUT_DEFINITIONS: List[ShortcutDef] = [
     ),
 
     # -------------------------------------------------------------
+    # Story Builder
+    # -------------------------------------------------------------
+    ShortcutDef(
+        action_id="new_story_builder",
+        name="New Story Builder Project",
+        category="Story Builder",
+        default_seq="Ctrl+Alt+A",
+        default_mac="Meta+Alt+A",
+        description="Start a new Story Builder / paper-edit project in the current window",
+        attr_name="new_story_builder_action",
+    ),
+    ShortcutDef(
+        action_id="new_window_standard",
+        name="New Standard Project Window",
+        category="File & Project",
+        default_seq="Ctrl+Shift+N",
+        default_mac="Meta+Shift+N",
+        description="Open a new independent Standard Project application window",
+        attr_name="new_window_action",
+    ),
+    ShortcutDef(
+        action_id="new_window_story_builder",
+        name="New Story Builder Window",
+        category="Story Builder",
+        default_seq="Ctrl+Shift+Alt+N",
+        default_mac="Meta+Shift+Alt+N",
+        description="Open a new independent Story Builder window",
+        attr_name="new_window_story_builder_action",
+    ),
+    ShortcutDef(
+        action_id="new_window_side_by_side",
+        name="Story Builder (Side-by-Side)",
+        category="Story Builder",
+        default_seq="Ctrl+Shift+Alt+S",
+        default_mac="Meta+Shift+Alt+S",
+        description="Tile the current source window on the left and open Story Builder on the right",
+        attr_name="new_window_side_by_side_action",
+    ),
+    ShortcutDef(
+        action_id="sb_play_pause",
+        name="Story Builder: Play / Pause Preview",
+        category="Story Builder",
+        default_seq="Ctrl+Space",
+        default_mac="Meta+Space",
+        description="Toggle stitched audio preview playback from anywhere in Story Builder",
+        is_custom_event=True,
+    ),
+    ShortcutDef(
+        action_id="sb_split_playhead",
+        name="Story Builder: Split Clip at Playhead",
+        category="Story Builder",
+        default_seq="S",
+        default_mac="S",
+        description="Split the audio clip under the playhead into two editable clips (when timeline is focused)",
+        is_custom_event=True,
+    ),
+    ShortcutDef(
+        action_id="sb_cut_selection",
+        name="Story Builder: Cut Highlighted Range",
+        category="Story Builder",
+        default_seq="Shift+Del",
+        default_mac="Shift+Backspace",
+        description="Remove the highlighted silence or audio span from the Story Builder waveform",
+        is_custom_event=True,
+    ),
+    ShortcutDef(
+        action_id="sb_delete_clip",
+        name="Story Builder: Delete Selected Clip",
+        category="Story Builder",
+        default_seq="Del",
+        default_mac="Backspace",
+        description="Delete the selected clip from the Story Builder timeline (Ctrl+Z undoes)",
+        is_custom_event=True,
+    ),
+
+    # -------------------------------------------------------------
     # Help & Diagnostics
     # -------------------------------------------------------------
     ShortcutDef(

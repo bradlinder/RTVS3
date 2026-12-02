@@ -1,0 +1,211 @@
+"""preferences_tab_story_builder.py — Story Builder Preferences Tab.
+
+Builds the dedicated settings panel for Story Builder timeline editing safety,
+audio preview micro-fades, waveform resolution, script timing, and layout defaults.
+"""
+from __future__ import annotations
+
+from typing import Any, Callable, Dict
+
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QSpinBox,
+    QVBoxLayout,
+    QWidget,
+)
+
+from assembly.model import STORY_BUILDER_NAME
+from assembly.preferences import load_story_builder_prefs
+from shortcuts.schema import format_sequence_display
+
+
+def _shortcut_suffix(win: Any, action_id: str) -> str:
+    """Return ' (Key)' for the user's currently assigned shortcut, or '' if unbound."""
+    mgr = getattr(win, "shortcuts_manager", None)
+    if mgr is None or not hasattr(mgr, "get_current_shortcut"):
+        return ""
+    seq = str(mgr.get_current_shortcut(action_id) or "").strip()
+    if not seq or seq.lower() in ("none", "<none>"):
+        return ""
+    disp = format_sequence_display(seq)
+    return f" ({disp})" if disp else ""
+
+
+def build_story_builder_tab(
+    win: Any,
+    dialog: Any,
+    live_widgets: Dict[str, Any],
+    add_custom_defaults_btn: Callable,
+) -> QWidget:
+    """Construct the Story Builder preferences tab."""
+    prefs = load_story_builder_prefs(getattr(win, "settings_store", None))
+    split_sfx = _shortcut_suffix(win, "sb_split_playhead")
+    cut_sfx = _shortcut_suffix(win, "sb_cut_selection")
+    del_sfx = _shortcut_suffix(win, "sb_delete_clip")
+
+    page = QWidget()
+    tab_layout = QVBoxLayout(page)
+    tab_layout.setSpacing(12)
+
+    # 1. Timeline Editing & Deletion Safety
+    edit_group = QGroupBox("Timeline Editing && Deletion Safety")
+    edit_layout = QVBoxLayout(edit_group)
+    edit_layout.setSpacing(8)
+
+    split_del_chk = QCheckBox(
+        f"Enable Split at Playhead{split_sfx} and click-to-select Clip Delete{del_sfx}"
+    )
+    split_del_chk.setChecked(bool(prefs["sb_enable_split_delete"]))
+    split_del_chk.setToolTip(
+        "Allows splitting the audio clip at the playhead and clicking any clip on the timeline "
+        "to select and delete it. Keyboard shortcuts can be customized under Keyboard Shortcuts."
+    )
+    edit_layout.addWidget(split_del_chk)
+    live_widgets["sb_enable_split_delete_chk"] = split_del_chk
+
+    drag_row = QHBoxLayout()
+    drag_lbl = QLabel("Drag-Highlight Range Cut:")
+    drag_combo = QComboBox()
+    drag_combo.addItem(f"Cut Selection button{cut_sfx} only (Safer)", "safer")
+    drag_combo.addItem(f"Allow Delete / Backspace key{del_sfx} (Immediate)", "immediate")
+    drag_combo.addItem("Disabled (scrub and select clips only)", "disabled")
+    idx = drag_combo.findData(prefs["sb_drag_cut_mode"])
+    if idx >= 0:
+        drag_combo.setCurrentIndex(idx)
+    drag_combo.setToolTip(
+        "Controls how dragging across the Story Builder waveform to cut silence/audio behaves. "
+        "'Safer' prevents accidental deletions from pressing Delete while still allowing Cut Selection or Shift+Delete."
+    )
+    drag_row.addWidget(drag_lbl)
+    drag_row.addWidget(drag_combo, 1)
+    edit_layout.addLayout(drag_row)
+    live_widgets["sb_drag_cut_mode_combo"] = drag_combo
+
+    edge_drag_chk = QCheckBox("Enable direct clip-edge drag trimming and extending on timeline")
+    edge_drag_chk.setChecked(bool(prefs["sb_enable_edge_drag"]))
+    edge_drag_chk.setToolTip(
+        "Drag the left or right boundary of a clip on the timeline to trim inward or recover surrounding audio."
+    )
+    edit_layout.addWidget(edge_drag_chk)
+    live_widgets["sb_enable_edge_drag_chk"] = edge_drag_chk
+
+    confirm_del_chk = QCheckBox("Ask for confirmation before deleting an entire clip from the timeline")
+    confirm_del_chk.setChecked(bool(prefs["sb_confirm_clip_delete"]))
+    confirm_del_chk.setToolTip("Displays a confirmation prompt before removing a selected clip (Ctrl+Z always undoes).")
+    edit_layout.addWidget(confirm_del_chk)
+    live_widgets["sb_confirm_clip_delete_chk"] = confirm_del_chk
+
+    tab_layout.addWidget(edit_group)
+
+    # 2. Audio Preview & Clip Seams
+    audio_group = QGroupBox("Audio Preview && Clip Seams")
+    audio_layout = QVBoxLayout(audio_group)
+    audio_layout.setSpacing(8)
+
+    fade_row = QHBoxLayout()
+    fade_lbl = QLabel("Seam micro-fade duration:")
+    fade_spin = QSpinBox()
+    fade_spin.setRange(0, 100)
+    fade_spin.setSingleStep(5)
+    fade_spin.setSuffix(" ms")
+    fade_spin.setValue(int(prefs["sb_micro_fade_ms"]))
+    fade_spin.setToolTip("Short fade-in/out applied at clip boundaries to prevent clicks (0 ms = hard butt-cut).")
+    fade_row.addWidget(fade_lbl)
+    fade_row.addWidget(fade_spin)
+    fade_row.addStretch(1)
+    audio_layout.addLayout(fade_row)
+    live_widgets["sb_micro_fade_ms_spin"] = fade_spin
+
+    recover_chk = QCheckBox("Auto-recover transcript text from source project when extending clips")
+    recover_chk.setChecked(bool(prefs["sb_auto_recover_text"]))
+    recover_chk.setToolTip(
+        "When extending a clip outward past its original boundaries, automatically pull newly revealed words "
+        "from the linked source .rtvs project."
+    )
+    audio_layout.addWidget(recover_chk)
+    live_widgets["sb_auto_recover_text_chk"] = recover_chk
+
+    pps_row = QHBoxLayout()
+    pps_lbl = QLabel("Timeline waveform resolution:")
+    pps_combo = QComboBox()
+    pps_combo.addItem("High — Word-Level (160 peaks/sec)", 160)
+    pps_combo.addItem("Standard (80 peaks/sec)", 80)
+    pps_idx = pps_combo.findData(int(prefs["sb_waveform_pps"]))
+    if pps_idx >= 0:
+        pps_combo.setCurrentIndex(pps_idx)
+    pps_combo.setToolTip("Higher resolution keeps syllables crisp when zoomed in; Standard uses less memory on older PCs.")
+    pps_row.addWidget(pps_lbl)
+    pps_row.addWidget(pps_combo, 1)
+    audio_layout.addLayout(pps_row)
+    live_widgets["sb_waveform_pps_combo"] = pps_combo
+
+    tab_layout.addWidget(audio_group)
+
+    # 3. Script, Timing & Window Defaults
+    script_group = QGroupBox("Script, Timing && Window Defaults")
+    script_layout = QVBoxLayout(script_group)
+    script_layout.setSpacing(8)
+
+    wpm_row = QHBoxLayout()
+    wpm_lbl = QLabel("Default Narration speaking rate:")
+    wpm_spin = QSpinBox()
+    wpm_spin.setRange(80, 260)
+    wpm_spin.setSingleStep(5)
+    wpm_spin.setSuffix(" WPM")
+    wpm_spin.setValue(int(prefs["sb_default_wpm"]))
+    wpm_spin.setToolTip("Words-per-minute used to estimate broadcast duration of unrecorded Narration blocks.")
+    wpm_row.addWidget(wpm_lbl)
+    wpm_row.addWidget(wpm_spin)
+    wpm_row.addStretch(1)
+    script_layout.addLayout(wpm_row)
+    live_widgets["sb_default_wpm_spin"] = wpm_spin
+
+    src_times_chk = QCheckBox("Show Source Times by default in new Story Builder windows")
+    src_times_chk.setChecked(bool(prefs["sb_default_show_source_times"]))
+    src_times_chk.setToolTip("Displays original source-media timestamps alongside story timestamps in speaker headers.")
+    script_layout.addWidget(src_times_chk)
+    live_widgets["sb_default_show_source_times_chk"] = src_times_chk
+
+    ratio_row = QHBoxLayout()
+    ratio_lbl = QLabel("Side-by-Side window split:")
+    ratio_combo = QComboBox()
+    ratio_combo.addItem("50% / 50% (Balanced)", "50_50")
+    ratio_combo.addItem("60% Source / 40% Story Builder", "60_40")
+    ratio_combo.addItem("40% Source / 60% Story Builder", "40_60")
+    r_idx = ratio_combo.findData(prefs["sb_side_by_side_ratio"])
+    if r_idx >= 0:
+        ratio_combo.setCurrentIndex(r_idx)
+    ratio_combo.setToolTip("Screen split used by File -> New Window -> Story Builder (Side-by-Side).")
+    ratio_row.addWidget(ratio_lbl)
+    ratio_row.addWidget(ratio_combo, 1)
+    script_layout.addLayout(ratio_row)
+    live_widgets["sb_side_by_side_ratio_combo"] = ratio_combo
+
+    guide_row = QHBoxLayout()
+    guide_btn = QPushButton(f"View {STORY_BUILDER_NAME} Guide...")
+    guide_btn.setToolTip("Open the built-in Story Builder & Paper-Edit workflow guide.")
+
+    def _on_view_sb_guide():
+        if hasattr(win, "open_user_documentation"):
+            win.open_user_documentation("story_builder")
+        else:
+            from user_guide_dialog import UserGuideDialog
+
+            d = UserGuideDialog(dialog, initial_guide_id="story_builder")
+            d.exec()
+
+    guide_btn.clicked.connect(_on_view_sb_guide)
+    guide_row.addWidget(guide_btn)
+    guide_row.addStretch(1)
+    script_layout.addLayout(guide_row)
+
+    tab_layout.addWidget(script_group)
+
+    add_custom_defaults_btn(tab_layout, STORY_BUILDER_NAME, ["story_builder"])
+    tab_layout.addStretch()
+    return page

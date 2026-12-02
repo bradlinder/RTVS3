@@ -188,6 +188,25 @@ class PlaybackControllerMixin:
 
             if (event.modifiers() & Qt.KeyboardModifier.ControlModifier) and key in (Qt.Key.Key_Z, Qt.Key.Key_Y):
                 focused_widget = QApplication.focusWidget()
+                if getattr(self, "_is_assembly_mode", lambda: False)():
+                    sb = getattr(self, "story_builder_workspace", None)
+                    sb_text_fields = (
+                        getattr(sb, "title_input", None),
+                        getattr(sb, "find_input", None),
+                    )
+                    if focused_widget not in sb_text_fields:
+                        is_redo = bool(
+                            key == Qt.Key.Key_Y or (event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
+                        )
+                        if is_redo and hasattr(self, "_trigger_redo"):
+                            self._trigger_redo()
+                            event.accept()
+                            return True
+                        if not is_redo and hasattr(self, "_trigger_undo"):
+                            self._trigger_undo()
+                            event.accept()
+                            return True
+                    return super().eventFilter(watched, event)
                 story_inputs = (
                     getattr(self, "start_input", None),
                     getattr(self, "end_input", None),
@@ -209,6 +228,10 @@ class PlaybackControllerMixin:
                             self.undo_stack.undo()
                             event.accept()
                             return True
+
+            # If Story Builder mode is active, do not hijack its timeline/editor keys with Standard Window shortcuts
+            if getattr(self, "_is_assembly_mode", lambda: False)():
+                return super().eventFilter(watched, event)
 
             # If text entry is focused, protect typing by passing keystrokes through
             if self._is_text_entry_focused():

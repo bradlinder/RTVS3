@@ -345,7 +345,11 @@ class ProjectStateMixin:
     def update_window_title(self):
         proj_name = self.project_file.name if getattr(self, "project_file", None) else "Unsaved"
         dirty_marker = " *" if getattr(self, "project_dirty", False) else ""
-        self.setWindowTitle(f"{APP_DISPLAY_NAME} v{PROJECT_VERSION} — Project: {proj_name}{dirty_marker}")
+        mode_tag = ""
+        if getattr(self, "project_type", "standard") == "assembly":
+            from assembly.model import story_builder_title_tag
+            mode_tag = f" {story_builder_title_tag()}"
+        self.setWindowTitle(f"{APP_DISPLAY_NAME} v{PROJECT_VERSION}{mode_tag} — Project: {proj_name}{dirty_marker}")
         if hasattr(self, "save_state_label"):
             if getattr(self, "project_dirty", False):
                 self.save_state_label.setText("● Unsaved changes")
@@ -361,4 +365,8 @@ class ProjectStateMixin:
         has_transcript = bool(transcript and (transcript.get("text") or transcript.get("segments")))
         has_stories = bool(getattr(self, "stories", []))
         has_project_file = bool(getattr(self, "project_file", None))
-        return not has_media and not has_project_file and not has_transcript and not has_stories
+        has_assembly = False
+        if getattr(self, "project_type", "standard") == "assembly":
+            asm = getattr(self, "assembly_project", None)
+            has_assembly = bool(asm and (asm.clips or asm.sources or asm.title or asm.notes))
+        return not has_media and not has_project_file and not has_transcript and not has_stories and not has_assembly

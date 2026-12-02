@@ -642,6 +642,16 @@ class TranscriptContextMenuMixin:
                         clip_type="story" if story_obj is not None else "selection",
                         story_obj=story_obj,
                     )
+                    if getattr(main_win, "audio_file", None):
+                        from PySide6.QtCore import QByteArray
+                        from assembly.clipboard import (
+                            RTVS_CLIP_MIME_TYPE,
+                            extract_clip_from_main_window,
+                            serialize_clips_payload,
+                        )
+                        asm_clip = extract_clip_from_main_window(main_win, st_sec, en_sec, plain_text)
+                        if asm_clip is not None:
+                            mime_data.setData(RTVS_CLIP_MIME_TYPE, QByteArray(serialize_clips_payload([asm_clip])))
                 except Exception as exc:
                     logger.warning(f"Failed to populate unified copy payload: {exc}")
 

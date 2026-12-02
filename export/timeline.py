@@ -380,9 +380,13 @@ def generate_reaper_project(
     elif ext in (".flac", ".fla"):
         source_type = "FLAC"
     elif ext in (".ogg", ".oga"):
-        source_type = "OGG"
+        source_type = "VORBIS"
+    elif ext == ".opus":
+        source_type = "OPUS"
     elif ext in (".aif", ".aiff"):
         source_type = "AIFF"
+    elif ext in (".m4a", ".mp4", ".aac", ".m4v", ".mov", ".mkv", ".webm", ".avi", ".wma"):
+        source_type = "VIDEO"
     else:
         source_type = "WAVE"
 

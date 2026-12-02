@@ -78,6 +78,89 @@ class PersistentMenu(QMenu):
 
 class UiMenusMixin:
     """Mixin providing menu construction, action shortcut wiring, and menu synchronization."""
+
+    def _is_assembly_mode(self) -> bool:
+        return (
+            getattr(self, "project_type", "standard") == "assembly"
+            and getattr(self, "story_builder_workspace", None) is not None
+        )
+
+    def _sync_undo_redo_actions(self) -> None:
+        if not hasattr(self, "undo_action") or not hasattr(self, "redo_action"):
+            return
+        try:
+            if self._is_assembly_mode():
+                sb_stack = getattr(self.story_builder_workspace, "undo_stack", None)
+                has_pending = bool(
+                    hasattr(self.story_builder_workspace, "has_pending_text_undo")
+                    and self.story_builder_workspace.has_pending_text_undo()
+                )
+                can_u = bool((sb_stack and sb_stack.canUndo()) or has_pending)
+                can_r = bool(sb_stack and sb_stack.canRedo())
+                self.undo_action.setEnabled(can_u)
+                self.redo_action.setEnabled(can_r)
+                u_desc = sb_stack.undoText() if (sb_stack and sb_stack.canUndo()) else ("Edit script" if has_pending else "")
+                r_desc = sb_stack.redoText() if (sb_stack and can_r) else ""
+                self.undo_action.setText(f"&Undo {u_desc}".strip() if can_u else "&Undo")
+                self.redo_action.setText(f"&Redo {r_desc}".strip() if can_r else "&Redo")
+            else:
+                stack = getattr(self, "undo_stack", None)
+                can_u = bool(stack and stack.canUndo())
+                can_r = bool(stack and stack.canRedo())
+                self.undo_action.setEnabled(can_u)
+                self.redo_action.setEnabled(can_r)
+                if stack is not None:
+                    u_desc = stack.undoText()
+                    r_desc = stack.redoText()
+                    self.undo_action.setText(f"&Undo {u_desc}".strip() if can_u else "&Undo")
+                    self.redo_action.setText(f"&Redo {r_desc}".strip() if can_r else "&Redo")
+        except RuntimeError:
+            pass
+
+    def _trigger_undo(self) -> None:
+        if self._is_assembly_mode():
+            self.story_builder_workspace.undo()
+            self._sync_undo_redo_actions()
+        elif getattr(self, "undo_stack", None) is not None:
+            self.undo_stack.undo()
+
+    def _trigger_redo(self) -> None:
+        if self._is_assembly_mode():
+            self.story_builder_workspace.redo()
+            self._sync_undo_redo_actions()
+        elif getattr(self, "undo_stack", None) is not None:
+            self.undo_stack.redo()
+
+    def _trigger_copy(self) -> None:
+        if self._is_assembly_mode():
+            self.story_builder_workspace.handle_copy_action()
+        else:
+            getattr(self, "trigger_smart_copy", lambda: None)()
+
+    def _trigger_deselect_all(self) -> None:
+        if self._is_assembly_mode():
+            self.story_builder_workspace.handle_escape_action()
+        else:
+            getattr(self, "trigger_deselect_all", lambda: None)()
+
+    def _trigger_find(self) -> None:
+        if self._is_assembly_mode():
+            self.story_builder_workspace.open_find_bar()
+        else:
+            self.open_find_dialog()
+
+    def _trigger_find_next(self) -> None:
+        if self._is_assembly_mode():
+            self.story_builder_workspace.find_in_script(True)
+        else:
+            getattr(self, "trigger_find_next", lambda: None)()
+
+    def _trigger_find_prev(self) -> None:
+        if self._is_assembly_mode():
+            self.story_builder_workspace.find_in_script(False)
+        else:
+            getattr(self, "trigger_find_prev", lambda: None)()
+
     def build_menus(self):
         """Construct the main application menu bar and associated keyboard shortcuts."""
         menubar = self.menuBar()
@@ -122,19 +205,65 @@ class UiMenusMixin:
         self.file_media_separator = file_menu.addSeparator()
 
         # 2. Project Creation & Loading
-        new_proj_act = QAction("&New Project", self)
+        from assembly.model import STORY_BUILDER_NAME
+
+        new_proj_menu = file_menu.addMenu("&New Project")
+        self.new_project_menu = new_proj_menu
+
+        new_proj_act = QAction("&Standard Project", self)
         new_proj_act.setShortcut(QKeySequence.New)
+        new_proj_act.setToolTip("Start a new standard single-source media project in the current window")
+        new_proj_act.setStatusTip("Start a new standard single-source media project in the current window")
         new_proj_act.triggered.connect(self.new_project)
         self.new_proj_action = new_proj_act
-        file_menu.addAction(new_proj_act)
+        new_proj_menu.addAction(new_proj_act)
 
-        new_window_act = QAction("New &Window", self)
+        new_sb_act = QAction(f"{STORY_BUILDER_NAME}", self)
+        new_sb_act.setShortcut(platform_seq("Ctrl+Alt+A"))
+        new_sb_act.setToolTip(f"Start a new {STORY_BUILDER_NAME} project in the current window")
+        new_sb_act.setStatusTip(f"Start a new {STORY_BUILDER_NAME} project in the current window")
+        new_sb_act.triggered.connect(
+            lambda _checked=False: getattr(self, "new_story_builder_project", lambda: None)()
+        )
+        self.new_story_builder_action = new_sb_act
+        new_proj_menu.addAction(new_sb_act)
+
+        new_window_menu = file_menu.addMenu("New &Window")
+        self.new_window_menu = new_window_menu
+
+        new_window_act = QAction("&Standard Project", self)
         new_window_act.setShortcut(platform_seq("Ctrl+Shift+N"))
         new_window_act.setToolTip("Open a new independent application window")
         new_window_act.setStatusTip("Open a new independent application window")
-        new_window_act.triggered.connect(lambda _checked=False: getattr(self, "open_new_window", lambda: None)())
+        new_window_act.triggered.connect(
+            lambda _checked=False: getattr(self, "open_new_window", lambda **_kw: None)(story_builder=False)
+        )
         self.new_window_action = new_window_act
-        file_menu.addAction(new_window_act)
+        new_window_menu.addAction(new_window_act)
+
+        new_window_sb_act = QAction(f"{STORY_BUILDER_NAME}", self)
+        new_window_sb_act.setShortcut(platform_seq("Ctrl+Shift+Alt+N"))
+        new_window_sb_act.setToolTip(f"Open a new {STORY_BUILDER_NAME} workspace in an independent window")
+        new_window_sb_act.setStatusTip(f"Open a new {STORY_BUILDER_NAME} workspace in an independent window")
+        new_window_sb_act.triggered.connect(
+            lambda _checked=False: getattr(self, "open_new_window", lambda **_kw: None)(story_builder=True)
+        )
+        self.new_window_story_builder_action = new_window_sb_act
+        new_window_menu.addAction(new_window_sb_act)
+
+        new_window_sbs_act = QAction(f"{STORY_BUILDER_NAME} (Side-by-Side)", self)
+        new_window_sbs_act.setShortcut(platform_seq("Ctrl+Shift+Alt+S"))
+        new_window_sbs_act.setToolTip(
+            f"Snap this window to the left half and open {STORY_BUILDER_NAME} on the right half"
+        )
+        new_window_sbs_act.setStatusTip(
+            f"Snap this window to the left half and open {STORY_BUILDER_NAME} on the right half"
+        )
+        new_window_sbs_act.triggered.connect(
+            lambda _checked=False: getattr(self, "open_story_builder_side_by_side", lambda: None)()
+        )
+        self.new_window_side_by_side_action = new_window_sbs_act
+        new_window_menu.addAction(new_window_sbs_act)
 
         open_proj_act = QAction("Open &Project...", self)
         open_proj_act.setShortcut(platform_seq("Ctrl+Shift+O"))
@@ -174,7 +303,14 @@ class UiMenusMixin:
         # 4. Export & Publishing
         export_act = QAction("&Export...", self)
         export_act.setShortcut(platform_seq("Ctrl+E"))
-        export_act.triggered.connect(lambda: self.open_unified_export_dialog())
+        export_act.triggered.connect(
+            lambda: (
+                self.story_builder_workspace.open_export_dialog()
+                if getattr(self, "project_type", "standard") == "assembly"
+                and getattr(self, "story_builder_workspace", None) is not None
+                else self.open_unified_export_dialog()
+            )
+        )
         self.export_action = export_act
         file_menu.addAction(export_act)
 
@@ -200,22 +336,30 @@ class UiMenusMixin:
         # ==========================================
         edit_menu = menubar.addMenu("&Edit")
 
-        self.undo_action = self.undo_stack.createUndoAction(self, "&Undo")
+        self.undo_action = QAction("&Undo", self)
         self.undo_action.setShortcut(QKeySequence.Undo)
+        self.undo_action.triggered.connect(self._trigger_undo)
+        self.undo_action.setEnabled(False)
         edit_menu.addAction(self.undo_action)
 
-        self.redo_action = self.undo_stack.createRedoAction(self, "&Redo")
-        self.redo_action.setShortcut(platform_seq("Ctrl+Shift+Z"))
+        self.redo_action = QAction("&Redo", self)
+        self.redo_action.setShortcuts([platform_seq("Ctrl+Shift+Z"), QKeySequence.Redo])
+        self.redo_action.triggered.connect(self._trigger_redo)
+        self.redo_action.setEnabled(False)
         edit_menu.addAction(self.redo_action)
+
+        if hasattr(self, "undo_stack") and self.undo_stack is not None:
+            self.undo_stack.canUndoChanged.connect(lambda _c: self._sync_undo_redo_actions())
+            self.undo_stack.canRedoChanged.connect(lambda _c: self._sync_undo_redo_actions())
 
         self.copy_action = QAction("&Copy", self)
         self.copy_action.setShortcut(QKeySequence.Copy)
-        self.copy_action.triggered.connect(lambda: getattr(self, "trigger_smart_copy", lambda: None)())
+        self.copy_action.triggered.connect(self._trigger_copy)
         edit_menu.addAction(self.copy_action)
 
         self.deselect_action = QAction("&Deselect All", self)
         self.deselect_action.setShortcut(QKeySequence("Esc"))
-        self.deselect_action.triggered.connect(lambda: getattr(self, "trigger_deselect_all", lambda: None)())
+        self.deselect_action.triggered.connect(self._trigger_deselect_all)
         edit_menu.addAction(self.deselect_action)
 
         edit_menu.addSeparator()
@@ -230,19 +374,19 @@ class UiMenusMixin:
 
         find_act = QAction("&Find and Replace...", self)
         find_act.setShortcut(QKeySequence.Find)
-        find_act.triggered.connect(self.open_find_dialog)
+        find_act.triggered.connect(self._trigger_find)
         self.find_action = find_act
         edit_menu.addAction(find_act)
 
         find_next_act = QAction("Find &Next", self)
         find_next_act.setShortcut(platform_seq("Ctrl+G"))
-        find_next_act.triggered.connect(lambda: getattr(self, "trigger_find_next", lambda: None)())
+        find_next_act.triggered.connect(self._trigger_find_next)
         self.find_next_action = find_next_act
         edit_menu.addAction(find_next_act)
 
         find_prev_act = QAction("Find &Previous", self)
         find_prev_act.setShortcut(platform_seq("Ctrl+Shift+G"))
-        find_prev_act.triggered.connect(lambda: getattr(self, "trigger_find_prev", lambda: None)())
+        find_prev_act.triggered.connect(self._trigger_find_prev)
         self.find_prev_action = find_prev_act
         edit_menu.addAction(find_prev_act)
 
@@ -749,17 +893,6 @@ class UiMenusMixin:
             )
         else:
             self.log_activity("[DEPENDENCIES] FFmpeg and ffprobe detected.", mark_dirty=False)
-
-    def _sync_undo_redo_actions(self):
-        """Synchronize undo/redo action states with QUndoStack."""
-        if hasattr(self, "undo_action") and hasattr(self, "undo_stack"):
-            self.undo_action.setEnabled(self.undo_stack.canUndo())
-            desc = self.undo_stack.undoText()
-            self.undo_action.setText(f"&Undo {desc}".strip() if self.undo_stack.canUndo() else "&Undo")
-        if hasattr(self, "redo_action") and hasattr(self, "undo_stack"):
-            self.redo_action.setEnabled(self.undo_stack.canRedo())
-            desc = self.undo_stack.redoText()
-            self.redo_action.setText(f"&Redo {desc}".strip() if self.undo_stack.canRedo() else "&Redo")
 
     def _remember_directory(self, path):
         """Persist directory of chosen file to improve user file dialog experience."""

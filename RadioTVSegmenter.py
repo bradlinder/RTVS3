@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.11.8
+"""Radio & TV Segmenter — v3.12.0-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -187,6 +187,8 @@ class MainWindow(
         self.runtime_mgr = RuntimeManager()
         self.audio_file = None
         self.project_file = None
+        self.project_type = "standard"
+        self.assembly_project = None
         self.project_dirty = False
 
         self.transcript = None
@@ -343,8 +345,35 @@ class MainWindow(
 
         self.update_window_title()
         self._load_user_preferences()
-        if "--new-window" not in sys.argv[1:]:
+        cli_args = list(sys.argv[1:])
+        if "--new-story-builder" in cli_args:
+            QTimer.singleShot(50, lambda: self.new_story_builder_project(prompt=False))
+        elif "--new-window" not in cli_args:
             QTimer.singleShot(150, self.restore_last_opened)
+        else:
+            # Handle optional file + --seek passed by Story Builder's "Open Source at Timestamp"
+            seek_sec = None
+            open_target = None
+            idx = 0
+            while idx < len(cli_args):
+                arg = cli_args[idx]
+                if arg == "--seek" and idx + 1 < len(cli_args):
+                    try:
+                        seek_sec = max(0.0, float(cli_args[idx + 1]))
+                    except (TypeError, ValueError):
+                        seek_sec = None
+                    idx += 2
+                    continue
+                if not arg.startswith("-") and Path(arg).exists():
+                    open_target = str(Path(arg).resolve())
+                idx += 1
+            if open_target:
+                def _open_and_seek(_p=open_target, _s=seek_sec):
+                    if hasattr(self, "handle_external_open_request"):
+                        self.handle_external_open_request(_p)
+                    if _s is not None and _s > 0.0:
+                        QTimer.singleShot(350, lambda: self.seek_to_time(_s) if hasattr(self, "seek_to_time") else None)
+                QTimer.singleShot(150, _open_and_seek)
 
         self._setup_shortcuts_and_actions()
 
@@ -361,15 +390,33 @@ class MainWindow(
         self.shortcut_find_prev = None
         font_up_key = self.shortcuts_manager.get_current_shortcut("transcript_font_up")
         self.shortcut_transcript_font_up = QShortcut(platform_seq(font_up_key), self)
-        self.shortcut_transcript_font_up.activated.connect(lambda: getattr(self, "adjust_transcript_font_size", lambda d: None)(1))
+        self.shortcut_transcript_font_up.activated.connect(
+            lambda: (
+                self.story_builder_workspace.adjust_script_font_size(1)
+                if getattr(self, "project_type", "standard") == "assembly" and getattr(self, "story_builder_workspace", None) is not None
+                else getattr(self, "adjust_transcript_font_size", lambda d: None)(1)
+            )
+        )
 
         font_down_key = self.shortcuts_manager.get_current_shortcut("transcript_font_down")
         self.shortcut_transcript_font_down = QShortcut(platform_seq(font_down_key), self)
-        self.shortcut_transcript_font_down.activated.connect(lambda: getattr(self, "adjust_transcript_font_size", lambda d: None)(-1))
+        self.shortcut_transcript_font_down.activated.connect(
+            lambda: (
+                self.story_builder_workspace.adjust_script_font_size(-1)
+                if getattr(self, "project_type", "standard") == "assembly" and getattr(self, "story_builder_workspace", None) is not None
+                else getattr(self, "adjust_transcript_font_size", lambda d: None)(-1)
+            )
+        )
 
         font_reset_key = self.shortcuts_manager.get_current_shortcut("transcript_font_reset")
         self.shortcut_transcript_font_reset = QShortcut(platform_seq(font_reset_key), self)
-        self.shortcut_transcript_font_reset.activated.connect(lambda: getattr(self, "reset_transcript_font_size", lambda: None)())
+        self.shortcut_transcript_font_reset.activated.connect(
+            lambda: (
+                self.story_builder_workspace.reset_script_font_size()
+                if getattr(self, "project_type", "standard") == "assembly" and getattr(self, "story_builder_workspace", None) is not None
+                else getattr(self, "reset_transcript_font_size", lambda: None)()
+            )
+        )
 
         # Register QActions for custom event shortcuts so they can be inspected, bound, and listed
         action_bindings = {
@@ -677,6 +724,19 @@ def main():
                 _on_ready_read()
 
         ipc_server.newConnection.connect(_handle_ipc_connection)
+
+    if "--window-geometry" in sys.argv[1:]:
+        try:
+            g_idx = sys.argv.index("--window-geometry")
+            if g_idx + 1 < len(sys.argv):
+                gx, gy, gw, gh = (int(v) for v in sys.argv[g_idx + 1].split(","))
+                from PySide6.QtCore import QRect
+                from PySide6.QtGui import QGuiApplication
+                target_rect = QRect(gx, gy, max(320, gw), max(240, gh))
+                if any(s.availableGeometry().intersects(target_rect) for s in QGuiApplication.screens()):
+                    window.setGeometry(target_rect)
+        except Exception:
+            pass
 
     window.show()
     sys.exit(app.exec())

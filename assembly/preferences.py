@@ -1,0 +1,135 @@
+"""assembly/preferences.py — Headless Story Builder Preferences Store & Defaults.
+
+Centralizes QSettings persistence and validation for all Story Builder
+editing, preview, seam micro-fade, waveform resolution, and layout options.
+Strictly headless: zero Qt GUI widget imports.
+"""
+from __future__ import annotations
+
+from typing import Any, Dict, Optional
+
+from PySide6.QtCore import QSettings
+
+from prs_shared import INTERNAL_APP_ID
+
+VALID_DRAG_CUT_MODES = ("safer", "immediate", "disabled")
+VALID_WAVEFORM_PPS = (80, 160)
+VALID_SIDE_BY_SIDE_RATIOS = ("50_50", "60_40", "40_60")
+
+STORY_BUILDER_PREF_DEFAULTS: Dict[str, Any] = {
+    "sb_enable_split_delete": True,
+    "sb_drag_cut_mode": "safer",
+    "sb_enable_edge_drag": True,
+    "sb_confirm_clip_delete": False,
+    "sb_micro_fade_ms": 15,
+    "sb_auto_recover_text": True,
+    "sb_waveform_pps": 160,
+    "sb_default_wpm": 150,
+    "sb_default_show_source_times": False,
+    "sb_side_by_side_ratio": "50_50",
+}
+
+
+def _to_bool(val: Any, default: bool) -> bool:
+    if isinstance(val, bool):
+        return val
+    if val is None:
+        return default
+    s = str(val).strip().lower()
+    if s in ("1", "true", "yes", "on"):
+        return True
+    if s in ("0", "false", "no", "off"):
+        return False
+    return default
+
+
+def _to_int(val: Any, default: int, lo: int, hi: int) -> int:
+    try:
+        return max(lo, min(hi, int(round(float(val)))))
+    except (TypeError, ValueError):
+        return default
+
+
+def _get_store(settings_store: Any = None) -> Any:
+    if settings_store is not None:
+        return settings_store
+    return QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
+
+
+def load_story_builder_prefs(settings_store: Any = None) -> Dict[str, Any]:
+    """Read and validate all Story Builder preferences from QSettings."""
+    store = _get_store(settings_store)
+    d = STORY_BUILDER_PREF_DEFAULTS
+
+    drag_mode = str(store.value("sb_drag_cut_mode", d["sb_drag_cut_mode"]) or d["sb_drag_cut_mode"]).strip().lower()
+    if drag_mode not in VALID_DRAG_CUT_MODES:
+        drag_mode = d["sb_drag_cut_mode"]
+
+    pps = _to_int(store.value("sb_waveform_pps", d["sb_waveform_pps"]), d["sb_waveform_pps"], 80, 160)
+    if pps not in VALID_WAVEFORM_PPS:
+        pps = 160 if pps >= 120 else 80
+
+    ratio = str(store.value("sb_side_by_side_ratio", d["sb_side_by_side_ratio"]) or d["sb_side_by_side_ratio"]).strip()
+    if ratio not in VALID_SIDE_BY_SIDE_RATIOS:
+        ratio = d["sb_side_by_side_ratio"]
+
+    return {
+        "sb_enable_split_delete": _to_bool(store.value("sb_enable_split_delete", d["sb_enable_split_delete"]), d["sb_enable_split_delete"]),
+        "sb_drag_cut_mode": drag_mode,
+        "sb_enable_edge_drag": _to_bool(store.value("sb_enable_edge_drag", d["sb_enable_edge_drag"]), d["sb_enable_edge_drag"]),
+        "sb_confirm_clip_delete": _to_bool(store.value("sb_confirm_clip_delete", d["sb_confirm_clip_delete"]), d["sb_confirm_clip_delete"]),
+        "sb_micro_fade_ms": _to_int(store.value("sb_micro_fade_ms", d["sb_micro_fade_ms"]), d["sb_micro_fade_ms"], 0, 100),
+        "sb_auto_recover_text": _to_bool(store.value("sb_auto_recover_text", d["sb_auto_recover_text"]), d["sb_auto_recover_text"]),
+        "sb_waveform_pps": pps,
+        "sb_default_wpm": _to_int(store.value("sb_default_wpm", d["sb_default_wpm"]), d["sb_default_wpm"], 80, 260),
+        "sb_default_show_source_times": _to_bool(
+            store.value("sb_default_show_source_times", d["sb_default_show_source_times"]),
+            d["sb_default_show_source_times"],
+        ),
+        "sb_side_by_side_ratio": ratio,
+    }
+
+
+def save_story_builder_prefs(prefs: Dict[str, Any], settings_store: Any = None) -> Dict[str, Any]:
+    """Validate and persist Story Builder preferences to QSettings."""
+    store = _get_store(settings_store)
+    merged = dict(STORY_BUILDER_PREF_DEFAULTS)
+    for k in STORY_BUILDER_PREF_DEFAULTS:
+        if k in prefs:
+            merged[k] = prefs[k]
+
+    for key, val in merged.items():
+        if isinstance(STORY_BUILDER_PREF_DEFAULTS[key], bool):
+            store.setValue(key, "true" if _to_bool(val, STORY_BUILDER_PREF_DEFAULTS[key]) else "false")
+        else:
+            store.setValue(key, val)
+    if hasattr(store, "sync"):
+        store.sync()
+    return load_story_builder_prefs(store)
+
+
+def reset_story_builder_prefs(settings_store: Any = None) -> Dict[str, Any]:
+    """Restore all Story Builder preferences to factory defaults."""
+    return save_story_builder_prefs(dict(STORY_BUILDER_PREF_DEFAULTS), settings_store=settings_store)
+
+
+def side_by_side_left_fraction(ratio_key: Optional[str]) -> float:
+    """Return the left-window width fraction for Story Builder Side-by-Side tiling."""
+    key = str(ratio_key or "50_50").strip()
+    if key == "60_40":
+        return 0.60
+    if key == "40_60":
+        return 0.40
+    return 0.50
+
+
+__all__ = [
+    "STORY_BUILDER_PREF_DEFAULTS",
+    "VALID_DRAG_CUT_MODES",
+    "VALID_WAVEFORM_PPS",
+    "VALID_SIDE_BY_SIDE_RATIOS",
+    "load_story_builder_prefs",
+    "save_story_builder_prefs",
+    "reset_story_builder_prefs",
+    "side_by_side_left_fraction",
+]

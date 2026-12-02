@@ -119,6 +119,11 @@ class UserGuideDialog(QDialog):
             "path": "docs/guides/getting_started_and_workflow.md",
         },
         {
+            "id": "story_builder",
+            "title": "Story Builder & Multi-Window Paper-Edit",
+            "path": "docs/guides/story_builder_workflow.md",
+        },
+        {
             "id": "wordpress",
             "title": "WordPress Exporting & Setup",
             "path": "docs/guides/wordpress_exporting.md",

@@ -1,0 +1,1032 @@
+"""assembly/script_editor.py — Descript-Style Single-Document Word-Processor Editor.
+
+Provides `StoryScriptDocumentEdit(QTextEdit)`: a single continuous Word-doc
+canvas with clean, un-highlighted prose and Standard-Window-style inline
+painted `[timestamp] Speaker` headers above each paragraph.
+"""
+from __future__ import annotations
+
+import uuid
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from PySide6.QtCore import QByteArray, QMimeData, QRectF, Qt, Signal
+from PySide6.QtGui import (
+    QAction,
+    QColor,
+    QFont,
+    QPainter,
+    QTextBlockFormat,
+    QTextCharFormat,
+    QTextCursor,
+    QTextFormat,
+)
+from PySide6.QtWidgets import QInputDialog, QMenu, QTextEdit, QWidget
+
+from core_utils import get_active_theme_mode
+from speaker_palette import SpeakerColorAssigner
+from .clipboard import (
+    RTVS_CLIP_MIME_TYPE,
+    format_clips_as_plain_text,
+    parse_clipboard_content,
+    serialize_clips_payload,
+)
+from .model import (
+    DEFAULT_NARRATION_WPM,
+    TRACK_ROLE_INTERVIEW,
+    TRACK_ROLE_NARRATION,
+    TRACK_ROLE_NAT_SOUND,
+    VALID_TRACK_ROLES,
+    AssemblyClip,
+)
+from .trim_engine import ensure_clip_words, reconcile_runs_to_clips
+
+PROP_IS_AUDIO = QTextFormat.Property.UserProperty + 101
+PROP_CLIP_ID = QTextFormat.Property.UserProperty + 102
+PROP_WORD_IDX = QTextFormat.Property.UserProperty + 103
+PROP_WORD_START = QTextFormat.Property.UserProperty + 104
+PROP_WORD_END = QTextFormat.Property.UserProperty + 105
+
+_ROLE_ACCENT_COLORS: Dict[str, QColor] = {
+    TRACK_ROLE_INTERVIEW: QColor("#58a6ff"),
+    TRACK_ROLE_NARRATION: QColor("#7ee787"),
+    TRACK_ROLE_NAT_SOUND: QColor("#E5A04B"),
+}
+
+_HEADER_TOP_MARGIN = 28.0
+
+
+def _fmt_ts(seconds: float) -> str:
+    total = max(0.0, float(seconds or 0.0))
+    hours = int(total // 3600)
+    minutes = int((total % 3600) // 60)
+    secs = total % 60.0
+    if hours > 0:
+        return f"{hours:02d}:{minutes:02d}:{secs:04.1f}"
+    return f"{minutes:02d}:{secs:04.1f}"
+
+
+def _plain_narration_format() -> QTextCharFormat:
+    fmt = QTextCharFormat()
+    fmt.setProperty(PROP_IS_AUDIO, False)
+    return fmt
+
+
+def _audio_word_format(
+    clip_id: str,
+    word_idx: int,
+    word_start: float,
+    word_end: float,
+) -> QTextCharFormat:
+    fmt = QTextCharFormat()
+    fmt.setProperty(PROP_IS_AUDIO, True)
+    fmt.setProperty(PROP_CLIP_ID, str(clip_id))
+    fmt.setProperty(PROP_WORD_IDX, int(word_idx))
+    fmt.setProperty(PROP_WORD_START, float(word_start))
+    fmt.setProperty(PROP_WORD_END, float(word_end))
+    return fmt
+
+
+def _header_block_format() -> QTextBlockFormat:
+    bf = QTextBlockFormat()
+    bf.setTopMargin(_HEADER_TOP_MARGIN)
+    bf.setBottomMargin(4.0)
+    return bf
+
+
+def _continuation_block_format() -> QTextBlockFormat:
+    bf = QTextBlockFormat()
+    bf.setTopMargin(6.0)
+    bf.setBottomMargin(4.0)
+    return bf
+
+
+class StoryScriptDocumentEdit(QTextEdit):
+    """Single-document Word-processor editor with inline painted [timestamp] Speaker headers."""
+
+    document_reconciled = Signal(list)
+    active_clip_changed = Signal(dict)
+    open_source_requested = Signal(str, float)
+    gutter_clip_clicked = Signal(str, float)
+    word_clicked = Signal(float)
+    undo_requested = Signal()
+    redo_requested = Signal()
+    speaker_relabel_requested = Signal(str, str, str)
+    clip_role_change_requested = Signal(str, str)
+    clip_play_requested = Signal(str)
+    clip_trim_requested = Signal(str)
+
+    def __init__(self, parent: Optional[QWidget] = None):
+        super().__init__(parent)
+        self._clip_meta: Dict[str, Dict[str, Any]] = {}
+        self._reconciling = False
+        self._show_source_times = False
+        self._playing_clip_id: Optional[str] = None
+        self._preview_offset_map: Dict[str, tuple[float, float]] = {}
+        self._clip_eff_start_map: Dict[str, float] = {}
+        self._header_entries: Dict[int, Dict[str, Any]] = {}
+        self._hovered_speaker_block: Optional[int] = None
+        self._speaker_color_assigner = SpeakerColorAssigner()
+        self._playing_word_sel: Optional[QTextEdit.ExtraSelection] = None
+        self._search_sels: List[QTextEdit.ExtraSelection] = []
+        self._search_matches: List[Tuple[int, int]] = []
+        self._search_index: int = -1
+
+        self.setAcceptRichText(False)
+        self.viewport().setMouseTracking(True)
+        self.setFont(QFont("Segoe UI", 11))
+        self.setStyleSheet("QTextEdit { padding: 4px 12px; line-height: 1.5; }")
+        self.setPlaceholderText(
+            "Type your narration script here, or copy quotes from another window and press Ctrl+V..."
+        )
+        self._apply_root_frame_margins()
+
+        self.document().contentsChanged.connect(self._on_contents_changed)
+        self.cursorPositionChanged.connect(self._on_cursor_position_changed)
+        self.verticalScrollBar().valueChanged.connect(lambda _v: self.viewport().update())
+
+    def _apply_root_frame_margins(self) -> None:
+        rf = self.document().rootFrame()
+        ff = rf.frameFormat()
+        ff.setTopMargin(32.0)
+        ff.setLeftMargin(16.0)
+        ff.setRightMargin(16.0)
+        ff.setBottomMargin(20.0)
+        rf.setFrameFormat(ff)
+
+    @property
+    def _gutter_entries(self) -> Dict[int, Dict[str, Any]]:
+        """Backward-compatible alias for tests inspecting header entries."""
+        return self._header_entries
+
+    # ------------------------------------------------------------------
+    # Inline Painted Headers & Click-to-Seek
+    # ------------------------------------------------------------------
+    def set_show_source_times(self, enabled: bool) -> None:
+        self._show_source_times = bool(enabled)
+        self._rebuild_header_entries(self.reconcile_to_clips())
+        self.viewport().update()
+
+    def set_preview_offsets(self, offsets: Sequence[Dict[str, Any]]) -> None:
+        self._preview_offset_map = {
+            str(o["clip_id"]): (float(o["timeline_start"]), float(o["timeline_end"]))
+            for o in (offsets or [])
+            if isinstance(o, dict) and o.get("clip_id")
+        }
+        for entry in self._header_entries.values():
+            cid = entry.get("clip_id")
+            if cid in self._preview_offset_map:
+                entry["preview_start"] = self._preview_offset_map[cid][0]
+            else:
+                entry["preview_start"] = None
+        self.viewport().update()
+
+    def set_playing_clip_id(self, clip_id: Optional[str]) -> None:
+        if self._playing_clip_id == clip_id:
+            return
+        self._playing_clip_id = clip_id
+        self.viewport().update()
+
+    def _refresh_extra_selections(self) -> None:
+        sels: List[QTextEdit.ExtraSelection] = list(self._search_sels)
+        if self._playing_word_sel is not None:
+            sels.append(self._playing_word_sel)
+        self.setExtraSelections(sels)
+
+    def _seek_time_for_doc_pos(self, pos: int) -> Optional[float]:
+        cf = self._char_format_at(pos)
+        if cf is None or not bool(cf.property(PROP_IS_AUDIO)):
+            cf = self._char_format_at(max(0, pos - 1))
+        if cf is None or not bool(cf.property(PROP_IS_AUDIO)):
+            return None
+        cid = str(cf.property(PROP_CLIP_ID) or "")
+        if cid not in self._preview_offset_map:
+            return None
+        p_start, p_end = self._preview_offset_map[cid]
+        eff_start = self._clip_eff_start_map.get(cid, float(self._clip_meta.get(cid, {}).get("orig_start", 0.0)))
+        w_start = float(cf.property(PROP_WORD_START) or eff_start)
+        return max(p_start, min(p_end, p_start + max(0.0, w_start - eff_start)))
+
+    def _apply_active_search_match(self) -> Tuple[int, int]:
+        total = len(self._search_matches)
+        if total == 0 or not (0 <= self._search_index < total):
+            self._search_sels = []
+            self._refresh_extra_selections()
+            return (0, 0)
+
+        doc = self.document()
+        sels: List[QTextEdit.ExtraSelection] = []
+        for idx, (m_start, m_end) in enumerate(self._search_matches):
+            sel = QTextEdit.ExtraSelection()
+            cur = QTextCursor(doc)
+            cur.setPosition(m_start)
+            cur.setPosition(m_end, QTextCursor.MoveMode.KeepAnchor)
+            sel.cursor = cur
+            is_active = idx == self._search_index
+            sel.format.setBackground(QColor(229, 160, 75, 145 if is_active else 58))
+            sels.append(sel)
+
+        self._search_sels = sels
+        self._refresh_extra_selections()
+
+        act_s, act_e = self._search_matches[self._search_index]
+        view_cur = QTextCursor(doc)
+        view_cur.setPosition(act_s)
+        view_cur.setPosition(act_e, QTextCursor.MoveMode.KeepAnchor)
+        self.setTextCursor(view_cur)
+        self.ensureCursorVisible()
+
+        seek_sec = self._seek_time_for_doc_pos(act_s)
+        if seek_sec is not None:
+            self.word_clicked.emit(seek_sec)
+
+        return (self._search_index + 1, total)
+
+    def set_search_query(self, query: str) -> Tuple[int, int]:
+        q = str(query or "").strip()
+        if not q:
+            self.clear_search()
+            return (0, 0)
+        doc = self.document()
+        matches: List[Tuple[int, int]] = []
+        cur = doc.find(q)
+        while not cur.isNull():
+            matches.append((cur.selectionStart(), cur.selectionEnd()))
+            cur = doc.find(q, cur.selectionEnd())
+        self._search_matches = matches
+        self._search_index = 0 if matches else -1
+        return self._apply_active_search_match()
+
+    def step_search_match(self, delta: int) -> Tuple[int, int]:
+        total = len(self._search_matches)
+        if total == 0:
+            return (0, 0)
+        self._search_index = (self._search_index + int(delta)) % total
+        return self._apply_active_search_match()
+
+    def clear_search(self) -> None:
+        self._search_matches = []
+        self._search_index = -1
+        self._search_sels = []
+        self._refresh_extra_selections()
+
+    def highlight_playing_word(self, clip_id: Optional[str], source_sec: float) -> None:
+        """Highlight the currently spoken word during playback using a non-mutating ExtraSelection."""
+        if not clip_id:
+            if self._playing_word_sel is not None:
+                self._playing_word_sel = None
+                self._refresh_extra_selections()
+            return
+
+        doc = self.document()
+        block = doc.begin()
+        while block.isValid():
+            it = block.begin()
+            while not it.atEnd():
+                frag = it.fragment()
+                if frag.isValid():
+                    fmt = frag.charFormat()
+                    if bool(fmt.property(PROP_IS_AUDIO)) and str(fmt.property(PROP_CLIP_ID) or "") == clip_id:
+                        ws = float(fmt.property(PROP_WORD_START) or 0.0)
+                        we = float(fmt.property(PROP_WORD_END) or ws)
+                        if ws - 0.05 <= source_sec <= we + 0.05:
+                            sel = QTextEdit.ExtraSelection()
+                            cur = QTextCursor(doc)
+                            cur.setPosition(frag.position())
+                            cur.setPosition(frag.position() + frag.length(), QTextCursor.MoveMode.KeepAnchor)
+                            sel.cursor = cur
+                            sel.format.setBackground(QColor(88, 166, 255, 64))
+                            sel.format.setFontUnderline(True)
+                            self._playing_word_sel = sel
+                            self._refresh_extra_selections()
+                            # Gently auto-scroll to keep the spoken word visible during playback
+                            c_rect = self.cursorRect(cur)
+                            vp_rect = self.viewport().rect()
+                            if c_rect.top() < vp_rect.top() + 24 or c_rect.bottom() > vp_rect.bottom() - 24:
+                                sb = self.verticalScrollBar()
+                                sb.setValue(sb.value() + c_rect.center().y() - vp_rect.center().y())
+                            return
+                it += 1
+            block = block.next()
+        if self._playing_word_sel is not None:
+            self._playing_word_sel = None
+            self._refresh_extra_selections()
+
+    def _rebuild_header_entries(self, clips: Sequence[AssemblyClip]) -> None:
+        entries: Dict[int, Dict[str, Any]] = {}
+        doc = self.document()
+        block = doc.begin()
+
+        seen_audio_blocks: set[str] = set()
+        audio_clip_map = {c.id: c for c in clips if c.is_audio}
+        narration_iter = iter([c for c in clips if not c.is_audio])
+
+        clip_start_times: Dict[str, float] = {}
+        self._clip_eff_start_map.clear()
+        narration_times: List[float] = []
+        t_cur = 0.0
+        for c in clips:
+            dur = c.duration(narration_wpm=DEFAULT_NARRATION_WPM)
+            if c.is_audio:
+                clip_start_times[c.id] = t_cur
+                self._clip_eff_start_map[c.id] = c.effective_start
+            else:
+                narration_times.append(t_cur)
+            t_cur += dur
+
+        nar_idx = 0
+        last_speaker_key: Optional[tuple] = None
+        while block.isValid():
+            blk_num = block.blockNumber()
+            it = block.begin()
+            first_audio_cid: Optional[str] = None
+            has_text = bool(block.text().strip())
+            while not it.atEnd():
+                frag = it.fragment()
+                if frag.isValid() and bool(frag.charFormat().property(PROP_IS_AUDIO)) and frag.text().strip():
+                    first_audio_cid = str(frag.charFormat().property(PROP_CLIP_ID) or "")
+                    break
+                it += 1
+
+            if first_audio_cid and first_audio_cid not in seen_audio_blocks:
+                seen_audio_blocks.add(first_audio_cid)
+                clip = audio_clip_map.get(first_audio_cid)
+                if clip is not None:
+                    spk_label = clip.speaker or "Speaker"
+                    cur_key = (True, spk_label.strip().lower())
+                    if last_speaker_key is None or cur_key != last_speaker_key or self._show_source_times:
+                        entries[blk_num] = {
+                            "clip_id": first_audio_cid,
+                            "is_audio": True,
+                            "assembly_start": clip_start_times.get(first_audio_cid, 0.0),
+                            "source_start": clip.effective_start,
+                            "source_end": clip.effective_end,
+                            "speaker": spk_label,
+                            "track_role": clip.track_role,
+                            "preview_start": self._preview_offset_map.get(first_audio_cid, (None, None))[0],
+                        }
+                    last_speaker_key = cur_key
+            elif has_text and not first_audio_cid:
+                nar_clip = next(narration_iter, None)
+                asm_start = narration_times[nar_idx] if nar_idx < len(narration_times) else 0.0
+                nar_idx += 1
+                spk_label = nar_clip.speaker if nar_clip and nar_clip.speaker else "Narration"
+                cur_key = (False, spk_label.strip().lower())
+                if last_speaker_key is None or cur_key != last_speaker_key:
+                    entries[blk_num] = {
+                        "clip_id": nar_clip.id if nar_clip else "",
+                        "is_audio": False,
+                        "assembly_start": asm_start,
+                        "source_start": 0.0,
+                        "source_end": 0.0,
+                        "speaker": spk_label,
+                        "track_role": TRACK_ROLE_NARRATION,
+                        "preview_start": None,
+                    }
+                last_speaker_key = cur_key
+            block = block.next()
+
+        self._header_entries = entries
+        self.viewport().update()
+
+    def paintEvent(self, event) -> None:
+        super().paintEvent(event)
+        if not self._header_entries:
+            return
+
+        painter = QPainter(self.viewport())
+        layout = self.document().documentLayout()
+        scroll_y = self.verticalScrollBar().value()
+        vp_w = self.viewport().width()
+
+        ts_font = QFont("Segoe UI", 9)
+        spk_font = QFont("Segoe UI", 9, QFont.Weight.Bold)
+        src_font = QFont("Segoe UI", 8)
+        theme_mode = get_active_theme_mode("dark")
+        is_dark = theme_mode == "dark"
+        is_hc = theme_mode == "high_contrast"
+        assigner = SpeakerColorAssigner()
+        self._speaker_color_assigner = assigner
+
+        block = self.document().begin()
+        while block.isValid():
+            blk_num = block.blockNumber()
+            entry = self._header_entries.get(blk_num)
+            if entry is not None:
+                rect = layout.blockBoundingRect(block)
+                # blockBoundingRect().top() is the top of the text; header sits in the 28px topMargin above it
+                y_text_top = rect.top() - scroll_y
+                y_header_base = int(y_text_top - 7)
+                if -24 <= y_header_base <= self.viewport().height() + 24:
+                    x = int(rect.left())
+                    is_playing = bool(self._playing_clip_id and entry["clip_id"] == self._playing_clip_id)
+                    if is_playing:
+                        painter.fillRect(
+                            QRectF(max(0, x - 4), y_header_base - 14, vp_w - x, 18),
+                            QColor(74, 144, 226, 48),
+                        )
+
+                    ts_str = f"[{_fmt_ts(entry['assembly_start'])}] "
+                    painter.setFont(ts_font)
+                    painter.setPen(QColor("#8b949e"))
+                    ts_w = painter.fontMetrics().horizontalAdvance(ts_str)
+                    entry["ts_rect"] = QRectF(x, y_text_top - _HEADER_TOP_MARGIN, ts_w, _HEADER_TOP_MARGIN)
+                    painter.drawText(x, y_header_base, ts_str)
+                    x += ts_w
+
+                    if entry["is_audio"]:
+                        spk_label_key = str(entry.get("speaker") or entry.get("track_role") or "Speaker")
+                        accent = QColor(assigner.get_hex(spk_label_key, dark_mode=is_dark, high_contrast=is_hc))
+                    else:
+                        accent = _ROLE_ACCENT_COLORS.get(entry["track_role"], QColor("#3fb950"))
+
+                    spk_font_use = QFont(spk_font)
+                    if not entry["is_audio"]:
+                        spk_font_use.setItalic(True)
+                    elif self._hovered_speaker_block == blk_num:
+                        spk_font_use.setUnderline(True)
+                    painter.setFont(spk_font_use)
+                    painter.setPen(accent)
+                    spk_str = (
+                        str(entry["speaker"])
+                        if entry["is_audio"]
+                        else f"{entry['speaker']} (Script — unrecorded)"
+                    )
+                    spk_w = painter.fontMetrics().horizontalAdvance(spk_str)
+                    entry["speaker_rect"] = QRectF(x, y_text_top - _HEADER_TOP_MARGIN, spk_w, _HEADER_TOP_MARGIN)
+                    painter.drawText(x, y_header_base, spk_str)
+                    x += spk_w
+
+                    if self._show_source_times and entry["is_audio"]:
+                        src_str = f"  (src {_fmt_ts(entry['source_start'])}-{_fmt_ts(entry['source_end'])})"
+                        painter.setFont(src_font)
+                        painter.setPen(QColor("#8b949e"))
+                        painter.drawText(x, y_header_base, src_str)
+                else:
+                    entry.pop("ts_rect", None)
+                    entry.pop("speaker_rect", None)
+            block = block.next()
+
+    def _hit_test_header(self, pt) -> Optional[Tuple[int, Dict[str, Any], str]]:
+        """Return `(block_num, entry, zone)` where zone is `'speaker'`, `'timestamp'`, or `'header'`."""
+        if not self._header_entries:
+            return None
+        layout = self.document().documentLayout()
+        scroll_y = self.verticalScrollBar().value()
+        click_x = float(pt.x())
+        click_y = float(pt.y())
+        block = self.document().begin()
+        while block.isValid():
+            blk_num = block.blockNumber()
+            entry = self._header_entries.get(blk_num)
+            if entry is not None:
+                rect = layout.blockBoundingRect(block)
+                y_text_top = rect.top() - scroll_y
+                if y_text_top - _HEADER_TOP_MARGIN <= click_y <= y_text_top:
+                    spk_rect = entry.get("speaker_rect")
+                    if spk_rect is not None and spk_rect.contains(click_x, click_y):
+                        return (blk_num, entry, "speaker")
+                    ts_rect = entry.get("ts_rect")
+                    if ts_rect is not None and ts_rect.contains(click_x, click_y):
+                        return (blk_num, entry, "timestamp")
+                    return (blk_num, entry, "header")
+            block = block.next()
+        return None
+
+    def mouseMoveEvent(self, event) -> None:
+        hit = self._hit_test_header(event.position().toPoint())
+        new_hover = hit[0] if (hit is not None and hit[1].get("is_audio") and hit[2] == "speaker") else None
+        if new_hover != self._hovered_speaker_block:
+            self._hovered_speaker_block = new_hover
+            self.viewport().update()
+        if hit is not None and hit[1].get("is_audio") and hit[2] in ("speaker", "timestamp"):
+            self.viewport().setCursor(Qt.CursorShape.PointingHandCursor)
+        else:
+            self.viewport().setCursor(Qt.CursorShape.IBeamCursor)
+        super().mouseMoveEvent(event)
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and self._header_entries:
+            hit = self._hit_test_header(event.position().toPoint())
+            if hit is not None:
+                blk_num, entry, zone = hit
+                block = self.document().findBlockByNumber(blk_num)
+                if block.isValid():
+                    self.setTextCursor(QTextCursor(block))
+                cid = str(entry.get("clip_id") or "")
+                if zone == "speaker" and entry.get("is_audio") and cid:
+                    self.speaker_relabel_requested.emit(cid, str(entry.get("speaker") or ""), "")
+                    event.accept()
+                    return
+                p_start = entry.get("preview_start")
+                self.gutter_clip_clicked.emit(
+                    cid,
+                    float(p_start) if p_start is not None else -1.0,
+                )
+                event.accept()
+                return
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:
+        super().mouseReleaseEvent(event)
+        if event.button() == Qt.MouseButton.LeftButton and not self.textCursor().hasSelection():
+            info = self.active_audio_info()
+            if info.get("is_audio"):
+                cid = str(info.get("clip_id") or "")
+                if cid in self._preview_offset_map:
+                    p_start, p_end = self._preview_offset_map[cid]
+                    eff_start = self._clip_eff_start_map.get(cid, float(info.get("orig_start", 0.0)))
+                    w_start = float(info.get("word_start", eff_start))
+                    seek_sec = max(p_start, min(p_end, p_start + max(0.0, w_start - eff_start)))
+                    self.word_clicked.emit(seek_sec)
+
+    # ------------------------------------------------------------------
+    # Metadata Registry & Document Population
+    # ------------------------------------------------------------------
+    def _register_clip_meta(self, clip: AssemblyClip, words: List[Dict[str, Any]]) -> str:
+        cid = clip.id
+        if cid in self._clip_meta:
+            cid = uuid.uuid4().hex[:12]
+        self._clip_meta[cid] = {
+            "source_audio": clip.source_audio,
+            "source_audio_abs": clip.source_audio_abs,
+            "source_project": clip.source_project,
+            "source_project_abs": clip.source_project_abs,
+            "speaker": clip.speaker,
+            "track_role": clip.track_role,
+            "pad_in": clip.pad_in,
+            "pad_out": clip.pad_out,
+            "orig_word_count": len(words),
+            "orig_start": clip.start,
+            "orig_end": clip.end,
+            "notes": clip.notes,
+        }
+        return cid
+
+    def _insert_clips_into_cursor(self, cursor: QTextCursor, clips: Sequence[AssemblyClip]) -> None:
+        plain_fmt = _plain_narration_format()
+        header_bf = _header_block_format()
+        for idx, clip in enumerate(clips):
+            if idx > 0:
+                cursor.insertBlock(header_bf, plain_fmt)
+            else:
+                cursor.setBlockFormat(header_bf)
+            if clip.is_audio:
+                words = ensure_clip_words(clip)
+                cid = self._register_clip_meta(clip, words)
+                if not words:
+                    cursor.insertText(clip.text or "(audio)", _audio_word_format(cid, 0, clip.start, clip.end))
+                else:
+                    for w_idx, w in enumerate(words):
+                        if w_idx > 0:
+                            cursor.insertText(" ", plain_fmt)
+                        fmt = _audio_word_format(
+                            cid, w_idx, float(w.get("start", clip.start)), float(w.get("end", clip.end))
+                        )
+                        cursor.insertText(str(w["word"]), fmt)
+            else:
+                cursor.insertText(str(clip.text or ""), plain_fmt)
+        cursor.setCharFormat(plain_fmt)
+
+    def load_clips(self, clips: Sequence[AssemblyClip], *, preserve_cursor_scroll: bool = False) -> None:
+        sb = self.verticalScrollBar()
+        saved_scroll = sb.value() if (preserve_cursor_scroll and sb is not None) else 0
+        saved_pos = self.textCursor().position() if preserve_cursor_scroll else 0
+        self._reconciling = True
+        try:
+            self._clip_meta.clear()
+            self.clear()
+            self._apply_root_frame_margins()
+            cursor = self.textCursor()
+            cursor.beginEditBlock()
+            cursor.setBlockFormat(_header_block_format())
+            self._insert_clips_into_cursor(cursor, clips)
+            cursor.endEditBlock()
+            if preserve_cursor_scroll:
+                end_cur = QTextCursor(self.document())
+                end_cur.movePosition(QTextCursor.MoveOperation.End)
+                cursor.setPosition(max(0, min(saved_pos, end_cur.position())))
+            self.setTextCursor(cursor)
+            self.setCurrentCharFormat(_plain_narration_format())
+            self.document().clearUndoRedoStacks()
+        finally:
+            self._reconciling = False
+        reconciled = self.reconcile_to_clips()
+        self._rebuild_header_entries(reconciled)
+        if preserve_cursor_scroll and sb is not None:
+            sb.setValue(min(saved_scroll, sb.maximum()))
+        self._on_cursor_position_changed()
+
+    def insert_clips_at_cursor(self, clips: Sequence[AssemblyClip], cursor: Optional[QTextCursor] = None) -> None:
+        if not clips:
+            return
+        cur = QTextCursor(cursor) if cursor is not None else self.textCursor()
+        cur.beginEditBlock()
+        plain_fmt = _plain_narration_format()
+        if not cur.atBlockStart() and cur.block().text().strip():
+            cur.insertBlock(_header_block_format(), plain_fmt)
+        self._insert_clips_into_cursor(cur, clips)
+        cur.endEditBlock()
+        self.setTextCursor(cur)
+        self.setCurrentCharFormat(plain_fmt)
+
+    def replace_clips_undoable(self, clips: Sequence[AssemblyClip]) -> None:
+        """Replace the document contents in a single undoable edit block (for waveform cuts)."""
+        cur = QTextCursor(self.document())
+        cur.beginEditBlock()
+        cur.select(QTextCursor.SelectionType.Document)
+        cur.removeSelectedText()
+        cur.setBlockFormat(_header_block_format())
+        self._insert_clips_into_cursor(cur, clips)
+        cur.endEditBlock()
+        self.setTextCursor(cur)
+        self.setCurrentCharFormat(_plain_narration_format())
+
+    # ------------------------------------------------------------------
+    # Document -> AssemblyClip Reconciliation
+    # ------------------------------------------------------------------
+    def extract_runs_from_range(self, start_pos: int, end_pos: int) -> List[Dict[str, Any]]:
+        doc = self.document()
+        s_pos = max(0, int(start_pos))
+        e_pos = max(s_pos, int(end_pos))
+        if s_pos == e_pos:
+            return []
+
+        runs: List[Dict[str, Any]] = []
+        block = doc.findBlock(s_pos)
+        while block.isValid() and block.position() <= e_pos:
+            blk_idx = block.blockNumber()
+            it = block.begin()
+            while not it.atEnd():
+                frag = it.fragment()
+                if frag.isValid():
+                    f_start = frag.position()
+                    f_end = f_start + frag.length()
+                    ov_start = max(s_pos, f_start)
+                    ov_end = min(e_pos, f_end)
+                    if ov_end > ov_start:
+                        sub_text = frag.text()[ov_start - f_start : ov_end - f_start]
+                        fmt = frag.charFormat()
+                        if bool(fmt.property(PROP_IS_AUDIO)):
+                            runs.append(
+                                {
+                                    "is_audio": True,
+                                    "text": sub_text,
+                                    "block_idx": blk_idx,
+                                    "clip_id": str(fmt.property(PROP_CLIP_ID) or ""),
+                                    "word_idx": int(fmt.property(PROP_WORD_IDX) or 0),
+                                    "word_start": float(fmt.property(PROP_WORD_START) or 0.0),
+                                    "word_end": float(fmt.property(PROP_WORD_END) or 0.0),
+                                }
+                            )
+                        else:
+                            runs.append({"is_audio": False, "text": sub_text, "block_idx": blk_idx})
+                it += 1
+            block = block.next()
+        return runs
+
+    def reconcile_to_clips(self) -> List[AssemblyClip]:
+        end_cur = QTextCursor(self.document())
+        end_cur.movePosition(QTextCursor.MoveOperation.End)
+        runs = self.extract_runs_from_range(0, end_cur.position())
+        return reconcile_runs_to_clips(runs, self._clip_meta)
+
+    def _on_contents_changed(self) -> None:
+        if self._reconciling:
+            return
+        clips = self.reconcile_to_clips()
+        self._rebuild_header_entries(clips)
+        self.document_reconciled.emit(clips)
+        self._on_cursor_position_changed()
+
+    # ------------------------------------------------------------------
+    # Option A Key Handling & Clip Splitting
+    # ------------------------------------------------------------------
+    def _char_format_at(self, pos: int) -> Optional[QTextCharFormat]:
+        if pos < 0:
+            return None
+        end_cur = QTextCursor(self.document())
+        end_cur.movePosition(QTextCursor.MoveOperation.End)
+        if pos >= end_cur.position():
+            return None
+        cur = QTextCursor(self.document())
+        cur.setPosition(pos)
+        cur.setPosition(pos + 1, QTextCursor.MoveMode.KeepAnchor)
+        return cur.charFormat()
+
+    def _is_cursor_inside_audio(self, cur: QTextCursor) -> bool:
+        if cur.atBlockStart() or cur.atBlockEnd():
+            return False
+        pos = cur.position()
+        before = self._char_format_at(pos - 1)
+        after = self._char_format_at(pos)
+        if before is None or after is None:
+            return False
+        if bool(before.property(PROP_IS_AUDIO)) and bool(after.property(PROP_IS_AUDIO)):
+            return True
+        blk_start = cur.block().position()
+        blk_end = blk_start + cur.block().length() - 1
+        has_left = any(
+            (cf := self._char_format_at(p)) is not None and bool(cf.property(PROP_IS_AUDIO))
+            for p in range(pos - 1, blk_start - 1, -1)
+        )
+        has_right = any(
+            (cf := self._char_format_at(p)) is not None and bool(cf.property(PROP_IS_AUDIO))
+            for p in range(pos, blk_end)
+        )
+        return has_left and has_right
+
+    def split_audio_at_cursor(self) -> bool:
+        cur = self.textCursor()
+        if not self._is_cursor_inside_audio(cur):
+            return False
+        plain_fmt = _plain_narration_format()
+        header_bf = _header_block_format()
+        cur.beginEditBlock()
+        cur.insertBlock(header_bf, plain_fmt)
+        cur.insertBlock(header_bf, plain_fmt)
+        cur.movePosition(QTextCursor.MoveOperation.Left, QTextCursor.MoveMode.MoveAnchor, 1)
+        cur.endEditBlock()
+        self.setTextCursor(cur)
+        self.setCurrentCharFormat(plain_fmt)
+        return True
+
+    def undo(self) -> None:
+        if self.receivers("2undo_requested()") > 0:
+            self.undo_requested.emit()
+            return
+        super().undo()
+
+    def redo(self) -> None:
+        if self.receivers("2redo_requested()") > 0:
+            self.redo_requested.emit()
+            return
+        super().redo()
+
+    def keyPressEvent(self, event) -> None:
+        key = event.key()
+        mods = event.modifiers()
+        if (mods & Qt.KeyboardModifier.ControlModifier) and key in (Qt.Key.Key_Z, Qt.Key.Key_Y):
+            is_redo = bool(key == Qt.Key.Key_Y or (mods & Qt.KeyboardModifier.ShiftModifier))
+            if is_redo:
+                self.redo_requested.emit()
+            else:
+                self.undo_requested.emit()
+            event.accept()
+            return
+        cur = self.textCursor()
+        plain_fmt = _plain_narration_format()
+
+        if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            if not cur.hasSelection() and self._is_cursor_inside_audio(cur):
+                self.split_audio_at_cursor()
+                return
+            super().keyPressEvent(event)
+            c = self.textCursor()
+            c.setBlockFormat(_header_block_format())
+            self.setTextCursor(c)
+            self.setCurrentCharFormat(plain_fmt)
+            return
+
+        txt = event.text()
+        if txt and not (event.modifiers() & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier)):
+            if cur.atBlockEnd():
+                self.setCurrentCharFormat(plain_fmt)
+
+        super().keyPressEvent(event)
+
+    # ------------------------------------------------------------------
+    # Dual-Format Clipboard
+    # ------------------------------------------------------------------
+    def createMimeDataFromSelection(self) -> QMimeData:
+        cur = self.textCursor()
+        mime = QMimeData()
+        if not cur.hasSelection():
+            return mime
+
+        runs = self.extract_runs_from_range(cur.selectionStart(), cur.selectionEnd())
+        clips = reconcile_runs_to_clips(runs, self._clip_meta)
+        if any(c.is_audio for c in clips):
+            mime.setText(format_clips_as_plain_text(clips) or cur.selectedText().replace("\u2029", "\n"))
+            mime.setData(RTVS_CLIP_MIME_TYPE, QByteArray(serialize_clips_payload(clips)))
+        else:
+            mime.setText(cur.selectedText().replace("\u2029", "\n"))
+        return mime
+
+    def insertFromMimeData(self, source: QMimeData) -> None:
+        if source is None:
+            return
+        mime_bytes: Optional[bytes] = None
+        if source.hasFormat(RTVS_CLIP_MIME_TYPE):
+            raw = source.data(RTVS_CLIP_MIME_TYPE)
+            mime_bytes = bytes(raw.data()) if hasattr(raw, "data") else bytes(raw)
+        plain = source.text() if source.hasText() else ""
+        clips, kind = parse_clipboard_content(mime_bytes=mime_bytes, plain_text=plain)
+        if kind == "rtvs_clip" and clips:
+            self.insert_clips_at_cursor(clips)
+            return
+
+        cleaned = str(plain or "").replace("\r\n", "\n").replace("\r", "\n")
+        if cleaned:
+            cur = self.textCursor()
+            cur.beginEditBlock()
+            cur.setBlockFormat(_header_block_format())
+            cur.insertText(cleaned, _plain_narration_format())
+            cur.endEditBlock()
+            self.setTextCursor(cur)
+            self.setCurrentCharFormat(_plain_narration_format())
+
+    # ------------------------------------------------------------------
+    # Active Cursor Inspection & Metadata Updates
+    # ------------------------------------------------------------------
+    def active_audio_info(self) -> Dict[str, Any]:
+        cur = self.textCursor()
+        pos = cur.position()
+        cf = self._char_format_at(pos)
+        if cf is None or not bool(cf.property(PROP_IS_AUDIO)):
+            cf = self._char_format_at(pos - 1)
+        if cf is not None and bool(cf.property(PROP_IS_AUDIO)):
+            cid = str(cf.property(PROP_CLIP_ID) or "")
+            meta = dict(self._clip_meta.get(cid, {}))
+            meta["is_audio"] = True
+            meta["clip_id"] = cid
+            meta["word_start"] = float(cf.property(PROP_WORD_START) or 0.0)
+            meta["word_end"] = float(cf.property(PROP_WORD_END) or 0.0)
+            return meta
+        return {"is_audio": False}
+
+    def _on_cursor_position_changed(self) -> None:
+        self.active_clip_changed.emit(self.active_audio_info())
+
+    def update_clip_metadata(
+        self,
+        clip_id: str,
+        *,
+        track_role: Optional[str] = None,
+        speaker: Optional[str] = None,
+        pad_in: Optional[float] = None,
+        pad_out: Optional[float] = None,
+    ) -> bool:
+        if clip_id not in self._clip_meta:
+            return False
+        meta = self._clip_meta[clip_id]
+        if track_role is not None:
+            meta["track_role"] = str(track_role)
+        if speaker is not None:
+            meta["speaker"] = str(speaker).strip()
+        if pad_in is not None:
+            meta["pad_in"] = max(-60.0, min(30.0, float(pad_in)))
+        if pad_out is not None:
+            meta["pad_out"] = max(-60.0, min(30.0, float(pad_out)))
+
+        self._on_contents_changed()
+        return True
+
+    def rename_speaker_all(self, old_speaker: str, new_speaker: str) -> int:
+        """Rename all audio clips matching `old_speaker` (or active clip if blank) to `new_speaker`."""
+        new_name = str(new_speaker or "").strip()
+        old_norm = str(old_speaker or "").strip().lower()
+        if not new_name:
+            return 0
+        updated = 0
+        for meta in self._clip_meta.values():
+            cur_norm = str(meta.get("speaker") or "").strip().lower()
+            if cur_norm == old_norm:
+                meta["speaker"] = new_name
+                updated += 1
+        if updated:
+            self._on_contents_changed()
+        return updated
+
+    def _prompt_rename_speaker(self, clip_id: str, current_speaker: str) -> None:
+        new_name, ok = QInputDialog.getText(
+            self,
+            "Rename Speaker",
+            "Enter speaker name for all clips by this speaker:",
+            text=current_speaker,
+        )
+        if ok and new_name.strip():
+            if current_speaker.strip():
+                self.rename_speaker_all(current_speaker, new_name.strip())
+            else:
+                self.update_clip_metadata(clip_id, speaker=new_name.strip())
+
+    def contextMenuEvent(self, event) -> None:
+        hit = self._hit_test_header(event.pos())
+        header_entry = hit[1] if (hit is not None and hit[1].get("is_audio")) else None
+
+        if header_entry is not None:
+            menu = QMenu(self)
+        else:
+            menu = self.createStandardContextMenu()
+        main_win = self.window()
+        cur = self.textCursor()
+        if header_entry is None and cur.hasSelection() and hasattr(main_win, "add_to_glossary"):
+            sel_txt = cur.selectedText().replace("\u2029", " ").strip()
+            if sel_txt:
+                menu.addSeparator()
+                gloss_act = QAction("Add Selected Text to Glossary", menu)
+                gloss_act.triggered.connect(lambda _chk=False, t=sel_txt: main_win.add_to_glossary(t))
+                menu.addAction(gloss_act)
+
+        if header_entry is not None:
+            cid = str(header_entry.get("clip_id") or "")
+            meta = dict(self._clip_meta.get(cid, {}))
+            info = {
+                "is_audio": bool(cid),
+                "clip_id": cid,
+                "speaker": str(header_entry.get("speaker") or meta.get("speaker") or ""),
+                "track_role": str(header_entry.get("track_role") or meta.get("track_role") or TRACK_ROLE_INTERVIEW),
+                "word_start": float(header_entry.get("source_start", 0.0)),
+            }
+        else:
+            info = self.active_audio_info()
+
+        if info.get("is_audio"):
+            cid = str(info["clip_id"])
+            cur_spk = str(info.get("speaker") or "")
+            w_start = float(info.get("word_start", 0.0))
+            if header_entry is None:
+                menu.addSeparator()
+
+            ren_act = QAction("Relabel Speaker...", menu)
+            ren_act.triggered.connect(
+                lambda _chk=False, c=cid, s=cur_spk: self.speaker_relabel_requested.emit(c, s, "")
+            )
+            menu.addAction(ren_act)
+
+            # Collect existing project speakers + saved Station Voice Profiles for 1-click assignment
+            existing_spks: List[str] = []
+            seen_spks: set[str] = set()
+            for m in self._clip_meta.values():
+                sn = str(m.get("speaker") or "").strip()
+                if sn and sn.lower() not in seen_spks and sn.lower() != cur_spk.strip().lower():
+                    seen_spks.add(sn.lower())
+                    existing_spks.append(sn)
+            vp_names: List[str] = []
+            try:
+                vp_store = getattr(main_win, "voice_profile_store", None)
+                profiles = vp_store.list_profiles() if vp_store is not None else []
+                for prof in profiles:
+                    p_name = str(getattr(prof, "name", "") or getattr(prof, "speaker_name", "") or "").strip()
+                    if p_name and p_name.lower() not in seen_spks:
+                        seen_spks.add(p_name.lower())
+                        vp_names.append(p_name)
+            except Exception:
+                pass
+
+            if existing_spks or vp_names:
+                assign_menu = menu.addMenu("Assign Speaker / Voice Profile")
+                for spk_name in existing_spks:
+                    s_act = QAction(spk_name, assign_menu)
+                    s_act.triggered.connect(
+                        lambda _chk=False, c=cid, old_s=cur_spk, new_s=spk_name: self.speaker_relabel_requested.emit(
+                            c, old_s, new_s
+                        )
+                    )
+                    assign_menu.addAction(s_act)
+                if existing_spks and vp_names:
+                    assign_menu.addSeparator()
+                for p_name in vp_names:
+                    p_act = QAction(f"{p_name} (Voice Profile)", assign_menu)
+                    p_act.triggered.connect(
+                        lambda _chk=False, c=cid, old_s=cur_spk, new_s=p_name: self.speaker_relabel_requested.emit(
+                            c, old_s, new_s
+                        )
+                    )
+                    assign_menu.addAction(p_act)
+
+            if hasattr(main_win, "open_manage_voice_profiles_dialog"):
+                mvp_act = QAction("Manage Voice Profiles...", menu)
+                mvp_act.triggered.connect(main_win.open_manage_voice_profiles_dialog)
+                menu.addAction(mvp_act)
+
+            menu.addSeparator()
+            play_act = QAction("Play Clip", menu)
+            play_act.triggered.connect(lambda _chk=False, c=cid: self.clip_play_requested.emit(c))
+            menu.addAction(play_act)
+
+            trim_act = QAction("Trim Audio...", menu)
+            trim_act.triggered.connect(lambda _chk=False, c=cid: self.clip_trim_requested.emit(c))
+            menu.addAction(trim_act)
+
+            open_act = QAction("Open Source at Timestamp", menu)
+            open_act.triggered.connect(lambda _chk=False, c=cid, ws=w_start: self.open_source_requested.emit(c, ws))
+            menu.addAction(open_act)
+
+            role_menu = menu.addMenu("Track Role")
+            cur_role = str(info.get("track_role") or TRACK_ROLE_INTERVIEW)
+            for role in VALID_TRACK_ROLES:
+                act = QAction(role, role_menu)
+                act.setCheckable(True)
+                act.setChecked(cur_role == role)
+                act.triggered.connect(
+                    lambda _chk=False, r=role, c=cid: self.clip_role_change_requested.emit(c, r)
+                )
+                role_menu.addAction(act)
+
+            if header_entry is None and self._is_cursor_inside_audio(self.textCursor()):
+                split_act = QAction("Split Clip Here (Insert Narration)", menu)
+                split_act.triggered.connect(self.split_audio_at_cursor)
+                menu.addAction(split_act)
+
+        menu.exec(event.globalPos())

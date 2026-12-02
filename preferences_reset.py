@@ -32,6 +32,7 @@ class RestoreSelectedSettingsDialog(QDialog):
         ("gpu_acceleration", "Hardware / GPU Acceleration", "GPU and DirectML hardware acceleration settings."),
         ("playback_timeline", "Playback & Timeline Display", "Skip duration (5s), waveform visibility, thumbnail strip, and transcript selection mode."),
         ("audio_fades", "Audio Fades & Fade Curve Defaults", "Enable audio fades (disabled), fade audio preview (disabled), default fade-in duration (0.0s), default fade-out duration (1.0s), and default fade curve (linear)."),
+        ("story_builder", "Story Builder Editing & Preview", "Timeline split/delete and drag-cut safety, clip-edge trimming, seam micro-fades (15 ms), waveform resolution (160 peaks/s), default WPM (150), and side-by-side split ratio."),
         ("external_editors", "External Audio & Video Editors", "REAPER Companion bridge integration, take marker styles (sentence cues), speaker item coloring, and WAV clipboard rendering for non-REAPER DAWs."),
         ("detection_diarization", "Story Detection & Diarization Defaults", "Detection basis/mode (Voice), silence gap threshold / speech detection length (3.0s), lead-in padding (0.5s), default expected speakers (auto), speaker estimate prompt (enabled), separation sensitivity (normal), and speaker sample preview length (3.0s)."),
         ("batch_processing", "Batch Processing Tool Options", "Batch tasks (transcribe, diarize, detect stories), output formats, and batch custom directory."),
@@ -523,6 +524,40 @@ class PreferencesResetMixin:
                     lw["reaper_marker_style_combo"].setCurrentIndex(idx_rms)
             if "daw_wav_clipboard_chk" in lw and lw["daw_wav_clipboard_chk"]:
                 lw["daw_wav_clipboard_chk"].setChecked(False)
+
+        # 8d. Story Builder Editing & Preview
+        if "story_builder" in selected_set:
+            from assembly.preferences import reset_story_builder_prefs
+            sb_def = reset_story_builder_prefs(settings_store=self.settings_store)
+            if "sb_enable_split_delete_chk" in lw and lw["sb_enable_split_delete_chk"]:
+                lw["sb_enable_split_delete_chk"].setChecked(bool(sb_def["sb_enable_split_delete"]))
+            if "sb_drag_cut_mode_combo" in lw and lw["sb_drag_cut_mode_combo"]:
+                idx_sb = lw["sb_drag_cut_mode_combo"].findData(sb_def["sb_drag_cut_mode"])
+                if idx_sb >= 0:
+                    lw["sb_drag_cut_mode_combo"].setCurrentIndex(idx_sb)
+            if "sb_enable_edge_drag_chk" in lw and lw["sb_enable_edge_drag_chk"]:
+                lw["sb_enable_edge_drag_chk"].setChecked(bool(sb_def["sb_enable_edge_drag"]))
+            if "sb_confirm_clip_delete_chk" in lw and lw["sb_confirm_clip_delete_chk"]:
+                lw["sb_confirm_clip_delete_chk"].setChecked(bool(sb_def["sb_confirm_clip_delete"]))
+            if "sb_micro_fade_ms_spin" in lw and lw["sb_micro_fade_ms_spin"]:
+                lw["sb_micro_fade_ms_spin"].setValue(int(sb_def["sb_micro_fade_ms"]))
+            if "sb_auto_recover_text_chk" in lw and lw["sb_auto_recover_text_chk"]:
+                lw["sb_auto_recover_text_chk"].setChecked(bool(sb_def["sb_auto_recover_text"]))
+            if "sb_waveform_pps_combo" in lw and lw["sb_waveform_pps_combo"]:
+                idx_pps = lw["sb_waveform_pps_combo"].findData(int(sb_def["sb_waveform_pps"]))
+                if idx_pps >= 0:
+                    lw["sb_waveform_pps_combo"].setCurrentIndex(idx_pps)
+            if "sb_default_wpm_spin" in lw and lw["sb_default_wpm_spin"]:
+                lw["sb_default_wpm_spin"].setValue(int(sb_def["sb_default_wpm"]))
+            if "sb_default_show_source_times_chk" in lw and lw["sb_default_show_source_times_chk"]:
+                lw["sb_default_show_source_times_chk"].setChecked(bool(sb_def["sb_default_show_source_times"]))
+            if "sb_side_by_side_ratio_combo" in lw and lw["sb_side_by_side_ratio_combo"]:
+                idx_rat = lw["sb_side_by_side_ratio_combo"].findData(sb_def["sb_side_by_side_ratio"])
+                if idx_rat >= 0:
+                    lw["sb_side_by_side_ratio_combo"].setCurrentIndex(idx_rat)
+            if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
+                if hasattr(self.story_builder_workspace, "apply_preferences"):
+                    self.story_builder_workspace.apply_preferences()
 
         # 9. Story Detection & Diarization
         if "detection_diarization" in selected_set:

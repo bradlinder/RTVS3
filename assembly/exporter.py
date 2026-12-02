@@ -1,0 +1,462 @@
+"""assembly/exporter.py — Headless Story Builder Multi-Track DAW, Rough-Cut Audio & Script Exporter.
+
+100% headless export engine (zero Qt GUI dependencies) supporting:
+  - Stitched rough-cut WAV / MP3 audio (with optional FFmpeg loudnorm matching)
+  - Non-destructive multi-track REAPER `.rpp` grouped by Track Role (Narration, Interview, Nat Sound)
+  - CMX 3600 `.edl` edit decision list
+  - Non-destructive FCPXML 1.9 `.fcpxml` referencing full original source media
+  - Printable broadcast scripts (`.docx` and `.pdf`)
+"""
+from __future__ import annotations
+
+import os
+import subprocess
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+from xml.sax.saxutils import escape as xml_escape
+
+from .model import (
+    STORY_BUILDER_NAME,
+    TRACK_ROLE_INTERVIEW,
+    TRACK_ROLE_NARRATION,
+    TRACK_ROLE_NAT_SOUND,
+    VALID_TRACK_ROLES,
+    AssemblyClip,
+    AssemblyProject,
+)
+from .preview_renderer import (
+    DEFAULT_PREVIEW_CHANNELS,
+    DEFAULT_PREVIEW_SAMPLE_RATE,
+    build_preview_ffmpeg_command,
+    resolve_playable_preview_segments,
+)
+
+
+def _format_tc_smpte(seconds: float, fps: int = 30) -> str:
+    """Format seconds as HH:MM:SS:FF SMPTE timecode for EDL."""
+    total = max(0.0, float(seconds or 0.0))
+    hours = int(total // 3600)
+    minutes = int((total % 3600) // 60)
+    secs = int(total % 60)
+    frames = int(round((total - int(total)) * fps))
+    if frames >= fps:
+        frames = 0
+        secs += 1
+    return f"{hours:02d}:{minutes:02d}:{secs:02d}:{frames:02d}"
+
+
+def _format_runtime_hms(seconds: float) -> str:
+    total = max(0.0, float(seconds or 0.0))
+    hours = int(total // 3600)
+    minutes = int((total % 3600) // 60)
+    secs = total % 60.0
+    if hours > 0:
+        return f"{hours:02d}:{minutes:02d}:{secs:04.1f}"
+    return f"{minutes:02d}:{secs:04.1f}"
+
+
+def _build_timeline_entries(
+    project: AssemblyProject,
+    base_dir: Optional[Path] = None,
+) -> List[Dict[str, Any]]:
+    """Compute sequential timeline positions for every clip and narration placeholder."""
+    entries: List[Dict[str, Any]] = []
+    cursor = 0.0
+    for idx, clip in enumerate(project.clips):
+        dur = clip.duration(narration_wpm=project.narration_wpm)
+        resolved = clip.resolve_audio_path(base_dir=base_dir) if clip.is_audio else None
+        entries.append(
+            {
+                "index": idx,
+                "clip": clip,
+                "resolved_audio": resolved,
+                "timeline_start": round(cursor, 4),
+                "timeline_end": round(cursor + dur, 4),
+                "duration": round(dur, 4),
+                "source_in": round(clip.effective_start, 4) if clip.is_audio else 0.0,
+                "source_out": round(clip.effective_end, 4) if clip.is_audio else 0.0,
+            }
+        )
+        cursor += dur
+    return entries
+
+
+# ---------------------------------------------------------------------------
+# 1. Stitched Rough-Cut Audio Export (WAV / MP3)
+# ---------------------------------------------------------------------------
+def build_rough_cut_ffmpeg_command(
+    project: AssemblyProject,
+    output_path: Path,
+    *,
+    base_dir: Optional[Path] = None,
+    ffmpeg_exe: str = "ffmpeg",
+    audio_format: str = "wav",
+    normalize_loudness: bool = False,
+    target_lufs: float = -16.0,
+) -> List[str]:
+    """Build an FFmpeg command for stitched rough-cut WAV or MP3 export."""
+    segments, _ = resolve_playable_preview_segments(project.clips, base_dir=base_dir)
+    if not segments:
+        raise ValueError("No playable audio clips found to export.")
+
+    out_path = Path(output_path).expanduser().resolve()
+    fmt = str(audio_format or out_path.suffix.lstrip(".") or "wav").strip().lower()
+    base_cmd = build_preview_ffmpeg_command(
+        segments,
+        output_wav=out_path,
+        ffmpeg_exe=ffmpeg_exe,
+        sample_rate=DEFAULT_PREVIEW_SAMPLE_RATE,
+        channels=DEFAULT_PREVIEW_CHANNELS,
+    )
+
+    if normalize_loudness:
+        fc_idx = base_cmd.index("-filter_complex") + 1
+        fc = base_cmd[fc_idx]
+        map_idx = base_cmd.index("-map") + 1
+        out_label = base_cmd[map_idx].strip("[]")
+        lufs = max(-30.0, min(-8.0, float(target_lufs or -16.0)))
+        base_cmd[fc_idx] = f"{fc};[{out_label}]loudnorm=I={lufs:.1f}:TP=-1.5:LRA=11[norma]"
+        base_cmd[map_idx] = "[norma]"
+
+    if fmt == "mp3":
+        codec_idx = base_cmd.index("-c:a") + 1
+        base_cmd[codec_idx] = "libmp3lame"
+        base_cmd.insert(codec_idx + 1, "-b:a")
+        base_cmd.insert(codec_idx + 2, "192k")
+
+    return base_cmd
+
+
+def export_assembly_rough_cut_audio(
+    project: AssemblyProject,
+    output_path: str | Path,
+    *,
+    base_dir: Optional[Path] = None,
+    ffmpeg_exe: str = "ffmpeg",
+    audio_format: str = "wav",
+    normalize_loudness: bool = False,
+    target_lufs: float = -16.0,
+) -> Path:
+    """Render a stitched rough-cut WAV or MP3 file from all playable clips."""
+    out_path = Path(output_path).expanduser().resolve()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    cmd = build_rough_cut_ffmpeg_command(
+        project,
+        out_path,
+        base_dir=base_dir,
+        ffmpeg_exe=ffmpeg_exe,
+        audio_format=audio_format,
+        normalize_loudness=normalize_loudness,
+        target_lufs=target_lufs,
+    )
+    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if os.name == "nt" else 0
+    res = subprocess.run(cmd, capture_output=True, text=True, creationflags=creationflags)
+    if res.returncode != 0 or not out_path.exists():
+        raise RuntimeError(res.stderr.strip() or f"FFmpeg exited with code {res.returncode}")
+    return out_path
+
+
+# ---------------------------------------------------------------------------
+# 2. Non-Destructive Multi-Track REAPER (.rpp) Export
+# ---------------------------------------------------------------------------
+def _rpp_escape(text: str) -> str:
+    return str(text or "").replace('"', "'").replace("\r", " ").replace("\n", " ").strip()
+
+
+def _reaper_source_type(src_path: Path) -> str:
+    """Map audio/video file extension to Cockos REAPER `<SOURCE ...>` block type."""
+    ext = src_path.suffix.lower()
+    if ext == ".mp3":
+        return "MP3"
+    if ext in (".flac", ".fla"):
+        return "FLAC"
+    if ext in (".ogg", ".oga"):
+        return "VORBIS"
+    if ext == ".opus":
+        return "OPUS"
+    if ext in (".aif", ".aiff"):
+        return "AIFF"
+    if ext in (".m4a", ".mp4", ".aac", ".m4v", ".mov", ".mkv", ".webm", ".avi", ".wma"):
+        return "VIDEO"
+    return "WAVE"
+
+
+def _speaker_track_name(clip: AssemblyClip) -> str:
+    """Return the DAW/NLE track name for a clip: Nat Sound, speaker name, or track role."""
+    if clip.track_role == TRACK_ROLE_NAT_SOUND:
+        return TRACK_ROLE_NAT_SOUND
+    spk = str(clip.speaker or "").strip()
+    return spk if spk else clip.track_role
+
+
+def export_assembly_reaper_rpp(
+    project: AssemblyProject,
+    output_path: str | Path,
+    *,
+    base_dir: Optional[Path] = None,
+) -> Path:
+    """Export a non-destructive multi-track REAPER `.rpp` grouped by speaker (no empty tracks)."""
+    out_path = Path(output_path).expanduser().resolve()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    entries = _build_timeline_entries(project, base_dir=base_dir)
+
+    lines: List[str] = [
+        '<REAPER_PROJECT 0.1 "7.0" 1700000000',
+        "  RIPPLE 0",
+        "  GROUPOVERRIDE 0 0 0",
+        "  AUTOXFADE 1",
+        "  SAMPLERATE 44100 0 0",
+    ]
+
+    marker_id = 1
+    for entry in entries:
+        clip: AssemblyClip = entry["clip"]
+        if clip.is_narration_placeholder:
+            label = _rpp_escape(f"NARRATION: {clip.text[:60]}")
+            lines.append(f'  MARKER {marker_id} {entry["timeline_start"]:.4f} "{label}" 0 0 1 R')
+            marker_id += 1
+
+    # Group audio clips by speaker/track name in first-appearance order (no empty tracks)
+    track_groups: Dict[str, List[Dict[str, Any]]] = {}
+    for entry in entries:
+        clip = entry["clip"]
+        if not clip.is_audio:
+            continue
+        t_name = _speaker_track_name(clip)
+        track_groups.setdefault(t_name, []).append(entry)
+
+    for track_name, group_entries in track_groups.items():
+        lines.append("  <TRACK")
+        lines.append(f'    NAME "{_rpp_escape(track_name)}"')
+        lines.append("    VOLPAN 1 0 -1 -1 1")
+        for entry in group_entries:
+            clip = entry["clip"]
+            src_path = entry["resolved_audio"] or Path(clip.source_audio_abs or clip.source_audio)
+            src_str = str(src_path).replace("\\", "/")
+            src_type = _reaper_source_type(src_path)
+            item_name = _rpp_escape(
+                f"{clip.speaker}: {clip.text[:45]}" if clip.speaker else clip.text[:50] or src_path.name
+            )
+            lines.extend(
+                [
+                    "    <ITEM",
+                    f'      POSITION {entry["timeline_start"]:.4f}',
+                    f'      LENGTH {entry["duration"]:.4f}',
+                    f'      SOFFS {entry["source_in"]:.4f}',
+                    f'      NAME "{item_name}"',
+                    "      FADEIN 1 0.015 0 1 0 0 0",
+                    "      FADEOUT 1 0.015 0 1 0 0 0",
+                    f"      <SOURCE {src_type}",
+                    f'        FILE "{src_str}"',
+                    "      >",
+                    "    >",
+                ]
+            )
+        lines.append("  >")
+
+    lines.append(">")
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return out_path
+
+
+# ---------------------------------------------------------------------------
+# 3. CMX 3600 EDL Export
+# ---------------------------------------------------------------------------
+def export_assembly_edl(
+    project: AssemblyProject,
+    output_path: str | Path,
+    *,
+    base_dir: Optional[Path] = None,
+) -> Path:
+    """Export a CMX 3600 `.edl` referencing full original source media."""
+    out_path = Path(output_path).expanduser().resolve()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    entries = _build_timeline_entries(project, base_dir=base_dir)
+    title = (project.title or f"{STORY_BUILDER_NAME} Sequence").upper()
+
+    lines: List[str] = [f"TITLE: {title}", "FCM: NON-DROP FRAME", ""]
+    edit_num = 1
+    for entry in entries:
+        clip: AssemblyClip = entry["clip"]
+        if not clip.is_audio:
+            lines.append(f"* NARRATION PLACEHOLDER @ {_format_tc_smpte(entry['timeline_start'])}: {clip.text[:80]}")
+            lines.append("")
+            continue
+        src_path = entry["resolved_audio"] or Path(clip.source_audio_abs or clip.source_audio)
+        reel = src_path.stem[:8].upper() or "AX"
+        src_in = _format_tc_smpte(entry["source_in"])
+        src_out = _format_tc_smpte(entry["source_out"])
+        rec_in = _format_tc_smpte(entry["timeline_start"])
+        rec_out = _format_tc_smpte(entry["timeline_end"])
+        lines.append(f"{edit_num:03d}  {reel:<8} AA    C        {src_in} {src_out} {rec_in} {rec_out}")
+        lines.append(f"* FROM CLIP NAME: {src_path.name}")
+        lines.append(f"* TRACK ROLE: {clip.track_role}")
+        if clip.speaker:
+            lines.append(f"* SPEAKER: {clip.speaker}")
+        lines.append("")
+        edit_num += 1
+
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+    return out_path
+
+
+# ---------------------------------------------------------------------------
+# 4. Non-Destructive Multi-Track FCPXML 1.9 Export
+# ---------------------------------------------------------------------------
+def export_assembly_fcpxml(
+    project: AssemblyProject,
+    output_path: str | Path,
+    *,
+    base_dir: Optional[Path] = None,
+) -> Path:
+    """Export a non-destructive multi-track FCPXML 1.9 timeline grouped by Track Role."""
+    out_path = Path(output_path).expanduser().resolve()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    entries = _build_timeline_entries(project, base_dir=base_dir)
+    title = xml_escape(project.title or f"{STORY_BUILDER_NAME} Sequence")
+
+    # Assign lanes sequentially per non-empty speaker/track group
+    track_lanes: Dict[str, int] = {}
+    for entry in entries:
+        if entry["clip"].is_audio:
+            t_name = _speaker_track_name(entry["clip"])
+            if t_name not in track_lanes:
+                track_lanes[t_name] = len(track_lanes) + 1
+
+    # Deduplicate audio assets
+    asset_ids: Dict[str, str] = {}
+    asset_xml: List[str] = []
+    for entry in entries:
+        clip: AssemblyClip = entry["clip"]
+        if not clip.is_audio:
+            continue
+        src_path = entry["resolved_audio"] or Path(clip.source_audio_abs or clip.source_audio)
+        key = str(src_path)
+        if key not in asset_ids:
+            aid = f"r{len(asset_ids) + 2}"
+            asset_ids[key] = aid
+            uri = src_path.as_uri() if src_path.is_absolute() else key
+            asset_xml.append(
+                f'    <asset id="{aid}" name="{xml_escape(src_path.name)}" src="{xml_escape(uri)}" hasAudio="1" audioSources="1" audioChannels="2" audioRate="44100"/>'
+            )
+
+    total_dur = max(0.1, project.total_duration())
+    clip_xml: List[str] = []
+    for entry in entries:
+        clip = entry["clip"]
+        if not clip.is_audio:
+            continue
+        src_path = entry["resolved_audio"] or Path(clip.source_audio_abs or clip.source_audio)
+        aid = asset_ids[str(src_path)]
+        lane = track_lanes.get(_speaker_track_name(clip), 1)
+        name = xml_escape(f"{clip.speaker}: {clip.text[:40]}" if clip.speaker else src_path.name)
+        clip_xml.append(
+            f'            <asset-clip ref="{aid}" lane="{lane}" offset="{entry["timeline_start"]:.3f}s" '
+            f'name="{name}" start="{entry["source_in"]:.3f}s" duration="{entry["duration"]:.3f}s" '
+            f'audioRole="{xml_escape(clip.track_role.lower())}"/>'
+        )
+
+    xml_lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        "<!DOCTYPE fcpxml>",
+        '<fcpxml version="1.9">',
+        "  <resources>",
+        '    <format id="r1" name="FFVideoFormat1080p30" frameDuration="100/3000s" width="1920" height="1080"/>',
+        *asset_xml,
+        "  </resources>",
+        "  <library>",
+        f'    <event name="{title}">',
+        f'      <project name="{title}">',
+        f'        <sequence format="r1" duration="{total_dur:.3f}s" tcStart="0s" tcFormat="NDF">',
+        "          <spine>",
+        f'            <gap name="Timeline" offset="0s" duration="{total_dur:.3f}s">',
+        *clip_xml,
+        "            </gap>",
+        "          </spine>",
+        "        </sequence>",
+        "      </project>",
+        "    </event>",
+        "  </library>",
+        "</fcpxml>",
+    ]
+    out_path.write_text("\n".join(xml_lines) + "\n", encoding="utf-8")
+    return out_path
+
+
+# ---------------------------------------------------------------------------
+# 5. Printable Broadcast Script Exports (DOCX & PDF)
+# ---------------------------------------------------------------------------
+def format_broadcast_script_lines(project: AssemblyProject, base_dir: Optional[Path] = None) -> List[str]:
+    """Build clean broadcast script lines for printable DOCX/PDF/TXT export."""
+    title = project.title or f"Untitled {STORY_BUILDER_NAME}"
+    lines: List[str] = [
+        title.upper(),
+        f"Total Broadcast Runtime: {_format_runtime_hms(project.total_duration())}",
+        "=" * 64,
+        "",
+    ]
+    for idx, clip in enumerate(project.clips, 1):
+        dur = _format_runtime_hms(clip.duration(narration_wpm=project.narration_wpm))
+        if clip.is_audio:
+            src_name = Path(clip.source_audio_abs or clip.source_audio).name
+            header = f"{idx}. [{clip.track_role.upper()}] {clip.speaker or 'SPEAKER'} ({dur} | {src_name} {_format_runtime_hms(clip.effective_start)}-{_format_runtime_hms(clip.effective_end)})"
+        else:
+            header = f"{idx}. [{clip.track_role.upper()} - SCRIPT] {clip.speaker or 'HOST'} (Est. {dur})"
+        lines.append(header)
+        lines.append(clip.text.strip() or "(empty)")
+        lines.append("")
+    return lines
+
+
+def export_assembly_script_docx(
+    project: AssemblyProject,
+    output_path: str | Path,
+    *,
+    base_dir: Optional[Path] = None,
+) -> Path:
+    """Export a formatted printable broadcast script `.docx`."""
+    out_path = Path(output_path).expanduser().resolve()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    from docx import Document
+
+    doc = Document()
+    title = project.title or f"Untitled {STORY_BUILDER_NAME}"
+    doc.add_heading(title, level=1)
+    doc.add_paragraph(f"Total Broadcast Runtime: {_format_runtime_hms(project.total_duration())}")
+
+    for idx, clip in enumerate(project.clips, 1):
+        dur = _format_runtime_hms(clip.duration(narration_wpm=project.narration_wpm))
+        p_head = doc.add_paragraph()
+        run_head = p_head.add_run(
+            f"{idx}. [{clip.track_role.upper()}] {clip.speaker or ('HOST' if clip.is_narration_placeholder else 'SPEAKER')} ({dur})"
+        )
+        run_head.bold = True
+        doc.add_paragraph(clip.text.strip() or "(empty)")
+
+    doc.save(str(out_path))
+    return out_path
+
+
+def export_assembly_script_pdf(
+    project: AssemblyProject,
+    output_path: str | Path,
+    *,
+    base_dir: Optional[Path] = None,
+) -> Path:
+    """Export a formatted printable broadcast script `.pdf` using the core PDF writer."""
+    out_path = Path(output_path).expanduser().resolve()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    from export.pdf import TranscriptPdfWriter
+
+    title = project.title or f"Untitled {STORY_BUILDER_NAME}"
+    writer = TranscriptPdfWriter()
+    writer.add_header(title, f"Total Broadcast Runtime: {_format_runtime_hms(project.total_duration())}")
+    for idx, clip in enumerate(project.clips, 1):
+        dur = _format_runtime_hms(clip.duration(narration_wpm=project.narration_wpm))
+        label = (
+            f"{idx}. [{clip.track_role.upper()}] {clip.speaker or ('HOST' if clip.is_narration_placeholder else 'SPEAKER')} ({dur})"
+        )
+        writer.add_paragraph(label)
+        writer.add_paragraph(clip.text.strip() or "(empty)")
+    out_path.write_bytes(writer.get_pdf_bytes())
+    return out_path

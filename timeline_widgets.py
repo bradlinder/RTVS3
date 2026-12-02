@@ -82,6 +82,10 @@ class TimelineCanvas(QWidget):
     selectionRangeChanged = Signal(object, object)
     storyCreatedFromSelection = Signal(float, float)
     storyClicked = Signal(int)
+    storyDoubleClicked = Signal(int)
+    storyContextMenuRequested = Signal(object, float, int)
+    storyEdgeDragStarted = Signal(int, str)
+    storyEdgeTrimmed = Signal(int, str, float)
 
     RULER_HEIGHT = 24
     EDGE_HANDLE_THRESHOLD = 8
@@ -107,6 +111,23 @@ class TimelineCanvas(QWidget):
         self._fade_drag_start_val = 0.0
         self.show_audio_fades = False
         self.enable_magnetic_snapping = False
+        self.story_builder_mode = False
+        self.sb_enable_edge_drag = True
+        self.sb_drag_cut_mode = "safer"
+        self.narration_markers = []
+        self._sb_drag_start_x = None
+        self._sb_drag_start_t = 0.0
+        self._sb_did_drag = False
+        self._sb_hover_edge = None
+        self._sb_edge_drag = None
+        self._sb_edge_drag_delta = 0.0
+        self._sb_preview_peaks = []
+        self._sb_preview_span_sec = 0.0
+        self._sb_last_preview_peaks = []
+        self._sb_last_preview_span_sec = 0.0
+        self._sb_preview_segments = []
+        self._sb_preview_eff_start = 0.0
+        self._sb_preview_eff_end = 0.0
         self._last_tooltip_text = ""
 
         self.stories = []
@@ -242,6 +263,39 @@ class TimelineCanvas(QWidget):
             self.background_status_text = f"{prefix}{sep.join(labels)}..."
         else:
             self.background_status_text = ""
+
+    def set_sb_edge_preview_data(self, peaks, span_sec: float, segments, eff_start: float, eff_end: float):
+        """Store decoded handle peaks and source transcript segments for live edge-drag preview."""
+        self._sb_preview_peaks = list(peaks or [])
+        self._sb_preview_span_sec = max(0.0, float(span_sec or 0.0))
+        self._sb_preview_segments = list(segments or [])
+        self._sb_preview_eff_start = float(eff_start or 0.0)
+        self._sb_preview_eff_end = float(eff_end or 0.0)
+        self.update()
+
+    def _sb_find_clip_edge(self, pos_x: float, width: int) -> Optional[Tuple[int, str]]:
+        """Disambiguate side-of-seam edge: left of seam = Clip A 'end', right of seam = Clip B 'start'."""
+        if not self.stories or width <= 0:
+            return None
+        thresh = 8.0
+        for idx, st in enumerate(self.stories):
+            x_l = self.time_to_x(st.start, width)
+            x_r = self.time_to_x(st.end, width)
+            if x_r - thresh <= pos_x < x_r:
+                return (idx, "end")
+            if x_l <= pos_x <= x_l + thresh:
+                return (idx, "start")
+        return None
+
+    def mouseDoubleClickEvent(self, event):
+        if getattr(self, "story_builder_mode", False) and event.button() == Qt.MouseButton.LeftButton:
+            t = max(0.0, min(self.duration, self.x_to_time(event.position().x(), self.width())))
+            story_idx = self.find_story_at_time(t)
+            if story_idx is not None:
+                self.storyDoubleClicked.emit(story_idx)
+                event.accept()
+                return
+        super().mouseDoubleClickEvent(event)
 
     def dragEnterEvent(self, event): _handle_media_drag_event(event)
     def dragMoveEvent(self, event): _handle_media_drag_event(event)
@@ -505,6 +559,16 @@ class TimelineCanvas(QWidget):
         # --- RIGHT-CLICK: Drag Selection, Handle Adjustments, or Context Menu ---
         if event.button() == Qt.MouseButton.RightButton:
             curr_t = max(0.0, min(self.duration, self.x_to_time(pos_x, width)))
+            if getattr(self, "story_builder_mode", False):
+                gpos = event.globalPosition().toPoint() if hasattr(event, "globalPosition") else event.globalPos()
+                s_idx = self.find_story_at_time(curr_t)
+                if s_idx is not None:
+                    self.selected_story_indices = [s_idx]
+                    self.storyClicked.emit(s_idx)
+                    self.update()
+                self.storyContextMenuRequested.emit(gpos, curr_t, s_idx if s_idx is not None else -1)
+                event.accept()
+                return
             self._right_down_x = pos_x
             self._right_drag_moved = False
             self._right_started_new_selection = False
@@ -548,6 +612,29 @@ class TimelineCanvas(QWidget):
         # Use right-click + drag on handles or the Set Story Start/End buttons.
         if event.button() == Qt.MouseButton.LeftButton:
             time = max(0, min(self.duration, self.x_to_time(pos_x, width)))
+            if getattr(self, "story_builder_mode", False):
+                edge = self._sb_find_clip_edge(pos_x, width) if getattr(self, "sb_enable_edge_drag", True) else None
+                if edge is not None:
+                    self._sb_preview_peaks = []
+                    self._sb_preview_span_sec = 0.0
+                    self._sb_preview_segments = []
+                    self._sb_edge_drag = (edge[0], edge[1], pos_x)
+                    self._sb_edge_drag_delta = 0.0
+                    self.setCursor(Qt.CursorShape.SizeHorCursor)
+                    self.storyEdgeDragStarted.emit(edge[0], edge[1])
+                    self.update()
+                    event.accept()
+                    return
+                self._sb_drag_start_x = pos_x
+                self._sb_drag_start_t = time
+                self._sb_did_drag = False
+                self.is_left_down = True
+                self.is_scrubbing = False
+                self.position = time
+                self.positionClicked.emit(time)
+                self.update()
+                event.accept()
+                return
             self.position = time
             self.is_left_down = True
             self.is_scrubbing = True
@@ -580,6 +667,62 @@ class TimelineCanvas(QWidget):
                 event.accept()
                 return
             self._last_drag_throttle_time = now
+
+        if getattr(self, "story_builder_mode", False):
+            if self._sb_edge_drag is not None:
+                e_idx, e_side, orig_x = self._sb_edge_drag
+                delta_sec = ((pos_x - orig_x) / max(1, width)) * self.visible_duration()
+                self._sb_edge_drag_delta = delta_sec
+                lbl = getattr(self.stories[e_idx], "title", "Clip") if 0 <= e_idx < len(self.stories) else "Clip"
+                side_txt = "End" if e_side == "end" else "Start"
+                is_ext = (e_side == "start" and delta_sec < -0.02) or (e_side == "end" and delta_sec > 0.02)
+                tip = f"{lbl} ({side_txt}): {delta_sec:+.2f}s"
+                if is_ext and self._sb_preview_segments:
+                    if e_side == "start":
+                        r_s = max(0.0, self._sb_preview_eff_start + delta_sec)
+                        r_e = self._sb_preview_eff_start
+                    else:
+                        r_s = self._sb_preview_eff_end
+                        r_e = self._sb_preview_eff_end + delta_sec
+                    try:
+                        from assembly.source_bin import extract_transcript_snippet
+                        snip, _spk, _w = extract_transcript_snippet({"segments": self._sb_preview_segments}, r_s, r_e)
+                        if snip:
+                            tip += f' — recovering: "{snip[:60]}"'
+                    except Exception:
+                        pass
+                elif (e_side == "start" and delta_sec > 0.02) or (e_side == "end" and delta_sec < -0.02):
+                    tip += " (trimming)"
+                QToolTip.showText(event.globalPosition().toPoint(), tip, self)
+                self.update()
+                event.accept()
+                return
+            if self.is_left_down:
+                if (
+                    getattr(self, "sb_drag_cut_mode", "safer") != "disabled"
+                    and self._sb_drag_start_x is not None
+                    and abs(pos_x - self._sb_drag_start_x) >= self.DRAG_PIXEL_THRESHOLD
+                ):
+                    self._sb_did_drag = True
+                    cur_t = max(0.0, min(self.duration, self.x_to_time(pos_x, width)))
+                    self.selection_start = min(self._sb_drag_start_t, cur_t)
+                    self.selection_end = max(self._sb_drag_start_t, cur_t)
+                    self.selectionRangeChanged.emit(self.selection_start, self.selection_end)
+                    self.update()
+                event.accept()
+                return
+            hover = self._sb_find_clip_edge(pos_x, width)
+            if hover != self._sb_hover_edge:
+                self._sb_hover_edge = hover
+                if hover is not None:
+                    self.setCursor(Qt.CursorShape.SizeHorCursor)
+                    h_idx, h_side = hover
+                    lbl = getattr(self.stories[h_idx], "title", "Clip") if 0 <= h_idx < len(self.stories) else "Clip"
+                    side_txt = "End" if h_side == "end" else "Start"
+                    QToolTip.showText(event.globalPosition().toPoint(), f"Trim/Extend {lbl} ({side_txt})", self)
+                else:
+                    self.unsetCursor()
+                self.update()
 
         if self.is_panning:
             dx = pos_x - self.pan_start_x
@@ -765,6 +908,38 @@ class TimelineCanvas(QWidget):
 
         # --- LEFT-CLICK RELEASE: Finalize Audio Scrubbing ---
         if event.button() == Qt.MouseButton.LeftButton:
+            if getattr(self, "story_builder_mode", False) and self._sb_edge_drag is not None:
+                e_idx, e_side, _orig_x = self._sb_edge_drag
+                delta = float(self._sb_edge_drag_delta)
+                self._sb_last_preview_peaks = list(self._sb_preview_peaks or [])
+                self._sb_last_preview_span_sec = float(self._sb_preview_span_sec or 0.0)
+                self._sb_edge_drag = None
+                self._sb_edge_drag_delta = 0.0
+                self._sb_preview_peaks = []
+                self._sb_preview_segments = []
+                self.unsetCursor()
+                self.update()
+                if abs(delta) >= 0.02:
+                    self.storyEdgeTrimmed.emit(e_idx, e_side, delta)
+                event.accept()
+                return
+            if getattr(self, "story_builder_mode", False) and self.is_left_down:
+                self.is_left_down = False
+                if not self._sb_did_drag:
+                    self.selection_start = None
+                    self.selection_end = None
+                    self.selectionRangeChanged.emit(None, None)
+                    self.positionClicked.emit(self._sb_drag_start_t)
+                    story_idx = self.find_story_at_time(self._sb_drag_start_t)
+                    self.selected_story_indices = [story_idx] if story_idx is not None else []
+                    if story_idx is not None:
+                        self.storyClicked.emit(story_idx)
+                    self.update()
+                elif self.selection_start is not None and self.selection_end is not None:
+                    self.selectionRangeChanged.emit(self.selection_start, self.selection_end)
+                    self.update()
+                event.accept()
+                return
             if self.is_left_down:
                 self.is_left_down = False
                 self.is_scrubbing = False
@@ -795,6 +970,21 @@ class TimelineCanvas(QWidget):
             fn = getattr(tview, fn_name, None)
             if fn and fn():
                 event.accept()
+                return
+
+        if getattr(self, "story_builder_mode", False):
+            if event.matches(QKeySequence.StandardKey.Undo):
+                if hasattr(main_win, "_trigger_undo"):
+                    main_win._trigger_undo()
+                    event.accept()
+                    return
+            if event.matches(QKeySequence.StandardKey.Redo):
+                if hasattr(main_win, "_trigger_redo"):
+                    main_win._trigger_redo()
+                    event.accept()
+                    return
+            if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace, Qt.Key.Key_Escape):
+                super().keyPressEvent(event)
                 return
 
         undo_stack = getattr(main_win, "undo_stack", None)
@@ -942,6 +1132,10 @@ class TimelineWidget(QWidget):
         self.selectionRangeChanged = self.canvas.selectionRangeChanged
         self.storyCreatedFromSelection = self.canvas.storyCreatedFromSelection
         self.storyClicked = self.canvas.storyClicked
+        self.storyDoubleClicked = self.canvas.storyDoubleClicked
+        self.storyContextMenuRequested = self.canvas.storyContextMenuRequested
+        self.storyEdgeDragStarted = self.canvas.storyEdgeDragStarted
+        self.storyEdgeTrimmed = self.canvas.storyEdgeTrimmed
 
         self.is_internal_scrollbar_update = False
         self.update_scrollbar_range()
@@ -953,6 +1147,39 @@ class TimelineWidget(QWidget):
     def set_background_generation_active(self, task_name: str, active: bool):
         if hasattr(self, "canvas") and hasattr(self.canvas, "set_background_generation_active"):
             self.canvas.set_background_generation_active(task_name, active)
+
+    def set_sb_edge_preview_data(self, peaks, span_sec: float, segments, eff_start: float, eff_end: float):
+        """Store decoded handle peaks and source transcript segments for live edge-drag preview."""
+        self._sb_preview_peaks = list(peaks or [])
+        self._sb_preview_span_sec = max(0.0, float(span_sec or 0.0))
+        self._sb_preview_segments = list(segments or [])
+        self._sb_preview_eff_start = float(eff_start or 0.0)
+        self._sb_preview_eff_end = float(eff_end or 0.0)
+        self.update()
+
+    def _sb_find_clip_edge(self, pos_x: float, width: int) -> Optional[Tuple[int, str]]:
+        """Disambiguate side-of-seam edge: left of seam = Clip A 'end', right of seam = Clip B 'start'."""
+        if not self.stories or width <= 0:
+            return None
+        thresh = 8.0
+        for idx, st in enumerate(self.stories):
+            x_l = self.time_to_x(st.start, width)
+            x_r = self.time_to_x(st.end, width)
+            if x_r - thresh <= pos_x < x_r:
+                return (idx, "end")
+            if x_l <= pos_x <= x_l + thresh:
+                return (idx, "start")
+        return None
+
+    def mouseDoubleClickEvent(self, event):
+        if getattr(self, "story_builder_mode", False) and event.button() == Qt.MouseButton.LeftButton:
+            t = max(0.0, min(self.duration, self.x_to_time(event.position().x(), self.width())))
+            story_idx = self.find_story_at_time(t)
+            if story_idx is not None:
+                self.storyDoubleClicked.emit(story_idx)
+                event.accept()
+                return
+        super().mouseDoubleClickEvent(event)
 
     def dragEnterEvent(self, event): _handle_media_drag_event(event)
     def dragMoveEvent(self, event): _handle_media_drag_event(event)

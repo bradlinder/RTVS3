@@ -336,10 +336,21 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
         rect_start = max(0, start_x)
         rect_end = min(width, end_x)
 
-        painter.fillRect(
-            QRectF(rect_start, canvas.RULER_HEIGHT, max(1, rect_end - rect_start), waveform_height),
-            canvas.tokens.story_segment_brush(index, is_selected=is_selected),
-        )
+        sb_hex = getattr(story, "sb_speaker_color", None) if getattr(canvas, "story_builder_mode", False) else None
+        seg_rect = QRectF(rect_start, canvas.RULER_HEIGHT, max(1, rect_end - rect_start), waveform_height)
+        if sb_hex:
+            base_c = QColor(str(sb_hex))
+            fill_c = QColor(base_c.red(), base_c.green(), base_c.blue(), 62 if is_selected else 34)
+            painter.fillRect(seg_rect, fill_c)
+            painter.fillRect(
+                QRectF(rect_start, canvas.RULER_HEIGHT, max(1, rect_end - rect_start), 3.0),
+                QColor(base_c.red(), base_c.green(), base_c.blue(), 220 if is_selected else 160),
+            )
+        else:
+            painter.fillRect(
+                seg_rect,
+                canvas.tokens.story_segment_brush(index, is_selected=is_selected),
+            )
 
         # --- Audio Fade Ramps & Envelope Visualization ---
         if getattr(canvas, "show_audio_fades", False):
@@ -452,3 +463,72 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
 
         painter.setPen(canvas.tokens.color(canvas.tokens.status_banner_text))
         painter.drawText(badge_rect, Qt.AlignmentFlag.AlignCenter, canvas.background_status_text)
+
+    if getattr(canvas, "story_builder_mode", False):
+        vis_start = float(getattr(canvas, "scroll_offset", 0.0) or 0.0)
+        vis_end = vis_start + float(canvas.visible_duration())
+        for t_sec, label in getattr(canvas, "narration_markers", []) or []:
+            if vis_start <= t_sec <= vis_end:
+                mx = int(canvas.time_to_x(t_sec, width))
+                pen = QPen(QColor("#7ee787"), 1.5, Qt.PenStyle.DashLine)
+                painter.setPen(pen)
+                painter.drawLine(mx, canvas.RULER_HEIGHT, mx, height - 2)
+                painter.setFont(canvas.font())
+                painter.drawText(mx + 4, canvas.RULER_HEIGHT + 14, str(label))
+        if canvas.hasFocus():
+            painter.setPen(QPen(QColor("#58a6ff"), 1.5))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawRect(0, 0, max(0, width - 1), max(0, height - 1))
+
+        active_edge = getattr(canvas, "_sb_edge_drag", None) or getattr(canvas, "_sb_hover_edge", None)
+        if active_edge is not None:
+            e_idx, e_side = active_edge[0], active_edge[1]
+            if 0 <= e_idx < len(canvas.stories):
+                st = canvas.stories[e_idx]
+                col = QColor("#50B87A") if e_side == "start" else QColor("#E06C75")
+                bx = int(canvas.time_to_x(st.start if e_side == "start" else st.end, width))
+                rect_x = bx if e_side == "start" else max(0, bx - 4)
+                painter.fillRect(rect_x, canvas.RULER_HEIGHT, 4, max(4, height - canvas.RULER_HEIGHT), col)
+                if getattr(canvas, "_sb_edge_drag", None) is not None:
+                    delta = float(getattr(canvas, "_sb_edge_drag_delta", 0.0) or 0.0)
+                    edge_t = st.start if e_side == "start" else st.end
+                    target_t = edge_t + delta
+                    x_edge = int(canvas.time_to_x(edge_t, width))
+                    x_target = int(canvas.time_to_x(target_t, width))
+                    y0 = canvas.RULER_HEIGHT
+                    h_body = max(8, height - y0)
+                    is_trim = (e_side == "start" and delta > 0.01) or (e_side == "end" and delta < -0.01)
+                    is_ext = (e_side == "start" and delta < -0.01) or (e_side == "end" and delta > 0.01)
+
+                    if is_trim:
+                        rx = min(x_edge, x_target)
+                        rw = max(2, abs(x_target - x_edge))
+                        painter.fillRect(rx, y0, rw, h_body, QColor(224, 108, 117, 92))
+                        painter.setPen(QPen(QColor("#E06C75"), 1.5, Qt.PenStyle.DashLine))
+                        painter.drawLine(x_target, y0, x_target, height - 2)
+                        painter.drawText(rx + 4, y0 + 14, f"-{abs(delta):.2f}s")
+                    elif is_ext:
+                        zw = max(2, abs(x_target - x_edge))
+                        zx = x_edge if e_side == "end" else max(0, x_edge - zw)
+                        painter.fillRect(zx, y0, zw, h_body, QColor(24, 26, 32, 220))
+                        painter.fillRect(zx, y0, zw, h_body, QColor(80, 184, 122, 58))
+                        peaks = getattr(canvas, "_sb_preview_peaks", []) or []
+                        span = float(getattr(canvas, "_sb_preview_span_sec", 0.0) or 0.0)
+                        if peaks and span > 0.0:
+                            frac = min(1.0, abs(delta) / span)
+                            n_take = max(1, int(len(peaks) * frac))
+                            sub_p = peaks[-n_take:] if e_side == "start" else peaks[:n_take]
+                            mid_y = y0 + h_body / 2.0
+                            bw = max(1.0, zw / max(1, len(sub_p)))
+                            for pi, amp in enumerate(sub_p):
+                                bh = max(2.0, float(amp) * (h_body * 0.78))
+                                painter.fillRect(
+                                    int(zx + pi * bw),
+                                    int(mid_y - bh / 2.0),
+                                    max(1, int(bw)),
+                                    int(bh),
+                                    QColor("#7ee787"),
+                                )
+                        painter.setPen(QPen(QColor("#50B87A"), 1.5, Qt.PenStyle.DashLine))
+                        painter.drawLine(x_target, y0, x_target, height - 2)
+                        painter.drawText(zx + 4, y0 + 14, f"+{abs(delta):.2f}s")

@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QSplitter,
+    QStackedWidget,
     QStatusBar,
     QTextEdit,
     QToolButton,
@@ -59,8 +60,30 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
     """Mixin class providing UI construction, menu assembly, and UI event binding."""
     def build_ui(self):
         """Build and assemble all central widgets, layouts, and panels."""
-        central_widget = QWidget(self)
-        self.setCentralWidget(central_widget)
+        self.workspace_stack = QStackedWidget(self)
+        self.setCentralWidget(self.workspace_stack)
+
+        central_widget = QWidget(self.workspace_stack)
+        self.standard_workspace = central_widget
+        self.workspace_stack.addWidget(central_widget)
+
+        from assembly.canvas_widget import StoryBuilderWorkspace
+        self.story_builder_workspace = StoryBuilderWorkspace(self.workspace_stack)
+        self.story_builder_workspace.project_modified.connect(
+            lambda reason: getattr(self, "_on_story_builder_modified", lambda _r: None)(reason)
+        )
+        self.story_builder_workspace.open_source_requested.connect(
+            lambda path, sec: getattr(self, "open_source_at_timestamp", lambda _p, _s: None)(path, sec)
+        )
+        self.story_builder_workspace.undo_stack.canUndoChanged.connect(
+            lambda _avail: getattr(self, "_sync_undo_redo_actions", lambda: None)()
+        )
+        self.story_builder_workspace.undo_stack.canRedoChanged.connect(
+            lambda _avail: getattr(self, "_sync_undo_redo_actions", lambda: None)()
+        )
+        self.workspace_stack.addWidget(self.story_builder_workspace)
+        self.workspace_stack.setCurrentIndex(0)
+
         main_layout = QVBoxLayout(central_widget)
         main_layout.setContentsMargins(8, 8, 8, 8)
         main_layout.setSpacing(6)

@@ -26,6 +26,7 @@ from preferences_tabs_media import (
     build_cleanup_tab, build_youtube_tab
 )
 from preferences_tab_daw import build_external_editors_tab
+from preferences_tab_story_builder import build_story_builder_tab
 
 logger = logging.getLogger(__name__)
 
@@ -143,8 +144,8 @@ class PreferencesDialogMixin(PreferencesResetMixin):
         cat_list.setFixedWidth(175)
         categories = [
             "General", "Keyboard Shortcuts", "Audio Settings", "Updates & GitHub",
-            "AI Models", "GPU Acceleration", "Playback & Timeline", "External Audio & Video Editors",
-            "Detection", "Batch Processing", "Cleanup Data"
+            "AI Models", "GPU Acceleration", "Playback & Timeline", "Story Builder",
+            "External Audio & Video Editors", "Detection", "Batch Processing", "Cleanup Data"
         ]
         show_wp = hasattr(self, "plugin_manager") and self.plugin_manager and self.plugin_manager.is_plugin_enabled("wordpress")
         show_yt = hasattr(self, "plugin_manager") and self.plugin_manager and self.plugin_manager.is_plugin_enabled("youtube")
@@ -212,6 +213,7 @@ class PreferencesDialogMixin(PreferencesResetMixin):
 
         # Build Media & Processing Tabs
         stack.addWidget(_wrap_page_scroll(build_playback_timeline_tab(self, dialog, live_widgets, _add_custom_defaults_btn)))
+        stack.addWidget(_wrap_page_scroll(build_story_builder_tab(self, dialog, live_widgets, _add_custom_defaults_btn)))
         stack.addWidget(_wrap_page_scroll(build_external_editors_tab(self, dialog, live_widgets, _add_custom_defaults_btn)))
         stack.addWidget(_wrap_page_scroll(build_detection_tab(self, dialog, live_widgets, _add_custom_defaults_btn)))
         stack.addWidget(_wrap_page_scroll(build_batch_tab(self, dialog, live_widgets, _add_custom_defaults_btn)))
@@ -761,6 +763,26 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                 self.settings_store.setValue("reaper_include_word_markers", "true" if style_val == "sentences" else "false")
             if daw_wav_clipboard_chk:
                 self.settings_store.setValue("daw_wav_clipboard", "true" if daw_wav_clipboard_chk.isChecked() else "false")
+
+            # Save Story Builder preferences
+            if "sb_enable_split_delete_chk" in live_widgets:
+                from assembly.preferences import save_story_builder_prefs
+                sb_payload = {
+                    "sb_enable_split_delete": live_widgets["sb_enable_split_delete_chk"].isChecked(),
+                    "sb_drag_cut_mode": str(live_widgets["sb_drag_cut_mode_combo"].currentData() or "safer"),
+                    "sb_enable_edge_drag": live_widgets["sb_enable_edge_drag_chk"].isChecked(),
+                    "sb_confirm_clip_delete": live_widgets["sb_confirm_clip_delete_chk"].isChecked(),
+                    "sb_micro_fade_ms": int(live_widgets["sb_micro_fade_ms_spin"].value()),
+                    "sb_auto_recover_text": live_widgets["sb_auto_recover_text_chk"].isChecked(),
+                    "sb_waveform_pps": int(live_widgets["sb_waveform_pps_combo"].currentData() or 160),
+                    "sb_default_wpm": int(live_widgets["sb_default_wpm_spin"].value()),
+                    "sb_default_show_source_times": live_widgets["sb_default_show_source_times_chk"].isChecked(),
+                    "sb_side_by_side_ratio": str(live_widgets["sb_side_by_side_ratio_combo"].currentData() or "50_50"),
+                }
+                save_story_builder_prefs(sb_payload, settings_store=self.settings_store)
+                if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
+                    if hasattr(self.story_builder_workspace, "apply_preferences"):
+                        self.story_builder_workspace.apply_preferences()
 
             # Save Detection
             det_mode_combo = live_widgets.get("det_mode_combo")

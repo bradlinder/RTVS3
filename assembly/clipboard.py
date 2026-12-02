@@ -1,0 +1,380 @@
+"""assembly/clipboard.py — Dual-Format OS Clipboard & Smart Paste Engine.
+
+Writes both `text/plain` (human-readable fallback for external apps) and
+`application/x-rtvs-clip+json` (lossless clip metadata payload) to the OS
+clipboard, and performs Smart Paste when reading:
+  - RTVS clip JSON payload -> restores full AssemblyClip objects by value.
+  - Plain text only (e.g., copied from Word, Google Docs, or browser) ->
+    auto-converts into an editable Narration / Script placeholder card.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from .model import (
+    CLIP_TYPE_AUDIO,
+    CLIP_TYPE_NARRATION,
+    DEFAULT_NARRATION_WPM,
+    TRACK_ROLE_INTERVIEW,
+    TRACK_ROLE_NARRATION,
+    AssemblyClip,
+    make_portable_path,
+)
+
+RTVS_CLIP_MIME_TYPE = "application/x-rtvs-clip+json"
+CLIPBOARD_SCHEMA_VERSION = 1
+
+
+def _format_timestamp_short(seconds: float) -> str:
+    total = max(0.0, float(seconds or 0.0))
+    hours = int(total // 3600)
+    minutes = int((total % 3600) // 60)
+    secs = total % 60.0
+    if hours > 0:
+        return f"{hours:02d}:{minutes:02d}:{secs:06.3f}"
+    return f"{minutes:02d}:{secs:06.3f}"
+
+
+def build_clip_from_transcript_selection(
+    *,
+    source_audio: str | Path,
+    start: float,
+    end: float,
+    text: str,
+    speaker: str = "",
+    words: Optional[List[Dict[str, Any]]] = None,
+    source_project: Optional[str | Path] = None,
+    track_role: str = TRACK_ROLE_INTERVIEW,
+    pad_in: float = 0.0,
+    pad_out: float = 0.0,
+) -> AssemblyClip:
+    """Create a self-contained AssemblyClip from a standard project's transcript selection."""
+    _, abs_audio = make_portable_path(source_audio)
+    _, abs_proj = make_portable_path(source_project) if source_project else ("", "")
+    start_f = max(0.0, float(start or 0.0))
+    end_f = max(start_f, float(end or start_f))
+    return AssemblyClip(
+        clip_type=CLIP_TYPE_AUDIO,
+        source_audio=abs_audio,
+        source_audio_abs=abs_audio,
+        source_project=abs_proj,
+        source_project_abs=abs_proj,
+        start=start_f,
+        end=end_f,
+        speaker=str(speaker or "").strip(),
+        text=str(text or "").strip(),
+        words=list(words or []),
+        track_role=track_role,
+        pad_in=float(pad_in or 0.0),
+        pad_out=float(pad_out or 0.0),
+    )
+
+
+def _norm_tok(tok: str) -> str:
+    return re.sub(r"[^\w']", "", str(tok or "").lower())
+
+
+def _align_words_to_plain_text(
+    candidate_words: List[Dict[str, Any]],
+    plain_text: str,
+    st: float,
+    en: float,
+) -> List[Dict[str, Any]]:
+    """Align `candidate_words` strictly to the user's highlighted `plain_text`."""
+    if not candidate_words:
+        return []
+    cleaned_plain = re.sub(r"^\s*(?:\[\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?\]\s*)?(?:[^:\n]{1,40}:\s*)?", "", str(plain_text or ""))
+    sel_tokens = [_norm_tok(t) for t in re.findall(r"\S+", cleaned_plain)]
+    sel_tokens = [t for t in sel_tokens if t]
+    cand_norms = [_norm_tok(w.get("word") if w.get("word") is not None else w.get("text", "")) for w in candidate_words]
+
+    if sel_tokens:
+        n_sel = len(sel_tokens)
+        n_cand = len(cand_norms)
+        # 1. Exact contiguous subsequence match (closest to [st, en])
+        best_slice: Optional[Tuple[int, int]] = None
+        best_dist = float("inf")
+        for i in range(0, max(0, n_cand - n_sel + 1)):
+            if cand_norms[i : i + n_sel] == sel_tokens:
+                ws = float(candidate_words[i].get("start", st) or st)
+                we = float(candidate_words[i + n_sel - 1].get("end", en) or en)
+                dist = abs(ws - st) + abs(we - en)
+                if dist < best_dist:
+                    best_dist = dist
+                    best_slice = (i, i + n_sel)
+        if best_slice is not None:
+            return candidate_words[best_slice[0] : best_slice[1]]
+
+        # 2. Tightest span from first matching token to last matching token
+        first_tok, last_tok = sel_tokens[0], sel_tokens[-1]
+        best_len_diff = float("inf")
+        for i, ct in enumerate(cand_norms):
+            if ct != first_tok:
+                continue
+            for j in range(i, n_cand):
+                if cand_norms[j] == last_tok:
+                    span_len = j - i + 1
+                    len_diff = abs(span_len - n_sel)
+                    if len_diff < best_len_diff:
+                        best_len_diff = len_diff
+                        best_slice = (i, j + 1)
+        if best_slice is not None and best_len_diff <= max(3, n_sel // 2):
+            return candidate_words[best_slice[0] : best_slice[1]]
+
+    # 3. Fallback: strict word midpoint inside [st, en]
+    mid_filtered = [
+        w for w in candidate_words
+        if st <= (float(w.get("start", 0.0) or 0.0) + float(w.get("end", 0.0) or 0.0)) * 0.5 <= en
+    ]
+    return mid_filtered if mid_filtered else candidate_words
+
+
+def extract_clip_from_main_window(
+    main_win: Any,
+    start_sec: float,
+    end_sec: float,
+    plain_text: str,
+) -> Optional[AssemblyClip]:
+    """Build an AssemblyClip from a standard-project selection, snapping to word bounds and resolving speaker."""
+    audio_file = getattr(main_win, "audio_file", None)
+    if not audio_file:
+        return None
+
+    st = max(0.0, float(start_sec or 0.0))
+    en = max(st, float(end_sec or st))
+
+    candidate_words: List[Dict[str, Any]] = []
+    best_seg_idx: Optional[int] = None
+    best_seg: Optional[Dict[str, Any]] = None
+    best_overlap = 0.0
+
+    transcript = getattr(main_win, "transcript", None)
+    if isinstance(transcript, dict):
+        for idx, seg in enumerate(transcript.get("segments") or []):
+            if not isinstance(seg, dict):
+                continue
+            seg_s = float(seg.get("start", 0.0) or 0.0)
+            seg_e = float(seg.get("end", 0.0) or 0.0)
+            if seg_e < st - 0.5:
+                continue
+            if seg_s > en + 0.5:
+                break
+            ov = min(en, seg_e) - max(st, seg_s)
+            if ov > best_overlap:
+                best_overlap = ov
+                best_seg_idx = idx
+                best_seg = seg
+            for w in seg.get("words") or []:
+                if isinstance(w, dict):
+                    ws = float(w.get("start", 0.0) or 0.0)
+                    we = float(w.get("end", ws) or ws)
+                    if we >= st - 0.5 and ws <= en + 0.5:
+                        candidate_words.append(dict(w))
+
+    clip_words = _align_words_to_plain_text(candidate_words, plain_text, st, en)
+
+    # Snap boundaries to first/last selected word to eliminate trailing segment silence/crosstalk
+    snapped_start = st
+    snapped_end = en
+    if clip_words:
+        w_first = float(clip_words[0].get("start", st) or st)
+        w_last = float(clip_words[-1].get("end", en) or en)
+        if w_last > w_first + 0.02:
+            snapped_start = w_first
+            snapped_end = w_last
+
+    # Resolve speaker: segment_speaker_overrides -> segment['speaker'] -> 2-arg speaker_at_time(start, end)
+    raw_spk = None
+    overrides = getattr(main_win, "segment_speaker_overrides", None)
+    if isinstance(overrides, dict) and best_seg_idx is not None:
+        raw_spk = overrides.get(best_seg_idx) or overrides.get(str(best_seg_idx))
+    if not raw_spk and isinstance(best_seg, dict):
+        raw_spk = best_seg.get("speaker")
+    if not raw_spk and hasattr(main_win, "speaker_at_time"):
+        try:
+            raw_spk = main_win.speaker_at_time(snapped_start, snapped_end)
+        except Exception:
+            raw_spk = None
+
+    speaker = ""
+    if raw_spk:
+        if hasattr(main_win, "display_speaker"):
+            try:
+                speaker = str(main_win.display_speaker(raw_spk) or "")
+            except Exception:
+                speaker = str(raw_spk)
+        elif isinstance(getattr(main_win, "speaker_names", None), dict):
+            speaker = str(main_win.speaker_names.get(raw_spk, raw_spk) or "")
+        else:
+            speaker = str(raw_spk)
+
+    clean_text = " ".join(str(w.get("word") or w.get("text") or "").strip() for w in clip_words).strip() or plain_text
+
+    return build_clip_from_transcript_selection(
+        source_audio=audio_file,
+        source_project=getattr(main_win, "project_file", None),
+        start=snapped_start,
+        end=snapped_end,
+        text=clean_text,
+        speaker=speaker,
+        words=clip_words,
+    )
+
+
+def format_clips_as_plain_text(clips: Sequence[AssemblyClip]) -> str:
+    """Format clips as clean plain text for pasting into external editors."""
+    blocks: List[str] = []
+    for clip in clips:
+        text = str(clip.text or "").strip()
+        if clip.is_audio:
+            ts = f"[{_format_timestamp_short(clip.start)} - {_format_timestamp_short(clip.end)}]"
+            prefix = f"{ts} {clip.speaker}:" if clip.speaker else ts
+            blocks.append(f"{prefix} {text}".strip())
+        else:
+            if clip.speaker:
+                blocks.append(f"{clip.speaker}: {text}".strip())
+            elif text:
+                blocks.append(text)
+    return "\n\n".join(b for b in blocks if b)
+
+
+def serialize_clips_payload(clips: Sequence[AssemblyClip]) -> bytes:
+    """Serialize one or more AssemblyClip objects into UTF-8 JSON bytes for the custom MIME type."""
+    payload = {
+        "schema": CLIPBOARD_SCHEMA_VERSION,
+        "kind": "rtvs_assembly_clips",
+        "clips": [clip.to_dict(base_dir=None) for clip in clips],
+    }
+    return json.dumps(payload, ensure_ascii=False).encode("utf-8")
+
+
+def deserialize_clips_payload(raw: bytes | bytearray | str | None) -> List[AssemblyClip]:
+    """Parse UTF-8 JSON bytes/string from `application/x-rtvs-clip+json` into AssemblyClip list.
+
+    Assigns fresh clip IDs so pasting the same clip multiple times creates
+    distinct editable instances.
+    """
+    if not raw:
+        return []
+    try:
+        if isinstance(raw, (bytes, bytearray)):
+            text = bytes(raw).decode("utf-8")
+        else:
+            text = str(raw)
+        data = json.loads(text)
+    except Exception:
+        return []
+
+    raw_clips: List[Dict[str, Any]] = []
+    if isinstance(data, dict):
+        if data.get("kind") == "rtvs_assembly_clips" and isinstance(data.get("clips"), list):
+            raw_clips = [c for c in data["clips"] if isinstance(c, dict)]
+        elif "source_audio" in data or "clip_type" in data:
+            raw_clips = [data]
+    elif isinstance(data, list):
+        raw_clips = [c for c in data if isinstance(c, dict)]
+
+    result: List[AssemblyClip] = []
+    for entry in raw_clips:
+        try:
+            cloned = dict(entry)
+            cloned.pop("id", None)  # Ensure each paste gets a unique clip ID
+            result.append(AssemblyClip.from_dict(cloned))
+        except Exception:
+            continue
+    return result
+
+
+def parse_clipboard_content(
+    mime_bytes: Optional[bytes | bytearray | str] = None,
+    plain_text: Optional[str] = None,
+    default_wpm: float = DEFAULT_NARRATION_WPM,
+) -> Tuple[List[AssemblyClip], str]:
+    """Smart-paste resolver returning `(clips, source_kind)`.
+
+    `source_kind` is one of:
+      - `"rtvs_clip"`: structured RTVS audio/narration clip payload
+      - `"plain_text"`: external plain text auto-converted to a Narration/Script card
+      - `"empty"`: nothing usable on the clipboard
+    """
+    if mime_bytes:
+        parsed = deserialize_clips_payload(mime_bytes)
+        if parsed:
+            return (parsed, "rtvs_clip")
+
+    cleaned = str(plain_text or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+    if cleaned:
+        narration_clip = AssemblyClip(
+            clip_type=CLIP_TYPE_NARRATION,
+            track_role=TRACK_ROLE_NARRATION,
+            text=cleaned,
+        )
+        # Ensure duration calculation works with caller's WPM if needed later;
+        # leave estimated_duration=None so it tracks dynamic text edits.
+        _ = default_wpm
+        return ([narration_clip], "plain_text")
+
+    return ([], "empty")
+
+
+def copy_clips_to_clipboard(clips: Sequence[AssemblyClip], clipboard: Any = None) -> bool:
+    """Write clips to the OS clipboard in both `text/plain` and `application/x-rtvs-clip+json`."""
+    clip_list = list(clips)
+    if not clip_list:
+        return False
+
+    payload_bytes = serialize_clips_payload(clip_list)
+    plain_text = format_clips_as_plain_text(clip_list)
+
+    from PySide6.QtCore import QByteArray, QMimeData
+    from PySide6.QtWidgets import QApplication
+
+    target_cb = clipboard if clipboard is not None else QApplication.clipboard()
+    if target_cb is None:
+        return False
+
+    mime = QMimeData()
+    mime.setText(plain_text)
+    mime.setData(RTVS_CLIP_MIME_TYPE, QByteArray(payload_bytes))
+    target_cb.setMimeData(mime)
+    return True
+
+
+def paste_clips_from_clipboard(
+    clipboard: Any = None,
+    default_wpm: float = DEFAULT_NARRATION_WPM,
+) -> Tuple[List[AssemblyClip], str]:
+    """Read clips from the OS clipboard using Smart Paste."""
+    from PySide6.QtWidgets import QApplication
+
+    target_cb = clipboard if clipboard is not None else QApplication.clipboard()
+    if target_cb is None:
+        return ([], "empty")
+
+    mime = target_cb.mimeData()
+    if mime is None:
+        return ([], "empty")
+
+    mime_bytes: Optional[bytes] = None
+    try:
+        if mime.hasFormat(RTVS_CLIP_MIME_TYPE):
+            raw_ba = mime.data(RTVS_CLIP_MIME_TYPE)
+            mime_bytes = bytes(raw_ba.data()) if hasattr(raw_ba, "data") else bytes(raw_ba)
+    except Exception:
+        mime_bytes = None
+
+    plain_text: Optional[str] = None
+    try:
+        if mime.hasText():
+            plain_text = mime.text()
+    except Exception:
+        plain_text = None
+
+    return parse_clipboard_content(
+        mime_bytes=mime_bytes,
+        plain_text=plain_text,
+        default_wpm=default_wpm,
+    )

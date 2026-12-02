@@ -1,0 +1,1781 @@
+"""assembly/canvas_widget.py — Single-Document Word-Processor Story Builder Workspace.
+
+Hosts the isolated QStackedWidget page for `"project_type": "assembly"` projects:
+  - One continuous `StoryScriptDocumentEdit` Word-processor canvas (zero per-clip cards)
+  - Slim contextual bar for whichever audio clip the cursor is currently inside
+  - Collapsible Source Bin (hidden by default)
+  - Live Total Broadcast Runtime counter, Undo/Redo, Paste, Relink, and Export...
+  - Debounced background FFmpeg stitched audio preview with alternating temp WAVs
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from PySide6.QtCore import Qt, QTimer, QUrl, Signal
+from PySide6.QtGui import QAction, QKeySequence, QShortcut, QUndoStack
+from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QDoubleSpinBox,
+    QFileDialog,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QMenu,
+    QMessageBox,
+    QPushButton,
+    QSplitter,
+    QVBoxLayout,
+    QWidget,
+)
+
+from core_utils import get_active_theme_mode
+from prs_shared import ffmpeg_path, platform_seq
+from shortcuts.schema import format_sequence_display
+from speaker_palette import SpeakerColorAssigner
+from timeline_widgets import TimelineWidget
+from transcript_story import Story
+from .clipboard import paste_clips_from_clipboard
+from .export_dialog import StoryBuilderExportDialog
+from .model import (
+    CLIP_TYPE_NARRATION,
+    STORY_BUILDER_NAME,
+    TRACK_ROLE_NARRATION,
+    VALID_TRACK_ROLES,
+    AssemblyClip,
+    AssemblyProject,
+    AssemblySourceRef,
+    resolve_portable_path,
+)
+from .preferences import load_story_builder_prefs
+from .preview_renderer import (
+    AssemblyPreviewRenderWorker,
+    AssemblyPreviewSession,
+    resolve_playable_preview_segments,
+)
+from .script_editor import StoryScriptDocumentEdit
+from .source_bin import build_source_ref_from_rtvs, extract_marked_clips_from_source
+from .speaker_relabel import prompt_relabel_story_speaker
+from .trim_engine import (
+    cut_time_range_from_clips,
+    delete_clip_by_id,
+    extend_or_trim_clip_edge,
+    split_clip_at_timeline_time,
+)
+from .undo_stack import (
+    StoryBuilderClipsCommand,
+    serialize_clips_snapshot,
+)
+
+
+def format_broadcast_runtime(seconds: float) -> str:
+    """Format duration in seconds as MM:SS.d or HH:MM:SS.d."""
+    total = max(0.0, float(seconds or 0.0))
+    hours = int(total // 3600)
+    minutes = int((total % 3600) // 60)
+    secs = total % 60.0
+    if hours > 0:
+        return f"{hours:02d}:{minutes:02d}:{secs:04.1f}"
+    return f"{minutes:02d}:{secs:04.1f}"
+
+
+class StoryBuilderWorkspace(QWidget):
+    """Single-document Word-processor Story Builder workspace inside MainWindow."""
+
+    project_modified = Signal(str)
+    open_source_requested = Signal(str, float)
+
+    def __init__(self, parent: Optional[QWidget] = None):
+        super().__init__(parent)
+        self._project: AssemblyProject = AssemblyProject()
+        self._project_base_dir: Optional[Path] = None
+        self._active_clip_id: Optional[str] = None
+        self._active_word_start: float = 0.0
+        self._syncing = False
+        self._render_token = 0
+        self._render_worker: Optional[AssemblyPreviewRenderWorker] = None
+        self._preview_session = AssemblyPreviewSession()
+        self._preview_offsets: List[Dict[str, Any]] = []
+        self._preview_wav_path: str = ""
+        self._scrubbing = False
+        self._last_audio_sig: tuple = ()
+        self._clip_stop_at_ms: Optional[int] = None
+        self._edge_peak_cache: Dict[tuple, List[float]] = {}
+        self._reloading_preview: bool = False
+        self._pending_seek_ms: Optional[int] = None
+        self._pending_auto_play: bool = False
+        self._immediate_next_render: bool = False
+        self._selected_timeline_clip_id: Optional[str] = None
+        self._sb_prefs: Dict[str, Any] = load_story_builder_prefs()
+        self._live_shortcut_labels: Dict[str, str] = {}
+
+        self.undo_stack = QUndoStack(self)
+        self.undo_stack.setUndoLimit(100)
+        self._restoring_undo: bool = False
+        self._committed_clips_snapshot: List[Dict[str, Any]] = []
+        self._text_undo_timer = QTimer(self)
+        self._text_undo_timer.setSingleShot(True)
+        self._text_undo_timer.setInterval(600)
+        self._text_undo_timer.timeout.connect(self.flush_pending_text_undo)
+
+        self._preview_timer = QTimer(self)
+        self._preview_timer.setSingleShot(True)
+        self._preview_timer.timeout.connect(self._start_preview_render)
+
+        self._player = QMediaPlayer(self)
+        self._audio_output = QAudioOutput(self)
+        self._player.setAudioOutput(self._audio_output)
+        self._player.positionChanged.connect(self._on_preview_position_changed)
+        self._player.durationChanged.connect(self._on_preview_duration_changed)
+        self._player.playbackStateChanged.connect(self._on_preview_state_changed)
+        self._player.mediaStatusChanged.connect(self._on_preview_media_status_changed)
+
+        self._build_ui()
+        self._setup_shortcuts()
+        self.apply_preferences(re_render=False)
+
+    # ------------------------------------------------------------------
+    # UI Construction
+    # ------------------------------------------------------------------
+    def _build_ui(self) -> None:
+        root_layout = QVBoxLayout(self)
+        root_layout.setContentsMargins(8, 8, 8, 8)
+        root_layout.setSpacing(6)
+
+        # 1. Top Document Header Bar
+        header_row = QHBoxLayout()
+        header_row.setSpacing(6)
+
+        title_lbl = QLabel(f"{STORY_BUILDER_NAME}:", self)
+        self.title_input = QLineEdit(self)
+        self.title_input.setPlaceholderText("Untitled Story")
+        self.title_input.textEdited.connect(self._on_title_edited)
+
+        self.runtime_label = QLabel("Total Runtime: 00:00.0", self)
+        self.runtime_label.setStyleSheet("font-weight: 600; padding: 2px 8px;")
+
+        self.undo_btn = QPushButton("Undo", self)
+        self.undo_btn.setToolTip("Undo last edit (Ctrl+Z)")
+        self.undo_btn.setEnabled(False)
+
+        self.redo_btn = QPushButton("Redo", self)
+        self.redo_btn.setToolTip("Redo last edit (Ctrl+Y)")
+        self.redo_btn.setEnabled(False)
+
+        self.paste_btn = QPushButton("Paste Clip", self)
+        self.paste_btn.setToolTip("Paste RTVS audio clip or plain text at cursor (Ctrl+V)")
+        self.paste_btn.clicked.connect(self.paste_from_clipboard)
+
+        self.source_bin_toggle_btn = QPushButton("Source Bin", self)
+        self.source_bin_toggle_btn.setCheckable(True)
+        self.source_bin_toggle_btn.setChecked(False)
+        self.source_bin_toggle_btn.toggled.connect(self._on_toggle_source_bin)
+
+        self.relink_btn = QPushButton("Relink Media...", self)
+        self.relink_btn.setEnabled(False)
+        self.relink_btn.clicked.connect(self.prompt_relink_missing_media)
+
+        self.export_btn = QPushButton("Export...", self)
+        self.export_btn.setToolTip("Export rough-cut WAV/MP3, multi-track DAW timeline, or printable script (Ctrl+E)")
+        self.export_btn.clicked.connect(self.open_export_dialog)
+
+        header_row.addWidget(title_lbl)
+        header_row.addWidget(self.title_input, 1)
+        header_row.addWidget(self.runtime_label)
+        header_row.addWidget(self.undo_btn)
+        header_row.addWidget(self.redo_btn)
+        header_row.addWidget(self.paste_btn)
+        header_row.addWidget(self.source_bin_toggle_btn)
+        header_row.addWidget(self.relink_btn)
+        header_row.addWidget(self.export_btn)
+        root_layout.addLayout(header_row)
+
+        # 2. Compact Stitched Audio Preview Transport Bar
+        preview_frame = QFrame(self)
+        preview_frame.setFrameShape(QFrame.Shape.StyledPanel)
+        preview_row = QHBoxLayout(preview_frame)
+        preview_row.setContentsMargins(8, 4, 8, 4)
+        preview_row.setSpacing(8)
+
+        self.preview_play_btn = QPushButton("Play Preview", preview_frame)
+        self.preview_play_btn.setEnabled(False)
+        self.preview_play_btn.clicked.connect(self.toggle_preview_playback)
+
+        self.preview_stop_btn = QPushButton("Stop", preview_frame)
+        self.preview_stop_btn.setEnabled(False)
+        self.preview_stop_btn.clicked.connect(self.stop_preview_playback)
+
+        self.split_clip_btn = QPushButton("Split", preview_frame)
+        self.split_clip_btn.setToolTip("Split audio clip at playhead (S)")
+        self.split_clip_btn.setEnabled(False)
+        self.split_clip_btn.clicked.connect(self.split_clip_at_playhead)
+
+        self.delete_clip_btn = QPushButton("Delete Clip", preview_frame)
+        self.delete_clip_btn.setToolTip("Delete selected clip from timeline (Delete)")
+        self.delete_clip_btn.setEnabled(False)
+        self.delete_clip_btn.clicked.connect(self.delete_selected_timeline_clip)
+
+        self.cut_selection_btn = QPushButton("Cut Selection", preview_frame)
+        self.cut_selection_btn.setToolTip("Remove highlighted silence/audio from the waveform (Shift+Delete)")
+        self.cut_selection_btn.setEnabled(False)
+        self.cut_selection_btn.clicked.connect(self._on_cut_selection_btn_clicked)
+
+        self.speed_combo = QComboBox(preview_frame)
+        self.speed_combo.addItems(["0.75x", "1.0x", "1.25x", "1.5x", "2.0x"])
+        self.speed_combo.setCurrentText("1.0x")
+        self.speed_combo.setToolTip("Preview playback speed")
+        self.speed_combo.currentTextChanged.connect(self._on_speed_changed)
+
+        self.preview_time_label = QLabel("00:00.0 / 00:00.0", preview_frame)
+        self.preview_status_label = QLabel("Paste audio clips or type narration to begin", preview_frame)
+
+        preview_row.addWidget(self.preview_play_btn)
+        preview_row.addWidget(self.preview_stop_btn)
+        preview_row.addWidget(self.split_clip_btn)
+        preview_row.addWidget(self.delete_clip_btn)
+        preview_row.addWidget(self.cut_selection_btn)
+        preview_row.addWidget(QLabel("Speed:", preview_frame))
+        preview_row.addWidget(self.speed_combo)
+        preview_row.addStretch(1)
+        preview_row.addWidget(self.preview_time_label)
+        preview_row.addWidget(self.preview_status_label)
+        root_layout.addWidget(preview_frame)
+
+        # Standard-Window TimelineWidget (isolated via story_builder_mode=True)
+        self.preview_timeline = TimelineWidget(self)
+        self.preview_timeline.canvas.story_builder_mode = True
+        self.preview_timeline.canvas.positionClicked.connect(self._on_word_clicked)
+        self.preview_timeline.canvas.selectionRangeChanged.connect(self._on_waveform_selection_changed)
+        self.preview_timeline.storyClicked.connect(self._on_timeline_story_clicked)
+        self.preview_timeline.storyDoubleClicked.connect(self._on_timeline_story_double_clicked)
+        self.preview_timeline.storyContextMenuRequested.connect(self._show_timeline_context_menu)
+        self.preview_timeline.storyEdgeDragStarted.connect(self._on_timeline_edge_drag_started)
+        self.preview_timeline.storyEdgeTrimmed.connect(self._on_timeline_edge_trimmed)
+        root_layout.addWidget(self.preview_timeline)
+
+        # 3. Slim Contextual Clip Bar (tracks active cursor clip)
+        self.context_bar = QFrame(self)
+        self.context_bar.setFrameShape(QFrame.Shape.StyledPanel)
+        ctx_row = QHBoxLayout(self.context_bar)
+        ctx_row.setContentsMargins(8, 4, 8, 4)
+        ctx_row.setSpacing(8)
+
+        self.ctx_status_label = QLabel("Narration / Script (Plain Text)", self.context_bar)
+        self.ctx_role_combo = QComboBox(self.context_bar)
+        self.ctx_role_combo.addItems(list(VALID_TRACK_ROLES))
+        self.ctx_role_combo.setEnabled(False)
+        self.ctx_role_combo.currentTextChanged.connect(self._on_ctx_role_changed)
+
+        self.ctx_speaker_input = QLineEdit(self.context_bar)
+        self.ctx_speaker_input.setPlaceholderText("Speaker")
+        self.ctx_speaker_input.setMaximumWidth(150)
+        self.ctx_speaker_input.setEnabled(False)
+        self.ctx_speaker_input.textEdited.connect(self._on_ctx_speaker_changed)
+
+        self.ctx_pad_in_spin = QDoubleSpinBox(self.context_bar)
+        self.ctx_pad_in_spin.setRange(-30.0, 10.0)
+        self.ctx_pad_in_spin.setSingleStep(0.1)
+        self.ctx_pad_in_spin.setDecimals(2)
+        self.ctx_pad_in_spin.setSuffix("s")
+        self.ctx_pad_in_spin.setToolTip("Negative trims inward; positive adds padding")
+        self.ctx_pad_in_spin.setEnabled(False)
+        self.ctx_pad_in_spin.valueChanged.connect(self._on_ctx_padding_changed)
+
+        self.ctx_pad_out_spin = QDoubleSpinBox(self.context_bar)
+        self.ctx_pad_out_spin.setRange(-30.0, 10.0)
+        self.ctx_pad_out_spin.setSingleStep(0.1)
+        self.ctx_pad_out_spin.setDecimals(2)
+        self.ctx_pad_out_spin.setSuffix("s")
+        self.ctx_pad_out_spin.setToolTip("Negative trims inward; positive adds padding")
+        self.ctx_pad_out_spin.setEnabled(False)
+        self.ctx_pad_out_spin.valueChanged.connect(self._on_ctx_padding_changed)
+
+        self.ctx_play_clip_btn = QPushButton("Play Clip", self.context_bar)
+        self.ctx_play_clip_btn.setToolTip("Audition only the active clip")
+        self.ctx_play_clip_btn.setEnabled(False)
+        self.ctx_play_clip_btn.clicked.connect(self.play_active_clip)
+
+        self.ctx_trim_btn = QPushButton("Trim Audio...", self.context_bar)
+        self.ctx_trim_btn.setToolTip("Open visual waveform trimmer for the active clip")
+        self.ctx_trim_btn.setEnabled(False)
+        self.ctx_trim_btn.clicked.connect(self.open_trim_dialog)
+
+        self.ctx_open_source_btn = QPushButton("Open Source", self.context_bar)
+        self.ctx_open_source_btn.setEnabled(False)
+        self.ctx_open_source_btn.clicked.connect(self._on_ctx_open_source)
+
+        ctx_row.addWidget(self.ctx_status_label, 1)
+        ctx_row.addWidget(QLabel("Role:", self.context_bar))
+        ctx_row.addWidget(self.ctx_role_combo)
+        ctx_row.addWidget(QLabel("Speaker:", self.context_bar))
+        ctx_row.addWidget(self.ctx_speaker_input)
+        self.ctx_rename_spk_btn = QPushButton("Rename...", self.context_bar)
+        self.ctx_rename_spk_btn.setToolTip("Rename this speaker across all clips in the Story Builder project")
+        self.ctx_rename_spk_btn.setEnabled(False)
+        self.ctx_rename_spk_btn.clicked.connect(self._on_ctx_rename_speaker)
+        ctx_row.addWidget(self.ctx_rename_spk_btn)
+        ctx_row.addWidget(QLabel("In:", self.context_bar))
+        ctx_row.addWidget(self.ctx_pad_in_spin)
+        ctx_row.addWidget(QLabel("Out:", self.context_bar))
+        ctx_row.addWidget(self.ctx_pad_out_spin)
+        ctx_row.addWidget(self.ctx_play_clip_btn)
+        ctx_row.addWidget(self.ctx_trim_btn)
+        ctx_row.addWidget(self.ctx_open_source_btn)
+        root_layout.addWidget(self.context_bar)
+
+        # 4. Main Splitter: Optional Source Bin (collapsed by default) | Search Bar + Word-Doc Script Editor
+        self.main_splitter = QSplitter(Qt.Orientation.Horizontal, self)
+
+        self.source_bin_panel = QWidget(self.main_splitter)
+        bin_layout = QVBoxLayout(self.source_bin_panel)
+        bin_layout.setContentsMargins(0, 0, 4, 0)
+        bin_layout.setSpacing(4)
+
+        bin_header = QLabel("Source Bin", self.source_bin_panel)
+        bin_header.setStyleSheet("font-weight: 600;")
+        bin_layout.addWidget(bin_header)
+
+        bin_btn_row = QHBoxLayout()
+        bin_btn_row.setSpacing(4)
+        self.add_source_btn = QPushButton("Add Source Project...", self.source_bin_panel)
+        self.add_source_btn.clicked.connect(self.add_source_project_dialog)
+        self.import_marked_btn = QPushButton("Import Marked Segments", self.source_bin_panel)
+        self.import_marked_btn.setEnabled(False)
+        self.import_marked_btn.clicked.connect(self.import_marked_segments_from_selected_source)
+        bin_btn_row.addWidget(self.add_source_btn)
+        bin_btn_row.addWidget(self.import_marked_btn)
+        bin_layout.addLayout(bin_btn_row)
+
+        self.source_list = QListWidget(self.source_bin_panel)
+        self.source_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.source_list.customContextMenuRequested.connect(self._show_source_context_menu)
+        self.source_list.currentRowChanged.connect(self._on_source_selection_changed)
+        bin_layout.addWidget(self.source_list, 1)
+
+        self.script_pane = QWidget(self.main_splitter)
+        script_pane_layout = QVBoxLayout(self.script_pane)
+        script_pane_layout.setContentsMargins(0, 0, 0, 0)
+        script_pane_layout.setSpacing(4)
+
+        script_search_row = QHBoxLayout()
+        script_search_row.setContentsMargins(0, 0, 0, 0)
+        script_search_row.setSpacing(6)
+
+        self.find_input = QLineEdit(self.script_pane)
+        self.find_input.setPlaceholderText("Search script... (Ctrl+F)")
+        self.find_input.setClearButtonEnabled(True)
+        self.find_input.setMaximumWidth(240)
+        self.find_input.textChanged.connect(self._on_search_text_changed)
+        self.find_input.returnPressed.connect(lambda: self.find_in_script(forward=True))
+
+        self.find_prev_btn = QPushButton("▲", self.script_pane)
+        self.find_prev_btn.setObjectName("find_prev_btn")
+        self.find_prev_btn.setFixedWidth(28)
+        self.find_prev_btn.setToolTip("Previous match (Ctrl+Shift+G)")
+        self.find_prev_btn.clicked.connect(lambda: self.find_in_script(forward=False))
+
+        self.find_next_btn = QPushButton("▼", self.script_pane)
+        self.find_next_btn.setObjectName("find_next_btn")
+        self.find_next_btn.setFixedWidth(28)
+        self.find_next_btn.setToolTip("Next match (Ctrl+G)")
+        self.find_next_btn.clicked.connect(lambda: self.find_in_script(forward=True))
+
+        self.find_count_label = QLabel("0 / 0", self.script_pane)
+        self.find_count_label.setMinimumWidth(36)
+
+        self.show_source_times_cb = QCheckBox("Show Source Times", self.script_pane)
+        self.show_source_times_cb.setChecked(False)
+        self.show_source_times_cb.toggled.connect(self._on_toggle_source_times)
+
+        script_search_row.addWidget(self.find_input)
+        script_search_row.addWidget(self.find_prev_btn)
+        script_search_row.addWidget(self.find_next_btn)
+        script_search_row.addWidget(self.find_count_label)
+        script_search_row.addStretch(1)
+        script_search_row.addWidget(self.show_source_times_cb)
+        script_pane_layout.addLayout(script_search_row)
+
+        self.script_editor = StoryScriptDocumentEdit(self.script_pane)
+        self.script_editor.document_reconciled.connect(self._on_document_reconciled)
+        self.script_editor.active_clip_changed.connect(self._on_active_clip_changed)
+        self.script_editor.open_source_requested.connect(self._on_editor_open_source)
+        self.script_editor.gutter_clip_clicked.connect(self._on_gutter_clip_clicked)
+        self.script_editor.word_clicked.connect(self._on_word_clicked)
+        self.script_editor.undo_requested.connect(self.undo)
+        self.script_editor.redo_requested.connect(self.redo)
+        self.script_editor.speaker_relabel_requested.connect(self._on_speaker_relabel_requested)
+        self.script_editor.clip_role_change_requested.connect(self._on_clip_role_change_requested)
+        self.script_editor.clip_play_requested.connect(
+            lambda cid: (setattr(self, "_active_clip_id", cid), self.play_active_clip())
+        )
+        self.script_editor.clip_trim_requested.connect(
+            lambda cid: (setattr(self, "_active_clip_id", cid), self.open_trim_dialog())
+        )
+        self.undo_stack.canUndoChanged.connect(lambda _v: self._sync_undo_buttons())
+        self.undo_stack.canRedoChanged.connect(lambda _v: self._sync_undo_buttons())
+        self.undo_btn.clicked.connect(self.undo)
+        self.redo_btn.clicked.connect(self.redo)
+        script_pane_layout.addWidget(self.script_editor, 1)
+
+        self.main_splitter.addWidget(self.source_bin_panel)
+        self.main_splitter.addWidget(self.script_pane)
+        self.main_splitter.setStretchFactor(0, 1)
+        self.main_splitter.setStretchFactor(1, 4)
+        root_layout.addWidget(self.main_splitter, 1)
+
+        # Collapse Source Bin by default (zero-flash discipline)
+        self.source_bin_panel.setVisible(False)
+
+    def _setup_shortcuts(self) -> None:
+        # Route workspace-level Ctrl+V only when focus is outside QLineEdit/QTextEdit
+        self._sc_paste = QShortcut(QKeySequence.StandardKey.Paste, self)
+        self._sc_paste.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_paste.activated.connect(self._on_workspace_paste_shortcut)
+
+        self._sc_play_pause = QShortcut(QKeySequence("Ctrl+Space"), self)
+        self._sc_play_pause.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_play_pause.activated.connect(self.toggle_preview_playback)
+
+        # Focused timeline-only shortcuts (never interfere with typing in transcript)
+        self._sc_tl_split = QShortcut(QKeySequence(Qt.Key.Key_S), self.preview_timeline)
+        self._sc_tl_split.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_tl_split.activated.connect(self.split_clip_at_playhead)
+
+        self._sc_tl_shift_del = QShortcut(QKeySequence("Shift+Delete"), self.preview_timeline)
+        self._sc_tl_shift_del.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_tl_shift_del.activated.connect(self._on_cut_selection_btn_clicked)
+
+        self._sc_tl_del = QShortcut(QKeySequence(Qt.Key.Key_Delete), self.preview_timeline)
+        self._sc_tl_del.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_tl_del.activated.connect(self._on_timeline_delete_key)
+
+        self._sc_tl_bksp = QShortcut(QKeySequence(Qt.Key.Key_Backspace), self.preview_timeline)
+        self._sc_tl_bksp.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_tl_bksp.activated.connect(self._on_timeline_delete_key)
+
+        self._sc_tl_space = QShortcut(QKeySequence(Qt.Key.Key_Space), self.preview_timeline)
+        self._sc_tl_space.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_tl_space.activated.connect(self.toggle_preview_playback)
+
+        self._sc_tl_left = QShortcut(QKeySequence(Qt.Key.Key_Left), self.preview_timeline)
+        self._sc_tl_left.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_tl_left.activated.connect(lambda: self._nudge_playhead(-1.0))
+
+        self._sc_tl_right = QShortcut(QKeySequence(Qt.Key.Key_Right), self.preview_timeline)
+        self._sc_tl_right.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_tl_right.activated.connect(lambda: self._nudge_playhead(1.0))
+
+        self._sc_tl_sleft = QShortcut(QKeySequence("Shift+Left"), self.preview_timeline)
+        self._sc_tl_sleft.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_tl_sleft.activated.connect(lambda: self._nudge_playhead(-5.0))
+
+        self._sc_tl_sright = QShortcut(QKeySequence("Shift+Right"), self.preview_timeline)
+        self._sc_tl_sright.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_tl_sright.activated.connect(lambda: self._nudge_playhead(5.0))
+
+    def _shortcut_label(self, action_id: str, default_label: str = "") -> str:
+        val = self._live_shortcut_labels.get(action_id)
+        if val is None:
+            return default_label
+        return val
+
+    def _shortcut_suffix(self, action_id: str, default_label: str = "") -> str:
+        lbl = self._shortcut_label(action_id, default_label)
+        return f" ({lbl})" if lbl else ""
+
+    def apply_shortcuts(self, shortcuts_mgr: Any = None) -> None:
+        """Synchronize Story Builder QShortcuts and tooltips to the user's current shortcut bindings."""
+        mgr = shortcuts_mgr
+        if mgr is None:
+            win = self.window()
+            mgr = getattr(win, "shortcuts_manager", None) if win is not None else None
+        if mgr is None or not hasattr(mgr, "get_current_shortcut"):
+            return
+
+        bindings = [
+            ("sb_play_pause", self._sc_play_pause),
+            ("sb_split_playhead", self._sc_tl_split),
+            ("sb_cut_selection", self._sc_tl_shift_del),
+            ("sb_delete_clip", self._sc_tl_del),
+        ]
+        for action_id, sc_obj in bindings:
+            seq_str = str(mgr.get_current_shortcut(action_id) or "").strip()
+            if not seq_str or seq_str.lower() in ("none", "<none>"):
+                sc_obj.setKey(QKeySequence())
+                self._live_shortcut_labels[action_id] = ""
+            else:
+                sc_obj.setKey(platform_seq(seq_str))
+                self._live_shortcut_labels[action_id] = format_sequence_display(seq_str)
+
+        self.preview_play_btn.setToolTip(
+            f"Play or pause stitched audio preview{self._shortcut_suffix('sb_play_pause', 'Ctrl+Space')}"
+        )
+        self.split_clip_btn.setToolTip(
+            f"Split audio clip at playhead{self._shortcut_suffix('sb_split_playhead', 'S')}"
+        )
+        self.delete_clip_btn.setToolTip(
+            f"Delete selected clip from timeline{self._shortcut_suffix('sb_delete_clip', 'Del')}"
+        )
+        drag_mode = str(self._sb_prefs.get("sb_drag_cut_mode", "safer"))
+        cut_lbl = self._shortcut_label("sb_cut_selection", "Shift+Del")
+        del_lbl = self._shortcut_label("sb_delete_clip", "Del")
+        if drag_mode == "immediate":
+            combo_keys = " / ".join(k for k in (del_lbl, cut_lbl) if k)
+            sfx = f" ({combo_keys})" if combo_keys else ""
+        else:
+            sfx = f" ({cut_lbl})" if cut_lbl else ""
+        self.cut_selection_btn.setToolTip(f"Remove highlighted silence/audio from the waveform{sfx}")
+
+    def _on_workspace_paste_shortcut(self) -> None:
+        focused = self.focusWidget()
+        if focused is self.script_editor:
+            self.script_editor.paste()
+            return
+        if isinstance(focused, QLineEdit):
+            focused.paste()
+            return
+        self.paste_from_clipboard()
+
+    # ------------------------------------------------------------------
+    # Project Binding & Reconciliation
+    # ------------------------------------------------------------------
+    @property
+    def block_count(self) -> int:
+        return len(self._project.clips)
+
+    def _audio_signature(self, clips: List[AssemblyClip]) -> tuple:
+        return tuple(
+            (c.id, c.source_audio_abs or c.source_audio, round(c.effective_start, 3), round(c.effective_end, 3))
+            for c in clips
+            if c.is_audio
+        )
+
+    def set_project(self, project: AssemblyProject, base_dir: Optional[Path] = None) -> None:
+        self.stop_preview_playback()
+        self._cancel_active_render()
+        self._reloading_preview = False
+        self._pending_seek_ms = None
+        self._pending_auto_play = False
+        self._immediate_next_render = False
+        self._selected_timeline_clip_id = None
+        self._preview_wav_path = ""
+        self._preview_session.clear_cache()
+        self._text_undo_timer.stop()
+        self.undo_stack.clear()
+        self._restoring_undo = False
+        c = self.preview_timeline.canvas
+        c.zoom_level = 1.0
+        c.scroll_offset = 0.0
+        c.position = 0.0
+        c.selected_story_indices = []
+        self._project = project if isinstance(project, AssemblyProject) else AssemblyProject()
+        self._project_base_dir = base_dir
+        self.apply_preferences(re_render=False)
+        self._syncing = True
+        try:
+            self.title_input.setText(self._project.title)
+            self.find_input.clear()
+            self.find_count_label.setText("0 / 0")
+            self.show_source_times_cb.setChecked(bool(self._sb_prefs.get("sb_default_show_source_times", False)))
+            self.script_editor.load_clips(self._project.clips)
+        finally:
+            self._syncing = False
+        self._committed_clips_snapshot = serialize_clips_snapshot(self._project.clips)
+        self._last_audio_sig = self._audio_signature(self._project.clips)
+        self._sync_undo_buttons()
+        self._refresh_source_list()
+        self._update_runtime_and_missing_indicators()
+        self.script_editor.setFocus()
+        self.schedule_preview_render(delay_ms=100)
+
+    def get_project(self) -> AssemblyProject:
+        return self._project
+
+    def set_project_base_dir(self, base_dir: Optional[Path]) -> None:
+        self._project_base_dir = base_dir
+        self._update_runtime_and_missing_indicators()
+
+    def cleanup(self) -> None:
+        self._preview_timer.stop()
+        self._cancel_active_render()
+        self.stop_preview_playback()
+        self._player.setSource(QUrl())
+        self._preview_session.cleanup()
+
+    def _on_toggle_source_bin(self, visible: bool) -> None:
+        self.source_bin_panel.setVisible(bool(visible))
+
+    def _on_title_edited(self, text: str) -> None:
+        if self._syncing:
+            return
+        self._project.title = text.strip()
+        self.project_modified.emit("Updated story title")
+
+    def apply_preferences(self, re_render: bool = True) -> None:
+        """Reload Story Builder preferences from QSettings and apply live to timeline and renderer."""
+        old_fade = int(self._sb_prefs.get("sb_micro_fade_ms", 15))
+        old_pps = int(self._sb_prefs.get("sb_waveform_pps", 160))
+        self._sb_prefs = load_story_builder_prefs()
+
+        c = self.preview_timeline.canvas
+        c.sb_enable_edge_drag = bool(self._sb_prefs["sb_enable_edge_drag"])
+        c.sb_drag_cut_mode = str(self._sb_prefs["sb_drag_cut_mode"])
+
+        split_on = bool(self._sb_prefs["sb_enable_split_delete"])
+        self.split_clip_btn.setVisible(split_on)
+        self.delete_clip_btn.setVisible(split_on)
+
+        drag_mode = str(self._sb_prefs["sb_drag_cut_mode"])
+        self.cut_selection_btn.setVisible(drag_mode != "disabled")
+        if drag_mode == "disabled":
+            self._clear_timeline_selection()
+        self.apply_shortcuts()
+
+        new_fade = int(self._sb_prefs["sb_micro_fade_ms"])
+        new_pps = int(self._sb_prefs["sb_waveform_pps"])
+        if new_fade != old_fade:
+            self._preview_session.clear_cache()
+        if re_render and (new_fade != old_fade or new_pps != old_pps) and self._preview_wav_path:
+            self.schedule_preview_render(delay_ms=0)
+
+    # ------------------------------------------------------------------
+    # Dedicated Snapshot Undo / Redo Engine
+    # ------------------------------------------------------------------
+    def has_pending_text_undo(self) -> bool:
+        if not self._text_undo_timer.isActive():
+            return False
+        return serialize_clips_snapshot(self._project.clips) != self._committed_clips_snapshot
+
+    def _sync_undo_buttons(self) -> None:
+        try:
+            can_u = bool(self.undo_stack.canUndo() or self.has_pending_text_undo())
+            can_r = bool(self.undo_stack.canRedo())
+            self.undo_btn.setEnabled(can_u)
+            self.redo_btn.setEnabled(can_r)
+            win = self.window()
+            if win is not None and hasattr(win, "_sync_undo_redo_actions"):
+                win._sync_undo_redo_actions()
+        except RuntimeError:
+            pass
+
+    def flush_pending_text_undo(self, description: str = "Edit script") -> None:
+        self._text_undo_timer.stop()
+        if self._restoring_undo:
+            return
+        after_snap = serialize_clips_snapshot(self._project.clips)
+        if after_snap != self._committed_clips_snapshot:
+            cmd = StoryBuilderClipsCommand(
+                self._committed_clips_snapshot,
+                after_snap,
+                self._apply_undo_snapshot,
+                description,
+                already_applied=True,
+            )
+            self._committed_clips_snapshot = after_snap
+            self.undo_stack.push(cmd)
+        self._sync_undo_buttons()
+
+    def commit_clips_edit(
+        self,
+        new_clips: List[AssemblyClip],
+        description: str = "Edit story",
+        *,
+        reload_editor: bool = True,
+        immediate_render: bool = True,
+    ) -> bool:
+        """Atomically commit a clip-list mutation onto the dedicated Story Builder QUndoStack."""
+        self.flush_pending_text_undo()
+        before_snap = list(self._committed_clips_snapshot)
+        after_snap = serialize_clips_snapshot(new_clips)
+        if after_snap == before_snap:
+            return False
+
+        self._project.clips = list(new_clips)
+        if reload_editor:
+            self._syncing = True
+            try:
+                self.script_editor.load_clips(self._project.clips, preserve_cursor_scroll=True)
+                self.script_editor.set_preview_offsets(self._preview_offsets)
+            finally:
+                self._syncing = False
+
+        self._committed_clips_snapshot = after_snap
+        self.undo_stack.push(
+            StoryBuilderClipsCommand(
+                before_snap,
+                after_snap,
+                self._apply_undo_snapshot,
+                description,
+                already_applied=True,
+            )
+        )
+        self._sync_undo_buttons()
+        self._update_runtime_and_missing_indicators()
+        self.project_modified.emit(description)
+
+        sig = self._audio_signature(self._project.clips)
+        if sig != self._last_audio_sig:
+            self._last_audio_sig = sig
+            self.schedule_preview_render(delay_ms=0 if immediate_render else 350)
+        else:
+            # Speaker/role metadata-only change -> refresh timeline block labels & speaker colors immediately
+            if self._preview_offsets:
+                stories = self._build_colored_timeline_stories(self._project.clips, self._preview_offsets)
+                self.preview_timeline.canvas.set_stories(stories)
+                self.preview_timeline.canvas.update()
+        return True
+
+    def _apply_undo_snapshot(self, clips: List[AssemblyClip]) -> None:
+        self._text_undo_timer.stop()
+        self._restoring_undo = True
+        self._syncing = True
+        try:
+            self._project.clips = list(clips)
+            self.script_editor.load_clips(self._project.clips, preserve_cursor_scroll=True)
+            self.script_editor.set_preview_offsets(self._preview_offsets)
+            self._committed_clips_snapshot = serialize_clips_snapshot(self._project.clips)
+        finally:
+            self._syncing = False
+            self._restoring_undo = False
+
+        self._sync_undo_buttons()
+        self._update_runtime_and_missing_indicators()
+        self.project_modified.emit("Undo/Redo story edit")
+
+        sig = self._audio_signature(self._project.clips)
+        if sig != self._last_audio_sig:
+            self._last_audio_sig = sig
+            self.schedule_preview_render(delay_ms=0)
+        elif self._preview_offsets:
+            stories = self._build_colored_timeline_stories(self._project.clips, self._preview_offsets)
+            self.preview_timeline.canvas.set_stories(stories)
+            self.preview_timeline.canvas.update()
+
+    def undo(self) -> bool:
+        self.flush_pending_text_undo()
+        if not self.undo_stack.canUndo():
+            return False
+        self.undo_stack.undo()
+        return True
+
+    def redo(self) -> bool:
+        if not self.undo_stack.canRedo():
+            return False
+        self.undo_stack.redo()
+        return True
+
+    def _on_document_reconciled(self, clips: List[AssemblyClip]) -> None:
+        if self._syncing or self._restoring_undo:
+            return
+        self._project.clips = list(clips)
+        self._update_runtime_and_missing_indicators()
+        self.project_modified.emit("Edited story script")
+        self._text_undo_timer.start()
+        self._sync_undo_buttons()
+        sig = self._audio_signature(self._project.clips)
+        if sig != self._last_audio_sig:
+            self._last_audio_sig = sig
+            delay = 0 if self._immediate_next_render else 350
+            self._immediate_next_render = False
+            self.schedule_preview_render(delay_ms=delay)
+
+    def _on_active_clip_changed(self, info: Dict[str, Any]) -> None:
+        self._syncing = True
+        try:
+            is_audio = bool(info.get("is_audio"))
+            self._active_clip_id = str(info.get("clip_id") or "") if is_audio else None
+            self._active_word_start = float(info.get("word_start") or 0.0) if is_audio else 0.0
+            self.ctx_role_combo.setEnabled(is_audio)
+            self.ctx_speaker_input.setEnabled(is_audio)
+            self.ctx_rename_spk_btn.setEnabled(is_audio)
+            self.ctx_pad_in_spin.setEnabled(is_audio)
+            self.ctx_pad_out_spin.setEnabled(is_audio)
+            self.ctx_play_clip_btn.setEnabled(is_audio and bool(self._preview_wav_path))
+            self.ctx_trim_btn.setEnabled(is_audio)
+            self.ctx_open_source_btn.setEnabled(is_audio)
+
+            if not is_audio:
+                self.ctx_status_label.setText("Narration / Script (Plain Text)")
+                self.ctx_speaker_input.clear()
+                self.ctx_pad_in_spin.setValue(0.0)
+                self.ctx_pad_out_spin.setValue(0.0)
+                return
+
+            src_name = Path(str(info.get("source_audio_abs") or info.get("source_audio") or "Audio")).name
+            role = str(info.get("track_role") or "Interview")
+            spk = str(info.get("speaker") or "")
+            self.ctx_status_label.setText(
+                f"{role} | {src_name} @ {format_broadcast_runtime(self._active_word_start)}"
+            )
+            idx = self.ctx_role_combo.findText(role)
+            if idx >= 0:
+                self.ctx_role_combo.setCurrentIndex(idx)
+            self.ctx_speaker_input.setText(spk)
+            self.ctx_pad_in_spin.setValue(float(info.get("pad_in") or 0.0))
+            self.ctx_pad_out_spin.setValue(float(info.get("pad_out") or 0.0))
+        finally:
+            self._syncing = False
+
+    def _on_ctx_role_changed(self, role: str) -> None:
+        if self._syncing or not self._active_clip_id:
+            return
+        self._on_clip_role_change_requested(self._active_clip_id, role)
+
+    def _on_clip_role_change_requested(self, clip_id: str, role: str) -> None:
+        if not clip_id:
+            return
+        new_clips: List[AssemblyClip] = []
+        changed = False
+        for c in self._project.clips:
+            d = c.to_dict()
+            if c.id == clip_id and c.is_audio and str(c.track_role) != str(role):
+                d["track_role"] = str(role)
+                changed = True
+            new_clips.append(AssemblyClip.from_dict(d))
+        if changed:
+            self.commit_clips_edit(new_clips, f"Change track role to {role}", immediate_render=False)
+
+    def _on_ctx_speaker_changed(self, text: str) -> None:
+        if self._syncing or not self._active_clip_id:
+            return
+        self.script_editor.update_clip_metadata(self._active_clip_id, speaker=text)
+
+    def _on_ctx_padding_changed(self, _val: float) -> None:
+        if self._syncing or not self._active_clip_id:
+            return
+        pin = max(-60.0, min(30.0, float(self.ctx_pad_in_spin.value())))
+        pout = max(-60.0, min(30.0, float(self.ctx_pad_out_spin.value())))
+        new_clips: List[AssemblyClip] = []
+        changed = False
+        for c in self._project.clips:
+            d = c.to_dict()
+            if c.id == self._active_clip_id and c.is_audio:
+                if abs(float(c.pad_in) - pin) > 1e-4 or abs(float(c.pad_out) - pout) > 1e-4:
+                    d["pad_in"] = pin
+                    d["pad_out"] = pout
+                    changed = True
+            new_clips.append(AssemblyClip.from_dict(d))
+        if changed:
+            self.commit_clips_edit(new_clips, "Adjust clip padding", immediate_render=True)
+
+    def _on_ctx_open_source(self) -> None:
+        if self._active_clip_id:
+            self._on_editor_open_source(self._active_clip_id, self._active_word_start)
+
+    def _on_ctx_rename_speaker(self) -> None:
+        if self._active_clip_id:
+            self._on_speaker_relabel_requested(self._active_clip_id, self.ctx_speaker_input.text(), "")
+
+    def _on_speaker_relabel_requested(self, clip_id: str, current_speaker: str, preset_new: str = "") -> None:
+        if not clip_id:
+            return
+        self.flush_pending_text_undo()
+        vp_names: List[str] = []
+        try:
+            win = self.window()
+            vp_store = getattr(win, "voice_profile_store", None) if win is not None else None
+            if vp_store is not None:
+                for p in vp_store.list_profiles():
+                    nm = str(getattr(p, "name", "") or getattr(p, "speaker_name", "") or "").strip()
+                    if nm:
+                        vp_names.append(nm)
+        except Exception:
+            pass
+        res = prompt_relabel_story_speaker(
+            self,
+            self._project.clips,
+            clip_id,
+            current_speaker,
+            preset_new_speaker=preset_new or None,
+            voice_profile_names=vp_names,
+        )
+        if res is None:
+            return
+        new_clips, desc = res
+        self.commit_clips_edit(new_clips, desc, immediate_render=False)
+
+    def open_find_bar(self) -> None:
+        self.find_input.setFocus()
+        self.find_input.selectAll()
+
+    def _on_search_text_changed(self, text: str) -> None:
+        cur_idx, total = self.script_editor.set_search_query(text)
+        self.find_count_label.setText(f"{cur_idx} / {total}")
+
+    def find_in_script(self, forward: bool = True) -> bool:
+        if not self.find_input.text().strip():
+            return False
+        cur_idx, total = self.script_editor.step_search_match(1 if forward else -1)
+        self.find_count_label.setText(f"{cur_idx} / {total}")
+        return total > 0
+
+    def handle_copy_action(self) -> None:
+        focused = self.focusWidget()
+        if isinstance(focused, QLineEdit):
+            focused.copy()
+        else:
+            self.script_editor.copy()
+
+    def handle_escape_action(self) -> None:
+        if self.find_input.text():
+            self.find_input.clear()
+            self.script_editor.setFocus()
+            return
+        c = self.preview_timeline.canvas
+        if c.selection_start is not None or c.selection_end is not None:
+            self._clear_timeline_selection()
+            return
+        cur = self.script_editor.textCursor()
+        if cur.hasSelection():
+            cur.clearSelection()
+            self.script_editor.setTextCursor(cur)
+
+    def adjust_script_font_size(self, delta: int) -> None:
+        f = self.script_editor.font()
+        pt = f.pointSize() if f.pointSize() > 0 else 11
+        f.setPointSize(max(8, min(28, pt + int(delta))))
+        self.script_editor.setFont(f)
+
+    def reset_script_font_size(self) -> None:
+        f = self.script_editor.font()
+        f.setPointSize(11)
+        self.script_editor.setFont(f)
+
+    def _on_editor_open_source(self, clip_id: str, word_start: float) -> None:
+        meta = self.script_editor._clip_meta.get(clip_id, {})
+        target = resolve_portable_path(
+            meta.get("source_project"), meta.get("source_project_abs"), base_dir=self._project_base_dir
+        ) or resolve_portable_path(
+            meta.get("source_audio"), meta.get("source_audio_abs"), base_dir=self._project_base_dir
+        )
+        if target is None:
+            QMessageBox.warning(
+                self,
+                "Source Not Found",
+                "Could not locate the source project or audio file for this clip. Use 'Relink Media...' first.",
+            )
+            return
+        self.open_source_requested.emit(str(target), float(word_start))
+
+    def _update_runtime_and_missing_indicators(self) -> None:
+        total_sec = self._project.total_duration()
+        self.runtime_label.setText(f"Total Runtime: {format_broadcast_runtime(total_sec)}")
+        missing = self._project.find_missing_media(base_dir=self._project_base_dir)
+        self.relink_btn.setEnabled(bool(missing))
+        self.relink_btn.setText(f"Relink Media ({len(missing)})..." if missing else "Relink Media...")
+
+    # ------------------------------------------------------------------
+    # Clip Operations & Export
+    # ------------------------------------------------------------------
+    def paste_from_clipboard(self, clipboard: Any = None) -> int:
+        clips, _kind = paste_clips_from_clipboard(
+            clipboard=clipboard,
+            default_wpm=self._project.narration_wpm,
+        )
+        if not clips:
+            return 0
+        self.flush_pending_text_undo()
+        self.script_editor.insert_clips_at_cursor(clips)
+        self.flush_pending_text_undo("Paste clip")
+        self.script_editor.setFocus()
+        return len(clips)
+
+    def add_narration_card(self, text: str = "") -> AssemblyClip:
+        card = AssemblyClip(
+            clip_type=CLIP_TYPE_NARRATION,
+            track_role=TRACK_ROLE_NARRATION,
+            text=text,
+        )
+        self.script_editor.insert_clips_at_cursor([card])
+        self.script_editor.setFocus()
+        return card
+
+    def open_export_dialog(self) -> None:
+        if not self._project.clips:
+            QMessageBox.information(
+                self,
+                f"Export {STORY_BUILDER_NAME}",
+                "Add at least one clip or narration block before exporting.",
+            )
+            return
+        dlg = StoryBuilderExportDialog(self._project, base_dir=self._project_base_dir, parent=self)
+        dlg.exec()
+
+    # ------------------------------------------------------------------
+    # Source Bin Operations
+    # ------------------------------------------------------------------
+    def _refresh_source_list(self) -> None:
+        self.source_list.clear()
+        for src in self._project.sources:
+            label = src.title or Path(src.project_path or src.audio_path or "Source").name
+            item = QListWidgetItem(label)
+            item.setToolTip(src.project_path_abs or src.project_path or src.audio_path_abs or "")
+            self.source_list.addItem(item)
+        self._on_source_selection_changed(self.source_list.currentRow())
+
+    def _on_source_selection_changed(self, row: int) -> None:
+        self.import_marked_btn.setEnabled(0 <= row < len(self._project.sources))
+
+    def add_source_project_dialog(self) -> None:
+        paths, _ = QFileDialog.getOpenFileNames(
+            self,
+            "Add Source Project(s)",
+            str(self._project_base_dir or Path.home()),
+            "Radio & TV Story Segmenter Project (*.rtvs);;All Files (*)",
+        )
+        if not paths:
+            return
+        added = sum(1 for p_str in paths if self.add_source_project_path(Path(p_str)))
+        if added:
+            self._refresh_source_list()
+            self.project_modified.emit(f"Added {added} source project(s)")
+
+    def add_source_project_path(self, proj_path: Path) -> bool:
+        resolved = Path(proj_path).expanduser().resolve()
+        if not resolved.exists():
+            return False
+        for existing in self._project.sources:
+            if existing.resolve_project_path(self._project_base_dir) == resolved:
+                return False
+        ref = build_source_ref_from_rtvs(resolved, base_dir=self._project_base_dir)
+        if ref is None:
+            return False
+        self._project.sources.append(ref)
+        return True
+
+    def import_marked_segments_from_selected_source(self) -> int:
+        row = self.source_list.currentRow()
+        if row < 0 or row >= len(self._project.sources):
+            return 0
+        return self.import_marked_segments_from_source(self._project.sources[row])
+
+    def import_marked_segments_from_source(self, source_ref: AssemblySourceRef) -> int:
+        imported, err = extract_marked_clips_from_source(source_ref, base_dir=self._project_base_dir)
+        if err:
+            QMessageBox.warning(self, "Import Marked Segments", err)
+            return 0
+        if not imported:
+            return 0
+        self.flush_pending_text_undo()
+        self.script_editor.insert_clips_at_cursor(imported)
+        self.flush_pending_text_undo(f"Import {len(imported)} segment(s)")
+        return len(imported)
+
+    def _show_source_context_menu(self, pos) -> None:
+        item = self.source_list.itemAt(pos)
+        if item is None:
+            return
+        row = self.source_list.row(item)
+        if row < 0 or row >= len(self._project.sources):
+            return
+        src = self._project.sources[row]
+        menu = QMenu(self)
+        imp_act = QAction("Import Marked Segments", menu)
+        imp_act.triggered.connect(lambda: self.import_marked_segments_from_source(src))
+        menu.addAction(imp_act)
+        open_act = QAction("Open Source Project in New Window", menu)
+        open_act.triggered.connect(lambda: self._open_source_ref(src))
+        menu.addAction(open_act)
+        menu.addSeparator()
+        rem_act = QAction("Remove from Source Bin", menu)
+        rem_act.triggered.connect(lambda: self._remove_source_row(row))
+        menu.addAction(rem_act)
+        menu.exec(self.source_list.mapToGlobal(pos))
+
+    def _open_source_ref(self, src: AssemblySourceRef) -> None:
+        target = src.resolve_project_path(base_dir=self._project_base_dir) or src.resolve_audio_path(
+            base_dir=self._project_base_dir
+        )
+        if target is not None:
+            self.open_source_requested.emit(str(target), 0.0)
+
+    def _remove_source_row(self, row: int) -> None:
+        if 0 <= row < len(self._project.sources):
+            self._project.sources.pop(row)
+            self._refresh_source_list()
+            self.project_modified.emit("Removed source from Source Bin")
+
+    def prompt_relink_missing_media(self) -> int:
+        folder = QFileDialog.getExistingDirectory(
+            self,
+            "Select Folder Containing Missing Source Media",
+            str(self._project_base_dir or Path.home()),
+        )
+        if not folder:
+            return 0
+        relinked = self._project.relink_media_in_directory(folder, base_dir=self._project_base_dir)
+        if relinked > 0:
+            self.script_editor.load_clips(self._project.clips)
+            self._update_runtime_and_missing_indicators()
+            self.project_modified.emit(f"Relinked {relinked} clip(s)")
+            self.schedule_preview_render()
+        else:
+            QMessageBox.information(
+                self,
+                "No Matching Files Found",
+                "No files matching the missing source filenames were found in the selected folder.",
+            )
+        return relinked
+
+    # ------------------------------------------------------------------
+    # Background Debounced FFmpeg Preview Rendering & Playback
+    # ------------------------------------------------------------------
+    def schedule_preview_render(self, delay_ms: int = 350) -> None:
+        d = max(0, int(delay_ms))
+        if d == 0:
+            self._preview_timer.stop()
+            self._start_preview_render()
+        else:
+            self._preview_timer.start(d)
+
+    def _cancel_active_render(self) -> None:
+        worker = self._render_worker
+        if worker is not None:
+            try:
+                worker.cancel()
+                if worker.isRunning():
+                    worker.wait(1500)
+            except Exception:
+                pass
+            self._render_worker = None
+
+    def _start_preview_render(self) -> None:
+        self._cancel_active_render()
+        self._render_token += 1
+        token = self._render_token
+
+        segments, offsets = resolve_playable_preview_segments(
+            self._project.clips,
+            base_dir=self._project_base_dir,
+        )
+        if not segments:
+            self.stop_preview_playback()
+            self._player.setSource(QUrl())
+            self._preview_wav_path = ""
+            self._preview_offsets = []
+            self.preview_play_btn.setEnabled(False)
+            self.preview_stop_btn.setEnabled(False)
+            self.split_clip_btn.setEnabled(False)
+            self.delete_clip_btn.setEnabled(False)
+            self.cut_selection_btn.setEnabled(False)
+            self.preview_timeline.canvas.set_duration(1.0)
+            self.preview_timeline.canvas.set_waveform_peaks([])
+            self.preview_timeline.canvas.set_stories([])
+            self.preview_timeline.canvas.narration_markers = []
+            self.preview_timeline.update_scrollbar_range()
+            self.preview_time_label.setText("00:00.0 / 00:00.0")
+            self.preview_status_label.setText("Paste audio clips or type narration to begin")
+            return
+
+        out_wav = self._preview_session.next_output_path()
+        self.preview_status_label.setText("Rendering preview...")
+        worker = AssemblyPreviewRenderWorker(
+            token=token,
+            segments=segments,
+            clip_offsets=offsets,
+            output_wav=out_wav,
+            ffmpeg_exe=ffmpeg_path(),
+            session=self._preview_session,
+            fade_ms=int(self._sb_prefs.get("sb_micro_fade_ms", 15)),
+            peaks_per_sec=int(self._sb_prefs.get("sb_waveform_pps", 160)),
+            parent=self,
+        )
+        worker.render_finished.connect(self._on_preview_render_finished)
+        worker.render_failed.connect(self._on_preview_render_failed)
+        self._render_worker = worker
+        worker.start()
+
+    def _on_toggle_source_times(self, checked: bool) -> None:
+        self.script_editor.set_show_source_times(checked)
+
+    def _on_gutter_clip_clicked(self, _clip_id: str, preview_start: float) -> None:
+        self._on_word_clicked(preview_start)
+
+    def _on_word_clicked(self, seek_sec: float) -> None:
+        if seek_sec >= 0.0 and self._preview_wav_path:
+            self._pending_seek_ms = None
+            self._clip_stop_at_ms = None
+            pos_ms = max(0, int(seek_sec * 1000.0))
+            self._player.setPosition(pos_ms)
+            self.preview_timeline.canvas.set_position(pos_ms / 1000.0)
+            dur = max(0, int(self._player.duration()))
+            self.preview_time_label.setText(
+                f"{format_broadcast_runtime(pos_ms / 1000.0)} / {format_broadcast_runtime(dur / 1000.0)}"
+            )
+
+    def _nudge_playhead(self, delta_sec: float) -> None:
+        if not self._preview_wav_path:
+            return
+        cur_sec = self._player.position() / 1000.0
+        dur_sec = max(0.0, self._player.duration() / 1000.0)
+        target_sec = max(0.0, min(dur_sec, cur_sec + delta_sec))
+        self._on_word_clicked(target_sec)
+
+    def _clear_timeline_selection(self) -> None:
+        c = self.preview_timeline.canvas
+        c.selection_start = None
+        c.selection_end = None
+        c.selectionRangeChanged.emit(None, None)
+        c.update()
+
+    def _on_speed_changed(self, text: str) -> None:
+        try:
+            rate = float(str(text or "1.0x").rstrip("xX"))
+            self._player.setPlaybackRate(max(0.5, min(3.0, rate)))
+        except (TypeError, ValueError):
+            pass
+
+    def _on_waveform_selection_changed(self, sel_s, sel_e) -> None:
+        valid = sel_s is not None and sel_e is not None and float(sel_e) > float(sel_s) + 0.02
+        self.cut_selection_btn.setEnabled(valid)
+
+    def _on_timeline_story_clicked(self, story_idx: int) -> None:
+        if 0 <= story_idx < len(self._preview_offsets):
+            cid = str(self._preview_offsets[story_idx].get("clip_id") or "")
+            self._selected_timeline_clip_id = cid or None
+            if cid:
+                self._active_clip_id = cid
+        else:
+            self._selected_timeline_clip_id = None
+        self.delete_clip_btn.setEnabled(
+            bool(self._selected_timeline_clip_id) and bool(self._sb_prefs.get("sb_enable_split_delete", True))
+        )
+
+    def _on_timeline_delete_key(self) -> None:
+        c = self.preview_timeline.canvas
+        has_sel = (
+            c.selection_start is not None
+            and c.selection_end is not None
+            and abs(float(c.selection_end) - float(c.selection_start)) > 0.02
+        )
+        drag_mode = str(self._sb_prefs.get("sb_drag_cut_mode", "safer"))
+        if has_sel and drag_mode == "immediate":
+            self._on_cut_selection_btn_clicked()
+            return
+        if self._selected_timeline_clip_id and bool(self._sb_prefs.get("sb_enable_split_delete", True)):
+            self.delete_selected_timeline_clip()
+            return
+        if has_sel and drag_mode == "safer":
+            self.preview_status_label.setText("Click 'Cut Selection' or press Shift+Delete to cut highlighted range")
+
+    def split_clip_at_playhead(self, split_time_sec: Optional[float] = None) -> bool:
+        """Split the audio clip under the playhead (or `split_time_sec`) into two editable clips."""
+        if not bool(self._sb_prefs.get("sb_enable_split_delete", True)):
+            return False
+        if not self._preview_offsets:
+            return False
+        t_sec = (
+            float(split_time_sec)
+            if split_time_sec is not None
+            else float(self.preview_timeline.canvas.position or 0.0)
+        )
+        new_clips = split_clip_at_timeline_time(self._project.clips, self._preview_offsets, t_sec)
+        if len(new_clips) == len(self._project.clips):
+            self.preview_status_label.setText("Move playhead inside a clip to split")
+            return False
+        self._apply_optimistic_timeline_update(new_clips)
+        self.commit_clips_edit(new_clips, "Split clip at playhead", immediate_render=True)
+        return True
+
+    def delete_selected_timeline_clip(self, clip_id: Optional[str] = None) -> bool:
+        """Delete the currently selected clip from the timeline (with optional confirmation)."""
+        if not bool(self._sb_prefs.get("sb_enable_split_delete", True)):
+            return False
+        target_cid = str(clip_id or self._selected_timeline_clip_id or "")
+        if not target_cid:
+            return False
+        if bool(self._sb_prefs.get("sb_confirm_clip_delete", False)):
+            ans = QMessageBox.question(
+                self,
+                "Delete Clip",
+                "Delete the selected audio clip from the story? (Ctrl+Z will undo.)",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if ans != QMessageBox.StandardButton.Yes:
+                return False
+        del_range = None
+        for off in self._preview_offsets:
+            if str(off.get("clip_id") or "") == target_cid:
+                del_range = (float(off["timeline_start"]), float(off["timeline_end"]))
+                break
+        new_clips = delete_clip_by_id(self._project.clips, target_cid)
+        if len(new_clips) == len(self._project.clips):
+            return False
+        self._selected_timeline_clip_id = None
+        self.preview_timeline.canvas.selected_story_indices = []
+        self.delete_clip_btn.setEnabled(False)
+        self._apply_optimistic_timeline_update(new_clips, removed_range=del_range)
+        self.commit_clips_edit(new_clips, "Delete clip", immediate_render=True)
+        return True
+
+    def _show_timeline_context_menu(self, global_pos, click_time: float, clip_idx: int) -> None:
+        menu = QMenu(self)
+        split_on = bool(self._sb_prefs.get("sb_enable_split_delete", True))
+        cid = (
+            str(self._preview_offsets[clip_idx].get("clip_id") or "")
+            if 0 <= clip_idx < len(self._preview_offsets)
+            else ""
+        )
+        if split_on:
+            split_act = QAction(f"Split at Playhead{self._shortcut_suffix('sb_split_playhead', 'S')}", menu)
+            split_act.setEnabled(bool(self._preview_offsets))
+            split_act.triggered.connect(lambda: self.split_clip_at_playhead(click_time))
+            menu.addAction(split_act)
+
+        c = self.preview_timeline.canvas
+        has_sel = (
+            c.selection_start is not None
+            and c.selection_end is not None
+            and abs(float(c.selection_end) - float(c.selection_start)) > 0.02
+        )
+        if has_sel and str(self._sb_prefs.get("sb_drag_cut_mode", "safer")) != "disabled":
+            cut_act = QAction(
+                f"Cut Highlighted Selection{self._shortcut_suffix('sb_cut_selection', 'Shift+Del')}",
+                menu,
+            )
+            cut_act.triggered.connect(self._on_cut_selection_btn_clicked)
+            menu.addAction(cut_act)
+
+        if cid:
+            menu.addSeparator()
+            play_act = QAction("Play Clip", menu)
+            play_act.triggered.connect(lambda: (setattr(self, "_active_clip_id", cid), self.play_active_clip()))
+            menu.addAction(play_act)
+
+            trim_act = QAction("Trim Audio...", menu)
+            trim_act.triggered.connect(lambda: (setattr(self, "_active_clip_id", cid), self.open_trim_dialog()))
+            menu.addAction(trim_act)
+
+            if split_on:
+                del_act = QAction(f"Delete Clip{self._shortcut_suffix('sb_delete_clip', 'Del')}", menu)
+                del_act.triggered.connect(lambda: self.delete_selected_timeline_clip(cid))
+                menu.addAction(del_act)
+
+        menu.addSeparator()
+        prefs_act = QAction(f"{STORY_BUILDER_NAME} Preferences...", menu)
+        prefs_act.triggered.connect(self._open_story_builder_preferences)
+        menu.addAction(prefs_act)
+        menu.exec(global_pos)
+
+    def _build_colored_timeline_stories(
+        self,
+        clips: List[AssemblyClip],
+        offsets: List[Dict[str, Any]],
+    ) -> List[Story]:
+        theme_mode = get_active_theme_mode("dark")
+        is_dark = theme_mode == "dark"
+        is_hc = theme_mode == "high_contrast"
+        assigner = SpeakerColorAssigner()
+        clip_map = {cl.id: cl for cl in clips}
+        stories: List[Story] = []
+        for off in offsets:
+            cid = str(off.get("clip_id") or "")
+            cl = clip_map.get(cid)
+            lbl = (cl.speaker or cl.track_role) if cl is not None else "Clip"
+            st = Story(start=float(off["timeline_start"]), end=float(off["timeline_end"]), title=lbl)
+            st.sb_speaker_color = assigner.get_hex(lbl, dark_mode=is_dark, high_contrast=is_hc)
+            stories.append(st)
+        return stories
+
+    def _open_story_builder_preferences(self) -> None:
+        win = self.window()
+        if win is not None and hasattr(win, "open_preferences_dialog"):
+            win.open_preferences_dialog(initial_category="Story Builder")
+
+    def _apply_optimistic_timeline_update(
+        self,
+        new_clips: List[AssemblyClip],
+        *,
+        removed_range: Optional[tuple] = None,
+        edge_edit: Optional[tuple] = None,
+    ) -> None:
+        """Immediately update timeline blocks and splice local waveform peaks so edits feel instant."""
+        c = self.preview_timeline.canvas
+        old_dur = max(0.05, float(c.duration or 0.05))
+        old_peaks = list(c.waveform_peaks or [])
+        prev_pos = float(c.position or 0.0)
+        prev_zoom = float(c.zoom_level or 1.0)
+        prev_vis_dur = float(c.visible_duration()) if prev_zoom > 1.0 else 0.0
+        prev_scroll = float(c.scroll_offset or 0.0)
+
+        _, new_offsets = resolve_playable_preview_segments(new_clips, base_dir=self._project_base_dir)
+        new_dur = float(new_offsets[-1]["timeline_end"]) if new_offsets else 0.0
+        if new_dur <= 0.05:
+            return
+
+        new_peaks = old_peaks
+        if old_peaks:
+            n_old = len(old_peaks)
+            if removed_range is not None:
+                rs, re_t = min(removed_range), max(removed_range)
+                i0 = max(0, min(n_old, int(round((rs / old_dur) * n_old))))
+                i1 = max(i0, min(n_old, int(round((re_t / old_dur) * n_old))))
+                spliced = old_peaks[:i0] + old_peaks[i1:]
+                if spliced:
+                    new_peaks = spliced
+            elif edge_edit is not None:
+                tl_edge, edge_side, delta_sec = edge_edit
+                idx_edge = max(0, min(n_old, int(round((tl_edge / old_dur) * n_old))))
+                delta_bins = int(round((abs(delta_sec) / old_dur) * n_old))
+                is_extend = (edge_side == "start" and delta_sec < 0.0) or (edge_side == "end" and delta_sec > 0.0)
+                if is_extend and delta_bins > 0:
+                    g_peaks = list(getattr(c, "_sb_last_preview_peaks", []) or [])
+                    g_span = float(getattr(c, "_sb_last_preview_span_sec", 0.0) or 0.0)
+                    if g_peaks and g_span > 0.05:
+                        frac = min(1.0, abs(delta_sec) / g_span)
+                        take = max(1, int(round(len(g_peaks) * frac)))
+                        src_slice = g_peaks[-take:] if edge_side == "start" else g_peaks[:take]
+                        # Resample src_slice to delta_bins
+                        ins = [
+                            src_slice[min(len(src_slice) - 1, int(i * len(src_slice) / delta_bins))]
+                            for i in range(delta_bins)
+                        ]
+                    else:
+                        ins = [0.05] * delta_bins
+                    new_peaks = old_peaks[:idx_edge] + ins + old_peaks[idx_edge:]
+                elif not is_extend and delta_bins > 0:
+                    if edge_side == "start":
+                        new_peaks = old_peaks[:idx_edge] + old_peaks[min(n_old, idx_edge + delta_bins) :]
+                    else:
+                        new_peaks = old_peaks[: max(0, idx_edge - delta_bins)] + old_peaks[idx_edge:]
+                    if not new_peaks:
+                        new_peaks = old_peaks
+
+        c.set_duration(max(0.1, new_dur))
+        c.set_waveform_peaks(new_peaks)
+        c.set_stories(self._build_colored_timeline_stories(new_clips, new_offsets))
+        if prev_zoom > 1.0 and prev_vis_dur > 0.0:
+            c.zoom_level = max(1.0, min(c.max_zoom, c.duration / prev_vis_dur))
+            c.scroll_offset = max(0.0, prev_scroll)
+            c.clamp_scroll_offset()
+            c.zoomChanged.emit()
+        c.position = max(0.0, min(new_dur, prev_pos))
+        c.pixmap_dirty = True
+        c.update()
+        self.preview_timeline.update_scrollbar_range()
+
+    def _on_cut_selection_btn_clicked(self) -> None:
+        c = self.preview_timeline.canvas
+        if c.selection_start is not None and c.selection_end is not None:
+            s, e = min(c.selection_start, c.selection_end), max(c.selection_start, c.selection_end)
+            if e > s + 0.02:
+                self._on_waveform_cut_selection(s, e)
+                self._clear_timeline_selection()
+
+    def _on_waveform_cut_selection(self, sel_start: float, sel_end: float) -> None:
+        new_clips = cut_time_range_from_clips(
+            self._project.clips,
+            self._preview_offsets,
+            sel_start,
+            sel_end,
+        )
+        self._apply_optimistic_timeline_update(new_clips, removed_range=(sel_start, sel_end))
+        self.commit_clips_edit(new_clips, "Cut highlighted range", immediate_render=True)
+
+    def _on_timeline_story_double_clicked(self, story_idx: int) -> None:
+        if 0 <= story_idx < len(self._preview_offsets):
+            cid = str(self._preview_offsets[story_idx].get("clip_id") or "")
+            if cid:
+                self._active_clip_id = cid
+                self.open_trim_dialog()
+
+    def _on_timeline_edge_drag_started(self, clip_idx: int, edge_side: str) -> None:
+        if not (0 <= clip_idx < len(self._preview_offsets)):
+            return
+        target_cid = str(self._preview_offsets[clip_idx].get("clip_id") or "")
+        cl = next((c for c in self._project.clips if c.id == target_cid and c.is_audio), None)
+        if cl is None:
+            return
+        audio_path = cl.resolve_audio_path(base_dir=self._project_base_dir)
+        if audio_path is None:
+            return
+
+        span = 10.0
+        if edge_side == "start":
+            h_s = max(0.0, cl.effective_start - span)
+            h_e = cl.effective_start
+        else:
+            h_s = cl.effective_end
+            h_e = cl.effective_end + span
+        actual_span = max(0.0, h_e - h_s)
+
+        peaks: List[float] = []
+        if actual_span > 0.05:
+            ghost_bins = max(240, min(2000, int(round(actual_span * 150.0))))
+            cache_key = (str(audio_path), round(h_s, 1), round(h_e, 1), ghost_bins)
+            if cache_key in self._edge_peak_cache:
+                peaks = self._edge_peak_cache[cache_key]
+            else:
+                try:
+                    from .preview_renderer import extract_clip_waveform_peaks
+                    peaks = extract_clip_waveform_peaks(
+                        audio_path, h_s, h_e, ffmpeg_exe=ffmpeg_path(), num_bins=ghost_bins
+                    )
+                    self._edge_peak_cache[cache_key] = peaks
+                except Exception:
+                    peaks = []
+
+        segments: List[Dict[str, Any]] = []
+        proj_path = cl.resolve_project_path(base_dir=self._project_base_dir)
+        if proj_path is not None and proj_path.exists():
+            try:
+                from prs_shared import read_rtvs_project_file
+                data = read_rtvs_project_file(proj_path)
+                if isinstance(data, dict) and isinstance(data.get("transcript"), dict):
+                    segments = list(data["transcript"].get("segments") or [])
+            except Exception:
+                segments = []
+
+        self.preview_timeline.canvas.set_sb_edge_preview_data(
+            peaks, actual_span, segments, cl.effective_start, cl.effective_end
+        )
+
+    def _on_timeline_edge_trimmed(self, clip_idx: int, edge_side: str, delta_sec: float) -> None:
+        if not (0 <= clip_idx < len(self._preview_offsets)):
+            return
+        off = self._preview_offsets[clip_idx]
+        target_cid = str(off.get("clip_id") or "")
+        if not target_cid:
+            return
+        tl_edge = float(off["timeline_start"]) if edge_side == "start" else float(off["timeline_end"])
+        recover_txt = bool(self._sb_prefs.get("sb_auto_recover_text", True))
+        new_clips: List[AssemblyClip] = []
+        changed = False
+        for cl in self._project.clips:
+            if cl.id == target_cid and cl.is_audio:
+                new_clips.append(
+                    extend_or_trim_clip_edge(
+                        cl,
+                        edge_side,
+                        delta_sec,
+                        base_dir=self._project_base_dir,
+                        recover_text=recover_txt,
+                    )
+                )
+                changed = True
+            else:
+                new_clips.append(cl)
+        if changed:
+            self._apply_optimistic_timeline_update(new_clips, edge_edit=(tl_edge, edge_side, delta_sec))
+            self.commit_clips_edit(new_clips, "Trim / extend clip edge", immediate_render=True)
+
+    def play_active_clip(self) -> None:
+        if not self._active_clip_id or not self._preview_wav_path:
+            return
+        for off in self._preview_offsets:
+            if off.get("clip_id") == self._active_clip_id:
+                st_ms = int(float(off.get("timeline_start", 0.0)) * 1000.0)
+                en_ms = int(float(off.get("timeline_end", 0.0)) * 1000.0)
+                if en_ms > st_ms:
+                    self._clip_stop_at_ms = en_ms
+                    self._player.setPosition(st_ms)
+                    self._player.play()
+                return
+
+    def open_trim_dialog(self) -> None:
+        if not self._active_clip_id:
+            return
+        active_clip = next((c for c in self._project.clips if c.id == self._active_clip_id), None)
+        if active_clip is None or not active_clip.is_audio:
+            return
+        audio_path = active_clip.resolve_audio_path(base_dir=self._project_base_dir)
+        if audio_path is None:
+            QMessageBox.warning(self, "Media Missing", "Locate or relink the source audio file before trimming.")
+            return
+        from .trim_dialog import ClipTrimDialog
+
+        dlg = ClipTrimDialog(active_clip, audio_path, parent=self)
+        if dlg.exec():
+            pad_in, pad_out = dlg.result_padding()
+            new_clips: List[AssemblyClip] = []
+            for cl in self._project.clips:
+                d = cl.to_dict()
+                if cl.id == active_clip.id and cl.is_audio:
+                    d["pad_in"] = float(pad_in)
+                    d["pad_out"] = float(pad_out)
+                new_clips.append(AssemblyClip.from_dict(d))
+            self.commit_clips_edit(new_clips, "Trim audio clip", immediate_render=True)
+
+    def _on_preview_render_finished(self, token: int, wav_path: str, offsets: list, peaks: list) -> None:
+        if token != self._render_token:
+            return
+        self._render_worker = None
+        if not wav_path:
+            self.preview_play_btn.setEnabled(False)
+            self.preview_stop_btn.setEnabled(False)
+            self.split_clip_btn.setEnabled(False)
+            self.delete_clip_btn.setEnabled(False)
+            self.cut_selection_btn.setEnabled(False)
+            self.ctx_play_clip_btn.setEnabled(False)
+            self.script_editor.set_preview_offsets([])
+            self.preview_timeline.canvas.set_duration(1.0)
+            self.preview_timeline.canvas.set_waveform_peaks([])
+            self.preview_timeline.canvas.set_stories([])
+            self.preview_timeline.canvas.narration_markers = []
+            self.preview_timeline.update_scrollbar_range()
+            self.preview_status_label.setText("No playable audio clips")
+            return
+        had_existing_preview = bool(self._preview_wav_path)
+        c = self.preview_timeline.canvas
+        prev_pos_sec = float(c.position or 0.0)
+        if prev_pos_sec <= 0.0 and self._player.position() > 0:
+            prev_pos_sec = self._player.position() / 1000.0
+        prev_zoom = float(c.zoom_level or 1.0)
+        prev_vis_dur = float(c.visible_duration()) if prev_zoom > 1.0 else 0.0
+        prev_scroll = float(c.scroll_offset or 0.0)
+        was_playing = self._player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
+
+        self._preview_wav_path = wav_path
+        self._preview_offsets = list(offsets or [])
+        total_dur = float(self._preview_offsets[-1]["timeline_end"]) if self._preview_offsets else 0.0
+        target_pos = max(0.0, min(total_dur, prev_pos_sec)) if had_existing_preview else 0.0
+
+        # Populate reused TimelineWidget with detailed peaks, speaker-colored clip blocks & Narration markers
+        c.set_duration(max(0.1, total_dur))
+        c.set_waveform_peaks(peaks)
+        c.set_stories(self._build_colored_timeline_stories(self._project.clips, self._preview_offsets))
+
+        # Compute unrecorded Narration markers along the audio preview timeline
+        markers = []
+        audio_cursor = 0.0
+        off_by_id = {str(o.get("clip_id") or ""): o for o in self._preview_offsets}
+        for cl in self._project.clips:
+            if cl.is_audio and cl.id in off_by_id:
+                audio_cursor = float(off_by_id[cl.id]["timeline_end"])
+            elif cl.is_narration_placeholder and cl.text.strip():
+                dur_est = int(round(cl.duration(narration_wpm=self._project.narration_wpm)))
+                markers.append((audio_cursor, f"Narration ~{dur_est}s"))
+        c.narration_markers = markers
+
+        if had_existing_preview and prev_zoom > 1.0 and prev_vis_dur > 0.0:
+            c.zoom_level = max(1.0, min(c.max_zoom, c.duration / prev_vis_dur))
+            c.scroll_offset = max(0.0, prev_scroll)
+            c.clamp_scroll_offset()
+            c.zoomChanged.emit()
+
+        c.position = target_pos
+        c.pixmap_dirty = True
+        c.update()
+        self.preview_timeline.update_scrollbar_range()
+        self.preview_time_label.setText(
+            f"{format_broadcast_runtime(target_pos)} / {format_broadcast_runtime(total_dur)}"
+        )
+
+        self.script_editor.set_preview_offsets(self._preview_offsets)
+        self._pending_seek_ms = int(round(target_pos * 1000.0)) if target_pos > 0.0 else None
+        self._pending_auto_play = bool(was_playing)
+
+        self._reloading_preview = True
+        try:
+            self._player.stop()
+            self._player.setSource(QUrl.fromLocalFile(wav_path))
+        finally:
+            self._reloading_preview = False
+
+        self.preview_play_btn.setEnabled(True)
+        self.preview_stop_btn.setEnabled(True)
+        self.split_clip_btn.setEnabled(bool(self._preview_offsets) and bool(self._sb_prefs.get("sb_enable_split_delete", True)))
+        self.delete_clip_btn.setEnabled(
+            bool(self._selected_timeline_clip_id) and bool(self._sb_prefs.get("sb_enable_split_delete", True))
+        )
+        self.ctx_play_clip_btn.setEnabled(bool(self._active_clip_id))
+        self.preview_status_label.setText("Preview ready")
+
+        if self._player.mediaStatus() in (
+            QMediaPlayer.MediaStatus.LoadedMedia,
+            QMediaPlayer.MediaStatus.BufferedMedia,
+        ):
+            self._on_preview_media_status_changed(self._player.mediaStatus())
+        elif was_playing and self._pending_seek_ms is None:
+            self._player.play()
+
+    def _on_preview_media_status_changed(self, status) -> None:
+        if status not in (
+            QMediaPlayer.MediaStatus.LoadedMedia,
+            QMediaPlayer.MediaStatus.BufferedMedia,
+        ):
+            return
+        if self._pending_seek_ms is None and not self._pending_auto_play:
+            return
+        target_ms = self._pending_seek_ms
+        auto_play = self._pending_auto_play
+        self._pending_seek_ms = None
+        self._pending_auto_play = False
+        if target_ms is not None and target_ms > 0:
+            dur_ms = int(self._player.duration() or 0)
+            if dur_ms > 0:
+                target_ms = min(target_ms, dur_ms)
+            self._player.setPosition(target_ms)
+        if auto_play:
+            self._player.play()
+
+    def _on_preview_render_failed(self, token: int, error_msg: str) -> None:
+        if token != self._render_token:
+            return
+        self._render_worker = None
+        self.preview_status_label.setText(f"Preview error: {error_msg[:80]}")
+
+    def toggle_preview_playback(self) -> None:
+        if not self._preview_wav_path:
+            return
+        if self._player.playbackState() == QMediaPlayer.PlaybackState.PlayingState:
+            self._player.pause()
+        else:
+            c = self.preview_timeline.canvas
+            if c.selection_start is not None and c.selection_end is not None:
+                s, e = min(c.selection_start, c.selection_end), max(c.selection_start, c.selection_end)
+                if e > s + 0.02:
+                    self._clip_stop_at_ms = int(e * 1000.0)
+                    self._player.setPosition(int(s * 1000.0))
+            self._player.play()
+
+    def stop_preview_playback(self) -> None:
+        self._player.stop()
+
+    def _on_preview_state_changed(self, state) -> None:
+        is_playing = state == QMediaPlayer.PlaybackState.PlayingState
+        self.preview_play_btn.setText("Pause" if is_playing else "Play Preview")
+        if not is_playing:
+            self._clip_stop_at_ms = None
+            self.script_editor.set_playing_clip_id(None)
+            self.script_editor.highlight_playing_word(None, 0.0)
+
+    def _on_preview_duration_changed(self, duration_ms: int) -> None:
+        dur = max(0, int(duration_ms))
+        pos = int(self._pending_seek_ms) if self._pending_seek_ms is not None else max(0, int(self._player.position()))
+        self.preview_time_label.setText(
+            f"{format_broadcast_runtime(pos / 1000.0)} / {format_broadcast_runtime(dur / 1000.0)}"
+        )
+
+    def _on_preview_position_changed(self, position_ms: int) -> None:
+        if self._reloading_preview:
+            return
+        if self._pending_seek_ms is not None and self._pending_seek_ms > 0 and position_ms == 0:
+            return
+        if self._clip_stop_at_ms is not None and position_ms >= self._clip_stop_at_ms:
+            self._clip_stop_at_ms = None
+            self._player.pause()
+        pos_sec = position_ms / 1000.0
+        self.preview_timeline.canvas.set_position(pos_sec)
+        dur = max(0, int(self._player.duration()))
+        self.preview_time_label.setText(
+            f"{format_broadcast_runtime(pos_sec)} / {format_broadcast_runtime(dur / 1000.0)}"
+        )
+        active_id = None
+        source_sec = 0.0
+        for off in self._preview_offsets:
+            tl_s = float(off.get("timeline_start", 0.0))
+            tl_e = float(off.get("timeline_end", 0.0))
+            if tl_s <= pos_sec <= tl_e:
+                active_id = str(off.get("clip_id") or "")
+                eff_s = self.script_editor._clip_eff_start_map.get(active_id, 0.0)
+                source_sec = eff_s + (pos_sec - tl_s)
+                break
+        self.script_editor.set_playing_clip_id(active_id)
+        self.script_editor.highlight_playing_word(active_id, source_sec)
