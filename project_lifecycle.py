@@ -327,15 +327,19 @@ class ProjectLifecycleMixin:
         if screen is None:
             return self.open_new_window(story_builder=True)
 
+        from PySide6.QtCore import QRect, QTimer
         from assembly.preferences import load_story_builder_prefs, side_by_side_left_fraction
+        from ui_window_helpers import fit_window_outer_frame_to_rect
+
         sb_prefs = load_story_builder_prefs(getattr(self, "settings_store", None))
         left_frac = side_by_side_left_fraction(sb_prefs.get("sb_side_by_side_ratio"))
         avail = screen.availableGeometry()
         left_w = max(320, int(round(avail.width() * left_frac)))
         right_w = max(320, avail.width() - left_w)
-        if hasattr(self, "isMaximized") and self.isMaximized():
-            self.showNormal()
-        self.setGeometry(avail.x(), avail.y(), left_w, avail.height())
+        left_rect = QRect(avail.x(), avail.y(), left_w, avail.height())
+        fit_window_outer_frame_to_rect(self, left_rect, avail)
+        QTimer.singleShot(0, lambda r=left_rect, a=avail: fit_window_outer_frame_to_rect(self, r, a))
+        QTimer.singleShot(80, lambda r=left_rect, a=avail: fit_window_outer_frame_to_rect(self, r, a))
         return self.open_new_window(
             story_builder=True,
             window_geometry=(avail.x() + left_w, avail.y(), right_w, avail.height()),

@@ -17,6 +17,8 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from .model import (
     CLIP_TYPE_AUDIO,
     CLIP_TYPE_NARRATION,
+    CLIP_TYPE_SILENCE,
+    MIN_SILENCE_DURATION,
     TRACK_ROLE_INTERVIEW,
     TRACK_ROLE_NARRATION,
     AssemblyClip,
@@ -253,6 +255,16 @@ def reconcile_runs_to_clips(
         )
 
     for run in runs:
+        if bool(run.get("is_silence")):
+            _flush_audio()
+            _flush_narration()
+            sil_dur = max(MIN_SILENCE_DURATION, float(run.get("silence_duration", 0.5) or 0.5))
+            orig_sid = str(run.get("clip_id") or "")
+            sid = orig_sid if orig_sid and orig_sid not in used_clip_ids else _new_id()
+            used_clip_ids.add(sid)
+            result.append(AssemblyClip.make_silence(sil_dur, clip_id=sid))
+            continue
+
         is_audio = bool(run.get("is_audio"))
         text = str(run.get("text") or "")
         blk = int(run.get("block_idx", 0))
@@ -327,6 +339,18 @@ def cut_time_range_from_clips(
 
     out: List[AssemblyClip] = []
     for clip in clips:
+        if clip.is_silence and clip.id in offset_map:
+            tl_start, tl_end = offset_map[clip.id]
+            if c_end <= tl_start + 0.01 or c_start >= tl_end - 0.01:
+                out.append(clip)
+                continue
+            ov_s = max(tl_start, c_start)
+            ov_e = min(tl_end, c_end)
+            rem = (tl_end - tl_start) - max(0.0, ov_e - ov_s)
+            if rem >= MIN_SILENCE_DURATION:
+                out.append(AssemblyClip.make_silence(rem))
+            continue
+
         if not clip.is_audio or clip.id not in offset_map:
             out.append(clip)
             continue

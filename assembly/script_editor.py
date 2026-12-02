@@ -24,6 +24,7 @@ from PySide6.QtWidgets import QInputDialog, QMenu, QTextEdit, QWidget
 
 from core_utils import get_active_theme_mode
 from speaker_palette import SpeakerColorAssigner
+from ui_window_helpers import get_adaptive_ibeam_cursor
 from .clipboard import (
     RTVS_CLIP_MIME_TYPE,
     format_clips_as_plain_text,
@@ -32,11 +33,21 @@ from .clipboard import (
 )
 from .model import (
     DEFAULT_NARRATION_WPM,
+    DEFAULT_SILENCE_DURATION,
+    MIN_SILENCE_DURATION,
+    SILENCE_DURATION_PRESETS,
     TRACK_ROLE_INTERVIEW,
     TRACK_ROLE_NARRATION,
     TRACK_ROLE_NAT_SOUND,
     VALID_TRACK_ROLES,
     AssemblyClip,
+)
+from .preferences import parse_silence_duration_input
+from .silence_ops import (
+    capture_hidden_silence_anchors,
+    format_silence_duration,
+    format_silence_marker,
+    reinterleave_hidden_silences,
 )
 from .trim_engine import ensure_clip_words, reconcile_runs_to_clips
 
@@ -45,6 +56,8 @@ PROP_CLIP_ID = QTextFormat.Property.UserProperty + 102
 PROP_WORD_IDX = QTextFormat.Property.UserProperty + 103
 PROP_WORD_START = QTextFormat.Property.UserProperty + 104
 PROP_WORD_END = QTextFormat.Property.UserProperty + 105
+PROP_IS_SILENCE = QTextFormat.Property.UserProperty + 106
+PROP_SILENCE_DUR = QTextFormat.Property.UserProperty + 107
 
 _ROLE_ACCENT_COLORS: Dict[str, QColor] = {
     TRACK_ROLE_INTERVIEW: QColor("#58a6ff"),
@@ -100,6 +113,30 @@ def _continuation_block_format() -> QTextBlockFormat:
     return bf
 
 
+def _silence_marker_format(clip_id: str, duration_sec: float) -> QTextCharFormat:
+    fmt = QTextCharFormat()
+    fmt.setProperty(PROP_IS_AUDIO, False)
+    fmt.setProperty(PROP_IS_SILENCE, True)
+    fmt.setProperty(PROP_CLIP_ID, str(clip_id))
+    fmt.setProperty(PROP_SILENCE_DUR, float(max(MIN_SILENCE_DURATION, duration_sec)))
+    theme_mode = get_active_theme_mode("dark")
+    if theme_mode == "high_contrast":
+        fmt.setForeground(QColor("#ffff00"))
+    elif theme_mode == "light":
+        fmt.setForeground(QColor("#64748b"))
+    else:
+        fmt.setForeground(QColor("#94a3b8"))
+    fmt.setFontItalic(True)
+    return fmt
+
+
+def _silence_block_format() -> QTextBlockFormat:
+    bf = QTextBlockFormat()
+    bf.setTopMargin(6.0)
+    bf.setBottomMargin(4.0)
+    return bf
+
+
 class StoryScriptDocumentEdit(QTextEdit):
     """Single-document Word-processor editor with inline painted [timestamp] Speaker headers."""
 
@@ -114,12 +151,18 @@ class StoryScriptDocumentEdit(QTextEdit):
     clip_role_change_requested = Signal(str, str)
     clip_play_requested = Signal(str)
     clip_trim_requested = Signal(str)
+    silence_clips_committed = Signal(list, str)
+    toggle_silence_markers_requested = Signal(bool)
 
     def __init__(self, parent: Optional[QWidget] = None):
         super().__init__(parent)
         self._clip_meta: Dict[str, Dict[str, Any]] = {}
         self._reconciling = False
         self._show_source_times = False
+        self._show_silence_markers: bool = True
+        self._default_silence_sec: float = DEFAULT_SILENCE_DURATION
+        self._delete_replace_with_silence: bool = False
+        self._hidden_silence_anchors: List[Dict[str, Any]] = []
         self._playing_clip_id: Optional[str] = None
         self._preview_offset_map: Dict[str, tuple[float, float]] = {}
         self._clip_eff_start_map: Dict[str, float] = {}
@@ -134,6 +177,7 @@ class StoryScriptDocumentEdit(QTextEdit):
 
         self.setAcceptRichText(False)
         self.viewport().setMouseTracking(True)
+        self.viewport().setCursor(get_adaptive_ibeam_cursor())
         self.setFont(QFont("Segoe UI", 11))
         self.setStyleSheet("QTextEdit { padding: 4px 12px; line-height: 1.5; }")
         self.setPlaceholderText(
@@ -166,6 +210,25 @@ class StoryScriptDocumentEdit(QTextEdit):
         self._show_source_times = bool(enabled)
         self._rebuild_header_entries(self.reconcile_to_clips())
         self.viewport().update()
+
+    def set_silence_preferences(
+        self,
+        *,
+        default_silence_sec: Optional[float] = None,
+        delete_replace_with_silence: Optional[bool] = None,
+    ) -> None:
+        if default_silence_sec is not None:
+            self._default_silence_sec = round(max(MIN_SILENCE_DURATION, min(10.0, float(default_silence_sec))), 3)
+        if delete_replace_with_silence is not None:
+            self._delete_replace_with_silence = bool(delete_replace_with_silence)
+
+    def set_show_silence_markers(self, enabled: bool) -> None:
+        flag = bool(enabled)
+        if flag == self._show_silence_markers:
+            return
+        cur_clips = self.reconcile_to_clips()
+        self._show_silence_markers = flag
+        self.load_clips(cur_clips, preserve_cursor_scroll=True)
 
     def set_narration_wpm(self, wpm: float) -> None:
         self._narration_wpm = max(30.0, float(wpm or DEFAULT_NARRATION_WPM))
@@ -324,7 +387,7 @@ class StoryScriptDocumentEdit(QTextEdit):
 
         seen_audio_blocks: set[str] = set()
         audio_clip_map = {c.id: c for c in clips if c.is_audio}
-        narration_iter = iter([c for c in clips if not c.is_audio])
+        narration_iter = iter([c for c in clips if c.is_narration_placeholder])
 
         clip_start_times: Dict[str, float] = {}
         self._clip_eff_start_map.clear()
@@ -335,7 +398,7 @@ class StoryScriptDocumentEdit(QTextEdit):
             if c.is_audio:
                 clip_start_times[c.id] = t_cur
                 self._clip_eff_start_map[c.id] = c.effective_start
-            else:
+            elif c.is_narration_placeholder:
                 narration_times.append(t_cur)
             t_cur += dur
 
@@ -345,13 +408,22 @@ class StoryScriptDocumentEdit(QTextEdit):
             blk_num = block.blockNumber()
             it = block.begin()
             first_audio_cid: Optional[str] = None
+            is_silence_blk = False
             has_text = bool(block.text().strip())
             while not it.atEnd():
                 frag = it.fragment()
-                if frag.isValid() and bool(frag.charFormat().property(PROP_IS_AUDIO)) and frag.text().strip():
-                    first_audio_cid = str(frag.charFormat().property(PROP_CLIP_ID) or "")
-                    break
+                if frag.isValid() and frag.text().strip():
+                    if bool(frag.charFormat().property(PROP_IS_SILENCE)):
+                        is_silence_blk = True
+                        break
+                    if bool(frag.charFormat().property(PROP_IS_AUDIO)):
+                        first_audio_cid = str(frag.charFormat().property(PROP_CLIP_ID) or "")
+                        break
                 it += 1
+
+            if is_silence_blk:
+                block = block.next()
+                continue
 
             if first_audio_cid and first_audio_cid not in seen_audio_blocks:
                 seen_audio_blocks.add(first_audio_cid)
@@ -498,6 +570,10 @@ class StoryScriptDocumentEdit(QTextEdit):
             block = block.next()
         return None
 
+    def enterEvent(self, event) -> None:
+        self.viewport().setCursor(get_adaptive_ibeam_cursor())
+        super().enterEvent(event)
+
     def mouseMoveEvent(self, event) -> None:
         hit = self._hit_test_header(event.position().toPoint())
         new_hover = hit[0] if (hit is not None and hit[1].get("is_audio") and hit[2] == "speaker") else None
@@ -507,7 +583,7 @@ class StoryScriptDocumentEdit(QTextEdit):
         if hit is not None and hit[1].get("is_audio") and hit[2] in ("speaker", "timestamp"):
             self.viewport().setCursor(Qt.CursorShape.PointingHandCursor)
         else:
-            self.viewport().setCursor(Qt.CursorShape.IBeamCursor)
+            self.viewport().setCursor(get_adaptive_ibeam_cursor())
         super().mouseMoveEvent(event)
 
     def mousePressEvent(self, event) -> None:
@@ -571,8 +647,21 @@ class StoryScriptDocumentEdit(QTextEdit):
     def _insert_clips_into_cursor(self, cursor: QTextCursor, clips: Sequence[AssemblyClip]) -> None:
         plain_fmt = _plain_narration_format()
         header_bf = _header_block_format()
-        for idx, clip in enumerate(clips):
-            if idx > 0:
+        sil_bf = _silence_block_format()
+        inserted_any = False
+        for clip in clips:
+            if clip.is_silence:
+                if not self._show_silence_markers:
+                    continue
+                if inserted_any:
+                    cursor.insertBlock(sil_bf, plain_fmt)
+                else:
+                    cursor.setBlockFormat(sil_bf)
+                dur = clip.duration()
+                cursor.insertText(format_silence_marker(dur), _silence_marker_format(clip.id, dur))
+                inserted_any = True
+                continue
+            if inserted_any:
                 cursor.insertBlock(header_bf, plain_fmt)
             else:
                 cursor.setBlockFormat(header_bf)
@@ -591,12 +680,16 @@ class StoryScriptDocumentEdit(QTextEdit):
                         cursor.insertText(str(w["word"]), fmt)
             else:
                 cursor.insertText(str(clip.text or ""), plain_fmt)
+            inserted_any = True
         cursor.setCharFormat(plain_fmt)
 
     def load_clips(self, clips: Sequence[AssemblyClip], *, preserve_cursor_scroll: bool = False) -> None:
         sb = self.verticalScrollBar()
         saved_scroll = sb.value() if (preserve_cursor_scroll and sb is not None) else 0
         saved_pos = self.textCursor().position() if preserve_cursor_scroll else 0
+        self._hidden_silence_anchors = (
+            capture_hidden_silence_anchors(clips) if not self._show_silence_markers else []
+        )
         self._reconciling = True
         try:
             self._clip_meta.clear()
@@ -637,6 +730,9 @@ class StoryScriptDocumentEdit(QTextEdit):
 
     def replace_clips_undoable(self, clips: Sequence[AssemblyClip]) -> None:
         """Replace the document contents in a single undoable edit block (for waveform cuts)."""
+        self._hidden_silence_anchors = (
+            capture_hidden_silence_anchors(clips) if not self._show_silence_markers else []
+        )
         cur = QTextCursor(self.document())
         cur.beginEditBlock()
         cur.select(QTextCursor.SelectionType.Document)
@@ -672,7 +768,21 @@ class StoryScriptDocumentEdit(QTextEdit):
                     if ov_end > ov_start:
                         sub_text = frag.text()[ov_start - f_start : ov_end - f_start]
                         fmt = frag.charFormat()
-                        if bool(fmt.property(PROP_IS_AUDIO)):
+                        if bool(fmt.property(PROP_IS_SILENCE)):
+                            if sub_text.strip():
+                                runs.append(
+                                    {
+                                        "is_audio": False,
+                                        "is_silence": True,
+                                        "text": sub_text,
+                                        "block_idx": blk_idx,
+                                        "clip_id": str(fmt.property(PROP_CLIP_ID) or ""),
+                                        "silence_duration": float(
+                                            fmt.property(PROP_SILENCE_DUR) or DEFAULT_SILENCE_DURATION
+                                        ),
+                                    }
+                                )
+                        elif bool(fmt.property(PROP_IS_AUDIO)):
                             runs.append(
                                 {
                                     "is_audio": True,
@@ -694,7 +804,10 @@ class StoryScriptDocumentEdit(QTextEdit):
         end_cur = QTextCursor(self.document())
         end_cur.movePosition(QTextCursor.MoveOperation.End)
         runs = self.extract_runs_from_range(0, end_cur.position())
-        return reconcile_runs_to_clips(runs, self._clip_meta)
+        clips = reconcile_runs_to_clips(runs, self._clip_meta)
+        if not self._show_silence_markers and self._hidden_silence_anchors:
+            clips = reinterleave_hidden_silences(clips, self._hidden_silence_anchors)
+        return clips
 
     def _on_contents_changed(self) -> None:
         if self._reconciling:
@@ -768,6 +881,86 @@ class StoryScriptDocumentEdit(QTextEdit):
             return
         super().redo()
 
+    def selected_audio_duration(self) -> float:
+        """Compute the exact audio duration (in seconds) of the currently selected words."""
+        cur = self.textCursor()
+        if not cur.hasSelection():
+            return 0.0
+        runs = self.extract_runs_from_range(cur.selectionStart(), cur.selectionEnd())
+        clips = reconcile_runs_to_clips(runs, self._clip_meta)
+        total = 0.0
+        for cl in clips:
+            if cl.is_audio:
+                total += max(0.0, float(cl.end) - float(cl.start))
+            elif cl.is_silence:
+                total += cl.duration()
+        return round(total, 3)
+
+    def insert_silence_at_cursor(self, duration_sec: float) -> bool:
+        """Insert a silence block of `duration_sec` at the current script cursor position."""
+        dur = round(max(MIN_SILENCE_DURATION, min(60.0, float(duration_sec or self._default_silence_sec))), 3)
+        sil = AssemblyClip.make_silence(dur)
+        cur = self.textCursor()
+        plain_fmt = _plain_narration_format()
+        header_bf = _header_block_format()
+        sil_bf = _silence_block_format()
+
+        self._reconciling = True
+        try:
+            cur.beginEditBlock()
+            if cur.hasSelection():
+                cur.removeSelectedText()
+            at_start = cur.atBlockStart()
+            at_end = cur.atBlockEnd()
+            has_blk_txt = bool(cur.block().text().strip())
+            if has_blk_txt and not at_start and not at_end:
+                cur.insertBlock(sil_bf, plain_fmt)
+                cur.insertText(format_silence_marker(dur), _silence_marker_format(sil.id, dur))
+                cur.insertBlock(header_bf, plain_fmt)
+            elif has_blk_txt and at_start:
+                cur.setBlockFormat(sil_bf)
+                cur.insertText(format_silence_marker(dur), _silence_marker_format(sil.id, dur))
+                cur.insertBlock(header_bf, plain_fmt)
+            elif has_blk_txt and at_end:
+                cur.insertBlock(sil_bf, plain_fmt)
+                cur.insertText(format_silence_marker(dur), _silence_marker_format(sil.id, dur))
+            else:
+                cur.setBlockFormat(sil_bf)
+                cur.insertText(format_silence_marker(dur), _silence_marker_format(sil.id, dur))
+            cur.endEditBlock()
+            new_clips = self.reconcile_to_clips()
+        finally:
+            self._reconciling = False
+
+        desc = f"Insert {format_silence_duration(dur)} silence"
+        if self.receivers("2silence_clips_committed(QVariantList,QString)") > 0 or True:
+            self.load_clips(new_clips, preserve_cursor_scroll=True)
+            self.silence_clips_committed.emit(new_clips, desc)
+        return True
+
+    def delete_selection_replace_with_silence(self) -> bool:
+        """Delete the selected words/phrases and replace them with exact-duration silence."""
+        cur = self.textCursor()
+        if not cur.hasSelection():
+            return False
+        dur = self.selected_audio_duration()
+        if dur < MIN_SILENCE_DURATION:
+            return False
+        return self.insert_silence_at_cursor(dur)
+
+    def _prompt_custom_silence_and_insert(self) -> None:
+        raw, ok = QInputDialog.getText(
+            self,
+            "Insert Custom Silence",
+            "Enter silence duration in seconds or milliseconds (e.g. 0.5, 1.25s, 250ms):",
+            text=format_silence_duration(self._default_silence_sec),
+        )
+        if not ok:
+            return
+        parsed = parse_silence_duration_input(raw)
+        if parsed is not None:
+            self.insert_silence_at_cursor(parsed)
+
     def keyPressEvent(self, event) -> None:
         key = event.key()
         mods = event.modifiers()
@@ -781,6 +974,17 @@ class StoryScriptDocumentEdit(QTextEdit):
             return
         cur = self.textCursor()
         plain_fmt = _plain_narration_format()
+
+        if (
+            self._delete_replace_with_silence
+            and key in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace)
+            and cur.hasSelection()
+            and not (mods & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier))
+        ):
+            if self.selected_audio_duration() >= MIN_SILENCE_DURATION:
+                if self.delete_selection_replace_with_silence():
+                    event.accept()
+                    return
 
         if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
             if not cur.hasSelection() and self._is_cursor_inside_audio(cur):
@@ -1042,5 +1246,41 @@ class StoryScriptDocumentEdit(QTextEdit):
                 split_act = QAction("Split Clip Here (Insert Narration)", menu)
                 split_act.triggered.connect(self.split_audio_at_cursor)
                 menu.addAction(split_act)
+
+        if header_entry is None:
+            menu.addSeparator()
+            sel_audio_dur = self.selected_audio_duration() if cur.hasSelection() else 0.0
+            if sel_audio_dur >= MIN_SILENCE_DURATION:
+                rep_act = QAction(
+                    f"Delete && Replace with Silence ({format_silence_duration(sel_audio_dur)})",
+                    menu,
+                )
+                rep_act.triggered.connect(lambda _chk=False: self.delete_selection_replace_with_silence())
+                menu.addAction(rep_act)
+                if self._delete_replace_with_silence:
+                    col_act = QAction("Delete && Collapse Space", menu)
+                    col_act.triggered.connect(lambda _chk=False: self.textCursor().removeSelectedText())
+                    menu.addAction(col_act)
+
+            def_dur = self._default_silence_sec
+            ins_def = QAction(f"Insert Silence ({format_silence_duration(def_dur)})", menu)
+            ins_def.triggered.connect(lambda _chk=False, d=def_dur: self.insert_silence_at_cursor(d))
+            menu.addAction(ins_def)
+
+            sil_menu = menu.addMenu("Insert Silence")
+            for preset in SILENCE_DURATION_PRESETS:
+                p_act = QAction(format_silence_duration(preset), sil_menu)
+                p_act.triggered.connect(lambda _chk=False, d=preset: self.insert_silence_at_cursor(d))
+                sil_menu.addAction(p_act)
+            sil_menu.addSeparator()
+            cust_act = QAction("Custom...", sil_menu)
+            cust_act.triggered.connect(lambda _chk=False: self._prompt_custom_silence_and_insert())
+            sil_menu.addAction(cust_act)
+
+            show_sil_act = QAction("Show Silence Markers", menu)
+            show_sil_act.setCheckable(True)
+            show_sil_act.setChecked(bool(self._show_silence_markers))
+            show_sil_act.toggled.connect(lambda checked: self.toggle_silence_markers_requested.emit(bool(checked)))
+            menu.addAction(show_sil_act)
 
         menu.exec(event.globalPos())

@@ -337,8 +337,22 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
         rect_end = min(width, end_x)
 
         sb_hex = getattr(story, "sb_speaker_color", None) if getattr(canvas, "story_builder_mode", False) else None
+        sb_is_silence = bool(getattr(story, "sb_is_silence", False)) if getattr(canvas, "story_builder_mode", False) else False
         seg_rect = QRectF(rect_start, canvas.RULER_HEIGHT, max(1, rect_end - rect_start), waveform_height)
-        if sb_hex:
+        if sb_is_silence:
+            fill_c = QColor(100, 116, 139, 76 if is_selected else 42)
+            painter.fillRect(seg_rect, fill_c)
+            painter.fillRect(
+                QRectF(rect_start, canvas.RULER_HEIGHT, max(1, rect_end - rect_start), 3.0),
+                QColor(148, 163, 184, 210 if is_selected else 135),
+            )
+            mid_y = canvas.RULER_HEIGHT + (waveform_height / 2.0)
+            painter.setPen(QPen(QColor(148, 163, 184, 150), 1.0, Qt.PenStyle.DotLine))
+            painter.drawLine(QPointF(rect_start, mid_y), QPointF(rect_end, mid_y))
+            if index < len(canvas.stories) - 1 and 0 <= end_x <= width:
+                painter.setPen(QPen(QColor(248, 250, 252, 200), 1.6, Qt.PenStyle.SolidLine))
+                painter.drawLine(QPointF(end_x, canvas.RULER_HEIGHT), QPointF(end_x, height))
+        elif sb_hex:
             base_c = QColor(str(sb_hex))
             fill_c = QColor(base_c.red(), base_c.green(), base_c.blue(), 62 if is_selected else 34)
             painter.fillRect(seg_rect, fill_c)

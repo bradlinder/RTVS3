@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QFrame,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
     QLineEdit,
     QListWidget,
@@ -44,6 +45,9 @@ from .clipboard import paste_clips_from_clipboard
 from .export_dialog import StoryBuilderExportDialog
 from .model import (
     CLIP_TYPE_NARRATION,
+    MAX_SILENCE_DURATION,
+    MIN_SILENCE_DURATION,
+    SILENCE_DURATION_PRESETS,
     STORY_BUILDER_NAME,
     TRACK_ROLE_NARRATION,
     VALID_TRACK_ROLES,
@@ -52,13 +56,24 @@ from .model import (
     AssemblySourceRef,
     resolve_portable_path,
 )
-from .preferences import load_story_builder_prefs, set_story_builder_view_pref
+from .preferences import (
+    load_story_builder_prefs,
+    parse_silence_duration_input,
+    set_story_builder_view_pref,
+)
 from .preview_renderer import (
     AssemblyPreviewRenderWorker,
     AssemblyPreviewSession,
     resolve_playable_preview_segments,
 )
 from .script_editor import StoryScriptDocumentEdit
+from .silence_ops import (
+    format_silence_duration,
+    insert_silence_at_timeline_time,
+    replace_clip_with_silence,
+    replace_time_range_with_silence,
+    resize_silence_clip,
+)
 from .source_bin import build_source_ref_from_rtvs, extract_marked_clips_from_source
 from .speaker_relabel import prompt_relabel_story_speaker
 from .background_worker import ClipWaveformPeaksWorker
@@ -429,6 +444,10 @@ class StoryBuilderWorkspace(QWidget):
         self.script_editor.clip_trim_requested.connect(
             lambda cid: (setattr(self, "_active_clip_id", cid), self.open_trim_dialog())
         )
+        self.script_editor.silence_clips_committed.connect(self._on_editor_silence_clips_committed)
+        self.script_editor.toggle_silence_markers_requested.connect(
+            lambda checked: self.set_view_panel_visible("silence_markers", bool(checked), persist=True)
+        )
         self.undo_stack.canUndoChanged.connect(lambda _v: self._sync_undo_buttons())
         self.undo_stack.canRedoChanged.connect(lambda _v: self._sync_undo_buttons())
         self.undo_btn.clicked.connect(self.undo)
@@ -566,11 +585,13 @@ class StoryBuilderWorkspace(QWidget):
         return len(self._project.clips)
 
     def _audio_signature(self, clips: List[AssemblyClip]) -> tuple:
-        return tuple(
-            (c.id, c.source_audio_abs or c.source_audio, round(c.effective_start, 3), round(c.effective_end, 3))
-            for c in clips
-            if c.is_audio
-        )
+        sig = []
+        for c in clips:
+            if c.is_audio:
+                sig.append(("audio", c.id, c.source_audio_abs or c.source_audio, round(c.effective_start, 3), round(c.effective_end, 3)))
+            elif c.is_silence:
+                sig.append(("silence", c.id, round(c.duration(), 3)))
+        return tuple(sig)
 
     def set_project(self, project: AssemblyProject, base_dir: Optional[Path] = None) -> None:
         self.stop_preview_playback()
@@ -640,10 +661,11 @@ class StoryBuilderWorkspace(QWidget):
             "inspector": not self.context_bar.isHidden(),
             "source_bin": not self.source_bin_panel.isHidden(),
             "waveform": bool(getattr(self.preview_timeline.canvas, "show_waveform", True)),
+            "silence_markers": bool(getattr(self.script_editor, "_show_silence_markers", True)),
         }
 
     def set_view_panel_visible(self, panel_key: str, visible: bool, *, persist: bool = True) -> None:
-        """Show or hide a Story Builder panel (`timeline`, `transport`, `inspector`, `source_bin`, `waveform`)."""
+        """Show or hide a Story Builder panel (`timeline`, `transport`, `inspector`, `source_bin`, `waveform`, `silence_markers`)."""
         v = bool(visible)
         pref_key = None
         if panel_key == "timeline":
@@ -667,6 +689,9 @@ class StoryBuilderWorkspace(QWidget):
             elif hasattr(self.preview_timeline.canvas, "set_timeline_views"):
                 self.preview_timeline.canvas.set_timeline_views(v, False)
             pref_key = "sb_view_waveform"
+        elif panel_key == "silence_markers":
+            self.script_editor.set_show_silence_markers(v)
+            pref_key = "sb_show_silence_markers"
         else:
             return
 
@@ -682,6 +707,9 @@ class StoryBuilderWorkspace(QWidget):
         self.set_view_panel_visible("inspector", bool(self._sb_prefs.get("sb_view_inspector", True)), persist=False)
         self.set_view_panel_visible("source_bin", bool(self._sb_prefs.get("sb_view_source_bin", False)), persist=False)
         self.set_view_panel_visible("waveform", bool(self._sb_prefs.get("sb_view_waveform", True)), persist=False)
+        self.set_view_panel_visible(
+            "silence_markers", bool(self._sb_prefs.get("sb_show_silence_markers", True)), persist=False
+        )
 
     def _on_title_edited(self, text: str) -> None:
         if self._syncing:
@@ -696,6 +724,11 @@ class StoryBuilderWorkspace(QWidget):
         old_wpm = float(self._sb_prefs.get("sb_default_wpm", 150.0))
         self._sb_prefs = load_story_builder_prefs()
         self._apply_saved_view_panel_states()
+
+        self.script_editor.set_silence_preferences(
+            default_silence_sec=float(self._sb_prefs.get("sb_default_silence_sec", 0.5)),
+            delete_replace_with_silence=bool(self._sb_prefs.get("sb_delete_replace_with_silence", False)),
+        )
 
         c = self.preview_timeline.canvas
         c.sb_enable_edge_drag = bool(self._sb_prefs["sb_enable_edge_drag"])
@@ -1364,7 +1397,12 @@ class StoryBuilderWorkspace(QWidget):
         drag_mode = str(self._sb_prefs.get("sb_drag_cut_mode", "safer"))
         if has_sel:
             if drag_mode == "immediate":
-                self._on_cut_selection_btn_clicked()
+                if bool(self._sb_prefs.get("sb_delete_replace_with_silence", False)):
+                    s = min(float(c.selection_start), float(c.selection_end))
+                    e = max(float(c.selection_start), float(c.selection_end))
+                    self.replace_timeline_selection_with_silence(s, e)
+                else:
+                    self._on_cut_selection_btn_clicked()
             elif drag_mode == "safer":
                 cut_lbl = self._shortcut_label("sb_cut_selection", "Shift+Del")
                 hint = (
@@ -1438,6 +1476,96 @@ class StoryBuilderWorkspace(QWidget):
         self._apply_optimistic_timeline_update(new_clips)
         return self.commit_clips_edit(new_clips, "Heal split", immediate_render=True)
 
+    def _on_editor_silence_clips_committed(self, new_clips: list, description: str) -> None:
+        self.commit_clips_edit(list(new_clips), str(description or "Insert silence"), reload_editor=False, immediate_render=True)
+
+    def _prompt_custom_silence_duration(self, initial_sec: Optional[float] = None, title: str = "Insert Custom Silence") -> Optional[float]:
+        default_s = float(initial_sec if initial_sec is not None else self._sb_prefs.get("sb_default_silence_sec", 0.5))
+        raw, ok = QInputDialog.getText(
+            self,
+            title,
+            "Enter silence duration in seconds or milliseconds (e.g. 0.5, 1.25s, 250ms):",
+            text=format_silence_duration(default_s),
+        )
+        if not ok:
+            return None
+        return parse_silence_duration_input(raw)
+
+    def insert_silence_at_timeline(self, insert_time_sec: float, duration_sec: float) -> bool:
+        dur = round(max(MIN_SILENCE_DURATION, min(MAX_SILENCE_DURATION, float(duration_sec or 0.5))), 3)
+        new_clips = insert_silence_at_timeline_time(
+            self._project.clips,
+            self._preview_offsets,
+            float(insert_time_sec or 0.0),
+            dur,
+        )
+        self._apply_optimistic_timeline_update(new_clips, inserted_silence=(float(insert_time_sec or 0.0), dur))
+        return self.commit_clips_edit(
+            new_clips,
+            f"Insert {format_silence_duration(dur)} silence",
+            immediate_render=True,
+        )
+
+    def replace_timeline_selection_with_silence(self, sel_start: float, sel_end: float) -> bool:
+        s, e = min(float(sel_start), float(sel_end)), max(float(sel_start), float(sel_end))
+        if (e - s) < MIN_SILENCE_DURATION:
+            return False
+        new_clips = replace_time_range_with_silence(
+            self._project.clips,
+            self._preview_offsets,
+            s,
+            e,
+        )
+        self._apply_optimistic_timeline_update(new_clips, zeroed_range=(s, e))
+        self._clear_timeline_selection()
+        return self.commit_clips_edit(
+            new_clips,
+            f"Replace selection with {format_silence_duration(e - s)} silence",
+            immediate_render=True,
+        )
+
+    def replace_timeline_clip_with_silence(self, clip_id: str) -> bool:
+        cid = str(clip_id or "")
+        if not cid:
+            return False
+        zero_range = None
+        for off in self._preview_offsets:
+            if str(off.get("clip_id") or "") == cid:
+                zero_range = (float(off["timeline_start"]), float(off["timeline_end"]))
+                break
+        new_clips = replace_clip_with_silence(
+            self._project.clips,
+            cid,
+            narration_wpm=self._project.narration_wpm,
+        )
+        self._apply_optimistic_timeline_update(new_clips, zeroed_range=zero_range)
+        return self.commit_clips_edit(new_clips, "Replace clip with silence", immediate_render=True)
+
+    def resize_silence_clip_prompt(self, clip_id: str) -> bool:
+        cl = next((c for c in self._project.clips if c.id == clip_id and c.is_silence), None)
+        if cl is None:
+            return False
+        new_dur = self._prompt_custom_silence_duration(initial_sec=cl.duration(), title="Resize Silence")
+        if new_dur is None or abs(new_dur - cl.duration()) < 0.01:
+            return False
+        delta = new_dur - cl.duration()
+        tl_end = None
+        for off in self._preview_offsets:
+            if str(off.get("clip_id") or "") == clip_id:
+                tl_end = float(off["timeline_end"])
+                break
+        new_clips = [
+            AssemblyClip.make_silence(new_dur, clip_id=c.id) if (c.id == clip_id and c.is_silence) else c
+            for c in self._project.clips
+        ]
+        edge_edit = (tl_end, "end", delta) if tl_end is not None else None
+        self._apply_optimistic_timeline_update(new_clips, edge_edit=edge_edit, zero_extend=True)
+        return self.commit_clips_edit(
+            new_clips,
+            f"Resize silence to {format_silence_duration(new_dur)}",
+            immediate_render=True,
+        )
+
     def _show_timeline_context_menu(self, global_pos, click_time: float, clip_idx: int) -> None:
         menu = QMenu(self)
         split_on = bool(self._sb_prefs.get("sb_enable_split_delete", True))
@@ -1446,6 +1574,8 @@ class StoryBuilderWorkspace(QWidget):
             if 0 <= clip_idx < len(self._preview_offsets)
             else ""
         )
+        all_clip_map = {c.id: c for c in self._project.clips}
+        clicked_clip = all_clip_map.get(cid)
         clip_map = {c.id: c for c in self._project.clips if c.is_audio}
         # Detect contiguous same-source splits adjacent to the clicked clip (or seam)
         heal_actions_added = False
@@ -1471,8 +1601,29 @@ class StoryBuilderWorkspace(QWidget):
         if split_on:
             split_act = QAction(f"Split Here{self._shortcut_suffix('sb_split_playhead', 'S')}", menu)
             split_act.setEnabled(bool(self._preview_offsets))
-            split_act.triggered.connect(lambda: self.split_clip_at_playhead(click_time))
+            split_act.triggered.connect(lambda _chk=False, t=click_time: self.split_clip_at_playhead(t))
             menu.addAction(split_act)
+
+        def_sil = float(self._sb_prefs.get("sb_default_silence_sec", 0.5))
+        ins_def = QAction(f"Insert Silence Here ({format_silence_duration(def_sil)})", menu)
+        ins_def.triggered.connect(lambda _chk=False, t=click_time, d=def_sil: self.insert_silence_at_timeline(t, d))
+        menu.addAction(ins_def)
+
+        sil_menu = menu.addMenu("Insert Silence Here")
+        for preset in SILENCE_DURATION_PRESETS:
+            p_act = QAction(format_silence_duration(preset), sil_menu)
+            p_act.triggered.connect(lambda _chk=False, t=click_time, d=preset: self.insert_silence_at_timeline(t, d))
+            sil_menu.addAction(p_act)
+        sil_menu.addSeparator()
+        cust_sil = QAction("Custom...", sil_menu)
+
+        def _on_custom_tl_silence(t=click_time):
+            dur_val = self._prompt_custom_silence_duration()
+            if dur_val is not None:
+                self.insert_silence_at_timeline(t, dur_val)
+
+        cust_sil.triggered.connect(lambda _chk=False: _on_custom_tl_silence())
+        sil_menu.addAction(cust_sil)
 
         c = self.preview_timeline.canvas
         has_sel = (
@@ -1481,6 +1632,8 @@ class StoryBuilderWorkspace(QWidget):
             and abs(float(c.selection_end) - float(c.selection_start)) > 0.02
         )
         if has_sel and str(self._sb_prefs.get("sb_drag_cut_mode", "safer")) != "disabled":
+            s_t = min(float(c.selection_start), float(c.selection_end))
+            e_t = max(float(c.selection_start), float(c.selection_end))
             cut_act = QAction(
                 f"Cut Highlighted Selection{self._shortcut_suffix('sb_cut_selection', 'Shift+Del')}",
                 menu,
@@ -1488,20 +1641,45 @@ class StoryBuilderWorkspace(QWidget):
             cut_act.triggered.connect(self._on_cut_selection_btn_clicked)
             menu.addAction(cut_act)
 
-        if cid:
+            rep_sel_act = QAction(
+                f"Replace Selection with Silence ({format_silence_duration(e_t - s_t)})",
+                menu,
+            )
+            rep_sel_act.triggered.connect(
+                lambda _chk=False, s=s_t, e=e_t: self.replace_timeline_selection_with_silence(s, e)
+            )
+            menu.addAction(rep_sel_act)
+
+        if cid and clicked_clip is not None:
             menu.addSeparator()
-            play_act = QAction("Play Clip", menu)
-            play_act.triggered.connect(lambda: (setattr(self, "_active_clip_id", cid), self.play_active_clip()))
-            menu.addAction(play_act)
+            if clicked_clip.is_silence:
+                rsz_act = QAction(f"Resize Silence ({format_silence_duration(clicked_clip.duration())})...", menu)
+                rsz_act.triggered.connect(lambda _chk=False, c_id=cid: self.resize_silence_clip_prompt(c_id))
+                menu.addAction(rsz_act)
+                if split_on:
+                    del_sil_act = QAction(f"Delete Silence{self._shortcut_suffix('sb_delete_clip', 'Del')}", menu)
+                    del_sil_act.triggered.connect(lambda _chk=False, c_id=cid: self.delete_selected_timeline_clip(c_id))
+                    menu.addAction(del_sil_act)
+            else:
+                play_act = QAction("Play Clip", menu)
+                play_act.triggered.connect(lambda _chk=False, c_id=cid: (setattr(self, "_active_clip_id", c_id), self.play_active_clip()))
+                menu.addAction(play_act)
 
-            trim_act = QAction("Trim Audio...", menu)
-            trim_act.triggered.connect(lambda: (setattr(self, "_active_clip_id", cid), self.open_trim_dialog()))
-            menu.addAction(trim_act)
+                trim_act = QAction("Trim Audio...", menu)
+                trim_act.triggered.connect(lambda _chk=False, c_id=cid: (setattr(self, "_active_clip_id", c_id), self.open_trim_dialog()))
+                menu.addAction(trim_act)
 
-            if split_on:
-                del_act = QAction(f"Delete Clip{self._shortcut_suffix('sb_delete_clip', 'Del')}", menu)
-                del_act.triggered.connect(lambda: self.delete_selected_timeline_clip(cid))
-                menu.addAction(del_act)
+                rep_clip_act = QAction(
+                    f"Replace Clip with Silence ({format_silence_duration(clicked_clip.duration(narration_wpm=self._project.narration_wpm))})",
+                    menu,
+                )
+                rep_clip_act.triggered.connect(lambda _chk=False, c_id=cid: self.replace_timeline_clip_with_silence(c_id))
+                menu.addAction(rep_clip_act)
+
+                if split_on:
+                    del_act = QAction(f"Delete Clip{self._shortcut_suffix('sb_delete_clip', 'Del')}", menu)
+                    del_act.triggered.connect(lambda _chk=False, c_id=cid: self.delete_selected_timeline_clip(c_id))
+                    menu.addAction(del_act)
 
         menu.addSeparator()
         prefs_act = QAction(f"{STORY_BUILDER_NAME} Preferences...", menu)
@@ -1523,14 +1701,22 @@ class StoryBuilderWorkspace(QWidget):
         for idx_o, off in enumerate(offsets):
             cid = str(off.get("clip_id") or "")
             cl = clip_map.get(cid)
-            lbl = (cl.speaker or cl.track_role) if cl is not None else "Clip"
-            st = Story(start=float(off["timeline_start"]), end=float(off["timeline_end"]), title=lbl)
-            st.sb_speaker_color = assigner.get_hex(lbl, dark_mode=is_dark, high_contrast=is_hc)
-            if idx_o + 1 < len(offsets):
-                nxt_cid = str(offsets[idx_o + 1].get("clip_id") or "")
-                st.sb_contiguous_right = are_contiguous_split_clips(cl, clip_map.get(nxt_cid))
-            else:
+            if cl is not None and cl.is_silence:
+                lbl = f"Silence ({format_silence_duration(cl.duration())})"
+                st = Story(start=float(off["timeline_start"]), end=float(off["timeline_end"]), title=lbl)
+                st.sb_is_silence = True
+                st.sb_speaker_color = "#64748b"
                 st.sb_contiguous_right = False
+            else:
+                lbl = (cl.speaker or cl.track_role) if cl is not None else "Clip"
+                st = Story(start=float(off["timeline_start"]), end=float(off["timeline_end"]), title=lbl)
+                st.sb_is_silence = False
+                st.sb_speaker_color = assigner.get_hex(lbl, dark_mode=is_dark, high_contrast=is_hc)
+                if idx_o + 1 < len(offsets):
+                    nxt_cid = str(offsets[idx_o + 1].get("clip_id") or "")
+                    st.sb_contiguous_right = are_contiguous_split_clips(cl, clip_map.get(nxt_cid))
+                else:
+                    st.sb_contiguous_right = False
             stories.append(st)
         return stories
 
@@ -1544,7 +1730,10 @@ class StoryBuilderWorkspace(QWidget):
         new_clips: List[AssemblyClip],
         *,
         removed_range: Optional[tuple] = None,
+        zeroed_range: Optional[tuple] = None,
+        inserted_silence: Optional[tuple] = None,
         edge_edit: Optional[tuple] = None,
+        zero_extend: bool = False,
     ) -> None:
         """Immediately update timeline blocks and splice local waveform peaks so edits feel instant."""
         c = self.preview_timeline.canvas
@@ -1563,7 +1752,17 @@ class StoryBuilderWorkspace(QWidget):
         new_peaks = old_peaks
         if old_peaks:
             n_old = len(old_peaks)
-            if removed_range is not None:
+            if zeroed_range is not None:
+                zs, ze = min(zeroed_range), max(zeroed_range)
+                i0 = max(0, min(n_old, int(round((zs / old_dur) * n_old))))
+                i1 = max(i0, min(n_old, int(round((ze / old_dur) * n_old))))
+                new_peaks = old_peaks[:i0] + ([0.0] * (i1 - i0)) + old_peaks[i1:]
+            elif inserted_silence is not None:
+                t_ins, dur_s = inserted_silence
+                idx_ins = max(0, min(n_old, int(round((t_ins / old_dur) * n_old))))
+                ins_bins = max(1, int(round((dur_s / old_dur) * n_old)))
+                new_peaks = old_peaks[:idx_ins] + ([0.0] * ins_bins) + old_peaks[idx_ins:]
+            elif removed_range is not None:
                 rs, re_t = min(removed_range), max(removed_range)
                 i0 = max(0, min(n_old, int(round((rs / old_dur) * n_old))))
                 i1 = max(i0, min(n_old, int(round((re_t / old_dur) * n_old))))
@@ -1576,19 +1775,21 @@ class StoryBuilderWorkspace(QWidget):
                 delta_bins = int(round((abs(delta_sec) / old_dur) * n_old))
                 is_extend = (edge_side == "start" and delta_sec < 0.0) or (edge_side == "end" and delta_sec > 0.0)
                 if is_extend and delta_bins > 0:
-                    g_peaks = list(getattr(c, "_sb_last_preview_peaks", []) or [])
-                    g_span = float(getattr(c, "_sb_last_preview_span_sec", 0.0) or 0.0)
-                    if g_peaks and g_span > 0.05:
-                        frac = min(1.0, abs(delta_sec) / g_span)
-                        take = max(1, int(round(len(g_peaks) * frac)))
-                        src_slice = g_peaks[-take:] if edge_side == "start" else g_peaks[:take]
-                        # Resample src_slice to delta_bins
-                        ins = [
-                            src_slice[min(len(src_slice) - 1, int(i * len(src_slice) / delta_bins))]
-                            for i in range(delta_bins)
-                        ]
+                    if zero_extend:
+                        ins = [0.0] * delta_bins
                     else:
-                        ins = [0.05] * delta_bins
+                        g_peaks = list(getattr(c, "_sb_last_preview_peaks", []) or [])
+                        g_span = float(getattr(c, "_sb_last_preview_span_sec", 0.0) or 0.0)
+                        if g_peaks and g_span > 0.05:
+                            frac = min(1.0, abs(delta_sec) / g_span)
+                            take = max(1, int(round(len(g_peaks) * frac)))
+                            src_slice = g_peaks[-take:] if edge_side == "start" else g_peaks[:take]
+                            ins = [
+                                src_slice[min(len(src_slice) - 1, int(i * len(src_slice) / delta_bins))]
+                                for i in range(delta_bins)
+                            ]
+                        else:
+                            ins = [0.05] * delta_bins
                     new_peaks = old_peaks[:idx_edge] + ins + old_peaks[idx_edge:]
                 elif not is_extend and delta_bins > 0:
                     if edge_side == "start":
@@ -1633,6 +1834,10 @@ class StoryBuilderWorkspace(QWidget):
         if 0 <= story_idx < len(self._preview_offsets):
             cid = str(self._preview_offsets[story_idx].get("clip_id") or "")
             if cid:
+                cl = next((c for c in self._project.clips if c.id == cid), None)
+                if cl is not None and cl.is_silence:
+                    self.resize_silence_clip_prompt(cid)
+                    return
                 self._active_clip_id = cid
                 self.open_trim_dialog()
 
@@ -1674,8 +1879,15 @@ class StoryBuilderWorkspace(QWidget):
         if not (0 <= clip_idx < len(self._preview_offsets)):
             return
         target_cid = str(self._preview_offsets[clip_idx].get("clip_id") or "")
-        cl = next((c for c in self._project.clips if c.id == target_cid and c.is_audio), None)
+        cl = next((c for c in self._project.clips if c.id == target_cid and (c.is_audio or c.is_silence)), None)
         if cl is None:
+            return
+        if cl.is_silence:
+            self._cancel_edge_peaks_worker()
+            max_ext = max(0.0, MAX_SILENCE_DURATION - cl.duration())
+            self.preview_timeline.canvas.set_sb_edge_preview_data(
+                [], 0.0, [], 0.0, cl.duration(), max_extend_sec=max_ext
+            )
             return
         audio_path = cl.resolve_audio_path(base_dir=self._project_base_dir)
         if audio_path is None:
@@ -1747,6 +1959,27 @@ class StoryBuilderWorkspace(QWidget):
         target_cid = str(off.get("clip_id") or "")
         if not target_cid:
             return
+        target_clip = next((c for c in self._project.clips if c.id == target_cid), None)
+        if target_clip is not None and target_clip.is_silence:
+            if abs(delta_sec) < 0.02:
+                return
+            tl_edge = float(off["timeline_start"]) if edge_side == "start" else float(off["timeline_end"])
+            resized = resize_silence_clip(target_clip, edge_side, delta_sec)
+            if abs(resized.duration() - target_clip.duration()) < 0.005:
+                return
+            new_clips = [resized if c.id == target_cid else c for c in self._project.clips]
+            self._apply_optimistic_timeline_update(
+                new_clips,
+                edge_edit=(tl_edge, edge_side, delta_sec),
+                zero_extend=True,
+            )
+            self.commit_clips_edit(
+                new_clips,
+                f"Resize silence to {format_silence_duration(resized.duration())}",
+                immediate_render=True,
+            )
+            return
+
         max_ext = adjacent_same_source_extend_limit(
             self._project.clips, self._preview_offsets, clip_idx, edge_side
         )
@@ -1868,7 +2101,7 @@ class StoryBuilderWorkspace(QWidget):
         audio_cursor = 0.0
         off_by_id = {str(o.get("clip_id") or ""): o for o in self._preview_offsets}
         for cl in self._project.clips:
-            if cl.is_audio and cl.id in off_by_id:
+            if (cl.is_audio or cl.is_silence) and cl.id in off_by_id:
                 audio_cursor = float(off_by_id[cl.id]["timeline_end"])
             elif cl.is_narration_placeholder and cl.text.strip():
                 dur_est = int(round(cl.duration(narration_wpm=self._project.narration_wpm)))

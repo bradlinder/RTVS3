@@ -1078,6 +1078,7 @@ class DiagnosticAssemblyModelClipboardTestsMixin:
                 ws_keep.set_view_panel_visible("inspector", False, persist=False)
                 ws_keep.set_view_panel_visible("source_bin", True, persist=False)
                 ws_keep.set_view_panel_visible("waveform", False, persist=False)
+                ws_keep.set_view_panel_visible("silence_markers", False, persist=False)
                 vp_states = ws_keep.get_view_panel_states()
                 assert vp_states == {
                     "timeline": False,
@@ -1085,8 +1086,135 @@ class DiagnosticAssemblyModelClipboardTestsMixin:
                     "inspector": False,
                     "source_bin": True,
                     "waveform": False,
+                    "silence_markers": False,
                 }
                 assert ws_keep.source_bin_toggle_btn.isChecked() is True
+
+                # Story Builder silence clips: insertion, exact-duration replacement,
+                # resizing, hidden-marker preservation, FFmpeg anullsrc, and DAW/script exports
+                from assembly.model import CLIP_TYPE_SILENCE
+                from assembly.preferences import parse_silence_duration_input
+                from assembly.silence_ops import (
+                    capture_hidden_silence_anchors,
+                    insert_silence_at_timeline_time,
+                    reinterleave_hidden_silences,
+                    replace_clip_with_silence,
+                    replace_time_range_with_silence,
+                    resize_silence_clip,
+                )
+                from assembly.preview_renderer import (
+                    build_preview_ffmpeg_command,
+                    resolve_playable_preview_segments,
+                )
+                from assembly.exporter import (
+                    export_assembly_edl,
+                    export_assembly_fcpxml,
+                    export_assembly_reaper_rpp,
+                    format_broadcast_script_lines,
+                )
+
+                assert abs((parse_silence_duration_input("0.5") or 0.0) - 0.5) < 1e-6
+                assert abs((parse_silence_duration_input("250ms") or 0.0) - 0.25) < 1e-6
+                assert abs((parse_silence_duration_input("1.25s") or 0.0) - 1.25) < 1e-6
+                assert parse_silence_duration_input("not-a-number") is None
+
+                sil_demo = AssemblyClip.make_silence(0.75)
+                assert sil_demo.clip_type == CLIP_TYPE_SILENCE
+                assert sil_demo.is_silence is True and sil_demo.is_audio is False
+                assert sil_demo.is_narration_placeholder is False
+                assert abs(sil_demo.duration() - 0.75) < 1e-6
+                sil_rt = AssemblyClip.from_dict(sil_demo.to_dict())
+                assert sil_rt.is_silence is True and abs(sil_rt.duration() - 0.75) < 1e-6
+
+                base_audio = AssemblyClip(
+                    clip_type="audio",
+                    source_audio=str(moved_wav),
+                    source_audio_abs=str(moved_wav),
+                    start=0.0,
+                    end=4.0,
+                    speaker="Anchor",
+                    text="one two three four",
+                    words=[
+                        {"word": "one", "start": 0.1, "end": 0.8},
+                        {"word": "two", "start": 1.1, "end": 1.8},
+                        {"word": "three", "start": 2.1, "end": 2.8},
+                        {"word": "four", "start": 3.1, "end": 3.8},
+                    ],
+                )
+                base_offsets = [{"clip_id": base_audio.id, "timeline_start": 0.0, "timeline_end": 4.0}]
+
+                # Mid-clip silence insertion auto-splits audio around 0.5s silence
+                ins_clips = insert_silence_at_timeline_time([base_audio], base_offsets, 2.0, 0.5)
+                assert len(ins_clips) == 3
+                assert ins_clips[0].is_audio and ins_clips[1].is_silence and ins_clips[2].is_audio
+                assert abs(ins_clips[1].duration() - 0.5) < 1e-6
+                assert abs(sum(c.duration() for c in ins_clips) - 4.5) < 1e-3
+
+                # Replace range with exact-duration silence preserves total duration (4.0s)
+                rep_clips = replace_time_range_with_silence([base_audio], base_offsets, 1.0, 2.5)
+                assert len(rep_clips) == 3
+                assert rep_clips[1].is_silence and abs(rep_clips[1].duration() - 1.5) < 1e-4
+                assert abs(sum(c.duration() for c in rep_clips) - 4.0) < 1e-3
+
+                # Resize silence clip (end & start edges, clamped to >= 0.05s)
+                grown = resize_silence_clip(rep_clips[1], "end", 0.75)
+                assert abs(grown.duration() - 2.25) < 1e-4
+                clamped = resize_silence_clip(rep_clips[1], "start", 2.0)
+                assert abs(clamped.duration() - 0.05) < 1e-4
+
+                # Replace entire clip with exact-duration silence
+                rep_full = replace_clip_with_silence([base_audio], base_audio.id)
+                assert len(rep_full) == 1 and rep_full[0].is_silence
+                assert abs(rep_full[0].duration() - 4.0) < 1e-4
+
+                # Hidden silence anchors preserve silence clips when markers are hidden
+                anchors = capture_hidden_silence_anchors(ins_clips)
+                visible_only = [c for c in ins_clips if not c.is_silence]
+                restored = reinterleave_hidden_silences(visible_only, anchors)
+                assert len(restored) == 3 and restored[1].is_silence and abs(restored[1].duration() - 0.5) < 1e-6
+
+                # Preview segments & FFmpeg command generate anullsrc for silence (no None path)
+                sil_proj = AssemblyProject(title="GapExportTest", clips=ins_clips)
+                segs, seg_offsets = resolve_playable_preview_segments(sil_proj.clips, base_dir=proj_dir)
+                assert len(segs) == 3 and segs[1].get("is_silence") is True and len(seg_offsets) == 3
+                cmd = build_preview_ffmpeg_command(segs, proj_dir / "sil_preview.wav", ffmpeg_exe="ffmpeg")
+                assert cmd is not None and any("anullsrc" in str(arg) for arg in cmd)
+
+                # DAW/NLE exports emit clean timeline gaps (zero dummy silence files); script omits silence
+                rpp_out = proj_dir / "sil_test.rpp"
+                edl_out = proj_dir / "sil_test.edl"
+                xml_out = proj_dir / "sil_test.fcpxml"
+                export_assembly_reaper_rpp(sil_proj, rpp_out, base_dir=proj_dir)
+                export_assembly_edl(sil_proj, edl_out, base_dir=proj_dir)
+                export_assembly_fcpxml(sil_proj, xml_out, base_dir=proj_dir)
+                rpp_txt = rpp_out.read_text(encoding="utf-8")
+                assert "POSITION 2.5000" in rpp_txt and "silence" not in rpp_txt.lower()
+                edl_txt = edl_out.read_text(encoding="utf-8")
+                assert "00:00:02:15" in edl_txt or "00:00:02:14" in edl_txt
+                assert "silence" not in edl_txt.lower()
+                xml_txt = xml_out.read_text(encoding="utf-8")
+                assert 'offset="2.500s"' in xml_txt and "silence" not in xml_txt.lower()
+                script_lines = format_broadcast_script_lines(sil_proj)
+                assert all("silence" not in ln.lower() for ln in script_lines)
+
+                # Adaptive high-contrast I-beam cursor & outer-frame Side-by-Side geometry
+                from ui_window_helpers import (
+                    compute_inner_geometry_for_outer_rect,
+                    get_adaptive_ibeam_cursor,
+                )
+
+                assert get_adaptive_ibeam_cursor("light") is not None
+                assert get_adaptive_ibeam_cursor("dark") is not None
+                assert get_adaptive_ibeam_cursor("high_contrast") is not None
+                ix, iy, iw, ih = compute_inner_geometry_for_outer_rect(
+                    target_rect=(0, 0, 960, 1040),
+                    frame_margins=(8, 32, 8, 8),
+                    avail_rect=(0, 0, 1920, 1040),
+                )
+                assert ix == 8 and iy == 32
+                assert iw == 944 and ih == 1000
+                # Outer frame stays strictly inside available work area (title bar never clipped off top)
+                assert (iy - 32) >= 0 and (iy + ih + 8) <= 1040
             finally:
                 ws_keep.cleanup()
                 ws_keep.deleteLater()

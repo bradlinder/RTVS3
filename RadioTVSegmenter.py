@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.12.5-beta
+"""Radio & TV Segmenter — v3.12.7-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -725,6 +725,7 @@ def main():
 
         ipc_server.newConnection.connect(_handle_ipc_connection)
 
+    pending_outer_rect = None
     if "--window-geometry" in sys.argv[1:]:
         try:
             g_idx = sys.argv.index("--window-geometry")
@@ -732,13 +733,25 @@ def main():
                 gx, gy, gw, gh = (int(v) for v in sys.argv[g_idx + 1].split(","))
                 from PySide6.QtCore import QRect
                 from PySide6.QtGui import QGuiApplication
+                from ui_window_helpers import fit_window_outer_frame_to_rect
+
                 target_rect = QRect(gx, gy, max(320, gw), max(240, gh))
                 if any(s.availableGeometry().intersects(target_rect) for s in QGuiApplication.screens()):
-                    window.setGeometry(target_rect)
+                    pending_outer_rect = target_rect
+                    fit_window_outer_frame_to_rect(window, target_rect)
         except Exception:
             pass
 
     window.show()
+    if pending_outer_rect is not None:
+        try:
+            from PySide6.QtCore import QTimer
+            from ui_window_helpers import fit_window_outer_frame_to_rect
+
+            QTimer.singleShot(0, lambda r=pending_outer_rect: fit_window_outer_frame_to_rect(window, r))
+            QTimer.singleShot(100, lambda r=pending_outer_rect: fit_window_outer_frame_to_rect(window, r))
+        except Exception:
+            pass
     sys.exit(app.exec())
 
 

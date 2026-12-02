@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional
 from PySide6.QtCore import Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QKeySequence, QShortcut, QUndoStack
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
-from PySide6.QtWidgets import QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QSplitter, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QSplitter, QVBoxLayout, QWidget
 from core_utils import get_active_theme_mode
 from prs_shared import ffmpeg_path, platform_seq
 from shortcuts.schema import format_sequence_display
@@ -15,10 +15,11 @@ from timeline_widgets import TimelineWidget
 from transcript_story import Story
 from .clipboard import paste_clips_from_clipboard
 from .export_dialog import StoryBuilderExportDialog
-from .model import CLIP_TYPE_NARRATION, STORY_BUILDER_NAME, TRACK_ROLE_NARRATION, VALID_TRACK_ROLES, AssemblyClip, AssemblyProject, AssemblySourceRef, resolve_portable_path
-from .preferences import load_story_builder_prefs, set_story_builder_view_pref
+from .model import CLIP_TYPE_NARRATION, MAX_SILENCE_DURATION, MIN_SILENCE_DURATION, SILENCE_DURATION_PRESETS, STORY_BUILDER_NAME, TRACK_ROLE_NARRATION, VALID_TRACK_ROLES, AssemblyClip, AssemblyProject, AssemblySourceRef, resolve_portable_path
+from .preferences import load_story_builder_prefs, parse_silence_duration_input, set_story_builder_view_pref
 from .preview_renderer import AssemblyPreviewRenderWorker, AssemblyPreviewSession, resolve_playable_preview_segments
 from .script_editor import StoryScriptDocumentEdit
+from .silence_ops import format_silence_duration, insert_silence_at_timeline_time, replace_clip_with_silence, replace_time_range_with_silence, resize_silence_clip
 from .source_bin import build_source_ref_from_rtvs, extract_marked_clips_from_source
 from .speaker_relabel import prompt_relabel_story_speaker
 from .background_worker import ClipWaveformPeaksWorker
@@ -253,6 +254,24 @@ class StoryBuilderWorkspace(QWidget):
     def heal_split_at(self, left_clip_id: str, right_clip_id: str) -> bool:
         ...
 
+    def _on_editor_silence_clips_committed(self, new_clips: list, description: str) -> None:
+        ...
+
+    def _prompt_custom_silence_duration(self, initial_sec: Optional[float]=..., title: str=...) -> Optional[float]:
+        ...
+
+    def insert_silence_at_timeline(self, insert_time_sec: float, duration_sec: float) -> bool:
+        ...
+
+    def replace_timeline_selection_with_silence(self, sel_start: float, sel_end: float) -> bool:
+        ...
+
+    def replace_timeline_clip_with_silence(self, clip_id: str) -> bool:
+        ...
+
+    def resize_silence_clip_prompt(self, clip_id: str) -> bool:
+        ...
+
     def _show_timeline_context_menu(self, global_pos, click_time: float, clip_idx: int) -> None:
         ...
 
@@ -262,7 +281,7 @@ class StoryBuilderWorkspace(QWidget):
     def _open_story_builder_preferences(self) -> None:
         ...
 
-    def _apply_optimistic_timeline_update(self, new_clips: List[AssemblyClip], *, removed_range: Optional[tuple]=..., edge_edit: Optional[tuple]=...) -> None:
+    def _apply_optimistic_timeline_update(self, new_clips: List[AssemblyClip], *, removed_range: Optional[tuple]=..., zeroed_range: Optional[tuple]=..., inserted_silence: Optional[tuple]=..., edge_edit: Optional[tuple]=..., zero_extend: bool=...) -> None:
         ...
 
     def _on_cut_selection_btn_clicked(self) -> None:

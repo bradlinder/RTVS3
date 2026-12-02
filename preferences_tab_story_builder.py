@@ -10,6 +10,7 @@ from typing import Any, Callable, Dict
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QDoubleSpinBox,
     QGroupBox,
     QHBoxLayout,
     QLabel,
@@ -99,6 +100,42 @@ def build_story_builder_tab(
     confirm_del_chk.setToolTip("Displays a confirmation prompt before removing a selected clip (Ctrl+Z always undoes).")
     edit_layout.addWidget(confirm_del_chk)
     live_widgets["sb_confirm_clip_delete_chk"] = confirm_del_chk
+
+    sil_dur_row = QHBoxLayout()
+    sil_dur_lbl = QLabel("Default insert silence duration:")
+    sil_dur_spin = QDoubleSpinBox()
+    sil_dur_spin.setRange(0.05, 10.0)
+    sil_dur_spin.setDecimals(2)
+    sil_dur_spin.setSingleStep(0.25)
+    sil_dur_spin.setSuffix(" s")
+    sil_dur_spin.setValue(float(prefs.get("sb_default_silence_sec", 0.5)))
+    sil_dur_spin.setToolTip(
+        "Default silence duration used by one-click Insert Silence in the Story Builder timeline and script menus."
+    )
+    sil_dur_row.addWidget(sil_dur_lbl)
+    sil_dur_row.addWidget(sil_dur_spin)
+    sil_dur_row.addStretch(1)
+    edit_layout.addLayout(sil_dur_row)
+    live_widgets["sb_default_silence_sec_spin"] = sil_dur_spin
+
+    replace_sil_chk = QCheckBox(
+        "Replace deleted words/phrases with silence (exact duration) instead of collapsing space"
+    )
+    replace_sil_chk.setChecked(bool(prefs.get("sb_delete_replace_with_silence", False)))
+    replace_sil_chk.setToolTip(
+        "When checked, pressing Delete or Backspace on selected audio words replaces the cut with an exact-duration "
+        "silence pause. You can always override per edit from the right-click menu."
+    )
+    edit_layout.addWidget(replace_sil_chk)
+    live_widgets["sb_delete_replace_with_silence_chk"] = replace_sil_chk
+
+    show_sil_chk = QCheckBox("Show silence markers ([0.5s silence]) in Story Builder script editor")
+    show_sil_chk.setChecked(bool(prefs.get("sb_show_silence_markers", True)))
+    show_sil_chk.setToolTip(
+        "Show inline silence markers so you can view or delete pauses in text view; hide them for clean text copy/paste."
+    )
+    edit_layout.addWidget(show_sil_chk)
+    live_widgets["sb_show_silence_markers_chk"] = show_sil_chk
 
     tab_layout.addWidget(edit_group)
 

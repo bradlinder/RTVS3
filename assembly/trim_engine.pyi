@@ -5,7 +5,7 @@ import re
 import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
-from .model import CLIP_TYPE_AUDIO, CLIP_TYPE_NARRATION, TRACK_ROLE_INTERVIEW, TRACK_ROLE_NARRATION, AssemblyClip
+from .model import CLIP_TYPE_AUDIO, CLIP_TYPE_NARRATION, CLIP_TYPE_SILENCE, MIN_SILENCE_DURATION, TRACK_ROLE_INTERVIEW, TRACK_ROLE_NARRATION, AssemblyClip
 
 def _new_id() -> str:
     ...

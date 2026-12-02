@@ -555,6 +555,12 @@ class PreferencesResetMixin:
                 idx_rat = lw["sb_side_by_side_ratio_combo"].findData(sb_def["sb_side_by_side_ratio"])
                 if idx_rat >= 0:
                     lw["sb_side_by_side_ratio_combo"].setCurrentIndex(idx_rat)
+            if "sb_default_silence_sec_spin" in lw and lw["sb_default_silence_sec_spin"]:
+                lw["sb_default_silence_sec_spin"].setValue(float(sb_def["sb_default_silence_sec"]))
+            if "sb_delete_replace_with_silence_chk" in lw and lw["sb_delete_replace_with_silence_chk"]:
+                lw["sb_delete_replace_with_silence_chk"].setChecked(bool(sb_def["sb_delete_replace_with_silence"]))
+            if "sb_show_silence_markers_chk" in lw and lw["sb_show_silence_markers_chk"]:
+                lw["sb_show_silence_markers_chk"].setChecked(bool(sb_def["sb_show_silence_markers"]))
             if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
                 if hasattr(self.story_builder_workspace, "apply_preferences"):
                     self.story_builder_workspace.apply_preferences()

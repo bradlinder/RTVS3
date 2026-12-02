@@ -779,6 +779,16 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                     "sb_default_show_source_times": live_widgets["sb_default_show_source_times_chk"].isChecked(),
                     "sb_side_by_side_ratio": str(live_widgets["sb_side_by_side_ratio_combo"].currentData() or "50_50"),
                 }
+                if "sb_default_silence_sec_spin" in live_widgets:
+                    sb_payload["sb_default_silence_sec"] = round(
+                        float(live_widgets["sb_default_silence_sec_spin"].value()), 3
+                    )
+                if "sb_delete_replace_with_silence_chk" in live_widgets:
+                    sb_payload["sb_delete_replace_with_silence"] = live_widgets[
+                        "sb_delete_replace_with_silence_chk"
+                    ].isChecked()
+                if "sb_show_silence_markers_chk" in live_widgets:
+                    sb_payload["sb_show_silence_markers"] = live_widgets["sb_show_silence_markers_chk"].isChecked()
                 save_story_builder_prefs(sb_payload, settings_store=self.settings_store)
                 if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
                     if hasattr(self.story_builder_workspace, "apply_preferences"):

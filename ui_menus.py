@@ -163,6 +163,11 @@ class UiMenusMixin:
                     act.blockSignals(False)
                 if hasattr(self, "toggle_comments_action"):
                     self.toggle_comments_action.setVisible(False)
+                if hasattr(self, "toggle_sb_silence_markers_action"):
+                    self.toggle_sb_silence_markers_action.blockSignals(True)
+                    self.toggle_sb_silence_markers_action.setVisible(True)
+                    self.toggle_sb_silence_markers_action.setChecked(bool(states.get("silence_markers", True)))
+                    self.toggle_sb_silence_markers_action.blockSignals(False)
                 if hasattr(self, "show_waveform_action"):
                     self.show_waveform_action.blockSignals(True)
                     self.show_waveform_action.setChecked(bool(states["waveform"]))
@@ -205,6 +210,8 @@ class UiMenusMixin:
                     act.blockSignals(False)
                 if hasattr(self, "toggle_comments_action"):
                     self.toggle_comments_action.setVisible(True)
+                if hasattr(self, "toggle_sb_silence_markers_action"):
+                    self.toggle_sb_silence_markers_action.setVisible(False)
                 if hasattr(self, "show_waveform_action"):
                     self.show_waveform_action.blockSignals(True)
                     self.show_waveform_action.setChecked(bool(getattr(self, "timeline_show_waveform", True)))
@@ -551,6 +558,21 @@ class UiMenusMixin:
         self.toggle_comments_action.toggled.connect(lambda checked: getattr(self, "toggle_show_comments", getattr(self, "toggle_show_notes", lambda c: None))(checked))
         view_menu.addAction(self.toggle_comments_action)
         self.toggle_notes_action = self.toggle_comments_action
+
+        self.toggle_sb_silence_markers_action = QAction("Show Silence &Markers", self, checkable=True)
+        self.toggle_sb_silence_markers_action.setChecked(True)
+        self.toggle_sb_silence_markers_action.setVisible(False)
+        self.toggle_sb_silence_markers_action.setToolTip(
+            "Show or hide [0.5s silence] markers in the Story Builder script editor (hide for clean text copy/paste)"
+        )
+        self.toggle_sb_silence_markers_action.toggled.connect(
+            lambda checked: (
+                self.story_builder_workspace.set_view_panel_visible("silence_markers", bool(checked), persist=True)
+                if self._is_assembly_mode()
+                else None
+            )
+        )
+        view_menu.addAction(self.toggle_sb_silence_markers_action)
 
         view_menu.addSeparator()
 

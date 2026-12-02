@@ -28,11 +28,16 @@ VALID_TRACK_ROLES = (TRACK_ROLE_NARRATION, TRACK_ROLE_INTERVIEW, TRACK_ROLE_NAT_
 
 CLIP_TYPE_AUDIO = "audio"
 CLIP_TYPE_NARRATION = "narration"
-VALID_CLIP_TYPES = (CLIP_TYPE_AUDIO, CLIP_TYPE_NARRATION)
+CLIP_TYPE_SILENCE = "silence"
+VALID_CLIP_TYPES = (CLIP_TYPE_AUDIO, CLIP_TYPE_NARRATION, CLIP_TYPE_SILENCE)
 
 DEFAULT_NARRATION_WPM = 150.0
 DEFAULT_CROSSFADE_MS = 15
 _MIN_NARRATION_DURATION = 0.5
+MIN_SILENCE_DURATION = 0.05
+MAX_SILENCE_DURATION = 60.0
+DEFAULT_SILENCE_DURATION = 0.5
+SILENCE_DURATION_PRESETS = (0.25, 0.5, 0.75, 1.0)
 
 
 def story_builder_title_tag() -> str:
@@ -206,10 +211,37 @@ class AssemblyClip:
             self.id = _new_clip_id()
         ctype = str(self.clip_type or CLIP_TYPE_AUDIO).strip().lower()
         self.clip_type = ctype if ctype in VALID_CLIP_TYPES else CLIP_TYPE_AUDIO
-        default_role = TRACK_ROLE_NARRATION if self.clip_type == CLIP_TYPE_NARRATION else TRACK_ROLE_INTERVIEW
+        if self.clip_type == CLIP_TYPE_SILENCE:
+            default_role = TRACK_ROLE_NAT_SOUND
+        elif self.clip_type == CLIP_TYPE_NARRATION:
+            default_role = TRACK_ROLE_NARRATION
+        else:
+            default_role = TRACK_ROLE_INTERVIEW
         self.track_role = _normalize_track_role(self.track_role, default=default_role)
         self.start = max(0.0, float(self.start or 0.0))
         self.end = max(self.start, float(self.end or 0.0))
+        if self.clip_type == CLIP_TYPE_SILENCE:
+            raw_dur = self.end - self.start
+            if raw_dur <= 0.0 and self.estimated_duration is not None:
+                try:
+                    raw_dur = float(self.estimated_duration)
+                except (TypeError, ValueError):
+                    raw_dur = DEFAULT_SILENCE_DURATION
+            clamped = round(max(MIN_SILENCE_DURATION, min(MAX_SILENCE_DURATION, raw_dur or DEFAULT_SILENCE_DURATION)), 3)
+            self.start = 0.0
+            self.end = clamped
+            self.estimated_duration = clamped
+            self.pad_in = 0.0
+            self.pad_out = 0.0
+            self.source_audio = ""
+            self.source_audio_abs = ""
+            self.source_project = ""
+            self.source_project_abs = ""
+            self.speaker = str(self.speaker or "Silence").strip() or "Silence"
+            self.text = ""
+            self.words = []
+            self.notes = str(self.notes or "")
+            return
         self.pad_in = max(-60.0, min(30.0, float(self.pad_in or 0.0)))
         self.pad_out = max(-60.0, min(30.0, float(self.pad_out or 0.0)))
         self.source_audio = str(self.source_audio or "").strip()
@@ -226,15 +258,43 @@ class AssemblyClip:
             except (TypeError, ValueError):
                 self.estimated_duration = None
 
+    @classmethod
+    def make_silence(
+        cls,
+        duration_sec: float = DEFAULT_SILENCE_DURATION,
+        *,
+        clip_id: Optional[str] = None,
+    ) -> "AssemblyClip":
+        """Create a first-class silence clip with the requested duration in seconds."""
+        dur = round(
+            max(MIN_SILENCE_DURATION, min(MAX_SILENCE_DURATION, float(duration_sec or DEFAULT_SILENCE_DURATION))),
+            3,
+        )
+        return cls(
+            id=clip_id or _new_clip_id(),
+            clip_type=CLIP_TYPE_SILENCE,
+            start=0.0,
+            end=dur,
+            speaker="Silence",
+            text="",
+            track_role=TRACK_ROLE_NAT_SOUND,
+            estimated_duration=dur,
+        )
+
     @property
     def is_audio(self) -> bool:
         """True when this clip references playable source audio."""
         return self.clip_type == CLIP_TYPE_AUDIO and bool(self.source_audio or self.source_audio_abs)
 
     @property
+    def is_silence(self) -> bool:
+        """True when this clip represents an intentional silence/pause gap."""
+        return self.clip_type == CLIP_TYPE_SILENCE
+
+    @property
     def is_narration_placeholder(self) -> bool:
         """True when this item is an unrecorded Narration / Script text card."""
-        return not self.is_audio
+        return not self.is_audio and not self.is_silence
 
     @property
     def effective_start(self) -> float:
@@ -250,6 +310,8 @@ class AssemblyClip:
 
     def duration(self, narration_wpm: float = DEFAULT_NARRATION_WPM) -> float:
         """Return this clip's broadcast duration in seconds."""
+        if self.is_silence:
+            return round(max(MIN_SILENCE_DURATION, self.end - self.start), 3)
         if self.is_audio:
             return round(max(0.0, self.effective_end - self.effective_start), 3)
         if self.estimated_duration is not None:

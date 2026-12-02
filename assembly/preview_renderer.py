@@ -59,6 +59,30 @@ def resolve_playable_preview_segments(
     cursor = 0.0
 
     for clip in clips:
+        if clip.is_silence:
+            dur_s = clip.duration()
+            if dur_s < _MIN_CLIP_DURATION:
+                continue
+            segments.append(
+                {
+                    "clip_id": clip.id,
+                    "is_silence": True,
+                    "path": None,
+                    "start": 0.0,
+                    "end": round(dur_s, 4),
+                    "duration": round(dur_s, 4),
+                }
+            )
+            offsets.append(
+                {
+                    "clip_id": clip.id,
+                    "is_silence": True,
+                    "timeline_start": round(cursor, 4),
+                    "timeline_end": round(cursor + dur_s, 4),
+                }
+            )
+            cursor += dur_s
+            continue
         if not clip.is_audio:
             continue
         resolved = clip.resolve_audio_path(base_dir=base_dir)
@@ -98,7 +122,7 @@ def build_preview_ffmpeg_command(
     channels: int = DEFAULT_PREVIEW_CHANNELS,
     fade_ms: int = 15,
 ) -> List[str]:
-    """Build a safe list-vector FFmpeg command that normalizes and concatenates clips."""
+    """Build a safe list-vector FFmpeg command that normalizes and concatenates clips and silence."""
     if not segments:
         raise ValueError("No playable audio segments to render.")
 
@@ -109,6 +133,8 @@ def build_preview_ffmpeg_command(
     unique_files: List[str] = []
     file_to_idx: Dict[str, int] = {}
     for seg in segments:
+        if seg.get("is_silence"):
+            continue
         path_str = str(Path(seg["path"]).resolve())
         if path_str not in file_to_idx:
             file_to_idx[path_str] = len(unique_files)
@@ -121,11 +147,19 @@ def build_preview_ffmpeg_command(
     filter_parts: List[str] = []
     concat_labels: List[str] = []
     for idx, seg in enumerate(segments):
+        lbl = f"a{idx}"
+        if seg.get("is_silence"):
+            seg_dur = max(_MIN_CLIP_DURATION, float(seg.get("duration", seg.get("end", 0.5)) or 0.5))
+            filter_parts.append(
+                f"anullsrc=r={sr}:cl={channel_layout},atrim=0:{seg_dur:.4f},"
+                f"asetpts=PTS-STARTPTS,aformat=sample_fmts=s16:channel_layouts={channel_layout}[{lbl}]"
+            )
+            concat_labels.append(f"[{lbl}]")
+            continue
         path_str = str(Path(seg["path"]).resolve())
         in_idx = file_to_idx[path_str]
         st = max(0.0, float(seg["start"]))
         en = max(st + _MIN_CLIP_DURATION, float(seg["end"]))
-        lbl = f"a{idx}"
         seg_dur = max(_MIN_CLIP_DURATION, en - st)
         fade_s_req = max(0.0, min(0.1, float(fade_ms or 0) / 1000.0))
         fade_sec = min(fade_s_req, seg_dur / 3.0) if (fade_s_req > 0.0 and seg_dur >= 0.05) else 0.0
@@ -460,6 +494,11 @@ class AssemblyPreviewRenderWorker(QThread):
         for seg in self.segments:
             if self._cancelled:
                 return None
+            if seg.get("is_silence"):
+                dur_s = max(_MIN_CLIP_DURATION, float(seg.get("duration", seg.get("end", 0.5)) or 0.5))
+                n_frames_sil = max(1, int(round(dur_s * sr)))
+                chunks.append(b"\x00" * (n_frames_sil * 2 * ch))
+                continue
             p_str = str(Path(seg["path"]).resolve())
             st = round(max(0.0, float(seg["start"])), 4)
             en = round(max(st + _MIN_CLIP_DURATION, float(seg["end"])), 4)

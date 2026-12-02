@@ -462,9 +462,15 @@ class InteractiveTranscriptEdit(
                         return
         super().dropEvent(event)
 
+    def _apply_adaptive_text_cursor(self):
+        from ui_window_helpers import get_adaptive_ibeam_cursor
+
+        self.viewport().setCursor(get_adaptive_ibeam_cursor(getattr(self, "current_theme", None)))
+
     def apply_theme_style(self, mode):
         self.current_theme = mode
         self.setStyleSheet(transcript_text_view_stylesheet(mode, 14 * self.font_scale))
+        self._apply_adaptive_text_cursor()
         self.update_extra_selections()
 
     def set_font_scale(self, scale):
@@ -494,6 +500,7 @@ class InteractiveTranscriptEdit(
                 | Qt.TextInteractionFlag.TextSelectableByKeyboard
                 | Qt.TextInteractionFlag.LinksAccessibleByMouse
             )
+        self._apply_adaptive_text_cursor()
         self.setTabChangesFocus(False)
         self.editingModeChanged.emit(enabled)
 
@@ -541,6 +548,7 @@ class InteractiveTranscriptEdit(
 
     def mouseMoveEvent(self, event):
         if self.is_editing_mode:
+            self._apply_adaptive_text_cursor()
             super().mouseMoveEvent(event)
             return
 
@@ -570,7 +578,7 @@ class InteractiveTranscriptEdit(
                 event.accept()
                 return
 
-        # Passive Hover: cursor shape indicator over comment highlights
+        # Passive Hover: cursor shape indicator over comment highlights and links
         hit_cursor = self.cursorForPosition(pos)
         hit_pos = hit_cursor.position()
         over_comment = False
@@ -584,8 +592,10 @@ class InteractiveTranscriptEdit(
             self.viewport().setCursor(Qt.CursorShape.PointingHandCursor)
         else:
             href = hit_cursor.charFormat().anchorHref()
-            if not href:
-                self.viewport().unsetCursor()
+            if href:
+                self.viewport().setCursor(Qt.CursorShape.PointingHandCursor)
+            else:
+                self._apply_adaptive_text_cursor()
 
         super().mouseMoveEvent(event)
 

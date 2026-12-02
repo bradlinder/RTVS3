@@ -6,6 +6,7 @@ Strictly headless: zero Qt GUI widget imports.
 """
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, Optional
 
 from PySide6.QtCore import QSettings
@@ -27,6 +28,9 @@ STORY_BUILDER_PREF_DEFAULTS: Dict[str, Any] = {
     "sb_default_wpm": 150,
     "sb_default_show_source_times": False,
     "sb_side_by_side_ratio": "50_50",
+    "sb_default_silence_sec": 0.5,
+    "sb_delete_replace_with_silence": False,
+    "sb_show_silence_markers": True,
     "sb_view_timeline": True,
     "sb_view_transport": True,
     "sb_view_inspector": True,
@@ -53,6 +57,36 @@ def _to_int(val: Any, default: int, lo: int, hi: int) -> int:
         return max(lo, min(hi, int(round(float(val)))))
     except (TypeError, ValueError):
         return default
+
+
+def _to_float(val: Any, default: float, lo: float, hi: float) -> float:
+    try:
+        return round(max(lo, min(hi, float(val))), 3)
+    except (TypeError, ValueError):
+        return default
+
+
+def parse_silence_duration_input(raw_text: str) -> Optional[float]:
+    """Parse user-entered silence duration in seconds or milliseconds (e.g. '0.5', '0.75s', '250ms').
+
+    Returns duration in seconds clamped to `[0.05, 60.0]`, or `None` if invalid.
+    """
+    txt = str(raw_text or "").strip().lower()
+    if not txt:
+        return None
+    m = re.fullmatch(r"([0-9]*\.?[0-9]+)\s*(ms|msec|millisecond|milliseconds|s|sec|secs|second|seconds)?", txt)
+    if not m:
+        return None
+    try:
+        val = float(m.group(1))
+    except ValueError:
+        return None
+    unit = (m.group(2) or "s").strip()
+    if unit.startswith("ms"):
+        val = val / 1000.0
+    if val <= 0.0:
+        return None
+    return round(max(0.05, min(60.0, val)), 3)
 
 
 def _get_store(settings_store: Any = None) -> Any:
@@ -92,6 +126,20 @@ def load_story_builder_prefs(settings_store: Any = None) -> Dict[str, Any]:
             d["sb_default_show_source_times"],
         ),
         "sb_side_by_side_ratio": ratio,
+        "sb_default_silence_sec": _to_float(
+            store.value("sb_default_silence_sec", d["sb_default_silence_sec"]),
+            d["sb_default_silence_sec"],
+            0.05,
+            10.0,
+        ),
+        "sb_delete_replace_with_silence": _to_bool(
+            store.value("sb_delete_replace_with_silence", d["sb_delete_replace_with_silence"]),
+            d["sb_delete_replace_with_silence"],
+        ),
+        "sb_show_silence_markers": _to_bool(
+            store.value("sb_show_silence_markers", d["sb_show_silence_markers"]),
+            d["sb_show_silence_markers"],
+        ),
         "sb_view_timeline": _to_bool(store.value("sb_view_timeline", d["sb_view_timeline"]), d["sb_view_timeline"]),
         "sb_view_transport": _to_bool(store.value("sb_view_transport", d["sb_view_transport"]), d["sb_view_transport"]),
         "sb_view_inspector": _to_bool(store.value("sb_view_inspector", d["sb_view_inspector"]), d["sb_view_inspector"]),
@@ -124,7 +172,7 @@ def reset_story_builder_prefs(settings_store: Any = None) -> Dict[str, Any]:
 
 
 def set_story_builder_view_pref(key: str, visible: bool, settings_store: Any = None) -> bool:
-    """Persist a single Story Builder panel visibility flag to QSettings."""
+    """Persist a single Story Builder panel or toggle flag to QSettings."""
     val = bool(visible)
     if key not in (
         "sb_view_timeline",
@@ -132,6 +180,8 @@ def set_story_builder_view_pref(key: str, visible: bool, settings_store: Any = N
         "sb_view_inspector",
         "sb_view_source_bin",
         "sb_view_waveform",
+        "sb_show_silence_markers",
+        "sb_delete_replace_with_silence",
     ):
         return val
     store = _get_store(settings_store)
@@ -156,6 +206,7 @@ __all__ = [
     "VALID_DRAG_CUT_MODES",
     "VALID_WAVEFORM_PPS",
     "VALID_SIDE_BY_SIDE_RATIOS",
+    "parse_silence_duration_input",
     "load_story_builder_prefs",
     "save_story_builder_prefs",
     "reset_story_builder_prefs",

@@ -683,6 +683,14 @@ class TimelineCanvas(QWidget):
                 e_idx, e_side, orig_x = self._sb_edge_drag
                 delta_sec = ((pos_x - orig_x) / max(1, width)) * self.visible_duration()
                 clamped_at_neighbor = False
+                story_obj = self.stories[e_idx] if 0 <= e_idx < len(self.stories) else None
+                is_sil_story = bool(getattr(story_obj, "sb_is_silence", False)) if story_obj is not None else False
+                if is_sil_story and story_obj is not None:
+                    cur_dur = max(0.05, float(story_obj.end) - float(story_obj.start))
+                    if e_side == "start":
+                        delta_sec = min(delta_sec, max(0.0, cur_dur - 0.05))
+                    else:
+                        delta_sec = max(delta_sec, -max(0.0, cur_dur - 0.05))
                 max_ext = getattr(self, "_sb_max_extend_sec", None)
                 if max_ext is not None:
                     if e_side == "start" and delta_sec < -max_ext:
@@ -692,32 +700,37 @@ class TimelineCanvas(QWidget):
                         delta_sec = max_ext
                         clamped_at_neighbor = True
                 self._sb_edge_drag_delta = delta_sec
-                lbl = getattr(self.stories[e_idx], "title", "Clip") if 0 <= e_idx < len(self.stories) else "Clip"
+                lbl = getattr(story_obj, "title", "Clip") if story_obj is not None else "Clip"
                 side_txt = "End" if e_side == "end" else "Start"
                 is_ext = (e_side == "start" and delta_sec < -0.02) or (e_side == "end" and delta_sec > 0.02)
-                tip = f"{lbl} ({side_txt}): {delta_sec:+.2f}s"
-                if clamped_at_neighbor:
-                    tip += (
-                        " — contiguous split (right-click to Heal Split)"
-                        if (max_ext is not None and max_ext <= 0.02)
-                        else " — reached adjacent clip boundary"
-                    )
-                elif is_ext and self._sb_preview_segments:
-                    if e_side == "start":
-                        r_s = max(0.0, self._sb_preview_eff_start + delta_sec)
-                        r_e = self._sb_preview_eff_start
-                    else:
-                        r_s = self._sb_preview_eff_end
-                        r_e = self._sb_preview_eff_end + delta_sec
-                    try:
-                        from assembly.source_bin import extract_transcript_snippet
-                        snip, _spk, _w = extract_transcript_snippet({"segments": self._sb_preview_segments}, r_s, r_e)
-                        if snip:
-                            tip += f' — recovering: "{snip[:60]}"'
-                    except Exception:
-                        pass
-                elif (e_side == "start" and delta_sec > 0.02) or (e_side == "end" and delta_sec < -0.02):
-                    tip += " (trimming)"
+                if is_sil_story and story_obj is not None:
+                    cur_dur = max(0.05, float(story_obj.end) - float(story_obj.start))
+                    new_dur = max(0.05, cur_dur - delta_sec if e_side == "start" else cur_dur + delta_sec)
+                    tip = f"Silence: {new_dur:.2f}s ({new_dur - cur_dur:+.2f}s)"
+                else:
+                    tip = f"{lbl} ({side_txt}): {delta_sec:+.2f}s"
+                    if clamped_at_neighbor:
+                        tip += (
+                            " — contiguous split (right-click to Heal Split)"
+                            if (max_ext is not None and max_ext <= 0.02)
+                            else " — reached adjacent clip boundary"
+                        )
+                    elif is_ext and self._sb_preview_segments:
+                        if e_side == "start":
+                            r_s = max(0.0, self._sb_preview_eff_start + delta_sec)
+                            r_e = self._sb_preview_eff_start
+                        else:
+                            r_s = self._sb_preview_eff_end
+                            r_e = self._sb_preview_eff_end + delta_sec
+                        try:
+                            from assembly.source_bin import extract_transcript_snippet
+                            snip, _spk, _w = extract_transcript_snippet({"segments": self._sb_preview_segments}, r_s, r_e)
+                            if snip:
+                                tip += f' — recovering: "{snip[:60]}"'
+                        except Exception:
+                            pass
+                    elif (e_side == "start" and delta_sec > 0.02) or (e_side == "end" and delta_sec < -0.02):
+                        tip += " (trimming)"
                 QToolTip.showText(event.globalPosition().toPoint(), tip, self)
                 self.update()
                 event.accept()

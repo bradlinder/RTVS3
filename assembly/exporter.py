@@ -279,6 +279,8 @@ def export_assembly_edl(
     edit_num = 1
     for entry in entries:
         clip: AssemblyClip = entry["clip"]
+        if clip.is_silence:
+            continue
         if not clip.is_audio:
             lines.append(f"* NARRATION PLACEHOLDER @ {_format_tc_smpte(entry['timeline_start'])}: {clip.text[:80]}")
             lines.append("")
@@ -396,7 +398,11 @@ def format_broadcast_script_lines(project: AssemblyProject, base_dir: Optional[P
         "=" * 64,
         "",
     ]
-    for idx, clip in enumerate(project.clips, 1):
+    idx = 0
+    for clip in project.clips:
+        if clip.is_silence:
+            continue
+        idx += 1
         dur = _format_runtime_hms(clip.duration(narration_wpm=project.narration_wpm))
         if clip.is_audio:
             src_name = Path(clip.source_audio_abs or clip.source_audio).name
@@ -425,7 +431,11 @@ def export_assembly_script_docx(
     doc.add_heading(title, level=1)
     doc.add_paragraph(f"Total Broadcast Runtime: {_format_runtime_hms(project.total_duration())}")
 
-    for idx, clip in enumerate(project.clips, 1):
+    idx = 0
+    for clip in project.clips:
+        if clip.is_silence:
+            continue
+        idx += 1
         dur = _format_runtime_hms(clip.duration(narration_wpm=project.narration_wpm))
         p_head = doc.add_paragraph()
         run_head = p_head.add_run(
@@ -452,7 +462,11 @@ def export_assembly_script_pdf(
     title = project.title or f"Untitled {STORY_BUILDER_NAME}"
     writer = TranscriptPdfWriter()
     writer.add_header(title, f"Total Broadcast Runtime: {_format_runtime_hms(project.total_duration())}")
-    for idx, clip in enumerate(project.clips, 1):
+    idx = 0
+    for clip in project.clips:
+        if clip.is_silence:
+            continue
+        idx += 1
         dur = _format_runtime_hms(clip.duration(narration_wpm=project.narration_wpm))
         label = (
             f"{idx}. [{clip.track_role.upper()}] {clip.speaker or ('HOST' if clip.is_narration_placeholder else 'SPEAKER')} ({dur})"
