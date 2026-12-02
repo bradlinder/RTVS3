@@ -1005,6 +1005,15 @@ class DiagnosticAssemblyModelClipboardTestsMixin:
                 assert ws_keep.get_project().clips[0].text == "Alpha beta gamma delta"
                 assert ws_keep.undo() is True and len(ws_keep.get_project().clips) == 2
                 assert ws_keep.redo() is True and len(ws_keep.get_project().clips) == 1
+
+                # Safer drag-cut mode must block plain Delete even when a clip was previously selected
+                ws_keep._sb_prefs["sb_drag_cut_mode"] = "safer"
+                ws_keep._selected_timeline_clip_id = ws_keep.get_project().clips[0].id
+                ws_keep.preview_timeline.canvas.selection_start = 0.2
+                ws_keep.preview_timeline.canvas.selection_end = 0.8
+                ws_keep._on_timeline_delete_key()
+                assert len(ws_keep.get_project().clips) == 1
+                assert "Cut Selection" in ws_keep.preview_status_label.text()
             finally:
                 ws_keep.cleanup()
                 ws_keep.deleteLater()

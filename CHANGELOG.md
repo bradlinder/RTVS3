@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.12.2-beta
+- **Story Builder Safer Drag-Cut `Delete` Guard (`assembly/canvas_widget.py`)**:
+  - Prevented plain `Delete` / `Backspace` from falling through to delete a previously selected clip while a drag-highlight range is active in **Safer (`Shift+Delete` only)** mode, and cleared clip selection automatically when a range highlight is drawn.
+
 ## v3.12.1-beta
 - **Story Builder Split-Seam Clarity, Same-Source Clamping & Non-Destructive Heal Split (`assembly/trim_engine.py`, `assembly/canvas_widget.py`, `timeline_widgets.py`, `timeline_painter.py`)**:
   - **Visually Distinct Contiguous Splits vs. Clip Borders (`timeline_painter.py`, `assembly/canvas_widget.py`)**: Contiguous same-source splits (no deleted gap) now render as subtle dashed vertical dividers, automatically transitioning to solid clip borders whenever audio is trimmed or deleted between them.

@@ -1236,6 +1236,11 @@ class StoryBuilderWorkspace(QWidget):
     def _on_waveform_selection_changed(self, sel_s, sel_e) -> None:
         valid = sel_s is not None and sel_e is not None and float(sel_e) > float(sel_s) + 0.02
         self.cut_selection_btn.setEnabled(valid)
+        if valid:
+            # Drag-highlight range supersedes clip selection so Delete never falls through to deleting a whole clip
+            self._selected_timeline_clip_id = None
+            self.preview_timeline.canvas.selected_story_indices = []
+            self.delete_clip_btn.setEnabled(False)
 
     def _on_timeline_story_clicked(self, story_idx: int) -> None:
         if 0 <= story_idx < len(self._preview_offsets):
@@ -1257,14 +1262,20 @@ class StoryBuilderWorkspace(QWidget):
             and abs(float(c.selection_end) - float(c.selection_start)) > 0.02
         )
         drag_mode = str(self._sb_prefs.get("sb_drag_cut_mode", "safer"))
-        if has_sel and drag_mode == "immediate":
-            self._on_cut_selection_btn_clicked()
+        if has_sel:
+            if drag_mode == "immediate":
+                self._on_cut_selection_btn_clicked()
+            elif drag_mode == "safer":
+                cut_lbl = self._shortcut_label("sb_cut_selection", "Shift+Del")
+                hint = (
+                    f"Click 'Cut Selection' or press {cut_lbl} to cut highlighted range"
+                    if cut_lbl
+                    else "Click 'Cut Selection' to cut highlighted range"
+                )
+                self.preview_status_label.setText(hint)
             return
         if self._selected_timeline_clip_id and bool(self._sb_prefs.get("sb_enable_split_delete", True)):
             self.delete_selected_timeline_clip()
-            return
-        if has_sel and drag_mode == "safer":
-            self.preview_status_label.setText("Click 'Cut Selection' or press Shift+Delete to cut highlighted range")
 
     def split_clip_at_playhead(self, split_time_sec: Optional[float] = None) -> bool:
         """Split the audio clip under the playhead (or `split_time_sec`) into two editable clips."""

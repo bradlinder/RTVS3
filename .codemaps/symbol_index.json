@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-02 13:53:10",
+  "generated_at": "2026-12-02 13:58:55",
   "total_files": 228,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 746,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.1-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.2-beta",
       "exports": null,
       "classes": [
         {
@@ -192,7 +192,7 @@
     },
     "assembly/canvas_widget.py": {
       "path": "assembly/canvas_widget.py",
-      "lines": 1832,
+      "lines": 1843,
       "summary": "assembly/canvas_widget.py \u2014 Single-Document Word-Processor Story Builder Workspace.",
       "exports": null,
       "classes": [
@@ -202,7 +202,7 @@
             "QWidget"
           ],
           "start_line": 90,
-          "end_line": 1832,
+          "end_line": 1843,
           "doc": "Single-document Word-processor Story Builder workspace inside MainWindow.",
           "methods": [
             {
@@ -650,175 +650,175 @@
               "name": "_on_waveform_selection_changed",
               "sig": "_on_waveform_selection_changed(self, sel_s, sel_e)",
               "start_line": 1236,
-              "end_line": 1238,
+              "end_line": 1243,
               "doc": ""
             },
             {
               "name": "_on_timeline_story_clicked",
               "sig": "_on_timeline_story_clicked(self, story_idx)",
-              "start_line": 1240,
-              "end_line": 1250,
+              "start_line": 1245,
+              "end_line": 1255,
               "doc": ""
             },
             {
               "name": "_on_timeline_delete_key",
               "sig": "_on_timeline_delete_key(self)",
-              "start_line": 1252,
-              "end_line": 1267,
+              "start_line": 1257,
+              "end_line": 1278,
               "doc": ""
             },
             {
               "name": "split_clip_at_playhead",
               "sig": "split_clip_at_playhead(self, split_time_sec)",
-              "start_line": 1269,
-              "end_line": 1286,
+              "start_line": 1280,
+              "end_line": 1297,
               "doc": "Split the audio clip under the playhead (or `split_time_sec`) into two editable clips."
             },
             {
               "name": "delete_selected_timeline_clip",
               "sig": "delete_selected_timeline_clip(self, clip_id)",
-              "start_line": 1288,
-              "end_line": 1318,
+              "start_line": 1299,
+              "end_line": 1329,
               "doc": "Delete the currently selected clip from the timeline (with optional confirmation)."
             },
             {
               "name": "heal_split_at",
               "sig": "heal_split_at(self, left_clip_id, right_clip_id)",
-              "start_line": 1320,
-              "end_line": 1326,
+              "start_line": 1331,
+              "end_line": 1337,
               "doc": "Non-destructively merge two contiguous same-source split clips back into one clip."
             },
             {
               "name": "_show_timeline_context_menu",
               "sig": "_show_timeline_context_menu(self, global_pos, click_time, clip_idx)",
-              "start_line": 1328,
-              "end_line": 1397,
+              "start_line": 1339,
+              "end_line": 1408,
               "doc": ""
             },
             {
               "name": "_build_colored_timeline_stories",
               "sig": "_build_colored_timeline_stories(self, clips, offsets)",
-              "start_line": 1399,
-              "end_line": 1422,
+              "start_line": 1410,
+              "end_line": 1433,
               "doc": ""
             },
             {
               "name": "_open_story_builder_preferences",
               "sig": "_open_story_builder_preferences(self)",
-              "start_line": 1424,
-              "end_line": 1427,
+              "start_line": 1435,
+              "end_line": 1438,
               "doc": ""
             },
             {
               "name": "_apply_optimistic_timeline_update",
               "sig": "_apply_optimistic_timeline_update(self, new_clips, *, removed_range, edge_edit)",
-              "start_line": 1429,
-              "end_line": 1499,
+              "start_line": 1440,
+              "end_line": 1510,
               "doc": "Immediately update timeline blocks and splice local waveform peaks so edits feel instant."
             },
             {
               "name": "_on_cut_selection_btn_clicked",
               "sig": "_on_cut_selection_btn_clicked(self)",
-              "start_line": 1501,
-              "end_line": 1507,
+              "start_line": 1512,
+              "end_line": 1518,
               "doc": ""
             },
             {
               "name": "_on_waveform_cut_selection",
               "sig": "_on_waveform_cut_selection(self, sel_start, sel_end)",
-              "start_line": 1509,
-              "end_line": 1517,
+              "start_line": 1520,
+              "end_line": 1528,
               "doc": ""
             },
             {
               "name": "_on_timeline_story_double_clicked",
               "sig": "_on_timeline_story_double_clicked(self, story_idx)",
-              "start_line": 1519,
-              "end_line": 1524,
+              "start_line": 1530,
+              "end_line": 1535,
               "doc": ""
             },
             {
               "name": "_on_timeline_edge_drag_started",
               "sig": "_on_timeline_edge_drag_started(self, clip_idx, edge_side)",
-              "start_line": 1526,
-              "end_line": 1578,
+              "start_line": 1537,
+              "end_line": 1589,
               "doc": ""
             },
             {
               "name": "_on_timeline_edge_trimmed",
               "sig": "_on_timeline_edge_trimmed(self, clip_idx, edge_side, delta_sec)",
-              "start_line": 1580,
-              "end_line": 1617,
+              "start_line": 1591,
+              "end_line": 1628,
               "doc": ""
             },
             {
               "name": "play_active_clip",
               "sig": "play_active_clip(self)",
-              "start_line": 1619,
-              "end_line": 1630,
+              "start_line": 1630,
+              "end_line": 1641,
               "doc": ""
             },
             {
               "name": "open_trim_dialog",
               "sig": "open_trim_dialog(self)",
-              "start_line": 1632,
-              "end_line": 1654,
+              "start_line": 1643,
+              "end_line": 1665,
               "doc": ""
             },
             {
               "name": "_on_preview_render_finished",
               "sig": "_on_preview_render_finished(self, token, wav_path, offsets, peaks)",
-              "start_line": 1656,
-              "end_line": 1747,
+              "start_line": 1667,
+              "end_line": 1758,
               "doc": ""
             },
             {
               "name": "_on_preview_media_status_changed",
               "sig": "_on_preview_media_status_changed(self, status)",
-              "start_line": 1749,
-              "end_line": 1767,
+              "start_line": 1760,
+              "end_line": 1778,
               "doc": ""
             },
             {
               "name": "_on_preview_render_failed",
               "sig": "_on_preview_render_failed(self, token, error_msg)",
-              "start_line": 1769,
-              "end_line": 1773,
+              "start_line": 1780,
+              "end_line": 1784,
               "doc": ""
             },
             {
               "name": "toggle_preview_playback",
               "sig": "toggle_preview_playback(self)",
-              "start_line": 1775,
-              "end_line": 1787,
+              "start_line": 1786,
+              "end_line": 1798,
               "doc": ""
             },
             {
               "name": "stop_preview_playback",
               "sig": "stop_preview_playback(self)",
-              "start_line": 1789,
-              "end_line": 1790,
+              "start_line": 1800,
+              "end_line": 1801,
               "doc": ""
             },
             {
               "name": "_on_preview_state_changed",
               "sig": "_on_preview_state_changed(self, state)",
-              "start_line": 1792,
-              "end_line": 1798,
+              "start_line": 1803,
+              "end_line": 1809,
               "doc": ""
             },
             {
               "name": "_on_preview_duration_changed",
               "sig": "_on_preview_duration_changed(self, duration_ms)",
-              "start_line": 1800,
-              "end_line": 1805,
+              "start_line": 1811,
+              "end_line": 1816,
               "doc": ""
             },
             {
               "name": "_on_preview_position_changed",
               "sig": "_on_preview_position_changed(self, position_ms)",
-              "start_line": 1807,
-              "end_line": 1832,
+              "start_line": 1818,
+              "end_line": 1843,
               "doc": ""
             }
           ]
@@ -4629,7 +4629,7 @@
     },
     "diagnostics/assembly_model_clipboard_tests.py": {
       "path": "diagnostics/assembly_model_clipboard_tests.py",
-      "lines": 1013,
+      "lines": 1022,
       "summary": "Diagnostic tests for Milestone 4.1: Story Builder Model, Clipboard & .rtvs Serialization.",
       "exports": null,
       "classes": [
@@ -4748,14 +4748,14 @@
           "name": "DiagnosticAssemblyModelClipboardTestsMixin",
           "bases": [],
           "start_line": 53,
-          "end_line": 1013,
+          "end_line": 1022,
           "doc": "Validates Milestone 4.1 headless model, clipboard, and .rtvs serialization.",
           "methods": [
             {
               "name": "_test_story_builder_model_dual_format_clipboard_and_rtvs_serialization",
               "sig": "_test_story_builder_model_dual_format_clipboard_and_rtvs_serialization(self, item)",
               "start_line": 56,
-              "end_line": 1013,
+              "end_line": 1022,
               "doc": ""
             }
           ]
@@ -23217,7 +23217,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.12.1-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.2-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

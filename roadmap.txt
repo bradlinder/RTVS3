@@ -38,11 +38,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: Multi-Window Story Builder / Paper-Edit Mode (`assembly/`, `preferences_tab_story_builder.py`, `project_lifecycle.py`) [x] [COMPLETED in v3.12.0-beta]
-   [x] 1.1 Milestones 4.1–4.5: Implemented Story Builder project model, dual-format clipboard, single-document word-processor editor, NLE timeline with per-clip fast-seek PCM cache and instant optimistic commit, dedicated snapshot `QUndoStack`, `Preferences → Story Builder`, live dynamic shortcuts, speaker colors & source-aware relabeling, multi-track DAW/script exports, and embedded user guide.
+1. Immediate Predecessor Release: Story Builder Split-Seam Clamping & Non-Destructive Heal Split (`assembly/trim_engine.py`, `assembly/canvas_widget.py`, `timeline_widgets.py`, `timeline_painter.py`) [x] [COMPLETED in v3.12.1-beta]
+   [x] 1.1 Visually Distinct Split Seams, Same-Source Clamping & Heal Split: Added dashed vertical split dividers for contiguous same-source splits, same-source outward edge clamping to prevent double-audio playback, and right-click non-destructive **Heal Split** with full `Ctrl+Z` undo/redo.
 
-2. Active Release: Story Builder Split-Seam Clamping & Non-Destructive Heal Split (`assembly/trim_engine.py`, `assembly/canvas_widget.py`, `timeline_widgets.py`, `timeline_painter.py`) [x] [COMPLETED in v3.12.1-beta]
-   [x] 2.1 Visually Distinct Split Seams, Same-Source Clamping & Heal Split (`assembly/trim_engine.py`, `assembly/canvas_widget.py`, `timeline_widgets.py`, `timeline_painter.py`): Added dashed vertical split dividers for contiguous same-source splits (automatically becoming solid clip borders once audio is trimmed/deleted), same-source outward edge clamping to prevent accidental double-audio playback while permitting full recovery of deleted audio, and right-click non-destructive **Heal Split** with full `Ctrl+Z` undo/redo.
+2. Active Release: Story Builder Safer Drag-Cut `Delete` Guard (`assembly/canvas_widget.py`) [x] [COMPLETED in v3.12.2-beta]
+   [x] 2.1 Safer Drag-Cut `Delete` Isolation (`assembly/canvas_widget.py`): Prevented plain `Delete`/`Backspace` from falling through to whole-clip deletion when a drag-highlight range is active in **Safer (`Shift+Delete` only)** mode, and cleared clip selection automatically when drawing a range highlight.
 
 3. Deferred Milestone: Domain Separation & Purpose-Driven Monolithic File Modularization [-] [IN-PROGRESS]
    - *Purpose*: Systematic architectural refactoring prioritizing **file purpose, single responsibility, and domain cohesion** alongside line count reduction (<800 lines target, 1,000 lines ceiling), systematically decoupling grandfathered multi-domain monoliths into focused submodules with 100% backward-compatible facade re-exports.
