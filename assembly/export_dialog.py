@@ -72,14 +72,27 @@ class StoryBuilderExportDialog(QDialog):
         form.addRow("Export Format:", self.format_combo)
 
         self.loudnorm_check = QCheckBox("Normalize loudness (EBU R128 / LUFS)", self)
+        self.loudnorm_check.setChecked(bool(getattr(project, "preview_normalize_loudness", False)))
         form.addRow("", self.loudnorm_check)
 
         self.lufs_spin = QDoubleSpinBox(self)
         self.lufs_spin.setRange(-24.0, -10.0)
         self.lufs_spin.setSingleStep(1.0)
-        self.lufs_spin.setValue(-16.0)
+        self.lufs_spin.setValue(float(getattr(project, "target_lufs", -16.0) or -16.0))
         self.lufs_spin.setSuffix(" LUFS")
         form.addRow("Target Loudness:", self.lufs_spin)
+
+        from .audio_polish import resolve_room_tone_spec
+
+        rt_spec = resolve_room_tone_spec(getattr(project, "room_tone", None), base_dir=base_dir)
+        self.room_tone_note = QLabel(
+            f"Room tone fill active ({rt_spec['duration']:.2f}s sample will fill silence pauses)."
+            if rt_spec is not None
+            else "",
+            self,
+        )
+        self.room_tone_note.setVisible(rt_spec is not None)
+        form.addRow("", self.room_tone_note)
 
         self.embed_chapters_check = QCheckBox("Embed MP3 chapter markers (CHAP/CTOC)", self)
         self.embed_chapters_check.setToolTip(

@@ -197,3 +197,47 @@ class ClipAuditionRenderWorker(QThread):
         except Exception as exc:
             if not self._cancelled:
                 self.audition_failed.emit(self._token, str(exc))
+
+
+class LoudnessProbeWorker(QThread):
+    """Background worker that probes integrated EBU R128 loudness (LUFS) for Story Builder sources."""
+
+    probe_finished = Signal(dict)
+    probe_failed = Signal(str)
+
+    def __init__(
+        self,
+        clips,
+        *,
+        base_dir: Optional[Path] = None,
+        ffmpeg_exe: str = "ffmpeg",
+        existing_cache: Optional[dict] = None,
+        parent: Optional[QObject] = None,
+    ):
+        super().__init__(parent)
+        self._clips = list(clips or [])
+        self._base_dir = base_dir
+        self._ffmpeg_exe = str(ffmpeg_exe or "ffmpeg")
+        self._existing_cache = dict(existing_cache or {})
+        self._cancelled = False
+
+    def cancel(self) -> None:
+        self._cancelled = True
+
+    def run(self) -> None:
+        if self._cancelled:
+            return
+        try:
+            from .audio_polish import probe_project_source_loudness
+
+            result = probe_project_source_loudness(
+                self._clips,
+                base_dir=self._base_dir,
+                ffmpeg_exe=self._ffmpeg_exe,
+                existing_cache=self._existing_cache,
+            )
+            if not self._cancelled:
+                self.probe_finished.emit(result)
+        except Exception as exc:
+            if not self._cancelled:
+                self.probe_failed.emit(str(exc))

@@ -453,6 +453,10 @@ class AssemblyProject:
     default_crossfade_ms: int = DEFAULT_CROSSFADE_MS
     notes: str = ""
     id3_tags: Dict[str, Any] = field(default_factory=dict)
+    room_tone: Dict[str, Any] = field(default_factory=dict)
+    preview_normalize_loudness: bool = False
+    target_lufs: float = -16.0
+    clip_lufs_cache: Dict[str, float] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.title = str(self.title or "").strip()
@@ -460,6 +464,13 @@ class AssemblyProject:
         self.default_crossfade_ms = max(0, int(self.default_crossfade_ms if self.default_crossfade_ms is not None else DEFAULT_CROSSFADE_MS))
         self.notes = str(self.notes or "")
         self.id3_tags = dict(self.id3_tags) if isinstance(self.id3_tags, dict) else {}
+        self.room_tone = dict(self.room_tone) if isinstance(self.room_tone, dict) else {}
+        self.preview_normalize_loudness = bool(self.preview_normalize_loudness)
+        try:
+            self.target_lufs = round(max(-30.0, min(-8.0, float(self.target_lufs if self.target_lufs is not None else -16.0))), 1)
+        except (TypeError, ValueError):
+            self.target_lufs = -16.0
+        self.clip_lufs_cache = dict(self.clip_lufs_cache) if isinstance(self.clip_lufs_cache, dict) else {}
 
     def total_duration(self) -> float:
         """Compute total broadcast runtime in seconds across all clips and placeholders."""
@@ -579,6 +590,20 @@ class AssemblyProject:
         }
         if self.id3_tags:
             payload["id3_tags"] = dict(self.id3_tags)
+        if self.room_tone:
+            rt = dict(self.room_tone)
+            rt_audio = str(rt.get("source_audio_abs") or rt.get("source_audio") or "").strip()
+            if rt_audio:
+                rel_rt, abs_rt = make_portable_path(rt_audio, base_dir=base_dir)
+                rt["source_audio"] = rel_rt
+                rt["source_audio_abs"] = abs_rt
+            payload["room_tone"] = rt
+        if self.preview_normalize_loudness:
+            payload["preview_normalize_loudness"] = True
+        if abs(self.target_lufs - (-16.0)) > 1e-3 or self.preview_normalize_loudness:
+            payload["target_lufs"] = self.target_lufs
+        if self.clip_lufs_cache:
+            payload["clip_lufs_cache"] = {str(k): round(float(v), 2) for k, v in self.clip_lufs_cache.items()}
         return payload
 
     @classmethod
@@ -606,6 +631,10 @@ class AssemblyProject:
             ),
             notes=str(data.get("notes") or ""),
             id3_tags=dict(data.get("id3_tags")) if isinstance(data.get("id3_tags"), dict) else {},
+            room_tone=dict(data.get("room_tone")) if isinstance(data.get("room_tone"), dict) else {},
+            preview_normalize_loudness=bool(data.get("preview_normalize_loudness", False)),
+            target_lufs=float(data.get("target_lufs", -16.0) if data.get("target_lufs") is not None else -16.0),
+            clip_lufs_cache=dict(data.get("clip_lufs_cache")) if isinstance(data.get("clip_lufs_cache"), dict) else {},
         )
 
 

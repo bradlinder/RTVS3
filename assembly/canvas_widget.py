@@ -92,7 +92,13 @@ from .streaming_player import (
     StoryBuilderStreamPlayer,
     compute_play_around_edit_window,
 )
-from .background_worker import ClipWaveformPeaksWorker
+from .audio_polish import (
+    LUFS_PRESETS,
+    build_per_file_gain_map,
+    decode_room_tone_sample_pcm16,
+    resolve_room_tone_spec,
+)
+from .background_worker import ClipWaveformPeaksWorker, LoudnessProbeWorker
 from .trim_engine import (
     adjacent_same_source_extend_limit,
     apply_trim_padding_to_clip,
@@ -153,6 +159,8 @@ class StoryBuilderWorkspace(QWidget):
         self._immediate_next_render: bool = False
         self._selected_timeline_clip_id: Optional[str] = None
         self._last_edit_anchor_sec: Optional[float] = None
+        self._room_tone_pcm_cache: Optional[bytes] = None
+        self._loudness_probe_worker: Optional[LoudnessProbeWorker] = None
         self._sb_prefs: Dict[str, Any] = load_story_builder_prefs()
         self._live_shortcut_labels: Dict[str, str] = {}
 
@@ -287,6 +295,12 @@ class StoryBuilderWorkspace(QWidget):
         self.speed_combo.setToolTip("Preview playback speed")
         self.speed_combo.currentTextChanged.connect(self._on_speed_changed)
 
+        self.audio_polish_btn = QPushButton("Audio Polish", preview_frame)
+        self.audio_polish_btn.setToolTip(
+            "Configure Room Tone Fill for pauses and EBU R128 Target LUFS loudness leveling"
+        )
+        self.audio_polish_btn.clicked.connect(self._show_audio_polish_menu)
+
         self.preview_time_label = QLabel("00:00.0 / 00:00.0", preview_frame)
         self.preview_status_label = QLabel("Paste audio clips or type narration to begin", preview_frame)
 
@@ -298,6 +312,7 @@ class StoryBuilderWorkspace(QWidget):
         preview_row.addWidget(self.cut_selection_btn)
         preview_row.addWidget(QLabel("Speed:", preview_frame))
         preview_row.addWidget(self.speed_combo)
+        preview_row.addWidget(self.audio_polish_btn)
         preview_row.addStretch(1)
         preview_row.addWidget(self.preview_time_label)
         preview_row.addWidget(self.preview_status_label)
@@ -682,6 +697,8 @@ class StoryBuilderWorkspace(QWidget):
         self._preview_session.clear_cache()
         self._cancel_edge_peaks_worker()
         self._edge_peak_cache.clear()
+        self._cancel_loudness_probe_worker()
+        self._room_tone_pcm_cache = None
         self._text_undo_timer.stop()
         self.undo_stack.clear()
         self._restoring_undo = False
@@ -708,6 +725,7 @@ class StoryBuilderWorkspace(QWidget):
         self._sync_undo_buttons()
         self._refresh_source_list()
         self._update_runtime_and_missing_indicators()
+        self._sync_audio_polish_to_player()
         self.script_editor.setFocus()
         self.schedule_preview_render(delay_ms=100)
 
@@ -723,6 +741,8 @@ class StoryBuilderWorkspace(QWidget):
         self._cancel_active_render()
         self._cancel_edge_peaks_worker()
         self._edge_peak_cache.clear()
+        self._cancel_loudness_probe_worker()
+        self._room_tone_pcm_cache = None
         self.stop_preview_playback()
         self._stream_player.cleanup()
         self._player.setSource(QUrl())
@@ -1969,7 +1989,224 @@ class StoryBuilderWorkspace(QWidget):
         prefs_act = QAction(f"{STORY_BUILDER_NAME} Preferences...", menu)
         prefs_act.triggered.connect(self._open_story_builder_preferences)
         menu.addAction(prefs_act)
+        if clicked_clip is not None and clicked_clip.is_audio and not clicked_clip.is_silence:
+            menu.addSeparator()
+            rt_act = QAction("Capture Room Tone Sample Here", menu)
+            rt_act.triggered.connect(lambda _chk=False, t=click_time: self.capture_room_tone_from_timeline(anchor_sec=t))
+            menu.addAction(rt_act)
+
         menu.exec(global_pos)
+
+    # ------------------------------------------------------------------
+    # Milestone 4.9: Room Tone Fill & EBU R128 Loudness Leveling
+    # ------------------------------------------------------------------
+    def _cancel_loudness_probe_worker(self) -> None:
+        w = self._loudness_probe_worker
+        self._loudness_probe_worker = None
+        if w is not None:
+            try:
+                w.cancel()
+                if w.isRunning():
+                    w.quit()
+                    w.wait(500)
+                w.deleteLater()
+            except Exception:
+                pass
+
+    def _sync_audio_polish_to_player(self) -> None:
+        """Apply current project Room Tone PCM and Target LUFS gain map to live playback."""
+        rt_spec = resolve_room_tone_spec(getattr(self._project, "room_tone", None), base_dir=self._project_base_dir)
+        if rt_spec is not None:
+            if not self._room_tone_pcm_cache:
+                self._room_tone_pcm_cache = decode_room_tone_sample_pcm16(
+                    rt_spec["path"],
+                    rt_spec["start"],
+                    rt_spec["end"],
+                    ffmpeg_exe=ffmpeg_path(),
+                )
+        else:
+            self._room_tone_pcm_cache = None
+
+        gain_map: Dict[str, float] = {}
+        if bool(getattr(self._project, "preview_normalize_loudness", False)):
+            gain_map = build_per_file_gain_map(
+                getattr(self._project, "clip_lufs_cache", {}),
+                target_lufs=float(getattr(self._project, "target_lufs", -16.0) or -16.0),
+            )
+
+        self._stream_player.set_audio_polish(
+            room_tone_pcm=self._room_tone_pcm_cache,
+            per_file_gain_db=gain_map,
+        )
+        parts = []
+        if rt_spec is not None:
+            parts.append(f"RT {rt_spec['duration']:.1f}s")
+        if bool(getattr(self._project, "preview_normalize_loudness", False)):
+            parts.append(f"{float(getattr(self._project, 'target_lufs', -16.0)):.0f} LUFS")
+        self.audio_polish_btn.setText(f"Audio Polish ({', '.join(parts)})" if parts else "Audio Polish")
+
+    def capture_room_tone_from_timeline(self, anchor_sec: Optional[float] = None) -> bool:
+        """Capture a 0.2s–10.0s room-tone sample from the highlighted timeline range or playhead."""
+        c = self.preview_timeline.canvas
+        sel_s = c.selection_start
+        sel_e = c.selection_end
+        if sel_s is not None and sel_e is not None and abs(sel_e - sel_s) >= 0.2:
+            tl_s, tl_e = min(sel_s, sel_e), max(sel_s, sel_e)
+        else:
+            t_ref = float(anchor_sec if anchor_sec is not None else (c.position or 0.0))
+            tl_s = max(0.0, t_ref)
+            tl_e = tl_s + 2.0
+
+        clip_map = {cl.id: cl for cl in self._project.clips if cl.is_audio and not cl.is_silence}
+        for off in self._preview_offsets:
+            if off.get("is_silence"):
+                continue
+            o_s = float(off.get("timeline_start", 0.0))
+            o_e = float(off.get("timeline_end", 0.0))
+            if o_e <= tl_s or o_s >= tl_e:
+                continue
+            cl = clip_map.get(str(off.get("clip_id") or ""))
+            if cl is None:
+                continue
+            resolved = cl.resolve_audio_path(base_dir=self._project_base_dir)
+            if resolved is None:
+                continue
+            ov_s = max(tl_s, o_s)
+            ov_e = min(tl_e, o_e)
+            dur = min(10.0, ov_e - ov_s)
+            if dur < 0.15:
+                continue
+            src_s = round(cl.effective_start + (ov_s - o_s), 4)
+            src_e = round(src_s + dur, 4)
+            from .model import make_portable_path
+
+            rel_a, abs_a = make_portable_path(resolved, base_dir=self._project_base_dir)
+            self._project.room_tone = {
+                "source_audio": rel_a,
+                "source_audio_abs": abs_a,
+                "start": src_s,
+                "end": src_e,
+                "duration": round(dur, 3),
+                "enabled": True,
+            }
+            self._room_tone_pcm_cache = None
+            self._sync_audio_polish_to_player()
+            self.project_modified.emit(f"Captured {dur:.2f}s room tone sample")
+            self.preview_status_label.setText(f"Captured {dur:.2f}s room tone fill sample.")
+            return True
+
+        self.preview_status_label.setText("Select a 0.2s–3.0s quiet audio section on the timeline to capture room tone.")
+        return False
+
+    def set_room_tone_enabled(self, enabled: bool) -> None:
+        if not isinstance(self._project.room_tone, dict) or not self._project.room_tone:
+            return
+        self._project.room_tone["enabled"] = bool(enabled)
+        self._room_tone_pcm_cache = None
+        self._sync_audio_polish_to_player()
+        self.project_modified.emit("Toggled room tone fill")
+
+    def clear_room_tone(self) -> None:
+        if not self._project.room_tone:
+            return
+        self._project.room_tone = {}
+        self._room_tone_pcm_cache = None
+        self._sync_audio_polish_to_player()
+        self.project_modified.emit("Cleared room tone sample")
+        self.preview_status_label.setText("Room tone sample cleared.")
+
+    def set_preview_loudness_enabled(self, enabled: bool) -> None:
+        flag = bool(enabled)
+        self._project.preview_normalize_loudness = flag
+        self.project_modified.emit("Toggled Target LUFS loudness preview")
+        if flag:
+            self.measure_project_loudness()
+        else:
+            self._sync_audio_polish_to_player()
+
+    def set_target_lufs(self, lufs: float) -> None:
+        self._project.target_lufs = round(max(-30.0, min(-8.0, float(lufs or -16.0))), 1)
+        self.project_modified.emit(f"Set Target Loudness to {self._project.target_lufs:.1f} LUFS")
+        self._sync_audio_polish_to_player()
+
+    def measure_project_loudness(self, *, force: bool = False) -> None:
+        if not self._project.clips:
+            return
+        self._cancel_loudness_probe_worker()
+        existing = {} if force else dict(getattr(self._project, "clip_lufs_cache", {}) or {})
+        self.preview_status_label.setText("Measuring clip loudness (EBU R128)...")
+        worker = LoudnessProbeWorker(
+            self._project.clips,
+            base_dir=self._project_base_dir,
+            ffmpeg_exe=ffmpeg_path(),
+            existing_cache=existing,
+            parent=self,
+        )
+        worker.probe_finished.connect(self._on_loudness_probe_finished)
+        worker.probe_failed.connect(self._on_loudness_probe_failed)
+        self._loudness_probe_worker = worker
+        worker.start()
+
+    def _on_loudness_probe_finished(self, lufs_map: dict) -> None:
+        self._loudness_probe_worker = None
+        self._project.clip_lufs_cache = {str(k): round(float(v), 2) for k, v in (lufs_map or {}).items()}
+        self._sync_audio_polish_to_player()
+        count = len(self._project.clip_lufs_cache)
+        if count > 0:
+            self.preview_status_label.setText(
+                f"Loudness leveled ({count} source(s) -> {self._project.target_lufs:.1f} LUFS)."
+            )
+        else:
+            self.preview_status_label.setText("Loudness measurement complete.")
+
+    def _on_loudness_probe_failed(self, err: str) -> None:
+        self._loudness_probe_worker = None
+        self.preview_status_label.setText(f"Loudness probe failed: {err}")
+
+    def _show_audio_polish_menu(self) -> None:
+        menu = QMenu(self)
+        c = self.preview_timeline.canvas
+        has_sel = c.selection_start is not None and c.selection_end is not None and abs(c.selection_end - c.selection_start) >= 0.2
+        cap_lbl = "Capture Room Tone from Selection" if has_sel else "Capture 2.0s Room Tone at Playhead"
+        cap_act = QAction(cap_lbl, menu)
+        cap_act.triggered.connect(lambda _chk=False: self.capture_room_tone_from_timeline())
+        menu.addAction(cap_act)
+
+        has_rt = bool(isinstance(self._project.room_tone, dict) and self._project.room_tone)
+        rt_en_act = QAction("Use Room Tone Fill for Pauses", menu)
+        rt_en_act.setCheckable(True)
+        rt_en_act.setEnabled(has_rt)
+        rt_en_act.setChecked(bool(self._project.room_tone.get("enabled", True)) if has_rt else False)
+        rt_en_act.toggled.connect(self.set_room_tone_enabled)
+        menu.addAction(rt_en_act)
+
+        clear_rt_act = QAction("Clear Room Tone Sample", menu)
+        clear_rt_act.setEnabled(has_rt)
+        clear_rt_act.triggered.connect(lambda _chk=False: self.clear_room_tone())
+        menu.addAction(clear_rt_act)
+
+        menu.addSeparator()
+
+        norm_act = QAction("Preview Target LUFS Leveling", menu)
+        norm_act.setCheckable(True)
+        norm_act.setChecked(bool(getattr(self._project, "preview_normalize_loudness", False)))
+        norm_act.toggled.connect(self.set_preview_loudness_enabled)
+        menu.addAction(norm_act)
+
+        lufs_menu = menu.addMenu("Target Loudness")
+        cur_lufs = float(getattr(self._project, "target_lufs", -16.0) or -16.0)
+        for label, val in LUFS_PRESETS:
+            p_act = QAction(label, lufs_menu)
+            p_act.setCheckable(True)
+            p_act.setChecked(abs(cur_lufs - val) < 0.25)
+            p_act.triggered.connect(lambda _chk=False, v=val: self.set_target_lufs(v))
+            lufs_menu.addAction(p_act)
+
+        reprobe_act = QAction("Re-Measure Clip Loudness (EBU R128)", menu)
+        reprobe_act.triggered.connect(lambda _chk=False: self.measure_project_loudness(force=True))
+        menu.addAction(reprobe_act)
+
+        menu.exec(self.audio_polish_btn.mapToGlobal(self.audio_polish_btn.rect().bottomLeft()))
 
     def _build_colored_timeline_stories(
         self,

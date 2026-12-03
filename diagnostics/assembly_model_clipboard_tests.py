@@ -1389,6 +1389,80 @@ class DiagnosticAssemblyModelClipboardTestsMixin:
                 assert "\n" in ws_keep.script_editor.toPlainText()
                 rec_long = ws_keep.script_editor.reconcile_to_clips()
                 assert len(rec_long) == 1 and rec_long[0].id == "long_para_c1"
+
+                # --- Milestone 4.9: Room Tone Fill & EBU R128 Loudness Leveling ---
+                from assembly.audio_polish import (
+                    apply_gain_db_pcm16,
+                    build_per_file_gain_map,
+                    build_room_tone_ffmpeg_filter,
+                    compute_clip_gain_db,
+                    normalize_source_key,
+                    resolve_room_tone_spec,
+                    synthesize_room_tone_loop_pcm16,
+                )
+                from assembly.exporter import build_rough_cut_ffmpeg_command
+
+                # Crossfaded room-tone loop synthesis (0.2s sample -> 1.0s looped PCM)
+                rt_sample = struct.pack("<hh", 1200, -1200) * 1600  # 0.2s @ 8kHz stereo
+                rt_looped = synthesize_room_tone_loop_pcm16(
+                    rt_sample, 1.0, sample_rate=8000, channels=2, crossfade_ms=25, boundary_fade_ms=10
+                )
+                assert len(rt_looped) == 8000 * 2 * 2
+                mid_rt_l, mid_rt_r = struct.unpack_from("<hh", rt_looped, 4000 * 4)
+                assert abs(mid_rt_l) > 500 and abs(mid_rt_r) > 500
+
+                # Loudness gain math & PCM16 gain scaling with saturation guard
+                assert compute_clip_gain_db(-22.0, -16.0) == 6.0
+                assert compute_clip_gain_db(-50.0, -16.0) == 18.0  # clamped
+                assert compute_clip_gain_db(-68.0, -16.0) == 0.0   # silence guard
+                boosted = apply_gain_db_pcm16(struct.pack("<hh", 1000, 25000), 6.0206)
+                b_l, b_r = struct.unpack_from("<hh", boosted, 0)
+                assert 1950 <= b_l <= 2050 and b_r == 32767
+
+                # AssemblyProject round-trip & rough-cut FFmpeg filtergraph with room tone + per-clip volume + loudnorm
+                rt_proj = AssemblyProject(
+                    title="Polish Test",
+                    clips=[
+                        AssemblyClip(
+                            id="rt_c1",
+                            clip_type=CLIP_TYPE_AUDIO,
+                            source_audio=str(synth_wav),
+                            source_audio_abs=str(synth_wav),
+                            start=0.0,
+                            end=1.0,
+                            speaker="Host",
+                            text="One.",
+                        ),
+                        AssemblyClip.make_silence(0.8, clip_id="rt_sil"),
+                    ],
+                    room_tone={
+                        "source_audio": str(synth_wav),
+                        "source_audio_abs": str(synth_wav),
+                        "start": 0.1,
+                        "end": 0.6,
+                        "duration": 0.5,
+                        "enabled": True,
+                    },
+                    preview_normalize_loudness=True,
+                    target_lufs=-16.0,
+                    clip_lufs_cache={normalize_source_key(synth_wav): -22.0},
+                )
+                rt_roundtrip = AssemblyProject.from_dict(rt_proj.to_dict())
+                assert rt_roundtrip.preview_normalize_loudness is True
+                assert rt_roundtrip.target_lufs == -16.0
+                rt_spec_ok = resolve_room_tone_spec(rt_roundtrip.room_tone)
+                assert rt_spec_ok is not None and abs(rt_spec_ok["duration"] - 0.5) < 1e-3
+
+                ff_cmd_49 = build_rough_cut_ffmpeg_command(
+                    rt_roundtrip,
+                    synth_wav.parent / "polish_out.wav",
+                    normalize_loudness=True,
+                    target_lufs=-16.0,
+                )
+                fc_str_49 = ff_cmd_49[ff_cmd_49.index("-filter_complex") + 1]
+                assert "aloop=" in fc_str_49
+                assert "volume=+6.00dB" in fc_str_49
+                assert "loudnorm=I=-16.0" in fc_str_49
             finally:
                 ws_keep.cleanup()
                 ws_keep.deleteLater()

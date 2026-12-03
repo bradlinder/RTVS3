@@ -103,14 +103,34 @@ def build_rough_cut_ffmpeg_command(
     if not segments:
         raise ValueError("No playable audio clips found to export.")
 
+    from .audio_polish import build_per_file_gain_map, probe_project_source_loudness, resolve_room_tone_spec
+
     out_path = Path(output_path).expanduser().resolve()
     fmt = str(audio_format or out_path.suffix.lstrip(".") or "wav").strip().lower()
+    rt_spec = resolve_room_tone_spec(getattr(project, "room_tone", None), base_dir=base_dir)
+    per_file_gain: Optional[Dict[str, float]] = None
+    if normalize_loudness:
+        lufs_cache = dict(getattr(project, "clip_lufs_cache", {}) or {})
+        unique_audio_paths = {str(s["path"]) for s in segments if not s.get("is_silence") and s.get("path")}
+        if len(unique_audio_paths) >= 2 and len(lufs_cache) < len(unique_audio_paths):
+            lufs_cache = probe_project_source_loudness(
+                project.clips,
+                base_dir=base_dir,
+                ffmpeg_exe=ffmpeg_exe,
+                existing_cache=lufs_cache,
+            )
+            project.clip_lufs_cache = dict(lufs_cache)
+        if lufs_cache:
+            per_file_gain = build_per_file_gain_map(lufs_cache, target_lufs=target_lufs)
+
     base_cmd = build_preview_ffmpeg_command(
         segments,
         output_wav=out_path,
         ffmpeg_exe=ffmpeg_exe,
         sample_rate=DEFAULT_PREVIEW_SAMPLE_RATE,
         channels=DEFAULT_PREVIEW_CHANNELS,
+        room_tone=rt_spec,
+        per_file_gain_db=per_file_gain,
     )
 
     if normalize_loudness:

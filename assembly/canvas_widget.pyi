@@ -25,7 +25,8 @@ from .source_bin import build_source_ref_from_rtvs, extract_full_transcript_clip
 from .speaker_relabel import prompt_relabel_story_speaker
 from .cut_pause_ops import permanently_remove_soft_cut_clip, restore_soft_cut_clip, shorten_all_long_pauses_in_clips, soft_cut_clip_by_id, trim_single_pause_in_clips
 from .streaming_player import StoryBuilderStreamPlayer, compute_play_around_edit_window
-from .background_worker import ClipWaveformPeaksWorker
+from .audio_polish import LUFS_PRESETS, build_per_file_gain_map, decode_room_tone_sample_pcm16, resolve_room_tone_spec
+from .background_worker import ClipWaveformPeaksWorker, LoudnessProbeWorker
 from .trim_engine import adjacent_same_source_extend_limit, apply_trim_padding_to_clip, are_contiguous_split_clips, cut_time_range_from_clips, delete_clip_by_id, extend_or_trim_clip_edge, heal_split_between_clips, split_clip_at_timeline_time
 from .undo_stack import StoryBuilderClipsCommand, serialize_clips_snapshot
 
@@ -300,6 +301,39 @@ class StoryBuilderWorkspace(QWidget):
         ...
 
     def _show_timeline_context_menu(self, global_pos, click_time: float, clip_idx: int) -> None:
+        ...
+
+    def _cancel_loudness_probe_worker(self) -> None:
+        ...
+
+    def _sync_audio_polish_to_player(self) -> None:
+        ...
+
+    def capture_room_tone_from_timeline(self, anchor_sec: Optional[float]=...) -> bool:
+        ...
+
+    def set_room_tone_enabled(self, enabled: bool) -> None:
+        ...
+
+    def clear_room_tone(self) -> None:
+        ...
+
+    def set_preview_loudness_enabled(self, enabled: bool) -> None:
+        ...
+
+    def set_target_lufs(self, lufs: float) -> None:
+        ...
+
+    def measure_project_loudness(self, *, force: bool=...) -> None:
+        ...
+
+    def _on_loudness_probe_finished(self, lufs_map: dict) -> None:
+        ...
+
+    def _on_loudness_probe_failed(self, err: str) -> None:
+        ...
+
+    def _show_audio_polish_menu(self) -> None:
         ...
 
     def _build_colored_timeline_stories(self, clips: List[AssemblyClip], offsets: List[Dict[str, Any]]) -> List[Story]:

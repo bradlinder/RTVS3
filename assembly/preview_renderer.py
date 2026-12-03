@@ -123,13 +123,24 @@ def build_preview_ffmpeg_command(
     sample_rate: int = DEFAULT_PREVIEW_SAMPLE_RATE,
     channels: int = DEFAULT_PREVIEW_CHANNELS,
     fade_ms: int = 15,
+    room_tone: Optional[Dict[str, Any]] = None,
+    per_file_gain_db: Optional[Dict[str, float]] = None,
 ) -> List[str]:
     """Build a safe list-vector FFmpeg command that normalizes and concatenates clips and silence."""
     if not segments:
         raise ValueError("No playable audio segments to render.")
 
+    from .audio_polish import build_room_tone_ffmpeg_filter, normalize_source_key
+
     channel_layout = "mono" if int(channels) <= 1 else "stereo"
     sr = max(8000, int(sample_rate or DEFAULT_PREVIEW_SAMPLE_RATE))
+    gain_lookup = {str(k).lower(): float(v) for k, v in (per_file_gain_db or {}).items()}
+    has_silence = any(seg.get("is_silence") for seg in segments)
+    rt_path_str: Optional[str] = None
+    if has_silence and isinstance(room_tone, dict) and room_tone.get("path"):
+        rt_p = Path(str(room_tone["path"])).expanduser()
+        if rt_p.is_file():
+            rt_path_str = str(rt_p.resolve())
 
     # Deduplicate unique input files so long assemblies don't open redundant file handles
     unique_files: List[str] = []
@@ -141,6 +152,9 @@ def build_preview_ffmpeg_command(
         if path_str not in file_to_idx:
             file_to_idx[path_str] = len(unique_files)
             unique_files.append(path_str)
+    if rt_path_str and rt_path_str not in file_to_idx:
+        file_to_idx[rt_path_str] = len(unique_files)
+        unique_files.append(rt_path_str)
 
     cmd: List[str] = [str(ffmpeg_exe), "-hide_banner", "-loglevel", "error", "-y"]
     for path_str in unique_files:
@@ -152,10 +166,24 @@ def build_preview_ffmpeg_command(
         lbl = f"a{idx}"
         if seg.get("is_silence"):
             seg_dur = max(_MIN_CLIP_DURATION, float(seg.get("duration", seg.get("end", 0.5)) or 0.5))
-            filter_parts.append(
-                f"anullsrc=r={sr}:cl={channel_layout},atrim=0:{seg_dur:.4f},"
-                f"asetpts=PTS-STARTPTS,aformat=sample_fmts=s16:channel_layouts={channel_layout}[{lbl}]"
-            )
+            if rt_path_str is not None and isinstance(room_tone, dict):
+                filter_parts.append(
+                    build_room_tone_ffmpeg_filter(
+                        file_to_idx[rt_path_str],
+                        float(room_tone.get("start", 0.0) or 0.0),
+                        float(room_tone.get("end", 1.0) or 1.0),
+                        seg_dur,
+                        sample_rate=sr,
+                        channels=channels,
+                        fade_ms=fade_ms,
+                        out_label=lbl,
+                    )
+                )
+            else:
+                filter_parts.append(
+                    f"anullsrc=r={sr}:cl={channel_layout},atrim=0:{seg_dur:.4f},"
+                    f"asetpts=PTS-STARTPTS,aformat=sample_fmts=s16:channel_layouts={channel_layout}[{lbl}]"
+                )
             concat_labels.append(f"[{lbl}]")
             continue
         path_str = str(Path(seg["path"]).resolve())
@@ -170,11 +198,13 @@ def build_preview_ffmpeg_command(
             if fade_sec > 0.0
             else ""
         )
+        g_db = gain_lookup.get(normalize_source_key(path_str), 0.0)
+        vol_chain = f",volume={g_db:+.2f}dB" if abs(g_db) >= 0.1 else ""
         filter_parts.append(
             f"[{in_idx}:a]atrim=start={st:.4f}:end={en:.4f},"
             f"asetpts=PTS-STARTPTS,"
             f"aresample={sr},"
-            f"aformat=sample_fmts=s16:channel_layouts={channel_layout}{fade_chain}[{lbl}]"
+            f"aformat=sample_fmts=s16:channel_layouts={channel_layout}{vol_chain}{fade_chain}[{lbl}]"
         )
         concat_labels.append(f"[{lbl}]")
 

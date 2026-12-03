@@ -25,6 +25,11 @@ from typing import Any, Deque, Dict, List, Optional, Sequence, Tuple
 
 from PySide6.QtCore import QIODevice, QObject, QTimer, Signal
 
+from .audio_polish import (
+    apply_gain_db_pcm16,
+    normalize_source_key,
+    synthesize_room_tone_loop_pcm16,
+)
 from .preview_renderer import (
     DEFAULT_PREVIEW_CHANNELS,
     DEFAULT_PREVIEW_SAMPLE_RATE,
@@ -175,6 +180,8 @@ def decode_window_slice_pcm16(
     speed: float = 1.0,
     fade_in_ms: int = 0,
     fade_out_ms: int = 0,
+    room_tone_pcm: Optional[bytes] = None,
+    gain_db: float = 0.0,
     on_proc_created=None,
 ) -> bytes:
     """Decode only `[seg.start + slice_offset, seg.start + slice_offset + slice_duration]` into s16le PCM."""
@@ -184,6 +191,13 @@ def decode_window_slice_pcm16(
     dur = max(0.01, float(slice_duration or 0.0))
 
     if segment.get("is_silence") or not segment.get("path"):
+        if room_tone_pcm:
+            return synthesize_room_tone_loop_pcm16(
+                room_tone_pcm,
+                dur / rate,
+                sample_rate=sr,
+                channels=ch,
+            )
         return synthesize_silence_pcm16(dur / rate, sample_rate=sr, channels=ch)
 
     path_str = str(Path(segment["path"]).resolve())
@@ -244,6 +258,8 @@ def decode_window_slice_pcm16(
     if usable <= 0:
         return b""
     pcm = stdout_bytes[:usable]
+    if abs(float(gain_db or 0.0)) >= 0.05:
+        pcm = apply_gain_db_pcm16(pcm, float(gain_db))
     if fade_in_ms > 0 or fade_out_ms > 0:
         pcm = apply_boundary_fades_pcm16(
             pcm,
@@ -274,6 +290,8 @@ class StreamingTimelineBuffer(QIODevice):
         session: Optional[AssemblyPreviewSession] = None,
         sample_rate: int = DEFAULT_PREVIEW_SAMPLE_RATE,
         channels: int = DEFAULT_PREVIEW_CHANNELS,
+        room_tone_pcm: Optional[bytes] = None,
+        per_file_gain_db: Optional[Dict[str, float]] = None,
         parent: Optional[QObject] = None,
     ):
         super().__init__(parent)
@@ -287,6 +305,10 @@ class StreamingTimelineBuffer(QIODevice):
         self._session = session
         self._sample_rate = max(8000, int(sample_rate or DEFAULT_PREVIEW_SAMPLE_RATE))
         self._channels = 1 if int(channels or 2) <= 1 else 2
+        self._room_tone_pcm: Optional[bytes] = room_tone_pcm if room_tone_pcm else None
+        self._per_file_gain_db: Dict[str, float] = {
+            str(k).lower(): float(v) for k, v in (per_file_gain_db or {}).items()
+        }
 
         self._lock = threading.Lock()
         self._space_cv = threading.Condition(self._lock)
@@ -405,6 +427,11 @@ class StreamingTimelineBuffer(QIODevice):
                         with self._lock:
                             self._active_proc = p
 
+                    seg_gain = (
+                        self._per_file_gain_db.get(normalize_source_key(seg["path"]), 0.0)
+                        if (not seg.get("is_silence") and seg.get("path"))
+                        else 0.0
+                    )
                     pcm = decode_window_slice_pcm16(
                         seg,
                         cur,
@@ -415,6 +442,8 @@ class StreamingTimelineBuffer(QIODevice):
                         speed=self._speed,
                         fade_in_ms=fi,
                         fade_out_ms=fo,
+                        room_tone_pcm=self._room_tone_pcm,
+                        gain_db=seg_gain,
                         on_proc_created=_set_proc,
                     )
                     with self._lock:
@@ -508,6 +537,8 @@ class StoryBuilderStreamPlayer(QObject):
 
         self._sink = None
         self._buffer: Optional[StreamingTimelineBuffer] = None
+        self._room_tone_pcm: Optional[bytes] = None
+        self._per_file_gain_db: Dict[str, float] = {}
         self._available: bool = self._probe_audio_sink_support()
 
         self._tick_timer = QTimer(self)
@@ -546,6 +577,18 @@ class StoryBuilderStreamPlayer(QObject):
 
     def playbackRate(self) -> float:
         return float(self._playback_rate)
+
+    def set_audio_polish(
+        self,
+        *,
+        room_tone_pcm: Optional[bytes] = None,
+        per_file_gain_db: Optional[Dict[str, float]] = None,
+    ) -> None:
+        """Update live room-tone fill PCM and per-source LUFS gain map (takes effect immediately)."""
+        self._room_tone_pcm = room_tone_pcm if room_tone_pcm else None
+        self._per_file_gain_db = {str(k).lower(): float(v) for k, v in (per_file_gain_db or {}).items()}
+        if self._playing:
+            self.play(start_sec=self._position_ms / 1000.0, stop_at_sec=self._stop_at_sec)
 
     def set_timeline(
         self,
@@ -632,6 +675,8 @@ class StoryBuilderStreamPlayer(QObject):
                 fade_ms=self._fade_ms,
                 ffmpeg_exe=self._ffmpeg_exe,
                 session=self._session,
+                room_tone_pcm=self._room_tone_pcm,
+                per_file_gain_db=self._per_file_gain_db,
                 parent=self,
             )
             self._buffer = buf
