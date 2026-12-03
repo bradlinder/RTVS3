@@ -59,6 +59,8 @@ def resolve_playable_preview_segments(
     cursor = 0.0
 
     for clip in clips:
+        if bool(getattr(clip, "is_soft_cut", False)):
+            continue
         if clip.is_silence:
             dur_s = clip.duration()
             if dur_s < _MIN_CLIP_DURATION:

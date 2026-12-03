@@ -10,7 +10,7 @@ Hosts the isolated QStackedWidget page for `"project_type": "assembly"` projects
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from PySide6.QtCore import Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QKeySequence, QShortcut, QUndoStack
@@ -81,6 +81,17 @@ from .source_bin import (
     extract_marked_clips_from_source,
 )
 from .speaker_relabel import prompt_relabel_story_speaker
+from .cut_pause_ops import (
+    permanently_remove_soft_cut_clip,
+    restore_soft_cut_clip,
+    shorten_all_long_pauses_in_clips,
+    soft_cut_clip_by_id,
+    trim_single_pause_in_clips,
+)
+from .streaming_player import (
+    StoryBuilderStreamPlayer,
+    compute_play_around_edit_window,
+)
 from .background_worker import ClipWaveformPeaksWorker
 from .trim_engine import (
     adjacent_same_source_extend_limit,
@@ -141,6 +152,7 @@ class StoryBuilderWorkspace(QWidget):
         self._pending_auto_play: bool = False
         self._immediate_next_render: bool = False
         self._selected_timeline_clip_id: Optional[str] = None
+        self._last_edit_anchor_sec: Optional[float] = None
         self._sb_prefs: Dict[str, Any] = load_story_builder_prefs()
         self._live_shortcut_labels: Dict[str, str] = {}
 
@@ -156,6 +168,14 @@ class StoryBuilderWorkspace(QWidget):
         self._preview_timer = QTimer(self)
         self._preview_timer.setSingleShot(True)
         self._preview_timer.timeout.connect(self._start_preview_render)
+
+        # Primary instant on-demand streaming PCM player (falls back to QMediaPlayer if unavailable)
+        self._stream_player = StoryBuilderStreamPlayer(self)
+        self._stream_player.positionChanged.connect(self._on_stream_position_changed)
+        self._stream_player.durationChanged.connect(self._on_stream_duration_changed)
+        self._stream_player.playbackStateChanged.connect(self._on_stream_state_changed)
+        self._stream_player.fallbackRequested.connect(self._on_stream_fallback_requested)
+        self._use_streaming: bool = self._stream_player.is_available()
 
         self._player = QMediaPlayer(self)
         self._audio_output = QAudioOutput(self)
@@ -241,6 +261,11 @@ class StoryBuilderWorkspace(QWidget):
         self.preview_stop_btn.setEnabled(False)
         self.preview_stop_btn.clicked.connect(self.stop_preview_playback)
 
+        self.audition_edit_btn = QPushButton("Audition Edit", preview_frame)
+        self.audition_edit_btn.setToolTip("Play ~1.75s before and after the current edit or playhead (Shift+Space)")
+        self.audition_edit_btn.setEnabled(False)
+        self.audition_edit_btn.clicked.connect(lambda _checked=False: self.play_around_edit())
+
         self.split_clip_btn = QPushButton("Split", preview_frame)
         self.split_clip_btn.setToolTip("Split audio clip at playhead (S)")
         self.split_clip_btn.setEnabled(False)
@@ -267,6 +292,7 @@ class StoryBuilderWorkspace(QWidget):
 
         preview_row.addWidget(self.preview_play_btn)
         preview_row.addWidget(self.preview_stop_btn)
+        preview_row.addWidget(self.audition_edit_btn)
         preview_row.addWidget(self.split_clip_btn)
         preview_row.addWidget(self.delete_clip_btn)
         preview_row.addWidget(self.cut_selection_btn)
@@ -422,6 +448,29 @@ class StoryBuilderWorkspace(QWidget):
         self.find_count_label = QLabel("0 / 0", self.script_pane)
         self.find_count_label.setMinimumWidth(36)
 
+        self.show_silence_markers_cb = QCheckBox("Silence", self.script_pane)
+        self.show_silence_markers_cb.setToolTip("Show or hide inline [0.5s silence] markers in the script")
+        self.show_silence_markers_cb.setChecked(True)
+        self.show_silence_markers_cb.toggled.connect(
+            lambda checked: self.set_view_panel_visible("silence_markers", bool(checked), persist=True)
+        )
+
+        self.show_long_pauses_cb = QCheckBox("Long Pauses", self.script_pane)
+        self.show_long_pauses_cb.setToolTip("Show or hide clickable inline long-pause badges (e.g. [1.8s])")
+        self.show_long_pauses_cb.setChecked(True)
+        self.show_long_pauses_cb.toggled.connect(
+            lambda checked: self.set_view_panel_visible("long_pauses", bool(checked), persist=True)
+        )
+
+        self.show_deleted_cuts_cb = QCheckBox("Deleted Cuts", self.script_pane)
+        self.show_deleted_cuts_cb.setToolTip(
+            "Show or hide non-destructive deleted cuts as dimmed strikethrough text (right-click to Restore)"
+        )
+        self.show_deleted_cuts_cb.setChecked(False)
+        self.show_deleted_cuts_cb.toggled.connect(
+            lambda checked: self.set_view_panel_visible("deleted_cuts", bool(checked), persist=True)
+        )
+
         self.show_source_times_cb = QCheckBox("Show Source Times", self.script_pane)
         self.show_source_times_cb.setChecked(False)
         self.show_source_times_cb.toggled.connect(self._on_toggle_source_times)
@@ -431,6 +480,9 @@ class StoryBuilderWorkspace(QWidget):
         script_search_row.addWidget(self.find_next_btn)
         script_search_row.addWidget(self.find_count_label)
         script_search_row.addStretch(1)
+        script_search_row.addWidget(self.show_silence_markers_cb)
+        script_search_row.addWidget(self.show_long_pauses_cb)
+        script_search_row.addWidget(self.show_deleted_cuts_cb)
         script_search_row.addWidget(self.show_source_times_cb)
         script_pane_layout.addLayout(script_search_row)
 
@@ -454,6 +506,16 @@ class StoryBuilderWorkspace(QWidget):
         self.script_editor.toggle_silence_markers_requested.connect(
             lambda checked: self.set_view_panel_visible("silence_markers", bool(checked), persist=True)
         )
+        self.script_editor.toggle_deleted_cuts_requested.connect(
+            lambda checked: self.set_view_panel_visible("deleted_cuts", bool(checked), persist=True)
+        )
+        self.script_editor.toggle_long_pauses_requested.connect(
+            lambda checked: self.set_view_panel_visible("long_pauses", bool(checked), persist=True)
+        )
+        self.script_editor.restore_soft_cut_requested.connect(self.restore_soft_cut)
+        self.script_editor.purge_soft_cut_requested.connect(self.permanently_remove_soft_cut)
+        self.script_editor.pause_trim_requested.connect(self.trim_long_pause)
+        self.script_editor.shorten_all_pauses_requested.connect(self.shorten_all_long_pauses)
         self.undo_stack.canUndoChanged.connect(lambda _v: self._sync_undo_buttons())
         self.undo_stack.canRedoChanged.connect(lambda _v: self._sync_undo_buttons())
         self.undo_btn.clicked.connect(self.undo)
@@ -478,6 +540,10 @@ class StoryBuilderWorkspace(QWidget):
         self._sc_play_pause = QShortcut(QKeySequence("Ctrl+Space"), self)
         self._sc_play_pause.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_play_pause.activated.connect(self.toggle_preview_playback)
+
+        self._sc_play_around_edit = QShortcut(QKeySequence("Shift+Space"), self)
+        self._sc_play_around_edit.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_play_around_edit.activated.connect(self.play_around_edit)
 
         self._sc_escape = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
         self._sc_escape.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
@@ -541,6 +607,7 @@ class StoryBuilderWorkspace(QWidget):
 
         bindings = [
             ("sb_play_pause", self._sc_play_pause),
+            ("sb_play_around_edit", self._sc_play_around_edit),
             ("sb_split_playhead", self._sc_tl_split),
             ("sb_cut_selection", self._sc_tl_shift_del),
             ("sb_delete_clip", self._sc_tl_del),
@@ -556,6 +623,10 @@ class StoryBuilderWorkspace(QWidget):
 
         self.preview_play_btn.setToolTip(
             f"Play or pause stitched audio preview{self._shortcut_suffix('sb_play_pause', 'Ctrl+Space')}"
+        )
+        self.audition_edit_btn.setToolTip(
+            f"Play ~1.75s before and after the current edit or playhead"
+            f"{self._shortcut_suffix('sb_play_around_edit', 'Shift+Space')}"
         )
         self.split_clip_btn.setToolTip(
             f"Split audio clip at playhead{self._shortcut_suffix('sb_split_playhead', 'S')}"
@@ -653,6 +724,7 @@ class StoryBuilderWorkspace(QWidget):
         self._cancel_edge_peaks_worker()
         self._edge_peak_cache.clear()
         self.stop_preview_playback()
+        self._stream_player.cleanup()
         self._player.setSource(QUrl())
         self._preview_session.cleanup()
 
@@ -668,6 +740,8 @@ class StoryBuilderWorkspace(QWidget):
             "source_bin": not self.source_bin_panel.isHidden(),
             "waveform": bool(getattr(self.preview_timeline.canvas, "show_waveform", True)),
             "silence_markers": bool(getattr(self.script_editor, "_show_silence_markers", True)),
+            "deleted_cuts": bool(getattr(self.script_editor, "_show_deleted_cuts", False)),
+            "long_pauses": bool(getattr(self.script_editor, "_show_long_pauses", True)),
         }
 
     def set_view_panel_visible(self, panel_key: str, visible: bool, *, persist: bool = True) -> None:
@@ -697,7 +771,22 @@ class StoryBuilderWorkspace(QWidget):
             pref_key = "sb_view_waveform"
         elif panel_key == "silence_markers":
             self.script_editor.set_show_silence_markers(v)
+            self.show_silence_markers_cb.blockSignals(True)
+            self.show_silence_markers_cb.setChecked(v)
+            self.show_silence_markers_cb.blockSignals(False)
             pref_key = "sb_show_silence_markers"
+        elif panel_key == "deleted_cuts":
+            self.script_editor.set_show_deleted_cuts(v)
+            self.show_deleted_cuts_cb.blockSignals(True)
+            self.show_deleted_cuts_cb.setChecked(v)
+            self.show_deleted_cuts_cb.blockSignals(False)
+            pref_key = "sb_show_deleted_cuts"
+        elif panel_key == "long_pauses":
+            self.script_editor.set_show_long_pauses(v)
+            self.show_long_pauses_cb.blockSignals(True)
+            self.show_long_pauses_cb.setChecked(v)
+            self.show_long_pauses_cb.blockSignals(False)
+            pref_key = "sb_show_long_pauses"
         else:
             return
 
@@ -715,6 +804,12 @@ class StoryBuilderWorkspace(QWidget):
         self.set_view_panel_visible("waveform", bool(self._sb_prefs.get("sb_view_waveform", True)), persist=False)
         self.set_view_panel_visible(
             "silence_markers", bool(self._sb_prefs.get("sb_show_silence_markers", True)), persist=False
+        )
+        self.set_view_panel_visible(
+            "deleted_cuts", bool(self._sb_prefs.get("sb_show_deleted_cuts", False)), persist=False
+        )
+        self.set_view_panel_visible(
+            "long_pauses", bool(self._sb_prefs.get("sb_show_long_pauses", True)), persist=False
         )
 
     def _on_title_edited(self, text: str) -> None:
@@ -735,10 +830,15 @@ class StoryBuilderWorkspace(QWidget):
             default_silence_sec=float(self._sb_prefs.get("sb_default_silence_sec", 0.5)),
             delete_replace_with_silence=bool(self._sb_prefs.get("sb_delete_replace_with_silence", False)),
         )
+        self.script_editor.set_long_pause_preferences(
+            threshold_sec=float(self._sb_prefs.get("sb_long_pause_threshold_sec", 1.0)),
+            target_sec=float(self._sb_prefs.get("sb_long_pause_target_sec", 0.35)),
+        )
 
         c = self.preview_timeline.canvas
         c.sb_enable_edge_drag = bool(self._sb_prefs["sb_enable_edge_drag"])
         c.sb_drag_cut_mode = str(self._sb_prefs["sb_drag_cut_mode"])
+        c.sb_ruler_only_seek = bool(self._sb_prefs.get("sb_ruler_only_seek", False))
 
         split_on = bool(self._sb_prefs["sb_enable_split_delete"])
         self.split_clip_btn.setVisible(split_on)
@@ -1310,11 +1410,13 @@ class StoryBuilderWorkspace(QWidget):
         )
         if not segments:
             self.stop_preview_playback()
+            self._stream_player.set_timeline([], [])
             self._player.setSource(QUrl())
             self._preview_wav_path = ""
             self._preview_offsets = []
             self.preview_play_btn.setEnabled(False)
             self.preview_stop_btn.setEnabled(False)
+            self.audition_edit_btn.setEnabled(False)
             self.split_clip_btn.setEnabled(False)
             self.delete_clip_btn.setEnabled(False)
             self.cut_selection_btn.setEnabled(False)
@@ -1329,8 +1431,21 @@ class StoryBuilderWorkspace(QWidget):
             self.preview_status_label.setText("Paste audio clips or type narration to begin")
             return
 
+        # Configure instant on-demand streaming PCM player immediately (zero wait even on 60+ min timelines)
+        fade_ms_pref = int(self._sb_prefs.get("sb_micro_fade_ms", 15))
+        self._preview_offsets = list(offsets)
+        self.script_editor.set_preview_offsets(self._preview_offsets)
+        total_dur_now = float(offsets[-1]["timeline_end"]) if offsets else 0.0
+        self._stream_player.set_timeline(
+            segments,
+            offsets,
+            session=self._preview_session,
+            fade_ms=fade_ms_pref,
+            ffmpeg_exe=ffmpeg_path(),
+        )
+
         # Immediately slice cached source-file .peaks for instant timeline redraws
-        # before the background FFmpeg preview render completes.
+        has_sliced_peaks = False
         try:
             sliced = slice_assembly_peaks_from_sources(
                 self._project.clips,
@@ -1342,14 +1457,45 @@ class StoryBuilderWorkspace(QWidget):
                 c = self.preview_timeline.canvas
                 total_d = float(s_offsets[-1]["timeline_end"]) if s_offsets else 0.0
                 if total_d > 0.05 and s_peaks:
+                    prev_zoom = float(c.zoom_level or 1.0)
+                    prev_vis_dur = float(c.visible_duration()) if prev_zoom > 1.0 else 0.0
+                    prev_scroll = float(c.scroll_offset or 0.0)
+                    prev_pos = float(c.position or 0.0)
                     c.set_duration(max(0.1, total_d))
                     c.set_waveform_peaks(s_peaks)
                     c.set_stories(self._build_colored_timeline_stories(self._project.clips, s_offsets))
+                    self._sync_narration_markers(s_offsets)
+                    if prev_zoom > 1.0 and prev_vis_dur > 0.0:
+                        c.zoom_level = max(1.0, min(c.max_zoom, c.duration / prev_vis_dur))
+                        c.scroll_offset = max(0.0, prev_scroll)
+                        c.clamp_scroll_offset()
+                        c.zoomChanged.emit()
+                    c.position = max(0.0, min(total_d, prev_pos))
                     c.pixmap_dirty = True
                     c.update()
                     self.preview_timeline.update_scrollbar_range()
+                    has_sliced_peaks = True
         except Exception:
             pass
+
+        if self._use_streaming and self._stream_player.is_available():
+            self.preview_play_btn.setEnabled(True)
+            self.preview_stop_btn.setEnabled(True)
+            self.audition_edit_btn.setEnabled(True)
+            self.split_clip_btn.setEnabled(
+                bool(self._preview_offsets) and bool(self._sb_prefs.get("sb_enable_split_delete", True))
+            )
+            self.delete_clip_btn.setEnabled(
+                bool(self._selected_timeline_clip_id) and bool(self._sb_prefs.get("sb_enable_split_delete", True))
+            )
+            self.ctx_play_clip_btn.setEnabled(bool(self._active_clip_id))
+            pos_now = self._stream_player.position() / 1000.0
+            self.preview_time_label.setText(
+                f"{format_broadcast_runtime(pos_now)} / {format_broadcast_runtime(total_dur_now)}"
+            )
+            if has_sliced_peaks:
+                self.preview_status_label.setText("Streaming preview ready")
+                return
 
         out_wav = self._preview_session.next_output_path()
         self.preview_status_label.setText("Rendering preview...")
@@ -1360,7 +1506,7 @@ class StoryBuilderWorkspace(QWidget):
             output_wav=out_wav,
             ffmpeg_exe=ffmpeg_path(),
             session=self._preview_session,
-            fade_ms=int(self._sb_prefs.get("sb_micro_fade_ms", 15)),
+            fade_ms=fade_ms_pref,
             peaks_per_sec=int(self._sb_prefs.get("sb_waveform_pps", 160)),
             parent=self,
         )
@@ -1369,29 +1515,63 @@ class StoryBuilderWorkspace(QWidget):
         self._render_worker = worker
         worker.start()
 
+    def _sync_narration_markers(self, offsets: Sequence[Dict[str, Any]]) -> None:
+        markers = []
+        audio_cursor = 0.0
+        off_by_id = {str(o.get("clip_id") or ""): o for o in (offsets or [])}
+        for cl in self._project.clips:
+            if (cl.is_audio or cl.is_silence) and cl.id in off_by_id:
+                audio_cursor = float(off_by_id[cl.id]["timeline_end"])
+            elif cl.is_narration_placeholder and cl.text.strip():
+                dur_est = int(round(cl.duration(narration_wpm=self._project.narration_wpm)))
+                markers.append((audio_cursor, f"Narration ~{dur_est}s"))
+        self.preview_timeline.canvas.narration_markers = markers
+
     def _on_toggle_source_times(self, checked: bool) -> None:
         self.script_editor.set_show_source_times(checked)
 
     def _on_gutter_clip_clicked(self, _clip_id: str, preview_start: float) -> None:
         self._on_word_clicked(preview_start)
 
+    def _can_play_preview(self) -> bool:
+        if self._use_streaming and self._stream_player.is_available() and self._stream_player.duration() > 0:
+            return True
+        return bool(self._preview_wav_path)
+
+    def _active_playback_duration_sec(self) -> float:
+        if self._use_streaming and self._stream_player.is_available() and self._stream_player.duration() > 0:
+            return self._stream_player.duration() / 1000.0
+        if self._player.duration() > 0:
+            return self._player.duration() / 1000.0
+        return float(self._preview_offsets[-1]["timeline_end"]) if self._preview_offsets else 0.0
+
     def _on_word_clicked(self, seek_sec: float) -> None:
-        if seek_sec >= 0.0 and self._preview_wav_path:
-            self._pending_seek_ms = None
-            self._clip_stop_at_ms = None
-            pos_ms = max(0, int(seek_sec * 1000.0))
+        if seek_sec < 0.0 or not self._can_play_preview():
+            return
+        self._last_edit_anchor_sec = None
+        self._pending_seek_ms = None
+        self._clip_stop_at_ms = None
+        pos_ms = max(0, int(round(seek_sec * 1000.0)))
+        if self._use_streaming and self._stream_player.is_available():
+            self._stream_player.setPosition(pos_ms)
+            dur_s = self._active_playback_duration_sec()
+        else:
             self._player.setPosition(pos_ms)
-            self.preview_timeline.canvas.set_position(pos_ms / 1000.0)
-            dur = max(0, int(self._player.duration()))
-            self.preview_time_label.setText(
-                f"{format_broadcast_runtime(pos_ms / 1000.0)} / {format_broadcast_runtime(dur / 1000.0)}"
-            )
+            dur_s = max(0.0, self._player.duration() / 1000.0)
+        self.preview_timeline.canvas.set_position(pos_ms / 1000.0)
+        self.preview_time_label.setText(
+            f"{format_broadcast_runtime(pos_ms / 1000.0)} / {format_broadcast_runtime(dur_s)}"
+        )
 
     def _nudge_playhead(self, delta_sec: float) -> None:
-        if not self._preview_wav_path:
+        if not self._can_play_preview():
             return
-        cur_sec = self._player.position() / 1000.0
-        dur_sec = max(0.0, self._player.duration() / 1000.0)
+        if self._use_streaming and self._stream_player.is_available():
+            cur_sec = self._stream_player.position() / 1000.0
+            dur_sec = self._active_playback_duration_sec()
+        else:
+            cur_sec = self._player.position() / 1000.0
+            dur_sec = max(0.0, self._player.duration() / 1000.0)
         target_sec = max(0.0, min(dur_sec, cur_sec + delta_sec))
         self._on_word_clicked(target_sec)
 
@@ -1404,8 +1584,9 @@ class StoryBuilderWorkspace(QWidget):
 
     def _on_speed_changed(self, text: str) -> None:
         try:
-            rate = float(str(text or "1.0x").rstrip("xX"))
-            self._player.setPlaybackRate(max(0.5, min(3.0, rate)))
+            rate = max(0.5, min(3.0, float(str(text or "1.0x").rstrip("xX"))))
+            self._stream_player.setPlaybackRate(rate)
+            self._player.setPlaybackRate(rate)
         except (TypeError, ValueError):
             pass
 
@@ -1475,6 +1656,7 @@ class StoryBuilderWorkspace(QWidget):
         if len(new_clips) == len(self._project.clips):
             self.preview_status_label.setText("Move playhead inside a clip to split")
             return False
+        self._last_edit_anchor_sec = float(t_sec)
         self._apply_optimistic_timeline_update(new_clips)
         self.commit_clips_edit(new_clips, "Split clip at playhead", immediate_render=True)
         return True
@@ -1501,15 +1683,66 @@ class StoryBuilderWorkspace(QWidget):
             if str(off.get("clip_id") or "") == target_cid:
                 del_range = (float(off["timeline_start"]), float(off["timeline_end"]))
                 break
-        new_clips = delete_clip_by_id(self._project.clips, target_cid)
-        if len(new_clips) == len(self._project.clips):
+        target_clip = next((c for c in self._project.clips if c.id == target_cid), None)
+        if target_clip is None:
             return False
+        if target_clip.is_silence or bool(getattr(target_clip, "is_soft_cut", False)):
+            new_clips = delete_clip_by_id(self._project.clips, target_cid)
+        else:
+            new_clips = soft_cut_clip_by_id(self._project.clips, target_cid)
         self._selected_timeline_clip_id = None
         self.preview_timeline.canvas.selected_story_indices = []
         self.delete_clip_btn.setEnabled(False)
         self._apply_optimistic_timeline_update(new_clips, removed_range=del_range)
         self.commit_clips_edit(new_clips, "Delete clip", immediate_render=True)
         return True
+
+    def restore_soft_cut(self, clip_id: str) -> bool:
+        """Restore a single non-destructive soft-cut clip back into active playback."""
+        new_clips = restore_soft_cut_clip(self._project.clips, clip_id, auto_heal=True)
+        if new_clips == self._project.clips:
+            return False
+        self._apply_optimistic_timeline_update(new_clips)
+        return self.commit_clips_edit(new_clips, "Restore deleted cut", immediate_render=True)
+
+    def permanently_remove_soft_cut(self, clip_id: str) -> bool:
+        """Permanently remove a single soft-cut clip from the project."""
+        new_clips = permanently_remove_soft_cut_clip(self._project.clips, clip_id)
+        if len(new_clips) == len(self._project.clips):
+            return False
+        return self.commit_clips_edit(new_clips, "Permanently remove cut", immediate_render=False)
+
+    def trim_long_pause(self, clip_id: str, gap_start: float, gap_end: float) -> bool:
+        """One-click trim an inline long inter-word pause down to the configured target duration."""
+        target_sec = float(self._sb_prefs.get("sb_long_pause_target_sec", 0.35))
+        new_clips, saved = trim_single_pause_in_clips(
+            self._project.clips,
+            clip_id,
+            gap_start,
+            gap_end,
+            target_sec=target_sec,
+        )
+        if saved <= 0.0:
+            return False
+        self._apply_optimistic_timeline_update(new_clips)
+        return self.commit_clips_edit(new_clips, f"Trim pause (-{saved:.2f}s)", immediate_render=True)
+
+    def shorten_all_long_pauses(self) -> int:
+        """Batch-shorten all inter-word pauses above the configured threshold in one undoable step."""
+        thresh = float(self._sb_prefs.get("sb_long_pause_threshold_sec", 1.0))
+        target = float(self._sb_prefs.get("sb_long_pause_target_sec", 0.35))
+        new_clips, count, saved = shorten_all_long_pauses_in_clips(
+            self._project.clips,
+            threshold_sec=thresh,
+            target_sec=target,
+        )
+        if count <= 0:
+            self.preview_status_label.setText(f"No long pauses (>= {thresh:.2f}s) found.")
+            return 0
+        self._apply_optimistic_timeline_update(new_clips)
+        self.commit_clips_edit(new_clips, f"Shorten {count} long pauses (-{saved:.1f}s)", immediate_render=True)
+        self.preview_status_label.setText(f"Shortened {count} long pause(s), saved {saved:.1f}s.")
+        return count
 
     def heal_split_at(self, left_clip_id: str, right_clip_id: str) -> bool:
         """Non-destructively merge two contiguous same-source split clips back into one clip."""
@@ -1647,6 +1880,14 @@ class StoryBuilderWorkspace(QWidget):
             split_act.triggered.connect(lambda _chk=False, t=click_time: self.split_clip_at_playhead(t))
             menu.addAction(split_act)
 
+        aud_act = QAction(
+            f"Play Around Edit{self._shortcut_suffix('sb_play_around_edit', 'Shift+Space')}",
+            menu,
+        )
+        aud_act.setEnabled(self._can_play_preview())
+        aud_act.triggered.connect(lambda _chk=False, t=click_time: self.play_around_edit(t))
+        menu.addAction(aud_act)
+
         def_sil = float(self._sb_prefs.get("sb_default_silence_sec", 0.5))
         ins_def = QAction(f"Insert Silence Here ({format_silence_duration(def_sil)})", menu)
         ins_def.triggered.connect(lambda _chk=False, t=click_time, d=def_sil: self.insert_silence_at_timeline(t, d))
@@ -1779,6 +2020,16 @@ class StoryBuilderWorkspace(QWidget):
         zero_extend: bool = False,
     ) -> None:
         """Immediately update timeline blocks and splice local waveform peaks so edits feel instant."""
+        if removed_range is not None:
+            self._last_edit_anchor_sec = float(min(removed_range))
+        elif zeroed_range is not None:
+            self._last_edit_anchor_sec = float(min(zeroed_range))
+        elif inserted_silence is not None:
+            self._last_edit_anchor_sec = float(inserted_silence[0])
+        elif edge_edit is not None:
+            self._last_edit_anchor_sec = max(
+                0.0, float(edge_edit[0]) + (float(edge_edit[2]) if edge_edit[1] == "end" else 0.0)
+            )
         c = self.preview_timeline.canvas
         old_dur = max(0.05, float(c.duration or 0.05))
         old_peaks = list(c.waveform_peaks or [])
@@ -1850,10 +2101,27 @@ class StoryBuilderWorkspace(QWidget):
             c.scroll_offset = max(0.0, prev_scroll)
             c.clamp_scroll_offset()
             c.zoomChanged.emit()
-        c.position = max(0.0, min(new_dur, prev_pos))
+        new_pos = prev_pos
+        if removed_range is not None:
+            rs, re_t = min(removed_range), max(removed_range)
+            if rs <= prev_pos <= re_t:
+                new_pos = rs
+            elif prev_pos > re_t:
+                new_pos = prev_pos - (re_t - rs)
+        new_pos = max(0.0, min(new_dur, new_pos))
+        c.position = new_pos
         c.pixmap_dirty = True
         c.update()
         self.preview_timeline.update_scrollbar_range()
+        if abs(new_pos - prev_pos) > 1e-3:
+            pos_ms = int(round(new_pos * 1000.0))
+            if self._use_streaming and self._stream_player.is_available():
+                self._stream_player.setPosition(pos_ms)
+            elif self._player.duration() > 0:
+                self._player.setPosition(pos_ms)
+            self.preview_time_label.setText(
+                f"{format_broadcast_runtime(new_pos)} / {format_broadcast_runtime(new_dur)}"
+            )
 
     def _on_cut_selection_btn_clicked(self) -> None:
         c = self.preview_timeline.canvas
@@ -2056,17 +2324,53 @@ class StoryBuilderWorkspace(QWidget):
             self.commit_clips_edit(new_clips, "Trim / extend clip edge", immediate_render=True)
 
     def play_active_clip(self) -> None:
-        if not self._active_clip_id or not self._preview_wav_path:
+        if not self._active_clip_id or not self._can_play_preview():
             return
         for off in self._preview_offsets:
             if off.get("clip_id") == self._active_clip_id:
-                st_ms = int(float(off.get("timeline_start", 0.0)) * 1000.0)
-                en_ms = int(float(off.get("timeline_end", 0.0)) * 1000.0)
-                if en_ms > st_ms:
-                    self._clip_stop_at_ms = en_ms
-                    self._player.setPosition(st_ms)
-                    self._player.play()
+                st_s = float(off.get("timeline_start", 0.0))
+                en_s = float(off.get("timeline_end", 0.0))
+                if en_s > st_s:
+                    if self._use_streaming and self._stream_player.is_available():
+                        self._player.stop()
+                        self._stream_player.play(start_sec=st_s, stop_at_sec=en_s)
+                    else:
+                        self._stream_player.stop()
+                        self._clip_stop_at_ms = int(en_s * 1000.0)
+                        self._player.setPosition(int(st_s * 1000.0))
+                        self._player.play()
                 return
+
+    def play_around_edit(self, anchor_sec: Optional[float] = None) -> Tuple[float, float]:
+        """Audition ~1.75s before and after the current edit boundary or playhead (`Shift+Space`)."""
+        total_dur = self._active_playback_duration_sec()
+        if total_dur <= 0.05 or not self._can_play_preview():
+            return (0.0, 0.0)
+
+        if anchor_sec is not None:
+            anchor = float(anchor_sec)
+        elif (
+            self._last_edit_anchor_sec is not None
+            and 0.0 <= self._last_edit_anchor_sec <= total_dur
+        ):
+            anchor = float(self._last_edit_anchor_sec)
+        else:
+            anchor = float(self.preview_timeline.canvas.position or 0.0)
+
+        start_s, end_s = compute_play_around_edit_window(anchor, total_dur)
+        if end_s <= start_s + 0.02:
+            return (0.0, 0.0)
+
+        if self._use_streaming and self._stream_player.is_available():
+            self._player.stop()
+            self._stream_player.play(start_sec=start_s, stop_at_sec=end_s)
+        else:
+            self._stream_player.stop()
+            self._clip_stop_at_ms = int(round(end_s * 1000.0))
+            self._player.setPosition(int(round(start_s * 1000.0)))
+            self._player.play()
+        self.preview_timeline.canvas.set_position(start_s)
+        return (start_s, end_s)
 
     def open_trim_dialog(self) -> None:
         if not self._active_clip_id:
@@ -2178,6 +2482,7 @@ class StoryBuilderWorkspace(QWidget):
 
         self.preview_play_btn.setEnabled(True)
         self.preview_stop_btn.setEnabled(True)
+        self.audition_edit_btn.setEnabled(True)
         self.split_clip_btn.setEnabled(bool(self._preview_offsets) and bool(self._sb_prefs.get("sb_enable_split_delete", True)))
         self.delete_clip_btn.setEnabled(
             bool(self._selected_timeline_clip_id) and bool(self._sb_prefs.get("sb_enable_split_delete", True))
@@ -2220,11 +2525,29 @@ class StoryBuilderWorkspace(QWidget):
         self.preview_status_label.setText(f"Preview error: {error_msg[:80]}")
 
     def toggle_preview_playback(self) -> None:
+        if not self._can_play_preview():
+            return
+        if self._use_streaming and self._stream_player.is_available():
+            if self._stream_player.is_playing():
+                self._stream_player.pause()
+            else:
+                c = self.preview_timeline.canvas
+                start_s = None
+                stop_s = None
+                if c.selection_start is not None and c.selection_end is not None:
+                    s, e = min(c.selection_start, c.selection_end), max(c.selection_start, c.selection_end)
+                    if e > s + 0.02:
+                        start_s, stop_s = float(s), float(e)
+                self._player.stop()
+                self._stream_player.play(start_sec=start_s, stop_at_sec=stop_s)
+            return
+
         if not self._preview_wav_path:
             return
         if self._player.playbackState() == QMediaPlayer.PlaybackState.PlayingState:
             self._player.pause()
         else:
+            self._stream_player.stop()
             c = self.preview_timeline.canvas
             if c.selection_start is not None and c.selection_end is not None:
                 s, e = min(c.selection_start, c.selection_end), max(c.selection_start, c.selection_end)
@@ -2234,9 +2557,39 @@ class StoryBuilderWorkspace(QWidget):
             self._player.play()
 
     def stop_preview_playback(self) -> None:
+        self._stream_player.stop()
         self._player.stop()
 
+    def _on_stream_fallback_requested(self, reason: str) -> None:
+        self._use_streaming = False
+        self._stream_player.cleanup()
+        self.preview_status_label.setText("Switching to stitched WAV preview...")
+        if not self._preview_wav_path and self._preview_offsets:
+            self.schedule_preview_render(delay_ms=0)
+
+    def _on_stream_state_changed(self, is_playing: bool) -> None:
+        self.preview_play_btn.setText("Pause" if is_playing else "Play Preview")
+        if not is_playing:
+            self.script_editor.set_playing_clip_id(None)
+            self.script_editor.highlight_playing_word(None, 0.0)
+
+    def _on_stream_duration_changed(self, duration_ms: int) -> None:
+        if not (self._use_streaming and self._stream_player.is_available()):
+            return
+        dur = max(0, int(duration_ms))
+        pos = max(0, int(self._stream_player.position()))
+        self.preview_time_label.setText(
+            f"{format_broadcast_runtime(pos / 1000.0)} / {format_broadcast_runtime(dur / 1000.0)}"
+        )
+
+    def _on_stream_position_changed(self, position_ms: int) -> None:
+        if not (self._use_streaming and self._stream_player.is_available()):
+            return
+        self._sync_ui_to_playback_position(position_ms, self._stream_player.duration())
+
     def _on_preview_state_changed(self, state) -> None:
+        if self._use_streaming and self._stream_player.is_available():
+            return
         is_playing = state == QMediaPlayer.PlaybackState.PlayingState
         self.preview_play_btn.setText("Pause" if is_playing else "Play Preview")
         if not is_playing:
@@ -2245,6 +2598,8 @@ class StoryBuilderWorkspace(QWidget):
             self.script_editor.highlight_playing_word(None, 0.0)
 
     def _on_preview_duration_changed(self, duration_ms: int) -> None:
+        if self._use_streaming and self._stream_player.is_available():
+            return
         dur = max(0, int(duration_ms))
         pos = int(self._pending_seek_ms) if self._pending_seek_ms is not None else max(0, int(self._player.position()))
         self.preview_time_label.setText(
@@ -2252,6 +2607,8 @@ class StoryBuilderWorkspace(QWidget):
         )
 
     def _on_preview_position_changed(self, position_ms: int) -> None:
+        if self._use_streaming and self._stream_player.is_available():
+            return
         if self._reloading_preview:
             return
         if self._pending_seek_ms is not None and self._pending_seek_ms > 0 and position_ms == 0:
@@ -2259,9 +2616,12 @@ class StoryBuilderWorkspace(QWidget):
         if self._clip_stop_at_ms is not None and position_ms >= self._clip_stop_at_ms:
             self._clip_stop_at_ms = None
             self._player.pause()
+        self._sync_ui_to_playback_position(position_ms, max(0, int(self._player.duration())))
+
+    def _sync_ui_to_playback_position(self, position_ms: int, duration_ms: int) -> None:
         pos_sec = position_ms / 1000.0
         self.preview_timeline.canvas.set_position(pos_sec)
-        dur = max(0, int(self._player.duration()))
+        dur = max(0, int(duration_ms))
         self.preview_time_label.setText(
             f"{format_broadcast_runtime(pos_sec)} / {format_broadcast_runtime(dur / 1000.0)}"
         )

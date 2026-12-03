@@ -789,6 +789,24 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                     ].isChecked()
                 if "sb_show_silence_markers_chk" in live_widgets:
                     sb_payload["sb_show_silence_markers"] = live_widgets["sb_show_silence_markers_chk"].isChecked()
+                if "sb_ruler_only_seek_chk" in live_widgets:
+                    sb_payload["sb_ruler_only_seek"] = live_widgets["sb_ruler_only_seek_chk"].isChecked()
+                if "sb_show_deleted_cuts_chk" in live_widgets:
+                    sb_payload["sb_show_deleted_cuts"] = live_widgets["sb_show_deleted_cuts_chk"].isChecked()
+                if "sb_show_long_pauses_chk" in live_widgets:
+                    sb_payload["sb_show_long_pauses"] = live_widgets["sb_show_long_pauses_chk"].isChecked()
+                if "sb_long_pause_threshold_sec_spin" in live_widgets:
+                    sb_payload["sb_long_pause_threshold_sec"] = round(
+                        float(live_widgets["sb_long_pause_threshold_sec_spin"].value()), 3
+                    )
+                if "sb_long_pause_target_sec_spin" in live_widgets:
+                    sb_payload["sb_long_pause_target_sec"] = round(
+                        float(live_widgets["sb_long_pause_target_sec_spin"].value()), 3
+                    )
+                if "sb_full_transcript_new_window_chk" in live_widgets:
+                    sb_payload["sb_full_transcript_new_window"] = live_widgets[
+                        "sb_full_transcript_new_window_chk"
+                    ].isChecked()
                 save_story_builder_prefs(sb_payload, settings_store=self.settings_store)
                 if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
                     if hasattr(self.story_builder_workspace, "apply_preferences"):

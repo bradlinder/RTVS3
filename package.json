@@ -1,7 +1,7 @@
 {
   "name": "radio-tv-segmenter-preview",
   "private": true,
-  "version": "3.12.9-beta",
+  "version": "3.12.11-beta",
   "type": "module",
   "scripts": {
     "dev": "node server.js",

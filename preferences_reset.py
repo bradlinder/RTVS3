@@ -539,6 +539,8 @@ class PreferencesResetMixin:
                 lw["sb_enable_edge_drag_chk"].setChecked(bool(sb_def["sb_enable_edge_drag"]))
             if "sb_confirm_clip_delete_chk" in lw and lw["sb_confirm_clip_delete_chk"]:
                 lw["sb_confirm_clip_delete_chk"].setChecked(bool(sb_def["sb_confirm_clip_delete"]))
+            if "sb_ruler_only_seek_chk" in lw and lw["sb_ruler_only_seek_chk"]:
+                lw["sb_ruler_only_seek_chk"].setChecked(bool(sb_def.get("sb_ruler_only_seek", False)))
             if "sb_micro_fade_ms_spin" in lw and lw["sb_micro_fade_ms_spin"]:
                 lw["sb_micro_fade_ms_spin"].setValue(int(sb_def["sb_micro_fade_ms"]))
             if "sb_auto_recover_text_chk" in lw and lw["sb_auto_recover_text_chk"]:
@@ -561,6 +563,18 @@ class PreferencesResetMixin:
                 lw["sb_delete_replace_with_silence_chk"].setChecked(bool(sb_def["sb_delete_replace_with_silence"]))
             if "sb_show_silence_markers_chk" in lw and lw["sb_show_silence_markers_chk"]:
                 lw["sb_show_silence_markers_chk"].setChecked(bool(sb_def["sb_show_silence_markers"]))
+            if "sb_show_deleted_cuts_chk" in lw and lw["sb_show_deleted_cuts_chk"]:
+                lw["sb_show_deleted_cuts_chk"].setChecked(bool(sb_def.get("sb_show_deleted_cuts", False)))
+            if "sb_show_long_pauses_chk" in lw and lw["sb_show_long_pauses_chk"]:
+                lw["sb_show_long_pauses_chk"].setChecked(bool(sb_def.get("sb_show_long_pauses", True)))
+            if "sb_long_pause_threshold_sec_spin" in lw and lw["sb_long_pause_threshold_sec_spin"]:
+                lw["sb_long_pause_threshold_sec_spin"].setValue(float(sb_def.get("sb_long_pause_threshold_sec", 1.0)))
+            if "sb_long_pause_target_sec_spin" in lw and lw["sb_long_pause_target_sec_spin"]:
+                lw["sb_long_pause_target_sec_spin"].setValue(float(sb_def.get("sb_long_pause_target_sec", 0.35)))
+            if "sb_full_transcript_new_window_chk" in lw and lw["sb_full_transcript_new_window_chk"]:
+                lw["sb_full_transcript_new_window_chk"].setChecked(
+                    bool(sb_def.get("sb_full_transcript_new_window", True))
+                )
             if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
                 if hasattr(self.story_builder_workspace, "apply_preferences"):
                     self.story_builder_workspace.apply_preferences()

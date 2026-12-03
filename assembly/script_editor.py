@@ -9,7 +9,7 @@ from __future__ import annotations
 import uuid
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from PySide6.QtCore import QByteArray, QMimeData, QRectF, Qt, Signal
+from PySide6.QtCore import QByteArray, QMimeData, QRectF, QSettings, Qt, Signal
 from PySide6.QtGui import (
     QAction,
     QColor,
@@ -42,6 +42,14 @@ from .model import (
     VALID_TRACK_ROLES,
     AssemblyClip,
 )
+from .cut_pause_ops import (
+    DEFAULT_LONG_PAUSE_TARGET_SEC,
+    DEFAULT_LONG_PAUSE_THRESHOLD_SEC,
+    capture_hidden_soft_cut_anchors,
+    compute_auto_paragraph_break_indices,
+    detect_long_pauses_in_clip,
+    reinterleave_hidden_soft_cuts,
+)
 from .preferences import parse_silence_duration_input
 from .silence_ops import (
     capture_hidden_silence_anchors,
@@ -58,6 +66,11 @@ PROP_WORD_START = QTextFormat.Property.UserProperty + 104
 PROP_WORD_END = QTextFormat.Property.UserProperty + 105
 PROP_IS_SILENCE = QTextFormat.Property.UserProperty + 106
 PROP_SILENCE_DUR = QTextFormat.Property.UserProperty + 107
+PROP_IS_SOFT_CUT = QTextFormat.Property.UserProperty + 108
+PROP_IS_PAUSE_BADGE = QTextFormat.Property.UserProperty + 109
+PROP_PAUSE_START = QTextFormat.Property.UserProperty + 110
+PROP_PAUSE_END = QTextFormat.Property.UserProperty + 111
+PROP_AUTO_PARA_BREAK = QTextFormat.Property.UserProperty + 112
 
 _ROLE_ACCENT_COLORS: Dict[str, QColor] = {
     TRACK_ROLE_INTERVIEW: QColor("#58a6ff"),
@@ -113,6 +126,33 @@ def _continuation_block_format() -> QTextBlockFormat:
     return bf
 
 
+def _auto_paragraph_block_format() -> QTextBlockFormat:
+    bf = _continuation_block_format()
+    bf.setTopMargin(12.0)
+    bf.setProperty(PROP_AUTO_PARA_BREAK, True)
+    return bf
+
+
+def _load_standard_paragraph_settings() -> Tuple[int, float]:
+    """Read Standard Window's paragraph-break thresholds from QSettings (with safe defaults)."""
+    min_words = 65
+    sil_thresh = 3.0
+    try:
+        from prs_shared import INTERNAL_APP_ID, MIN_WORDS_PER_PARAGRAPH
+
+        min_words = int(MIN_WORDS_PER_PARAGRAPH)
+        s = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
+        mw = s.value("min_words_per_paragraph", min_words)
+        if mw is not None:
+            min_words = max(10, int(mw))
+        st = s.value("silence_threshold", sil_thresh)
+        if st is not None:
+            sil_thresh = max(0.5, float(st))
+    except Exception:
+        pass
+    return (min_words, sil_thresh)
+
+
 def _silence_marker_format(clip_id: str, duration_sec: float) -> QTextCharFormat:
     fmt = QTextCharFormat()
     fmt.setProperty(PROP_IS_AUDIO, False)
@@ -137,6 +177,44 @@ def _silence_block_format() -> QTextBlockFormat:
     return bf
 
 
+def _soft_cut_word_format(
+    clip_id: str,
+    word_idx: int,
+    word_start: float,
+    word_end: float,
+) -> QTextCharFormat:
+    fmt = _audio_word_format(clip_id, word_idx, word_start, word_end)
+    fmt.setProperty(PROP_IS_SOFT_CUT, True)
+    fmt.setFontStrikeOut(True)
+    theme_mode = get_active_theme_mode("dark")
+    if theme_mode == "high_contrast":
+        fmt.setForeground(QColor("#b0b0b0"))
+    elif theme_mode == "light":
+        fmt.setForeground(QColor("#94a3b8"))
+    else:
+        fmt.setForeground(QColor("#64748b"))
+    return fmt
+
+
+def _pause_badge_format(clip_id: str, gap_start: float, gap_end: float) -> QTextCharFormat:
+    fmt = QTextCharFormat()
+    fmt.setProperty(PROP_IS_AUDIO, False)
+    fmt.setProperty(PROP_IS_PAUSE_BADGE, True)
+    fmt.setProperty(PROP_CLIP_ID, str(clip_id))
+    fmt.setProperty(PROP_PAUSE_START, float(gap_start))
+    fmt.setProperty(PROP_PAUSE_END, float(gap_end))
+    theme_mode = get_active_theme_mode("dark")
+    if theme_mode == "high_contrast":
+        fmt.setForeground(QColor("#ffff00"))
+    elif theme_mode == "light":
+        fmt.setForeground(QColor("#b45309"))
+    else:
+        fmt.setForeground(QColor("#f59e0b"))
+    fmt.setFontWeight(QFont.Weight.DemiBold)
+    fmt.setFontPointSize(9.5)
+    return fmt
+
+
 class StoryScriptDocumentEdit(QTextEdit):
     """Single-document Word-processor editor with inline painted [timestamp] Speaker headers."""
 
@@ -153,6 +231,12 @@ class StoryScriptDocumentEdit(QTextEdit):
     clip_trim_requested = Signal(str)
     silence_clips_committed = Signal(list, str)
     toggle_silence_markers_requested = Signal(bool)
+    toggle_deleted_cuts_requested = Signal(bool)
+    toggle_long_pauses_requested = Signal(bool)
+    restore_soft_cut_requested = Signal(str)
+    purge_soft_cut_requested = Signal(str)
+    pause_trim_requested = Signal(str, float, float)
+    shorten_all_pauses_requested = Signal()
 
     def __init__(self, parent: Optional[QWidget] = None):
         super().__init__(parent)
@@ -160,9 +244,14 @@ class StoryScriptDocumentEdit(QTextEdit):
         self._reconciling = False
         self._show_source_times = False
         self._show_silence_markers: bool = True
+        self._show_deleted_cuts: bool = False
+        self._show_long_pauses: bool = True
+        self._long_pause_threshold_sec: float = DEFAULT_LONG_PAUSE_THRESHOLD_SEC
+        self._long_pause_target_sec: float = DEFAULT_LONG_PAUSE_TARGET_SEC
         self._default_silence_sec: float = DEFAULT_SILENCE_DURATION
         self._delete_replace_with_silence: bool = False
         self._hidden_silence_anchors: List[Dict[str, Any]] = []
+        self._hidden_soft_cut_anchors: List[Dict[str, Any]] = []
         self._playing_clip_id: Optional[str] = None
         self._preview_offset_map: Dict[str, tuple[float, float]] = {}
         self._clip_eff_start_map: Dict[str, float] = {}
@@ -229,6 +318,40 @@ class StoryScriptDocumentEdit(QTextEdit):
         cur_clips = self.reconcile_to_clips()
         self._show_silence_markers = flag
         self.load_clips(cur_clips, preserve_cursor_scroll=True)
+
+    def set_show_deleted_cuts(self, enabled: bool) -> None:
+        flag = bool(enabled)
+        if flag == self._show_deleted_cuts:
+            return
+        cur_clips = self.reconcile_to_clips()
+        self._show_deleted_cuts = flag
+        self.load_clips(cur_clips, preserve_cursor_scroll=True)
+
+    def set_show_long_pauses(self, enabled: bool) -> None:
+        flag = bool(enabled)
+        if flag == self._show_long_pauses:
+            return
+        cur_clips = self.reconcile_to_clips()
+        self._show_long_pauses = flag
+        self.load_clips(cur_clips, preserve_cursor_scroll=True)
+
+    def set_long_pause_preferences(
+        self,
+        *,
+        threshold_sec: Optional[float] = None,
+        target_sec: Optional[float] = None,
+    ) -> None:
+        changed = False
+        if threshold_sec is not None:
+            new_t = round(max(0.3, min(10.0, float(threshold_sec))), 3)
+            if abs(new_t - self._long_pause_threshold_sec) > 1e-4:
+                self._long_pause_threshold_sec = new_t
+                changed = True
+        if target_sec is not None:
+            self._long_pause_target_sec = round(max(0.1, min(2.0, float(target_sec))), 3)
+        if changed and self._show_long_pauses:
+            cur_clips = self.reconcile_to_clips()
+            self.load_clips(cur_clips, preserve_cursor_scroll=True)
 
     def set_narration_wpm(self, wpm: float) -> None:
         self._narration_wpm = max(30.0, float(wpm or DEFAULT_NARRATION_WPM))
@@ -421,7 +544,7 @@ class StoryScriptDocumentEdit(QTextEdit):
                         break
                 it += 1
 
-            if is_silence_blk:
+            if is_silence_blk or bool(block.blockFormat().property(PROP_AUTO_PARA_BREAK)):
                 block = block.next()
                 continue
 
@@ -611,8 +734,17 @@ class StoryScriptDocumentEdit(QTextEdit):
     def mouseReleaseEvent(self, event) -> None:
         super().mouseReleaseEvent(event)
         if event.button() == Qt.MouseButton.LeftButton and not self.textCursor().hasSelection():
+            cur_pos = self.textCursor().position()
+            cf = self._char_format_at(cur_pos) or self._char_format_at(cur_pos - 1)
+            if cf is not None and bool(cf.property(PROP_IS_PAUSE_BADGE)):
+                cid = str(cf.property(PROP_CLIP_ID) or "")
+                gs = float(cf.property(PROP_PAUSE_START) or 0.0)
+                ge = float(cf.property(PROP_PAUSE_END) or 0.0)
+                if cid and ge > gs + 0.05:
+                    self.pause_trim_requested.emit(cid, gs, ge)
+                    return
             info = self.active_audio_info()
-            if info.get("is_audio"):
+            if info.get("is_audio") and not bool(cf.property(PROP_IS_SOFT_CUT) if cf is not None else False):
                 cid = str(info.get("clip_id") or "")
                 if cid in self._preview_offset_map:
                     p_start, p_end = self._preview_offset_map[cid]
@@ -647,9 +779,51 @@ class StoryScriptDocumentEdit(QTextEdit):
     def _insert_clips_into_cursor(self, cursor: QTextCursor, clips: Sequence[AssemblyClip]) -> None:
         plain_fmt = _plain_narration_format()
         header_bf = _header_block_format()
+        auto_para_bf = _auto_paragraph_block_format()
         sil_bf = _silence_block_format()
+        min_words_para, sil_thresh_para = _load_standard_paragraph_settings()
+
         inserted_any = False
+        prev_inline_key: Optional[Tuple[str, str]] = None
+        para_word_count = 0
+
         for clip in clips:
+            cur_spk_key = str(clip.speaker or "").strip().lower()
+            cur_src_key = str(clip.source_audio_abs or clip.source_audio or "").strip().lower()
+            is_inline_cont = bool(getattr(clip, "inline_continuation", False))
+
+            if bool(getattr(clip, "is_soft_cut", False)):
+                if not self._show_deleted_cuts:
+                    continue
+                stay_inline = bool(
+                    inserted_any
+                    and prev_inline_key is not None
+                    and (cur_spk_key, cur_src_key) == prev_inline_key
+                    and is_inline_cont
+                )
+                if stay_inline:
+                    cursor.insertText(" ", plain_fmt)
+                elif inserted_any:
+                    cursor.insertBlock(header_bf, plain_fmt)
+                    para_word_count = 0
+                else:
+                    cursor.setBlockFormat(header_bf)
+                    para_word_count = 0
+                words = ensure_clip_words(clip)
+                cid = self._register_clip_meta(clip, words)
+                if not words:
+                    cursor.insertText(clip.text or "(deleted)", _soft_cut_word_format(cid, 0, clip.start, clip.end))
+                else:
+                    for w_idx, w in enumerate(words):
+                        if w_idx > 0:
+                            cursor.insertText(" ", plain_fmt)
+                        fmt = _soft_cut_word_format(
+                            cid, w_idx, float(w.get("start", clip.start)), float(w.get("end", clip.end))
+                        )
+                        cursor.insertText(str(w["word"]), fmt)
+                prev_inline_key = (cur_spk_key, cur_src_key)
+                inserted_any = True
+                continue
             if clip.is_silence:
                 if not self._show_silence_markers:
                     continue
@@ -659,27 +833,68 @@ class StoryScriptDocumentEdit(QTextEdit):
                     cursor.setBlockFormat(sil_bf)
                 dur = clip.duration()
                 cursor.insertText(format_silence_marker(dur), _silence_marker_format(clip.id, dur))
+                prev_inline_key = None
+                para_word_count = 0
                 inserted_any = True
                 continue
-            if inserted_any:
-                cursor.insertBlock(header_bf, plain_fmt)
-            else:
-                cursor.setBlockFormat(header_bf)
             if clip.is_audio:
+                stay_inline = bool(
+                    inserted_any
+                    and prev_inline_key is not None
+                    and (cur_spk_key, cur_src_key) == prev_inline_key
+                    and is_inline_cont
+                )
+                if stay_inline:
+                    cursor.insertText(" ", plain_fmt)
+                elif inserted_any:
+                    cursor.insertBlock(header_bf, plain_fmt)
+                    para_word_count = 0
+                else:
+                    cursor.setBlockFormat(header_bf)
+                    para_word_count = 0
                 words = ensure_clip_words(clip)
                 cid = self._register_clip_meta(clip, words)
+                pause_by_idx: Dict[int, Dict[str, Any]] = {}
+                if self._show_long_pauses and len(words) >= 2:
+                    for p_info in detect_long_pauses_in_clip(clip, threshold_sec=self._long_pause_threshold_sec):
+                        pause_by_idx[int(p_info["after_word_idx"])] = p_info
+                auto_breaks = compute_auto_paragraph_break_indices(
+                    words,
+                    min_words=min_words_para,
+                    silence_threshold=sil_thresh_para,
+                    initial_word_count=para_word_count,
+                )
                 if not words:
                     cursor.insertText(clip.text or "(audio)", _audio_word_format(cid, 0, clip.start, clip.end))
+                    para_word_count += 1
                 else:
                     for w_idx, w in enumerate(words):
-                        if w_idx > 0:
+                        if w_idx in auto_breaks:
+                            cursor.insertBlock(auto_para_bf, plain_fmt)
+                            para_word_count = 0
+                        elif w_idx > 0:
                             cursor.insertText(" ", plain_fmt)
                         fmt = _audio_word_format(
                             cid, w_idx, float(w.get("start", clip.start)), float(w.get("end", clip.end))
                         )
                         cursor.insertText(str(w["word"]), fmt)
+                        para_word_count += 1
+                        p_info = pause_by_idx.get(w_idx)
+                        if p_info is not None:
+                            cursor.insertText(" ", plain_fmt)
+                            cursor.insertText(
+                                str(p_info["label"]),
+                                _pause_badge_format(cid, float(p_info["gap_start"]), float(p_info["gap_end"])),
+                            )
+                prev_inline_key = (cur_spk_key, cur_src_key)
             else:
+                if inserted_any:
+                    cursor.insertBlock(header_bf, plain_fmt)
+                else:
+                    cursor.setBlockFormat(header_bf)
                 cursor.insertText(str(clip.text or ""), plain_fmt)
+                prev_inline_key = None
+                para_word_count = 0
             inserted_any = True
         cursor.setCharFormat(plain_fmt)
 
@@ -689,6 +904,9 @@ class StoryScriptDocumentEdit(QTextEdit):
         saved_pos = self.textCursor().position() if preserve_cursor_scroll else 0
         self._hidden_silence_anchors = (
             capture_hidden_silence_anchors(clips) if not self._show_silence_markers else []
+        )
+        self._hidden_soft_cut_anchors = (
+            capture_hidden_soft_cut_anchors(clips) if not self._show_deleted_cuts else []
         )
         self._reconciling = True
         try:
@@ -733,6 +951,9 @@ class StoryScriptDocumentEdit(QTextEdit):
         self._hidden_silence_anchors = (
             capture_hidden_silence_anchors(clips) if not self._show_silence_markers else []
         )
+        self._hidden_soft_cut_anchors = (
+            capture_hidden_soft_cut_anchors(clips) if not self._show_deleted_cuts else []
+        )
         cur = QTextCursor(self.document())
         cur.beginEditBlock()
         cur.select(QTextCursor.SelectionType.Document)
@@ -757,6 +978,7 @@ class StoryScriptDocumentEdit(QTextEdit):
         block = doc.findBlock(s_pos)
         while block.isValid() and block.position() <= e_pos:
             blk_idx = block.blockNumber()
+            is_auto_para = bool(block.blockFormat().property(PROP_AUTO_PARA_BREAK))
             it = block.begin()
             while not it.atEnd():
                 frag = it.fragment()
@@ -768,7 +990,9 @@ class StoryScriptDocumentEdit(QTextEdit):
                     if ov_end > ov_start:
                         sub_text = frag.text()[ov_start - f_start : ov_end - f_start]
                         fmt = frag.charFormat()
-                        if bool(fmt.property(PROP_IS_SILENCE)):
+                        if bool(fmt.property(PROP_IS_PAUSE_BADGE)):
+                            pass
+                        elif bool(fmt.property(PROP_IS_SILENCE)):
                             if sub_text.strip():
                                 runs.append(
                                     {
@@ -786,6 +1010,8 @@ class StoryScriptDocumentEdit(QTextEdit):
                             runs.append(
                                 {
                                     "is_audio": True,
+                                    "is_soft_cut": bool(fmt.property(PROP_IS_SOFT_CUT)),
+                                    "auto_para_break": is_auto_para,
                                     "text": sub_text,
                                     "block_idx": blk_idx,
                                     "clip_id": str(fmt.property(PROP_CLIP_ID) or ""),
@@ -807,6 +1033,8 @@ class StoryScriptDocumentEdit(QTextEdit):
         clips = reconcile_runs_to_clips(runs, self._clip_meta)
         if not self._show_silence_markers and self._hidden_silence_anchors:
             clips = reinterleave_hidden_silences(clips, self._hidden_silence_anchors)
+        if not self._show_deleted_cuts and self._hidden_soft_cut_anchors:
+            clips = reinterleave_hidden_soft_cuts(clips, self._hidden_soft_cut_anchors)
         return clips
 
     def _on_contents_changed(self) -> None:
@@ -948,6 +1176,50 @@ class StoryScriptDocumentEdit(QTextEdit):
             return False
         return self.insert_silence_at_cursor(dur)
 
+    def delete_selection_as_soft_cut(self) -> bool:
+        """Convert selected active audio words into non-destructive soft-cuts (`is_soft_cut=True`)."""
+        cur = self.textCursor()
+        if not cur.hasSelection():
+            return False
+        s_pos = cur.selectionStart()
+        e_pos = cur.selectionEnd()
+        sel_runs = self.extract_runs_from_range(s_pos, e_pos)
+        active_audio_runs = [r for r in sel_runs if r.get("is_audio") and not r.get("is_soft_cut")]
+        if not active_audio_runs:
+            return False
+
+        end_cur = QTextCursor(self.document())
+        end_cur.movePosition(QTextCursor.MoveOperation.End)
+        doc_end = end_cur.position()
+
+        before_clips = reconcile_runs_to_clips(self.extract_runs_from_range(0, s_pos), self._clip_meta)
+        sel_clips = reconcile_runs_to_clips(sel_runs, self._clip_meta)
+        after_clips = reconcile_runs_to_clips(self.extract_runs_from_range(e_pos, doc_end), self._clip_meta)
+
+        converted_sel: List[AssemblyClip] = []
+        for c in sel_clips:
+            if c.is_audio and not c.is_soft_cut:
+                d = c.to_dict()
+                d["id"] = uuid.uuid4().hex[:12]
+                d["is_soft_cut"] = True
+                d["inline_continuation"] = bool(before_clips)
+                converted_sel.append(AssemblyClip.from_dict(d))
+
+        if after_clips and after_clips[0].is_audio and (before_clips or converted_sel):
+            d_after = after_clips[0].to_dict()
+            d_after["inline_continuation"] = True
+            after_clips[0] = AssemblyClip.from_dict(d_after)
+
+        merged = list(before_clips) + converted_sel + list(after_clips)
+        if not self._show_silence_markers and self._hidden_silence_anchors:
+            merged = reinterleave_hidden_silences(merged, self._hidden_silence_anchors)
+        if not self._show_deleted_cuts and self._hidden_soft_cut_anchors:
+            merged = reinterleave_hidden_soft_cuts(merged, self._hidden_soft_cut_anchors)
+
+        self.load_clips(merged, preserve_cursor_scroll=True)
+        self.silence_clips_committed.emit(merged, "Cut selected words")
+        return True
+
     def _prompt_custom_silence_and_insert(self) -> None:
         raw, ok = QInputDialog.getText(
             self,
@@ -976,15 +1248,18 @@ class StoryScriptDocumentEdit(QTextEdit):
         plain_fmt = _plain_narration_format()
 
         if (
-            self._delete_replace_with_silence
-            and key in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace)
+            key in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace)
             and cur.hasSelection()
             and not (mods & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier))
         ):
-            if self.selected_audio_duration() >= MIN_SILENCE_DURATION:
-                if self.delete_selection_replace_with_silence():
-                    event.accept()
-                    return
+            if self._delete_replace_with_silence:
+                if self.selected_audio_duration() >= MIN_SILENCE_DURATION:
+                    if self.delete_selection_replace_with_silence():
+                        event.accept()
+                        return
+            elif self.delete_selection_as_soft_cut():
+                event.accept()
+                return
 
         if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
             if not cur.hasSelection() and self._is_cursor_inside_audio(cur):
@@ -1022,7 +1297,7 @@ class StoryScriptDocumentEdit(QTextEdit):
             return mime
 
         runs = self.extract_runs_from_range(cur.selectionStart(), cur.selectionEnd())
-        clips = reconcile_runs_to_clips(runs, self._clip_meta)
+        clips = [c for c in reconcile_runs_to_clips(runs, self._clip_meta) if not getattr(c, "is_soft_cut", False)]
         if any(c.is_audio for c in clips):
             mime.setText(format_clips_as_plain_text(clips) or cur.selectedText().replace("\u2029", "\n"))
             mime.setData(RTVS_CLIP_MIME_TYPE, QByteArray(serialize_clips_payload(clips)))
@@ -1138,6 +1413,48 @@ class StoryScriptDocumentEdit(QTextEdit):
             menu = self.createStandardContextMenu()
         main_win = self.window()
         cur = self.textCursor()
+
+        # Check if right-clicking directly on a strikethrough soft-cut or inline long-pause badge
+        if header_entry is None:
+            click_cur = self.cursorForPosition(event.pos())
+            click_pos = click_cur.position()
+            click_cf = self._char_format_at(click_pos) or self._char_format_at(click_pos - 1)
+            if click_cf is not None and bool(click_cf.property(PROP_IS_SOFT_CUT)):
+                sc_cid = str(click_cf.property(PROP_CLIP_ID) or "")
+                if sc_cid:
+                    first_act = menu.actions()[0] if menu.actions() else None
+                    restore_act = QAction("Restore Cut", menu)
+                    restore_act.triggered.connect(lambda _chk=False, c=sc_cid: self.restore_soft_cut_requested.emit(c))
+                    purge_act = QAction("Permanently Remove Cut", menu)
+                    purge_act.triggered.connect(lambda _chk=False, c=sc_cid: self.purge_soft_cut_requested.emit(c))
+                    if first_act is not None:
+                        menu.insertAction(first_act, restore_act)
+                        menu.insertAction(first_act, purge_act)
+                        menu.insertSeparator(first_act)
+                    else:
+                        menu.addAction(restore_act)
+                        menu.addAction(purge_act)
+                        menu.addSeparator()
+            elif click_cf is not None and bool(click_cf.property(PROP_IS_PAUSE_BADGE)):
+                p_cid = str(click_cf.property(PROP_CLIP_ID) or "")
+                p_gs = float(click_cf.property(PROP_PAUSE_START) or 0.0)
+                p_ge = float(click_cf.property(PROP_PAUSE_END) or 0.0)
+                if p_cid and p_ge > p_gs + 0.05:
+                    first_act = menu.actions()[0] if menu.actions() else None
+                    trim_p_act = QAction(f"Trim Pause to {self._long_pause_target_sec:.2f}s", menu)
+                    trim_p_act.triggered.connect(
+                        lambda _chk=False, c=p_cid, gs=p_gs, ge=p_ge: self.pause_trim_requested.emit(c, gs, ge)
+                    )
+                    batch_p_act = QAction("Shorten All Long Pauses...", menu)
+                    batch_p_act.triggered.connect(lambda _chk=False: self.shorten_all_pauses_requested.emit())
+                    if first_act is not None:
+                        menu.insertAction(first_act, trim_p_act)
+                        menu.insertAction(first_act, batch_p_act)
+                        menu.insertSeparator(first_act)
+                    else:
+                        menu.addAction(trim_p_act)
+                        menu.addAction(batch_p_act)
+                        menu.addSeparator()
         if header_entry is None and cur.hasSelection() and hasattr(main_win, "add_to_glossary"):
             sel_txt = cur.selectedText().replace("\u2029", " ").strip()
             if sel_txt:
@@ -1282,5 +1599,21 @@ class StoryScriptDocumentEdit(QTextEdit):
             show_sil_act.setChecked(bool(self._show_silence_markers))
             show_sil_act.toggled.connect(lambda checked: self.toggle_silence_markers_requested.emit(bool(checked)))
             menu.addAction(show_sil_act)
+
+            show_cuts_act = QAction("Show Deleted Cuts (Strikethrough)", menu)
+            show_cuts_act.setCheckable(True)
+            show_cuts_act.setChecked(bool(self._show_deleted_cuts))
+            show_cuts_act.toggled.connect(lambda checked: self.toggle_deleted_cuts_requested.emit(bool(checked)))
+            menu.addAction(show_cuts_act)
+
+            show_pauses_act = QAction("Show Long-Pause Indicators", menu)
+            show_pauses_act.setCheckable(True)
+            show_pauses_act.setChecked(bool(self._show_long_pauses))
+            show_pauses_act.toggled.connect(lambda checked: self.toggle_long_pauses_requested.emit(bool(checked)))
+            menu.addAction(show_pauses_act)
+
+            shorten_all_act = QAction("Shorten All Long Pauses...", menu)
+            shorten_all_act.triggered.connect(lambda _chk=False: self.shorten_all_pauses_requested.emit())
+            menu.addAction(shorten_all_act)
 
         menu.exec(event.globalPos())

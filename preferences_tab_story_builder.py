@@ -101,6 +101,15 @@ def build_story_builder_tab(
     edit_layout.addWidget(confirm_del_chk)
     live_widgets["sb_confirm_clip_delete_chk"] = confirm_del_chk
 
+    ruler_seek_chk = QCheckBox("Move playhead only when clicking the top time ruler (waveform clicks select clips)")
+    ruler_seek_chk.setChecked(bool(prefs.get("sb_ruler_only_seek", False)))
+    ruler_seek_chk.setToolTip(
+        "When enabled, clicking inside the waveform selects clips without moving the playhead; "
+        "click the top time ruler bar to reposition the playhead."
+    )
+    edit_layout.addWidget(ruler_seek_chk)
+    live_widgets["sb_ruler_only_seek_chk"] = ruler_seek_chk
+
     sil_dur_row = QHBoxLayout()
     sil_dur_lbl = QLabel("Default insert silence duration:")
     sil_dur_spin = QDoubleSpinBox()
@@ -136,6 +145,48 @@ def build_story_builder_tab(
     )
     edit_layout.addWidget(show_sil_chk)
     live_widgets["sb_show_silence_markers_chk"] = show_sil_chk
+
+    show_cuts_chk = QCheckBox("Show deleted cuts as strikethrough text in Story Builder script editor")
+    show_cuts_chk.setChecked(bool(prefs.get("sb_show_deleted_cuts", False)))
+    show_cuts_chk.setToolTip(
+        "Reveal non-destructive deleted cuts as dimmed strikethrough text so you can right-click any individual cut "
+        "to Restore Cut or Permanently Remove Cut. Hide for clean reading and copy/paste."
+    )
+    edit_layout.addWidget(show_cuts_chk)
+    live_widgets["sb_show_deleted_cuts_chk"] = show_cuts_chk
+
+    show_pauses_chk = QCheckBox("Show inline long-pause indicators ([1.8s]) between words")
+    show_pauses_chk.setChecked(bool(prefs.get("sb_show_long_pauses", True)))
+    show_pauses_chk.setToolTip(
+        "Highlight inter-word pauses longer than the threshold below with subtle clickable badges for one-click trimming."
+    )
+    edit_layout.addWidget(show_pauses_chk)
+    live_widgets["sb_show_long_pauses_chk"] = show_pauses_chk
+
+    pause_row = QHBoxLayout()
+    pause_thresh_lbl = QLabel("Long-pause threshold:")
+    pause_thresh_spin = QDoubleSpinBox()
+    pause_thresh_spin.setRange(0.3, 10.0)
+    pause_thresh_spin.setDecimals(2)
+    pause_thresh_spin.setSingleStep(0.1)
+    pause_thresh_spin.setSuffix(" s")
+    pause_thresh_spin.setValue(float(prefs.get("sb_long_pause_threshold_sec", 1.0)))
+    pause_target_lbl = QLabel("Trim pauses to:")
+    pause_target_spin = QDoubleSpinBox()
+    pause_target_spin.setRange(0.1, 2.0)
+    pause_target_spin.setDecimals(2)
+    pause_target_spin.setSingleStep(0.05)
+    pause_target_spin.setSuffix(" s")
+    pause_target_spin.setValue(float(prefs.get("sb_long_pause_target_sec", 0.35)))
+    pause_row.addWidget(pause_thresh_lbl)
+    pause_row.addWidget(pause_thresh_spin)
+    pause_row.addSpacing(12)
+    pause_row.addWidget(pause_target_lbl)
+    pause_row.addWidget(pause_target_spin)
+    pause_row.addStretch(1)
+    edit_layout.addLayout(pause_row)
+    live_widgets["sb_long_pause_threshold_sec_spin"] = pause_thresh_spin
+    live_widgets["sb_long_pause_target_sec_spin"] = pause_target_spin
 
     tab_layout.addWidget(edit_group)
 
@@ -207,6 +258,17 @@ def build_story_builder_tab(
     src_times_chk.setToolTip("Displays original source-media timestamps alongside story timestamps in speaker headers.")
     script_layout.addWidget(src_times_chk)
     live_widgets["sb_default_show_source_times_chk"] = src_times_chk
+
+    full_tx_new_win_chk = QCheckBox(
+        "Open 'Edit Full Transcript in Story Builder' in a new window (keep current window open)"
+    )
+    full_tx_new_win_chk.setChecked(bool(prefs.get("sb_full_transcript_new_window", True)))
+    full_tx_new_win_chk.setToolTip(
+        "When checked, Tools -> Edit Full Transcript in Story Builder launches a new Story Builder window "
+        "without closing the current Standard View project. Uncheck to switch the current window in place."
+    )
+    script_layout.addWidget(full_tx_new_win_chk)
+    live_widgets["sb_full_transcript_new_window_chk"] = full_tx_new_win_chk
 
     ratio_row = QHBoxLayout()
     ratio_lbl = QLabel("Side-by-Side window split:")

@@ -27,7 +27,7 @@ class ProjectLifecycleMixin:
     def new_story_builder_project(self, prompt: bool=...) -> bool:
         ...
 
-    def edit_full_transcript_in_story_builder(self, prompt: bool=...) -> bool:
+    def edit_full_transcript_in_story_builder(self, prompt: bool=..., open_in_new_window: Optional[bool]=...) -> bool:
         ...
 
     def on_assembly_project_loaded(self, project_path: Path) -> None:
@@ -42,7 +42,10 @@ class ProjectLifecycleMixin:
     def open_story_builder_side_by_side(self) -> bool:
         ...
 
-    def open_new_window(self, story_builder: bool=..., open_file: Optional[str]=..., seek_seconds: Optional[float]=..., window_geometry: Optional[Tuple[int, int, int, int]]=...):
+    def load_story_builder_handoff(self, handoff_path: str) -> bool:
+        ...
+
+    def open_new_window(self, story_builder: bool=..., open_file: Optional[str]=..., seek_seconds: Optional[float]=..., window_geometry: Optional[Tuple[int, int, int, int]]=..., story_builder_handoff: Optional[str]=...):
         ...
 
     def project_audio_reference(self):

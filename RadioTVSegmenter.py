@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.12.9-beta
+"""Radio & TV Segmenter — v3.12.11-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -346,7 +346,14 @@ class MainWindow(
         self.update_window_title()
         self._load_user_preferences()
         cli_args = list(sys.argv[1:])
-        if "--new-story-builder" in cli_args:
+        handoff_file = None
+        if "--story-builder-handoff" in cli_args:
+            h_idx = cli_args.index("--story-builder-handoff")
+            if h_idx + 1 < len(cli_args):
+                handoff_file = cli_args[h_idx + 1]
+        if handoff_file:
+            QTimer.singleShot(50, lambda p=handoff_file: self.load_story_builder_handoff(p))
+        elif "--new-story-builder" in cli_args:
             QTimer.singleShot(50, lambda: self.new_story_builder_project(prompt=False))
         elif "--new-window" not in cli_args:
             QTimer.singleShot(150, self.restore_last_opened)

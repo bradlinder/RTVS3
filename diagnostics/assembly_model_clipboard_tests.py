@@ -1079,6 +1079,8 @@ class DiagnosticAssemblyModelClipboardTestsMixin:
                 ws_keep.set_view_panel_visible("source_bin", True, persist=False)
                 ws_keep.set_view_panel_visible("waveform", False, persist=False)
                 ws_keep.set_view_panel_visible("silence_markers", False, persist=False)
+                ws_keep.set_view_panel_visible("deleted_cuts", False, persist=False)
+                ws_keep.set_view_panel_visible("long_pauses", True, persist=False)
                 vp_states = ws_keep.get_view_panel_states()
                 assert vp_states == {
                     "timeline": False,
@@ -1087,6 +1089,8 @@ class DiagnosticAssemblyModelClipboardTestsMixin:
                     "source_bin": True,
                     "waveform": False,
                     "silence_markers": False,
+                    "deleted_cuts": False,
+                    "long_pauses": True,
                 }
                 assert ws_keep.source_bin_toggle_btn.isChecked() is True
 
@@ -1215,6 +1219,176 @@ class DiagnosticAssemblyModelClipboardTestsMixin:
                 assert iw == 944 and ih == 1000
                 # Outer frame stays strictly inside available work area (title bar never clipped off top)
                 assert (iy - 32) >= 0 and (iy + ih + 8) <= 1040
+
+                # Milestone 4.7: Streaming PCM DSP helpers, Play Around Edit & Shift+Space shortcut
+                from assembly.streaming_player import (
+                    apply_boundary_fades_pcm16,
+                    build_atempo_filter_chain,
+                    compute_play_around_edit_window,
+                    synthesize_silence_pcm16,
+                )
+
+                assert build_atempo_filter_chain(1.0) == ""
+                assert build_atempo_filter_chain(1.5) == "atempo=1.5000"
+                assert build_atempo_filter_chain(2.5) == "atempo=2.0,atempo=1.2500"
+                assert build_atempo_filter_chain(0.4) == "atempo=0.5,atempo=0.8000"
+
+                sil_pcm = synthesize_silence_pcm16(0.5, sample_rate=8000, channels=2)
+                assert len(sil_pcm) == 4000 * 2 * 2 and sil_pcm == b"\x00" * len(sil_pcm)
+
+                tone_pcm = struct.pack("<hh", 16000, -16000) * 1000
+                faded_pcm = apply_boundary_fades_pcm16(
+                    tone_pcm, sample_rate=8000, channels=2, fade_in_ms=10, fade_out_ms=10
+                )
+                assert len(faded_pcm) == len(tone_pcm)
+                first_l, first_r = struct.unpack_from("<hh", faded_pcm, 0)
+                mid_l, mid_r = struct.unpack_from("<hh", faded_pcm, 500 * 4)
+                assert abs(first_l) < 1000 and abs(mid_l) == 16000 and abs(mid_r) == 16000
+
+                assert compute_play_around_edit_window(10.0, 30.0, preroll_sec=1.75, postroll_sec=1.75) == (8.25, 11.75)
+                assert compute_play_around_edit_window(0.5, 30.0, preroll_sec=1.75, postroll_sec=1.75) == (0.0, 2.25)
+                assert compute_play_around_edit_window(29.5, 30.0, preroll_sec=1.75, postroll_sec=1.75) == (27.75, 30.0)
+
+                ws_keep._preview_wav_path = str(synth_wav)
+                ws_keep._preview_offsets = [{"clip_id": "c1", "timeline_start": 0.0, "timeline_end": 20.0}]
+                ws_keep._last_edit_anchor_sec = 10.0
+                ws_keep.preview_timeline.canvas.position = 10.0
+                aud_s, aud_e = ws_keep.play_around_edit()
+                assert abs(aud_s - 8.25) < 1e-3 and abs(aud_e - 11.75) < 1e-3
+                assert ws_keep._clip_stop_at_ms == 11750
+
+                assert any(
+                    s.action_id == "sb_play_around_edit" and s.default_seq == "Shift+Space"
+                    for s in SHORTCUT_DEFINITIONS
+                )
+
+                # --- Milestone 4.8: Soft-Cuts & Inline Long-Pause Indicators ---
+                from assembly.model import CLIP_TYPE_AUDIO
+                from assembly.cut_pause_ops import (
+                    capture_hidden_soft_cut_anchors,
+                    detect_long_pauses_in_clip,
+                    permanently_remove_soft_cut_clip,
+                    reinterleave_hidden_soft_cuts,
+                    restore_soft_cut_clip,
+                    shorten_all_long_pauses_in_clips,
+                    soft_cut_clip_by_id,
+                    trim_single_pause_in_clips,
+                )
+
+                pause_clip = AssemblyClip(
+                    id="pause_c1",
+                    clip_type=CLIP_TYPE_AUDIO,
+                    source_audio=str(synth_wav),
+                    source_audio_abs=str(synth_wav),
+                    start=0.0,
+                    end=6.0,
+                    speaker="Host",
+                    text="Hello world again",
+                    words=[
+                        {"word": "Hello", "start": 0.0, "end": 0.5},
+                        {"word": "world", "start": 2.3, "end": 2.8},
+                        {"word": "again", "start": 4.4, "end": 5.0},
+                    ],
+                )
+                pauses = detect_long_pauses_in_clip(pause_clip, threshold_sec=1.0)
+                assert len(pauses) == 2
+                assert pauses[0]["label"] == "[1.8s]" and pauses[1]["label"] == "[1.6s]"
+
+                # Single pause trim
+                trimmed_one, saved_one = trim_single_pause_in_clips(
+                    [pause_clip], "pause_c1", pauses[0]["gap_start"], pauses[0]["gap_end"], target_sec=0.35
+                )
+                assert len(trimmed_one) == 2 and saved_one > 1.4
+
+                # Batch pause shortening
+                shortened, cnt, total_saved = shorten_all_long_pauses_in_clips(
+                    [pause_clip], threshold_sec=1.0, target_sec=0.35
+                )
+                assert cnt == 2 and len(shortened) == 3 and total_saved > 2.5
+
+                # Soft-cut lifecycle: mark -> zero duration & skipped in preview -> hidden anchors -> restore -> purge
+                sc_list = soft_cut_clip_by_id(trimmed_one, trimmed_one[0].id)
+                assert sc_list[0].is_soft_cut is True
+                assert sc_list[0].duration() == 0.0
+                segs_sc, offs_sc = resolve_playable_preview_segments(sc_list)
+                assert len(segs_sc) == 1 and offs_sc[0]["clip_id"] == trimmed_one[1].id
+
+                anchors_sc = capture_hidden_soft_cut_anchors(sc_list)
+                assert len(anchors_sc) == 1
+                reint_sc = reinterleave_hidden_soft_cuts([sc_list[1]], anchors_sc)
+                assert len(reint_sc) == 2 and reint_sc[0].is_soft_cut is True
+
+                restored_sc = restore_soft_cut_clip(sc_list, sc_list[0].id, auto_heal=False)
+                assert restored_sc[0].is_soft_cut is False and restored_sc[0].duration() > 0.0
+
+                purged_sc = permanently_remove_soft_cut_clip(sc_list, sc_list[0].id)
+                assert len(purged_sc) == 1 and purged_sc[0].id == trimmed_one[1].id
+
+                # Script editor rendering: pause badges & strikethrough soft-cuts cleanly excluded from reconciliation/copy
+                ws_keep.script_editor.set_show_long_pauses(True)
+                ws_keep.script_editor.set_show_deleted_cuts(True)
+                ws_keep.script_editor.load_clips([sc_list[0], pause_clip])
+                doc_txt = ws_keep.script_editor.toPlainText()
+                assert "[1.8s]" in doc_txt and "[1.6s]" in doc_txt
+                rec_48 = ws_keep.script_editor.reconcile_to_clips()
+                assert any(c.is_soft_cut for c in rec_48)
+                assert all("[1.8s]" not in c.text for c in rec_48)
+
+                # Hide deleted cuts -> hidden from editor text, preserved on reconcile
+                ws_keep.script_editor.set_show_deleted_cuts(False)
+                rec_hidden = ws_keep.script_editor.reconcile_to_clips()
+                assert any(c.is_soft_cut for c in rec_hidden)
+
+                # Verify Option C preference key round-trips
+                ws_keep.set_view_panel_visible("deleted_cuts", True, persist=False)
+                ws_keep.set_view_panel_visible("long_pauses", False, persist=False)
+                st_48 = ws_keep.get_view_panel_states()
+                assert st_48["deleted_cuts"] is True and st_48["long_pauses"] is False
+
+                # --- Inline word-delete (no spurious line break) & Standard Window auto-paragraphing ---
+                from assembly.cut_pause_ops import compute_auto_paragraph_break_indices
+
+                # 1) Same-speaker clips split by word deletion stay inline on 1 line (no newline)
+                ws_keep.script_editor.set_show_long_pauses(False)
+                ws_keep.script_editor.set_show_deleted_cuts(False)
+                ws_keep.script_editor.load_clips(trimmed_one)
+                assert "\n" not in ws_keep.script_editor.toPlainText().strip()
+
+                # With deleted cuts revealed, soft-cut renders inline on the same line too
+                ws_keep.script_editor.set_show_deleted_cuts(True)
+                sc_inline = AssemblyClip.from_dict({**sc_list[0].to_dict(), "inline_continuation": True})
+                ws_keep.script_editor.load_clips([trimmed_one[0], sc_inline, trimmed_one[1]])
+                assert "\n" not in ws_keep.script_editor.toPlainText().strip()
+
+                # 2) Long same-speaker clip auto-breaks at sentence boundary following Standard Window rules
+                from assembly.script_editor import _load_standard_paragraph_settings
+
+                saved_mw, _saved_st = _load_standard_paragraph_settings()
+                break_at = max(69, saved_mw + 2)
+                total_w = break_at + 40
+                long_words = []
+                t_w = 0.0
+                for wi in range(total_w):
+                    w_txt = "sentence." if wi == break_at else "word"
+                    long_words.append({"word": w_txt, "start": round(t_w, 3), "end": round(t_w + 0.2, 3)})
+                    t_w += 0.25
+                auto_idx = compute_auto_paragraph_break_indices(long_words, min_words=saved_mw, silence_threshold=3.0)
+                assert (break_at + 1) in auto_idx
+                long_clip = AssemblyClip(
+                    id="long_para_c1",
+                    clip_type=CLIP_TYPE_AUDIO,
+                    source_audio=str(synth_wav),
+                    source_audio_abs=str(synth_wav),
+                    start=0.0,
+                    end=t_w,
+                    speaker="Host",
+                    text=" ".join(w["word"] for w in long_words),
+                    words=long_words,
+                )
+                ws_keep.script_editor.load_clips([long_clip])
+                assert "\n" in ws_keep.script_editor.toPlainText()
+                rec_long = ws_keep.script_editor.reconcile_to_clips()
+                assert len(rec_long) == 1 and rec_long[0].id == "long_para_c1"
             finally:
                 ws_keep.cleanup()
                 ws_keep.deleteLater()

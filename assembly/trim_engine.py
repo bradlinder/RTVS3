@@ -251,9 +251,12 @@ def reconcile_runs_to_clips(
                 pad_in=pad_in,
                 pad_out=pad_out,
                 notes=str(meta.get("notes") or ""),
+                is_soft_cut=bool(grp.get("is_soft_cut", False)),
+                inline_continuation=bool(grp.get("inline_continuation", False)),
             )
         )
 
+    last_audio_blk: Optional[int] = None
     for run in runs:
         if bool(run.get("is_silence")):
             _flush_audio()
@@ -263,6 +266,7 @@ def reconcile_runs_to_clips(
             sid = orig_sid if orig_sid and orig_sid not in used_clip_ids else _new_id()
             used_clip_ids.add(sid)
             result.append(AssemblyClip.make_silence(sil_dur, clip_id=sid))
+            last_audio_blk = None
             continue
 
         is_audio = bool(run.get("is_audio"))
@@ -275,6 +279,7 @@ def reconcile_runs_to_clips(
             _flush_audio()
             if text:
                 narration_buf.append((blk, text))
+                last_audio_blk = None
             continue
 
         if text.strip() == "":
@@ -285,29 +290,41 @@ def reconcile_runs_to_clips(
         w_idx = int(run.get("word_idx", 0))
         ws = float(run.get("word_start", 0.0) or 0.0)
         we = float(run.get("word_end", ws) or ws)
+        is_sc = bool(run.get("is_soft_cut", False))
+        auto_para = bool(run.get("auto_para_break", False))
 
-        can_append = (
+        same_logical_block = (
             audio_group is not None
+            and (audio_group["block_idx"] == blk or (auto_para and blk > audio_group["block_idx"]))
+        )
+        can_append = (
+            same_logical_block
             and audio_group["clip_id"] == cid
-            and audio_group["block_idx"] == blk
+            and bool(audio_group.get("is_soft_cut", False)) == is_sc
             and (w_idx == audio_group["last_word_idx"] or w_idx == audio_group["last_word_idx"] + 1)
         )
 
         if can_append:
+            audio_group["block_idx"] = blk
             if w_idx == audio_group["last_word_idx"] and audio_group["tokens"]:
                 audio_group["tokens"][-1]["text"] += text
             else:
                 audio_group["tokens"].append({"text": text, "word_start": ws, "word_end": we})
                 audio_group["last_word_idx"] = w_idx
         else:
+            prev_blk = audio_group["block_idx"] if audio_group is not None else last_audio_blk
             _flush_audio()
+            same_line_cont = bool(prev_blk is not None and blk == prev_blk)
             audio_group = {
                 "clip_id": cid,
                 "block_idx": blk,
+                "is_soft_cut": is_sc,
+                "inline_continuation": same_line_cont,
                 "first_word_idx": w_idx,
                 "last_word_idx": w_idx,
                 "tokens": [{"text": text, "word_start": ws, "word_end": we}],
             }
+        last_audio_blk = blk
 
     _flush_audio()
     _flush_narration()

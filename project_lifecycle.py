@@ -282,7 +282,11 @@ class ProjectLifecycleMixin:
             self.statusBar().showMessage(f"Started new {STORY_BUILDER_NAME} project.")
         return True
 
-    def edit_full_transcript_in_story_builder(self, prompt: bool = True) -> bool:
+    def edit_full_transcript_in_story_builder(
+        self,
+        prompt: bool = True,
+        open_in_new_window: Optional[bool] = None,
+    ) -> bool:
         """Send the active standard project's complete transcript into Story Builder split by speaker turns."""
         if getattr(self, "project_type", PROJECT_TYPE_STANDARD) == PROJECT_TYPE_ASSEMBLY:
             QMessageBox.information(
@@ -315,7 +319,7 @@ class ProjectLifecycleMixin:
             )
             return False
 
-        # Snapshot metadata & paths before closing the current standard project
+        # Snapshot metadata & paths before switching or spawning a new window
         src_audio = Path(audio_file).expanduser().resolve()
         src_proj = Path(self.project_file).expanduser().resolve() if getattr(self, "project_file", None) else None
         proj_meta = getattr(self, "project_metadata", None)
@@ -326,13 +330,6 @@ class ProjectLifecycleMixin:
         ) or src_audio.stem
         saved_id3 = get_project_id3_tags(self)
         serialized_id3 = serialize_id3_tags_for_project(saved_id3) if has_any_id3_tags(saved_id3) else {}
-
-        if prompt:
-            if not self.close_project(prompt=True, confirm_if_open=True):
-                return False
-        else:
-            if not self.close_project(prompt=False):
-                return False
 
         sb_prefs = load_story_builder_prefs(getattr(self, "settings_store", None))
         sources = []
@@ -349,14 +346,49 @@ class ProjectLifecycleMixin:
                 )
             )
 
-        self.project_type = PROJECT_TYPE_ASSEMBLY
-        self.assembly_project = AssemblyProject(
+        new_asm_project = AssemblyProject(
             title=title,
             clips=clips,
             sources=sources,
             narration_wpm=float(sb_prefs["sb_default_wpm"]),
             id3_tags=serialized_id3,
         )
+
+        use_new_win = (
+            bool(sb_prefs.get("sb_full_transcript_new_window", True))
+            if open_in_new_window is None
+            else bool(open_in_new_window)
+        )
+        if use_new_win:
+            import tempfile
+            import uuid
+
+            handoff_path = Path(tempfile.gettempdir()) / f"rtvs_sb_handoff_{uuid.uuid4().hex}.json"
+            handoff_payload = new_asm_project.to_dict(base_dir=None)
+            handoff_path.write_text(json.dumps(handoff_payload, ensure_ascii=False), encoding="utf-8")
+            launched = self.open_new_window(story_builder_handoff=str(handoff_path))
+            if not launched:
+                try:
+                    handoff_path.unlink(missing_ok=True)
+                except Exception:
+                    pass
+                return False
+            if hasattr(self, "statusBar"):
+                self.statusBar().showMessage(
+                    f"Opened full transcript ({len(clips)} speaker turn(s)) in a new {STORY_BUILDER_NAME} window.",
+                    5000,
+                )
+            return True
+
+        if prompt:
+            if not self.close_project(prompt=True, confirm_if_open=True):
+                return False
+        else:
+            if not self.close_project(prompt=False):
+                return False
+
+        self.project_type = PROJECT_TYPE_ASSEMBLY
+        self.assembly_project = new_asm_project
         self.duration = self.assembly_project.total_duration()
         self.project_dirty = True
 
@@ -446,12 +478,52 @@ class ProjectLifecycleMixin:
             window_geometry=(avail.x() + left_w, avail.y(), right_w, avail.height()),
         )
 
+    def load_story_builder_handoff(self, handoff_path: str) -> bool:
+        """Load an unsaved Story Builder project handed off from another window via a temp JSON file."""
+        p = Path(str(handoff_path or ""))
+        if not p.is_file():
+            return False
+        try:
+            raw = json.loads(p.read_text(encoding="utf-8"))
+            asm_proj = AssemblyProject.from_dict(raw)
+        except Exception as exc:
+            if hasattr(self, "statusBar"):
+                self.statusBar().showMessage(f"Could not load {STORY_BUILDER_NAME} handoff: {exc}", 5000)
+            return False
+        finally:
+            try:
+                p.unlink(missing_ok=True)
+            except Exception:
+                pass
+
+        self.project_file = None
+        self.project_type = PROJECT_TYPE_ASSEMBLY
+        self.assembly_project = asm_proj
+        self.duration = asm_proj.total_duration()
+        self.project_dirty = True
+
+        if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
+            self.story_builder_workspace.set_project(self.assembly_project, base_dir=None)
+        if hasattr(self, "workspace_stack") and self.workspace_stack is not None:
+            self.workspace_stack.setCurrentIndex(1)
+        if hasattr(self, "_sync_mode_ui_actions"):
+            self._sync_mode_ui_actions()
+        if hasattr(self, "update_window_title"):
+            self.update_window_title()
+        if hasattr(self, "statusBar"):
+            self.statusBar().showMessage(
+                f"Loaded full transcript ({len(asm_proj.clips)} speaker turn(s)) into {STORY_BUILDER_NAME}.",
+                5000,
+            )
+        return True
+
     def open_new_window(
         self,
         story_builder: bool = False,
         open_file: Optional[str] = None,
         seek_seconds: Optional[float] = None,
         window_geometry: Optional[Tuple[int, int, int, int]] = None,
+        story_builder_handoff: Optional[str] = None,
     ):
         """Launch a new independent application window in a separate process."""
         import sys
@@ -463,7 +535,9 @@ class ProjectLifecycleMixin:
             program = sys.executable
             entry_script = str(Path(__file__).resolve().parent / "RadioTVSegmenter.py")
             args = [entry_script, "--new-window"]
-        if story_builder:
+        if story_builder_handoff:
+            args.extend(["--story-builder-handoff", str(story_builder_handoff)])
+        elif story_builder:
             args.append("--new-story-builder")
         if seek_seconds is not None and float(seek_seconds) > 0.0:
             args.extend(["--seek", f"{float(seek_seconds):.3f}"])

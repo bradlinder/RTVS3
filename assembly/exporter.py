@@ -64,6 +64,8 @@ def _build_timeline_entries(
     entries: List[Dict[str, Any]] = []
     cursor = 0.0
     for idx, clip in enumerate(project.clips):
+        if bool(getattr(clip, "is_soft_cut", False)):
+            continue
         dur = clip.duration(narration_wpm=project.narration_wpm)
         resolved = clip.resolve_audio_path(base_dir=base_dir) if clip.is_audio else None
         entries.append(
@@ -445,7 +447,7 @@ def format_broadcast_script_lines(project: AssemblyProject, base_dir: Optional[P
     ]
     idx = 0
     for clip in project.clips:
-        if clip.is_silence:
+        if clip.is_silence or bool(getattr(clip, "is_soft_cut", False)):
             continue
         idx += 1
         dur = _format_runtime_hms(clip.duration(narration_wpm=project.narration_wpm))
@@ -478,7 +480,7 @@ def export_assembly_script_docx(
 
     idx = 0
     for clip in project.clips:
-        if clip.is_silence:
+        if clip.is_silence or bool(getattr(clip, "is_soft_cut", False)):
             continue
         idx += 1
         dur = _format_runtime_hms(clip.duration(narration_wpm=project.narration_wpm))
@@ -509,7 +511,7 @@ def export_assembly_script_pdf(
     writer.add_header(title, f"Total Broadcast Runtime: {_format_runtime_hms(project.total_duration())}")
     idx = 0
     for clip in project.clips:
-        if clip.is_silence:
+        if clip.is_silence or bool(getattr(clip, "is_soft_cut", False)):
             continue
         idx += 1
         dur = _format_runtime_hms(clip.duration(narration_wpm=project.narration_wpm))

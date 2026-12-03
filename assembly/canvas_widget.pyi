@@ -2,7 +2,7 @@
 from __future__ import annotations
 from __future__ import annotations
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 from PySide6.QtCore import Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QKeySequence, QShortcut, QUndoStack
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
@@ -23,6 +23,8 @@ from .silence_ops import format_silence_duration, insert_silence_at_timeline_tim
 from .peak_slicer import SourcePeakCache, slice_assembly_peaks_from_sources
 from .source_bin import build_source_ref_from_rtvs, extract_full_transcript_clips_from_source, extract_marked_clips_from_source
 from .speaker_relabel import prompt_relabel_story_speaker
+from .cut_pause_ops import permanently_remove_soft_cut_clip, restore_soft_cut_clip, shorten_all_long_pauses_in_clips, soft_cut_clip_by_id, trim_single_pause_in_clips
+from .streaming_player import StoryBuilderStreamPlayer, compute_play_around_edit_window
 from .background_worker import ClipWaveformPeaksWorker
 from .trim_engine import adjacent_same_source_extend_limit, apply_trim_padding_to_clip, are_contiguous_split_clips, cut_time_range_from_clips, delete_clip_by_id, extend_or_trim_clip_edge, heal_split_between_clips, split_clip_at_timeline_time
 from .undo_stack import StoryBuilderClipsCommand, serialize_clips_snapshot
@@ -222,10 +224,19 @@ class StoryBuilderWorkspace(QWidget):
     def _start_preview_render(self) -> None:
         ...
 
+    def _sync_narration_markers(self, offsets: Sequence[Dict[str, Any]]) -> None:
+        ...
+
     def _on_toggle_source_times(self, checked: bool) -> None:
         ...
 
     def _on_gutter_clip_clicked(self, _clip_id: str, preview_start: float) -> None:
+        ...
+
+    def _can_play_preview(self) -> bool:
+        ...
+
+    def _active_playback_duration_sec(self) -> float:
         ...
 
     def _on_word_clicked(self, seek_sec: float) -> None:
@@ -253,6 +264,18 @@ class StoryBuilderWorkspace(QWidget):
         ...
 
     def delete_selected_timeline_clip(self, clip_id: Optional[str]=...) -> bool:
+        ...
+
+    def restore_soft_cut(self, clip_id: str) -> bool:
+        ...
+
+    def permanently_remove_soft_cut(self, clip_id: str) -> bool:
+        ...
+
+    def trim_long_pause(self, clip_id: str, gap_start: float, gap_end: float) -> bool:
+        ...
+
+    def shorten_all_long_pauses(self) -> int:
         ...
 
     def heal_split_at(self, left_clip_id: str, right_clip_id: str) -> bool:
@@ -312,6 +335,9 @@ class StoryBuilderWorkspace(QWidget):
     def play_active_clip(self) -> None:
         ...
 
+    def play_around_edit(self, anchor_sec: Optional[float]=...) -> Tuple[float, float]:
+        ...
+
     def open_trim_dialog(self) -> None:
         ...
 
@@ -330,6 +356,18 @@ class StoryBuilderWorkspace(QWidget):
     def stop_preview_playback(self) -> None:
         ...
 
+    def _on_stream_fallback_requested(self, reason: str) -> None:
+        ...
+
+    def _on_stream_state_changed(self, is_playing: bool) -> None:
+        ...
+
+    def _on_stream_duration_changed(self, duration_ms: int) -> None:
+        ...
+
+    def _on_stream_position_changed(self, position_ms: int) -> None:
+        ...
+
     def _on_preview_state_changed(self, state) -> None:
         ...
 
@@ -337,4 +375,7 @@ class StoryBuilderWorkspace(QWidget):
         ...
 
     def _on_preview_position_changed(self, position_ms: int) -> None:
+        ...
+
+    def _sync_ui_to_playback_position(self, position_ms: int, duration_ms: int) -> None:
         ...

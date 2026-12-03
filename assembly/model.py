@@ -205,6 +205,8 @@ class AssemblyClip:
     pad_out: float = 0.0
     estimated_duration: Optional[float] = None
     notes: str = ""
+    is_soft_cut: bool = False
+    inline_continuation: bool = False
 
     def __post_init__(self) -> None:
         if not str(self.id or "").strip():
@@ -310,6 +312,8 @@ class AssemblyClip:
 
     def duration(self, narration_wpm: float = DEFAULT_NARRATION_WPM) -> float:
         """Return this clip's broadcast duration in seconds."""
+        if self.is_soft_cut:
+            return 0.0
         if self.is_silence:
             return round(max(MIN_SILENCE_DURATION, self.end - self.start), 3)
         if self.is_audio:
@@ -361,6 +365,8 @@ class AssemblyClip:
             "pad_out": round(self.pad_out, 4),
             "estimated_duration": self.estimated_duration,
             "notes": self.notes,
+            "is_soft_cut": bool(self.is_soft_cut),
+            "inline_continuation": bool(self.inline_continuation),
         }
 
     @classmethod
@@ -391,6 +397,8 @@ class AssemblyClip:
             pad_out=float(data.get("pad_out", 0.0) or 0.0),
             estimated_duration=data.get("estimated_duration"),
             notes=str(data.get("notes") or ""),
+            is_soft_cut=bool(data.get("is_soft_cut", False)),
+            inline_continuation=bool(data.get("inline_continuation", False)),
         )
 
 

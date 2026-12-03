@@ -168,6 +168,18 @@ class UiMenusMixin:
                     self.toggle_sb_silence_markers_action.setVisible(True)
                     self.toggle_sb_silence_markers_action.setChecked(bool(states.get("silence_markers", True)))
                     self.toggle_sb_silence_markers_action.blockSignals(False)
+                if hasattr(self, "toggle_sb_deleted_cuts_action"):
+                    self.toggle_sb_deleted_cuts_action.blockSignals(True)
+                    self.toggle_sb_deleted_cuts_action.setVisible(True)
+                    self.toggle_sb_deleted_cuts_action.setChecked(bool(states.get("deleted_cuts", False)))
+                    self.toggle_sb_deleted_cuts_action.blockSignals(False)
+                if hasattr(self, "toggle_sb_long_pauses_action"):
+                    self.toggle_sb_long_pauses_action.blockSignals(True)
+                    self.toggle_sb_long_pauses_action.setVisible(True)
+                    self.toggle_sb_long_pauses_action.setChecked(bool(states.get("long_pauses", True)))
+                    self.toggle_sb_long_pauses_action.blockSignals(False)
+                if hasattr(self, "shorten_sb_long_pauses_action"):
+                    self.shorten_sb_long_pauses_action.setVisible(True)
                 if hasattr(self, "show_waveform_action"):
                     self.show_waveform_action.blockSignals(True)
                     self.show_waveform_action.setChecked(bool(states["waveform"]))
@@ -212,6 +224,12 @@ class UiMenusMixin:
                     self.toggle_comments_action.setVisible(True)
                 if hasattr(self, "toggle_sb_silence_markers_action"):
                     self.toggle_sb_silence_markers_action.setVisible(False)
+                if hasattr(self, "toggle_sb_deleted_cuts_action"):
+                    self.toggle_sb_deleted_cuts_action.setVisible(False)
+                if hasattr(self, "toggle_sb_long_pauses_action"):
+                    self.toggle_sb_long_pauses_action.setVisible(False)
+                if hasattr(self, "shorten_sb_long_pauses_action"):
+                    self.shorten_sb_long_pauses_action.setVisible(False)
                 if hasattr(self, "show_waveform_action"):
                     self.show_waveform_action.blockSignals(True)
                     self.show_waveform_action.setChecked(bool(getattr(self, "timeline_show_waveform", True)))
@@ -586,6 +604,50 @@ class UiMenusMixin:
             )
         )
         view_menu.addAction(self.toggle_sb_silence_markers_action)
+
+        self.toggle_sb_deleted_cuts_action = QAction("Show &Deleted Cuts (Strikethrough)", self, checkable=True)
+        self.toggle_sb_deleted_cuts_action.setChecked(False)
+        self.toggle_sb_deleted_cuts_action.setVisible(False)
+        self.toggle_sb_deleted_cuts_action.setToolTip(
+            "Reveal non-destructive deleted cuts as dimmed strikethrough text so you can right-click to Restore or Permanently Remove"
+        )
+        self.toggle_sb_deleted_cuts_action.toggled.connect(
+            lambda checked: (
+                self.story_builder_workspace.set_view_panel_visible("deleted_cuts", bool(checked), persist=True)
+                if self._is_assembly_mode()
+                else None
+            )
+        )
+        view_menu.addAction(self.toggle_sb_deleted_cuts_action)
+
+        self.toggle_sb_long_pauses_action = QAction("Show Long-&Pause Indicators", self, checkable=True)
+        self.toggle_sb_long_pauses_action.setChecked(True)
+        self.toggle_sb_long_pauses_action.setVisible(False)
+        self.toggle_sb_long_pauses_action.setToolTip(
+            "Show subtle inline badges (e.g. [1.8s]) for long inter-word pauses with one-click trimming"
+        )
+        self.toggle_sb_long_pauses_action.toggled.connect(
+            lambda checked: (
+                self.story_builder_workspace.set_view_panel_visible("long_pauses", bool(checked), persist=True)
+                if self._is_assembly_mode()
+                else None
+            )
+        )
+        view_menu.addAction(self.toggle_sb_long_pauses_action)
+
+        self.shorten_sb_long_pauses_action = QAction("Shorten All Long Pauses...", self)
+        self.shorten_sb_long_pauses_action.setVisible(False)
+        self.shorten_sb_long_pauses_action.setToolTip(
+            "Batch-shorten all long inter-word pauses across the Story Builder timeline (Ctrl+Z undoes)"
+        )
+        self.shorten_sb_long_pauses_action.triggered.connect(
+            lambda _chk=False: (
+                self.story_builder_workspace.shorten_all_long_pauses()
+                if self._is_assembly_mode()
+                else None
+            )
+        )
+        view_menu.addAction(self.shorten_sb_long_pauses_action)
 
         view_menu.addSeparator()
 

@@ -635,13 +635,17 @@ class TimelineCanvas(QWidget):
                     self.update()
                     event.accept()
                     return
+                in_ruler = event.position().y() <= self.RULER_HEIGHT
+                ruler_only = bool(getattr(self, "sb_ruler_only_seek", False))
+                self._sb_click_in_ruler = in_ruler
                 self._sb_drag_start_x = pos_x
                 self._sb_drag_start_t = time
                 self._sb_did_drag = False
                 self.is_left_down = True
                 self.is_scrubbing = False
-                self.position = time
-                self.positionClicked.emit(time)
+                if (not ruler_only) or in_ruler:
+                    self.position = time
+                    self.positionClicked.emit(time)
                 self.update()
                 event.accept()
                 return
@@ -963,15 +967,19 @@ class TimelineCanvas(QWidget):
                 return
             if getattr(self, "story_builder_mode", False) and self.is_left_down:
                 self.is_left_down = False
+                ruler_only = bool(getattr(self, "sb_ruler_only_seek", False))
+                in_ruler = bool(getattr(self, "_sb_click_in_ruler", True))
                 if not self._sb_did_drag:
                     self.selection_start = None
                     self.selection_end = None
                     self.selectionRangeChanged.emit(None, None)
-                    self.positionClicked.emit(self._sb_drag_start_t)
-                    story_idx = self.find_story_at_time(self._sb_drag_start_t)
-                    self.selected_story_indices = [story_idx] if story_idx is not None else []
-                    if story_idx is not None:
-                        self.storyClicked.emit(story_idx)
+                    if (not ruler_only) or in_ruler:
+                        self.positionClicked.emit(self._sb_drag_start_t)
+                    if (not ruler_only) or (not in_ruler):
+                        story_idx = self.find_story_at_time(self._sb_drag_start_t)
+                        self.selected_story_indices = [story_idx] if story_idx is not None else []
+                        if story_idx is not None:
+                            self.storyClicked.emit(story_idx)
                     self.update()
                 elif self.selection_start is not None and self.selection_end is not None:
                     self.selectionRangeChanged.emit(self.selection_start, self.selection_end)

@@ -918,7 +918,16 @@ SHORTCUT_DEFINITIONS: List[ShortcutDef] = [
         category="Story Builder",
         default_seq="Ctrl+Space",
         default_mac="Meta+Space",
-        description="Toggle stitched audio preview playback from anywhere in Story Builder",
+        description="Toggle stitched or streaming audio preview playback from anywhere in Story Builder",
+        is_custom_event=True,
+    ),
+    ShortcutDef(
+        action_id="sb_play_around_edit",
+        name="Story Builder: Play Around Edit (Audition Splice)",
+        category="Story Builder",
+        default_seq="Shift+Space",
+        default_mac="Shift+Space",
+        description="Play ~1.75s before and ~1.75s after the current edit boundary or playhead",
         is_custom_event=True,
     ),
     ShortcutDef(
