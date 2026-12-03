@@ -150,6 +150,9 @@ class FindReplaceDialog(QDialog):
 
         self.find_input.textChanged.connect(self._on_find_text_changed)
         self.replace_input.textChanged.connect(self._update_replace_field_helpers)
+        self.case_checkbox.toggled.connect(self._on_search_option_toggled)
+        self.whole_word_checkbox.toggled.connect(self._on_search_option_toggled)
+        self.set_target_text_edit(text_edit)
 
         orig_find_key_press = self.find_input.keyPressEvent
         def _find_input_key_press(event):
@@ -218,6 +221,40 @@ class FindReplaceDialog(QDialog):
 
         super().keyPressEvent(event)
 
+    def _story_builder_workspace(self):
+        win = self.main_window
+        if (
+            win is not None
+            and getattr(win, "project_type", "standard") == "assembly"
+            and getattr(win, "story_builder_workspace", None) is not None
+        ):
+            return win.story_builder_workspace
+        return None
+
+    def _is_story_builder_mode(self) -> bool:
+        ws = self._story_builder_workspace()
+        return ws is not None and (
+            self.text_edit is None or self.text_edit is getattr(ws, "script_editor", None)
+        )
+
+    def set_target_text_edit(self, text_edit: Any) -> None:
+        self.text_edit = text_edit
+        is_sb = self._is_story_builder_mode()
+        if hasattr(self, "fix_names_btn") and self.fix_names_btn is not None:
+            self.fix_names_btn.setVisible(not is_sb)
+        if hasattr(self, "speakers_checkbox") and self.speakers_checkbox is not None:
+            self.speakers_checkbox.setToolTip(
+                "Also replace occurrences matching speaker labels across clips"
+                if is_sb
+                else "Also replace occurrences matching speaker display aliases"
+            )
+
+    def _on_search_option_toggled(self, *_args):
+        if self._is_story_builder_mode():
+            target = self.find_input.text().strip()
+            self._sync_parent_search(target)
+            self._update_local_match_count()
+
     def _on_find_text_changed(self, text: str):
         target = text.strip()
         self._sync_parent_search(target)
@@ -259,6 +296,11 @@ class FindReplaceDialog(QDialog):
                 main_win._save_glossary()
             if hasattr(main_win, "apply_glossary_to_whisper_context"):
                 main_win.apply_glossary_to_whisper_context()
+            try:
+                from spellcheck_widgets import refresh_all_spellcheckers
+                refresh_all_spellcheckers(main_window=main_win)
+            except Exception:
+                pass
             msg = f"Saved '{find_clean}' -> '{repl_clean}' to Glossary."
             if hasattr(self, "status_label"):
                 self.status_label.setText(msg)
@@ -291,6 +333,11 @@ class FindReplaceDialog(QDialog):
             main_win.save_project()
 
     def _update_local_match_count(self):
+        if self._is_story_builder_mode():
+            ws = self._story_builder_workspace()
+            if ws is not None and hasattr(ws, "find_count_label") and ws.find_count_label is not None:
+                self.count_label.setText(ws.find_count_label.text() if self.find_input.text().strip() else "")
+                return
         parent = self.parent()
         if parent and hasattr(parent, "transcript_search_count_lbl") and parent.transcript_search_count_lbl:
             self.count_label.setText(parent.transcript_search_count_lbl.text())
@@ -303,6 +350,16 @@ class FindReplaceDialog(QDialog):
                 self.count_label.setText("0 / 0" if self.find_input.text().strip() else "")
 
     def _sync_parent_search(self, target: str):
+        if self._is_story_builder_mode():
+            ws = self._story_builder_workspace()
+            if ws is not None and hasattr(ws, "set_script_search_query"):
+                ws.set_script_search_query(
+                    target,
+                    case_sensitive=self.case_checkbox.isChecked(),
+                    whole_word=bool(getattr(self, "whole_word_checkbox", None) and self.whole_word_checkbox.isChecked()),
+                    sync_find_input=True,
+                )
+            return
         parent = self.parent()
         if parent and hasattr(parent, "transcript_search_input") and parent.transcript_search_input:
             if parent.transcript_search_input.text() != target:
@@ -311,11 +368,11 @@ class FindReplaceDialog(QDialog):
     @property
     def main_window(self):
         parent = getattr(self, "_custom_parent", None) or self.parent()
-        if parent and hasattr(parent, "transcript"):
+        if parent and (hasattr(parent, "transcript") or hasattr(parent, "story_builder_workspace")):
             return parent
         if self.text_edit:
             win = getattr(self.text_edit, "window", lambda: None)()
-            if win and hasattr(win, "transcript"):
+            if win and (hasattr(win, "transcript") or hasattr(win, "story_builder_workspace")):
                 return win
         return parent
 
@@ -331,6 +388,31 @@ class FindReplaceDialog(QDialog):
         target = self.find_input.text()
         if not target:
             return False
+
+        if self._is_story_builder_mode():
+            ws = self._story_builder_workspace()
+            if ws is not None:
+                q_clean = target.strip()
+                case_s = self.case_checkbox.isChecked()
+                whole_w = bool(getattr(self, "whole_word_checkbox", None) and self.whole_word_checkbox.isChecked())
+                ed = getattr(ws, "script_editor", None)
+                if not getattr(ed, "_search_matches", None) or (
+                    ws.find_input.text().strip() != q_clean
+                    or getattr(ws, "_search_case_sensitive", False) != case_s
+                    or getattr(ws, "_search_whole_word", False) != whole_w
+                ):
+                    _idx, total = ws.set_script_search_query(
+                        q_clean, case_sensitive=case_s, whole_word=whole_w, sync_find_input=True
+                    )
+                    found = total > 0
+                else:
+                    found = ws.find_in_script(forward=True)
+                self._update_local_match_count()
+                main_win = self.main_window
+                if main_win and hasattr(main_win, "statusBar") and main_win.statusBar():
+                    msg = f"Found next: '{q_clean}'" if found else f"Phrase not found: '{q_clean}'"
+                    main_win.statusBar().showMessage(msg, 2000 if found else 2500)
+                return found
 
         parent = self.parent()
         self._sync_parent_search(target)
@@ -373,6 +455,31 @@ class FindReplaceDialog(QDialog):
         target = self.find_input.text()
         if not target:
             return False
+
+        if self._is_story_builder_mode():
+            ws = self._story_builder_workspace()
+            if ws is not None:
+                q_clean = target.strip()
+                case_s = self.case_checkbox.isChecked()
+                whole_w = bool(getattr(self, "whole_word_checkbox", None) and self.whole_word_checkbox.isChecked())
+                ed = getattr(ws, "script_editor", None)
+                if not getattr(ed, "_search_matches", None) or (
+                    ws.find_input.text().strip() != q_clean
+                    or getattr(ws, "_search_case_sensitive", False) != case_s
+                    or getattr(ws, "_search_whole_word", False) != whole_w
+                ):
+                    _idx, total = ws.set_script_search_query(
+                        q_clean, case_sensitive=case_s, whole_word=whole_w, sync_find_input=True
+                    )
+                    found = total > 0
+                else:
+                    found = ws.find_in_script(forward=False)
+                self._update_local_match_count()
+                main_win = self.main_window
+                if main_win and hasattr(main_win, "statusBar") and main_win.statusBar():
+                    msg = f"Found previous: '{q_clean}'" if found else f"Phrase not found: '{q_clean}'"
+                    main_win.statusBar().showMessage(msg, 2000 if found else 2500)
+                return found
 
         parent = self.parent()
         self._sync_parent_search(target)
@@ -421,6 +528,87 @@ class FindReplaceDialog(QDialog):
         replacement = self.replace_input.text()
         if not target:
             return
+
+        if self._is_story_builder_mode():
+            ws = self._story_builder_workspace()
+            if ws is not None:
+                case_sensitive = self.case_checkbox.isChecked()
+                whole_word = bool(getattr(self, "whole_word_checkbox", None) and self.whole_word_checkbox.isChecked())
+                preserve_case = bool(getattr(self, "preserve_case_checkbox", None) and self.preserve_case_checkbox.isChecked())
+                q_clean = target.strip()
+                ed = getattr(ws, "script_editor", None)
+                if (
+                    ws.find_input.text().strip() != q_clean
+                    or getattr(ws, "_search_case_sensitive", False) != case_sensitive
+                    or getattr(ws, "_search_whole_word", False) != whole_word
+                ):
+                    ws.set_script_search_query(
+                        q_clean, case_sensitive=case_sensitive, whole_word=whole_word, sync_find_input=True
+                    )
+                cursor = ed.textCursor() if ed is not None else None
+                matches_list = list(getattr(ed, "_search_matches", []) or [])
+                sel_matches = False
+                if cursor is not None and cursor.hasSelection():
+                    sel_txt = cursor.selectedText()
+                    span = (cursor.selectionStart(), cursor.selectionEnd())
+                    txt_ok = (sel_txt == q_clean) if case_sensitive else (sel_txt.lower() == q_clean.lower())
+                    sel_matches = txt_ok and (not whole_word or span in matches_list)
+                if not sel_matches:
+                    if not self.find_next():
+                        return
+                    cursor = ed.textCursor() if ed is not None else None
+                    matches_list = list(getattr(ed, "_search_matches", []) or [])
+
+                match_idx = ed.active_search_match_index() if ed is not None else 0
+                if cursor is not None and cursor.hasSelection():
+                    span = (cursor.selectionStart(), cursor.selectionEnd())
+                    for idx, m_span in enumerate(matches_list):
+                        if m_span == span:
+                            match_idx = idx
+                            break
+                if match_idx < 0:
+                    match_idx = 0
+
+                replaced_ok = ws.replace_current_in_script(
+                    query=q_clean,
+                    replacement=replacement,
+                    case_sensitive=case_sensitive,
+                    whole_word=whole_word,
+                    preserve_case=preserve_case,
+                    occurrence_index=match_idx,
+                )
+                if replaced_ok:
+                    # If replacement text itself contains the search phrase, step past the newly inserted hit(s)
+                    try:
+                        from assembly.script_ergonomics import find_matches_in_text
+                        self_hits = len(
+                            find_matches_in_text(
+                                self._format_replacement(q_clean, replacement),
+                                q_clean,
+                                case_sensitive=case_sensitive,
+                                whole_word=whole_word,
+                            )
+                        )
+                        if self_hits > 0 and getattr(ed, "_search_matches", None):
+                            total_after = len(ed._search_matches)
+                            next_idx = (match_idx + self_hits) % total_after
+                            ws.set_script_search_query(
+                                q_clean,
+                                case_sensitive=case_sensitive,
+                                whole_word=whole_word,
+                                preserve_index=next_idx,
+                                sync_find_input=True,
+                            )
+                    except Exception:
+                        pass
+                self._update_local_match_count()
+                main_win = self.main_window
+                if main_win and hasattr(main_win, "statusBar") and main_win.statusBar():
+                    main_win.statusBar().showMessage(
+                        f"Replaced '{q_clean}' -> '{replacement}'" if replaced_ok else f"Phrase not found: '{q_clean}'",
+                        2000,
+                    )
+                return
 
         cursor = self.text_edit.textCursor() if self.text_edit else None
         if not cursor or not cursor.hasSelection():
@@ -568,6 +756,39 @@ class FindReplaceDialog(QDialog):
         replacement = self.replace_input.text()
         if not target:
             return
+
+        if self._is_story_builder_mode():
+            ws = self._story_builder_workspace()
+            if ws is not None:
+                case_sensitive = self.case_checkbox.isChecked()
+                whole_word = bool(getattr(self, "whole_word_checkbox", None) and self.whole_word_checkbox.isChecked())
+                preserve_case = bool(getattr(self, "preserve_case_checkbox", None) and self.preserve_case_checkbox.isChecked())
+                include_speakers = bool(getattr(self, "speakers_checkbox", None) and self.speakers_checkbox.isChecked())
+                q_clean = target.strip()
+                count = ws.replace_all_in_script(
+                    query=q_clean,
+                    replacement=replacement,
+                    case_sensitive=case_sensitive,
+                    whole_word=whole_word,
+                    preserve_case=preserve_case,
+                    include_speakers=include_speakers,
+                )
+                self._update_local_match_count()
+                if count > 0:
+                    if os.environ.get("RTVS_TEST_MODE") != "1":
+                        try:
+                            QMessageBox.information(
+                                self, "Replace All", f"Replaced {count} occurrence(s) across the story."
+                            )
+                        except Exception:
+                            pass
+                else:
+                    if os.environ.get("RTVS_TEST_MODE") != "1":
+                        try:
+                            QMessageBox.information(self, "Replace All", f"Phrase '{q_clean}' not found.")
+                        except Exception:
+                            pass
+                return
 
         main_win = self.main_window
         if not main_win or not getattr(main_win, "transcript", None):

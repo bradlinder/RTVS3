@@ -149,7 +149,7 @@ class StoryScriptDocumentEdit(QTextEdit):
     def _apply_active_search_match(self) -> Tuple[int, int]:
         ...
 
-    def set_search_query(self, query: str, *, case_sensitive: bool=..., preserve_index: Optional[int]=...) -> Tuple[int, int]:
+    def set_search_query(self, query: str, *, case_sensitive: bool=..., whole_word: bool=..., preserve_index: Optional[int]=...) -> Tuple[int, int]:
         ...
 
     def step_search_match(self, delta: int) -> Tuple[int, int]:

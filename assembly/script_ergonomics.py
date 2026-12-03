@@ -111,19 +111,39 @@ def collect_story_builder_allowlist_words(
     return names
 
 
+from speaker_name_matcher import preserve_case_replace
+
+
+def _compile_search_regex(
+    query: str,
+    *,
+    case_sensitive: bool = False,
+    whole_word: bool = False,
+) -> re.Pattern:
+    needle = str(query or "")
+    escaped = re.escape(needle)
+    if whole_word and needle:
+        prefix = r"\b" if (needle[0].isalnum() or needle[0] == "_") else ""
+        suffix = r"\b" if (needle[-1].isalnum() or needle[-1] == "_") else ""
+        escaped = f"{prefix}{escaped}{suffix}"
+    flags = 0 if case_sensitive else re.IGNORECASE
+    return re.compile(escaped, flags=flags)
+
+
 def find_matches_in_text(
     text: str,
     query: str,
     *,
     case_sensitive: bool = False,
+    whole_word: bool = False,
 ) -> List[Tuple[int, int]]:
     """Return all non-overlapping `(start, end)` character spans matching `query`."""
     haystack = str(text or "")
     needle = str(query or "")
     if not haystack or not needle:
         return []
-    flags = 0 if case_sensitive else re.IGNORECASE
-    return [(m.start(), m.end()) for m in re.finditer(re.escape(needle), haystack, flags=flags)]
+    regex = _compile_search_regex(needle, case_sensitive=case_sensitive, whole_word=whole_word)
+    return [(m.start(), m.end()) for m in regex.finditer(haystack)]
 
 
 def _join_words_with_spans(words: Sequence[Dict[str, Any]]) -> Tuple[str, List[Tuple[int, int]]]:
@@ -194,6 +214,8 @@ def _apply_span_replacements_to_words(
     words: Sequence[Dict[str, Any]],
     spans_to_replace: Sequence[Tuple[int, int]],
     replacement: str,
+    *,
+    preserve_case: bool = False,
 ) -> Tuple[List[Dict[str, Any]], str]:
     """Apply character-range replacements to timed word dicts while preserving timing."""
     if not words:
@@ -240,7 +262,8 @@ def _apply_span_replacements_to_words(
         for m_s, m_e in reversed(group_matches):
             rel_s = max(0, m_s - seg_start_ch)
             rel_e = min(len(rebuilt), m_e - seg_start_ch)
-            rebuilt = rebuilt[:rel_s] + replacement + rebuilt[rel_e:]
+            rep_chunk = preserve_case_replace(rebuilt[rel_s:rel_e], replacement) if preserve_case else replacement
+            rebuilt = rebuilt[:rel_s] + rep_chunk + rebuilt[rel_e:]
 
         # Gather aggregate timing & speaker metadata from replaced word slice
         t_starts = [
@@ -275,6 +298,9 @@ def replace_clip_text_preserve_timing(
     *,
     match_index: Optional[int] = None,
     case_sensitive: bool = False,
+    whole_word: bool = False,
+    preserve_case: bool = False,
+    include_speakers: bool = False,
 ) -> Tuple[AssemblyClip, int]:
     """Replace matching text in a single active `AssemblyClip` while preserving audio timing.
 
@@ -289,41 +315,66 @@ def replace_clip_text_preserve_timing(
 
     cloned = copy.deepcopy(clip)
     rep_str = str(replacement if replacement is not None else "")
+    spk_replaced = 0
+
+    if include_speakers and cloned.speaker:
+        regex = _compile_search_regex(needle, case_sensitive=case_sensitive, whole_word=whole_word)
+        new_spk, n_spk = regex.subn(
+            lambda m: preserve_case_replace(m.group(0), rep_str) if preserve_case else rep_str,
+            str(cloned.speaker),
+        )
+        if n_spk > 0:
+            cloned.speaker = new_spk
+            spk_replaced += n_spk
 
     if cloned.is_audio:
         words = ensure_clip_words(cloned)
+        if include_speakers:
+            regex = _compile_search_regex(needle, case_sensitive=case_sensitive, whole_word=whole_word)
+            for w in words:
+                if w.get("speaker"):
+                    w["speaker"] = regex.sub(
+                        lambda m: preserve_case_replace(m.group(0), rep_str) if preserve_case else rep_str,
+                        str(w["speaker"]),
+                    )
         base_text, _spans = _join_words_with_spans(words)
-        matches = find_matches_in_text(base_text, needle, case_sensitive=case_sensitive)
+        matches = find_matches_in_text(base_text, needle, case_sensitive=case_sensitive, whole_word=whole_word)
         if not matches:
-            return cloned, 0
+            return cloned, spk_replaced
         if match_index is not None:
             if not (0 <= match_index < len(matches)):
-                return cloned, 0
+                return cloned, spk_replaced
             selected = [matches[match_index]]
         else:
             selected = matches
-        new_words, new_text = _apply_span_replacements_to_words(words, selected, rep_str)
+        new_words, new_text = _apply_span_replacements_to_words(
+            words,
+            selected,
+            rep_str,
+            preserve_case=preserve_case,
+        )
         cloned.words = new_words
         cloned.text = new_text
-        return cloned, len(selected)
+        return cloned, len(selected) + spk_replaced
 
     # Narration clip
     base_text = str(cloned.text or "")
-    matches = find_matches_in_text(base_text, needle, case_sensitive=case_sensitive)
+    matches = find_matches_in_text(base_text, needle, case_sensitive=case_sensitive, whole_word=whole_word)
     if not matches:
-        return cloned, 0
+        return cloned, spk_replaced
     if match_index is not None:
         if not (0 <= match_index < len(matches)):
-            return cloned, 0
+            return cloned, spk_replaced
         selected = [matches[match_index]]
     else:
         selected = matches
 
     rebuilt = base_text
     for m_s, m_e in reversed(selected):
-        rebuilt = rebuilt[:m_s] + rep_str + rebuilt[m_e:]
+        rep_chunk = preserve_case_replace(rebuilt[m_s:m_e], rep_str) if preserve_case else rep_str
+        rebuilt = rebuilt[:m_s] + rep_chunk + rebuilt[m_e:]
     cloned.text = rebuilt
-    return cloned, len(selected)
+    return cloned, len(selected) + spk_replaced
 
 
 def count_matches_in_clips(
@@ -331,6 +382,7 @@ def count_matches_in_clips(
     query: str,
     *,
     case_sensitive: bool = False,
+    whole_word: bool = False,
 ) -> int:
     """Count total active-clip matches (excluding silence and soft-cut clips)."""
     needle = str(query or "")
@@ -345,7 +397,7 @@ def count_matches_in_clips(
             text, _ = _join_words_with_spans(words)
         else:
             text = str(clip.text or "")
-        total += len(find_matches_in_text(text, needle, case_sensitive=case_sensitive))
+        total += len(find_matches_in_text(text, needle, case_sensitive=case_sensitive, whole_word=whole_word))
     return total
 
 
@@ -356,6 +408,8 @@ def replace_occurrence_in_clips(
     occurrence_index: int,
     *,
     case_sensitive: bool = False,
+    whole_word: bool = False,
+    preserve_case: bool = False,
 ) -> Tuple[List[AssemblyClip], bool]:
     """Replace the `occurrence_index`-th match (0-based) across active clips."""
     needle = str(query or "")
@@ -374,7 +428,7 @@ def replace_occurrence_in_clips(
             text, _ = _join_words_with_spans(words)
         else:
             text = str(clip.text or "")
-        matches = find_matches_in_text(text, needle, case_sensitive=case_sensitive)
+        matches = find_matches_in_text(text, needle, case_sensitive=case_sensitive, whole_word=whole_word)
         if remaining < len(matches):
             updated, count = replace_clip_text_preserve_timing(
                 clip,
@@ -382,6 +436,8 @@ def replace_occurrence_in_clips(
                 replacement,
                 match_index=remaining,
                 case_sensitive=case_sensitive,
+                whole_word=whole_word,
+                preserve_case=preserve_case,
             )
             out.append(updated)
             replaced = count > 0
@@ -397,6 +453,9 @@ def replace_all_in_clips(
     replacement: str,
     *,
     case_sensitive: bool = False,
+    whole_word: bool = False,
+    preserve_case: bool = False,
+    include_speakers: bool = False,
 ) -> Tuple[List[AssemblyClip], int]:
     """Replace every match of `query` across all active clips, returning `(new_clips, count)`."""
     needle = str(query or "")
@@ -412,6 +471,9 @@ def replace_all_in_clips(
             replacement,
             match_index=None,
             case_sensitive=case_sensitive,
+            whole_word=whole_word,
+            preserve_case=preserve_case,
+            include_speakers=include_speakers,
         )
         out.append(updated)
         total += count

@@ -277,24 +277,26 @@ class UiMenusMixin:
             getattr(self, "trigger_deselect_all", lambda: None)()
 
     def _trigger_find(self) -> None:
-        if self._is_assembly_mode():
-            self.story_builder_workspace.open_find_bar()
-        else:
-            self.open_find_dialog()
+        self.open_find_dialog()
 
     def _trigger_replace(self) -> None:
-        if self._is_assembly_mode():
-            self.story_builder_workspace.open_find_replace_bar()
-        else:
-            self.open_find_dialog()
+        self.open_find_dialog()
 
     def _trigger_find_next(self) -> None:
+        find_dialog = getattr(self, "find_dialog", None)
+        if find_dialog and find_dialog.isVisible():
+            find_dialog.find_next()
+            return
         if self._is_assembly_mode():
             self.story_builder_workspace.find_in_script(True)
         else:
             getattr(self, "trigger_find_next", lambda: None)()
 
     def _trigger_find_prev(self) -> None:
+        find_dialog = getattr(self, "find_dialog", None)
+        if find_dialog and find_dialog.isVisible():
+            find_dialog.find_prev()
+            return
         if self._is_assembly_mode():
             self.story_builder_workspace.find_in_script(False)
         else:

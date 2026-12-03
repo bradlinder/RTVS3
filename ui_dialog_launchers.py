@@ -43,26 +43,40 @@ class UiDialogLaunchersMixin:
 
     def open_find_dialog(self):
         """Display the Find and Replace dialog window pre-populated with search term."""
+        is_sb = (
+            getattr(self, "project_type", "standard") == "assembly"
+            and getattr(self, "story_builder_workspace", None) is not None
+        )
+        ws = self.story_builder_workspace if is_sb else None
+        target_edit = (
+            getattr(ws, "script_editor", None)
+            if is_sb
+            else getattr(self, "transcript_view", None)
+        )
+
         if not getattr(self, "find_dialog", None):
-            self.find_dialog = FindReplaceDialog(self.transcript_view, self)
+            self.find_dialog = FindReplaceDialog(target_edit, self)
+        elif hasattr(self.find_dialog, "set_target_text_edit"):
+            self.find_dialog.set_target_text_edit(target_edit)
+        else:
+            self.find_dialog.text_edit = target_edit
 
         search_term = ""
-        # 1. Text in transcript search box if present
-        if hasattr(self, "transcript_search_input") and self.transcript_search_input:
+        if is_sb and ws is not None:
+            if hasattr(ws, "find_input") and ws.find_input is not None:
+                search_term = ws.find_input.text().strip()
+        elif hasattr(self, "transcript_search_input") and self.transcript_search_input:
             search_term = self.transcript_search_input.text().strip()
 
-        # 2. Selected text in transcript if search box is empty
-        if not search_term:
-            tv = getattr(self, "transcript_view", None)
-            if tv:
-                try:
-                    cursor = tv.textCursor()
-                    if cursor.hasSelection():
-                        sel = cursor.selectedText()
-                        if sel and "\u2029" not in sel and len(sel) <= 120:
-                            search_term = sel
-                except Exception:
-                    pass
+        if not search_term and target_edit is not None:
+            try:
+                cursor = target_edit.textCursor()
+                if cursor.hasSelection():
+                    sel = cursor.selectedText()
+                    if sel and "\u2029" not in sel and len(sel) <= 120:
+                        search_term = sel
+            except Exception:
+                pass
 
         if search_term:
             self.find_dialog.find_input.setText(search_term)

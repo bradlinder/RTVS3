@@ -175,6 +175,8 @@ class StoryBuilderWorkspace(QWidget):
         self._loudness_probe_worker: Optional[LoudnessProbeWorker] = None
         self._sb_prefs: Dict[str, Any] = load_story_builder_prefs()
         self._live_shortcut_labels: Dict[str, str] = {}
+        self._search_case_sensitive: bool = False
+        self._search_whole_word: bool = False
 
         self.undo_stack = QUndoStack(self)
         self.undo_stack.setUndoLimit(100)
@@ -479,12 +481,6 @@ class StoryBuilderWorkspace(QWidget):
         self.find_count_label = QLabel("0 / 0", self.script_pane)
         self.find_count_label.setMinimumWidth(36)
 
-        self.replace_toggle_btn = QPushButton("Replace", self.script_pane)
-        self.replace_toggle_btn.setCheckable(True)
-        self.replace_toggle_btn.setChecked(False)
-        self.replace_toggle_btn.setToolTip("Show or hide inline Find and Replace bar (Ctrl+H)")
-        self.replace_toggle_btn.toggled.connect(self._on_replace_bar_toggled)
-
         self.show_silence_markers_cb = QCheckBox("Silence", self.script_pane)
         self.show_silence_markers_cb.setToolTip("Show or hide inline [0.5s silence] markers in the script")
         self.show_silence_markers_cb.setChecked(True)
@@ -533,7 +529,6 @@ class StoryBuilderWorkspace(QWidget):
         script_search_row.addWidget(self.find_prev_btn)
         script_search_row.addWidget(self.find_next_btn)
         script_search_row.addWidget(self.find_count_label)
-        script_search_row.addWidget(self.replace_toggle_btn)
         script_search_row.addStretch(1)
         script_search_row.addWidget(self.show_silence_markers_cb)
         script_search_row.addWidget(self.show_long_pauses_cb)
@@ -542,47 +537,6 @@ class StoryBuilderWorkspace(QWidget):
         script_search_row.addWidget(self.follow_playhead_cb)
         script_search_row.addWidget(self.font_size_combo)
         script_pane_layout.addLayout(script_search_row)
-
-        # Collapsible inline Find & Replace bar (Ctrl+H)
-        self.replace_row_widget = QWidget(self.script_pane)
-        replace_row = QHBoxLayout(self.replace_row_widget)
-        replace_row.setContentsMargins(0, 0, 0, 0)
-        replace_row.setSpacing(6)
-
-        replace_lbl = QLabel("Replace:", self.replace_row_widget)
-        self.replace_input = QLineEdit(self.replace_row_widget)
-        self.replace_input.setPlaceholderText("Replace with...")
-        self.replace_input.setClearButtonEnabled(True)
-        self.replace_input.setMaximumWidth(240)
-        self.replace_input.returnPressed.connect(self.replace_current_in_script)
-
-        self.replace_one_btn = QPushButton("Replace", self.replace_row_widget)
-        self.replace_one_btn.setToolTip("Replace current match and move to next (Ctrl+Z undoes)")
-        self.replace_one_btn.clicked.connect(lambda _chk=False: self.replace_current_in_script())
-
-        self.replace_all_btn = QPushButton("Replace All", self.replace_row_widget)
-        self.replace_all_btn.setToolTip("Replace all matches across the script in one undo step (Ctrl+Z undoes)")
-        self.replace_all_btn.clicked.connect(lambda _chk=False: self.replace_all_in_script())
-
-        self.replace_case_cb = QCheckBox("Match Case", self.replace_row_widget)
-        self.replace_case_cb.setChecked(False)
-        self.replace_case_cb.toggled.connect(lambda _checked: self._on_search_text_changed(self.find_input.text()))
-
-        self.replace_status_label = QLabel("", self.replace_row_widget)
-
-        self.replace_close_btn = QPushButton("Close", self.replace_row_widget)
-        self.replace_close_btn.setToolTip("Hide Find and Replace bar (Esc)")
-        self.replace_close_btn.clicked.connect(lambda _chk=False: self.set_replace_bar_visible(False))
-
-        replace_row.addWidget(replace_lbl)
-        replace_row.addWidget(self.replace_input)
-        replace_row.addWidget(self.replace_one_btn)
-        replace_row.addWidget(self.replace_all_btn)
-        replace_row.addWidget(self.replace_case_cb)
-        replace_row.addWidget(self.replace_status_label, 1)
-        replace_row.addWidget(self.replace_close_btn)
-        script_pane_layout.addWidget(self.replace_row_widget)
-        self.replace_row_widget.setVisible(False)
 
         self.script_editor = StoryScriptDocumentEdit(self.script_pane)
         self.script_editor.document_reconciled.connect(self._on_document_reconciled)
@@ -797,8 +751,8 @@ class StoryBuilderWorkspace(QWidget):
         try:
             self.title_input.setText(self._project.title)
             self.find_input.clear()
-            self.replace_input.clear()
-            self.set_replace_bar_visible(False)
+            self._search_case_sensitive = False
+            self._search_whole_word = False
             self.find_count_label.setText("0 / 0")
             self.show_source_times_cb.setChecked(bool(self._sb_prefs.get("sb_default_show_source_times", False)))
             self.script_editor.set_narration_wpm(self._project.narration_wpm)
@@ -1264,45 +1218,39 @@ class StoryBuilderWorkspace(QWidget):
         self.find_input.setFocus()
         self.find_input.selectAll()
 
-    def set_replace_bar_visible(self, visible: bool) -> None:
-        show = bool(visible)
-        self.replace_row_widget.setVisible(show)
-        self.replace_toggle_btn.blockSignals(True)
-        self.replace_toggle_btn.setChecked(show)
-        self.replace_toggle_btn.blockSignals(False)
-        if not show:
-            self.replace_status_label.setText("")
-
-    def _on_replace_bar_toggled(self, checked: bool) -> None:
-        self.set_replace_bar_visible(bool(checked))
-        if checked:
-            if not self.find_input.text().strip():
-                self.find_input.setFocus()
-            else:
-                self.replace_input.setFocus()
-                self.replace_input.selectAll()
-
-    def open_find_replace_bar(self) -> None:
-        """Reveal inline Find & Replace bar (Ctrl+H) and pre-fill selected script text if any."""
-        self.set_replace_bar_visible(True)
-        cur = self.script_editor.textCursor()
-        if cur.hasSelection():
-            sel_txt = cur.selectedText().replace("\u2029", " ").strip()
-            if sel_txt and "\n" not in sel_txt and len(sel_txt) <= 120:
-                self.find_input.setText(sel_txt)
-        if self.find_input.text().strip():
-            self.replace_input.setFocus()
-            self.replace_input.selectAll()
-        else:
-            self.find_input.setFocus()
-            self.find_input.selectAll()
+    def set_script_search_query(
+        self,
+        query: str,
+        *,
+        case_sensitive: Optional[bool] = None,
+        whole_word: Optional[bool] = None,
+        preserve_index: Optional[int] = None,
+        sync_find_input: bool = False,
+    ) -> Tuple[int, int]:
+        if case_sensitive is not None:
+            self._search_case_sensitive = bool(case_sensitive)
+        if whole_word is not None:
+            self._search_whole_word = bool(whole_word)
+        if sync_find_input and self.find_input.text() != str(query or ""):
+            self.find_input.blockSignals(True)
+            self.find_input.setText(str(query or ""))
+            self.find_input.blockSignals(False)
+        cur_idx, total = self.script_editor.set_search_query(
+            query,
+            case_sensitive=self._search_case_sensitive,
+            whole_word=self._search_whole_word,
+            preserve_index=preserve_index,
+        )
+        self.find_count_label.setText(f"{cur_idx} / {total}")
+        return (cur_idx, total)
 
     def _on_search_text_changed(self, text: str) -> None:
-        case_sensitive = bool(self.replace_case_cb.isChecked())
-        cur_idx, total = self.script_editor.set_search_query(text, case_sensitive=case_sensitive)
-        self.find_count_label.setText(f"{cur_idx} / {total}")
-        if not str(text or "").strip():
-            self.replace_status_label.setText("")
+        cur_idx, total = self.set_script_search_query(text)
+        win = self.window()
+        find_dialog = getattr(win, "find_dialog", None) if win is not None else None
+        if find_dialog is not None and getattr(find_dialog, "text_edit", None) is self.script_editor:
+            if hasattr(find_dialog, "count_label") and find_dialog.count_label is not None:
+                find_dialog.count_label.setText(f"{cur_idx} / {total}" if str(text or "").strip() else "")
 
     def _on_search_return_pressed(self) -> None:
         """Exit the search box on Enter and focus the timeline so Space toggles play/pause."""
@@ -1319,75 +1267,100 @@ class StoryBuilderWorkspace(QWidget):
             return False
         cur_idx, total = self.script_editor.step_search_match(1 if forward else -1)
         self.find_count_label.setText(f"{cur_idx} / {total}")
+        win = self.window()
+        find_dialog = getattr(win, "find_dialog", None) if win is not None else None
+        if find_dialog is not None and getattr(find_dialog, "text_edit", None) is self.script_editor:
+            if hasattr(find_dialog, "count_label") and find_dialog.count_label is not None:
+                find_dialog.count_label.setText(f"{cur_idx} / {total}")
         return total > 0
 
-    def replace_current_in_script(self) -> bool:
-        """Replace the currently highlighted search match via atomic QUndoStack commit."""
-        query = self.find_input.text().strip()
-        if not query:
-            self.replace_status_label.setText("Enter search text first")
+    def replace_current_in_script(
+        self,
+        query: Optional[str] = None,
+        replacement: str = "",
+        *,
+        case_sensitive: Optional[bool] = None,
+        whole_word: Optional[bool] = None,
+        preserve_case: bool = True,
+        occurrence_index: Optional[int] = None,
+    ) -> bool:
+        """Replace a single script match via atomic QUndoStack commit while preserving timing."""
+        q = str(query if query is not None else self.find_input.text()).strip()
+        if not q:
             return False
-        case_sensitive = bool(self.replace_case_cb.isChecked())
+        cs = self._search_case_sensitive if case_sensitive is None else bool(case_sensitive)
+        ww = self._search_whole_word if whole_word is None else bool(whole_word)
         self.flush_pending_text_undo()
-        match_idx = self.script_editor.active_search_match_index()
-        if match_idx < 0:
-            cur_idx, total = self.script_editor.set_search_query(query, case_sensitive=case_sensitive)
-            self.find_count_label.setText(f"{cur_idx} / {total}")
-            if total == 0:
-                self.replace_status_label.setText("No matches found")
-                return False
+        match_idx = occurrence_index
+        if match_idx is None:
             match_idx = self.script_editor.active_search_match_index()
+            if match_idx < 0:
+                _cur_idx, total = self.set_script_search_query(
+                    q, case_sensitive=cs, whole_word=ww, sync_find_input=True
+                )
+                if total == 0:
+                    return False
+                match_idx = self.script_editor.active_search_match_index()
 
-        replacement = self.replace_input.text()
         new_clips, did_replace = replace_occurrence_in_clips(
             self._project.clips,
-            query,
+            q,
             replacement,
-            max(0, match_idx),
-            case_sensitive=case_sensitive,
+            max(0, int(match_idx)),
+            case_sensitive=cs,
+            whole_word=ww,
+            preserve_case=preserve_case,
         )
         if not did_replace:
-            self.replace_status_label.setText("No matches found")
             return False
 
-        self.commit_clips_edit(new_clips, f"Replace '{query}' with '{replacement}'", immediate_render=False)
-        cur_idx, total = self.script_editor.set_search_query(
-            query,
-            case_sensitive=case_sensitive,
-            preserve_index=match_idx,
+        self.commit_clips_edit(new_clips, f"Replace '{q}' with '{replacement}'", immediate_render=False)
+        self.refresh_spellcheck()
+        self.set_script_search_query(
+            q,
+            case_sensitive=cs,
+            whole_word=ww,
+            preserve_index=max(0, int(match_idx)),
+            sync_find_input=True,
         )
-        self.find_count_label.setText(f"{cur_idx} / {total}")
-        self.replace_status_label.setText("Replaced 1 occurrence")
         return True
 
-    def replace_all_in_script(self) -> int:
+    def replace_all_in_script(
+        self,
+        query: Optional[str] = None,
+        replacement: str = "",
+        *,
+        case_sensitive: Optional[bool] = None,
+        whole_word: Optional[bool] = None,
+        preserve_case: bool = True,
+        include_speakers: bool = True,
+    ) -> int:
         """Replace all script matches across active clips in one atomic QUndoStack step."""
-        query = self.find_input.text().strip()
-        if not query:
-            self.replace_status_label.setText("Enter search text first")
+        q = str(query if query is not None else self.find_input.text()).strip()
+        if not q:
             return 0
-        case_sensitive = bool(self.replace_case_cb.isChecked())
+        cs = self._search_case_sensitive if case_sensitive is None else bool(case_sensitive)
+        ww = self._search_whole_word if whole_word is None else bool(whole_word)
         self.flush_pending_text_undo()
-        replacement = self.replace_input.text()
         new_clips, count = replace_all_in_clips(
             self._project.clips,
-            query,
+            q,
             replacement,
-            case_sensitive=case_sensitive,
+            case_sensitive=cs,
+            whole_word=ww,
+            preserve_case=preserve_case,
+            include_speakers=include_speakers,
         )
         if count <= 0:
-            self.replace_status_label.setText("No matches found")
             return 0
 
         self.commit_clips_edit(
             new_clips,
-            f"Replace all ({count}) '{query}' with '{replacement}'",
+            f"Replace all ({count}) '{q}' with '{replacement}'",
             immediate_render=False,
         )
-        cur_idx, total = self.script_editor.set_search_query(query, case_sensitive=case_sensitive)
-        self.find_count_label.setText(f"{cur_idx} / {total}")
-        noun = "occurrence" if count == 1 else "occurrences"
-        self.replace_status_label.setText(f"Replaced {count} {noun}")
+        self.refresh_spellcheck()
+        self.set_script_search_query(q, case_sensitive=cs, whole_word=ww, sync_find_input=True)
         return count
 
     def handle_copy_action(self) -> None:
@@ -1398,12 +1371,6 @@ class StoryBuilderWorkspace(QWidget):
             self.script_editor.copy()
 
     def handle_escape_action(self) -> None:
-        if self.replace_row_widget.isVisible() or self.replace_input.hasFocus():
-            self.set_replace_bar_visible(False)
-            if self.find_input.text():
-                self.find_input.clear()
-            self._on_search_return_pressed()
-            return
         if self.find_input.text() or self.find_input.hasFocus():
             if self.find_input.text():
                 self.find_input.clear()

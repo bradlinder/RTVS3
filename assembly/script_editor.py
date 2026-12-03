@@ -72,18 +72,24 @@ from .silence_ops import (
 )
 from .trim_engine import ensure_clip_words, reconcile_runs_to_clips
 
-PROP_IS_AUDIO = QTextFormat.Property.UserProperty + 101
-PROP_CLIP_ID = QTextFormat.Property.UserProperty + 102
-PROP_WORD_IDX = QTextFormat.Property.UserProperty + 103
-PROP_WORD_START = QTextFormat.Property.UserProperty + 104
-PROP_WORD_END = QTextFormat.Property.UserProperty + 105
-PROP_IS_SILENCE = QTextFormat.Property.UserProperty + 106
-PROP_SILENCE_DUR = QTextFormat.Property.UserProperty + 107
-PROP_IS_SOFT_CUT = QTextFormat.Property.UserProperty + 108
-PROP_IS_PAUSE_BADGE = QTextFormat.Property.UserProperty + 109
-PROP_PAUSE_START = QTextFormat.Property.UserProperty + 110
-PROP_PAUSE_END = QTextFormat.Property.UserProperty + 111
-PROP_AUTO_PARA_BREAK = QTextFormat.Property.UserProperty + 112
+try:
+    _ = QTextFormat.Property.UserProperty + 0
+    _USER_PROP_BASE = QTextFormat.Property.UserProperty
+except TypeError:
+    _USER_PROP_BASE = 0x100000
+
+PROP_IS_AUDIO = _USER_PROP_BASE + 101
+PROP_CLIP_ID = _USER_PROP_BASE + 102
+PROP_WORD_IDX = _USER_PROP_BASE + 103
+PROP_WORD_START = _USER_PROP_BASE + 104
+PROP_WORD_END = _USER_PROP_BASE + 105
+PROP_IS_SILENCE = _USER_PROP_BASE + 106
+PROP_SILENCE_DUR = _USER_PROP_BASE + 107
+PROP_IS_SOFT_CUT = _USER_PROP_BASE + 108
+PROP_IS_PAUSE_BADGE = _USER_PROP_BASE + 109
+PROP_PAUSE_START = _USER_PROP_BASE + 110
+PROP_PAUSE_END = _USER_PROP_BASE + 111
+PROP_AUTO_PARA_BREAK = _USER_PROP_BASE + 112
 
 _ROLE_ACCENT_COLORS: Dict[str, QColor] = {
     TRACK_ROLE_INTERVIEW: QColor("#58a6ff"),
@@ -232,7 +238,7 @@ class StoryScriptSpellHighlighter(SpellCheckHighlighter):
     """Offline spellcheck highlighter that skips soft-cut, silence, and pause-badge spans."""
 
     def highlightBlock(self, text: str) -> None:
-        if not text or self._spellchecker is None:
+        if not text or self.spellchecker is None:
             return
         skip_ranges: List[Tuple[int, int]] = []
         try:
@@ -255,10 +261,12 @@ class StoryScriptSpellHighlighter(SpellCheckHighlighter):
         except Exception:
             skip_ranges = []
 
-        for issue in self._spellchecker.find_misspelled_spans(text):
+        for issue in self.spellchecker.find_misspelled_spans(text):
             if any(issue.start < rs_e and issue.end > rs_s for rs_s, rs_e in skip_ranges):
                 continue
-            self.setFormat(issue.start, issue.end - issue.start, self._misspelled_format)
+            length = max(0, issue.end - issue.start)
+            if length > 0:
+                self.setFormat(issue.start, length, self._format)
 
 
 class StoryScriptDocumentEdit(QTextEdit):
@@ -464,6 +472,7 @@ class StoryScriptDocumentEdit(QTextEdit):
             self._spellchecker.add_words([added_word])
         if self._spell_highlighter is not None:
             try:
+                self._spell_highlighter.refresh_format()
                 self._spell_highlighter.rehighlight()
             except RuntimeError:
                 pass
@@ -576,6 +585,7 @@ class StoryScriptDocumentEdit(QTextEdit):
         query: str,
         *,
         case_sensitive: bool = False,
+        whole_word: bool = False,
         preserve_index: Optional[int] = None,
     ) -> Tuple[int, int]:
         q = str(query or "").strip()
@@ -583,7 +593,11 @@ class StoryScriptDocumentEdit(QTextEdit):
             self.clear_search()
             return (0, 0)
         doc = self.document()
-        flags = QTextDocument.FindFlag.FindCaseSensitively if case_sensitive else QTextDocument.FindFlag(0)
+        flags = QTextDocument.FindFlag(0)
+        if case_sensitive:
+            flags |= QTextDocument.FindFlag.FindCaseSensitively
+        if whole_word:
+            flags |= QTextDocument.FindFlag.FindWholeWords
         matches: List[Tuple[int, int]] = []
         cur = doc.find(q, 0, flags)
         while not cur.isNull():
@@ -641,7 +655,6 @@ class StoryScriptDocumentEdit(QTextEdit):
                             cur.setPosition(frag.position() + frag.length(), QTextCursor.MoveMode.KeepAnchor)
                             sel.cursor = cur
                             sel.format.setBackground(QColor(88, 166, 255, 64))
-                            sel.format.setFontUnderline(True)
                             self._playing_word_sel = sel
                             self._refresh_extra_selections()
                             if self._follow_playhead:
@@ -1612,8 +1625,17 @@ class StoryScriptDocumentEdit(QTextEdit):
                         menu.addSeparator()
             elif (
                 self._spellchecker is not None
-                and not (click_cf is not None and bool(click_cf.property(PROP_IS_SILENCE)))
+                and not (
+                    click_cf is not None
+                    and (
+                        bool(click_cf.property(PROP_IS_SILENCE))
+                        or bool(click_cf.property(PROP_IS_SOFT_CUT))
+                        or bool(click_cf.property(PROP_IS_PAUSE_BADGE))
+                    )
+                )
             ):
+                if main_win is not None:
+                    self._spellchecker.refresh_from_window(main_win)
                 block = click_cur.block()
                 if block.isValid():
                     pos_in_blk = click_pos - block.position()
@@ -1673,6 +1695,17 @@ class StoryScriptDocumentEdit(QTextEdit):
                 gloss_act = QAction("Add Selected Text to Glossary", menu)
                 gloss_act.triggered.connect(lambda _chk=False, t=sel_txt: main_win.add_to_glossary(t))
                 menu.addAction(gloss_act)
+        if header_entry is None and (hasattr(main_win, "open_find_replace") or hasattr(main_win, "open_find_dialog")):
+            menu.addSeparator()
+            find_act = QAction("Find and Replace...\tCtrl+F", menu)
+            find_act.triggered.connect(
+                lambda _chk=False: (
+                    main_win.open_find_replace()
+                    if hasattr(main_win, "open_find_replace")
+                    else main_win.open_find_dialog()
+                )
+            )
+            menu.addAction(find_act)
 
         if header_entry is not None:
             cid = str(header_entry.get("clip_id") or "")

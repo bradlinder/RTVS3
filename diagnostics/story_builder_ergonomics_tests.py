@@ -212,5 +212,105 @@ class DiagnosticStoryBuilderErgonomicsTestsMixin:
         assert all_clips[3].words[0] == {"word": "board", "start": 15.0, "end": 15.7}
         assert all_clips[4].text == "board members reviewed the board proposal."
 
+        # 5. Whole-word, preserve-case & speaker replacement options
+        c_ww = AssemblyClip(
+            id="ww_1",
+            clip_type="narration",
+            speaker="Clare Smith",
+            text="Clare and Clarence met CLARE.",
+        )
+        ww_clips, ww_cnt = replace_all_in_clips(
+            [c_ww],
+            "clare",
+            "claire",
+            case_sensitive=False,
+            whole_word=True,
+            preserve_case=True,
+            include_speakers=True,
+        )
+        assert ww_cnt == 3  # "Clare", "CLARE", and speaker "Clare Smith" ("Clarence" untouched)
+        assert ww_clips[0].text == "Claire and Clarence met CLAIRE."
+        assert ww_clips[0].speaker == "Claire Smith"
+
+        # 6. StoryScriptSpellHighlighter uses base self.spellchecker / self._format without AttributeError
+        from PySide6.QtGui import QTextDocument
+        from qt_compat import DynamicMock
+        from assembly.script_editor import StoryScriptDocumentEdit, StoryScriptSpellHighlighter
+
+        doc_probe = QTextDocument()
+        hl = StoryScriptSpellHighlighter(doc_probe, sp)
+        recorded_formats = []
+        hl.setFormat = lambda start, count, fmt: recorded_formats.append((start, count, fmt))
+        hl.highlightBlock("Ximenez announced a broadcst update.")
+        assert len(recorded_formats) == 1
+        assert recorded_formats[0][0] == "Ximenez announced a broadcst update.".index("broadcst")
+        assert recorded_formats[0][1] == len("broadcst")
+        assert recorded_formats[0][2] is hl._format
+
+        # 7. Active playing word highlight uses background tint only (no underline)
+        import inspect
+        hpw_src = inspect.getsource(StoryScriptDocumentEdit.highlight_playing_word)
+        assert "setFontUnderline" not in hpw_src
+        assert "setBackground(" in hpw_src
+
+        if not isinstance(doc_probe, DynamicMock):
+            ed = StoryScriptDocumentEdit()
+            ed.load_clips([c_audio])
+            ed.highlight_playing_word(c_audio.id, 10.6)
+            assert ed._playing_word_sel is not None
+            assert ed._playing_word_sel.format.fontUnderline() is False
+
+            # 8. Shared Standard-View FindReplaceDialog operates cleanly in Story Builder mode
+            from transcript_editor_dialogs import FindReplaceDialog
+
+            class _FakeWS:
+                def __init__(self, script_ed):
+                    from PySide6.QtWidgets import QLabel, QLineEdit
+                    self.script_editor = script_ed
+                    self.find_input = QLineEdit()
+                    self.find_count_label = QLabel("0 / 0")
+                    self._search_case_sensitive = False
+                    self._search_whole_word = False
+                    self.calls = []
+
+                def set_script_search_query(self, query, **kwargs):
+                    self._search_case_sensitive = bool(kwargs.get("case_sensitive", False))
+                    self._search_whole_word = bool(kwargs.get("whole_word", False))
+                    if kwargs.get("sync_find_input"):
+                        self.find_input.setText(str(query or ""))
+                    self.find_count_label.setText("1 / 2" if str(query or "").strip() else "0 / 0")
+                    return (1, 2) if str(query or "").strip() else (0, 0)
+
+                def find_in_script(self, forward=True):
+                    self.calls.append(("find", forward))
+                    return True
+
+                def replace_current_in_script(self, **kwargs):
+                    self.calls.append(("replace_one", kwargs))
+                    return True
+
+                def replace_all_in_script(self, **kwargs):
+                    self.calls.append(("replace_all", kwargs))
+                    return 3
+
+            class _FakeMainWin:
+                def __init__(self, ws):
+                    self.project_type = "assembly"
+                    self.story_builder_workspace = ws
+                    self.transcript = None
+
+            fake_ws = _FakeWS(ed)
+            fake_win = _FakeMainWin(fake_ws)
+            dlg = FindReplaceDialog(ed, fake_win)
+            assert dlg._is_story_builder_mode() is True
+            dlg.find_input.setText("council")
+            dlg.replace_input.setText("board")
+            dlg.whole_word_checkbox.setChecked(True)
+            dlg.replace()
+            assert any(kind == "replace_one" and kw["whole_word"] is True for kind, kw in fake_ws.calls)
+            dlg.replace_all()
+            assert any(kind == "replace_all" and kw["query"] == "council" for kind, kw in fake_ws.calls)
+
         item.status = "PASS"
-        item.message = "Spellcheck allowlist, timing-preserving Find & Replace, Follow Playhead, and Font Size % verified"
+        item.message = "Spellcheck highlighter, unified FindReplaceDialog, highlight-only playback, Follow Playhead, and Font Size % verified"
+
