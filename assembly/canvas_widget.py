@@ -1167,8 +1167,10 @@ class StoryBuilderWorkspace(QWidget):
             return
         self._project.clips = list(clips)
         self._update_runtime_and_missing_indicators()
-        self.project_modified.emit("Edited story script")
+        was_typing = self._text_undo_timer.isActive()
         self._text_undo_timer.start()
+        if not was_typing:
+            self.project_modified.emit("Edited story script")
         self._sync_undo_buttons()
         sig = self._audio_signature(self._project.clips)
         if sig != self._last_audio_sig:
@@ -2084,7 +2086,11 @@ class StoryBuilderWorkspace(QWidget):
         return self.commit_clips_edit(new_clips, "Heal split", immediate_render=True)
 
     def _on_editor_silence_clips_committed(self, new_clips: list, description: str) -> None:
-        self.commit_clips_edit(list(new_clips), str(description or "Insert silence"), reload_editor=False, immediate_render=True)
+        clips_list = list(new_clips)
+        _, fresh_offsets = resolve_playable_preview_segments(clips_list, base_dir=self._project_base_dir)
+        self._preview_offsets = fresh_offsets
+        self.script_editor.set_preview_offsets(fresh_offsets)
+        self.commit_clips_edit(clips_list, str(description or "Insert silence"), reload_editor=False, immediate_render=True)
 
     def _prompt_custom_silence_duration(self, initial_sec: Optional[float] = None, title: str = "Insert Custom Silence") -> Optional[float]:
         default_s = float(initial_sec if initial_sec is not None else self._sb_prefs.get("sb_default_silence_sec", 0.5))
@@ -3370,5 +3376,10 @@ class StoryBuilderWorkspace(QWidget):
                 eff_s = self.script_editor._clip_eff_start_map.get(active_id, 0.0)
                 source_sec = eff_s + (pos_sec - tl_s)
                 break
-        self.script_editor.set_playing_clip_id(active_id)
-        self.script_editor.highlight_playing_word(active_id, source_sec)
+        is_playing_now = (
+            self._stream_player.is_playing()
+            if (self._use_streaming and self._stream_player.is_available())
+            else (self._player.playbackState() == QMediaPlayer.PlaybackState.PlayingState)
+        )
+        self.script_editor.set_playing_clip_id(active_id if is_playing_now else None)
+        self.script_editor.highlight_playing_word(active_id, source_sec, auto_scroll=is_playing_now)

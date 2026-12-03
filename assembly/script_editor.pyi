@@ -3,8 +3,8 @@ from __future__ import annotations
 from __future__ import annotations
 import uuid
 from typing import Any, Dict, List, Optional, Sequence, Tuple
-from PySide6.QtCore import QByteArray, QMimeData, QRectF, QSettings, Qt, Signal
-from PySide6.QtGui import QAction, QColor, QFont, QPainter, QTextBlockFormat, QTextCharFormat, QTextCursor, QTextDocument, QTextFormat
+from PySide6.QtCore import QByteArray, QMimeData, QRectF, QSettings, Qt, QTimer, Signal
+from PySide6.QtGui import QAction, QColor, QFont, QKeySequence, QPainter, QTextBlockFormat, QTextCharFormat, QTextCursor, QTextDocument, QTextFormat
 from PySide6.QtWidgets import QInputDialog, QMenu, QTextEdit, QWidget
 from core_utils import get_active_theme_mode
 from speaker_palette import SpeakerColorAssigner
@@ -163,7 +163,7 @@ class StoryScriptDocumentEdit(QTextEdit):
     def clear_search(self) -> None:
         ...
 
-    def highlight_playing_word(self, clip_id: Optional[str], source_sec: float) -> None:
+    def highlight_playing_word(self, clip_id: Optional[str], source_sec: float, *, auto_scroll: bool=...) -> None:
         ...
 
     def _rebuild_header_entries(self, clips: Sequence[AssemblyClip]) -> None:
@@ -193,7 +193,7 @@ class StoryScriptDocumentEdit(QTextEdit):
     def _insert_clips_into_cursor(self, cursor: QTextCursor, clips: Sequence[AssemblyClip]) -> None:
         ...
 
-    def load_clips(self, clips: Sequence[AssemblyClip], *, preserve_cursor_scroll: bool=...) -> None:
+    def load_clips(self, clips: Sequence[AssemblyClip], *, preserve_cursor_scroll: bool=..., target_pos: Optional[int]=...) -> None:
         ...
 
     def insert_clips_at_cursor(self, clips: Sequence[AssemblyClip], cursor: Optional[QTextCursor]=...) -> None:

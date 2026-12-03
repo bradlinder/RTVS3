@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-03 17:46:30",
+  "generated_at": "2026-12-03 18:10:33",
   "total_files": 239,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 766,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.18-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.19-beta",
       "exports": null,
       "classes": [
         {
@@ -416,7 +416,7 @@
     },
     "assembly/canvas_widget.py": {
       "path": "assembly/canvas_widget.py",
-      "lines": 3374,
+      "lines": 3383,
       "summary": "assembly/canvas_widget.py \u2014 Single-Document Word-Processor Story Builder Workspace.",
       "exports": null,
       "classes": [
@@ -426,7 +426,7 @@
             "QWidget"
           ],
           "start_line": 149,
-          "end_line": 3374,
+          "end_line": 3383,
           "doc": "Single-document Word-processor Story Builder workspace inside MainWindow.",
           "methods": [
             {
@@ -1049,364 +1049,364 @@
               "name": "_on_editor_silence_clips_committed",
               "sig": "_on_editor_silence_clips_committed(self, new_clips, description)",
               "start_line": 2086,
-              "end_line": 2087,
+              "end_line": 2091,
               "doc": ""
             },
             {
               "name": "_prompt_custom_silence_duration",
               "sig": "_prompt_custom_silence_duration(self, initial_sec, title)",
-              "start_line": 2089,
-              "end_line": 2099,
+              "start_line": 2093,
+              "end_line": 2103,
               "doc": ""
             },
             {
               "name": "insert_silence_at_timeline",
               "sig": "insert_silence_at_timeline(self, insert_time_sec, duration_sec)",
-              "start_line": 2101,
-              "end_line": 2114,
+              "start_line": 2105,
+              "end_line": 2118,
               "doc": ""
             },
             {
               "name": "replace_timeline_selection_with_silence",
               "sig": "replace_timeline_selection_with_silence(self, sel_start, sel_end)",
-              "start_line": 2116,
-              "end_line": 2132,
+              "start_line": 2120,
+              "end_line": 2136,
               "doc": ""
             },
             {
               "name": "replace_timeline_clip_with_silence",
               "sig": "replace_timeline_clip_with_silence(self, clip_id)",
-              "start_line": 2134,
-              "end_line": 2149,
+              "start_line": 2138,
+              "end_line": 2153,
               "doc": ""
             },
             {
               "name": "resize_silence_clip_prompt",
               "sig": "resize_silence_clip_prompt(self, clip_id)",
-              "start_line": 2151,
-              "end_line": 2174,
+              "start_line": 2155,
+              "end_line": 2178,
               "doc": ""
             },
             {
               "name": "_show_timeline_context_menu",
               "sig": "_show_timeline_context_menu(self, global_pos, click_time, clip_idx)",
-              "start_line": 2176,
-              "end_line": 2309,
+              "start_line": 2180,
+              "end_line": 2313,
               "doc": ""
             },
             {
               "name": "_cancel_loudness_probe_worker",
               "sig": "_cancel_loudness_probe_worker(self)",
-              "start_line": 2314,
-              "end_line": 2325,
+              "start_line": 2318,
+              "end_line": 2329,
               "doc": ""
             },
             {
               "name": "_sync_audio_polish_to_player",
               "sig": "_sync_audio_polish_to_player(self)",
-              "start_line": 2327,
-              "end_line": 2357,
+              "start_line": 2331,
+              "end_line": 2361,
               "doc": "Apply current project Room Tone PCM and Target LUFS gain map to live playback."
             },
             {
               "name": "capture_room_tone_from_timeline",
               "sig": "capture_room_tone_from_timeline(self, anchor_sec)",
-              "start_line": 2359,
-              "end_line": 2410,
+              "start_line": 2363,
+              "end_line": 2414,
               "doc": "Capture a 0.2s\u201310.0s room-tone sample from the highlighted timeline range or playhead."
             },
             {
               "name": "set_room_tone_enabled",
               "sig": "set_room_tone_enabled(self, enabled)",
-              "start_line": 2412,
-              "end_line": 2418,
+              "start_line": 2416,
+              "end_line": 2422,
               "doc": ""
             },
             {
               "name": "clear_room_tone",
               "sig": "clear_room_tone(self)",
-              "start_line": 2420,
-              "end_line": 2427,
+              "start_line": 2424,
+              "end_line": 2431,
               "doc": ""
             },
             {
               "name": "set_preview_loudness_enabled",
               "sig": "set_preview_loudness_enabled(self, enabled)",
-              "start_line": 2429,
-              "end_line": 2436,
+              "start_line": 2433,
+              "end_line": 2440,
               "doc": ""
             },
             {
               "name": "set_target_lufs",
               "sig": "set_target_lufs(self, lufs)",
-              "start_line": 2438,
-              "end_line": 2441,
+              "start_line": 2442,
+              "end_line": 2445,
               "doc": ""
             },
             {
               "name": "prompt_custom_target_lufs",
               "sig": "prompt_custom_target_lufs(self)",
-              "start_line": 2443,
-              "end_line": 2457,
+              "start_line": 2447,
+              "end_line": 2461,
               "doc": ""
             },
             {
               "name": "measure_project_loudness",
               "sig": "measure_project_loudness(self, *, force)",
-              "start_line": 2459,
-              "end_line": 2475,
+              "start_line": 2463,
+              "end_line": 2479,
               "doc": ""
             },
             {
               "name": "_on_loudness_probe_finished",
               "sig": "_on_loudness_probe_finished(self, lufs_map)",
-              "start_line": 2477,
-              "end_line": 2487,
+              "start_line": 2481,
+              "end_line": 2491,
               "doc": ""
             },
             {
               "name": "_on_loudness_probe_failed",
               "sig": "_on_loudness_probe_failed(self, err)",
-              "start_line": 2489,
-              "end_line": 2491,
+              "start_line": 2493,
+              "end_line": 2495,
               "doc": ""
             },
             {
               "name": "_show_audio_polish_menu",
               "sig": "_show_audio_polish_menu(self)",
-              "start_line": 2493,
-              "end_line": 2547,
+              "start_line": 2497,
+              "end_line": 2551,
               "doc": ""
             },
             {
               "name": "set_comments_panel_visible",
               "sig": "set_comments_panel_visible(self, visible)",
-              "start_line": 2552,
-              "end_line": 2560,
+              "start_line": 2556,
+              "end_line": 2564,
               "doc": ""
             },
             {
               "name": "_refresh_comments_panel",
               "sig": "_refresh_comments_panel(self)",
-              "start_line": 2562,
-              "end_line": 2568,
+              "start_line": 2566,
+              "end_line": 2572,
               "doc": ""
             },
             {
               "name": "add_comment_from_selection",
               "sig": "add_comment_from_selection(self)",
-              "start_line": 2570,
-              "end_line": 2597,
+              "start_line": 2574,
+              "end_line": 2601,
               "doc": "Open Standard View's CommentEditorDialog to attach a range-anchored Producer Note."
             },
             {
               "name": "add_comment_to_clip",
               "sig": "add_comment_to_clip(self, clip_id, comment_text, *, selected_text, start_char, end_char, author)",
-              "start_line": 2599,
-              "end_line": 2639,
+              "start_line": 2603,
+              "end_line": 2643,
               "doc": "Attach a range-anchored comment to the matching clip in one undoable step."
             },
             {
               "name": "_on_comment_card_clicked",
               "sig": "_on_comment_card_clicked(self, start_sec, item_idx)",
-              "start_line": 2641,
-              "end_line": 2648,
+              "start_line": 2645,
+              "end_line": 2652,
               "doc": ""
             },
             {
               "name": "_edit_comment_by_panel_index",
               "sig": "_edit_comment_by_panel_index(self, item_idx)",
-              "start_line": 2650,
-              "end_line": 2684,
+              "start_line": 2654,
+              "end_line": 2688,
               "doc": ""
             },
             {
               "name": "_delete_comment_by_panel_index",
               "sig": "_delete_comment_by_panel_index(self, item_idx)",
-              "start_line": 2686,
-              "end_line": 2707,
+              "start_line": 2690,
+              "end_line": 2711,
               "doc": ""
             },
             {
               "name": "_build_colored_timeline_stories",
               "sig": "_build_colored_timeline_stories(self, clips, offsets)",
-              "start_line": 2709,
-              "end_line": 2740,
+              "start_line": 2713,
+              "end_line": 2744,
               "doc": ""
             },
             {
               "name": "_open_story_builder_preferences",
               "sig": "_open_story_builder_preferences(self)",
-              "start_line": 2742,
-              "end_line": 2745,
+              "start_line": 2746,
+              "end_line": 2749,
               "doc": ""
             },
             {
               "name": "_apply_optimistic_timeline_update",
               "sig": "_apply_optimistic_timeline_update(self, new_clips, *, removed_range, zeroed_range, inserted_silence, edge_edit, zero_extend)",
-              "start_line": 2747,
-              "end_line": 2859,
+              "start_line": 2751,
+              "end_line": 2863,
               "doc": "Immediately update timeline blocks and splice local waveform peaks so edits feel instant."
             },
             {
               "name": "_on_cut_selection_btn_clicked",
               "sig": "_on_cut_selection_btn_clicked(self)",
-              "start_line": 2861,
-              "end_line": 2867,
+              "start_line": 2865,
+              "end_line": 2871,
               "doc": ""
             },
             {
               "name": "_on_waveform_cut_selection",
               "sig": "_on_waveform_cut_selection(self, sel_start, sel_end)",
-              "start_line": 2869,
-              "end_line": 2877,
+              "start_line": 2873,
+              "end_line": 2881,
               "doc": ""
             },
             {
               "name": "_on_timeline_story_double_clicked",
               "sig": "_on_timeline_story_double_clicked(self, story_idx)",
-              "start_line": 2879,
-              "end_line": 2888,
+              "start_line": 2883,
+              "end_line": 2892,
               "doc": ""
             },
             {
               "name": "_cancel_edge_peaks_worker",
               "sig": "_cancel_edge_peaks_worker(self)",
-              "start_line": 2890,
-              "end_line": 2901,
+              "start_line": 2894,
+              "end_line": 2905,
               "doc": ""
             },
             {
               "name": "_on_edge_peaks_ready",
               "sig": "_on_edge_peaks_ready(self, token, peaks)",
-              "start_line": 2903,
-              "end_line": 2922,
+              "start_line": 2907,
+              "end_line": 2926,
               "doc": ""
             },
             {
               "name": "_on_timeline_edge_drag_started",
               "sig": "_on_timeline_edge_drag_started(self, clip_idx, edge_side)",
-              "start_line": 2924,
-              "end_line": 2999,
+              "start_line": 2928,
+              "end_line": 3003,
               "doc": ""
             },
             {
               "name": "_on_timeline_edge_trimmed",
               "sig": "_on_timeline_edge_trimmed(self, clip_idx, edge_side, delta_sec)",
-              "start_line": 3001,
-              "end_line": 3059,
+              "start_line": 3005,
+              "end_line": 3063,
               "doc": ""
             },
             {
               "name": "play_active_clip",
               "sig": "play_active_clip(self)",
-              "start_line": 3061,
-              "end_line": 3077,
+              "start_line": 3065,
+              "end_line": 3081,
               "doc": ""
             },
             {
               "name": "play_around_edit",
               "sig": "play_around_edit(self, anchor_sec)",
-              "start_line": 3079,
-              "end_line": 3108,
+              "start_line": 3083,
+              "end_line": 3112,
               "doc": "Audition ~1.75s before and after the current edit boundary or playhead (`Shift+Space`)."
             },
             {
               "name": "open_trim_dialog",
               "sig": "open_trim_dialog(self)",
-              "start_line": 3110,
-              "end_line": 3140,
+              "start_line": 3114,
+              "end_line": 3144,
               "doc": ""
             },
             {
               "name": "_on_preview_render_finished",
               "sig": "_on_preview_render_finished(self, token, wav_path, offsets, peaks)",
-              "start_line": 3142,
-              "end_line": 3234,
+              "start_line": 3146,
+              "end_line": 3238,
               "doc": ""
             },
             {
               "name": "_on_preview_media_status_changed",
               "sig": "_on_preview_media_status_changed(self, status)",
-              "start_line": 3236,
-              "end_line": 3254,
+              "start_line": 3240,
+              "end_line": 3258,
               "doc": ""
             },
             {
               "name": "_on_preview_render_failed",
               "sig": "_on_preview_render_failed(self, token, error_msg)",
-              "start_line": 3256,
-              "end_line": 3260,
+              "start_line": 3260,
+              "end_line": 3264,
               "doc": ""
             },
             {
               "name": "toggle_preview_playback",
               "sig": "toggle_preview_playback(self)",
-              "start_line": 3262,
-              "end_line": 3292,
+              "start_line": 3266,
+              "end_line": 3296,
               "doc": ""
             },
             {
               "name": "stop_preview_playback",
               "sig": "stop_preview_playback(self)",
-              "start_line": 3294,
-              "end_line": 3296,
+              "start_line": 3298,
+              "end_line": 3300,
               "doc": ""
             },
             {
               "name": "_on_stream_fallback_requested",
               "sig": "_on_stream_fallback_requested(self, reason)",
-              "start_line": 3298,
-              "end_line": 3303,
+              "start_line": 3302,
+              "end_line": 3307,
               "doc": ""
             },
             {
               "name": "_on_stream_state_changed",
               "sig": "_on_stream_state_changed(self, is_playing)",
-              "start_line": 3305,
-              "end_line": 3309,
+              "start_line": 3309,
+              "end_line": 3313,
               "doc": ""
             },
             {
               "name": "_on_stream_duration_changed",
               "sig": "_on_stream_duration_changed(self, duration_ms)",
-              "start_line": 3311,
-              "end_line": 3318,
+              "start_line": 3315,
+              "end_line": 3322,
               "doc": ""
             },
             {
               "name": "_on_stream_position_changed",
               "sig": "_on_stream_position_changed(self, position_ms)",
-              "start_line": 3320,
-              "end_line": 3323,
+              "start_line": 3324,
+              "end_line": 3327,
               "doc": ""
             },
             {
               "name": "_on_preview_state_changed",
               "sig": "_on_preview_state_changed(self, state)",
-              "start_line": 3325,
-              "end_line": 3333,
+              "start_line": 3329,
+              "end_line": 3337,
               "doc": ""
             },
             {
               "name": "_on_preview_duration_changed",
               "sig": "_on_preview_duration_changed(self, duration_ms)",
-              "start_line": 3335,
-              "end_line": 3342,
+              "start_line": 3339,
+              "end_line": 3346,
               "doc": ""
             },
             {
               "name": "_on_preview_position_changed",
               "sig": "_on_preview_position_changed(self, position_ms)",
-              "start_line": 3344,
-              "end_line": 3354,
+              "start_line": 3348,
+              "end_line": 3358,
               "doc": ""
             },
             {
               "name": "_sync_ui_to_playback_position",
               "sig": "_sync_ui_to_playback_position(self, position_ms, duration_ms)",
-              "start_line": 3356,
-              "end_line": 3374,
+              "start_line": 3360,
+              "end_line": 3383,
               "doc": ""
             }
           ]
@@ -2448,7 +2448,7 @@
     },
     "assembly/script_editor.py": {
       "path": "assembly/script_editor.py",
-      "lines": 2119,
+      "lines": 2163,
       "summary": "assembly/script_editor.py \u2014 Descript-Style Single-Document Word-Processor Editor.",
       "exports": null,
       "classes": [
@@ -2457,15 +2457,15 @@
           "bases": [
             "SpellCheckHighlighter"
           ],
-          "start_line": 270,
-          "end_line": 302,
+          "start_line": 271,
+          "end_line": 303,
           "doc": "Offline spellcheck highlighter that skips soft-cut, silence, and pause-badge spans.",
           "methods": [
             {
               "name": "highlightBlock",
               "sig": "highlightBlock(self, text)",
-              "start_line": 273,
-              "end_line": 302,
+              "start_line": 274,
+              "end_line": 303,
               "doc": ""
             }
           ]
@@ -2475,484 +2475,484 @@
           "bases": [
             "QTextEdit"
           ],
-          "start_line": 305,
-          "end_line": 2119,
+          "start_line": 306,
+          "end_line": 2163,
           "doc": "Single-document Word-processor editor with inline painted [timestamp] Speaker headers.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent)",
-              "start_line": 329,
-              "end_line": 373,
+              "start_line": 330,
+              "end_line": 374,
               "doc": ""
             },
             {
               "name": "_apply_root_frame_margins",
               "sig": "_apply_root_frame_margins(self)",
-              "start_line": 375,
-              "end_line": 382,
+              "start_line": 376,
+              "end_line": 383,
               "doc": ""
             },
             {
               "name": "_gutter_entries",
               "sig": "_gutter_entries(self)",
-              "start_line": 385,
-              "end_line": 387,
+              "start_line": 386,
+              "end_line": 388,
               "doc": "Backward-compatible alias for tests inspecting header entries."
             },
             {
               "name": "set_show_source_times",
               "sig": "set_show_source_times(self, enabled)",
-              "start_line": 392,
-              "end_line": 395,
+              "start_line": 393,
+              "end_line": 396,
               "doc": ""
             },
             {
               "name": "set_silence_preferences",
               "sig": "set_silence_preferences(self, *, default_silence_sec, delete_replace_with_silence)",
-              "start_line": 397,
-              "end_line": 406,
+              "start_line": 398,
+              "end_line": 407,
               "doc": ""
             },
             {
               "name": "set_show_silence_markers",
               "sig": "set_show_silence_markers(self, enabled)",
-              "start_line": 408,
-              "end_line": 414,
+              "start_line": 409,
+              "end_line": 415,
               "doc": ""
             },
             {
               "name": "set_show_deleted_cuts",
               "sig": "set_show_deleted_cuts(self, enabled)",
-              "start_line": 416,
-              "end_line": 422,
+              "start_line": 417,
+              "end_line": 423,
               "doc": ""
             },
             {
               "name": "set_show_long_pauses",
               "sig": "set_show_long_pauses(self, enabled)",
-              "start_line": 424,
-              "end_line": 430,
+              "start_line": 425,
+              "end_line": 431,
               "doc": ""
             },
             {
               "name": "set_long_pause_preferences",
               "sig": "set_long_pause_preferences(self, *, threshold_sec, target_sec)",
-              "start_line": 432,
-              "end_line": 448,
+              "start_line": 433,
+              "end_line": 449,
               "doc": ""
             },
             {
               "name": "set_narration_wpm",
               "sig": "set_narration_wpm(self, wpm)",
-              "start_line": 450,
-              "end_line": 453,
+              "start_line": 451,
+              "end_line": 454,
               "doc": ""
             },
             {
               "name": "set_follow_playhead",
               "sig": "set_follow_playhead(self, enabled)",
-              "start_line": 455,
-              "end_line": 456,
+              "start_line": 456,
+              "end_line": 457,
               "doc": ""
             },
             {
               "name": "set_font_scale_pct",
               "sig": "set_font_scale_pct(self, scale_pct)",
-              "start_line": 458,
-              "end_line": 465,
+              "start_line": 459,
+              "end_line": 466,
               "doc": ""
             },
             {
               "name": "get_font_scale_pct",
               "sig": "get_font_scale_pct(self)",
-              "start_line": 467,
-              "end_line": 468,
+              "start_line": 468,
+              "end_line": 469,
               "doc": ""
             },
             {
               "name": "_init_spellchecker",
               "sig": "_init_spellchecker(self)",
-              "start_line": 470,
-              "end_line": 477,
+              "start_line": 471,
+              "end_line": 478,
               "doc": ""
             },
             {
               "name": "refresh_spellcheck",
               "sig": "refresh_spellcheck(self, main_window, clips, added_word)",
-              "start_line": 479,
-              "end_line": 512,
+              "start_line": 480,
+              "end_line": 513,
               "doc": ""
             },
             {
               "name": "_is_non_editable_marker_pos",
               "sig": "_is_non_editable_marker_pos(self, pos)",
-              "start_line": 514,
-              "end_line": 522,
+              "start_line": 515,
+              "end_line": 523,
               "doc": ""
             },
             {
               "name": "_replace_spell_issue",
               "sig": "_replace_spell_issue(self, block_pos, issue, replacement)",
-              "start_line": 524,
-              "end_line": 537,
+              "start_line": 525,
+              "end_line": 538,
               "doc": ""
             },
             {
               "name": "active_search_match_index",
               "sig": "active_search_match_index(self)",
-              "start_line": 539,
-              "end_line": 540,
+              "start_line": 540,
+              "end_line": 541,
               "doc": ""
             },
             {
               "name": "set_preview_offsets",
               "sig": "set_preview_offsets(self, offsets)",
-              "start_line": 542,
-              "end_line": 554,
+              "start_line": 543,
+              "end_line": 555,
               "doc": ""
             },
             {
               "name": "set_playing_clip_id",
               "sig": "set_playing_clip_id(self, clip_id)",
-              "start_line": 556,
-              "end_line": 560,
+              "start_line": 557,
+              "end_line": 561,
               "doc": ""
             },
             {
               "name": "_refresh_extra_selections",
               "sig": "_refresh_extra_selections(self)",
-              "start_line": 562,
-              "end_line": 566,
+              "start_line": 563,
+              "end_line": 567,
               "doc": ""
             },
             {
               "name": "_seek_time_for_doc_pos",
               "sig": "_seek_time_for_doc_pos(self, pos)",
-              "start_line": 568,
-              "end_line": 580,
+              "start_line": 569,
+              "end_line": 581,
               "doc": ""
             },
             {
               "name": "_apply_active_search_match",
               "sig": "_apply_active_search_match(self)",
-              "start_line": 582,
-              "end_line": 615,
+              "start_line": 583,
+              "end_line": 616,
               "doc": ""
             },
             {
               "name": "set_search_query",
               "sig": "set_search_query(self, query, *, case_sensitive, whole_word, preserve_index)",
-              "start_line": 617,
-              "end_line": 651,
+              "start_line": 618,
+              "end_line": 652,
               "doc": ""
             },
             {
               "name": "step_search_match",
               "sig": "step_search_match(self, delta)",
-              "start_line": 653,
-              "end_line": 658,
+              "start_line": 654,
+              "end_line": 659,
               "doc": ""
             },
             {
               "name": "clear_search",
               "sig": "clear_search(self)",
-              "start_line": 660,
-              "end_line": 664,
+              "start_line": 661,
+              "end_line": 665,
               "doc": ""
             },
             {
               "name": "highlight_playing_word",
-              "sig": "highlight_playing_word(self, clip_id, source_sec)",
-              "start_line": 666,
-              "end_line": 706,
+              "sig": "highlight_playing_word(self, clip_id, source_sec, *, auto_scroll)",
+              "start_line": 667,
+              "end_line": 713,
               "doc": "Highlight the currently spoken word during playback using a non-mutating ExtraSelection."
             },
             {
               "name": "_rebuild_header_entries",
               "sig": "_rebuild_header_entries(self, clips)",
-              "start_line": 708,
-              "end_line": 792,
+              "start_line": 715,
+              "end_line": 799,
               "doc": ""
             },
             {
               "name": "paintEvent",
               "sig": "paintEvent(self, event)",
-              "start_line": 794,
-              "end_line": 870,
+              "start_line": 801,
+              "end_line": 877,
               "doc": ""
             },
             {
               "name": "_hit_test_header",
               "sig": "_hit_test_header(self, pt)",
-              "start_line": 872,
-              "end_line": 896,
+              "start_line": 879,
+              "end_line": 903,
               "doc": "Return `(block_num, entry, zone)` where zone is `'speaker'`, `'timestamp'`, or `'header'`."
             },
             {
               "name": "enterEvent",
               "sig": "enterEvent(self, event)",
-              "start_line": 898,
-              "end_line": 900,
+              "start_line": 905,
+              "end_line": 907,
               "doc": ""
             },
             {
               "name": "mouseMoveEvent",
               "sig": "mouseMoveEvent(self, event)",
-              "start_line": 902,
-              "end_line": 912,
+              "start_line": 909,
+              "end_line": 919,
               "doc": ""
             },
             {
               "name": "mousePressEvent",
               "sig": "mousePressEvent(self, event)",
-              "start_line": 914,
-              "end_line": 934,
+              "start_line": 921,
+              "end_line": 941,
               "doc": ""
             },
             {
               "name": "mouseReleaseEvent",
               "sig": "mouseReleaseEvent(self, event)",
-              "start_line": 936,
-              "end_line": 956,
+              "start_line": 943,
+              "end_line": 963,
               "doc": ""
             },
             {
               "name": "_register_clip_meta",
               "sig": "_register_clip_meta(self, clip, words)",
-              "start_line": 961,
-              "end_line": 980,
+              "start_line": 968,
+              "end_line": 987,
               "doc": ""
             },
             {
               "name": "_insert_clips_into_cursor",
               "sig": "_insert_clips_into_cursor(self, cursor, clips)",
-              "start_line": 982,
-              "end_line": 1141,
+              "start_line": 989,
+              "end_line": 1148,
               "doc": ""
             },
             {
               "name": "load_clips",
-              "sig": "load_clips(self, clips, *, preserve_cursor_scroll)",
-              "start_line": 1143,
-              "end_line": 1176,
+              "sig": "load_clips(self, clips, *, preserve_cursor_scroll, target_pos)",
+              "start_line": 1150,
+              "end_line": 1208,
               "doc": ""
             },
             {
               "name": "insert_clips_at_cursor",
               "sig": "insert_clips_at_cursor(self, clips, cursor)",
-              "start_line": 1178,
-              "end_line": 1189,
+              "start_line": 1210,
+              "end_line": 1221,
               "doc": ""
             },
             {
               "name": "replace_clips_undoable",
               "sig": "replace_clips_undoable(self, clips)",
-              "start_line": 1191,
-              "end_line": 1207,
+              "start_line": 1223,
+              "end_line": 1239,
               "doc": "Replace the document contents in a single undoable edit block (for waveform cuts)."
             },
             {
               "name": "extract_runs_from_range",
               "sig": "extract_runs_from_range(self, start_pos, end_pos)",
-              "start_line": 1212,
-              "end_line": 1284,
+              "start_line": 1244,
+              "end_line": 1316,
               "doc": ""
             },
             {
               "name": "reconcile_to_clips",
               "sig": "reconcile_to_clips(self)",
-              "start_line": 1286,
-              "end_line": 1295,
+              "start_line": 1318,
+              "end_line": 1327,
               "doc": ""
             },
             {
               "name": "_on_contents_changed",
               "sig": "_on_contents_changed(self)",
-              "start_line": 1297,
-              "end_line": 1303,
+              "start_line": 1329,
+              "end_line": 1335,
               "doc": ""
             },
             {
               "name": "_char_format_at",
               "sig": "_char_format_at(self, pos)",
-              "start_line": 1308,
-              "end_line": 1318,
+              "start_line": 1340,
+              "end_line": 1350,
               "doc": ""
             },
             {
               "name": "_is_cursor_inside_audio",
               "sig": "_is_cursor_inside_audio(self, cur)",
-              "start_line": 1320,
-              "end_line": 1340,
+              "start_line": 1352,
+              "end_line": 1372,
               "doc": ""
             },
             {
               "name": "split_audio_at_cursor",
               "sig": "split_audio_at_cursor(self)",
-              "start_line": 1342,
-              "end_line": 1355,
+              "start_line": 1374,
+              "end_line": 1387,
               "doc": ""
             },
             {
               "name": "undo",
               "sig": "undo(self)",
-              "start_line": 1357,
-              "end_line": 1361,
+              "start_line": 1389,
+              "end_line": 1393,
               "doc": ""
             },
             {
               "name": "redo",
               "sig": "redo(self)",
-              "start_line": 1363,
-              "end_line": 1367,
+              "start_line": 1395,
+              "end_line": 1399,
               "doc": ""
             },
             {
               "name": "selected_audio_duration",
               "sig": "selected_audio_duration(self)",
-              "start_line": 1369,
-              "end_line": 1382,
+              "start_line": 1401,
+              "end_line": 1414,
               "doc": "Compute the exact audio duration (in seconds) of the currently selected words."
             },
             {
               "name": "insert_silence_at_cursor",
               "sig": "insert_silence_at_cursor(self, duration_sec)",
-              "start_line": 1384,
-              "end_line": 1424,
+              "start_line": 1416,
+              "end_line": 1456,
               "doc": "Insert a silence block of `duration_sec` at the current script cursor position."
             },
             {
               "name": "delete_selection_replace_with_silence",
               "sig": "delete_selection_replace_with_silence(self)",
-              "start_line": 1426,
-              "end_line": 1434,
+              "start_line": 1458,
+              "end_line": 1466,
               "doc": "Delete the selected words/phrases and replace them with exact-duration silence."
             },
             {
               "name": "delete_selection_as_soft_cut",
               "sig": "delete_selection_as_soft_cut(self)",
-              "start_line": 1436,
-              "end_line": 1478,
+              "start_line": 1468,
+              "end_line": 1510,
               "doc": "Convert selected active audio words into non-destructive soft-cuts (`is_soft_cut=True`)."
             },
             {
               "name": "_merge_selection_emphasis",
               "sig": "_merge_selection_emphasis(self, fmt, desc)",
-              "start_line": 1483,
-              "end_line": 1496,
+              "start_line": 1515,
+              "end_line": 1528,
               "doc": ""
             },
             {
               "name": "toggle_selection_bold",
               "sig": "toggle_selection_bold(self)",
-              "start_line": 1498,
-              "end_line": 1504,
+              "start_line": 1530,
+              "end_line": 1536,
               "doc": ""
             },
             {
               "name": "toggle_selection_italic",
               "sig": "toggle_selection_italic(self)",
-              "start_line": 1506,
-              "end_line": 1511,
+              "start_line": 1538,
+              "end_line": 1543,
               "doc": ""
             },
             {
               "name": "toggle_selection_underline",
               "sig": "toggle_selection_underline(self)",
-              "start_line": 1513,
-              "end_line": 1518,
+              "start_line": 1545,
+              "end_line": 1550,
               "doc": ""
             },
             {
               "name": "apply_selection_highlight",
               "sig": "apply_selection_highlight(self, color_name)",
-              "start_line": 1520,
-              "end_line": 1533,
+              "start_line": 1552,
+              "end_line": 1565,
               "doc": ""
             },
             {
               "name": "get_selection_comment_anchor",
               "sig": "get_selection_comment_anchor(self)",
-              "start_line": 1535,
-              "end_line": 1569,
+              "start_line": 1567,
+              "end_line": 1601,
               "doc": "Return `{clip_id, selected_text, start_char, end_char}` for the active selection or cursor block."
             },
             {
               "name": "scroll_to_clip_id",
               "sig": "scroll_to_clip_id(self, clip_id)",
-              "start_line": 1571,
-              "end_line": 1589,
+              "start_line": 1603,
+              "end_line": 1621,
               "doc": "Move the cursor and scroll smoothly to the first fragment belonging to `clip_id`."
             },
             {
               "name": "_prompt_custom_silence_and_insert",
               "sig": "_prompt_custom_silence_and_insert(self)",
-              "start_line": 1591,
-              "end_line": 1602,
+              "start_line": 1623,
+              "end_line": 1634,
               "doc": ""
             },
             {
               "name": "keyPressEvent",
               "sig": "keyPressEvent(self, event)",
-              "start_line": 1604,
-              "end_line": 1677,
+              "start_line": 1636,
+              "end_line": 1721,
               "doc": ""
             },
             {
               "name": "createMimeDataFromSelection",
               "sig": "createMimeDataFromSelection(self)",
-              "start_line": 1682,
-              "end_line": 1695,
+              "start_line": 1726,
+              "end_line": 1739,
               "doc": ""
             },
             {
               "name": "insertFromMimeData",
               "sig": "insertFromMimeData(self, source)",
-              "start_line": 1697,
-              "end_line": 1718,
+              "start_line": 1741,
+              "end_line": 1762,
               "doc": ""
             },
             {
               "name": "active_audio_info",
               "sig": "active_audio_info(self)",
-              "start_line": 1723,
-              "end_line": 1737,
+              "start_line": 1767,
+              "end_line": 1781,
               "doc": ""
             },
             {
               "name": "_on_cursor_position_changed",
               "sig": "_on_cursor_position_changed(self)",
-              "start_line": 1739,
-              "end_line": 1740,
+              "start_line": 1783,
+              "end_line": 1784,
               "doc": ""
             },
             {
               "name": "update_clip_metadata",
               "sig": "update_clip_metadata(self, clip_id, *, track_role, speaker, pad_in, pad_out)",
-              "start_line": 1742,
-              "end_line": 1764,
+              "start_line": 1786,
+              "end_line": 1808,
               "doc": ""
             },
             {
               "name": "rename_speaker_all",
               "sig": "rename_speaker_all(self, old_speaker, new_speaker)",
-              "start_line": 1766,
-              "end_line": 1780,
+              "start_line": 1810,
+              "end_line": 1824,
               "doc": "Rename all audio clips matching `old_speaker` (or active clip if blank) to `new_speaker`."
             },
             {
               "name": "_prompt_rename_speaker",
               "sig": "_prompt_rename_speaker(self, clip_id, current_speaker)",
-              "start_line": 1782,
-              "end_line": 1793,
+              "start_line": 1826,
+              "end_line": 1837,
               "doc": ""
             },
             {
               "name": "contextMenuEvent",
               "sig": "contextMenuEvent(self, event)",
-              "start_line": 1795,
-              "end_line": 2119,
+              "start_line": 1839,
+              "end_line": 2163,
               "doc": ""
             }
           ]
@@ -2962,85 +2962,85 @@
         {
           "name": "_fmt_ts",
           "sig": "_fmt_ts(seconds)",
-          "start_line": 111,
-          "end_line": 118,
+          "start_line": 112,
+          "end_line": 119,
           "doc": ""
         },
         {
           "name": "_plain_narration_format",
           "sig": "_plain_narration_format(clip_id)",
-          "start_line": 121,
-          "end_line": 126,
+          "start_line": 122,
+          "end_line": 127,
           "doc": ""
         },
         {
           "name": "_apply_emphasis_to_char_format",
           "sig": "_apply_emphasis_to_char_format(fmt, *, bold, italic, underline, highlight)",
-          "start_line": 129,
-          "end_line": 149,
+          "start_line": 130,
+          "end_line": 150,
           "doc": ""
         },
         {
           "name": "_audio_word_format",
           "sig": "_audio_word_format(clip_id, word_idx, word_start, word_end)",
-          "start_line": 152,
-          "end_line": 164,
+          "start_line": 153,
+          "end_line": 165,
           "doc": ""
         },
         {
           "name": "_header_block_format",
           "sig": "_header_block_format()",
-          "start_line": 167,
-          "end_line": 171,
+          "start_line": 168,
+          "end_line": 172,
           "doc": ""
         },
         {
           "name": "_continuation_block_format",
           "sig": "_continuation_block_format()",
-          "start_line": 174,
-          "end_line": 178,
+          "start_line": 175,
+          "end_line": 179,
           "doc": ""
         },
         {
           "name": "_auto_paragraph_block_format",
           "sig": "_auto_paragraph_block_format()",
-          "start_line": 181,
-          "end_line": 185,
+          "start_line": 182,
+          "end_line": 186,
           "doc": ""
         },
         {
           "name": "_load_standard_paragraph_settings",
           "sig": "_load_standard_paragraph_settings()",
-          "start_line": 188,
-          "end_line": 205,
+          "start_line": 189,
+          "end_line": 206,
           "doc": "Read Standard Window's paragraph-break thresholds from QSettings (with safe defaults)."
         },
         {
           "name": "_silence_marker_format",
           "sig": "_silence_marker_format(clip_id, duration_sec)",
-          "start_line": 208,
-          "end_line": 222,
+          "start_line": 209,
+          "end_line": 223,
           "doc": ""
         },
         {
           "name": "_silence_block_format",
           "sig": "_silence_block_format()",
-          "start_line": 225,
-          "end_line": 229,
+          "start_line": 226,
+          "end_line": 230,
           "doc": ""
         },
         {
           "name": "_soft_cut_word_format",
           "sig": "_soft_cut_word_format(clip_id, word_idx, word_start, word_end)",
-          "start_line": 232,
-          "end_line": 248,
+          "start_line": 233,
+          "end_line": 249,
           "doc": ""
         },
         {
           "name": "_pause_badge_format",
           "sig": "_pause_badge_format(clip_id, gap_start, gap_end)",
-          "start_line": 251,
-          "end_line": 267,
+          "start_line": 252,
+          "end_line": 268,
           "doc": ""
         }
       ]
@@ -25371,7 +25371,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.12.18-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.19-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

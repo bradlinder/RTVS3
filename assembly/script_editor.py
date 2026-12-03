@@ -9,11 +9,12 @@ from __future__ import annotations
 import uuid
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from PySide6.QtCore import QByteArray, QMimeData, QRectF, QSettings, Qt, Signal
+from PySide6.QtCore import QByteArray, QMimeData, QRectF, QSettings, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QAction,
     QColor,
     QFont,
+    QKeySequence,
     QPainter,
     QTextBlockFormat,
     QTextCharFormat,
@@ -505,11 +506,15 @@ class StoryScriptDocumentEdit(QTextEdit):
         if added_word:
             self._spellchecker.add_words([added_word])
         if self._spell_highlighter is not None:
+            prev_rec = self._reconciling
+            self._reconciling = True
             try:
                 self._spell_highlighter.refresh_format()
                 self._spell_highlighter.rehighlight()
             except RuntimeError:
                 pass
+            finally:
+                self._reconciling = prev_rec
 
     def _is_non_editable_marker_pos(self, pos: int) -> bool:
         cf = self._char_format_at(pos)
@@ -663,7 +668,13 @@ class StoryScriptDocumentEdit(QTextEdit):
         self._search_sels = []
         self._refresh_extra_selections()
 
-    def highlight_playing_word(self, clip_id: Optional[str], source_sec: float) -> None:
+    def highlight_playing_word(
+        self,
+        clip_id: Optional[str],
+        source_sec: float,
+        *,
+        auto_scroll: bool = True,
+    ) -> None:
         """Highlight the currently spoken word during playback using a non-mutating ExtraSelection."""
         if not clip_id:
             if self._playing_word_sel is not None:
@@ -691,8 +702,8 @@ class StoryScriptDocumentEdit(QTextEdit):
                             sel.format.setBackground(QColor(88, 166, 255, 64))
                             self._playing_word_sel = sel
                             self._refresh_extra_selections()
-                            if self._follow_playhead:
-                                # Gently auto-scroll to keep the spoken word visible during playback
+                            if auto_scroll and self._follow_playhead:
+                                # Gently auto-scroll to keep the spoken word visible during active playback
                                 c_rect = self.cursorRect(cur)
                                 vp_rect = self.viewport().rect()
                                 if c_rect.top() < vp_rect.top() + 24 or c_rect.bottom() > vp_rect.bottom() - 24:
@@ -1140,10 +1151,22 @@ class StoryScriptDocumentEdit(QTextEdit):
             inserted_any = True
         cursor.setCharFormat(plain_fmt)
 
-    def load_clips(self, clips: Sequence[AssemblyClip], *, preserve_cursor_scroll: bool = False) -> None:
+    def load_clips(
+        self,
+        clips: Sequence[AssemblyClip],
+        *,
+        preserve_cursor_scroll: bool = False,
+        target_pos: Optional[int] = None,
+    ) -> None:
         sb = self.verticalScrollBar()
         saved_scroll = sb.value() if (preserve_cursor_scroll and sb is not None) else 0
-        saved_pos = self.textCursor().position() if preserve_cursor_scroll else 0
+        if target_pos is not None:
+            saved_pos = max(0, int(target_pos))
+        elif preserve_cursor_scroll:
+            cur_now = self.textCursor()
+            saved_pos = cur_now.selectionStart() if cur_now.hasSelection() else cur_now.position()
+        else:
+            saved_pos = 0
         self._hidden_silence_anchors = (
             capture_hidden_silence_anchors(clips) if not self._show_silence_markers else []
         )
@@ -1160,7 +1183,7 @@ class StoryScriptDocumentEdit(QTextEdit):
             cursor.setBlockFormat(_header_block_format())
             self._insert_clips_into_cursor(cursor, clips)
             cursor.endEditBlock()
-            if preserve_cursor_scroll:
+            if preserve_cursor_scroll or target_pos is not None:
                 end_cur = QTextCursor(self.document())
                 end_cur.movePosition(QTextCursor.MoveOperation.End)
                 cursor.setPosition(max(0, min(saved_pos, end_cur.position())))
@@ -1172,7 +1195,21 @@ class StoryScriptDocumentEdit(QTextEdit):
         reconciled = self.reconcile_to_clips()
         self._rebuild_header_entries(reconciled)
         if preserve_cursor_scroll and sb is not None:
+            try:
+                # Force Qt document layout so sb.maximum() is accurate before restoring scroll
+                self.document().documentLayout().documentSize()
+            except Exception:
+                pass
             sb.setValue(min(saved_scroll, sb.maximum()))
+            QTimer.singleShot(
+                0,
+                self,
+                lambda s_val=saved_scroll: (
+                    self.verticalScrollBar().setValue(min(s_val, self.verticalScrollBar().maximum()))
+                    if self.verticalScrollBar() is not None
+                    else None
+                ),
+            )
         self._on_cursor_position_changed()
 
     def insert_clips_at_cursor(self, clips: Sequence[AssemblyClip], cursor: Optional[QTextCursor] = None) -> None:
@@ -1473,7 +1510,7 @@ class StoryScriptDocumentEdit(QTextEdit):
         if not self._show_deleted_cuts and self._hidden_soft_cut_anchors:
             merged = reinterleave_hidden_soft_cuts(merged, self._hidden_soft_cut_anchors)
 
-        self.load_clips(merged, preserve_cursor_scroll=True)
+        self.load_clips(merged, preserve_cursor_scroll=True, target_pos=s_pos)
         self.silence_clips_committed.emit(merged, "Cut selected words")
         return True
 
@@ -1605,6 +1642,18 @@ class StoryScriptDocumentEdit(QTextEdit):
         key = event.key()
         mods = event.modifiers()
         if (mods & Qt.KeyboardModifier.ControlModifier) and not (mods & Qt.KeyboardModifier.AltModifier):
+            if event.matches(QKeySequence.StandardKey.Find) or (
+                key in (Qt.Key.Key_F, Qt.Key.Key_H) and not (mods & Qt.KeyboardModifier.ShiftModifier)
+            ):
+                main_win = self.window()
+                if hasattr(main_win, "open_find_replace"):
+                    main_win.open_find_replace()
+                    event.accept()
+                    return
+                if hasattr(main_win, "open_find_dialog"):
+                    main_win.open_find_dialog()
+                    event.accept()
+                    return
             if key == Qt.Key.Key_B:
                 self.toggle_selection_bold()
                 event.accept()
