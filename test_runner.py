@@ -58,6 +58,7 @@ from diagnostic_speaker_cleanup_tests import DiagnosticSpeakerCleanupTestsMixin
 from diagnostic_wordpress_tests import DiagnosticWordPressTestsMixin
 from diagnostics.youtube_import_cache_tests import DiagnosticYouTubeImportCacheTestsMixin
 from diagnostics.assembly_model_clipboard_tests import DiagnosticAssemblyModelClipboardTestsMixin
+from diagnostics.story_builder_ergonomics_tests import DiagnosticStoryBuilderErgonomicsTestsMixin
 
 
 # ---------------------------------------------------------------------------
@@ -75,6 +76,7 @@ class DiagnosticEngine(
     DiagnosticWordPressTestsMixin,
     DiagnosticYouTubeImportCacheTestsMixin,
     DiagnosticAssemblyModelClipboardTestsMixin,
+    DiagnosticStoryBuilderErgonomicsTestsMixin,
 ):
     """Executes tests across Core File Formats, Subtitle Generators, AI Runtimes,
     and Download Pipelines with optional progress reporting.
@@ -570,6 +572,11 @@ class DiagnosticEngine(
                 "Story Builder Model, Dual-Format Clipboard & .rtvs Serialization",
                 "Core Logic & File I/O",
                 "Validates Story Builder headless model, portable relative/absolute paths, missing-media relink, dual-format OS clipboard smart paste, and .rtvs project_type=assembly round-trip",
+            ),
+            DiagnosticItem(
+                "Story Builder Script Editor Ergonomics",
+                "Transcript & Speaker Management",
+                "Validates Story Builder offline spellcheck speaker/Glossary allowlisting, timing-preserving Find & Replace, Follow Playhead preference, and Font Size % scaling",
             ),
         ]
 

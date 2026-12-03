@@ -4,15 +4,18 @@ from __future__ import annotations
 import uuid
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 from PySide6.QtCore import QByteArray, QMimeData, QRectF, QSettings, Qt, Signal
-from PySide6.QtGui import QAction, QColor, QFont, QPainter, QTextBlockFormat, QTextCharFormat, QTextCursor, QTextFormat
+from PySide6.QtGui import QAction, QColor, QFont, QPainter, QTextBlockFormat, QTextCharFormat, QTextCursor, QTextDocument, QTextFormat
 from PySide6.QtWidgets import QInputDialog, QMenu, QTextEdit, QWidget
 from core_utils import get_active_theme_mode
 from speaker_palette import SpeakerColorAssigner
+from spellcheck_helper import OfflineSpellChecker, SpellIssue, ignore_word_for_session
+from spellcheck_widgets import SpellCheckHighlighter, add_word_to_glossary, register_spellcheck_refresh_hook
 from ui_window_helpers import get_adaptive_ibeam_cursor
 from .clipboard import RTVS_CLIP_MIME_TYPE, format_clips_as_plain_text, parse_clipboard_content, serialize_clips_payload
 from .model import DEFAULT_NARRATION_WPM, DEFAULT_SILENCE_DURATION, MIN_SILENCE_DURATION, SILENCE_DURATION_PRESETS, TRACK_ROLE_INTERVIEW, TRACK_ROLE_NARRATION, TRACK_ROLE_NAT_SOUND, VALID_TRACK_ROLES, AssemblyClip
 from .cut_pause_ops import DEFAULT_LONG_PAUSE_TARGET_SEC, DEFAULT_LONG_PAUSE_THRESHOLD_SEC, capture_hidden_soft_cut_anchors, compute_auto_paragraph_break_indices, detect_long_pauses_in_clip, reinterleave_hidden_soft_cuts
 from .preferences import parse_silence_duration_input
+from .script_ergonomics import DEFAULT_FONT_SCALE_PCT, clamp_font_scale_pct, collect_story_builder_allowlist_words, font_pt_for_scale
 from .silence_ops import capture_hidden_silence_anchors, format_silence_duration, format_silence_marker, reinterleave_hidden_silences
 from .trim_engine import ensure_clip_words, reconcile_runs_to_clips
 _ROLE_ACCENT_COLORS: Dict[str, QColor] = ...
@@ -49,6 +52,11 @@ def _soft_cut_word_format(clip_id: str, word_idx: int, word_start: float, word_e
 
 def _pause_badge_format(clip_id: str, gap_start: float, gap_end: float) -> QTextCharFormat:
     ...
+
+class StoryScriptSpellHighlighter(SpellCheckHighlighter):
+
+    def highlightBlock(self, text: str) -> None:
+        ...
 
 class StoryScriptDocumentEdit(QTextEdit):
     document_reconciled = ...
@@ -102,6 +110,30 @@ class StoryScriptDocumentEdit(QTextEdit):
     def set_narration_wpm(self, wpm: float) -> None:
         ...
 
+    def set_follow_playhead(self, enabled: bool) -> None:
+        ...
+
+    def set_font_scale_pct(self, scale_pct: int) -> int:
+        ...
+
+    def get_font_scale_pct(self) -> int:
+        ...
+
+    def _init_spellchecker(self) -> None:
+        ...
+
+    def refresh_spellcheck(self, main_window: Any=..., clips: Optional[Sequence[AssemblyClip]]=..., added_word: Optional[str]=...) -> None:
+        ...
+
+    def _is_non_editable_marker_pos(self, pos: int) -> bool:
+        ...
+
+    def _replace_spell_issue(self, block_pos: int, issue: SpellIssue, replacement: str) -> None:
+        ...
+
+    def active_search_match_index(self) -> int:
+        ...
+
     def set_preview_offsets(self, offsets: Sequence[Dict[str, Any]]) -> None:
         ...
 
@@ -117,7 +149,7 @@ class StoryScriptDocumentEdit(QTextEdit):
     def _apply_active_search_match(self) -> Tuple[int, int]:
         ...
 
-    def set_search_query(self, query: str) -> Tuple[int, int]:
+    def set_search_query(self, query: str, *, case_sensitive: bool=..., preserve_index: Optional[int]=...) -> Tuple[int, int]:
         ...
 
     def step_search_match(self, delta: int) -> Tuple[int, int]:

@@ -807,6 +807,8 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                     sb_payload["sb_full_transcript_new_window"] = live_widgets[
                         "sb_full_transcript_new_window_chk"
                     ].isChecked()
+                if "sb_follow_playhead_chk" in live_widgets:
+                    sb_payload["sb_follow_playhead"] = live_widgets["sb_follow_playhead_chk"].isChecked()
                 save_story_builder_prefs(sb_payload, settings_store=self.settings_store)
                 if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
                     if hasattr(self.story_builder_workspace, "apply_preferences"):

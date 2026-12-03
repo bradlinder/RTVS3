@@ -433,7 +433,19 @@ class PlaybackControllerMixin:
         return False
 
     def _toggle_follow_playhead(self):
-        """Toggle automatic timeline view scrolling following the audio playhead."""
+        """Toggle automatic timeline/script scrolling following the audio playhead."""
+        if (
+            getattr(self, "project_type", "standard") == "assembly"
+            and getattr(self, "story_builder_workspace", None) is not None
+        ):
+            sb = self.story_builder_workspace
+            cur = bool(sb.get_view_panel_states().get("follow_playhead", True))
+            sb.set_follow_playhead(not cur, persist=True)
+            if hasattr(self, "statusBar") and self.statusBar():
+                self.statusBar().showMessage(
+                    f"Follow Playhead: {'On' if not cur else 'Off'}", 1500
+                )
+            return
         self.follow_playhead = not getattr(self, "follow_playhead", True)
         if hasattr(self, "statusBar") and self.statusBar():
             self.statusBar().showMessage(

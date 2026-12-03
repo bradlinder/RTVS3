@@ -52,6 +52,7 @@ from spellcheck_helper import (
 
 _logger = logging.getLogger(__name__)
 _ACTIVE_CONTROLLERS: "weakref.WeakSet[SpellCheckController]" = weakref.WeakSet()
+_EXTRA_REFRESH_HOOKS: List[Any] = []
 
 try:
     from shiboken6 import isValid as _shiboken_is_valid
@@ -674,6 +675,22 @@ def attach_spellcheck(
     return controller
 
 
+def register_spellcheck_refresh_hook(callback: Any) -> None:
+    """Register a weakref-backed refresh callback invoked by `refresh_all_spellcheckers()`."""
+    if callback is None:
+        return
+    try:
+        ref = weakref.WeakMethod(callback) if hasattr(callback, "__self__") else weakref.ref(callback)
+    except TypeError:
+        return
+    for existing in list(_EXTRA_REFRESH_HOOKS):
+        if existing() is None:
+            _EXTRA_REFRESH_HOOKS.remove(existing)
+        elif existing() == callback:
+            return
+    _EXTRA_REFRESH_HOOKS.append(ref)
+
+
 def refresh_all_spellcheckers(main_window: Any = None, added_word: Optional[str] = None) -> None:
     """Re-sync Glossary/speaker allowlists and re-highlight every attached editor."""
     for controller in list(_ACTIVE_CONTROLLERS):
@@ -687,11 +704,30 @@ def refresh_all_spellcheckers(main_window: Any = None, added_word: Optional[str]
         except Exception:
             _logger.warning("Failed to refresh spellcheck controller", exc_info=True)
 
+    for ref in list(_EXTRA_REFRESH_HOOKS):
+        cb = ref()
+        if cb is None:
+            try:
+                _EXTRA_REFRESH_HOOKS.remove(ref)
+            except ValueError:
+                pass
+            continue
+        try:
+            cb(main_window=main_window, added_word=added_word)
+        except RuntimeError:
+            try:
+                _EXTRA_REFRESH_HOOKS.remove(ref)
+            except ValueError:
+                pass
+        except Exception:
+            _logger.warning("Failed to invoke spellcheck refresh hook", exc_info=True)
+
 
 __all__ = [
     "SpellCheckHighlighter",
     "SpellCheckController",
     "attach_spellcheck",
+    "register_spellcheck_refresh_hook",
     "refresh_all_spellcheckers",
     "add_word_to_glossary",
 ]

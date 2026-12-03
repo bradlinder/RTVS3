@@ -58,6 +58,9 @@ class UiMenusMixin:
     def _trigger_find(self) -> None:
         ...
 
+    def _trigger_replace(self) -> None:
+        ...
+
     def _trigger_find_next(self) -> None:
         ...
 

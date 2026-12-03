@@ -18,12 +18,19 @@ from PySide6.QtGui import (
     QTextBlockFormat,
     QTextCharFormat,
     QTextCursor,
+    QTextDocument,
     QTextFormat,
 )
 from PySide6.QtWidgets import QInputDialog, QMenu, QTextEdit, QWidget
 
 from core_utils import get_active_theme_mode
 from speaker_palette import SpeakerColorAssigner
+from spellcheck_helper import OfflineSpellChecker, SpellIssue, ignore_word_for_session
+from spellcheck_widgets import (
+    SpellCheckHighlighter,
+    add_word_to_glossary,
+    register_spellcheck_refresh_hook,
+)
 from ui_window_helpers import get_adaptive_ibeam_cursor
 from .clipboard import (
     RTVS_CLIP_MIME_TYPE,
@@ -51,6 +58,12 @@ from .cut_pause_ops import (
     reinterleave_hidden_soft_cuts,
 )
 from .preferences import parse_silence_duration_input
+from .script_ergonomics import (
+    DEFAULT_FONT_SCALE_PCT,
+    clamp_font_scale_pct,
+    collect_story_builder_allowlist_words,
+    font_pt_for_scale,
+)
 from .silence_ops import (
     capture_hidden_silence_anchors,
     format_silence_duration,
@@ -215,6 +228,39 @@ def _pause_badge_format(clip_id: str, gap_start: float, gap_end: float) -> QText
     return fmt
 
 
+class StoryScriptSpellHighlighter(SpellCheckHighlighter):
+    """Offline spellcheck highlighter that skips soft-cut, silence, and pause-badge spans."""
+
+    def highlightBlock(self, text: str) -> None:
+        if not text or self._spellchecker is None:
+            return
+        skip_ranges: List[Tuple[int, int]] = []
+        try:
+            block = self.currentBlock()
+            if block is not None and block.isValid():
+                blk_pos = block.position()
+                it = block.begin()
+                while not it.atEnd():
+                    frag = it.fragment()
+                    if frag.isValid():
+                        cf = frag.charFormat()
+                        if (
+                            bool(cf.property(PROP_IS_SOFT_CUT))
+                            or bool(cf.property(PROP_IS_SILENCE))
+                            or bool(cf.property(PROP_IS_PAUSE_BADGE))
+                        ):
+                            rel_s = max(0, frag.position() - blk_pos)
+                            skip_ranges.append((rel_s, rel_s + frag.length()))
+                    it += 1
+        except Exception:
+            skip_ranges = []
+
+        for issue in self._spellchecker.find_misspelled_spans(text):
+            if any(issue.start < rs_e and issue.end > rs_s for rs_s, rs_e in skip_ranges):
+                continue
+            self.setFormat(issue.start, issue.end - issue.start, self._misspelled_format)
+
+
 class StoryScriptDocumentEdit(QTextEdit):
     """Single-document Word-processor editor with inline painted [timestamp] Speaker headers."""
 
@@ -263,16 +309,22 @@ class StoryScriptDocumentEdit(QTextEdit):
         self._search_matches: List[Tuple[int, int]] = []
         self._search_index: int = -1
         self._narration_wpm: float = DEFAULT_NARRATION_WPM
+        self._follow_playhead: bool = True
+        self._font_scale_pct: int = DEFAULT_FONT_SCALE_PCT
+        self._spell_main_window: Any = None
+        self._spellchecker: Optional[OfflineSpellChecker] = None
+        self._spell_highlighter: Optional[StoryScriptSpellHighlighter] = None
 
         self.setAcceptRichText(False)
         self.viewport().setMouseTracking(True)
         self.viewport().setCursor(get_adaptive_ibeam_cursor())
-        self.setFont(QFont("Segoe UI", 11))
+        self.setFont(QFont("Segoe UI", font_pt_for_scale(self._font_scale_pct)))
         self.setStyleSheet("QTextEdit { padding: 4px 12px; line-height: 1.5; }")
         self.setPlaceholderText(
             "Type your narration script here, or copy quotes from another window and press Ctrl+V..."
         )
         self._apply_root_frame_margins()
+        self._init_spellchecker()
 
         self.document().contentsChanged.connect(self._on_contents_changed)
         self.cursorPositionChanged.connect(self._on_cursor_position_changed)
@@ -358,6 +410,92 @@ class StoryScriptDocumentEdit(QTextEdit):
         self._rebuild_header_entries(self.reconcile_to_clips())
         self.viewport().update()
 
+    def set_follow_playhead(self, enabled: bool) -> None:
+        self._follow_playhead = bool(enabled)
+
+    def set_font_scale_pct(self, scale_pct: int) -> int:
+        pct = clamp_font_scale_pct(scale_pct)
+        self._font_scale_pct = pct
+        f = self.font()
+        f.setPointSize(font_pt_for_scale(pct))
+        self.setFont(f)
+        self.viewport().update()
+        return pct
+
+    def get_font_scale_pct(self) -> int:
+        return int(self._font_scale_pct)
+
+    def _init_spellchecker(self) -> None:
+        try:
+            self._spellchecker = OfflineSpellChecker(main_window=self._spell_main_window)
+            self._spell_highlighter = StoryScriptSpellHighlighter(self.document(), self._spellchecker)
+            register_spellcheck_refresh_hook(self.refresh_spellcheck)
+        except Exception:
+            self._spellchecker = None
+            self._spell_highlighter = None
+
+    def refresh_spellcheck(
+        self,
+        main_window: Any = None,
+        clips: Optional[Sequence[AssemblyClip]] = None,
+        added_word: Optional[str] = None,
+    ) -> None:
+        if main_window is not None:
+            self._spell_main_window = main_window
+        if self._spellchecker is None:
+            return
+        win = self._spell_main_window
+        if win is None:
+            try:
+                win = self.window()
+            except Exception:
+                win = None
+        if win is not None:
+            self._spellchecker.refresh_from_window(win)
+        extra_speakers: List[str] = [
+            str(m.get("speaker") or "")
+            for m in self._clip_meta.values()
+            if isinstance(m, dict) and m.get("speaker")
+        ]
+        allow_words = collect_story_builder_allowlist_words(clips=clips, extra_speakers=extra_speakers)
+        if allow_words:
+            self._spellchecker.add_words(allow_words)
+        if added_word:
+            self._spellchecker.add_words([added_word])
+        if self._spell_highlighter is not None:
+            try:
+                self._spell_highlighter.rehighlight()
+            except RuntimeError:
+                pass
+
+    def _is_non_editable_marker_pos(self, pos: int) -> bool:
+        cf = self._char_format_at(pos)
+        if cf is None:
+            return False
+        return bool(
+            cf.property(PROP_IS_SOFT_CUT)
+            or cf.property(PROP_IS_SILENCE)
+            or cf.property(PROP_IS_PAUSE_BADGE)
+        )
+
+    def _replace_spell_issue(self, block_pos: int, issue: SpellIssue, replacement: str) -> None:
+        abs_start = int(block_pos) + int(issue.start)
+        abs_end = int(block_pos) + int(issue.end)
+        orig_fmt = self._char_format_at(abs_start)
+        cur = QTextCursor(self.document())
+        cur.beginEditBlock()
+        cur.setPosition(abs_start)
+        cur.setPosition(abs_end, QTextCursor.MoveMode.KeepAnchor)
+        if orig_fmt is not None:
+            cur.insertText(replacement, orig_fmt)
+        else:
+            cur.insertText(replacement)
+        cur.endEditBlock()
+        self.setTextCursor(cur)
+
+    def active_search_match_index(self) -> int:
+        return int(self._search_index)
+
     def set_preview_offsets(self, offsets: Sequence[Dict[str, Any]]) -> None:
         self._preview_offset_map = {
             str(o["clip_id"]): (float(o["timeline_start"]), float(o["timeline_end"]))
@@ -433,19 +571,35 @@ class StoryScriptDocumentEdit(QTextEdit):
 
         return (self._search_index + 1, total)
 
-    def set_search_query(self, query: str) -> Tuple[int, int]:
+    def set_search_query(
+        self,
+        query: str,
+        *,
+        case_sensitive: bool = False,
+        preserve_index: Optional[int] = None,
+    ) -> Tuple[int, int]:
         q = str(query or "").strip()
         if not q:
             self.clear_search()
             return (0, 0)
         doc = self.document()
+        flags = QTextDocument.FindFlag.FindCaseSensitively if case_sensitive else QTextDocument.FindFlag(0)
         matches: List[Tuple[int, int]] = []
-        cur = doc.find(q)
+        cur = doc.find(q, 0, flags)
         while not cur.isNull():
-            matches.append((cur.selectionStart(), cur.selectionEnd()))
-            cur = doc.find(q, cur.selectionEnd())
+            m_start, m_end = cur.selectionStart(), cur.selectionEnd()
+            if m_end <= m_start:
+                break
+            if not self._is_non_editable_marker_pos(m_start):
+                matches.append((m_start, m_end))
+            cur = doc.find(q, m_end, flags)
         self._search_matches = matches
-        self._search_index = 0 if matches else -1
+        if not matches:
+            self._search_index = -1
+        elif preserve_index is not None:
+            self._search_index = max(0, min(len(matches) - 1, int(preserve_index)))
+        else:
+            self._search_index = 0
         return self._apply_active_search_match()
 
     def step_search_match(self, delta: int) -> Tuple[int, int]:
@@ -490,12 +644,13 @@ class StoryScriptDocumentEdit(QTextEdit):
                             sel.format.setFontUnderline(True)
                             self._playing_word_sel = sel
                             self._refresh_extra_selections()
-                            # Gently auto-scroll to keep the spoken word visible during playback
-                            c_rect = self.cursorRect(cur)
-                            vp_rect = self.viewport().rect()
-                            if c_rect.top() < vp_rect.top() + 24 or c_rect.bottom() > vp_rect.bottom() - 24:
-                                sb = self.verticalScrollBar()
-                                sb.setValue(sb.value() + c_rect.center().y() - vp_rect.center().y())
+                            if self._follow_playhead:
+                                # Gently auto-scroll to keep the spoken word visible during playback
+                                c_rect = self.cursorRect(cur)
+                                vp_rect = self.viewport().rect()
+                                if c_rect.top() < vp_rect.top() + 24 or c_rect.bottom() > vp_rect.bottom() - 24:
+                                    sb = self.verticalScrollBar()
+                                    sb.setValue(sb.value() + c_rect.center().y() - vp_rect.center().y())
                             return
                 it += 1
             block = block.next()
@@ -1455,6 +1610,62 @@ class StoryScriptDocumentEdit(QTextEdit):
                         menu.addAction(trim_p_act)
                         menu.addAction(batch_p_act)
                         menu.addSeparator()
+            elif (
+                self._spellchecker is not None
+                and not (click_cf is not None and bool(click_cf.property(PROP_IS_SILENCE)))
+            ):
+                block = click_cur.block()
+                if block.isValid():
+                    pos_in_blk = click_pos - block.position()
+                    spell_issue = self._spellchecker.find_issue_at(block.text(), pos_in_blk)
+                    if spell_issue is not None:
+                        first_act = menu.actions()[0] if menu.actions() else None
+                        spell_actions: List[QAction] = []
+                        suggestions = self._spellchecker.get_suggestions(spell_issue.word, max_suggestions=5)
+                        if suggestions:
+                            bold_font = QFont(menu.font())
+                            bold_font.setBold(True)
+                            for sug in suggestions:
+                                s_act = QAction(sug, menu)
+                                s_act.setFont(bold_font)
+                                s_act.triggered.connect(
+                                    lambda _chk=False, bp=block.position(), iss=spell_issue, rep=sug: (
+                                        self._replace_spell_issue(bp, iss, rep)
+                                    )
+                                )
+                                spell_actions.append(s_act)
+                        else:
+                            no_sug = QAction("No spelling suggestions", menu)
+                            no_sug.setEnabled(False)
+                            spell_actions.append(no_sug)
+
+                        def _add_to_gloss(_chk: bool = False, w: str = spell_issue.word) -> None:
+                            add_word_to_glossary(w, main_window=main_win)
+                            self.refresh_spellcheck(main_window=main_win, added_word=w)
+
+                        def _ignore_word(_chk: bool = False, w: str = spell_issue.word) -> None:
+                            ignore_word_for_session(w)
+                            self.refresh_spellcheck(main_window=main_win)
+
+                        add_gl_act = QAction(f'Add "{spell_issue.word}" to Glossary', menu)
+                        add_gl_act.triggered.connect(_add_to_gloss)
+                        ign_act = QAction(f'Ignore "{spell_issue.word}" (This Session)', menu)
+                        ign_act.triggered.connect(_ignore_word)
+
+                        if first_act is not None:
+                            for act in spell_actions:
+                                menu.insertAction(first_act, act)
+                            menu.insertSeparator(first_act)
+                            menu.insertAction(first_act, add_gl_act)
+                            menu.insertAction(first_act, ign_act)
+                            menu.insertSeparator(first_act)
+                        else:
+                            for act in spell_actions:
+                                menu.addAction(act)
+                            menu.addSeparator()
+                            menu.addAction(add_gl_act)
+                            menu.addAction(ign_act)
+                            menu.addSeparator()
         if header_entry is None and cur.hasSelection() and hasattr(main_win, "add_to_glossary"):
             sel_txt = cur.selectedText().replace("\u2029", " ").strip()
             if sel_txt:

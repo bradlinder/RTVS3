@@ -180,6 +180,11 @@ class UiMenusMixin:
                     self.toggle_sb_long_pauses_action.blockSignals(False)
                 if hasattr(self, "shorten_sb_long_pauses_action"):
                     self.shorten_sb_long_pauses_action.setVisible(True)
+                if hasattr(self, "toggle_sb_follow_playhead_action"):
+                    self.toggle_sb_follow_playhead_action.blockSignals(True)
+                    self.toggle_sb_follow_playhead_action.setVisible(True)
+                    self.toggle_sb_follow_playhead_action.setChecked(bool(states.get("follow_playhead", True)))
+                    self.toggle_sb_follow_playhead_action.blockSignals(False)
                 if hasattr(self, "show_waveform_action"):
                     self.show_waveform_action.blockSignals(True)
                     self.show_waveform_action.setChecked(bool(states["waveform"]))
@@ -230,6 +235,8 @@ class UiMenusMixin:
                     self.toggle_sb_long_pauses_action.setVisible(False)
                 if hasattr(self, "shorten_sb_long_pauses_action"):
                     self.shorten_sb_long_pauses_action.setVisible(False)
+                if hasattr(self, "toggle_sb_follow_playhead_action"):
+                    self.toggle_sb_follow_playhead_action.setVisible(False)
                 if hasattr(self, "show_waveform_action"):
                     self.show_waveform_action.blockSignals(True)
                     self.show_waveform_action.setChecked(bool(getattr(self, "timeline_show_waveform", True)))
@@ -272,6 +279,12 @@ class UiMenusMixin:
     def _trigger_find(self) -> None:
         if self._is_assembly_mode():
             self.story_builder_workspace.open_find_bar()
+        else:
+            self.open_find_dialog()
+
+    def _trigger_replace(self) -> None:
+        if self._is_assembly_mode():
+            self.story_builder_workspace.open_find_replace_bar()
         else:
             self.open_find_dialog()
 
@@ -517,6 +530,12 @@ class UiMenusMixin:
         self.find_action = find_act
         edit_menu.addAction(find_act)
 
+        replace_act = QAction("&Replace...", self)
+        replace_act.setShortcut(platform_seq("Ctrl+H"))
+        replace_act.triggered.connect(self._trigger_replace)
+        self.replace_action = replace_act
+        edit_menu.addAction(replace_act)
+
         find_next_act = QAction("Find &Next", self)
         find_next_act.setShortcut(platform_seq("Ctrl+G"))
         find_next_act.triggered.connect(self._trigger_find_next)
@@ -648,6 +667,21 @@ class UiMenusMixin:
             )
         )
         view_menu.addAction(self.shorten_sb_long_pauses_action)
+
+        self.toggle_sb_follow_playhead_action = QAction("Follow Play&head (Auto-Scroll)", self, checkable=True)
+        self.toggle_sb_follow_playhead_action.setChecked(True)
+        self.toggle_sb_follow_playhead_action.setVisible(False)
+        self.toggle_sb_follow_playhead_action.setToolTip(
+            "Automatically scroll the Story Builder script editor to follow playback"
+        )
+        self.toggle_sb_follow_playhead_action.toggled.connect(
+            lambda checked: (
+                self.story_builder_workspace.set_view_panel_visible("follow_playhead", bool(checked), persist=True)
+                if self._is_assembly_mode()
+                else None
+            )
+        )
+        view_menu.addAction(self.toggle_sb_follow_playhead_action)
 
         view_menu.addSeparator()
 

@@ -42,6 +42,8 @@ STORY_BUILDER_PREF_DEFAULTS: Dict[str, Any] = {
     "sb_view_inspector": True,
     "sb_view_source_bin": False,
     "sb_view_waveform": True,
+    "sb_follow_playhead": True,
+    "sb_font_scale_pct": 100,
 }
 
 
@@ -176,13 +178,20 @@ def load_story_builder_prefs(settings_store: Any = None) -> Dict[str, Any]:
         "sb_view_inspector": _to_bool(store.value("sb_view_inspector", d["sb_view_inspector"]), d["sb_view_inspector"]),
         "sb_view_source_bin": _to_bool(store.value("sb_view_source_bin", d["sb_view_source_bin"]), d["sb_view_source_bin"]),
         "sb_view_waveform": _to_bool(store.value("sb_view_waveform", d["sb_view_waveform"]), d["sb_view_waveform"]),
+        "sb_follow_playhead": _to_bool(store.value("sb_follow_playhead", d["sb_follow_playhead"]), d["sb_follow_playhead"]),
+        "sb_font_scale_pct": _to_int(
+            store.value("sb_font_scale_pct", d["sb_font_scale_pct"]),
+            d["sb_font_scale_pct"],
+            75,
+            250,
+        ),
     }
 
 
 def save_story_builder_prefs(prefs: Dict[str, Any], settings_store: Any = None) -> Dict[str, Any]:
     """Validate and persist Story Builder preferences to QSettings."""
     store = _get_store(settings_store)
-    merged = dict(STORY_BUILDER_PREF_DEFAULTS)
+    merged = load_story_builder_prefs(store)
     for k in STORY_BUILDER_PREF_DEFAULTS:
         if k in prefs:
             merged[k] = prefs[k]
@@ -215,10 +224,21 @@ def set_story_builder_view_pref(key: str, visible: bool, settings_store: Any = N
         "sb_show_deleted_cuts",
         "sb_show_long_pauses",
         "sb_delete_replace_with_silence",
+        "sb_follow_playhead",
     ):
         return val
     store = _get_store(settings_store)
     store.setValue(key, "true" if val else "false")
+    if hasattr(store, "sync"):
+        store.sync()
+    return val
+
+
+def set_story_builder_font_scale_pct(scale_pct: int, settings_store: Any = None) -> int:
+    """Validate and persist the Story Builder script font scale percentage."""
+    val = _to_int(scale_pct, STORY_BUILDER_PREF_DEFAULTS["sb_font_scale_pct"], 75, 250)
+    store = _get_store(settings_store)
+    store.setValue("sb_font_scale_pct", val)
     if hasattr(store, "sync"):
         store.sync()
     return val
@@ -244,5 +264,6 @@ __all__ = [
     "save_story_builder_prefs",
     "reset_story_builder_prefs",
     "set_story_builder_view_pref",
+    "set_story_builder_font_scale_pct",
     "side_by_side_left_fraction",
 ]

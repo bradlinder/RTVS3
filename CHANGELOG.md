@@ -1,5 +1,16 @@
 # Changelog
 
+## v3.12.14-beta
+- **Milestone 4.10 — Story Builder Script Editor Ergonomics (`assembly/script_ergonomics.py`, `assembly/script_editor.py`, `assembly/canvas_widget.py`, `assembly/preferences.py`, `spellcheck_widgets.py`, `ui_menus.py`, `playback_controller.py`, `preferences_tab_story_builder.py`, `preferences_dialog.py`, `preferences_reset.py`)**:
+  - **Inline Offline Spellcheck & Glossary Integration**: Added `StoryScriptSpellHighlighter` on `StoryScriptDocumentEdit` (skipping soft-cut, silence, and pause-badge spans), attached offline spellchecking to the Story Builder title input, prepended bold spelling suggestions (preserving audio word timestamps), `Add "<word>" to Glossary`, and `Ignore "<word>" (This Session)` to the script right-click menu, and synchronized Glossary + Story Builder speaker allowlists via `register_spellcheck_refresh_hook()`.
+  - **Collapsible Inline Find & Replace (`Ctrl+H`)**: Extended the Story Builder script search strip with a collapsible **Replace / Replace All** bar (plus **Match Case** toggle and `Edit → Replace...` `Ctrl+H` routing) powered by headless timing-preserving clip replacement (`assembly/script_ergonomics.py`) backed by atomic `QUndoStack` commits while leaving silence markers and soft-cuts untouched.
+  - **Follow Playhead & Font Size `%` Controls**: Added a persisted **Follow Playhead** auto-scroll toggle (`sb_follow_playhead`, synced across the script bar, `View` menu, `Ctrl+F12` shortcut, and `Preferences → Story Builder`) and a compact **Font Size `%`** dropdown (`80%`–`200%`, `sb_font_scale_pct`) bidirectionally synced with `Ctrl++` / `Ctrl+-` / `Ctrl+0` (and updated `save_story_builder_prefs()` to preserve existing view/font keys on partial preference saves).
+
+## v3.12.13-beta
+- **Milestone 4.9 Export Dialog & Cached-PCM Loudness Preview Fixes (`assembly/export_dialog.py`, `assembly/streaming_player.py`)**:
+  - **Story Builder Export Dialog Fix (`assembly/export_dialog.py`)**: Fixed undefined `project`/`base_dir` references in `StoryBuilderExportDialog._build_ui()` (`self._project`/`self._base_dir`) and hid `room_tone_note` when non-audio export formats are selected.
+  - **Live LUFS Preview on Cached PCM Clips (`assembly/streaming_player.py`)**: Applied `per_file_gain_db` (`apply_gain_db_pcm16`) on the `StreamingTimelineBuffer._prefetch_loop()` cached-PCM fast path so clips already in the preview cache reflect live Target LUFS leveling.
+
 ## v3.12.12-beta
 - **Milestone 4.9 — Broadcast Audio Polish: Room Tone Fill & Loudness Normalization (`assembly/audio_polish.py`, `assembly/model.py`, `assembly/streaming_player.py`, `assembly/preview_renderer.py`, `assembly/exporter.py`, `assembly/background_worker.py`, `assembly/export_dialog.py`, `assembly/canvas_widget.py`)**:
   - **Room Tone Fill**: Added headless crossfaded PCM16 room-tone looping (`synthesize_room_tone_loop_pcm16`) and FFmpeg `aloop` filter generation (`build_room_tone_ffmpeg_filter`), portable `.rtvs` persistence on `AssemblyProject.room_tone`, timeline right-click **Capture Room Tone Sample Here**, and **Audio Polish** menu controls (**Capture Room Tone**, **Use Room Tone Fill for Pauses**, **Clear Room Tone Sample**)—replacing digital-zero (`-∞ dBFS`) dropouts with natural room tone in both streaming preview and rough-cut exports.

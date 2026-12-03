@@ -39,6 +39,7 @@ from core_utils import get_active_theme_mode
 from prs_shared import ffmpeg_path, platform_seq
 from shortcuts.schema import format_sequence_display
 from speaker_palette import SpeakerColorAssigner
+from spellcheck_widgets import attach_spellcheck
 from timeline_widgets import TimelineWidget
 from transcript_story import Story
 from .clipboard import paste_clips_from_clipboard
@@ -59,6 +60,7 @@ from .model import (
 from .preferences import (
     load_story_builder_prefs,
     parse_silence_duration_input,
+    set_story_builder_font_scale_pct,
     set_story_builder_view_pref,
 )
 from .preview_renderer import (
@@ -67,6 +69,16 @@ from .preview_renderer import (
     resolve_playable_preview_segments,
 )
 from .script_editor import StoryScriptDocumentEdit
+from .script_ergonomics import (
+    DEFAULT_FONT_SCALE_PCT,
+    FONT_SCALE_PRESETS,
+    clamp_font_scale_pct,
+    format_font_scale_label,
+    parse_font_scale_label,
+    replace_all_in_clips,
+    replace_occurrence_in_clips,
+    step_font_scale_pct,
+)
 from .silence_ops import (
     format_silence_duration,
     insert_silence_at_timeline_time,
@@ -213,6 +225,10 @@ class StoryBuilderWorkspace(QWidget):
         self.title_input = QLineEdit(self)
         self.title_input.setPlaceholderText("Untitled Story")
         self.title_input.textEdited.connect(self._on_title_edited)
+        try:
+            self._title_spellcheck = attach_spellcheck(self.title_input, main_window=self.window())
+        except Exception:
+            self._title_spellcheck = None
 
         self.runtime_label = QLabel("Total Runtime: 00:00.0", self)
         self.runtime_label.setStyleSheet("font-weight: 600; padding: 2px 8px;")
@@ -463,6 +479,12 @@ class StoryBuilderWorkspace(QWidget):
         self.find_count_label = QLabel("0 / 0", self.script_pane)
         self.find_count_label.setMinimumWidth(36)
 
+        self.replace_toggle_btn = QPushButton("Replace", self.script_pane)
+        self.replace_toggle_btn.setCheckable(True)
+        self.replace_toggle_btn.setChecked(False)
+        self.replace_toggle_btn.setToolTip("Show or hide inline Find and Replace bar (Ctrl+H)")
+        self.replace_toggle_btn.toggled.connect(self._on_replace_bar_toggled)
+
         self.show_silence_markers_cb = QCheckBox("Silence", self.script_pane)
         self.show_silence_markers_cb.setToolTip("Show or hide inline [0.5s silence] markers in the script")
         self.show_silence_markers_cb.setChecked(True)
@@ -490,16 +512,77 @@ class StoryBuilderWorkspace(QWidget):
         self.show_source_times_cb.setChecked(False)
         self.show_source_times_cb.toggled.connect(self._on_toggle_source_times)
 
+        self.follow_playhead_cb = QCheckBox("Follow Playhead", self.script_pane)
+        self.follow_playhead_cb.setToolTip(
+            "Auto-scroll the script to keep the active spoken word visible during playback"
+        )
+        self.follow_playhead_cb.setChecked(True)
+        self.follow_playhead_cb.toggled.connect(
+            lambda checked: self.set_view_panel_visible("follow_playhead", bool(checked), persist=True)
+        )
+
+        self.font_size_combo = QComboBox(self.script_pane)
+        for pct in FONT_SCALE_PRESETS:
+            self.font_size_combo.addItem(format_font_scale_label(pct), pct)
+        self.font_size_combo.setCurrentText(format_font_scale_label(DEFAULT_FONT_SCALE_PCT))
+        self.font_size_combo.setToolTip("Script font size (Ctrl++ / Ctrl+- / Ctrl+0)")
+        self.font_size_combo.setMinimumWidth(68)
+        self.font_size_combo.currentTextChanged.connect(self._on_font_size_combo_changed)
+
         script_search_row.addWidget(self.find_input)
         script_search_row.addWidget(self.find_prev_btn)
         script_search_row.addWidget(self.find_next_btn)
         script_search_row.addWidget(self.find_count_label)
+        script_search_row.addWidget(self.replace_toggle_btn)
         script_search_row.addStretch(1)
         script_search_row.addWidget(self.show_silence_markers_cb)
         script_search_row.addWidget(self.show_long_pauses_cb)
         script_search_row.addWidget(self.show_deleted_cuts_cb)
         script_search_row.addWidget(self.show_source_times_cb)
+        script_search_row.addWidget(self.follow_playhead_cb)
+        script_search_row.addWidget(self.font_size_combo)
         script_pane_layout.addLayout(script_search_row)
+
+        # Collapsible inline Find & Replace bar (Ctrl+H)
+        self.replace_row_widget = QWidget(self.script_pane)
+        replace_row = QHBoxLayout(self.replace_row_widget)
+        replace_row.setContentsMargins(0, 0, 0, 0)
+        replace_row.setSpacing(6)
+
+        replace_lbl = QLabel("Replace:", self.replace_row_widget)
+        self.replace_input = QLineEdit(self.replace_row_widget)
+        self.replace_input.setPlaceholderText("Replace with...")
+        self.replace_input.setClearButtonEnabled(True)
+        self.replace_input.setMaximumWidth(240)
+        self.replace_input.returnPressed.connect(self.replace_current_in_script)
+
+        self.replace_one_btn = QPushButton("Replace", self.replace_row_widget)
+        self.replace_one_btn.setToolTip("Replace current match and move to next (Ctrl+Z undoes)")
+        self.replace_one_btn.clicked.connect(lambda _chk=False: self.replace_current_in_script())
+
+        self.replace_all_btn = QPushButton("Replace All", self.replace_row_widget)
+        self.replace_all_btn.setToolTip("Replace all matches across the script in one undo step (Ctrl+Z undoes)")
+        self.replace_all_btn.clicked.connect(lambda _chk=False: self.replace_all_in_script())
+
+        self.replace_case_cb = QCheckBox("Match Case", self.replace_row_widget)
+        self.replace_case_cb.setChecked(False)
+        self.replace_case_cb.toggled.connect(lambda _checked: self._on_search_text_changed(self.find_input.text()))
+
+        self.replace_status_label = QLabel("", self.replace_row_widget)
+
+        self.replace_close_btn = QPushButton("Close", self.replace_row_widget)
+        self.replace_close_btn.setToolTip("Hide Find and Replace bar (Esc)")
+        self.replace_close_btn.clicked.connect(lambda _chk=False: self.set_replace_bar_visible(False))
+
+        replace_row.addWidget(replace_lbl)
+        replace_row.addWidget(self.replace_input)
+        replace_row.addWidget(self.replace_one_btn)
+        replace_row.addWidget(self.replace_all_btn)
+        replace_row.addWidget(self.replace_case_cb)
+        replace_row.addWidget(self.replace_status_label, 1)
+        replace_row.addWidget(self.replace_close_btn)
+        script_pane_layout.addWidget(self.replace_row_widget)
+        self.replace_row_widget.setVisible(False)
 
         self.script_editor = StoryScriptDocumentEdit(self.script_pane)
         self.script_editor.document_reconciled.connect(self._on_document_reconciled)
@@ -714,6 +797,8 @@ class StoryBuilderWorkspace(QWidget):
         try:
             self.title_input.setText(self._project.title)
             self.find_input.clear()
+            self.replace_input.clear()
+            self.set_replace_bar_visible(False)
             self.find_count_label.setText("0 / 0")
             self.show_source_times_cb.setChecked(bool(self._sb_prefs.get("sb_default_show_source_times", False)))
             self.script_editor.set_narration_wpm(self._project.narration_wpm)
@@ -726,6 +811,7 @@ class StoryBuilderWorkspace(QWidget):
         self._refresh_source_list()
         self._update_runtime_and_missing_indicators()
         self._sync_audio_polish_to_player()
+        self.refresh_spellcheck()
         self.script_editor.setFocus()
         self.schedule_preview_render(delay_ms=100)
 
@@ -762,10 +848,11 @@ class StoryBuilderWorkspace(QWidget):
             "silence_markers": bool(getattr(self.script_editor, "_show_silence_markers", True)),
             "deleted_cuts": bool(getattr(self.script_editor, "_show_deleted_cuts", False)),
             "long_pauses": bool(getattr(self.script_editor, "_show_long_pauses", True)),
+            "follow_playhead": bool(getattr(self.script_editor, "_follow_playhead", True)),
         }
 
     def set_view_panel_visible(self, panel_key: str, visible: bool, *, persist: bool = True) -> None:
-        """Show or hide a Story Builder panel (`timeline`, `transport`, `inspector`, `source_bin`, `waveform`, `silence_markers`)."""
+        """Show or hide a Story Builder panel (`timeline`, `transport`, `inspector`, `source_bin`, `waveform`, `silence_markers`, `deleted_cuts`, `long_pauses`, `follow_playhead`)."""
         v = bool(visible)
         pref_key = None
         if panel_key == "timeline":
@@ -807,6 +894,12 @@ class StoryBuilderWorkspace(QWidget):
             self.show_long_pauses_cb.setChecked(v)
             self.show_long_pauses_cb.blockSignals(False)
             pref_key = "sb_show_long_pauses"
+        elif panel_key == "follow_playhead":
+            self.script_editor.set_follow_playhead(v)
+            self.follow_playhead_cb.blockSignals(True)
+            self.follow_playhead_cb.setChecked(v)
+            self.follow_playhead_cb.blockSignals(False)
+            pref_key = "sb_follow_playhead"
         else:
             return
 
@@ -831,6 +924,10 @@ class StoryBuilderWorkspace(QWidget):
         self.set_view_panel_visible(
             "long_pauses", bool(self._sb_prefs.get("sb_show_long_pauses", True)), persist=False
         )
+        self.set_view_panel_visible(
+            "follow_playhead", bool(self._sb_prefs.get("sb_follow_playhead", True)), persist=False
+        )
+        self.set_script_font_scale_pct(int(self._sb_prefs.get("sb_font_scale_pct", DEFAULT_FONT_SCALE_PCT)), persist=False)
 
     def _on_title_edited(self, text: str) -> None:
         if self._syncing:
@@ -1091,6 +1188,7 @@ class StoryBuilderWorkspace(QWidget):
         if self._syncing or not self._active_clip_id:
             return
         self.script_editor.update_clip_metadata(self._active_clip_id, speaker=text)
+        self.refresh_spellcheck()
 
     def _on_ctx_padding_changed(self, _val: float) -> None:
         if self._syncing or not self._active_clip_id:
@@ -1145,14 +1243,66 @@ class StoryBuilderWorkspace(QWidget):
             return
         new_clips, desc = res
         self.commit_clips_edit(new_clips, desc, immediate_render=False)
+        self.refresh_spellcheck()
+
+    def refresh_spellcheck(self) -> None:
+        """Synchronize Story Builder title and script offline spellcheckers with Glossary & project speakers."""
+        win = self.window()
+        if self._title_spellcheck is not None:
+            try:
+                self._title_spellcheck.refresh(main_window=win)
+                from .script_ergonomics import collect_story_builder_allowlist_words
+                sb_speakers = collect_story_builder_allowlist_words(clips=self._project.clips)
+                if sb_speakers and getattr(self._title_spellcheck, "spellchecker", None) is not None:
+                    self._title_spellcheck.spellchecker.add_words(sb_speakers)
+                    self._title_spellcheck.refresh(main_window=win)
+            except Exception:
+                pass
+        self.script_editor.refresh_spellcheck(main_window=win, clips=self._project.clips)
 
     def open_find_bar(self) -> None:
         self.find_input.setFocus()
         self.find_input.selectAll()
 
+    def set_replace_bar_visible(self, visible: bool) -> None:
+        show = bool(visible)
+        self.replace_row_widget.setVisible(show)
+        self.replace_toggle_btn.blockSignals(True)
+        self.replace_toggle_btn.setChecked(show)
+        self.replace_toggle_btn.blockSignals(False)
+        if not show:
+            self.replace_status_label.setText("")
+
+    def _on_replace_bar_toggled(self, checked: bool) -> None:
+        self.set_replace_bar_visible(bool(checked))
+        if checked:
+            if not self.find_input.text().strip():
+                self.find_input.setFocus()
+            else:
+                self.replace_input.setFocus()
+                self.replace_input.selectAll()
+
+    def open_find_replace_bar(self) -> None:
+        """Reveal inline Find & Replace bar (Ctrl+H) and pre-fill selected script text if any."""
+        self.set_replace_bar_visible(True)
+        cur = self.script_editor.textCursor()
+        if cur.hasSelection():
+            sel_txt = cur.selectedText().replace("\u2029", " ").strip()
+            if sel_txt and "\n" not in sel_txt and len(sel_txt) <= 120:
+                self.find_input.setText(sel_txt)
+        if self.find_input.text().strip():
+            self.replace_input.setFocus()
+            self.replace_input.selectAll()
+        else:
+            self.find_input.setFocus()
+            self.find_input.selectAll()
+
     def _on_search_text_changed(self, text: str) -> None:
-        cur_idx, total = self.script_editor.set_search_query(text)
+        case_sensitive = bool(self.replace_case_cb.isChecked())
+        cur_idx, total = self.script_editor.set_search_query(text, case_sensitive=case_sensitive)
         self.find_count_label.setText(f"{cur_idx} / {total}")
+        if not str(text or "").strip():
+            self.replace_status_label.setText("")
 
     def _on_search_return_pressed(self) -> None:
         """Exit the search box on Enter and focus the timeline so Space toggles play/pause."""
@@ -1171,6 +1321,75 @@ class StoryBuilderWorkspace(QWidget):
         self.find_count_label.setText(f"{cur_idx} / {total}")
         return total > 0
 
+    def replace_current_in_script(self) -> bool:
+        """Replace the currently highlighted search match via atomic QUndoStack commit."""
+        query = self.find_input.text().strip()
+        if not query:
+            self.replace_status_label.setText("Enter search text first")
+            return False
+        case_sensitive = bool(self.replace_case_cb.isChecked())
+        self.flush_pending_text_undo()
+        match_idx = self.script_editor.active_search_match_index()
+        if match_idx < 0:
+            cur_idx, total = self.script_editor.set_search_query(query, case_sensitive=case_sensitive)
+            self.find_count_label.setText(f"{cur_idx} / {total}")
+            if total == 0:
+                self.replace_status_label.setText("No matches found")
+                return False
+            match_idx = self.script_editor.active_search_match_index()
+
+        replacement = self.replace_input.text()
+        new_clips, did_replace = replace_occurrence_in_clips(
+            self._project.clips,
+            query,
+            replacement,
+            max(0, match_idx),
+            case_sensitive=case_sensitive,
+        )
+        if not did_replace:
+            self.replace_status_label.setText("No matches found")
+            return False
+
+        self.commit_clips_edit(new_clips, f"Replace '{query}' with '{replacement}'", immediate_render=False)
+        cur_idx, total = self.script_editor.set_search_query(
+            query,
+            case_sensitive=case_sensitive,
+            preserve_index=match_idx,
+        )
+        self.find_count_label.setText(f"{cur_idx} / {total}")
+        self.replace_status_label.setText("Replaced 1 occurrence")
+        return True
+
+    def replace_all_in_script(self) -> int:
+        """Replace all script matches across active clips in one atomic QUndoStack step."""
+        query = self.find_input.text().strip()
+        if not query:
+            self.replace_status_label.setText("Enter search text first")
+            return 0
+        case_sensitive = bool(self.replace_case_cb.isChecked())
+        self.flush_pending_text_undo()
+        replacement = self.replace_input.text()
+        new_clips, count = replace_all_in_clips(
+            self._project.clips,
+            query,
+            replacement,
+            case_sensitive=case_sensitive,
+        )
+        if count <= 0:
+            self.replace_status_label.setText("No matches found")
+            return 0
+
+        self.commit_clips_edit(
+            new_clips,
+            f"Replace all ({count}) '{query}' with '{replacement}'",
+            immediate_render=False,
+        )
+        cur_idx, total = self.script_editor.set_search_query(query, case_sensitive=case_sensitive)
+        self.find_count_label.setText(f"{cur_idx} / {total}")
+        noun = "occurrence" if count == 1 else "occurrences"
+        self.replace_status_label.setText(f"Replaced {count} {noun}")
+        return count
+
     def handle_copy_action(self) -> None:
         focused = self.focusWidget()
         if isinstance(focused, QLineEdit):
@@ -1179,6 +1398,12 @@ class StoryBuilderWorkspace(QWidget):
             self.script_editor.copy()
 
     def handle_escape_action(self) -> None:
+        if self.replace_row_widget.isVisible() or self.replace_input.hasFocus():
+            self.set_replace_bar_visible(False)
+            if self.find_input.text():
+                self.find_input.clear()
+            self._on_search_return_pressed()
+            return
         if self.find_input.text() or self.find_input.hasFocus():
             if self.find_input.text():
                 self.find_input.clear()
@@ -1193,16 +1418,35 @@ class StoryBuilderWorkspace(QWidget):
             cur.clearSelection()
             self.script_editor.setTextCursor(cur)
 
+    def set_follow_playhead(self, enabled: bool, *, persist: bool = True) -> None:
+        self.set_view_panel_visible("follow_playhead", bool(enabled), persist=persist)
+
+    def set_script_font_scale_pct(self, scale_pct: int, *, persist: bool = True) -> int:
+        pct = self.script_editor.set_font_scale_pct(scale_pct)
+        label = format_font_scale_label(pct)
+        self.font_size_combo.blockSignals(True)
+        idx = self.font_size_combo.findData(pct)
+        if idx >= 0:
+            self.font_size_combo.setCurrentIndex(idx)
+        else:
+            self.font_size_combo.setCurrentText(label)
+        self.font_size_combo.blockSignals(False)
+        self._sb_prefs["sb_font_scale_pct"] = pct
+        if persist:
+            set_story_builder_font_scale_pct(pct)
+        return pct
+
+    def _on_font_size_combo_changed(self, label: str) -> None:
+        pct = parse_font_scale_label(label, default=DEFAULT_FONT_SCALE_PCT)
+        self.set_script_font_scale_pct(pct, persist=True)
+
     def adjust_script_font_size(self, delta: int) -> None:
-        f = self.script_editor.font()
-        pt = f.pointSize() if f.pointSize() > 0 else 11
-        f.setPointSize(max(8, min(28, pt + int(delta))))
-        self.script_editor.setFont(f)
+        cur_pct = self.script_editor.get_font_scale_pct()
+        next_pct = step_font_scale_pct(cur_pct, int(delta))
+        self.set_script_font_scale_pct(next_pct, persist=True)
 
     def reset_script_font_size(self) -> None:
-        f = self.script_editor.font()
-        f.setPointSize(11)
-        self.script_editor.setFont(f)
+        self.set_script_font_scale_pct(DEFAULT_FONT_SCALE_PCT, persist=True)
 
     def _on_editor_open_source(self, clip_id: str, word_start: float) -> None:
         meta = self.script_editor._clip_meta.get(clip_id, {})

@@ -11,14 +11,16 @@ from core_utils import get_active_theme_mode
 from prs_shared import ffmpeg_path, platform_seq
 from shortcuts.schema import format_sequence_display
 from speaker_palette import SpeakerColorAssigner
+from spellcheck_widgets import attach_spellcheck
 from timeline_widgets import TimelineWidget
 from transcript_story import Story
 from .clipboard import paste_clips_from_clipboard
 from .export_dialog import StoryBuilderExportDialog
 from .model import CLIP_TYPE_NARRATION, MAX_SILENCE_DURATION, MIN_SILENCE_DURATION, SILENCE_DURATION_PRESETS, STORY_BUILDER_NAME, TRACK_ROLE_NARRATION, VALID_TRACK_ROLES, AssemblyClip, AssemblyProject, AssemblySourceRef, resolve_portable_path
-from .preferences import load_story_builder_prefs, parse_silence_duration_input, set_story_builder_view_pref
+from .preferences import load_story_builder_prefs, parse_silence_duration_input, set_story_builder_font_scale_pct, set_story_builder_view_pref
 from .preview_renderer import AssemblyPreviewRenderWorker, AssemblyPreviewSession, resolve_playable_preview_segments
 from .script_editor import StoryScriptDocumentEdit
+from .script_ergonomics import DEFAULT_FONT_SCALE_PCT, FONT_SCALE_PRESETS, clamp_font_scale_pct, format_font_scale_label, parse_font_scale_label, replace_all_in_clips, replace_occurrence_in_clips, step_font_scale_pct
 from .silence_ops import format_silence_duration, insert_silence_at_timeline_time, replace_clip_with_silence, replace_time_range_with_silence, resize_silence_clip
 from .peak_slicer import SourcePeakCache, slice_assembly_peaks_from_sources
 from .source_bin import build_source_ref_from_rtvs, extract_full_transcript_clips_from_source, extract_marked_clips_from_source
@@ -144,7 +146,19 @@ class StoryBuilderWorkspace(QWidget):
     def _on_speaker_relabel_requested(self, clip_id: str, current_speaker: str, preset_new: str=...) -> None:
         ...
 
+    def refresh_spellcheck(self) -> None:
+        ...
+
     def open_find_bar(self) -> None:
+        ...
+
+    def set_replace_bar_visible(self, visible: bool) -> None:
+        ...
+
+    def _on_replace_bar_toggled(self, checked: bool) -> None:
+        ...
+
+    def open_find_replace_bar(self) -> None:
         ...
 
     def _on_search_text_changed(self, text: str) -> None:
@@ -156,10 +170,25 @@ class StoryBuilderWorkspace(QWidget):
     def find_in_script(self, forward: bool=...) -> bool:
         ...
 
+    def replace_current_in_script(self) -> bool:
+        ...
+
+    def replace_all_in_script(self) -> int:
+        ...
+
     def handle_copy_action(self) -> None:
         ...
 
     def handle_escape_action(self) -> None:
+        ...
+
+    def set_follow_playhead(self, enabled: bool, *, persist: bool=...) -> None:
+        ...
+
+    def set_script_font_scale_pct(self, scale_pct: int, *, persist: bool=...) -> int:
+        ...
+
+    def _on_font_size_combo_changed(self, label: str) -> None:
         ...
 
     def adjust_script_font_size(self, delta: int) -> None:

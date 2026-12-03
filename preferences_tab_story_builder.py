@@ -253,11 +253,19 @@ def build_story_builder_tab(
     script_layout.addLayout(wpm_row)
     live_widgets["sb_default_wpm_spin"] = wpm_spin
 
-    src_times_chk = QCheckBox("Show Source Times by default in new Story Builder windows")
+    src_times_chk = QCheckBox("Show Source Times by default in new Story Builder windows", script_group)
     src_times_chk.setChecked(bool(prefs["sb_default_show_source_times"]))
     src_times_chk.setToolTip("Displays original source-media timestamps alongside story timestamps in speaker headers.")
     script_layout.addWidget(src_times_chk)
     live_widgets["sb_default_show_source_times_chk"] = src_times_chk
+
+    follow_ph_chk = QCheckBox("Follow Playhead (auto-scroll script during playback)", script_group)
+    follow_ph_chk.setChecked(bool(prefs.get("sb_follow_playhead", True)))
+    follow_ph_chk.setToolTip(
+        "Automatically scrolls the Story Builder script editor to keep the active spoken word visible during playback."
+    )
+    script_layout.addWidget(follow_ph_chk)
+    live_widgets["sb_follow_playhead_chk"] = follow_ph_chk
 
     full_tx_new_win_chk = QCheckBox(
         "Open 'Edit Full Transcript in Story Builder' in a new window (keep current window open)"

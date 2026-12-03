@@ -410,7 +410,11 @@ class StreamingTimelineBuffer(QIODevice):
                         b0 = max(0, min(len(cached), b0))
                         b1 = max(b0, min(len(cached), b1))
                         if b1 > b0:
-                            self._push_pcm(cached[b0:b1])
+                            chunk = cached[b0:b1]
+                            cached_gain = self._per_file_gain_db.get(normalize_source_key(seg["path"]), 0.0)
+                            if abs(cached_gain) >= 0.05:
+                                chunk = apply_gain_db_pcm16(chunk, cached_gain)
+                            self._push_pcm(chunk)
                         continue
 
                 # Windowed on-demand streaming decode (~2.5s chunks)
