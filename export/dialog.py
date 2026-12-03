@@ -515,7 +515,17 @@ class UnifiedExportDialog(QDialog):
         self.cb_media.setChecked(audio_file is not None)
         self.cb_media.setEnabled(audio_file is not None)
         self.cb_apply_fades.setEnabled(audio_file is not None and self.cb_media.isChecked())
-        self.cb_media.toggled.connect(lambda checked: self.cb_apply_fades.setEnabled(checked))
+
+        self.media_format_combo = QComboBox()
+        self.media_format_combo.addItem(f"Original ({media_ext})", "original")
+        if media_ext != ".mp3":
+            self.media_format_combo.addItem("MP3 (.mp3)", "mp3")
+        self.media_format_combo.setToolTip("Choose whether to export media in its original format or transcode to MP3 with ID3 tags.")
+        self.media_format_combo.setEnabled(audio_file is not None and self.cb_media.isChecked())
+        self.cb_media.toggled.connect(lambda checked: (
+            self.cb_apply_fades.setEnabled(checked),
+            self.media_format_combo.setEnabled(checked),
+        ))
 
         self.formats_section.add_widget(self.cb_txt)
         self.formats_section.add_widget(self.cb_docx)
@@ -661,10 +671,12 @@ class UnifiedExportDialog(QDialog):
         media_row = QHBoxLayout()
         media_row.setSpacing(10)
         media_row.addWidget(self.cb_media)
+        self.media_format_combo.setStyleSheet(self.unselected_audio_combo.styleSheet())
+        media_row.addWidget(self.media_format_combo)
         media_row.addWidget(self.cb_apply_fades)
 
         self.edit_id3_btn = QPushButton("Edit ID3 Tags")
-        self.edit_id3_btn.setToolTip("Open MP3 ID3 Tag Editor dialog")
+        self.edit_id3_btn.setToolTip("Edit ID3 metadata tags (applied automatically to MP3 exports)")
         if local_theme_mode == "light":
             self.edit_id3_btn.setStyleSheet("""
                 QPushButton {
@@ -1285,6 +1297,10 @@ class UnifiedExportDialog(QDialog):
 
         if self.cb_media.isEnabled():
             self.cb_media.setChecked(str(settings.value("export_opt_fmt_media", "false")).lower() in {"1", "true", "yes"})
+        saved_media_fmt = str(settings.value("export_opt_media_format", "original")).lower().strip()
+        mf_idx = self.media_format_combo.findData(saved_media_fmt)
+        if mf_idx >= 0:
+            self.media_format_combo.setCurrentIndex(mf_idx)
 
         self.cb_speakers.setChecked(str(settings.value("export_opt_include_speakers", "true")).lower() in {"1", "true", "yes"})
         self.cb_color_speakers.setChecked(str(settings.value("export_opt_color_speakers", "false")).lower() in {"1", "true", "yes"})
@@ -1370,6 +1386,7 @@ class UnifiedExportDialog(QDialog):
         settings.setValue("export_opt_fmt_daw_csv", self.cb_daw_csv.isChecked())
         settings.setValue("export_opt_unselected_audio_mode", self.unselected_audio_combo.currentData())
         settings.setValue("export_opt_fmt_media", self.cb_media.isChecked())
+        settings.setValue("export_opt_media_format", self.media_format_combo.currentData() or "original")
 
         settings.setValue("export_opt_include_speakers", self.cb_speakers.isChecked())
         settings.setValue("export_opt_color_speakers", self.cb_color_speakers.isChecked())
@@ -1529,9 +1546,11 @@ class UnifiedExportDialog(QDialog):
             }
             apply_fades = self.cb_apply_fades.isChecked()
             unselected_mode = self.unselected_audio_combo.currentData() or "exclude"
+            media_export_fmt = self.media_format_combo.currentData() or "original"
             settings = QSettings("RadioTVStorySegmenter", "RadioTVStorySegmenter")
             settings.setValue("export_apply_audio_fades", "true" if apply_fades else "false")
             settings.setValue("export_opt_unselected_audio_mode", unselected_mode)
+            settings.setValue("export_opt_media_format", media_export_fmt)
 
             options = {
                 "include_speakers": self.cb_speakers.isChecked(),
@@ -1546,6 +1565,7 @@ class UnifiedExportDialog(QDialog):
                 "include_english": self.cb_en.isChecked(),
                 "include_spanish": self.cb_es.isChecked(),
                 "apply_audio_fades": apply_fades,
+                "media_export_format": media_export_fmt,
                 "unselected_audio_mode": unselected_mode,
                 "sample_rate": int(getattr(self.main_window, "audio_sample_rate", 44100) or 44100),
                 "track_name": getattr(self.main_window, "story_track_name", "Segmented Stories") or "Segmented Stories",

@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-02 20:38:57",
+  "generated_at": "2026-12-03 00:57:24",
   "total_files": 231,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 759,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.7-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.8-beta",
       "exports": null,
       "classes": [
         {
@@ -1104,7 +1104,7 @@
     },
     "assembly/export_dialog.py": {
       "path": "assembly/export_dialog.py",
-      "lines": 179,
+      "lines": 201,
       "summary": "assembly/export_dialog.py \u2014 Story Builder Export Dialog.",
       "exports": null,
       "classes": [
@@ -1114,7 +1114,7 @@
             "QDialog"
           ],
           "start_line": 43,
-          "end_line": 179,
+          "end_line": 201,
           "doc": "Clean modal dialog for exporting a Story Builder project.",
           "methods": [
             {
@@ -1128,56 +1128,63 @@
               "name": "_build_ui",
               "sig": "_build_ui(self)",
               "start_line": 62,
-              "end_line": 106,
+              "end_line": 110,
               "doc": ""
             },
             {
               "name": "_on_format_changed",
               "sig": "_on_format_changed(self, idx)",
-              "start_line": 108,
-              "end_line": 111,
+              "start_line": 112,
+              "end_line": 116,
+              "doc": ""
+            },
+            {
+              "name": "_open_id3_editor",
+              "sig": "_open_id3_editor(self)",
+              "start_line": 118,
+              "end_line": 132,
               "doc": ""
             },
             {
               "name": "_set_busy",
               "sig": "_set_busy(self, busy, message)",
-              "start_line": 113,
-              "end_line": 119,
+              "start_line": 134,
+              "end_line": 141,
               "doc": ""
             },
             {
               "name": "_run_export",
               "sig": "_run_export(self)",
-              "start_line": 121,
-              "end_line": 155,
+              "start_line": 143,
+              "end_line": 177,
               "doc": ""
             },
             {
               "name": "_on_export_finished",
               "sig": "_on_export_finished(self, out_path_str)",
-              "start_line": 157,
-              "end_line": 161,
+              "start_line": 179,
+              "end_line": 183,
               "doc": ""
             },
             {
               "name": "_on_export_failed",
               "sig": "_on_export_failed(self, error_msg)",
-              "start_line": 163,
-              "end_line": 167,
+              "start_line": 185,
+              "end_line": 189,
               "doc": ""
             },
             {
               "name": "reject",
               "sig": "reject(self)",
-              "start_line": 169,
-              "end_line": 172,
+              "start_line": 191,
+              "end_line": 194,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 174,
-              "end_line": 179,
+              "start_line": 196,
+              "end_line": 201,
               "doc": ""
             }
           ]
@@ -1187,7 +1194,7 @@
     },
     "assembly/exporter.py": {
       "path": "assembly/exporter.py",
-      "lines": 477,
+      "lines": 495,
       "summary": "assembly/exporter.py \u2014 Headless Story Builder Multi-Track DAW, Rough-Cut Audio & Script Exporter.",
       "exports": null,
       "classes": [],
@@ -1224,77 +1231,77 @@
           "name": "export_assembly_rough_cut_audio",
           "sig": "export_assembly_rough_cut_audio(project, output_path, *, base_dir, ffmpeg_exe, audio_format, normalize_loudness, target_lufs)",
           "start_line": 131,
-          "end_line": 157,
+          "end_line": 175,
           "doc": "Render a stitched rough-cut WAV or MP3 file from all playable clips."
         },
         {
           "name": "_rpp_escape",
           "sig": "_rpp_escape(text)",
-          "start_line": 163,
-          "end_line": 164,
+          "start_line": 181,
+          "end_line": 182,
           "doc": ""
         },
         {
           "name": "_reaper_source_type",
           "sig": "_reaper_source_type(src_path)",
-          "start_line": 167,
-          "end_line": 182,
+          "start_line": 185,
+          "end_line": 200,
           "doc": "Map audio/video file extension to Cockos REAPER `<SOURCE ...>` block type."
         },
         {
           "name": "_speaker_track_name",
           "sig": "_speaker_track_name(clip)",
-          "start_line": 185,
-          "end_line": 190,
+          "start_line": 203,
+          "end_line": 208,
           "doc": "Return the DAW/NLE track name for a clip: Nat Sound, speaker name, or track role."
         },
         {
           "name": "export_assembly_reaper_rpp",
           "sig": "export_assembly_reaper_rpp(project, output_path, *, base_dir)",
-          "start_line": 193,
-          "end_line": 260,
+          "start_line": 211,
+          "end_line": 278,
           "doc": "Export a non-destructive multi-track REAPER `.rpp` grouped by speaker (no empty tracks)."
         },
         {
           "name": "export_assembly_edl",
           "sig": "export_assembly_edl(project, output_path, *, base_dir)",
-          "start_line": 266,
-          "end_line": 303,
+          "start_line": 284,
+          "end_line": 321,
           "doc": "Export a CMX 3600 `.edl` referencing full original source media."
         },
         {
           "name": "export_assembly_fcpxml",
           "sig": "export_assembly_fcpxml(project, output_path, *, base_dir)",
-          "start_line": 309,
-          "end_line": 386,
+          "start_line": 327,
+          "end_line": 404,
           "doc": "Export a non-destructive multi-track FCPXML 1.9 timeline grouped by Track Role."
         },
         {
           "name": "format_broadcast_script_lines",
           "sig": "format_broadcast_script_lines(project, base_dir)",
-          "start_line": 392,
-          "end_line": 415,
+          "start_line": 410,
+          "end_line": 433,
           "doc": "Build clean broadcast script lines for printable DOCX/PDF/TXT export."
         },
         {
           "name": "export_assembly_script_docx",
           "sig": "export_assembly_script_docx(project, output_path, *, base_dir)",
-          "start_line": 418,
-          "end_line": 448,
+          "start_line": 436,
+          "end_line": 466,
           "doc": "Export a formatted printable broadcast script `.docx`."
         },
         {
           "name": "export_assembly_script_pdf",
           "sig": "export_assembly_script_pdf(project, output_path, *, base_dir)",
-          "start_line": 451,
-          "end_line": 477,
+          "start_line": 469,
+          "end_line": 495,
           "doc": "Export a formatted printable broadcast script `.pdf` using the core PDF writer."
         }
       ]
     },
     "assembly/model.py": {
       "path": "assembly/model.py",
-      "lines": 636,
+      "lines": 642,
       "summary": "assembly/model.py \u2014 Headless Story Builder / Assembly Project Data Model.",
       "exports": null,
       "classes": [
@@ -1432,63 +1439,63 @@
           "name": "AssemblyProject",
           "bases": [],
           "start_line": 438,
-          "end_line": 595,
+          "end_line": 601,
           "doc": "Container for a Story Builder (`\"project_type\": \"assembly\"`) project.",
           "methods": [
             {
               "name": "__post_init__",
               "sig": "__post_init__(self)",
-              "start_line": 448,
-              "end_line": 452,
+              "start_line": 449,
+              "end_line": 454,
               "doc": ""
             },
             {
               "name": "total_duration",
               "sig": "total_duration(self)",
-              "start_line": 454,
-              "end_line": 456,
+              "start_line": 456,
+              "end_line": 458,
               "doc": "Compute total broadcast runtime in seconds across all clips and placeholders."
             },
             {
               "name": "insert_clips",
               "sig": "insert_clips(self, clips, index)",
-              "start_line": 458,
-              "end_line": 468,
+              "start_line": 460,
+              "end_line": 470,
               "doc": "Insert one or more clips at `index` (or append if None) and return inserted list."
             },
             {
               "name": "find_missing_media",
               "sig": "find_missing_media(self, base_dir)",
-              "start_line": 470,
-              "end_line": 490,
+              "start_line": 472,
+              "end_line": 492,
               "doc": "Return unique missing audio media references across all audio clips."
             },
             {
               "name": "relink_media",
               "sig": "relink_media(self, old_path, new_path, base_dir)",
-              "start_line": 492,
-              "end_line": 529,
+              "start_line": 494,
+              "end_line": 531,
               "doc": "Relink all clips and source references matching `old_path` to `new_path`."
             },
             {
               "name": "relink_media_in_directory",
               "sig": "relink_media_in_directory(self, search_dir, base_dir)",
-              "start_line": 531,
-              "end_line": 558,
+              "start_line": 533,
+              "end_line": 560,
               "doc": "Attempt to auto-relink missing media files by matching filename in `search_dir`."
             },
             {
               "name": "to_dict",
               "sig": "to_dict(self, base_dir)",
-              "start_line": 560,
-              "end_line": 569,
+              "start_line": 562,
+              "end_line": 574,
               "doc": "Serialize the assembly project payload for embedding in `.rtvs`."
             },
             {
               "name": "from_dict",
               "sig": "from_dict(cls, data)",
-              "start_line": 572,
-              "end_line": 595,
+              "start_line": 577,
+              "end_line": 601,
               "doc": "Deserialize an AssemblyProject from an `.rtvs` `\"assembly\"` dictionary."
             }
           ]
@@ -1554,8 +1561,8 @@
         {
           "name": "validate_assembly_payload",
           "sig": "validate_assembly_payload(payload)",
-          "start_line": 598,
-          "end_line": 636,
+          "start_line": 604,
+          "end_line": 642,
           "doc": "Validate an `\"assembly\"` dictionary inside an `.rtvs` project before save/load."
         }
       ]
@@ -5475,7 +5482,7 @@
     },
     "diagnostics/export_pipeline.py": {
       "path": "diagnostics/export_pipeline.py",
-      "lines": 485,
+      "lines": 551,
       "summary": "Multi-format export pipeline, scope slicing, and audio cancellation tests.",
       "exports": null,
       "classes": [
@@ -5483,7 +5490,7 @@
           "name": "DiagnosticExportPipelineMixin",
           "bases": [],
           "start_line": 13,
-          "end_line": 485,
+          "end_line": 551,
           "doc": "",
           "methods": [
             {
@@ -5525,14 +5532,14 @@
               "name": "_test_audio_export_non_blocking_and_cancellation_pipeline",
               "sig": "_test_audio_export_non_blocking_and_cancellation_pipeline(self, item)",
               "start_line": 334,
-              "end_line": 443,
+              "end_line": 509,
               "doc": ""
             },
             {
               "name": "_test_modal_dialog_maximizable_import_integrity",
               "sig": "_test_modal_dialog_maximizable_import_integrity(self, item)",
-              "start_line": 445,
-              "end_line": 485,
+              "start_line": 511,
+              "end_line": 551,
               "doc": ""
             }
           ]
@@ -6103,7 +6110,7 @@
     },
     "export/audio.py": {
       "path": "export/audio.py",
-      "lines": 287,
+      "lines": 289,
       "summary": "Radio & TV Story Segmenter \u2014 Broadcast Audio Rendering & Stem Processing.",
       "exports": null,
       "classes": [],
@@ -6126,14 +6133,14 @@
           "name": "export_audio_track",
           "sig": "export_audio_track(source_media, output_file, start, end, fade_in, fade_out, fade_curve, fades_enabled, is_video, timeout_sec, cancel_check, **kwargs)",
           "start_line": 157,
-          "end_line": 264,
+          "end_line": 266,
           "doc": "Render a segmented audio or video track with optional audio fades."
         },
         {
           "name": "extract_audio_clip",
           "sig": "extract_audio_clip(source_media, start, end, output_file, timeout_sec, cancel_check)",
-          "start_line": 267,
-          "end_line": 287,
+          "start_line": 269,
+          "end_line": 289,
           "doc": "Extract an audio clip without filtering (fast helper)."
         }
       ]
@@ -6161,7 +6168,7 @@
     },
     "export/dialog.py": {
       "path": "export/dialog.py",
-      "lines": 1745,
+      "lines": 1765,
       "summary": "Unified Export Dialog for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -6171,7 +6178,7 @@
             "QDialog"
           ],
           "start_line": 64,
-          "end_line": 1745,
+          "end_line": 1765,
           "doc": "Unified Export Center supporting Local Files and dynamic plugin destinations.",
           "methods": [
             {
@@ -6206,238 +6213,238 @@
               "name": "_create_local_page",
               "sig": "_create_local_page(self)",
               "start_line": 465,
-              "end_line": 823,
+              "end_line": 835,
               "doc": ""
             },
             {
               "name": "_on_location_radio_toggled",
               "sig": "_on_location_radio_toggled(self)",
-              "start_line": 825,
-              "end_line": 828,
+              "start_line": 837,
+              "end_line": 840,
               "doc": ""
             },
             {
               "name": "_browse_custom_export_location",
               "sig": "_browse_custom_export_location(self)",
-              "start_line": 830,
-              "end_line": 835,
+              "start_line": 842,
+              "end_line": 847,
               "doc": ""
             },
             {
               "name": "_create_timeline_page",
               "sig": "_create_timeline_page(self)",
-              "start_line": 837,
-              "end_line": 1048,
+              "start_line": 849,
+              "end_line": 1060,
               "doc": ""
             },
             {
               "name": "_on_timeline_location_radio_toggled",
               "sig": "_on_timeline_location_radio_toggled(self)",
-              "start_line": 1050,
-              "end_line": 1053,
+              "start_line": 1062,
+              "end_line": 1065,
               "doc": ""
             },
             {
               "name": "_browse_custom_timeline_location",
               "sig": "_browse_custom_timeline_location(self)",
-              "start_line": 1055,
-              "end_line": 1060,
+              "start_line": 1067,
+              "end_line": 1072,
               "doc": ""
             },
             {
               "name": "_toggle_all_sections",
               "sig": "_toggle_all_sections(self)",
-              "start_line": 1062,
-              "end_line": 1076,
+              "start_line": 1074,
+              "end_line": 1088,
               "doc": ""
             },
             {
               "name": "_update_export_button_label",
               "sig": "_update_export_button_label(self)",
-              "start_line": 1078,
-              "end_line": 1103,
+              "start_line": 1090,
+              "end_line": 1115,
               "doc": ""
             },
             {
               "name": "_sync_sidebar_decorations",
               "sig": "_sync_sidebar_decorations(self)",
-              "start_line": 1105,
-              "end_line": 1127,
+              "start_line": 1117,
+              "end_line": 1139,
               "doc": "Mirror destination-specific badges/tooltips (e.g. WordPress) onto checked sidebar rows."
             },
             {
               "name": "_on_dest_changed",
               "sig": "_on_dest_changed(self)",
-              "start_line": 1129,
-              "end_line": 1138,
+              "start_line": 1141,
+              "end_line": 1150,
               "doc": ""
             },
             {
               "name": "is_story_selector_visible",
               "sig": "is_story_selector_visible(self)",
-              "start_line": 1140,
-              "end_line": 1147,
+              "start_line": 1152,
+              "end_line": 1159,
               "doc": "Return True when the Export Dialog's left selected-stories sidebar is active."
             },
             {
               "name": "get_selected_story_indices",
               "sig": "get_selected_story_indices(self)",
-              "start_line": 1149,
-              "end_line": 1153,
+              "start_line": 1161,
+              "end_line": 1165,
               "doc": "Return the currently checked 0-based story indices."
             },
             {
               "name": "is_full_episode_selected",
               "sig": "is_full_episode_selected(self)",
-              "start_line": 1155,
-              "end_line": 1159,
+              "start_line": 1167,
+              "end_line": 1171,
               "doc": "Return True when Full Episode is checked in the Custom Selection sidebar."
             },
             {
               "name": "_sync_story_selector_visibility",
               "sig": "_sync_story_selector_visibility(self)",
-              "start_line": 1161,
-              "end_line": 1169,
+              "start_line": 1173,
+              "end_line": 1181,
               "doc": ""
             },
             {
               "name": "_on_export_full_episode_toggled",
               "sig": "_on_export_full_episode_toggled(self, include_full)",
-              "start_line": 1171,
-              "end_line": 1180,
+              "start_line": 1183,
+              "end_line": 1192,
               "doc": ""
             },
             {
               "name": "_on_export_story_selection_changed",
               "sig": "_on_export_story_selection_changed(self, indices)",
-              "start_line": 1182,
-              "end_line": 1202,
+              "start_line": 1194,
+              "end_line": 1214,
               "doc": ""
             },
             {
               "name": "_on_export_story_activated",
               "sig": "_on_export_story_activated(self, story_idx)",
-              "start_line": 1204,
-              "end_line": 1219,
+              "start_line": 1216,
+              "end_line": 1231,
               "doc": ""
             },
             {
               "name": "_on_scope_changed",
               "sig": "_on_scope_changed(self)",
-              "start_line": 1221,
-              "end_line": 1234,
+              "start_line": 1233,
+              "end_line": 1246,
               "doc": ""
             },
             {
               "name": "_open_id3_editor",
               "sig": "_open_id3_editor(self)",
-              "start_line": 1236,
-              "end_line": 1246,
+              "start_line": 1248,
+              "end_line": 1258,
               "doc": "Open the ID3 Tag Editor for MP3 files."
             },
             {
               "name": "_copy_youtube_chapters",
               "sig": "_copy_youtube_chapters(self)",
-              "start_line": 1248,
-              "end_line": 1264,
+              "start_line": 1260,
+              "end_line": 1276,
               "doc": ""
             },
             {
               "name": "_load_saved_options",
               "sig": "_load_saved_options(self)",
-              "start_line": 1266,
-              "end_line": 1355,
+              "start_line": 1278,
+              "end_line": 1371,
               "doc": ""
             },
             {
               "name": "save_options_to_settings",
               "sig": "save_options_to_settings(self, as_default)",
-              "start_line": 1357,
-              "end_line": 1429,
+              "start_line": 1373,
+              "end_line": 1446,
               "doc": ""
             },
             {
               "name": "_handle_accept",
               "sig": "_handle_accept(self)",
-              "start_line": 1431,
-              "end_line": 1509,
+              "start_line": 1448,
+              "end_line": 1526,
               "doc": ""
             },
             {
               "name": "get_result",
               "sig": "get_result(self)",
-              "start_line": 1511,
-              "end_line": 1623,
+              "start_line": 1528,
+              "end_line": 1643,
               "doc": ""
             },
             {
               "name": "_persist_plugin_draft_states",
               "sig": "_persist_plugin_draft_states(self)",
-              "start_line": 1625,
-              "end_line": 1633,
+              "start_line": 1645,
+              "end_line": 1653,
               "doc": "Persist any unsaved plugin destination edits (such as WordPress post drafts) back to the project."
             },
             {
               "name": "done",
               "sig": "done(self, r)",
-              "start_line": 1635,
-              "end_line": 1637,
+              "start_line": 1655,
+              "end_line": 1657,
               "doc": ""
             },
             {
               "name": "toggle_float_mode",
               "sig": "toggle_float_mode(self, pinned)",
-              "start_line": 1639,
-              "end_line": 1655,
+              "start_line": 1659,
+              "end_line": 1675,
               "doc": "Toggle whether the non-modal floating window stays pinned on top of other windows."
             },
             {
               "name": "set_scope_and_destination",
               "sig": "set_scope_and_destination(self, scope, dest_id)",
-              "start_line": 1657,
-              "end_line": 1668,
+              "start_line": 1677,
+              "end_line": 1688,
               "doc": "Update export scope and active destination tab on an open modeless export window."
             },
             {
               "name": "refresh_from_main_window",
               "sig": "refresh_from_main_window(self)",
-              "start_line": 1670,
-              "end_line": 1693,
+              "start_line": 1690,
+              "end_line": 1713,
               "doc": "Synchronize post items, excerpts, and story lists from the main window without losing draft edits."
             },
             {
               "name": "_toggle_maximize",
               "sig": "_toggle_maximize(self)",
-              "start_line": 1695,
-              "end_line": 1703,
+              "start_line": 1715,
+              "end_line": 1723,
               "doc": ""
             },
             {
               "name": "changeEvent",
               "sig": "changeEvent(self, event)",
-              "start_line": 1705,
-              "end_line": 1716,
+              "start_line": 1725,
+              "end_line": 1736,
               "doc": ""
             },
             {
               "name": "_cleanup_embedded_plugin_tabs",
               "sig": "_cleanup_embedded_plugin_tabs(self)",
-              "start_line": 1718,
-              "end_line": 1736,
+              "start_line": 1738,
+              "end_line": 1756,
               "doc": "Persist draft edits and clean up embedded plugin tabs (timers/workers/temp files)."
             },
             {
               "name": "done",
               "sig": "done(self, r)",
-              "start_line": 1738,
-              "end_line": 1740,
+              "start_line": 1758,
+              "end_line": 1760,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 1742,
-              "end_line": 1745,
+              "start_line": 1762,
+              "end_line": 1765,
               "doc": "Persist draft edits and propagate close to embedded plugin tabs so workers/temp files clean up."
             }
           ]
@@ -7319,7 +7326,7 @@
     },
     "export_story_pipeline.py": {
       "path": "export_story_pipeline.py",
-      "lines": 991,
+      "lines": 1029,
       "summary": "Radio & TV Story Segmenter \u2014 Story & Full Episode Export Pipeline.",
       "exports": null,
       "classes": [
@@ -7327,7 +7334,7 @@
           "name": "ExportStoryPipelineMixin",
           "bases": [],
           "start_line": 36,
-          "end_line": 991,
+          "end_line": 1029,
           "doc": "Provides story batch export and full episode export orchestration.",
           "methods": [
             {
@@ -7341,56 +7348,56 @@
               "name": "_do_export_story_files",
               "sig": "_do_export_story_files(self, stories_with_indices, formats, base, options, directory, start_idx, total_batch, is_custom_location, export_daw)",
               "start_line": 73,
-              "end_line": 360,
+              "end_line": 371,
               "doc": ""
             },
             {
               "name": "_export_daw_interchange_files",
               "sig": "_export_daw_interchange_files(self, formats, stories, base, transcripts_out, audio_file, options, default_track, default_scope)",
-              "start_line": 362,
-              "end_line": 418,
+              "start_line": 373,
+              "end_line": 429,
               "doc": ""
             },
             {
               "name": "export_selected_stories",
               "sig": "export_selected_stories(self, custom_formats, custom_base, custom_options, directory, is_custom_location)",
-              "start_line": 420,
-              "end_line": 485,
+              "start_line": 431,
+              "end_line": 496,
               "doc": ""
             },
             {
               "name": "export_all_stories",
               "sig": "export_all_stories(self, custom_formats, custom_base, custom_options, directory, is_custom_location)",
-              "start_line": 487,
-              "end_line": 548,
+              "start_line": 498,
+              "end_line": 559,
               "doc": ""
             },
             {
               "name": "export_full_and_all_stories",
               "sig": "export_full_and_all_stories(self, custom_formats, custom_base, custom_options, directory, is_custom_location, story_indices)",
-              "start_line": 550,
-              "end_line": 643,
+              "start_line": 561,
+              "end_line": 654,
               "doc": ""
             },
             {
               "name": "export_full_episode",
               "sig": "export_full_episode(self, custom_formats, custom_base, custom_options, directory, show_completion, progress_dialog, progress_value, is_custom_location)",
-              "start_line": 645,
-              "end_line": 956,
+              "start_line": 656,
+              "end_line": 994,
               "doc": ""
             },
             {
               "name": "perform_stories_export",
               "sig": "perform_stories_export(self, target_stories, custom_formats, custom_base, custom_options, directory, show_completion, is_custom_location)",
-              "start_line": 958,
-              "end_line": 985,
+              "start_line": 996,
+              "end_line": 1023,
               "doc": ""
             },
             {
               "name": "export_youtube_manual_package",
               "sig": "export_youtube_manual_package(self, export_data)",
-              "start_line": 987,
-              "end_line": 991,
+              "start_line": 1025,
+              "end_line": 1029,
               "doc": "Render and package zero-auth manual YouTube export (MP4, thumbnail, SRT, metadata .txt)."
             }
           ]
@@ -7652,7 +7659,7 @@
     },
     "id3_editor.py": {
       "path": "id3_editor.py",
-      "lines": 717,
+      "lines": 1015,
       "summary": "ID3 Tag Editor module for Radio & TV Segmenter.",
       "exports": null,
       "classes": [
@@ -7661,78 +7668,106 @@
           "bases": [
             "QDialog"
           ],
-          "start_line": 349,
-          "end_line": 717,
-          "doc": "PySide6 GUI Dialog for viewing, editing, auto-filling, and saving ID3 tags on MP3 files.",
+          "start_line": 534,
+          "end_line": 1015,
+          "doc": "PySide6 GUI Dialog for viewing, editing, auto-filling, and saving ID3 tags for MP3 files and WAV/project exports.",
           "methods": [
             {
               "name": "__init__",
-              "sig": "__init__(self, parent, mp3_path)",
-              "start_line": 352,
-              "end_line": 375,
+              "sig": "__init__(self, parent, mp3_path, *, assembly_project)",
+              "start_line": 537,
+              "end_line": 578,
               "doc": ""
             },
             {
               "name": "_build_ui",
               "sig": "_build_ui(self)",
-              "start_line": 377,
-              "end_line": 530,
+              "start_line": 580,
+              "end_line": 733,
               "doc": ""
+            },
+            {
+              "name": "_sync_mode_ui",
+              "sig": "_sync_mode_ui(self)",
+              "start_line": 735,
+              "end_line": 741,
+              "doc": ""
+            },
+            {
+              "name": "_apply_tags_to_form",
+              "sig": "_apply_tags_to_form(self, tags)",
+              "start_line": 743,
+              "end_line": 764,
+              "doc": ""
+            },
+            {
+              "name": "_collect_tags_from_form",
+              "sig": "_collect_tags_from_form(self)",
+              "start_line": 766,
+              "end_line": 779,
+              "doc": ""
+            },
+            {
+              "name": "_enter_project_export_mode",
+              "sig": "_enter_project_export_mode(self)",
+              "start_line": 781,
+              "end_line": 813,
+              "doc": "Load project-level ID3 tags for non-MP3 sources (e.g. WAV) or Story Builder exports."
             },
             {
               "name": "_browse_mp3",
               "sig": "_browse_mp3(self)",
-              "start_line": 532,
-              "end_line": 542,
+              "start_line": 815,
+              "end_line": 827,
               "doc": ""
             },
             {
               "name": "_load_active_audio",
               "sig": "_load_active_audio(self)",
-              "start_line": 544,
-              "end_line": 557,
+              "start_line": 829,
+              "end_line": 842,
               "doc": ""
             },
             {
               "name": "load_tags_from_file",
               "sig": "load_tags_from_file(self)",
-              "start_line": 559,
-              "end_line": 587,
+              "start_line": 844,
+              "end_line": 852,
               "doc": ""
             },
             {
               "name": "_update_art_preview",
               "sig": "_update_art_preview(self)",
-              "start_line": 589,
-              "end_line": 602,
+              "start_line": 854,
+              "end_line": 867,
               "doc": ""
             },
             {
               "name": "_browse_cover_art",
               "sig": "_browse_cover_art(self)",
-              "start_line": 604,
-              "end_line": 627,
+              "start_line": 869,
+              "end_line": 892,
               "doc": ""
             },
             {
               "name": "_clear_cover_art",
               "sig": "_clear_cover_art(self)",
-              "start_line": 629,
-              "end_line": 632,
+              "start_line": 894,
+              "end_line": 897,
               "doc": ""
             },
             {
               "name": "_autofill_from_project",
-              "sig": "_autofill_from_project(self)",
-              "start_line": 634,
-              "end_line": 684,
+              "sig": "_autofill_from_project(self, silent)",
+              "start_line": 899,
+              "end_line": 975,
               "doc": ""
             },
             {
               "name": "save_tags",
               "sig": "save_tags(self)",
-              "start_line": 686,
-              "end_line": 717,
+              "start_line": 977,
+              "end_line": 1015,
               "doc": ""
             }
           ]
@@ -7742,30 +7777,86 @@
         {
           "name": "_encode_synchsafe",
           "sig": "_encode_synchsafe(size)",
-          "start_line": 61,
-          "end_line": 67,
+          "start_line": 63,
+          "end_line": 69,
           "doc": "Encode an integer as a 4-byte ID3v2 synchsafe integer (7 bits per byte)."
         },
         {
           "name": "_decode_synchsafe",
           "sig": "_decode_synchsafe(data)",
-          "start_line": 70,
-          "end_line": 74,
+          "start_line": 72,
+          "end_line": 76,
           "doc": "Decode a 4-byte synchsafe integer."
         },
         {
           "name": "read_id3_tags",
           "sig": "read_id3_tags(file_path)",
-          "start_line": 77,
-          "end_line": 222,
+          "start_line": 79,
+          "end_line": 224,
           "doc": "Reads ID3 tag metadata from an MP3 file."
         },
         {
           "name": "write_id3_tags",
           "sig": "write_id3_tags(file_path, tags)",
-          "start_line": 225,
-          "end_line": 346,
+          "start_line": 227,
+          "end_line": 348,
           "doc": "Writes or updates ID3v2 tags in an MP3 file."
+        },
+        {
+          "name": "empty_id3_tags",
+          "sig": "empty_id3_tags()",
+          "start_line": 364,
+          "end_line": 378,
+          "doc": "Return a blank ID3 tag dictionary."
+        },
+        {
+          "name": "has_any_id3_tags",
+          "sig": "has_any_id3_tags(tags)",
+          "start_line": 381,
+          "end_line": 390,
+          "doc": "Return True if any text field or cover art is populated in `tags`."
+        },
+        {
+          "name": "serialize_id3_tags_for_project",
+          "sig": "serialize_id3_tags_for_project(tags)",
+          "start_line": 393,
+          "end_line": 409,
+          "doc": "Convert an ID3 tag dict (with optional `cover_bytes`) to JSON-safe `.rtvs` metadata."
+        },
+        {
+          "name": "deserialize_id3_tags_from_project",
+          "sig": "deserialize_id3_tags_from_project(raw)",
+          "start_line": 412,
+          "end_line": 430,
+          "doc": "Restore an ID3 tag dict (decoding `cover_b64` -> `cover_bytes`) from `.rtvs` metadata."
+        },
+        {
+          "name": "_is_story_builder_active",
+          "sig": "_is_story_builder_active(main_window)",
+          "start_line": 433,
+          "end_line": 442,
+          "doc": ""
+        },
+        {
+          "name": "get_project_id3_tags",
+          "sig": "get_project_id3_tags(main_window)",
+          "start_line": 445,
+          "end_line": 457,
+          "doc": "Read stored project-level ID3 tags from the active workspace (Standard or Story Builder)."
+        },
+        {
+          "name": "set_project_id3_tags",
+          "sig": "set_project_id3_tags(main_window, tags, *, assembly_project)",
+          "start_line": 460,
+          "end_line": 487,
+          "doc": "Persist JSON-safe ID3 tags onto the active project (Standard and/or Story Builder)."
+        },
+        {
+          "name": "build_mp3_export_id3_tags",
+          "sig": "build_mp3_export_id3_tags(project_tags, *, fallback_title, fallback_artist, fallback_album, fallback_track, fallback_year, fallback_composer, is_story_clip)",
+          "start_line": 490,
+          "end_line": 531,
+          "doc": "Merge saved project ID3 tags with export fallbacks for MP3 tagging."
         }
       ]
     },
@@ -23675,7 +23766,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.12.7-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.8-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

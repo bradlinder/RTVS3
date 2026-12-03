@@ -434,13 +434,79 @@ class DiagnosticExportPipelineMixin:
             if not win_cancelled:
                 raise AssertionError("win.extract_media did not propagate cancellation")
 
+            # 5. Verify WAV project ID3 tag serialization, merge, and MP3 round-trip writing
+            from id3_editor import (
+                build_mp3_export_id3_tags,
+                deserialize_id3_tags_from_project,
+                get_project_id3_tags,
+                read_id3_tags,
+                serialize_id3_tags_for_project,
+                set_project_id3_tags,
+                write_id3_tags,
+            )
+
+            win.project_metadata = {}
+            win.is_dirty = False
+            cover_stub = b"\xff\xd8\xff\xe0\x00\x10JFIF"
+            saved_ser = set_project_id3_tags(
+                win,
+                {
+                    "title": "Morning Dispatch",
+                    "artist": "Host A",
+                    "album": "Daily News",
+                    "year": "2026",
+                    "track": "1/1",
+                    "genre": "News",
+                    "publisher": "WXYZ",
+                    "composer": "Producer B",
+                    "comment": "Full WAV source broadcast",
+                    "cover_bytes": cover_stub,
+                    "cover_mime": "image/jpeg",
+                },
+            )
+            assert "cover_b64" in saved_ser and win.is_dirty is True
+            restored_tags = get_project_id3_tags(win)
+            assert restored_tags["title"] == "Morning Dispatch"
+            assert restored_tags["cover_bytes"] == cover_stub
+
+            # Full-episode MP3 merge uses project title; story-clip MP3 merge keeps per-story title + inherits album/cover
+            full_merged = build_mp3_export_id3_tags(
+                restored_tags, fallback_title="fallback", fallback_album="fallback_alb", is_story_clip=False
+            )
+            assert full_merged["title"] == "Morning Dispatch" and full_merged["album"] == "Daily News"
+            story_merged = build_mp3_export_id3_tags(
+                restored_tags,
+                fallback_title="City Budget",
+                fallback_artist="Reporter X",
+                fallback_album="fallback_alb",
+                fallback_track="2/4",
+                is_story_clip=True,
+            )
+            assert story_merged["title"] == "City Budget"
+            assert story_merged["track"] == "2/4"
+            assert story_merged["artist"] == "Host A"
+            assert story_merged["album"] == "Daily News"
+            assert story_merged["cover_bytes"] == cover_stub
+
+            # Write and read back ID3v2 tags on a synthetic MP3 file
+            dummy_mp3 = tmp_path / "wav_exported_as.mp3"
+            dummy_mp3.write_bytes(b"\xff\xfb\x90\x00" + b"\x00" * 512)
+            write_id3_tags(str(dummy_mp3), full_merged)
+            read_back = read_id3_tags(str(dummy_mp3))
+            assert read_back["title"] == "Morning Dispatch"
+            assert read_back["artist"] == "Host A"
+            assert read_back["album"] == "Daily News"
+            assert read_back["genre"] == "News"
+            assert read_back["publisher"] == "WXYZ"
+            assert read_back["cover_bytes"] == cover_stub
+
             # Verify no leaked processes in process_lifecycle registry
             active_procs = get_all_processes()
             if active_procs:
                 raise AssertionError(f"Process registry leaked subprocesses after export: {active_procs}")
 
         item.status = "PASS"
-        item.message = "Audio export non-blocking polling, process registry tracking, and cancel_check user abortion handling fully verified"
+        item.message = "Audio export non-blocking polling, cancel_check handling, and WAV-to-MP3 project ID3 tagging verified"
 
     def _test_modal_dialog_maximizable_import_integrity(self, item: DiagnosticItem):
         modules_to_check = [

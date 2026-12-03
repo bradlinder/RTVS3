@@ -444,12 +444,14 @@ class AssemblyProject:
     narration_wpm: float = DEFAULT_NARRATION_WPM
     default_crossfade_ms: int = DEFAULT_CROSSFADE_MS
     notes: str = ""
+    id3_tags: Dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.title = str(self.title or "").strip()
         self.narration_wpm = max(30.0, float(self.narration_wpm or DEFAULT_NARRATION_WPM))
         self.default_crossfade_ms = max(0, int(self.default_crossfade_ms if self.default_crossfade_ms is not None else DEFAULT_CROSSFADE_MS))
         self.notes = str(self.notes or "")
+        self.id3_tags = dict(self.id3_tags) if isinstance(self.id3_tags, dict) else {}
 
     def total_duration(self) -> float:
         """Compute total broadcast runtime in seconds across all clips and placeholders."""
@@ -559,7 +561,7 @@ class AssemblyProject:
 
     def to_dict(self, base_dir: Optional[Path] = None) -> Dict[str, Any]:
         """Serialize the assembly project payload for embedding in `.rtvs`."""
-        return {
+        payload: Dict[str, Any] = {
             "title": self.title,
             "narration_wpm": self.narration_wpm,
             "default_crossfade_ms": self.default_crossfade_ms,
@@ -567,6 +569,9 @@ class AssemblyProject:
             "sources": [src.to_dict(base_dir=base_dir) for src in self.sources],
             "clips": [clip.to_dict(base_dir=base_dir) for clip in self.clips],
         }
+        if self.id3_tags:
+            payload["id3_tags"] = dict(self.id3_tags)
+        return payload
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "AssemblyProject":
@@ -592,6 +597,7 @@ class AssemblyProject:
                 else DEFAULT_CROSSFADE_MS
             ),
             notes=str(data.get("notes") or ""),
+            id3_tags=dict(data.get("id3_tags")) if isinstance(data.get("id3_tags"), dict) else {},
         )
 
 

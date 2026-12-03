@@ -93,6 +93,10 @@ class StoryBuilderExportDialog(QDialog):
         layout.addWidget(self.status_label)
 
         btn_row = QHBoxLayout()
+        self.edit_id3_btn = QPushButton("Edit ID3 Tags...", self)
+        self.edit_id3_btn.setToolTip("Populate ID3 metadata tags and cover art to embed in the exported MP3")
+        self.edit_id3_btn.clicked.connect(self._open_id3_editor)
+        btn_row.addWidget(self.edit_id3_btn)
         btn_row.addStretch(1)
         self.cancel_btn = QPushButton("Cancel", self)
         self.cancel_btn.clicked.connect(self.reject)
@@ -109,11 +113,29 @@ class StoryBuilderExportDialog(QDialog):
         is_audio = idx in (0, 1)
         self.loudnorm_check.setVisible(is_audio)
         self.lufs_spin.setVisible(is_audio)
+        self.edit_id3_btn.setVisible(idx == 1)
+
+    def _open_id3_editor(self) -> None:
+        try:
+            from id3_editor import ID3TagEditorDialog
+
+            before = dict(getattr(self._project, "id3_tags", {}) or {})
+            dlg = ID3TagEditorDialog(parent=self, assembly_project=self._project)
+            dlg.exec()
+            after = dict(getattr(self._project, "id3_tags", {}) or {})
+            if after != before:
+                p = self.parent()
+                top_win = p.window() if (p is not None and hasattr(p, "window")) else p
+                if top_win is not None and hasattr(top_win, "mark_dirty"):
+                    top_win.mark_dirty()
+        except Exception as exc:
+            QMessageBox.critical(self, "ID3 Tag Editor Error", f"Failed to open ID3 Tag Editor:\n\n{exc}")
 
     def _set_busy(self, busy: bool, message: str = "") -> None:
         self.format_combo.setEnabled(not busy)
         self.loudnorm_check.setEnabled(not busy)
         self.lufs_spin.setEnabled(not busy)
+        self.edit_id3_btn.setEnabled(not busy)
         self.export_btn.setEnabled(not busy)
         self.cancel_btn.setEnabled(not busy)
         self.status_label.setText(message)

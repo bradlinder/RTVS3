@@ -154,6 +154,17 @@ def export_assembly_rough_cut_audio(
     res = subprocess.run(cmd, capture_output=True, text=True, creationflags=creationflags)
     if res.returncode != 0 or not out_path.exists():
         raise RuntimeError(res.stderr.strip() or f"FFmpeg exited with code {res.returncode}")
+
+    if str(audio_format or "").lower().strip() == "mp3" or out_path.suffix.lower() == ".mp3":
+        from id3_tags import apply_mp3_export_id3_tags
+        apply_mp3_export_id3_tags(
+            out_path,
+            getattr(project, "id3_tags", None) or {},
+            fallback_title=project.title or out_path.stem,
+            fallback_album=project.title or out_path.stem,
+            is_story_clip=False,
+        )
+
     return out_path
 
 
