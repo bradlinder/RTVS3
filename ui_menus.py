@@ -162,7 +162,16 @@ class UiMenusMixin:
                     act.setChecked(bool(checked))
                     act.blockSignals(False)
                 if hasattr(self, "toggle_comments_action"):
-                    self.toggle_comments_action.setVisible(False)
+                    self.toggle_comments_action.blockSignals(True)
+                    self.toggle_comments_action.setVisible(True)
+                    sb_cmt_vis = (
+                        not self.story_builder_workspace.comments_panel.isHidden()
+                        if hasattr(self, "story_builder_workspace")
+                        and hasattr(self.story_builder_workspace, "comments_panel")
+                        else False
+                    )
+                    self.toggle_comments_action.setChecked(sb_cmt_vis)
+                    self.toggle_comments_action.blockSignals(False)
                 if hasattr(self, "toggle_sb_silence_markers_action"):
                     self.toggle_sb_silence_markers_action.blockSignals(True)
                     self.toggle_sb_silence_markers_action.setVisible(True)
@@ -370,6 +379,7 @@ class UiMenusMixin:
         new_proj_menu.addAction(new_sb_act)
 
         edit_full_sb_act = QAction(f"Edit Full Transcript in {STORY_BUILDER_NAME}", self)
+        edit_full_sb_act.setShortcut(platform_seq("Ctrl+Alt+E"))
         edit_full_sb_act.setToolTip(
             f"Send the entire active transcript into {STORY_BUILDER_NAME} split by speaker turns"
         )
@@ -380,7 +390,6 @@ class UiMenusMixin:
             lambda _checked=False: getattr(self, "edit_full_transcript_in_story_builder", lambda: None)()
         )
         self.edit_full_transcript_sb_action = edit_full_sb_act
-        new_proj_menu.addAction(edit_full_sb_act)
 
         new_window_menu = file_menu.addMenu("New &Window")
         self.new_window_menu = new_window_menu
@@ -607,7 +616,13 @@ class UiMenusMixin:
         self.toggle_comments_action.setShortcut(platform_seq("Ctrl+Alt+C"))
         self.toggle_comments_action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
         self.toggle_comments_action.setChecked(str(getattr(self, "show_comments", False)).lower() in {"1", "true", "yes"})
-        self.toggle_comments_action.toggled.connect(lambda checked: getattr(self, "toggle_show_comments", getattr(self, "toggle_show_notes", lambda c: None))(checked))
+        self.toggle_comments_action.toggled.connect(
+            lambda checked: (
+                self.story_builder_workspace.set_comments_panel_visible(bool(checked))
+                if self._is_assembly_mode() and hasattr(self.story_builder_workspace, "set_comments_panel_visible")
+                else getattr(self, "toggle_show_comments", getattr(self, "toggle_show_notes", lambda c: None))(checked)
+            )
+        )
         view_menu.addAction(self.toggle_comments_action)
         self.toggle_notes_action = self.toggle_comments_action
 
@@ -627,6 +642,7 @@ class UiMenusMixin:
         view_menu.addAction(self.toggle_sb_silence_markers_action)
 
         self.toggle_sb_deleted_cuts_action = QAction("Show &Deleted Cuts (Strikethrough)", self, checkable=True)
+        self.toggle_sb_deleted_cuts_action.setShortcut(platform_seq("Ctrl+Alt+D"))
         self.toggle_sb_deleted_cuts_action.setChecked(False)
         self.toggle_sb_deleted_cuts_action.setVisible(False)
         self.toggle_sb_deleted_cuts_action.setToolTip(
@@ -642,6 +658,7 @@ class UiMenusMixin:
         view_menu.addAction(self.toggle_sb_deleted_cuts_action)
 
         self.toggle_sb_long_pauses_action = QAction("Show Long-&Pause Indicators", self, checkable=True)
+        self.toggle_sb_long_pauses_action.setShortcut(platform_seq("Ctrl+Shift+P"))
         self.toggle_sb_long_pauses_action.setChecked(True)
         self.toggle_sb_long_pauses_action.setVisible(False)
         self.toggle_sb_long_pauses_action.setToolTip(
@@ -657,6 +674,7 @@ class UiMenusMixin:
         view_menu.addAction(self.toggle_sb_long_pauses_action)
 
         self.shorten_sb_long_pauses_action = QAction("Shorten All Long Pauses...", self)
+        self.shorten_sb_long_pauses_action.setShortcut(platform_seq("Ctrl+Alt+P"))
         self.shorten_sb_long_pauses_action.setVisible(False)
         self.shorten_sb_long_pauses_action.setToolTip(
             "Batch-shorten all long inter-word pauses across the Story Builder timeline (Ctrl+Z undoes)"

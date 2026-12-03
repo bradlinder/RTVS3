@@ -161,29 +161,71 @@ def reconcile_runs_to_clips(
     clip_meta_registry: Dict[str, Dict[str, Any]],
 ) -> List[AssemblyClip]:
     """Compile flat document runs from `QTextDocument` into an ordered `List[AssemblyClip]`."""
+    from .script_formatting import normalize_format_spans, sanitize_highlight_name
+
     result: List[AssemblyClip] = []
-    narration_buf: List[Tuple[int, str]] = []
+    narration_buf: List[Tuple[int, str, Dict[str, Any], str]] = []
     audio_group: Optional[Dict[str, Any]] = None
     used_clip_ids: set[str] = set()
+
+    def _run_style(run: Dict[str, Any]) -> Dict[str, Any]:
+        return {
+            "bold": bool(run.get("bold", False)),
+            "italic": bool(run.get("italic", False)),
+            "underline": bool(run.get("underline", False)),
+            "highlight": sanitize_highlight_name(run.get("highlight")),
+        }
 
     def _flush_narration() -> None:
         if not narration_buf:
             return
         parts: List[str] = []
+        raw_spans: List[Dict[str, Any]] = []
         last_blk: Optional[int] = None
-        for blk, txt in narration_buf:
+        cursor_idx = 0
+        orig_nar_id = ""
+        for blk, txt, st_dict, n_cid in narration_buf:
+            if n_cid and not orig_nar_id:
+                orig_nar_id = n_cid
             if last_blk is not None and blk != last_blk:
                 parts.append("\n")
+                cursor_idx += 1
             parts.append(txt)
+            end_idx = cursor_idx + len(txt)
+            if st_dict["bold"] or st_dict["italic"] or st_dict["underline"] or st_dict["highlight"]:
+                raw_spans.append({"start": cursor_idx, "end": end_idx, **st_dict})
+            cursor_idx = end_idx
             last_blk = blk
         narration_buf.clear()
-        combined = "".join(parts).strip()
+        full_raw = "".join(parts)
+        lead_trim = len(full_raw) - len(full_raw.lstrip())
+        combined = full_raw.strip()
         if combined:
+            shifted_spans = [
+                {
+                    "start": max(0, sp["start"] - lead_trim),
+                    "end": min(len(combined), sp["end"] - lead_trim),
+                    "bold": sp["bold"],
+                    "italic": sp["italic"],
+                    "underline": sp["underline"],
+                    "highlight": sp["highlight"],
+                }
+                for sp in raw_spans
+                if sp["end"] > lead_trim
+            ]
+            meta_n = clip_meta_registry.get(orig_nar_id, {}) if orig_nar_id else {}
+            ncid = orig_nar_id if orig_nar_id and orig_nar_id not in used_clip_ids else _new_id()
+            used_clip_ids.add(ncid)
             result.append(
                 AssemblyClip(
+                    id=ncid,
                     clip_type=CLIP_TYPE_NARRATION,
                     track_role=TRACK_ROLE_NARRATION,
+                    speaker=str(meta_n.get("speaker") or ""),
                     text=combined,
+                    notes=str(meta_n.get("notes") or ""),
+                    comments=[dict(c) for c in (meta_n.get("comments") or []) if isinstance(c, dict)],
+                    formatting=normalize_format_spans(shifted_spans, text_len=len(combined)),
                 )
             )
 
@@ -195,10 +237,29 @@ def reconcile_runs_to_clips(
         audio_group = None
 
         words_list: List[Dict[str, Any]] = []
+        raw_audio_spans: List[Dict[str, Any]] = []
+        char_pos = 0
         for tok in grp["tokens"]:
             w_clean = str(tok["text"]).strip()
             if not w_clean:
                 continue
+            if words_list:
+                char_pos += 1  # single space separator
+            w_start_c = char_pos
+            w_end_c = char_pos + len(w_clean)
+            st_dict = tok.get("style") or {}
+            if st_dict.get("bold") or st_dict.get("italic") or st_dict.get("underline") or st_dict.get("highlight"):
+                raw_audio_spans.append(
+                    {
+                        "start": w_start_c,
+                        "end": w_end_c,
+                        "bold": bool(st_dict.get("bold", False)),
+                        "italic": bool(st_dict.get("italic", False)),
+                        "underline": bool(st_dict.get("underline", False)),
+                        "highlight": sanitize_highlight_name(st_dict.get("highlight")),
+                    }
+                )
+            char_pos = w_end_c
             words_list.append(
                 {
                     "word": w_clean,
@@ -233,6 +294,7 @@ def reconcile_runs_to_clips(
 
         cid = orig_id if orig_id and orig_id not in used_clip_ids else _new_id()
         used_clip_ids.add(cid)
+        joined_text = " ".join(w["word"] for w in words_list)
 
         result.append(
             AssemblyClip(
@@ -245,7 +307,7 @@ def reconcile_runs_to_clips(
                 start=start_s,
                 end=end_s,
                 speaker=str(meta.get("speaker") or ""),
-                text=" ".join(w["word"] for w in words_list),
+                text=joined_text,
                 words=words_list,
                 track_role=str(meta.get("track_role") or TRACK_ROLE_INTERVIEW),
                 pad_in=pad_in,
@@ -253,6 +315,8 @@ def reconcile_runs_to_clips(
                 notes=str(meta.get("notes") or ""),
                 is_soft_cut=bool(grp.get("is_soft_cut", False)),
                 inline_continuation=bool(grp.get("inline_continuation", False)),
+                comments=[dict(c) for c in (meta.get("comments") or []) if isinstance(c, dict)],
+                formatting=normalize_format_spans(raw_audio_spans, text_len=len(joined_text)),
             )
         )
 
@@ -278,7 +342,7 @@ def reconcile_runs_to_clips(
                 continue
             _flush_audio()
             if text:
-                narration_buf.append((blk, text))
+                narration_buf.append((blk, text, _run_style(run), str(run.get("clip_id") or "")))
                 last_audio_blk = None
             continue
 
@@ -292,6 +356,7 @@ def reconcile_runs_to_clips(
         we = float(run.get("word_end", ws) or ws)
         is_sc = bool(run.get("is_soft_cut", False))
         auto_para = bool(run.get("auto_para_break", False))
+        r_style = _run_style(run)
 
         same_logical_block = (
             audio_group is not None
@@ -309,7 +374,7 @@ def reconcile_runs_to_clips(
             if w_idx == audio_group["last_word_idx"] and audio_group["tokens"]:
                 audio_group["tokens"][-1]["text"] += text
             else:
-                audio_group["tokens"].append({"text": text, "word_start": ws, "word_end": we})
+                audio_group["tokens"].append({"text": text, "word_start": ws, "word_end": we, "style": r_style})
                 audio_group["last_word_idx"] = w_idx
         else:
             prev_blk = audio_group["block_idx"] if audio_group is not None else last_audio_blk
@@ -322,7 +387,7 @@ def reconcile_runs_to_clips(
                 "inline_continuation": same_line_cont,
                 "first_word_idx": w_idx,
                 "last_word_idx": w_idx,
-                "tokens": [{"text": text, "word_start": ws, "word_end": we}],
+                "tokens": [{"text": text, "word_start": ws, "word_end": we, "style": r_style}],
             }
         last_audio_blk = blk
 

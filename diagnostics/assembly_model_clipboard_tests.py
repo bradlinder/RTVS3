@@ -1081,6 +1081,7 @@ class DiagnosticAssemblyModelClipboardTestsMixin:
                 ws_keep.set_view_panel_visible("silence_markers", False, persist=False)
                 ws_keep.set_view_panel_visible("deleted_cuts", False, persist=False)
                 ws_keep.set_view_panel_visible("long_pauses", True, persist=False)
+                ws_keep.set_view_panel_visible("follow_playhead", True, persist=False)
                 vp_states = ws_keep.get_view_panel_states()
                 assert vp_states == {
                     "timeline": False,
@@ -1091,6 +1092,7 @@ class DiagnosticAssemblyModelClipboardTestsMixin:
                     "silence_markers": False,
                     "deleted_cuts": False,
                     "long_pauses": True,
+                    "follow_playhead": True,
                 }
                 assert ws_keep.source_bin_toggle_btn.isChecked() is True
 
@@ -1463,6 +1465,66 @@ class DiagnosticAssemblyModelClipboardTestsMixin:
                 assert "aloop=" in fc_str_49
                 assert "volume=+6.00dB" in fc_str_49
                 assert "loudnorm=I=-16.0" in fc_str_49
+
+                # --- Milestone 4.11: Broadcast Script Formatting & Producer Notes ---
+                import zipfile
+                from assembly.model import CLIP_TYPE_NARRATION
+                from assembly.script_formatting import (
+                    build_comments_panel_items,
+                    normalize_format_spans,
+                    split_text_into_styled_runs,
+                    toggle_format_on_spans,
+                )
+                from assembly.exporter import export_assembly_script_docx, export_assembly_script_pdf
+
+                spans_411 = toggle_format_on_spans([], 0, 5, 20, bold=True)
+                spans_411 = toggle_format_on_spans(spans_411, 6, 12, 20, italic=True, underline=True, highlight="yellow")
+                runs_411 = split_text_into_styled_runs("Hello Anchor world!!", spans_411)
+                assert runs_411[0]["bold"] is True and runs_411[0]["text"] == "Hello"
+                assert any(r["italic"] and r["underline"] and r["highlight"] == "yellow" for r in runs_411)
+
+                fmt_clip = AssemblyClip(
+                    id="fmt_nar_1",
+                    clip_type=CLIP_TYPE_NARRATION,
+                    speaker="Host",
+                    text="Hello Anchor world!!",
+                    formatting=spans_411,
+                    comments=[
+                        {
+                            "id": "cmt_test_1",
+                            "text": "Punch the word Anchor on air",
+                            "selected_text": "Anchor",
+                            "start_char": 6,
+                            "end_char": 12,
+                            "author": "Producer",
+                        }
+                    ],
+                )
+                fmt_proj = AssemblyProject(title="Broadcast Script 411", clips=[fmt_clip])
+                fmt_rt = AssemblyProject.from_dict(fmt_proj.to_dict())
+                assert len(fmt_rt.clips[0].comments) == 1
+                assert fmt_rt.clips[0].comments[0]["text"] == "Punch the word Anchor on air"
+                assert len(fmt_rt.clips[0].formatting) == 2
+
+                panel_items = build_comments_panel_items(fmt_rt.clips)
+                assert len(panel_items) == 1 and panel_items[0]["comments"] == "Punch the word Anchor on air"
+
+                docx_411 = synth_wav.parent / "script_411.docx"
+                export_assembly_script_docx(fmt_rt, docx_411)
+                assert docx_411.is_file()
+                with zipfile.ZipFile(docx_411, "r") as zf:
+                    assert "word/comments.xml" in zf.namelist()
+                    cmt_xml = zf.read("word/comments.xml").decode("utf-8", errors="ignore")
+                    doc_xml = zf.read("word/document.xml").decode("utf-8", errors="ignore")
+                    assert "Punch the word Anchor on air" in cmt_xml
+                    assert "<w:b" in doc_xml and "<w:i" in doc_xml and "<w:u " in doc_xml and "<w:highlight " in doc_xml
+
+                pdf_411 = synth_wav.parent / "script_411.pdf"
+                export_assembly_script_pdf(fmt_rt, pdf_411)
+                pdf_raw = pdf_411.read_bytes()
+                assert pdf_raw.startswith(b"%PDF-1.4")
+                assert b"Helvetica-BoldOblique" in pdf_raw
+                assert b"Punch the word Anchor on air" in pdf_raw
             finally:
                 ws_keep.cleanup()
                 ws_keep.deleteLater()

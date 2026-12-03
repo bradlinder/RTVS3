@@ -104,6 +104,14 @@ from .streaming_player import (
     StoryBuilderStreamPlayer,
     compute_play_around_edit_window,
 )
+from comment_widgets import CommentEditorDialog, CommentsPanel
+from .script_formatting import (
+    HIGHLIGHT_PALETTE,
+    VALID_HIGHLIGHT_COLORS,
+    build_comments_panel_items,
+    new_comment_id,
+    normalize_clip_comments,
+)
 from .audio_polish import (
     LUFS_PRESETS,
     build_per_file_gain_map,
@@ -481,42 +489,100 @@ class StoryBuilderWorkspace(QWidget):
         self.find_count_label = QLabel("0 / 0", self.script_pane)
         self.find_count_label.setMinimumWidth(36)
 
-        self.show_silence_markers_cb = QCheckBox("Silence", self.script_pane)
-        self.show_silence_markers_cb.setToolTip("Show or hide inline [0.5s silence] markers in the script")
-        self.show_silence_markers_cb.setChecked(True)
-        self.show_silence_markers_cb.toggled.connect(
+        self.script_display_btn = QPushButton("Display", self.script_pane)
+        self.script_display_btn.setToolTip(
+            "Toggle script display options (Silence Markers, Long Pauses, Deleted Cuts, Source Times, Follow Playhead)"
+        )
+        self.script_display_menu = QMenu(self.script_display_btn)
+
+        self.act_show_silence_markers = QAction("Show Silence Markers", self.script_display_menu)
+        self.act_show_silence_markers.setCheckable(True)
+        self.act_show_silence_markers.setChecked(True)
+        self.act_show_silence_markers.toggled.connect(
             lambda checked: self.set_view_panel_visible("silence_markers", bool(checked), persist=True)
         )
+        self.script_display_menu.addAction(self.act_show_silence_markers)
 
-        self.show_long_pauses_cb = QCheckBox("Long Pauses", self.script_pane)
-        self.show_long_pauses_cb.setToolTip("Show or hide clickable inline long-pause badges (e.g. [1.8s])")
-        self.show_long_pauses_cb.setChecked(True)
-        self.show_long_pauses_cb.toggled.connect(
+        self.act_show_long_pauses = QAction("Show Long-Pause Indicators", self.script_display_menu)
+        self.act_show_long_pauses.setCheckable(True)
+        self.act_show_long_pauses.setChecked(True)
+        self.act_show_long_pauses.toggled.connect(
             lambda checked: self.set_view_panel_visible("long_pauses", bool(checked), persist=True)
         )
+        self.script_display_menu.addAction(self.act_show_long_pauses)
 
-        self.show_deleted_cuts_cb = QCheckBox("Deleted Cuts", self.script_pane)
-        self.show_deleted_cuts_cb.setToolTip(
-            "Show or hide non-destructive deleted cuts as dimmed strikethrough text (right-click to Restore)"
-        )
-        self.show_deleted_cuts_cb.setChecked(False)
-        self.show_deleted_cuts_cb.toggled.connect(
+        self.act_show_deleted_cuts = QAction("Show Deleted Cuts (Strikethrough)", self.script_display_menu)
+        self.act_show_deleted_cuts.setCheckable(True)
+        self.act_show_deleted_cuts.setChecked(False)
+        self.act_show_deleted_cuts.toggled.connect(
             lambda checked: self.set_view_panel_visible("deleted_cuts", bool(checked), persist=True)
         )
+        self.script_display_menu.addAction(self.act_show_deleted_cuts)
 
-        self.show_source_times_cb = QCheckBox("Show Source Times", self.script_pane)
-        self.show_source_times_cb.setChecked(False)
-        self.show_source_times_cb.toggled.connect(self._on_toggle_source_times)
+        self.act_show_source_times = QAction("Show Source Times", self.script_display_menu)
+        self.act_show_source_times.setCheckable(True)
+        self.act_show_source_times.setChecked(False)
+        self.act_show_source_times.toggled.connect(self._on_toggle_source_times)
+        self.script_display_menu.addAction(self.act_show_source_times)
 
-        self.follow_playhead_cb = QCheckBox("Follow Playhead", self.script_pane)
-        self.follow_playhead_cb.setToolTip(
-            "Auto-scroll the script to keep the active spoken word visible during playback"
-        )
-        self.follow_playhead_cb.setChecked(True)
-        self.follow_playhead_cb.toggled.connect(
+        self.act_follow_playhead = QAction("Follow Playhead (Ctrl+F12)", self.script_display_menu)
+        self.act_follow_playhead.setCheckable(True)
+        self.act_follow_playhead.setChecked(True)
+        self.act_follow_playhead.toggled.connect(
             lambda checked: self.set_view_panel_visible("follow_playhead", bool(checked), persist=True)
         )
+        self.script_display_menu.addAction(self.act_follow_playhead)
 
+        self.act_show_comments_panel = QAction("Comments Sidebar (Ctrl+Alt+C)", self.script_display_menu)
+        self.act_show_comments_panel.setCheckable(True)
+        self.act_show_comments_panel.setChecked(False)
+        self.act_show_comments_panel.toggled.connect(self.set_comments_panel_visible)
+        self.script_display_menu.addAction(self.act_show_comments_panel)
+
+        self.script_display_menu.addSeparator()
+        self.act_shorten_pauses_menu = QAction("Shorten All Long Pauses...", self.script_display_menu)
+        self.act_shorten_pauses_menu.triggered.connect(lambda _chk=False: self.shorten_all_long_pauses())
+        self.script_display_menu.addAction(self.act_shorten_pauses_menu)
+
+        self.script_display_btn.setMenu(self.script_display_menu)
+
+        _compact_fmt_qss = "QPushButton { padding: 3px 8px; min-width: 24px; }"
+        self.fmt_bold_btn = QPushButton("B", self.script_pane)
+        self.fmt_bold_btn.setStyleSheet(_compact_fmt_qss)
+        self.fmt_bold_btn.setToolTip("Bold selected script text (Ctrl+B)")
+        f_b = self.fmt_bold_btn.font()
+        f_b.setBold(True)
+        self.fmt_bold_btn.setFont(f_b)
+
+        self.fmt_italic_btn = QPushButton("I", self.script_pane)
+        self.fmt_italic_btn.setStyleSheet(_compact_fmt_qss)
+        self.fmt_italic_btn.setToolTip("Italicize selected script text (Ctrl+I)")
+        f_i = self.fmt_italic_btn.font()
+        f_i.setItalic(True)
+        self.fmt_italic_btn.setFont(f_i)
+
+        self.fmt_underline_btn = QPushButton("U", self.script_pane)
+        self.fmt_underline_btn.setStyleSheet(_compact_fmt_qss)
+        self.fmt_underline_btn.setToolTip("Underline selected script text (Ctrl+U)")
+        f_u = self.fmt_underline_btn.font()
+        f_u.setUnderline(True)
+        self.fmt_underline_btn.setFont(f_u)
+
+        self.fmt_highlight_btn = QPushButton("Highlight", self.script_pane)
+        self.fmt_highlight_btn.setStyleSheet("QPushButton { padding: 3px 10px; }")
+        self.fmt_highlight_btn.setToolTip("Highlight selected script text")
+        self.fmt_highlight_menu = QMenu(self.fmt_highlight_btn)
+        for hl_key in VALID_HIGHLIGHT_COLORS:
+            h_act = QAction(HIGHLIGHT_PALETTE[hl_key]["label"], self.fmt_highlight_menu)
+            h_act.triggered.connect(lambda _chk=False, c=hl_key: self.script_editor.apply_selection_highlight(c))
+            self.fmt_highlight_menu.addAction(h_act)
+        self.fmt_highlight_menu.addSeparator()
+        hl_clr_act = QAction("Clear Highlight", self.fmt_highlight_menu)
+        hl_clr_act.triggered.connect(lambda _chk=False: self.script_editor.apply_selection_highlight(""))
+        self.fmt_highlight_menu.addAction(hl_clr_act)
+        self.fmt_highlight_btn.setMenu(self.fmt_highlight_menu)
+
+        self.font_size_label = QLabel("Font:", self.script_pane)
         self.font_size_combo = QComboBox(self.script_pane)
         for pct in FONT_SCALE_PRESETS:
             self.font_size_combo.addItem(format_font_scale_label(pct), pct)
@@ -530,11 +596,12 @@ class StoryBuilderWorkspace(QWidget):
         script_search_row.addWidget(self.find_next_btn)
         script_search_row.addWidget(self.find_count_label)
         script_search_row.addStretch(1)
-        script_search_row.addWidget(self.show_silence_markers_cb)
-        script_search_row.addWidget(self.show_long_pauses_cb)
-        script_search_row.addWidget(self.show_deleted_cuts_cb)
-        script_search_row.addWidget(self.show_source_times_cb)
-        script_search_row.addWidget(self.follow_playhead_cb)
+        script_search_row.addWidget(self.fmt_bold_btn)
+        script_search_row.addWidget(self.fmt_italic_btn)
+        script_search_row.addWidget(self.fmt_underline_btn)
+        script_search_row.addWidget(self.fmt_highlight_btn)
+        script_search_row.addWidget(self.script_display_btn)
+        script_search_row.addWidget(self.font_size_label)
         script_search_row.addWidget(self.font_size_combo)
         script_pane_layout.addLayout(script_search_row)
 
@@ -568,20 +635,36 @@ class StoryBuilderWorkspace(QWidget):
         self.script_editor.purge_soft_cut_requested.connect(self.permanently_remove_soft_cut)
         self.script_editor.pause_trim_requested.connect(self.trim_long_pause)
         self.script_editor.shorten_all_pauses_requested.connect(self.shorten_all_long_pauses)
+        self.script_editor.add_comment_requested.connect(self.add_comment_from_selection)
+        self.fmt_bold_btn.clicked.connect(lambda _chk=False: self.script_editor.toggle_selection_bold())
+        self.fmt_italic_btn.clicked.connect(lambda _chk=False: self.script_editor.toggle_selection_italic())
+        self.fmt_underline_btn.clicked.connect(lambda _chk=False: self.script_editor.toggle_selection_underline())
         self.undo_stack.canUndoChanged.connect(lambda _v: self._sync_undo_buttons())
         self.undo_stack.canRedoChanged.connect(lambda _v: self._sync_undo_buttons())
         self.undo_btn.clicked.connect(self.undo)
         self.redo_btn.clicked.connect(self.redo)
         script_pane_layout.addWidget(self.script_editor, 1)
 
+        # Reusable Standard-View Comments Sidebar (docked right pane, hidden by default)
+        self._comments_panel_items: List[Dict[str, Any]] = []
+        self.comments_panel = CommentsPanel(self.main_splitter)
+        self.comments_panel.addRequested.connect(self.add_comment_from_selection)
+        self.comments_panel.closeRequested.connect(lambda: self.set_comments_panel_visible(False))
+        self.comments_panel.commentSeekRequested.connect(self._on_comment_card_clicked)
+        self.comments_panel.commentEditRequested.connect(self._edit_comment_by_panel_index)
+        self.comments_panel.commentDeleteRequested.connect(self._delete_comment_by_panel_index)
+
         self.main_splitter.addWidget(self.source_bin_panel)
         self.main_splitter.addWidget(self.script_pane)
+        self.main_splitter.addWidget(self.comments_panel)
         self.main_splitter.setStretchFactor(0, 1)
         self.main_splitter.setStretchFactor(1, 4)
+        self.main_splitter.setStretchFactor(2, 1)
         root_layout.addWidget(self.main_splitter, 1)
 
-        # Collapse Source Bin by default (zero-flash discipline)
+        # Collapse Source Bin and Comments Sidebar by default (zero-flash discipline)
         self.source_bin_panel.setVisible(False)
+        self.comments_panel.setVisible(False)
 
     def _setup_shortcuts(self) -> None:
         # Route workspace-level Ctrl+V only when focus is outside QLineEdit/QTextEdit
@@ -596,6 +679,18 @@ class StoryBuilderWorkspace(QWidget):
         self._sc_play_around_edit = QShortcut(QKeySequence("Shift+Space"), self)
         self._sc_play_around_edit.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_play_around_edit.activated.connect(self.play_around_edit)
+
+        self._sc_capture_room_tone = QShortcut(platform_seq("Ctrl+Alt+R"), self)
+        self._sc_capture_room_tone.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_capture_room_tone.activated.connect(lambda: self.capture_room_tone_from_timeline())
+
+        self._sc_toggle_lufs_preview = QShortcut(platform_seq("Ctrl+Alt+L"), self)
+        self._sc_toggle_lufs_preview.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_toggle_lufs_preview.activated.connect(
+            lambda: self.set_preview_loudness_enabled(
+                not bool(getattr(self._project, "preview_normalize_loudness", False))
+            )
+        )
 
         self._sc_escape = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
         self._sc_escape.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
@@ -660,6 +755,8 @@ class StoryBuilderWorkspace(QWidget):
         bindings = [
             ("sb_play_pause", self._sc_play_pause),
             ("sb_play_around_edit", self._sc_play_around_edit),
+            ("sb_capture_room_tone", self._sc_capture_room_tone),
+            ("sb_toggle_lufs_preview", self._sc_toggle_lufs_preview),
             ("sb_split_playhead", self._sc_tl_split),
             ("sb_cut_selection", self._sc_tl_shift_del),
             ("sb_delete_clip", self._sc_tl_del),
@@ -754,7 +851,7 @@ class StoryBuilderWorkspace(QWidget):
             self._search_case_sensitive = False
             self._search_whole_word = False
             self.find_count_label.setText("0 / 0")
-            self.show_source_times_cb.setChecked(bool(self._sb_prefs.get("sb_default_show_source_times", False)))
+            self.act_show_source_times.setChecked(bool(self._sb_prefs.get("sb_default_show_source_times", False)))
             self.script_editor.set_narration_wpm(self._project.narration_wpm)
             self.script_editor.load_clips(self._project.clips)
         finally:
@@ -765,6 +862,7 @@ class StoryBuilderWorkspace(QWidget):
         self._refresh_source_list()
         self._update_runtime_and_missing_indicators()
         self._sync_audio_polish_to_player()
+        self._refresh_comments_panel()
         self.refresh_spellcheck()
         self.script_editor.setFocus()
         self.schedule_preview_render(delay_ms=100)
@@ -832,27 +930,27 @@ class StoryBuilderWorkspace(QWidget):
             pref_key = "sb_view_waveform"
         elif panel_key == "silence_markers":
             self.script_editor.set_show_silence_markers(v)
-            self.show_silence_markers_cb.blockSignals(True)
-            self.show_silence_markers_cb.setChecked(v)
-            self.show_silence_markers_cb.blockSignals(False)
+            self.act_show_silence_markers.blockSignals(True)
+            self.act_show_silence_markers.setChecked(v)
+            self.act_show_silence_markers.blockSignals(False)
             pref_key = "sb_show_silence_markers"
         elif panel_key == "deleted_cuts":
             self.script_editor.set_show_deleted_cuts(v)
-            self.show_deleted_cuts_cb.blockSignals(True)
-            self.show_deleted_cuts_cb.setChecked(v)
-            self.show_deleted_cuts_cb.blockSignals(False)
+            self.act_show_deleted_cuts.blockSignals(True)
+            self.act_show_deleted_cuts.setChecked(v)
+            self.act_show_deleted_cuts.blockSignals(False)
             pref_key = "sb_show_deleted_cuts"
         elif panel_key == "long_pauses":
             self.script_editor.set_show_long_pauses(v)
-            self.show_long_pauses_cb.blockSignals(True)
-            self.show_long_pauses_cb.setChecked(v)
-            self.show_long_pauses_cb.blockSignals(False)
+            self.act_show_long_pauses.blockSignals(True)
+            self.act_show_long_pauses.setChecked(v)
+            self.act_show_long_pauses.blockSignals(False)
             pref_key = "sb_show_long_pauses"
         elif panel_key == "follow_playhead":
             self.script_editor.set_follow_playhead(v)
-            self.follow_playhead_cb.blockSignals(True)
-            self.follow_playhead_cb.setChecked(v)
-            self.follow_playhead_cb.blockSignals(False)
+            self.act_follow_playhead.blockSignals(True)
+            self.act_follow_playhead.setChecked(v)
+            self.act_follow_playhead.blockSignals(False)
             pref_key = "sb_follow_playhead"
         else:
             return
@@ -1009,6 +1107,7 @@ class StoryBuilderWorkspace(QWidget):
         )
         self._sync_undo_buttons()
         self._update_runtime_and_missing_indicators()
+        self._refresh_comments_panel()
         self.project_modified.emit(description)
 
         sig = self._audio_signature(self._project.clips)
@@ -1038,6 +1137,7 @@ class StoryBuilderWorkspace(QWidget):
 
         self._sync_undo_buttons()
         self._update_runtime_and_missing_indicators()
+        self._refresh_comments_panel()
         self.project_modified.emit("Undo/Redo story edit")
 
         sig = self._audio_signature(self._project.clips)
@@ -2340,6 +2440,22 @@ class StoryBuilderWorkspace(QWidget):
         self.project_modified.emit(f"Set Target Loudness to {self._project.target_lufs:.1f} LUFS")
         self._sync_audio_polish_to_player()
 
+    def prompt_custom_target_lufs(self) -> Optional[float]:
+        cur = float(getattr(self._project, "target_lufs", -16.0) or -16.0)
+        val, ok = QInputDialog.getDouble(
+            self,
+            "Custom Target Loudness",
+            "Enter target integrated loudness (LUFS, -30.0 to -8.0):",
+            cur,
+            -30.0,
+            -8.0,
+            1,
+        )
+        if not ok:
+            return None
+        self.set_target_lufs(val)
+        return float(self._project.target_lufs)
+
     def measure_project_loudness(self, *, force: bool = False) -> None:
         if not self._project.clips:
             return
@@ -2406,18 +2522,189 @@ class StoryBuilderWorkspace(QWidget):
 
         lufs_menu = menu.addMenu("Target Loudness")
         cur_lufs = float(getattr(self._project, "target_lufs", -16.0) or -16.0)
+        matched_preset = False
         for label, val in LUFS_PRESETS:
             p_act = QAction(label, lufs_menu)
             p_act.setCheckable(True)
-            p_act.setChecked(abs(cur_lufs - val) < 0.25)
+            is_match = abs(cur_lufs - val) < 0.25
+            if is_match:
+                matched_preset = True
+            p_act.setChecked(is_match)
             p_act.triggered.connect(lambda _chk=False, v=val: self.set_target_lufs(v))
             lufs_menu.addAction(p_act)
+        lufs_menu.addSeparator()
+        cust_lbl = f"Custom ({cur_lufs:.1f} LUFS)..." if not matched_preset else "Custom..."
+        cust_lufs_act = QAction(cust_lbl, lufs_menu)
+        cust_lufs_act.setCheckable(True)
+        cust_lufs_act.setChecked(not matched_preset)
+        cust_lufs_act.triggered.connect(lambda _chk=False: self.prompt_custom_target_lufs())
+        lufs_menu.addAction(cust_lufs_act)
 
         reprobe_act = QAction("Re-Measure Clip Loudness (EBU R128)", menu)
         reprobe_act.triggered.connect(lambda _chk=False: self.measure_project_loudness(force=True))
         menu.addAction(reprobe_act)
 
         menu.exec(self.audio_polish_btn.mapToGlobal(self.audio_polish_btn.rect().bottomLeft()))
+
+    # ------------------------------------------------------------------
+    # Milestone 4.11: Editorial Comments & Producer Notes Sidebar
+    # ------------------------------------------------------------------
+    def set_comments_panel_visible(self, visible: bool) -> None:
+        flag = bool(visible)
+        self.comments_panel.setVisible(flag)
+        self.act_show_comments_panel.blockSignals(True)
+        self.act_show_comments_panel.setChecked(flag)
+        self.act_show_comments_panel.blockSignals(False)
+        if flag:
+            self._refresh_comments_panel()
+        self.view_state_changed.emit()
+
+    def _refresh_comments_panel(self) -> None:
+        self._comments_panel_items = build_comments_panel_items(
+            self._project.clips,
+            self._preview_offsets,
+            narration_wpm=self._project.narration_wpm,
+        )
+        self.comments_panel.set_comments(self._comments_panel_items)
+
+    def add_comment_from_selection(self) -> bool:
+        """Open Standard View's CommentEditorDialog to attach a range-anchored Producer Note."""
+        anchor = self.script_editor.get_selection_comment_anchor()
+        if anchor is None:
+            self.preview_status_label.setText("Place the cursor or select text inside a quote or Narration block first.")
+            return False
+        dlg = CommentEditorDialog(
+            self,
+            comment_text="",
+            title="Add Comment / Producer Note",
+            prompt=(
+                f"Producer note for \"{anchor['selected_text'][:60]}\":"
+                if anchor.get("selected_text")
+                else "Enter comment or producer note:"
+            ),
+        )
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return False
+        note_text = dlg.get_comment_text()
+        if not note_text:
+            return False
+        return self.add_comment_to_clip(
+            anchor["clip_id"],
+            note_text,
+            selected_text=anchor["selected_text"],
+            start_char=anchor["start_char"],
+            end_char=anchor["end_char"],
+        )
+
+    def add_comment_to_clip(
+        self,
+        clip_id: str,
+        comment_text: str,
+        *,
+        selected_text: str = "",
+        start_char: int = 0,
+        end_char: int = 0,
+        author: str = "Producer",
+    ) -> bool:
+        """Attach a range-anchored comment to the matching clip in one undoable step."""
+        body = str(comment_text or "").strip()
+        if not body or not clip_id:
+            return False
+        new_clips: List[AssemblyClip] = []
+        found = False
+        for cl in self._project.clips:
+            if cl.id == clip_id:
+                d = cl.to_dict()
+                existing = normalize_clip_comments(d.get("comments") or [])
+                existing.append(
+                    {
+                        "id": new_comment_id(),
+                        "text": body,
+                        "selected_text": str(selected_text or "").strip(),
+                        "start_char": max(0, int(start_char or 0)),
+                        "end_char": max(0, int(end_char or 0)),
+                        "author": str(author or "Producer").strip() or "Producer",
+                    }
+                )
+                d["comments"] = existing
+                new_clips.append(AssemblyClip.from_dict(d))
+                found = True
+            else:
+                new_clips.append(cl)
+        if not found:
+            return False
+        ok = self.commit_clips_edit(new_clips, "Add comment", immediate_render=False)
+        if ok and self.comments_panel.isHidden():
+            self.set_comments_panel_visible(True)
+        return ok
+
+    def _on_comment_card_clicked(self, start_sec: float, item_idx: int) -> None:
+        if 0 <= item_idx < len(self._comments_panel_items):
+            cid = str(self._comments_panel_items[item_idx].get("clip_id") or "")
+            if cid:
+                self.script_editor.scroll_to_clip_id(cid)
+            self.comments_panel.highlight_segment(item_idx)
+        if start_sec >= 0.0 and self._can_play_preview():
+            self._on_word_clicked(start_sec)
+
+    def _edit_comment_by_panel_index(self, item_idx: int) -> bool:
+        if not (0 <= item_idx < len(self._comments_panel_items)):
+            return False
+        item = self._comments_panel_items[item_idx]
+        target_cid = str(item.get("clip_id") or "")
+        target_cmt_id = str(item.get("comment_id") or "")
+        dlg = CommentEditorDialog(
+            self,
+            comment_text=str(item.get("comments") or ""),
+            title="Edit Comment / Producer Note",
+        )
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return False
+        if dlg.is_deleted():
+            return self._delete_comment_by_panel_index(item_idx)
+        updated_text = dlg.get_comment_text()
+        if not updated_text:
+            return self._delete_comment_by_panel_index(item_idx)
+        new_clips: List[AssemblyClip] = []
+        changed = False
+        for cl in self._project.clips:
+            if cl.id == target_cid:
+                d = cl.to_dict()
+                cmts = normalize_clip_comments(d.get("comments") or [])
+                for c in cmts:
+                    if c["id"] == target_cmt_id:
+                        c["text"] = updated_text
+                        changed = True
+                d["comments"] = cmts
+                new_clips.append(AssemblyClip.from_dict(d))
+            else:
+                new_clips.append(cl)
+        if not changed:
+            return False
+        return self.commit_clips_edit(new_clips, "Edit comment", immediate_render=False)
+
+    def _delete_comment_by_panel_index(self, item_idx: int) -> bool:
+        if not (0 <= item_idx < len(self._comments_panel_items)):
+            return False
+        item = self._comments_panel_items[item_idx]
+        target_cid = str(item.get("clip_id") or "")
+        target_cmt_id = str(item.get("comment_id") or "")
+        new_clips: List[AssemblyClip] = []
+        changed = False
+        for cl in self._project.clips:
+            if cl.id == target_cid:
+                d = cl.to_dict()
+                cmts = normalize_clip_comments(d.get("comments") or [])
+                kept = [c for c in cmts if c["id"] != target_cmt_id]
+                if len(kept) != len(cmts):
+                    changed = True
+                d["comments"] = kept
+                new_clips.append(AssemblyClip.from_dict(d))
+            else:
+                new_clips.append(cl)
+        if not changed:
+            return False
+        return self.commit_clips_edit(new_clips, "Delete comment", immediate_render=False)
 
     def _build_colored_timeline_stories(
         self,

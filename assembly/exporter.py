@@ -488,15 +488,22 @@ def export_assembly_script_docx(
     *,
     base_dir: Optional[Path] = None,
 ) -> Path:
-    """Export a formatted printable broadcast script `.docx`."""
+    """Export a formatted printable broadcast script `.docx` with emphasis formatting and native Word comments."""
+    import io
+    from docx import Document
+    from docx.enum.text import WD_COLOR_INDEX
+    from export.docx import inject_native_comments_to_docx
+    from .script_formatting import HIGHLIGHT_PALETTE, normalize_clip_comments, split_text_into_styled_runs
+
     out_path = Path(output_path).expanduser().resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    from docx import Document
 
     doc = Document()
     title = project.title or f"Untitled {STORY_BUILDER_NAME}"
     doc.add_heading(title, level=1)
     doc.add_paragraph(f"Total Broadcast Runtime: {_format_runtime_hms(project.total_duration())}")
+    para_idx = 2  # 0=heading, 1=runtime subtitle
+    comments_map: Dict[int, List[Dict[str, Any]]] = {}
 
     idx = 0
     for clip in project.clips:
@@ -509,9 +516,47 @@ def export_assembly_script_docx(
             f"{idx}. [{clip.track_role.upper()}] {clip.speaker or ('HOST' if clip.is_narration_placeholder else 'SPEAKER')} ({dur})"
         )
         run_head.bold = True
-        doc.add_paragraph(clip.text.strip() or "(empty)")
+        para_idx += 1
 
-    doc.save(str(out_path))
+        p_body = doc.add_paragraph()
+        body_text = clip.text.strip() or "(empty)"
+        styled_runs = split_text_into_styled_runs(body_text, getattr(clip, "formatting", []) or [])
+        if not styled_runs:
+            p_body.add_run(body_text)
+        else:
+            for sr in styled_runs:
+                r = p_body.add_run(sr["text"])
+                if sr["bold"]:
+                    r.bold = True
+                if sr["italic"]:
+                    r.italic = True
+                if sr["underline"]:
+                    r.underline = True
+                hl = sr.get("highlight") or ""
+                if hl and hl in HIGHLIGHT_PALETTE:
+                    color_attr = HIGHLIGHT_PALETTE[hl]["docx_color"]
+                    wd_color = getattr(WD_COLOR_INDEX, color_attr, None)
+                    if wd_color is not None:
+                        r.font.highlight_color = wd_color
+
+        clip_cmts = normalize_clip_comments(getattr(clip, "comments", []) or [])
+        if clip_cmts:
+            comments_map[para_idx] = [
+                {
+                    "text": c["text"],
+                    "selected_text": c.get("selected_text", ""),
+                    "author": c.get("author", "Producer"),
+                }
+                for c in clip_cmts
+            ]
+        para_idx += 1
+
+    buf = io.BytesIO()
+    doc.save(buf)
+    docx_bytes = buf.getvalue()
+    if comments_map:
+        docx_bytes = inject_native_comments_to_docx(docx_bytes, comments_map)
+    out_path.write_bytes(docx_bytes)
     return out_path
 
 
@@ -521,10 +566,11 @@ def export_assembly_script_pdf(
     *,
     base_dir: Optional[Path] = None,
 ) -> Path:
-    """Export a formatted printable broadcast script `.pdf` using the core PDF writer."""
+    """Export a formatted printable broadcast script `.pdf` preserving emphasis formatting and producer notes."""
     out_path = Path(output_path).expanduser().resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     from export.pdf import TranscriptPdfWriter
+    from .script_formatting import HIGHLIGHT_PALETTE, normalize_clip_comments, split_text_into_styled_runs
 
     title = project.title or f"Untitled {STORY_BUILDER_NAME}"
     writer = TranscriptPdfWriter()
@@ -539,6 +585,25 @@ def export_assembly_script_pdf(
             f"{idx}. [{clip.track_role.upper()}] {clip.speaker or ('HOST' if clip.is_narration_placeholder else 'SPEAKER')} ({dur})"
         )
         writer.add_paragraph(label)
-        writer.add_paragraph(clip.text.strip() or "(empty)")
+        body_text = clip.text.strip() or "(empty)"
+        styled_runs = split_text_into_styled_runs(body_text, getattr(clip, "formatting", []) or [])
+        pdf_runs = [
+            {
+                "text": sr["text"],
+                "bold": sr["bold"],
+                "italic": sr["italic"],
+                "underline": sr["underline"],
+                "highlight_rgb": HIGHLIGHT_PALETTE[sr["highlight"]]["pdf_rgb"]
+                if sr.get("highlight") in HIGHLIGHT_PALETTE
+                else None,
+            }
+            for sr in styled_runs
+        ]
+        clip_cmts = normalize_clip_comments(getattr(clip, "comments", []) or [])
+        cmt_str = " | ".join(
+            f"\"{c['selected_text']}\": {c['text']}" if c.get("selected_text") else c["text"]
+            for c in clip_cmts
+        ) or None
+        writer.add_styled_paragraph(pdf_runs, comment=cmt_str)
     out_path.write_bytes(writer.get_pdf_bytes())
     return out_path

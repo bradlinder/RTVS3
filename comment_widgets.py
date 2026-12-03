@@ -226,6 +226,8 @@ class CommentsPanel(QWidget):
     commentSeekRequested = Signal(float, int)
     commentEditRequested = Signal(int)
     commentDeleteRequested = Signal(int)
+    addRequested = Signal()
+    closeRequested = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -283,6 +285,9 @@ class CommentsPanel(QWidget):
         main_layout.addWidget(self.empty_lbl)
 
     def _on_add_clicked(self):
+        if self.receivers("2addRequested()") > 0:
+            self.addRequested.emit()
+            return
         win = self.window()
         if hasattr(win, "add_comment_from_selection"):
             win.add_comment_from_selection()
@@ -293,6 +298,9 @@ class CommentsPanel(QWidget):
                 win.edit_segment_comment_dialog(seg_idx)
 
     def _on_close_clicked(self):
+        if self.receivers("2closeRequested()") > 0:
+            self.closeRequested.emit()
+            return
         win = self.window()
         if hasattr(win, "toggle_show_comments"):
             win.toggle_show_comments(False)

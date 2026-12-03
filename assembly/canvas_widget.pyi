@@ -27,6 +27,8 @@ from .source_bin import build_source_ref_from_rtvs, extract_full_transcript_clip
 from .speaker_relabel import prompt_relabel_story_speaker
 from .cut_pause_ops import permanently_remove_soft_cut_clip, restore_soft_cut_clip, shorten_all_long_pauses_in_clips, soft_cut_clip_by_id, trim_single_pause_in_clips
 from .streaming_player import StoryBuilderStreamPlayer, compute_play_around_edit_window
+from comment_widgets import CommentEditorDialog, CommentsPanel
+from .script_formatting import HIGHLIGHT_PALETTE, VALID_HIGHLIGHT_COLORS, build_comments_panel_items, new_comment_id, normalize_clip_comments
 from .audio_polish import LUFS_PRESETS, build_per_file_gain_map, decode_room_tone_sample_pcm16, resolve_room_tone_spec
 from .background_worker import ClipWaveformPeaksWorker, LoudnessProbeWorker
 from .trim_engine import adjacent_same_source_extend_limit, apply_trim_padding_to_clip, are_contiguous_split_clips, cut_time_range_from_clips, delete_clip_by_id, extend_or_trim_clip_edge, heal_split_between_clips, split_clip_at_timeline_time
@@ -347,6 +349,9 @@ class StoryBuilderWorkspace(QWidget):
     def set_target_lufs(self, lufs: float) -> None:
         ...
 
+    def prompt_custom_target_lufs(self) -> Optional[float]:
+        ...
+
     def measure_project_loudness(self, *, force: bool=...) -> None:
         ...
 
@@ -357,6 +362,27 @@ class StoryBuilderWorkspace(QWidget):
         ...
 
     def _show_audio_polish_menu(self) -> None:
+        ...
+
+    def set_comments_panel_visible(self, visible: bool) -> None:
+        ...
+
+    def _refresh_comments_panel(self) -> None:
+        ...
+
+    def add_comment_from_selection(self) -> bool:
+        ...
+
+    def add_comment_to_clip(self, clip_id: str, comment_text: str, *, selected_text: str=..., start_char: int=..., end_char: int=..., author: str=...) -> bool:
+        ...
+
+    def _on_comment_card_clicked(self, start_sec: float, item_idx: int) -> None:
+        ...
+
+    def _edit_comment_by_panel_index(self, item_idx: int) -> bool:
+        ...
+
+    def _delete_comment_by_panel_index(self, item_idx: int) -> bool:
         ...
 
     def _build_colored_timeline_stories(self, clips: List[AssemblyClip], offsets: List[Dict[str, Any]]) -> List[Story]:

@@ -290,30 +290,123 @@ class TranscriptPdfWriter:
         self.y -= 4
 
         if comment:
-            c_lines = self._wrap_text(comment, self.content_width - 24, 'Helvetica-Oblique', 9.0)
-            box_h = (len(c_lines) * 12.5) + 12
-            self.check_space(box_h + 4)
-            box_y = self.y - box_h + 6
-            bg_cmd = (
-                f'0.98 0.97 0.93 rg\n'
-                f'{self.margin + 12} {box_y} {self.content_width - 12} {box_h} re f\n'
-                f'0.85 0.65 0.15 RG 2 w\n'
-                f'{self.margin + 12} {box_y} m {self.margin + 12} {box_y + box_h} l S\n'
-            )
-            self.cur_stream.write(bg_cmd.encode('latin1', errors='replace'))
+            self._draw_comment_box(comment)
 
-            text_y = self.y - 4
-            lbl_esc = self._escape_pdf('Comment: ')
-            cmd = f'BT /F2 9.0 Tf 0.7 0.45 0.05 rg {self.margin + 20} {text_y} Td ({lbl_esc}) Tj ET\n'
+    def _draw_comment_box(self, comment: str) -> None:
+        c_lines = self._wrap_text(comment, self.content_width - 24, 'Helvetica-Oblique', 9.0)
+        box_h = (len(c_lines) * 12.5) + 12
+        self.check_space(box_h + 4)
+        box_y = self.y - box_h + 6
+        bg_cmd = (
+            f'0.98 0.97 0.93 rg\n'
+            f'{self.margin + 12} {box_y} {self.content_width - 12} {box_h} re f\n'
+            f'0.85 0.65 0.15 RG 2 w\n'
+            f'{self.margin + 12} {box_y} m {self.margin + 12} {box_y + box_h} l S\n'
+        )
+        self.cur_stream.write(bg_cmd.encode('latin1', errors='replace'))
+
+        text_y = self.y - 4
+        lbl_esc = self._escape_pdf('Comment: ')
+        cmd = f'BT /F2 9.0 Tf 0.7 0.45 0.05 rg {self.margin + 20} {text_y} Td ({lbl_esc}) Tj ET\n'
+        self.cur_stream.write(cmd.encode('latin1', errors='replace'))
+
+        for c_idx, c_l in enumerate(c_lines):
+            c_esc = self._escape_pdf(c_l)
+            x_off = self.margin + 20 + (50 if c_idx == 0 else 0)
+            cmd = f'BT /F3 9.0 Tf 0.45 0.35 0.1 rg {x_off} {text_y} Td ({c_esc}) Tj ET\n'
             self.cur_stream.write(cmd.encode('latin1', errors='replace'))
+            text_y -= 12.5
+        self.y = box_y - 6
 
-            for c_idx, c_l in enumerate(c_lines):
-                c_esc = self._escape_pdf(c_l)
-                x_off = self.margin + 20 + (50 if c_idx == 0 else 0)
-                cmd = f'BT /F3 9.0 Tf 0.45 0.35 0.1 rg {x_off} {text_y} Td ({c_esc}) Tj ET\n'
-                self.cur_stream.write(cmd.encode('latin1', errors='replace'))
-                text_y -= 12.5
-            self.y = box_y - 6
+    def add_styled_paragraph(
+        self,
+        runs: list[dict],
+        *,
+        comment: Optional[str] = None,
+        font_size: float = 10.5,
+    ) -> None:
+        """Render a paragraph with inline Bold, Italic, Bold-Italic, Underline, and Highlight spans."""
+        line_height = 14.5
+        if not runs:
+            return
+
+        # Tokenize styled runs into word-level fragments preserving whitespace and styles
+        tokens: list[dict] = []
+        for r in runs:
+            txt = str(r.get("text") or "")
+            if not txt:
+                continue
+            parts = txt.split("\n")
+            for p_i, part in enumerate(parts):
+                if p_i > 0:
+                    tokens.append({"newline": True})
+                words = part.split(" ")
+                for w_i, w in enumerate(words):
+                    seg = (" " if w_i > 0 else "") + w
+                    if seg:
+                        tokens.append(
+                            {
+                                "text": seg,
+                                "bold": bool(r.get("bold", False)),
+                                "italic": bool(r.get("italic", False)),
+                                "underline": bool(r.get("underline", False)),
+                                "highlight_rgb": r.get("highlight_rgb"),
+                            }
+                        )
+
+        def _font_tag_and_name(b: bool, it: bool) -> tuple[str, str]:
+            if b and it:
+                return ("/F4", "Helvetica-Bold")
+            if b:
+                return ("/F2", "Helvetica-Bold")
+            if it:
+                return ("/F3", "Helvetica-Oblique")
+            return ("/F1", "Helvetica")
+
+        # Line-wrap styled tokens
+        lines: list[list[dict]] = [[]]
+        cur_w = 0.0
+        for tok in tokens:
+            if tok.get("newline"):
+                lines.append([])
+                cur_w = 0.0
+                continue
+            _, f_name = _font_tag_and_name(tok["bold"], tok["italic"])
+            tw = self._string_width(tok["text"], f_name, font_size)
+            if lines[-1] and cur_w + tw > self.content_width:
+                trimmed = dict(tok)
+                trimmed["text"] = trimmed["text"].lstrip(" ")
+                tw = self._string_width(trimmed["text"], f_name, font_size)
+                lines.append([trimmed])
+                cur_w = tw
+            else:
+                lines[-1].append(tok)
+                cur_w += tw
+
+        for line_toks in lines:
+            self.check_space(line_height)
+            x_cur = self.margin
+            for tok in line_toks:
+                t_str = tok["text"]
+                f_tag, f_name = _font_tag_and_name(tok["bold"], tok["italic"])
+                tw = self._string_width(t_str, f_name, font_size)
+                hl_rgb = tok.get("highlight_rgb")
+                if hl_rgb and len(hl_rgb) == 3:
+                    r_c, g_c, b_c = hl_rgb
+                    hl_cmd = f"{r_c:.3f} {g_c:.3f} {b_c:.3f} rg {x_cur:.2f} {self.y - 2.5:.2f} {tw:.2f} {line_height - 1.5:.2f} re f\n"
+                    self.cur_stream.write(hl_cmd.encode("latin1", errors="replace"))
+                t_esc = self._escape_pdf(t_str)
+                txt_cmd = f"BT {f_tag} {font_size} Tf 0.15 0.15 0.15 rg {x_cur:.2f} {self.y:.2f} Td ({t_esc}) Tj ET\n"
+                self.cur_stream.write(txt_cmd.encode("latin1", errors="replace"))
+                if tok["underline"] and t_str.strip():
+                    ul_cmd = f"0.15 0.15 0.15 RG 0.6 w {x_cur:.2f} {self.y - 1.5:.2f} m {x_cur + tw:.2f} {self.y - 1.5:.2f} l S\n"
+                    self.cur_stream.write(ul_cmd.encode("latin1", errors="replace"))
+                x_cur += tw
+            self.y -= line_height
+
+        self.y -= 4
+        if comment:
+            self._draw_comment_box(comment)
 
     def finish(self) -> bytes:
         if self._finished and self._cached_pdf_bytes is not None:
@@ -333,8 +426,8 @@ class TranscriptPdfWriter:
             out.write(b'\nendobj\n')
 
         num_pages = len(self.pages)
-        page_obj_ids = [6 + i * 2 for i in range(num_pages)]
-        content_obj_ids = [7 + i * 2 for i in range(num_pages)]
+        page_obj_ids = [7 + i * 2 for i in range(num_pages)]
+        content_obj_ids = [8 + i * 2 for i in range(num_pages)]
 
         write_obj(1, b'<< /Type /Catalog /Pages 2 0 R >>')
         kids_str = ' '.join(f'{pid} 0 R' for pid in page_obj_ids)
@@ -342,18 +435,19 @@ class TranscriptPdfWriter:
         write_obj(3, b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>')
         write_obj(4, b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>')
         write_obj(5, b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>')
+        write_obj(6, b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-BoldOblique /Encoding /WinAnsiEncoding >>')
 
         for i, stream_data in enumerate(self.pages):
             p_id = page_obj_ids[i]
             c_id = content_obj_ids[i]
-            res = b'<< /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >>'
+            res = b'<< /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >>'
             page_dict = f'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {self.width} {self.height}] /Contents {c_id} 0 R /Resources {res.decode("ascii")} >>'.encode('ascii')
             write_obj(p_id, page_dict)
             stream_dict = f'<< /Length {len(stream_data)} >>\nstream\n'.encode('ascii') + stream_data + b'\nendstream'
             write_obj(c_id, stream_dict)
 
         xref_offset = out.tell()
-        total_objs = 5 + num_pages * 2
+        total_objs = 6 + num_pages * 2
         out.write(f'xref\n0 {total_objs + 1}\n'.encode('ascii'))
         out.write(b'0000000000 65535 f \n')
         for obj_num in range(1, total_objs + 1):

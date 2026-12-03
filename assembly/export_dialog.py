@@ -76,8 +76,9 @@ class StoryBuilderExportDialog(QDialog):
         form.addRow("", self.loudnorm_check)
 
         self.lufs_spin = QDoubleSpinBox(self)
-        self.lufs_spin.setRange(-24.0, -10.0)
-        self.lufs_spin.setSingleStep(1.0)
+        self.lufs_spin.setRange(-30.0, -8.0)
+        self.lufs_spin.setDecimals(1)
+        self.lufs_spin.setSingleStep(0.5)
         self.lufs_spin.setValue(float(getattr(self._project, "target_lufs", -16.0) or -16.0))
         self.lufs_spin.setSuffix(" LUFS")
         form.addRow("Target Loudness:", self.lufs_spin)

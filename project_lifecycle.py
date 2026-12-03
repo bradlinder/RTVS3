@@ -256,7 +256,10 @@ class ProjectLifecycleMixin:
         from assembly.preferences import load_story_builder_prefs
         sb_prefs = load_story_builder_prefs(getattr(self, "settings_store", None))
         self.project_type = PROJECT_TYPE_ASSEMBLY
-        self.assembly_project = AssemblyProject(narration_wpm=float(sb_prefs["sb_default_wpm"]))
+        self.assembly_project = AssemblyProject(
+            narration_wpm=float(sb_prefs["sb_default_wpm"]),
+            target_lufs=float(sb_prefs.get("sb_default_target_lufs", -16.0)),
+        )
         self.duration = 0.0
         self.project_dirty = False
 
@@ -352,6 +355,7 @@ class ProjectLifecycleMixin:
             sources=sources,
             narration_wpm=float(sb_prefs["sb_default_wpm"]),
             id3_tags=serialized_id3,
+            target_lufs=float(sb_prefs.get("sb_default_target_lufs", -16.0)),
         )
 
         use_new_win = (

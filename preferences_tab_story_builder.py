@@ -209,6 +209,24 @@ def build_story_builder_tab(
     audio_layout.addLayout(fade_row)
     live_widgets["sb_micro_fade_ms_spin"] = fade_spin
 
+    lufs_row = QHBoxLayout()
+    lufs_lbl = QLabel("Default target loudness (LUFS):")
+    lufs_spin = QDoubleSpinBox()
+    lufs_spin.setRange(-30.0, -8.0)
+    lufs_spin.setDecimals(1)
+    lufs_spin.setSingleStep(0.5)
+    lufs_spin.setSuffix(" LUFS")
+    lufs_spin.setValue(float(prefs.get("sb_default_target_lufs", -16.0)))
+    lufs_spin.setToolTip(
+        "Default EBU R128 target loudness for new Story Builder projects "
+        "(e.g. -24.0 Broadcast EBU R128, -16.0 Podcast/Web, -14.0 Streaming)."
+    )
+    lufs_row.addWidget(lufs_lbl)
+    lufs_row.addWidget(lufs_spin)
+    lufs_row.addStretch(1)
+    audio_layout.addLayout(lufs_row)
+    live_widgets["sb_default_target_lufs_spin"] = lufs_spin
+
     recover_chk = QCheckBox("Auto-recover transcript text from source project when extending clips")
     recover_chk.setChecked(bool(prefs["sb_auto_recover_text"]))
     recover_chk.setToolTip(

@@ -543,6 +543,8 @@ class PreferencesResetMixin:
                 lw["sb_ruler_only_seek_chk"].setChecked(bool(sb_def.get("sb_ruler_only_seek", False)))
             if "sb_micro_fade_ms_spin" in lw and lw["sb_micro_fade_ms_spin"]:
                 lw["sb_micro_fade_ms_spin"].setValue(int(sb_def["sb_micro_fade_ms"]))
+            if "sb_default_target_lufs_spin" in lw and lw["sb_default_target_lufs_spin"]:
+                lw["sb_default_target_lufs_spin"].setValue(float(sb_def.get("sb_default_target_lufs", -16.0)))
             if "sb_auto_recover_text_chk" in lw and lw["sb_auto_recover_text_chk"]:
                 lw["sb_auto_recover_text_chk"].setChecked(bool(sb_def["sb_auto_recover_text"]))
             if "sb_waveform_pps_combo" in lw and lw["sb_waveform_pps_combo"]:

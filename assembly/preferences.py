@@ -24,6 +24,7 @@ STORY_BUILDER_PREF_DEFAULTS: Dict[str, Any] = {
     "sb_confirm_clip_delete": False,
     "sb_ruler_only_seek": False,
     "sb_micro_fade_ms": 15,
+    "sb_default_target_lufs": -16.0,
     "sb_auto_recover_text": True,
     "sb_waveform_pps": 160,
     "sb_default_wpm": 150,
@@ -127,6 +128,10 @@ def load_story_builder_prefs(settings_store: Any = None) -> Dict[str, Any]:
         "sb_confirm_clip_delete": _to_bool(store.value("sb_confirm_clip_delete", d["sb_confirm_clip_delete"]), d["sb_confirm_clip_delete"]),
         "sb_ruler_only_seek": _to_bool(store.value("sb_ruler_only_seek", d["sb_ruler_only_seek"]), d["sb_ruler_only_seek"]),
         "sb_micro_fade_ms": _to_int(store.value("sb_micro_fade_ms", d["sb_micro_fade_ms"]), d["sb_micro_fade_ms"], 0, 100),
+        "sb_default_target_lufs": round(
+            _to_float(store.value("sb_default_target_lufs", d["sb_default_target_lufs"]), d["sb_default_target_lufs"], -30.0, -8.0),
+            1,
+        ),
         "sb_auto_recover_text": _to_bool(store.value("sb_auto_recover_text", d["sb_auto_recover_text"]), d["sb_auto_recover_text"]),
         "sb_waveform_pps": pps,
         "sb_default_wpm": _to_int(store.value("sb_default_wpm", d["sb_default_wpm"]), d["sb_default_wpm"], 80, 260),

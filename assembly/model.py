@@ -207,6 +207,8 @@ class AssemblyClip:
     notes: str = ""
     is_soft_cut: bool = False
     inline_continuation: bool = False
+    comments: List[Dict[str, Any]] = field(default_factory=list)
+    formatting: List[Dict[str, Any]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if not str(self.id or "").strip():
@@ -254,6 +256,8 @@ class AssemblyClip:
         self.text = str(self.text or "")
         self.notes = str(self.notes or "")
         self.words = _sanitize_words(self.words)
+        self.comments = [dict(c) for c in self.comments if isinstance(c, dict)] if isinstance(self.comments, list) else []
+        self.formatting = [dict(f) for f in self.formatting if isinstance(f, dict)] if isinstance(self.formatting, list) else []
         if self.estimated_duration is not None:
             try:
                 self.estimated_duration = max(0.0, float(self.estimated_duration))
@@ -348,7 +352,7 @@ class AssemblyClip:
         else:
             rel_proj, abs_proj = "", ""
 
-        return {
+        payload: Dict[str, Any] = {
             "id": self.id,
             "clip_type": self.clip_type,
             "source_audio": rel_audio,
@@ -368,6 +372,11 @@ class AssemblyClip:
             "is_soft_cut": bool(self.is_soft_cut),
             "inline_continuation": bool(self.inline_continuation),
         }
+        if self.comments:
+            payload["comments"] = [dict(c) for c in self.comments]
+        if self.formatting:
+            payload["formatting"] = [dict(f) for f in self.formatting]
+        return payload
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "AssemblyClip":
@@ -399,6 +408,8 @@ class AssemblyClip:
             notes=str(data.get("notes") or ""),
             is_soft_cut=bool(data.get("is_soft_cut", False)),
             inline_continuation=bool(data.get("inline_continuation", False)),
+            comments=data.get("comments") if isinstance(data.get("comments"), list) else [],
+            formatting=data.get("formatting") if isinstance(data.get("formatting"), list) else [],
         )
 
 

@@ -64,6 +64,13 @@ from .script_ergonomics import (
     collect_story_builder_allowlist_words,
     font_pt_for_scale,
 )
+from .script_formatting import (
+    HIGHLIGHT_PALETTE,
+    VALID_HIGHLIGHT_COLORS,
+    normalize_format_spans,
+    sanitize_highlight_name,
+    split_text_into_styled_runs,
+)
 from .silence_ops import (
     capture_hidden_silence_anchors,
     format_silence_duration,
@@ -90,6 +97,7 @@ PROP_IS_PAUSE_BADGE = _USER_PROP_BASE + 109
 PROP_PAUSE_START = _USER_PROP_BASE + 110
 PROP_PAUSE_END = _USER_PROP_BASE + 111
 PROP_AUTO_PARA_BREAK = _USER_PROP_BASE + 112
+PROP_HIGHLIGHT_NAME = _USER_PROP_BASE + 113
 
 _ROLE_ACCENT_COLORS: Dict[str, QColor] = {
     TRACK_ROLE_INTERVIEW: QColor("#58a6ff"),
@@ -110,9 +118,34 @@ def _fmt_ts(seconds: float) -> str:
     return f"{minutes:02d}:{secs:04.1f}"
 
 
-def _plain_narration_format() -> QTextCharFormat:
+def _plain_narration_format(clip_id: str = "") -> QTextCharFormat:
     fmt = QTextCharFormat()
     fmt.setProperty(PROP_IS_AUDIO, False)
+    if clip_id:
+        fmt.setProperty(PROP_CLIP_ID, str(clip_id))
+    return fmt
+
+
+def _apply_emphasis_to_char_format(
+    fmt: QTextCharFormat,
+    *,
+    bold: bool = False,
+    italic: bool = False,
+    underline: bool = False,
+    highlight: str = "",
+) -> QTextCharFormat:
+    if bold:
+        fmt.setFontWeight(QFont.Weight.Bold)
+    if italic:
+        fmt.setFontItalic(True)
+    if underline:
+        fmt.setFontUnderline(True)
+    hl = sanitize_highlight_name(highlight)
+    if hl:
+        fmt.setProperty(PROP_HIGHLIGHT_NAME, hl)
+        theme_mode = get_active_theme_mode("dark")
+        hex_col = HIGHLIGHT_PALETTE[hl]["ui_light"] if theme_mode == "light" else HIGHLIGHT_PALETTE[hl]["ui_dark"]
+        fmt.setBackground(QColor(hex_col))
     return fmt
 
 
@@ -291,6 +324,7 @@ class StoryScriptDocumentEdit(QTextEdit):
     purge_soft_cut_requested = Signal(str)
     pause_trim_requested = Signal(str, float, float)
     shorten_all_pauses_requested = Signal()
+    add_comment_requested = Signal()
 
     def __init__(self, parent: Optional[QWidget] = None):
         super().__init__(parent)
@@ -941,6 +975,7 @@ class StoryScriptDocumentEdit(QTextEdit):
             "orig_start": clip.start,
             "orig_end": clip.end,
             "notes": clip.notes,
+            "comments": [dict(c) for c in (getattr(clip, "comments", None) or []) if isinstance(c, dict)],
         }
         return cid
 
@@ -1032,20 +1067,45 @@ class StoryScriptDocumentEdit(QTextEdit):
                     silence_threshold=sil_thresh_para,
                     initial_word_count=para_word_count,
                 )
+                fmt_spans = normalize_format_spans(getattr(clip, "formatting", []) or [])
                 if not words:
-                    cursor.insertText(clip.text or "(audio)", _audio_word_format(cid, 0, clip.start, clip.end))
+                    w_fmt = _audio_word_format(cid, 0, clip.start, clip.end)
+                    if fmt_spans:
+                        sp0 = fmt_spans[0]
+                        _apply_emphasis_to_char_format(
+                            w_fmt,
+                            bold=sp0["bold"],
+                            italic=sp0["italic"],
+                            underline=sp0["underline"],
+                            highlight=sp0["highlight"],
+                        )
+                    cursor.insertText(clip.text or "(audio)", w_fmt)
                     para_word_count += 1
                 else:
+                    char_off = 0
                     for w_idx, w in enumerate(words):
                         if w_idx in auto_breaks:
                             cursor.insertBlock(auto_para_bf, plain_fmt)
                             para_word_count = 0
                         elif w_idx > 0:
                             cursor.insertText(" ", plain_fmt)
+                        w_str = str(w["word"])
+                        w_mid = char_off + max(0, len(w_str) // 2)
                         fmt = _audio_word_format(
                             cid, w_idx, float(w.get("start", clip.start)), float(w.get("end", clip.end))
                         )
-                        cursor.insertText(str(w["word"]), fmt)
+                        for sp in fmt_spans:
+                            if sp["start"] <= w_mid < sp["end"]:
+                                _apply_emphasis_to_char_format(
+                                    fmt,
+                                    bold=sp["bold"],
+                                    italic=sp["italic"],
+                                    underline=sp["underline"],
+                                    highlight=sp["highlight"],
+                                )
+                                break
+                        cursor.insertText(w_str, fmt)
+                        char_off += len(w_str) + 1
                         para_word_count += 1
                         p_info = pause_by_idx.get(w_idx)
                         if p_info is not None:
@@ -1060,7 +1120,21 @@ class StoryScriptDocumentEdit(QTextEdit):
                     cursor.insertBlock(header_bf, plain_fmt)
                 else:
                     cursor.setBlockFormat(header_bf)
-                cursor.insertText(str(clip.text or ""), plain_fmt)
+                nar_cid = self._register_clip_meta(clip, [])
+                nar_runs = split_text_into_styled_runs(str(clip.text or ""), getattr(clip, "formatting", []) or [])
+                if not nar_runs:
+                    cursor.insertText("", _plain_narration_format(nar_cid))
+                else:
+                    for nr in nar_runs:
+                        n_fmt = _plain_narration_format(nar_cid)
+                        _apply_emphasis_to_char_format(
+                            n_fmt,
+                            bold=nr["bold"],
+                            italic=nr["italic"],
+                            underline=nr["underline"],
+                            highlight=nr["highlight"],
+                        )
+                        cursor.insertText(nr["text"], n_fmt)
                 prev_inline_key = None
                 para_word_count = 0
             inserted_any = True
@@ -1186,10 +1260,25 @@ class StoryScriptDocumentEdit(QTextEdit):
                                     "word_idx": int(fmt.property(PROP_WORD_IDX) or 0),
                                     "word_start": float(fmt.property(PROP_WORD_START) or 0.0),
                                     "word_end": float(fmt.property(PROP_WORD_END) or 0.0),
+                                    "bold": fmt.fontWeight() >= QFont.Weight.Bold,
+                                    "italic": bool(fmt.fontItalic()),
+                                    "underline": bool(fmt.fontUnderline()),
+                                    "highlight": sanitize_highlight_name(fmt.property(PROP_HIGHLIGHT_NAME)),
                                 }
                             )
                         else:
-                            runs.append({"is_audio": False, "text": sub_text, "block_idx": blk_idx})
+                            runs.append(
+                                {
+                                    "is_audio": False,
+                                    "text": sub_text,
+                                    "block_idx": blk_idx,
+                                    "clip_id": str(fmt.property(PROP_CLIP_ID) or ""),
+                                    "bold": fmt.fontWeight() >= QFont.Weight.Bold,
+                                    "italic": bool(fmt.fontItalic()),
+                                    "underline": bool(fmt.fontUnderline()),
+                                    "highlight": sanitize_highlight_name(fmt.property(PROP_HIGHLIGHT_NAME)),
+                                }
+                            )
                 it += 1
             block = block.next()
         return runs
@@ -1388,6 +1477,117 @@ class StoryScriptDocumentEdit(QTextEdit):
         self.silence_clips_committed.emit(merged, "Cut selected words")
         return True
 
+    # ------------------------------------------------------------------
+    # Milestone 4.11: Anchor Emphasis Formatting & Comment Anchoring
+    # ------------------------------------------------------------------
+    def _merge_selection_emphasis(self, fmt: QTextCharFormat, desc: str) -> bool:
+        cur = self.textCursor()
+        if not cur.hasSelection():
+            self.mergeCurrentCharFormat(fmt)
+            return False
+        self._reconciling = True
+        try:
+            cur.mergeCharFormat(fmt)
+            self.setTextCursor(cur)
+            new_clips = self.reconcile_to_clips()
+        finally:
+            self._reconciling = False
+        self.silence_clips_committed.emit(new_clips, desc)
+        return True
+
+    def toggle_selection_bold(self) -> bool:
+        cur = self.textCursor()
+        cf = cur.charFormat() if not cur.hasSelection() else (self._char_format_at(cur.selectionStart()) or cur.charFormat())
+        turn_on = cf.fontWeight() < QFont.Weight.Bold
+        fmt = QTextCharFormat()
+        fmt.setFontWeight(QFont.Weight.Bold if turn_on else QFont.Weight.Normal)
+        return self._merge_selection_emphasis(fmt, "Toggle Bold")
+
+    def toggle_selection_italic(self) -> bool:
+        cur = self.textCursor()
+        cf = cur.charFormat() if not cur.hasSelection() else (self._char_format_at(cur.selectionStart()) or cur.charFormat())
+        fmt = QTextCharFormat()
+        fmt.setFontItalic(not bool(cf.fontItalic()))
+        return self._merge_selection_emphasis(fmt, "Toggle Italic")
+
+    def toggle_selection_underline(self) -> bool:
+        cur = self.textCursor()
+        cf = cur.charFormat() if not cur.hasSelection() else (self._char_format_at(cur.selectionStart()) or cur.charFormat())
+        fmt = QTextCharFormat()
+        fmt.setFontUnderline(not bool(cf.fontUnderline()))
+        return self._merge_selection_emphasis(fmt, "Toggle Underline")
+
+    def apply_selection_highlight(self, color_name: str = "yellow") -> bool:
+        hl = sanitize_highlight_name(color_name)
+        fmt = QTextCharFormat()
+        if hl:
+            theme_mode = get_active_theme_mode("dark")
+            hex_col = HIGHLIGHT_PALETTE[hl]["ui_light"] if theme_mode == "light" else HIGHLIGHT_PALETTE[hl]["ui_dark"]
+            fmt.setBackground(QColor(hex_col))
+            fmt.setProperty(PROP_HIGHLIGHT_NAME, hl)
+            desc = f"Highlight ({HIGHLIGHT_PALETTE[hl]['label']})"
+        else:
+            fmt.clearBackground()
+            fmt.setProperty(PROP_HIGHLIGHT_NAME, "")
+            desc = "Clear Highlight"
+        return self._merge_selection_emphasis(fmt, desc)
+
+    def get_selection_comment_anchor(self) -> Optional[Dict[str, Any]]:
+        """Return `{clip_id, selected_text, start_char, end_char}` for the active selection or cursor block."""
+        cur = self.textCursor()
+        if cur.hasSelection():
+            s_pos = cur.selectionStart()
+            e_pos = cur.selectionEnd()
+            sel_text = cur.selectedText().replace("\u2029", " ").strip()
+            cf = self._char_format_at(s_pos) or self._char_format_at(max(0, e_pos - 1))
+        else:
+            blk = cur.block()
+            s_pos = blk.position()
+            e_pos = s_pos + max(0, blk.length() - 1)
+            sel_text = blk.text().strip()
+            cf = self._char_format_at(s_pos)
+        cid = str(cf.property(PROP_CLIP_ID) or "") if cf is not None else ""
+        if not cid:
+            blk = cur.block()
+            it = blk.begin()
+            while not it.atEnd():
+                frag = it.fragment()
+                if frag.isValid():
+                    c_try = str(frag.charFormat().property(PROP_CLIP_ID) or "")
+                    if c_try:
+                        cid = c_try
+                        break
+                it += 1
+        if not cid:
+            return None
+        blk_start = self.document().findBlock(s_pos).position()
+        return {
+            "clip_id": cid,
+            "selected_text": sel_text[:160],
+            "start_char": max(0, s_pos - blk_start),
+            "end_char": max(0, e_pos - blk_start),
+        }
+
+    def scroll_to_clip_id(self, clip_id: str) -> bool:
+        """Move the cursor and scroll smoothly to the first fragment belonging to `clip_id`."""
+        target = str(clip_id or "")
+        if not target:
+            return False
+        block = self.document().begin()
+        while block.isValid():
+            it = block.begin()
+            while not it.atEnd():
+                frag = it.fragment()
+                if frag.isValid() and str(frag.charFormat().property(PROP_CLIP_ID) or "") == target:
+                    cur = QTextCursor(self.document())
+                    cur.setPosition(frag.position())
+                    self.setTextCursor(cur)
+                    self.ensureCursorVisible()
+                    return True
+                it += 1
+            block = block.next()
+        return False
+
     def _prompt_custom_silence_and_insert(self) -> None:
         raw, ok = QInputDialog.getText(
             self,
@@ -1404,6 +1604,27 @@ class StoryScriptDocumentEdit(QTextEdit):
     def keyPressEvent(self, event) -> None:
         key = event.key()
         mods = event.modifiers()
+        if (mods & Qt.KeyboardModifier.ControlModifier) and not (mods & Qt.KeyboardModifier.AltModifier):
+            if key == Qt.Key.Key_B:
+                self.toggle_selection_bold()
+                event.accept()
+                return
+            if key == Qt.Key.Key_I:
+                self.toggle_selection_italic()
+                event.accept()
+                return
+            if key == Qt.Key.Key_U:
+                self.toggle_selection_underline()
+                event.accept()
+                return
+            if key == Qt.Key.Key_M:
+                self.add_comment_requested.emit()
+                event.accept()
+                return
+            if key == Qt.Key.Key_H and (mods & Qt.KeyboardModifier.ShiftModifier):
+                self.apply_selection_highlight("yellow")
+                event.accept()
+                return
         if (mods & Qt.KeyboardModifier.ControlModifier) and key in (Qt.Key.Key_Z, Qt.Key.Key_Y):
             is_redo = bool(key == Qt.Key.Key_Y or (mods & Qt.KeyboardModifier.ShiftModifier))
             if is_redo:
@@ -1720,18 +1941,49 @@ class StoryScriptDocumentEdit(QTextEdit):
         else:
             info = self.active_audio_info()
 
+        if header_entry is None:
+            cmt_act = QAction("Add Comment / Producer Note...\tCtrl+M", menu)
+            cmt_act.triggered.connect(lambda _chk=False: self.add_comment_requested.emit())
+            menu.addAction(cmt_act)
+
+            fmt_menu = menu.addMenu("Format")
+            b_act = QAction("Bold\tCtrl+B", fmt_menu)
+            b_act.triggered.connect(lambda _chk=False: self.toggle_selection_bold())
+            fmt_menu.addAction(b_act)
+            i_act = QAction("Italic\tCtrl+I", fmt_menu)
+            i_act.triggered.connect(lambda _chk=False: self.toggle_selection_italic())
+            fmt_menu.addAction(i_act)
+            u_act = QAction("Underline\tCtrl+U", fmt_menu)
+            u_act.triggered.connect(lambda _chk=False: self.toggle_selection_underline())
+            fmt_menu.addAction(u_act)
+            hl_menu = fmt_menu.addMenu("Highlight")
+            for hl_key in VALID_HIGHLIGHT_COLORS:
+                h_act = QAction(HIGHLIGHT_PALETTE[hl_key]["label"], hl_menu)
+                h_act.triggered.connect(lambda _chk=False, c=hl_key: self.apply_selection_highlight(c))
+                hl_menu.addAction(h_act)
+            hl_menu.addSeparator()
+            hl_clr = QAction("Clear Highlight", hl_menu)
+            hl_clr.triggered.connect(lambda _chk=False: self.apply_selection_highlight(""))
+            hl_menu.addAction(hl_clr)
+
         if info.get("is_audio"):
             cid = str(info["clip_id"])
             cur_spk = str(info.get("speaker") or "")
             w_start = float(info.get("word_start", 0.0))
+
             if header_entry is None:
                 menu.addSeparator()
+                spk_target_menu = menu.addMenu("Speaker")
+                clip_target_menu = menu.addMenu("Clip && Audio")
+            else:
+                spk_target_menu = menu
+                clip_target_menu = menu
 
-            ren_act = QAction("Relabel Speaker...", menu)
+            ren_act = QAction("Relabel Speaker...", spk_target_menu)
             ren_act.triggered.connect(
                 lambda _chk=False, c=cid, s=cur_spk: self.speaker_relabel_requested.emit(c, s, "")
             )
-            menu.addAction(ren_act)
+            spk_target_menu.addAction(ren_act)
 
             # Collect existing project speakers + saved Station Voice Profiles for 1-click assignment
             existing_spks: List[str] = []
@@ -1754,7 +2006,7 @@ class StoryScriptDocumentEdit(QTextEdit):
                 pass
 
             if existing_spks or vp_names:
-                assign_menu = menu.addMenu("Assign Speaker / Voice Profile")
+                assign_menu = spk_target_menu.addMenu("Assign Speaker / Voice Profile")
                 for spk_name in existing_spks:
                     s_act = QAction(spk_name, assign_menu)
                     s_act.triggered.connect(
@@ -1775,24 +2027,25 @@ class StoryScriptDocumentEdit(QTextEdit):
                     assign_menu.addAction(p_act)
 
             if hasattr(main_win, "open_manage_voice_profiles_dialog"):
-                mvp_act = QAction("Manage Voice Profiles...", menu)
+                mvp_act = QAction("Manage Voice Profiles...", spk_target_menu)
                 mvp_act.triggered.connect(main_win.open_manage_voice_profiles_dialog)
-                menu.addAction(mvp_act)
+                spk_target_menu.addAction(mvp_act)
 
-            menu.addSeparator()
-            play_act = QAction("Play Clip", menu)
+            if header_entry is not None:
+                menu.addSeparator()
+            play_act = QAction("Play Clip", clip_target_menu)
             play_act.triggered.connect(lambda _chk=False, c=cid: self.clip_play_requested.emit(c))
-            menu.addAction(play_act)
+            clip_target_menu.addAction(play_act)
 
-            trim_act = QAction("Trim Audio...", menu)
+            trim_act = QAction("Trim Audio...", clip_target_menu)
             trim_act.triggered.connect(lambda _chk=False, c=cid: self.clip_trim_requested.emit(c))
-            menu.addAction(trim_act)
+            clip_target_menu.addAction(trim_act)
 
-            open_act = QAction("Open Source at Timestamp", menu)
+            open_act = QAction("Open Source at Timestamp", clip_target_menu)
             open_act.triggered.connect(lambda _chk=False, c=cid, ws=w_start: self.open_source_requested.emit(c, ws))
-            menu.addAction(open_act)
+            clip_target_menu.addAction(open_act)
 
-            role_menu = menu.addMenu("Track Role")
+            role_menu = clip_target_menu.addMenu("Track Role")
             cur_role = str(info.get("track_role") or TRACK_ROLE_INTERVIEW)
             for role in VALID_TRACK_ROLES:
                 act = QAction(role, role_menu)
@@ -1804,31 +2057,32 @@ class StoryScriptDocumentEdit(QTextEdit):
                 role_menu.addAction(act)
 
             if header_entry is None and self._is_cursor_inside_audio(self.textCursor()):
-                split_act = QAction("Split Clip Here (Insert Narration)", menu)
+                split_act = QAction("Split Clip Here (Insert Narration)", clip_target_menu)
                 split_act.triggered.connect(self.split_audio_at_cursor)
-                menu.addAction(split_act)
+                clip_target_menu.addAction(split_act)
 
         if header_entry is None:
-            menu.addSeparator()
+            sil_pauses_menu = menu.addMenu("Silence && Pauses")
             sel_audio_dur = self.selected_audio_duration() if cur.hasSelection() else 0.0
             if sel_audio_dur >= MIN_SILENCE_DURATION:
                 rep_act = QAction(
                     f"Delete && Replace with Silence ({format_silence_duration(sel_audio_dur)})",
-                    menu,
+                    sil_pauses_menu,
                 )
                 rep_act.triggered.connect(lambda _chk=False: self.delete_selection_replace_with_silence())
-                menu.addAction(rep_act)
+                sil_pauses_menu.addAction(rep_act)
                 if self._delete_replace_with_silence:
-                    col_act = QAction("Delete && Collapse Space", menu)
+                    col_act = QAction("Delete && Collapse Space", sil_pauses_menu)
                     col_act.triggered.connect(lambda _chk=False: self.textCursor().removeSelectedText())
-                    menu.addAction(col_act)
+                    sil_pauses_menu.addAction(col_act)
+                sil_pauses_menu.addSeparator()
 
             def_dur = self._default_silence_sec
-            ins_def = QAction(f"Insert Silence ({format_silence_duration(def_dur)})", menu)
+            ins_def = QAction(f"Insert Silence ({format_silence_duration(def_dur)})", sil_pauses_menu)
             ins_def.triggered.connect(lambda _chk=False, d=def_dur: self.insert_silence_at_cursor(d))
-            menu.addAction(ins_def)
+            sil_pauses_menu.addAction(ins_def)
 
-            sil_menu = menu.addMenu("Insert Silence")
+            sil_menu = sil_pauses_menu.addMenu("Insert Silence Preset")
             for preset in SILENCE_DURATION_PRESETS:
                 p_act = QAction(format_silence_duration(preset), sil_menu)
                 p_act.triggered.connect(lambda _chk=False, d=preset: self.insert_silence_at_cursor(d))
@@ -1838,26 +2092,28 @@ class StoryScriptDocumentEdit(QTextEdit):
             cust_act.triggered.connect(lambda _chk=False: self._prompt_custom_silence_and_insert())
             sil_menu.addAction(cust_act)
 
-            show_sil_act = QAction("Show Silence Markers", menu)
+            sil_pauses_menu.addSeparator()
+            shorten_all_act = QAction("Shorten All Long Pauses...", sil_pauses_menu)
+            shorten_all_act.triggered.connect(lambda _chk=False: self.shorten_all_pauses_requested.emit())
+            sil_pauses_menu.addAction(shorten_all_act)
+
+            disp_menu = menu.addMenu("Display")
+            show_sil_act = QAction("Show Silence Markers", disp_menu)
             show_sil_act.setCheckable(True)
             show_sil_act.setChecked(bool(self._show_silence_markers))
             show_sil_act.toggled.connect(lambda checked: self.toggle_silence_markers_requested.emit(bool(checked)))
-            menu.addAction(show_sil_act)
+            disp_menu.addAction(show_sil_act)
 
-            show_cuts_act = QAction("Show Deleted Cuts (Strikethrough)", menu)
+            show_cuts_act = QAction("Show Deleted Cuts (Strikethrough)", disp_menu)
             show_cuts_act.setCheckable(True)
             show_cuts_act.setChecked(bool(self._show_deleted_cuts))
             show_cuts_act.toggled.connect(lambda checked: self.toggle_deleted_cuts_requested.emit(bool(checked)))
-            menu.addAction(show_cuts_act)
+            disp_menu.addAction(show_cuts_act)
 
-            show_pauses_act = QAction("Show Long-Pause Indicators", menu)
+            show_pauses_act = QAction("Show Long-Pause Indicators", disp_menu)
             show_pauses_act.setCheckable(True)
             show_pauses_act.setChecked(bool(self._show_long_pauses))
             show_pauses_act.toggled.connect(lambda checked: self.toggle_long_pauses_requested.emit(bool(checked)))
-            menu.addAction(show_pauses_act)
-
-            shorten_all_act = QAction("Shorten All Long Pauses...", menu)
-            shorten_all_act.triggered.connect(lambda _chk=False: self.shorten_all_pauses_requested.emit())
-            menu.addAction(shorten_all_act)
+            disp_menu.addAction(show_pauses_act)
 
         menu.exec(event.globalPos())
