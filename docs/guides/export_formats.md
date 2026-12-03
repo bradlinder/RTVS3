@@ -68,3 +68,12 @@ Rather than manually exporting files, you can copy selections directly from RTVS
   - Multi-track timeline and broadcast audio journalism interchange formats.
 - **Audacity Labels (.txt), Red Book CUE (.cue) & Timecode CSV (.csv)**:
   - Region labels, CD/playout track cues, and spreadsheet/automation tables with optional **SubRip (.srt)** / **WebVTT (.vtt)** subtitle files.
+
+
+---
+
+## 4. Broadcast Metadata, MP3 Chapters & Story Builder Exports
+
+- **Reusable ID3 Show Presets**: In the **ID3 Tag Editor** (`Ctrl+Shift+I`), save recurring station/show metadata (*Artist/Host*, *Album/Show*, *Genre*, *Publisher/Call Sign*, *Composer*, *Comments*, and *Cover Art*) as reusable presets (`id3_presets.json`). Applying a preset fills show-wide fields while preserving episode-specific *Title*, *Year*, and *Track*.
+- **Embedded MP3 Chapter Markers (`CHAP` / `CTOC`)**: Enable **Embed MP3 chapter markers** on Standard View full-episode MP3 exports (from detected story boundaries) or Story Builder rough-cut MP3 exports (aligned to playable clips) so podcast players display clickable chapter navigation.
+- **Story Builder Formatted Scripts & Rough Cuts**: Story Builder exports rough-cut **WAV/MP3** with active **Room Tone Fill** and **EBU R128 per-clip loudness matching**, multi-track **REAPER (`.rpp`) / EDL / FCPXML**, and studio-ready **DOCX** (with **Bold**, *Italic*, Underline, color **Highlight**, and native OpenXML Word comments) and **PDF** (with emphasis formatting and amber Producer Note callouts).

@@ -1,73 +1,89 @@
 # Story Builder & Multi-Window Paper-Edit Guide
 
-**Story Builder** lets you assemble multi-source radio stories, podcast segments, and broadcast scripts by copying spoken quotes from one or more transcribed recordings, writing narration bridges, trimming audio directly from text or the timeline, and exporting either a rough-cut audio mix, a multi-track DAW/NLE timeline, or a printable broadcast script.
+**Story Builder** lets you assemble multi-source radio stories, podcast segments, and broadcast scripts—either by copying spoken quotes from one or more transcribed recordings or by sending an entire episode transcript directly into a Descript-style paper-edit workspace—with instant streaming playback, text-driven audio trimming, broadcast audio polish, producer comments, and multi-format DAW/script exports.
+
+![Story Builder Workspace](../images/story_builder_workspace.png)
 
 ---
 
 ## 1. Starting a Story Builder Project
 
-You can open Story Builder in three ways from the **File** menu:
+You can launch Story Builder in four ways:
 
-- **In the current window**: **File > New Project > Story Builder** (`Ctrl+Alt+A`).
+- **Edit a full transcript in one click (Recommended for single-file cleanup)**: **Tools > Edit Full Transcript in Story Builder** (`Ctrl+Alt+E`). Sends the active Standard View transcript into a new independent Story Builder window pre-split by speaker turns (carrying over source links and ID3 tags) without closing your original window. *(Configurable in **Settings > Preferences... > Story Builder** to switch the current window in place instead.)*
+- **Side-by-Side layout (Recommended for multi-source stories)**: **File > New Window > Story Builder (Side-by-Side)** (`Ctrl+Shift+Alt+S`). Snaps your current source transcript window to the left and opens a fresh Story Builder window on the right.
 - **In a second independent window**: **File > New Window > Story Builder** (`Ctrl+Shift+Alt+N`).
-- **Side-by-Side layout (Recommended)**: **File > New Window > Story Builder (Side-by-Side)** (`Ctrl+Shift+Alt+S`). This snaps your current source transcript window to the left side of the screen and opens a fresh Story Builder window on the right side (the split ratio is configurable under **Settings > Preferences... > Story Builder**).
+- **In the current window**: **File > New Project > Story Builder** (`Ctrl+Alt+A`).
 
-Story Builder projects save as standard `.rtvs` files (`"project_type": "assembly"`) using portable relative and absolute paths. If source audio files are ever moved to a new drive or folder, click **Relink Media...** in the top bar to reconnect them in one pass.
+Story Builder projects save as standard `.rtvs` files (`"project_type": "assembly"`) using portable relative and absolute paths. If source audio files are ever moved, click **Relink Media...** in the top bar to reconnect them in one pass.
 
 ---
 
-## 2. Copying Quotes & Smart Paste
+## 2. Copying Quotes, Smart Paste & Source Bin
 
-1. In any Standard RTVS3 window, highlight a quote in the transcript (or select a segment) and press **Ctrl+C**.
-   - RTVS3 copies both clean plain text and hidden timing/speaker metadata (`application/x-rtvs-clip+json`).
+1. In any Standard RTVS3 window, highlight a quote in the transcript (spanning one or multiple speakers) and press **Ctrl+C**.
+   - RTVS3 copies both clean plain text and hidden timing/speaker metadata (`application/x-rtvs-clip+json`). Multi-speaker selections automatically split into separate clips per speaker turn.
 2. Switch to your Story Builder window and press **Ctrl+V** (or click **Paste Clip**).
-   - **Audio quotes** paste as synchronized audio clips with speaker headers and cumulative story timestamps.
+   - **Audio quotes** paste as synchronized audio clips with `[timestamp] Speaker` headers and cumulative story timestamps.
    - **Plain text** copied from outside RTVS3 (notes, wire copy, email) automatically pastes as an editable **Narration (Script — unrecorded)** block whose runtime is estimated from your configured WPM speaking rate.
-3. Optional **Source Bin**: Click **Source Bin** in the top bar to attach `.rtvs` source projects and batch-import their marked segments with **Import Marked Segments**.
+3. Optional **Source Bin**: Click **Source Bin** in the top bar to attach `.rtvs` source projects and batch-import either their marked segments (**Import Marked Segments**) or an entire source transcript (**Import Full Transcript**).
 
 ---
 
-## 3. Single-Document Script Editing
+## 3. Single-Document Script Editing, Formatting & Producer Notes
 
-The Story Builder script behaves like a continuous word processor:
+The Story Builder script behaves like a continuous broadcast word processor—long same-speaker turns automatically break into readable paragraphs using Standard Window's sentence-boundary rules without slicing the underlying audio timeline:
 
-- **Edit typos in-place**: Typing inside an audio clip fixes transcript spelling without breaking audio timing.
-- **Delete words to trim audio**: Selecting and deleting words from the beginning, middle, or end of an audio clip automatically trims or splits the underlying audio.
-- **Insert Narration between quotes**: Press **Enter** inside an audio clip to split it and start a new unrecorded Narration paragraph between the two halves.
-- **Speaker labels & voice profiles**: Click inside any audio clip to edit its **Role** (`Interview`, `Nat Sound`, `Narration`), **Speaker** name, or click **Rename...** to rename that speaker across the entire story. Right-click any clip to assign a saved **Station Voice Profile** or add selected text to your **Glossary**.
-- **Always-visible Script Search**: Type in the top **Search script...** box (or press **Ctrl+F**) to highlight matches and jump the timeline playhead automatically; press **Enter** to move focus out of the search box onto the timeline (so **Space** immediately plays/pauses), step matches with **Ctrl+G** / **Ctrl+Shift+G** (or `▲` / `▼`), and press **Esc** to clear the search and return focus to the timeline.
-- **Full Undo / Redo**: Press **Ctrl+Z** / **Ctrl+Y** (`Ctrl+Shift+Z`) to undo or redo any text edit, trim, split, cut, or clip deletion.
+![Story Builder Formatting, Soft-Cuts & Producer Comments](../images/story_builder_formatting_and_comments.png)
+
+- **Inline word edits & non-destructive Soft-Cuts**:
+  - Typing inside an audio clip fixes transcript typos without breaking audio timing.
+  - Selecting and deleting words trims the audio **inline without creating unwanted line breaks** (press **Enter** explicitly when you want a new paragraph or Narration bridge).
+  - Deleted words and timeline clips are stored as non-destructive **Strikethrough Soft-Cuts** (zero runtime, excluded from playback, copy/paste, and exports). Toggle **View > Show Deleted Cuts (Strikethrough)** (`Ctrl+Alt+D`, or **Display > Show Deleted Cuts**) to reveal dimmed strikethrough text, then right-click any individual cut to **Restore Cut** (with automatic split healing) or **Permanently Remove Cut** without undoing later edits.
+- **Inline Long-Pause Indicators & Silence Pacing**:
+  - Inter-word pauses longer than your configured threshold (default `1.0s`) appear as subtle clickable badges (e.g. `[1.8s]`). **Left-click** any badge to trim that pause down to a natural target breath (`0.35s` default), or run **Shorten All Long Pauses...** (`Ctrl+Alt+P` / **Display** menu) to tighten every long pause in one undoable pass.
+  - Toggle badges with `Ctrl+Shift+P` or **Display > Show Long-Pause Indicators**. You can also insert exact silence blocks (`[0.5s silence]`) or replace deleted words with exact-duration silence via right-click **Silence & Pauses**.
+- **Anchor Emphasis Formatting & Highlighting**:
+  - Use the script bar **`B`**, **`I`**, **`U`**, and **`Highlight`** (`Yellow`, `Green`, `Blue / Cyan`, `Pink`) buttons—or shortcuts **`Ctrl+B`**, **`Ctrl+I`**, **`Ctrl+U`**, **`Ctrl+Shift+H`**—to mark anchor emphasis in Narration and quote blocks. All formatting persists in `.rtvs` and carries cleanly into `.docx` and `.pdf` script exports.
+- **Editorial Comments & Producer Notes**:
+  - Highlight any phrase in a quote or Narration block and press **`Ctrl+M`** (or right-click **Add Comment / Producer Note...**) to attach a range-anchored producer note.
+  - Toggle the docked **Comments Sidebar** with **`Ctrl+Alt+C`** (**View > Comments Sidebar Panel** or **Display > Comments Sidebar**). Clicking a comment card jumps the script cursor and timeline playhead directly to that quote.
+- **Offline Spellcheck, Find & Replace, Follow Playhead & Font Scale**:
+  - Misspelled words in both the script and title field receive wavy underlines (speaker names and station Glossary terms are automatically allowlisted); right-click for bold timing-preserving suggestions, **Add to Glossary**, or **Ignore (This Session)**.
+  - Use the inline **Search script...** box for quick jumps (`▲` / `▼`, `Ctrl+G` / `Ctrl+Shift+G`), or press **`Ctrl+F`** / **`Ctrl+H`** to open the shared **Find & Replace** dialog (supporting Match Case, Whole Word, Include Speakers, Preserve Case, and atomic `Ctrl+Z` undo).
+  - Toggle **Follow Playhead** (`Ctrl+F12` / **Display** menu) to auto-scroll during playback, and adjust script readability via the **`Font:`** dropdown (`80%`–`200%`) or **`Ctrl++`** / **`Ctrl+-`** / **`Ctrl+0`**.
 
 ---
 
-## 4. Interactive Audio Timeline & NLE Controls
+## 4. Instant Streaming Playback, Timeline NLE Controls & Audio Polish
 
-The top waveform timeline stitches all playable audio clips into a live preview (with cached per-clip decoding for fast edits) and marks unrecorded Narration blocks with dashed green indicators:
+Story Builder uses an **on-demand streaming PCM playback engine** (with automatic stitched-WAV fallback) so you can hit play immediately—even on 30–60+ minute multi-source assemblies—without waiting for a full render:
 
-- **Play / Pause**: Press **Ctrl+Space** from anywhere in Story Builder, or click the timeline and press **Space** (if a range is highlighted, **Space** auditions just that range).
-- **Zoom & Pan**: Use **Ctrl + Mouse Wheel** (or `+` / `-` when focused) to zoom down to word-level resolution (~160 peaks/sec mipmap waveform). Drag the overview bar or middle-mouse pan to scroll.
-- **Split at Playhead (`S`)**: Click where you want to cut and press **S** (or click **Split** / right-click → **Split at Playhead**).
-- **Select & Delete Clip**: Click a clip on the timeline to select it and press **Delete** (or click **Delete Clip** / right-click → **Delete Clip**).
-- **NLE Clip-Edge Dragging**: Hover near the left or right boundary of a clip until the horizontal resize cursor appears, then drag inward to trim (red preview) or outward to recover surrounding audio from the original source file (green ghost waveform + live recovered-text tooltip). When linked to a source `.rtvs` project, newly revealed words are automatically added back into your script.
-- **Drag-Highlight Range Cut**: Drag across silence or an unwanted pause on the waveform and click **Cut Selection** (or press **Shift+Delete**). By default, plain `Delete` does not cut drag highlights so you cannot accidentally delete audio; you can customize this behavior in Preferences.
-- **Fine Trimming (`Trim Audio...`)**: Double-click any clip on the timeline (or click **Trim Audio...**) to open the dedicated mini-waveform trimmer with live text preview.
+- **Play / Pause**: Press **`Ctrl+Space`** anywhere in Story Builder, or click the timeline and press **`Space`** (if a range is highlighted, `Space` plays just that range).
+- **Play Around Edit (`Shift+Space`)**: Click **Audition Edit** or press **`Shift+Space`** to automatically play ~1.75 s before through ~1.75 s after your latest cut, trim, split, or playhead position.
+- **Split (`S`) & Ripple-Snap Delete (`Delete`)**: Press **`S`** to split at the playhead; select a clip and press **`Delete`** to soft-cut it (the playhead automatically ripple-snaps to the splice seam so `Shift+Space` auditions right across the cut).
+- **NLE Clip-Edge Dragging & Range Cuts**: Drag any clip edge inward to trim or outward to recover surrounding audio (with green ghost waveform and automatic transcript recovery). Drag-highlight across silence and press **`Shift+Delete`** (or click **Cut Selection**) to remove the span.
+- **Audio Polish — Room Tone Fill & Target LUFS Leveling**:
+  - Click **Audio Polish** on the transport bar (or right-click an audio clip on the timeline):
+  - **Capture Room Tone Sample** (`Ctrl+Alt+R`): Captures a 0.2–10 s quiet room-tone sample from your timeline selection (or 2 s at the playhead) and seamlessly loops it with crossfaded seams to fill inserted silence pauses instead of digital-zero (`-∞ dBFS`) dropouts.
+  - **Preview Target LUFS Leveling** (`Ctrl+Alt+L`): Measures integrated EBU R128 loudness across all source files in the background and matches clip levels live to your chosen target (**-24 LUFS Broadcast EBU R128**, **-16 LUFS Podcast / Web**, **-14 LUFS Streaming**, or **Custom...**).
 
 ---
 
 ## 5. Customizing Story Builder Preferences
 
-Open **Settings > Preferences... > Story Builder** (or right-click the Story Builder timeline → **Story Builder Preferences...**) to configure:
+Open **Settings > Preferences... > Story Builder** to configure:
 
-- **Timeline Editing & Deletion Safety**: Toggle Split & Clip Delete, choose Drag-Highlight Cut mode (*Safer: Cut Selection / Shift+Delete only*, *Immediate: Delete key*, or *Disabled*), toggle direct clip-edge drag trimming, and optionally require confirmation before deleting a clip.
-- **Audio Preview & Clip Seams**: Adjust seam micro-fade duration (`0–100 ms`, default `15 ms`), toggle automatic transcript text recovery on clip extension, and choose waveform resolution (`160 peaks/sec` High or `80 peaks/sec` Standard).
-- **Script, Timing & Window Defaults**: Set default Narration speaking rate (`80–260 WPM`, default `150 WPM`), default **Show Source Times** state, and the **Side-by-Side** window split ratio (`50/50`, `60/40`, or `40/60`).
+- **Timeline Editing & Safety**: Split/Delete enablement, Drag-Highlight Cut mode (*Safer*, *Immediate*, or *Disabled*), clip-edge dragging, delete confirmation, **Move playhead only when clicking the top time ruler**, default silence duration, replace-with-silence default, and marker visibility (**Silence Markers**, **Deleted Cuts**, **Long-Pause Indicators** with custom threshold & trim target).
+- **Audio Preview & Polish**: Seam micro-fade duration (`0–100 ms`), **Default target loudness (LUFS)** (`-30.0` to `-8.0 LUFS`), automatic text recovery on clip extension, and waveform resolution (`160` or `80` peaks/sec).
+- **Script & Window Defaults**: Default Narration WPM (`80–260`), **Show Source Times**, **Follow Playhead**, **Open 'Edit Full Transcript in Story Builder' in a new window**, and **Side-by-Side** split ratio.
 
 ---
 
 ## 6. Exporting Your Assembled Story
 
-Press **Ctrl+E** (or click **Export...**) to open the Story Builder Export dialog:
+Press **`Ctrl+E`** (or click **Export...**) to open the Story Builder Export dialog:
 
-- **Rough-Cut Stitched Audio (`.wav` / `.mp3`)**: Exports the assembled story as a single audio file with optional EBU R128 loudness normalization.
-- **Multi-Track DAW / NLE Timelines**: Exports non-destructive **REAPER (`.rpp`)** (grouped cleanly per speaker with full audio/video source mapping), **CMX 3600 (`.edl`)**, or **FCPXML 1.9 (`.fcpxml`)** pointing directly to your original master recordings.
-- **Printable Broadcast Script (`.docx` / `.pdf`)**: Exports a clean script with speaker headers, cumulative timecodes, and Narration blocks formatted for studio reading.
+- **Rough-Cut Stitched Audio (`.wav` / `.mp3`)**: Renders the assembled story with active **Room Tone Fill**, multi-source per-clip loudness matching, optional EBU R128 `loudnorm` mastering at your target LUFS, **ID3v2 Tags & Show Presets** (**Edit ID3 Tags...**), and optional **Embedded MP3 Chapter Markers (`CHAP`/`CTOC`)** aligned to playable clips.
+- **Multi-Track DAW / NLE Timelines**: Exports non-destructive **REAPER (`.rpp`)** (grouped per speaker), **CMX 3600 (`.edl`)**, or **FCPXML 1.9 (`.fcpxml`)** referencing your original master recordings.
+- **Printable Broadcast Script (`.docx` / `.pdf`)**: Exports a studio-ready script preserving **Bold**, *Italic*, Underline, and color **Highlight** formatting, with **Producer Notes** exported as **native Word comments** in `.docx` and styled amber callout boxes in `.pdf`.

@@ -45,8 +45,8 @@ For architecture notes, see [`ARCHITECTURE.md`](ARCHITECTURE.md).
 * **Offline AI Transcription:** Runs locally using fast **NVIDIA Parakeet ONNX** (default for English, with automatic non-English fallback) and **faster-whisper** models (`tiny` through `large-v3`), with no per-minute cloud fees.
 * **Speaker Identification & Voice Profiles:** Automatically labels distinct speakers using Silero VAD and WeSpeaker ONNX, with persistent **Station Voice Profiles** to recognize recurring hosts and guests across episodes.
 * **Visual Timeline & Interactive Transcript:** Synchronized waveform and video-thumbnail timeline with click-to-seek transcripts, live selection duration readouts, inline proofreading, editorial comments, and offline spellcheck with a custom station glossary.
-* **Multi-Window Story Builder & Paper-Edit Mode:** Assemble multi-source stories side-by-side (`Ctrl+Shift+Alt+S`) by copying quotes from transcripts into a single-document script editor with live stitched audio preview, word-level trimming, NLE clip-edge recovery, Split/Delete timeline controls, and multi-track REAPER/EDL/FCPXML or printable DOCX/PDF script exports.
-* **Broadcast Audio Tools:** Non-destructive EBU R128 / ITU BS.1770 loudness analysis and normalization, configurable fade curves with real-time preview, and MP3 ID3v2 tagging.
+* **Multi-Window Story Builder & Paper-Edit Mode:** Assemble multi-source stories side-by-side (`Ctrl+Shift+Alt+S`) or send a full episode transcript into a new Story Builder window in one click (`Ctrl+Alt+E`). Edit audio like a word processor with instant streaming PCM playback, `Shift+Space` Play Around Edit auditioning, non-destructive strikethrough soft-cuts, clickable long-pause badges (`[1.8s]`), Room Tone Fill, live EBU R128 Target LUFS leveling, offline spellcheck, shared Find & Replace, Bold/Italic/Underline/Highlight emphasis, docked Producer Comments (exported as native Word `.docx` comments), and multi-track REAPER/EDL/FCPXML or MP3-with-chapters exports.
+* **Broadcast Audio Tools:** Non-destructive EBU R128 / ITU BS.1770 loudness analysis and normalization, configurable fade curves with real-time preview, reusable **ID3 Show Presets**, and embedded **MP3 Chapter Markers (`CHAP`/`CTOC`)**.
 * **Remote Episode Import & Batching:** Open local audio, video, or text documents, pull back-catalog episodes directly from YouTube (`yt-dlp`) or existing WordPress posts, or batch-process folders of recordings unattended.
 * **Bilingual Translation (Plugin):** Local Spanish/English transcript translation powered by Helsinki-NLP MarianMT / CTranslate2.
 * **Multi-Format Exports, DAW Bridge & Publishing:** Export split audio cuts, `TXT`/`DOCX`/`PDF` transcripts, `SRT`/`VTT`/`CUE` files, YouTube chapters and upload packages, direct WordPress drafts (including PublishPress Guest Authors), and DAW/NLE timelines (REAPER `.rpp` + live two-way ReaScript bridge, FCP 7/X XML, AAF, Samplitude EDL, Hindenburg, Audacity, and universal WAV clipboard).
@@ -58,6 +58,25 @@ For architecture notes, see [`ARCHITECTURE.md`](ARCHITECTURE.md).
 1. **Load Media:** Drag and drop an audio or video file onto the window, open a local document, or import an existing YouTube video or WordPress episode.
 2. **Transcribe & Segment:** Run the multi-stage pipeline (transcription, speaker detection, and automatic segment detection), then refine boundaries by highlighting text in the transcript or dragging handles on the timeline.
 3. **Export or Publish:** Open the **Unified Export Center** (`Ctrl+E` / `Cmd+E`) to export the full episode, individual segments, or a custom selection to audio files, documents, DAW timelines, WordPress, or YouTube.
+
+---
+
+## Story Builder: Visual Walkthrough
+
+**Story Builder** turns any transcribed recording—or quotes pulled from multiple interviews—into a synchronized broadcast script and non-destructive audio timeline.
+
+![Story Builder Workspace](docs/images/story_builder_workspace.png)
+
+1. **Open a Story Builder Window:** Press **`Ctrl+Alt+E`** (**Tools > Edit Full Transcript in Story Builder**) to send the current transcript into a new Story Builder window split by speaker turns, or press **`Ctrl+Shift+Alt+S`** to tile a source transcript and Story Builder **Side-by-Side** and copy/paste quotes (`Ctrl+C` / `Ctrl+V`).
+2. **Edit Audio from Text & Timeline:** Delete words in the script to trim audio inline without breaking paragraphs, click **`[1.7s]`** long-pause badges to tighten pauses in one click, split clips on the waveform with **`S`**, drag clip edges outward to recover surrounding audio, and press **`Shift+Space`** (**Audition Edit**) to hear ~1.75 s before and after any splice using the instant streaming PCM engine.
+3. **Polish Audio Levels & Pauses:** Open **Audio Polish** on the transport bar to capture a **Room Tone** sample (`Ctrl+Alt+R`) that seamlessly fills inserted pauses, and toggle **Preview Target LUFS Leveling** (`Ctrl+Alt+L`) to match loudness across multi-source clips (`-24`, `-16`, `-14`, or custom LUFS).
+
+![Story Builder Formatting, Soft-Cuts & Producer Comments](docs/images/story_builder_formatting_and_comments.png)
+
+4. **Review Soft-Cuts, Format Scripts & Add Producer Notes:** Use the **`B` / `I` / `U` / `Highlight`** buttons (`Ctrl+B` / `I` / `U` / `Ctrl+Shift+H`) to mark anchor emphasis, press **`Ctrl+M`** to attach range-anchored Producer Notes in the collapsible **Comments Sidebar** (`Ctrl+Alt+C`), and toggle **Display > Show Deleted Cuts** (`Ctrl+Alt+D`) anytime to reveal strikethrough soft-cuts and right-click to **Restore Cut**.
+5. **Export Ready for Air or DAW:** Press **`Ctrl+E`** to export rough-cut **WAV / MP3** (with Room Tone Fill, EBU R128 loudness leveling, reusable ID3 Show Presets, and embedded MP3 chapters), **REAPER / EDL / FCPXML** timelines, or studio-ready **DOCX / PDF** scripts preserving all emphasis formatting and native Word comments.
+
+See the complete **[Story Builder & Multi-Window Paper-Edit Guide](docs/guides/story_builder_workflow.md)** for all shortcuts and preferences.
 
 ---
 
