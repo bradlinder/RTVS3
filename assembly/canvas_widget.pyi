@@ -20,7 +20,8 @@ from .preferences import load_story_builder_prefs, parse_silence_duration_input,
 from .preview_renderer import AssemblyPreviewRenderWorker, AssemblyPreviewSession, resolve_playable_preview_segments
 from .script_editor import StoryScriptDocumentEdit
 from .silence_ops import format_silence_duration, insert_silence_at_timeline_time, replace_clip_with_silence, replace_time_range_with_silence, resize_silence_clip
-from .source_bin import build_source_ref_from_rtvs, extract_marked_clips_from_source
+from .peak_slicer import SourcePeakCache, slice_assembly_peaks_from_sources
+from .source_bin import build_source_ref_from_rtvs, extract_full_transcript_clips_from_source, extract_marked_clips_from_source
 from .speaker_relabel import prompt_relabel_story_speaker
 from .background_worker import ClipWaveformPeaksWorker
 from .trim_engine import adjacent_same_source_extend_limit, apply_trim_padding_to_clip, are_contiguous_split_clips, cut_time_range_from_clips, delete_clip_by_id, extend_or_trim_clip_edge, heal_split_between_clips, split_clip_at_timeline_time
@@ -195,6 +196,9 @@ class StoryBuilderWorkspace(QWidget):
         ...
 
     def import_marked_segments_from_source(self, source_ref: AssemblySourceRef) -> int:
+        ...
+
+    def import_full_transcript_from_source(self, source_ref: AssemblySourceRef) -> int:
         ...
 
     def _show_source_context_menu(self, pos) -> None:

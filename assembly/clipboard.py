@@ -132,21 +132,123 @@ def _align_words_to_plain_text(
     return mid_filtered if mid_filtered else candidate_words
 
 
-def extract_clip_from_main_window(
+def _resolve_segment_speaker(
+    main_win: Any,
+    seg_idx: Optional[int],
+    seg: Optional[Dict[str, Any]],
+    start_sec: float,
+    end_sec: float,
+) -> str:
+    """Resolve display speaker label for a transcript segment or time range."""
+    raw_spk = None
+    overrides = getattr(main_win, "segment_speaker_overrides", None)
+    if isinstance(overrides, dict) and seg_idx is not None:
+        raw_spk = overrides.get(seg_idx) or overrides.get(str(seg_idx))
+    if not raw_spk and isinstance(seg, dict):
+        raw_spk = seg.get("speaker")
+    if not raw_spk and hasattr(main_win, "speaker_at_time"):
+        try:
+            raw_spk = main_win.speaker_at_time(start_sec, end_sec)
+        except Exception:
+            raw_spk = None
+
+    if not raw_spk:
+        return ""
+    if hasattr(main_win, "display_speaker"):
+        try:
+            return str(main_win.display_speaker(raw_spk) or "").strip()
+        except Exception:
+            return str(raw_spk).strip()
+    if isinstance(getattr(main_win, "speaker_names", None), dict):
+        return str(main_win.speaker_names.get(raw_spk, raw_spk) or "").strip()
+    return str(raw_spk).strip()
+
+
+def _group_speaker_turns_into_clips(
+    turns: Sequence[Dict[str, Any]],
+    *,
+    source_audio: str | Path,
+    source_project: Optional[str | Path] = None,
+    track_role: str = TRACK_ROLE_INTERVIEW,
+) -> List[AssemblyClip]:
+    """Merge contiguous same-speaker segments into one AssemblyClip per speaker turn."""
+    grouped: List[Dict[str, Any]] = []
+    for item in turns:
+        spk = str(item.get("speaker") or "").strip()
+        words = list(item.get("words") or [])
+        text = str(item.get("text") or "").strip()
+        st = max(0.0, float(item.get("start", 0.0) or 0.0))
+        en = max(st, float(item.get("end", st) or st))
+        if not text and not words:
+            continue
+        if grouped and grouped[-1]["speaker"] == spk:
+            prev = grouped[-1]
+            prev["start"] = min(prev["start"], st)
+            prev["end"] = max(prev["end"], en)
+            if words:
+                prev["words"].extend(words)
+            if text:
+                prev["texts"].append(text)
+        else:
+            grouped.append(
+                {
+                    "speaker": spk,
+                    "start": st,
+                    "end": en,
+                    "words": list(words),
+                    "texts": [text] if text else [],
+                }
+            )
+
+    clips: List[AssemblyClip] = []
+    for grp in grouped:
+        words = grp["words"]
+        st = grp["start"]
+        en = grp["end"]
+        if words:
+            w_first = float(words[0].get("start", st) or st)
+            w_last = float(words[-1].get("end", en) or en)
+            if w_last > w_first + 0.02:
+                st = w_first
+                en = w_last
+        clean_text = (
+            " ".join(str(w.get("word") or w.get("text") or "").strip() for w in words).strip()
+            or " ".join(grp["texts"]).strip()
+        )
+        if not clean_text and en <= st:
+            continue
+        clips.append(
+            build_clip_from_transcript_selection(
+                source_audio=source_audio,
+                source_project=source_project,
+                start=st,
+                end=en,
+                text=clean_text,
+                speaker=grp["speaker"],
+                words=words,
+                track_role=track_role,
+            )
+        )
+    return clips
+
+
+def extract_clips_from_main_window(
     main_win: Any,
     start_sec: float,
     end_sec: float,
     plain_text: str,
-) -> Optional[AssemblyClip]:
-    """Build an AssemblyClip from a standard-project selection, snapping to word bounds and resolving speaker."""
+) -> List[AssemblyClip]:
+    """Build one or more AssemblyClips from a standard-project selection, preserving speaker turns."""
     audio_file = getattr(main_win, "audio_file", None)
     if not audio_file:
-        return None
+        return []
 
     st = max(0.0, float(start_sec or 0.0))
     en = max(st, float(end_sec or st))
 
+    overlapping_segs: List[Tuple[int, Dict[str, Any], str]] = []
     candidate_words: List[Dict[str, Any]] = []
+    word_speakers: List[str] = []
     best_seg_idx: Optional[int] = None
     best_seg: Optional[Dict[str, Any]] = None
     best_overlap = 0.0
@@ -167,60 +269,147 @@ def extract_clip_from_main_window(
                 best_overlap = ov
                 best_seg_idx = idx
                 best_seg = seg
+            seg_spk = _resolve_segment_speaker(main_win, idx, seg, seg_s, seg_e)
+            if ov > 0.0:
+                overlapping_segs.append((idx, seg, seg_spk))
             for w in seg.get("words") or []:
                 if isinstance(w, dict):
-                    ws = float(w.get("start", 0.0) or 0.0)
+                    ws = float(w.get("start", seg_s) or seg_s)
                     we = float(w.get("end", ws) or ws)
                     if we >= st - 0.5 and ws <= en + 0.5:
-                        candidate_words.append(dict(w))
+                        w_copy = dict(w)
+                        w_copy["_rtvs_spk"] = seg_spk
+                        candidate_words.append(w_copy)
+                        word_speakers.append(seg_spk)
 
-    clip_words = _align_words_to_plain_text(candidate_words, plain_text, st, en)
+    source_project = getattr(main_win, "project_file", None)
 
-    # Snap boundaries to first/last selected word to eliminate trailing segment silence/crosstalk
+    # Check if selection spans multiple distinct speakers
+    aligned_words = _align_words_to_plain_text(candidate_words, plain_text, st, en)
+    distinct_speakers = {
+        str(w.get("_rtvs_spk") or "").strip()
+        for w in aligned_words
+        if str(w.get("_rtvs_spk") or "").strip()
+    }
+    if not distinct_speakers and overlapping_segs:
+        distinct_speakers = {spk for _, _, spk in overlapping_segs if spk}
+
+    if len(distinct_speakers) >= 2:
+        turns: List[Dict[str, Any]] = []
+        if aligned_words:
+            for w in aligned_words:
+                w_spk = str(w.get("_rtvs_spk") or "").strip()
+                clean_w = {k: v for k, v in w.items() if k != "_rtvs_spk"}
+                ws = float(clean_w.get("start", st) or st)
+                we = float(clean_w.get("end", ws) or ws)
+                turns.append(
+                    {
+                        "speaker": w_spk,
+                        "start": ws,
+                        "end": we,
+                        "words": [clean_w],
+                        "text": str(clean_w.get("word") or clean_w.get("text") or "").strip(),
+                    }
+                )
+        else:
+            for _, seg, seg_spk in overlapping_segs:
+                seg_s = max(st, float(seg.get("start", st) or st))
+                seg_e = min(en, float(seg.get("end", en) or en))
+                seg_txt = str(seg.get("text") or "").strip()
+                if seg_txt and seg_e > seg_s:
+                    turns.append(
+                        {
+                            "speaker": seg_spk,
+                            "start": seg_s,
+                            "end": seg_e,
+                            "words": [],
+                            "text": seg_txt,
+                        }
+                    )
+        multi_clips = _group_speaker_turns_into_clips(
+            turns,
+            source_audio=audio_file,
+            source_project=source_project,
+        )
+        if multi_clips:
+            return multi_clips
+
+    # Single-speaker selection path
+    clean_words = [{k: v for k, v in w.items() if k != "_rtvs_spk"} for w in aligned_words]
     snapped_start = st
     snapped_end = en
-    if clip_words:
-        w_first = float(clip_words[0].get("start", st) or st)
-        w_last = float(clip_words[-1].get("end", en) or en)
+    if clean_words:
+        w_first = float(clean_words[0].get("start", st) or st)
+        w_last = float(clean_words[-1].get("end", en) or en)
         if w_last > w_first + 0.02:
             snapped_start = w_first
             snapped_end = w_last
 
-    # Resolve speaker: segment_speaker_overrides -> segment['speaker'] -> 2-arg speaker_at_time(start, end)
-    raw_spk = None
-    overrides = getattr(main_win, "segment_speaker_overrides", None)
-    if isinstance(overrides, dict) and best_seg_idx is not None:
-        raw_spk = overrides.get(best_seg_idx) or overrides.get(str(best_seg_idx))
-    if not raw_spk and isinstance(best_seg, dict):
-        raw_spk = best_seg.get("speaker")
-    if not raw_spk and hasattr(main_win, "speaker_at_time"):
-        try:
-            raw_spk = main_win.speaker_at_time(snapped_start, snapped_end)
-        except Exception:
-            raw_spk = None
+    speaker = _resolve_segment_speaker(main_win, best_seg_idx, best_seg, snapped_start, snapped_end)
+    clean_text = " ".join(str(w.get("word") or w.get("text") or "").strip() for w in clean_words).strip() or plain_text
 
-    speaker = ""
-    if raw_spk:
-        if hasattr(main_win, "display_speaker"):
-            try:
-                speaker = str(main_win.display_speaker(raw_spk) or "")
-            except Exception:
-                speaker = str(raw_spk)
-        elif isinstance(getattr(main_win, "speaker_names", None), dict):
-            speaker = str(main_win.speaker_names.get(raw_spk, raw_spk) or "")
-        else:
-            speaker = str(raw_spk)
+    return [
+        build_clip_from_transcript_selection(
+            source_audio=audio_file,
+            source_project=source_project,
+            start=snapped_start,
+            end=snapped_end,
+            text=clean_text,
+            speaker=speaker,
+            words=clean_words,
+        )
+    ]
 
-    clean_text = " ".join(str(w.get("word") or w.get("text") or "").strip() for w in clip_words).strip() or plain_text
 
-    return build_clip_from_transcript_selection(
+def extract_clip_from_main_window(
+    main_win: Any,
+    start_sec: float,
+    end_sec: float,
+    plain_text: str,
+) -> Optional[AssemblyClip]:
+    """Build an AssemblyClip from a standard-project selection (single-clip compatibility wrapper)."""
+    clips = extract_clips_from_main_window(main_win, start_sec, end_sec, plain_text)
+    return clips[0] if clips else None
+
+
+def extract_full_transcript_clips(main_win: Any) -> List[AssemblyClip]:
+    """Convert the entire active transcript into contiguous speaker-turn AssemblyClips."""
+    audio_file = getattr(main_win, "audio_file", None)
+    transcript = getattr(main_win, "transcript", None)
+    if not audio_file or not isinstance(transcript, dict):
+        return []
+    segments = transcript.get("segments") or []
+    if not segments:
+        return []
+
+    turns: List[Dict[str, Any]] = []
+    for idx, seg in enumerate(segments):
+        if not isinstance(seg, dict):
+            continue
+        seg_s = max(0.0, float(seg.get("start", 0.0) or 0.0))
+        seg_e = max(seg_s, float(seg.get("end", seg_s) or seg_s))
+        seg_spk = _resolve_segment_speaker(main_win, idx, seg, seg_s, seg_e)
+        seg_words = [dict(w) for w in (seg.get("words") or []) if isinstance(w, dict)]
+        seg_text = str(seg.get("text") or "").strip()
+        if not seg_text and seg_words:
+            seg_text = " ".join(str(w.get("word") or w.get("text") or "").strip() for w in seg_words).strip()
+        if not seg_text and seg_e <= seg_s:
+            continue
+        turns.append(
+            {
+                "speaker": seg_spk,
+                "start": seg_s,
+                "end": seg_e,
+                "words": seg_words,
+                "text": seg_text,
+            }
+        )
+
+    return _group_speaker_turns_into_clips(
+        turns,
         source_audio=audio_file,
         source_project=getattr(main_win, "project_file", None),
-        start=snapped_start,
-        end=snapped_end,
-        text=clean_text,
-        speaker=speaker,
-        words=clip_words,
+        track_role=TRACK_ROLE_INTERVIEW,
     )
 
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
+from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -25,7 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from prs_shared import ffmpeg_path, safe_filename
+from prs_shared import INTERNAL_APP_ID, ffmpeg_path, safe_filename
 from .background_worker import StoryBuilderExportWorker
 from .model import STORY_BUILDER_NAME, AssemblyProject
 
@@ -79,6 +80,18 @@ class StoryBuilderExportDialog(QDialog):
         self.lufs_spin.setValue(-16.0)
         self.lufs_spin.setSuffix(" LUFS")
         form.addRow("Target Loudness:", self.lufs_spin)
+
+        self.embed_chapters_check = QCheckBox("Embed MP3 chapter markers (CHAP/CTOC)", self)
+        self.embed_chapters_check.setToolTip(
+            "Write ID3v2.3 chapter markers for each playable clip into the exported MP3 file"
+        )
+        try:
+            settings = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
+            saved_chap = str(settings.value("story_builder_embed_mp3_chapters", "true")).lower() in {"1", "true", "yes"}
+        except Exception:
+            saved_chap = True
+        self.embed_chapters_check.setChecked(saved_chap)
+        form.addRow("", self.embed_chapters_check)
         layout.addLayout(form)
 
         self.note_label = QLabel(
@@ -113,6 +126,7 @@ class StoryBuilderExportDialog(QDialog):
         is_audio = idx in (0, 1)
         self.loudnorm_check.setVisible(is_audio)
         self.lufs_spin.setVisible(is_audio)
+        self.embed_chapters_check.setVisible(idx == 1)
         self.edit_id3_btn.setVisible(idx == 1)
 
     def _open_id3_editor(self) -> None:
@@ -135,6 +149,7 @@ class StoryBuilderExportDialog(QDialog):
         self.format_combo.setEnabled(not busy)
         self.loudnorm_check.setEnabled(not busy)
         self.lufs_spin.setEnabled(not busy)
+        self.embed_chapters_check.setEnabled(not busy)
         self.edit_id3_btn.setEnabled(not busy)
         self.export_btn.setEnabled(not busy)
         self.cancel_btn.setEnabled(not busy)
@@ -159,6 +174,12 @@ class StoryBuilderExportDialog(QDialog):
         if out_path.suffix.lower() != f".{ext}":
             out_path = out_path.with_suffix(f".{ext}")
 
+        embed_chapters = bool(idx == 1 and self.embed_chapters_check.isChecked())
+        try:
+            settings = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
+            settings.setValue("story_builder_embed_mp3_chapters", self.embed_chapters_check.isChecked())
+        except Exception:
+            pass
         self._active_export_label = label
         self._set_busy(True, f"Exporting {label}...")
         worker = StoryBuilderExportWorker(
@@ -169,6 +190,7 @@ class StoryBuilderExportDialog(QDialog):
             ffmpeg_exe=ffmpeg_path(),
             normalize_loudness=self.loudnorm_check.isChecked(),
             target_lufs=self.lufs_spin.value(),
+            embed_chapters=embed_chapters,
             parent=self,
         )
         worker.export_finished.connect(self._on_export_finished)

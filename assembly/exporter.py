@@ -94,6 +94,7 @@ def build_rough_cut_ffmpeg_command(
     audio_format: str = "wav",
     normalize_loudness: bool = False,
     target_lufs: float = -16.0,
+    filter_script_path: Optional[Path] = None,
 ) -> List[str]:
     """Build an FFmpeg command for stitched rough-cut WAV or MP3 export."""
     segments, _ = resolve_playable_preview_segments(project.clips, base_dir=base_dir)
@@ -119,6 +120,15 @@ def build_rough_cut_ffmpeg_command(
         base_cmd[fc_idx] = f"{fc};[{out_label}]loudnorm=I={lufs:.1f}:TP=-1.5:LRA=11[norma]"
         base_cmd[map_idx] = "[norma]"
 
+    if filter_script_path is not None and "-filter_complex" in base_cmd:
+        fc_flag_idx = base_cmd.index("-filter_complex")
+        fc_body = base_cmd[fc_flag_idx + 1]
+        script_p = Path(filter_script_path).expanduser().resolve()
+        script_p.parent.mkdir(parents=True, exist_ok=True)
+        script_p.write_text(fc_body, encoding="utf-8")
+        base_cmd[fc_flag_idx] = "-filter_complex_script"
+        base_cmd[fc_flag_idx + 1] = str(script_p)
+
     if fmt == "mp3":
         codec_idx = base_cmd.index("-c:a") + 1
         base_cmd[codec_idx] = "libmp3lame"
@@ -137,32 +147,56 @@ def export_assembly_rough_cut_audio(
     audio_format: str = "wav",
     normalize_loudness: bool = False,
     target_lufs: float = -16.0,
+    embed_chapters: bool = False,
 ) -> Path:
     """Render a stitched rough-cut WAV or MP3 file from all playable clips."""
+    import tempfile
+
     out_path = Path(output_path).expanduser().resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    cmd = build_rough_cut_ffmpeg_command(
-        project,
-        out_path,
-        base_dir=base_dir,
-        ffmpeg_exe=ffmpeg_exe,
-        audio_format=audio_format,
-        normalize_loudness=normalize_loudness,
-        target_lufs=target_lufs,
-    )
-    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if os.name == "nt" else 0
-    res = subprocess.run(cmd, capture_output=True, text=True, creationflags=creationflags)
-    if res.returncode != 0 or not out_path.exists():
-        raise RuntimeError(res.stderr.strip() or f"FFmpeg exited with code {res.returncode}")
+
+    tmp_script: Optional[Path] = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            prefix="rtvs_fc_",
+            suffix=".ffscript",
+            delete=False,
+            encoding="utf-8",
+        ) as tf:
+            tmp_script = Path(tf.name)
+
+        cmd = build_rough_cut_ffmpeg_command(
+            project,
+            out_path,
+            base_dir=base_dir,
+            ffmpeg_exe=ffmpeg_exe,
+            audio_format=audio_format,
+            normalize_loudness=normalize_loudness,
+            target_lufs=target_lufs,
+            filter_script_path=tmp_script,
+        )
+        creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if os.name == "nt" else 0
+        res = subprocess.run(cmd, capture_output=True, text=True, creationflags=creationflags)
+        if res.returncode != 0 or not out_path.exists():
+            raise RuntimeError(res.stderr.strip() or f"FFmpeg exited with code {res.returncode}")
+    finally:
+        if tmp_script is not None:
+            try:
+                tmp_script.unlink(missing_ok=True)
+            except OSError:
+                pass
 
     if str(audio_format or "").lower().strip() == "mp3" or out_path.suffix.lower() == ".mp3":
-        from id3_tags import apply_mp3_export_id3_tags
+        from id3_tags import apply_mp3_export_id3_tags, build_chapters_from_assembly_project
+        chapters = build_chapters_from_assembly_project(project) if embed_chapters else None
         apply_mp3_export_id3_tags(
             out_path,
             getattr(project, "id3_tags", None) or {},
             fallback_title=project.title or out_path.stem,
             fallback_album=project.title or out_path.stem,
             is_story_clip=False,
+            chapters=chapters,
         )
 
     return out_path

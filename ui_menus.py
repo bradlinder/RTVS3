@@ -336,6 +336,19 @@ class UiMenusMixin:
         self.new_story_builder_action = new_sb_act
         new_proj_menu.addAction(new_sb_act)
 
+        edit_full_sb_act = QAction(f"Edit Full Transcript in {STORY_BUILDER_NAME}", self)
+        edit_full_sb_act.setToolTip(
+            f"Send the entire active transcript into {STORY_BUILDER_NAME} split by speaker turns"
+        )
+        edit_full_sb_act.setStatusTip(
+            f"Send the entire active transcript into {STORY_BUILDER_NAME} split by speaker turns"
+        )
+        edit_full_sb_act.triggered.connect(
+            lambda _checked=False: getattr(self, "edit_full_transcript_in_story_builder", lambda: None)()
+        )
+        self.edit_full_transcript_sb_action = edit_full_sb_act
+        new_proj_menu.addAction(edit_full_sb_act)
+
         new_window_menu = file_menu.addMenu("New &Window")
         self.new_window_menu = new_window_menu
 
@@ -844,6 +857,7 @@ class UiMenusMixin:
         self.id3_editor_action.setShortcut(platform_seq("Ctrl+Shift+I"))
         self.id3_editor_action.triggered.connect(lambda: self.open_id3_tag_editor())
         tools_menu.addAction(self.id3_editor_action)
+        tools_menu.addAction(self.edit_full_transcript_sb_action)
 
         # ==========================================
         # Settings Menu

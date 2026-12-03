@@ -903,13 +903,15 @@ class ExportStoryPipelineMixin:
                     raise
 
                 if media_file.suffix.lower() == ".mp3":
-                    from id3_tags import apply_mp3_export_id3_tags
+                    from id3_tags import apply_mp3_export_id3_tags, build_chapters_from_stories
+                    mp3_chaps = build_chapters_from_stories(getattr(self, "stories", None), dur) if options.get("embed_mp3_chapters") else None
                     apply_mp3_export_id3_tags(
                         media_file,
                         self,
                         fallback_title=base,
                         fallback_album=base,
                         is_story_clip=False,
+                        chapters=mp3_chaps,
                         log_cb=getattr(self, "log_activity", None),
                     )
 

@@ -74,7 +74,12 @@ from .silence_ops import (
     replace_time_range_with_silence,
     resize_silence_clip,
 )
-from .source_bin import build_source_ref_from_rtvs, extract_marked_clips_from_source
+from .peak_slicer import SourcePeakCache, slice_assembly_peaks_from_sources
+from .source_bin import (
+    build_source_ref_from_rtvs,
+    extract_full_transcript_clips_from_source,
+    extract_marked_clips_from_source,
+)
 from .speaker_relabel import prompt_relabel_story_speaker
 from .background_worker import ClipWaveformPeaksWorker
 from .trim_engine import (
@@ -127,6 +132,7 @@ class StoryBuilderWorkspace(QWidget):
         self._last_audio_sig: tuple = ()
         self._clip_stop_at_ms: Optional[int] = None
         self._edge_peak_cache: Dict[tuple, List[float]] = {}
+        self._source_peak_cache = SourcePeakCache(max_entries=16)
         self._edge_peaks_token: int = 0
         self._edge_peaks_worker: Optional[ClipWaveformPeaksWorker] = None
         self._edge_peaks_context: Optional[Dict[str, Any]] = None
@@ -1200,6 +1206,18 @@ class StoryBuilderWorkspace(QWidget):
         self.flush_pending_text_undo(f"Import {len(imported)} segment(s)")
         return len(imported)
 
+    def import_full_transcript_from_source(self, source_ref: AssemblySourceRef) -> int:
+        imported, err = extract_full_transcript_clips_from_source(source_ref, base_dir=self._project_base_dir)
+        if err:
+            QMessageBox.warning(self, "Import Full Transcript", err)
+            return 0
+        if not imported:
+            return 0
+        self.flush_pending_text_undo()
+        self.script_editor.insert_clips_at_cursor(imported)
+        self.flush_pending_text_undo(f"Import full transcript ({len(imported)} turn(s))")
+        return len(imported)
+
     def _show_source_context_menu(self, pos) -> None:
         item = self.source_list.itemAt(pos)
         if item is None:
@@ -1212,6 +1230,9 @@ class StoryBuilderWorkspace(QWidget):
         imp_act = QAction("Import Marked Segments", menu)
         imp_act.triggered.connect(lambda: self.import_marked_segments_from_source(src))
         menu.addAction(imp_act)
+        imp_full_act = QAction("Import Full Transcript", menu)
+        imp_full_act.triggered.connect(lambda: self.import_full_transcript_from_source(src))
+        menu.addAction(imp_full_act)
         open_act = QAction("Open Source Project in New Window", menu)
         open_act.triggered.connect(lambda: self._open_source_ref(src))
         menu.addAction(open_act)
@@ -1307,6 +1328,28 @@ class StoryBuilderWorkspace(QWidget):
             self.preview_time_label.setText("00:00.0 / 00:00.0")
             self.preview_status_label.setText("Paste audio clips or type narration to begin")
             return
+
+        # Immediately slice cached source-file .peaks for instant timeline redraws
+        # before the background FFmpeg preview render completes.
+        try:
+            sliced = slice_assembly_peaks_from_sources(
+                self._project.clips,
+                base_dir=self._project_base_dir,
+                peak_cache=self._source_peak_cache,
+            )
+            if sliced is not None:
+                s_peaks, s_offsets = sliced
+                c = self.preview_timeline.canvas
+                total_d = float(s_offsets[-1]["timeline_end"]) if s_offsets else 0.0
+                if total_d > 0.05 and s_peaks:
+                    c.set_duration(max(0.1, total_d))
+                    c.set_waveform_peaks(s_peaks)
+                    c.set_stories(self._build_colored_timeline_stories(self._project.clips, s_offsets))
+                    c.pixmap_dirty = True
+                    c.update()
+                    self.preview_timeline.update_scrollbar_range()
+        except Exception:
+            pass
 
         out_wav = self._preview_session.next_output_path()
         self.preview_status_label.setText("Rendering preview...")

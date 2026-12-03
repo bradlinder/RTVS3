@@ -282,6 +282,107 @@ class ProjectLifecycleMixin:
             self.statusBar().showMessage(f"Started new {STORY_BUILDER_NAME} project.")
         return True
 
+    def edit_full_transcript_in_story_builder(self, prompt: bool = True) -> bool:
+        """Send the active standard project's complete transcript into Story Builder split by speaker turns."""
+        if getattr(self, "project_type", PROJECT_TYPE_STANDARD) == PROJECT_TYPE_ASSEMBLY:
+            QMessageBox.information(
+                self,
+                STORY_BUILDER_NAME,
+                f"This window is already in {STORY_BUILDER_NAME} mode.",
+            )
+            return False
+
+        audio_file = getattr(self, "audio_file", None)
+        if not audio_file or not Path(audio_file).is_file():
+            QMessageBox.information(
+                self,
+                STORY_BUILDER_NAME,
+                "Open and transcribe an audio or video file first to edit its full transcript in Story Builder.",
+            )
+            return False
+
+        from assembly.clipboard import extract_full_transcript_clips
+        from assembly.model import AssemblySourceRef, make_portable_path
+        from assembly.preferences import load_story_builder_prefs
+        from id3_tags import get_project_id3_tags, has_any_id3_tags, serialize_id3_tags_for_project
+
+        clips = extract_full_transcript_clips(self)
+        if not clips:
+            QMessageBox.information(
+                self,
+                STORY_BUILDER_NAME,
+                "No transcript segments were found. Run transcription first before sending to Story Builder.",
+            )
+            return False
+
+        # Snapshot metadata & paths before closing the current standard project
+        src_audio = Path(audio_file).expanduser().resolve()
+        src_proj = Path(self.project_file).expanduser().resolve() if getattr(self, "project_file", None) else None
+        proj_meta = getattr(self, "project_metadata", None)
+        title = (
+            str(proj_meta.get("title") or "").strip()
+            if isinstance(proj_meta, dict)
+            else ""
+        ) or src_audio.stem
+        saved_id3 = get_project_id3_tags(self)
+        serialized_id3 = serialize_id3_tags_for_project(saved_id3) if has_any_id3_tags(saved_id3) else {}
+
+        if prompt:
+            if not self.close_project(prompt=True, confirm_if_open=True):
+                return False
+        else:
+            if not self.close_project(prompt=False):
+                return False
+
+        sb_prefs = load_story_builder_prefs(getattr(self, "settings_store", None))
+        sources = []
+        if src_proj is not None and src_proj.exists():
+            rel_p, abs_p = make_portable_path(src_proj)
+            rel_a, abs_a = make_portable_path(src_audio)
+            sources.append(
+                AssemblySourceRef(
+                    project_path=rel_p,
+                    project_path_abs=abs_p,
+                    audio_path=rel_a,
+                    audio_path_abs=abs_a,
+                    title=title,
+                )
+            )
+
+        self.project_type = PROJECT_TYPE_ASSEMBLY
+        self.assembly_project = AssemblyProject(
+            title=title,
+            clips=clips,
+            sources=sources,
+            narration_wpm=float(sb_prefs["sb_default_wpm"]),
+            id3_tags=serialized_id3,
+        )
+        self.duration = self.assembly_project.total_duration()
+        self.project_dirty = True
+
+        if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
+            self.story_builder_workspace.set_project(self.assembly_project, base_dir=None)
+        if hasattr(self, "workspace_stack") and self.workspace_stack is not None:
+            self.workspace_stack.setCurrentIndex(1)
+        if hasattr(self, "save_action"):
+            self.save_action.setEnabled(True)
+        if hasattr(self, "save_as_action"):
+            self.save_as_action.setEnabled(True)
+        if hasattr(self, "quick_save_button"):
+            self.quick_save_button.setEnabled(True)
+        if hasattr(self, "set_tools_actions_enabled"):
+            self.set_tools_actions_enabled(True)
+        if hasattr(self, "_sync_undo_redo_actions"):
+            self._sync_undo_redo_actions()
+        if hasattr(self, "update_window_title"):
+            self.update_window_title()
+        if hasattr(self, "statusBar"):
+            self.statusBar().showMessage(
+                f"Loaded full transcript ({len(clips)} speaker turn(s)) into {STORY_BUILDER_NAME}.",
+                4500,
+            )
+        return True
+
     def on_assembly_project_loaded(self, project_path: Path) -> None:
         """Bind a loaded AssemblyProject into the Story Builder workspace and show it."""
         if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:

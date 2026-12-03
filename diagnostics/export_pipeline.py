@@ -488,10 +488,43 @@ class DiagnosticExportPipelineMixin:
             assert story_merged["album"] == "Daily News"
             assert story_merged["cover_bytes"] == cover_stub
 
-            # Write and read back ID3v2 tags on a synthetic MP3 file
+            # Write and read back ID3v2 tags + CHAP/CTOC chapters on a synthetic MP3 file
+            from id3_tags import (
+                apply_id3_preset_to_tags,
+                build_chapters_from_assembly_project,
+                build_chapters_from_stories,
+                delete_id3_preset,
+                load_id3_presets,
+                save_id3_preset,
+            )
+
+            # 1) Reusable ID3 Show Presets save / load / apply (preserving episode title/year/track) / delete
+            presets_file = tmp_path / "id3_presets.json"
+            saved_preset = save_id3_preset("Morning Show", restored_tags, presets_path=presets_file)
+            assert saved_preset["artist"] == "Host A" and saved_preset["album"] == "Daily News"
+            assert saved_preset["title"] == ""  # episode-specific fields excluded by default
+            assert saved_preset["cover_bytes"] == cover_stub
+            loaded_presets = load_id3_presets(presets_path=presets_file)
+            assert "Morning Show" in loaded_presets and loaded_presets["Morning Show"]["publisher"] == "WXYZ"
+            ep_tags = {"title": "Episode 42", "year": "2026", "track": "42/100", "artist": ""}
+            applied = apply_id3_preset_to_tags(ep_tags, loaded_presets["Morning Show"])
+            assert applied["title"] == "Episode 42" and applied["year"] == "2026" and applied["track"] == "42/100"
+            assert applied["artist"] == "Host A" and applied["album"] == "Daily News" and applied["cover_bytes"] == cover_stub
+            assert delete_id3_preset("Morning Show", presets_path=presets_file) is True
+            assert load_id3_presets(presets_path=presets_file) == {}
+
+            # 2) Story-based & Story Builder CHAP/CTOC MP3 chapter write/read round-trip
+            story_chapters = build_chapters_from_stories(
+                [
+                    {"title": "Intro Headlines", "start": 0.0, "end": 45.5},
+                    {"title": "City Budget Debate", "start": 45.5, "end": 120.0},
+                ],
+                total_duration_sec=120.0,
+            )
+            assert len(story_chapters) == 2 and story_chapters[0]["start_ms"] == 0 and story_chapters[1]["end_ms"] == 120000
             dummy_mp3 = tmp_path / "wav_exported_as.mp3"
             dummy_mp3.write_bytes(b"\xff\xfb\x90\x00" + b"\x00" * 512)
-            write_id3_tags(str(dummy_mp3), full_merged)
+            write_id3_tags(str(dummy_mp3), full_merged, chapters=story_chapters)
             read_back = read_id3_tags(str(dummy_mp3))
             assert read_back["title"] == "Morning Dispatch"
             assert read_back["artist"] == "Host A"
@@ -499,6 +532,63 @@ class DiagnosticExportPipelineMixin:
             assert read_back["genre"] == "News"
             assert read_back["publisher"] == "WXYZ"
             assert read_back["cover_bytes"] == cover_stub
+            assert len(read_back["chapters"]) == 2
+            assert read_back["chapters"][0]["title"] == "Intro Headlines"
+            assert read_back["chapters"][1]["title"] == "City Budget Debate"
+            assert read_back["chapters"][1]["start_ms"] == 45500
+
+            # 3) Milestone 4.6: multi-speaker copy, full-transcript clips, -filter_complex_script, zlib undo, peak slicer
+            from assembly.clipboard import extract_clips_from_main_window, extract_full_transcript_clips
+            from assembly.exporter import build_rough_cut_ffmpeg_command
+            from assembly.model import AssemblyClip, AssemblyProject
+            from assembly.peak_slicer import SourcePeakCache, slice_assembly_peaks_from_sources
+            from assembly.undo_stack import StoryBuilderClipsCommand, compress_clips_snapshot, decompress_clips_snapshot
+            from background_workers import write_waveform_peak_cache
+
+            class _FakeMainWin:
+                audio_file = str(source_wav)
+                project_file = str(tmp_path / "show.rtvs")
+                transcript = {
+                    "segments": [
+                        {"start": 0.0, "end": 0.4, "text": "Hello everyone.", "speaker": "Host"},
+                        {"start": 0.4, "end": 0.8, "text": "Thanks for having me.", "speaker": "Guest"},
+                        {"start": 0.8, "end": 1.1, "text": "Great to talk.", "speaker": "Host"},
+                    ]
+                }
+                def get_effective_speaker_name(self, idx, seg):
+                    return seg.get("speaker", "")
+
+            multi_clips = extract_clips_from_main_window(_FakeMainWin(), 0.0, 1.1, "Hello everyone. Thanks for having me. Great to talk.")
+            assert len(multi_clips) == 3 and [c.speaker for c in multi_clips] == ["Host", "Guest", "Host"]
+            full_clips = extract_full_transcript_clips(_FakeMainWin())
+            assert len(full_clips) == 3 and full_clips[1].speaker == "Guest"
+
+            sb_proj = AssemblyProject(title="Chapter & Script Test", clips=full_clips)
+            sb_chapters = build_chapters_from_assembly_project(sb_proj)
+            assert len(sb_chapters) == 3 and "Host:" in sb_chapters[0]["title"] and "Guest:" in sb_chapters[1]["title"]
+
+            script_file = tmp_path / "rough_cut.ffscript"
+            ff_cmd = build_rough_cut_ffmpeg_command(
+                sb_proj, tmp_path / "out.mp3", base_dir=tmp_path, audio_format="mp3", filter_script_path=script_file
+            )
+            assert "-filter_complex_script" in ff_cmd and "-filter_complex" not in ff_cmd
+            assert script_file.is_file() and "concat=" in script_file.read_text(encoding="utf-8")
+
+            raw_dicts = [c.to_dict() for c in full_clips]
+            blob = compress_clips_snapshot(raw_dicts)
+            assert isinstance(blob, bytes) and decompress_clips_snapshot(blob) == raw_dicts
+            undo_state = []
+            cmd_obj = StoryBuilderClipsCommand(raw_dicts, raw_dicts[:1], lambda st: undo_state.append(len(st)), "Test")
+            cmd_obj.redo()  # initial push no-op
+            cmd_obj.undo()
+            cmd_obj.redo()
+            assert undo_state == [3, 1]
+
+            write_waveform_peak_cache(str(source_wav), [0.1, 0.5, 0.9, 0.2] * 60)
+            sliced = slice_assembly_peaks_from_sources(full_clips, base_dir=tmp_path, peak_cache=SourcePeakCache(), target_bins=64)
+            assert sliced is not None
+            sliced_peaks, sliced_offsets = sliced
+            assert len(sliced_peaks) == 64 and max(sliced_peaks) > 0.4 and len(sliced_offsets) == 3
 
             # Verify no leaked processes in process_lifecycle registry
             active_procs = get_all_processes()
@@ -506,7 +596,9 @@ class DiagnosticExportPipelineMixin:
                 raise AssertionError(f"Process registry leaked subprocesses after export: {active_procs}")
 
         item.status = "PASS"
-        item.message = "Audio export non-blocking polling, cancel_check handling, and WAV-to-MP3 project ID3 tagging verified"
+        item.message = (
+            "Audio export non-blocking polling, ID3 presets & MP3 CHAP/CTOC chapters, and Story Builder 4.6 scalability verified"
+        )
 
     def _test_modal_dialog_maximizable_import_integrity(self, item: DiagnosticItem):
         modules_to_check = [

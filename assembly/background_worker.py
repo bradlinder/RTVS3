@@ -43,6 +43,7 @@ class StoryBuilderExportWorker(QThread):
         ffmpeg_exe: str = "ffmpeg",
         normalize_loudness: bool = False,
         target_lufs: float = -16.0,
+        embed_chapters: bool = False,
         parent: Optional[QObject] = None,
     ):
         super().__init__(parent)
@@ -53,6 +54,7 @@ class StoryBuilderExportWorker(QThread):
         self._ffmpeg_exe = ffmpeg_exe
         self._normalize_loudness = bool(normalize_loudness)
         self._target_lufs = float(target_lufs)
+        self._embed_chapters = bool(embed_chapters)
 
     def run(self) -> None:
         try:
@@ -66,6 +68,7 @@ class StoryBuilderExportWorker(QThread):
                     audio_format=ext,
                     normalize_loudness=self._normalize_loudness,
                     target_lufs=self._target_lufs,
+                    embed_chapters=self._embed_chapters,
                 )
             elif ext == "rpp":
                 export_assembly_reaper_rpp(self._project, self._out_path, base_dir=self._base_dir)

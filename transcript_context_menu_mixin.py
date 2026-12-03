@@ -646,12 +646,12 @@ class TranscriptContextMenuMixin:
                         from PySide6.QtCore import QByteArray
                         from assembly.clipboard import (
                             RTVS_CLIP_MIME_TYPE,
-                            extract_clip_from_main_window,
+                            extract_clips_from_main_window,
                             serialize_clips_payload,
                         )
-                        asm_clip = extract_clip_from_main_window(main_win, st_sec, en_sec, plain_text)
-                        if asm_clip is not None:
-                            mime_data.setData(RTVS_CLIP_MIME_TYPE, QByteArray(serialize_clips_payload([asm_clip])))
+                        asm_clips = extract_clips_from_main_window(main_win, st_sec, en_sec, plain_text)
+                        if asm_clips:
+                            mime_data.setData(RTVS_CLIP_MIME_TYPE, QByteArray(serialize_clips_payload(asm_clips)))
                 except Exception as exc:
                     logger.warning(f"Failed to populate unified copy payload: {exc}")
 

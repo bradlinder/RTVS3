@@ -214,3 +214,75 @@ def extract_marked_clips_from_source(
             )
         )
     return (imported, None)
+
+
+def extract_full_transcript_clips_from_source(
+    source_ref: AssemblySourceRef,
+    base_dir: Optional[Path] = None,
+) -> Tuple[List[AssemblyClip], Optional[str]]:
+    """Load the entire transcript from a source `.rtvs` project split by contiguous speaker turns."""
+    proj_path = source_ref.resolve_project_path(base_dir=base_dir)
+    if proj_path is None:
+        return ([], "The selected source project file could not be found.")
+    try:
+        data = read_rtvs_project_file(proj_path)
+    except Exception as exc:
+        return ([], f"Could not read source project: {exc}")
+
+    transcript = data.get("transcript") if isinstance(data, dict) else None
+    segments = transcript.get("segments") if isinstance(transcript, dict) else None
+    if not isinstance(segments, list) or not segments:
+        return ([], f"No transcript segments were found in '{proj_path.name}'.")
+
+    audio_resolved = resolve_portable_path(
+        data.get("audio_file"), data.get("audio_file_abs"), base_dir=proj_path.parent
+    ) or source_ref.resolve_audio_path(base_dir=base_dir)
+    if audio_resolved is None:
+        return ([], f"Could not locate the source media file for '{proj_path.name}'.")
+
+    speaker_names = data.get("speaker_names") if isinstance(data.get("speaker_names"), dict) else None
+    overrides = (
+        data.get("segment_speaker_overrides")
+        if isinstance(data.get("segment_speaker_overrides"), dict)
+        else {}
+    )
+    diarization = data.get("diarization")
+
+    from .clipboard import _group_speaker_turns_into_clips
+
+    turns: List[Dict[str, Any]] = []
+    for seg_idx, seg in enumerate(segments):
+        if not isinstance(seg, dict):
+            continue
+        seg_s = max(0.0, float(seg.get("start", 0.0) or 0.0))
+        seg_e = max(seg_s, float(seg.get("end", seg_s) or seg_s))
+        raw_spk = overrides.get(seg_idx) or overrides.get(str(seg_idx)) or seg.get("speaker")
+        if not raw_spk and diarization:
+            raw_spk = _resolve_diarization_speaker(diarization, seg_s, seg_e)
+        resolved_spk = _resolve_display_speaker(str(raw_spk or ""), speaker_names)
+        seg_words = [dict(w) for w in (seg.get("words") or []) if isinstance(w, dict)]
+        seg_text = str(seg.get("text") or "").strip()
+        if not seg_text and seg_words:
+            seg_text = " ".join(str(w.get("word") or w.get("text") or "").strip() for w in seg_words).strip()
+        if not seg_text and seg_e <= seg_s:
+            continue
+        turns.append(
+            {
+                "speaker": resolved_spk,
+                "start": seg_s,
+                "end": seg_e,
+                "words": seg_words,
+                "text": seg_text,
+            }
+        )
+
+    clips = _group_speaker_turns_into_clips(
+        turns,
+        source_audio=audio_resolved,
+        source_project=proj_path,
+        track_role=TRACK_ROLE_INTERVIEW,
+    )
+    if not clips:
+        return ([], f"No playable transcript clips were found in '{proj_path.name}'.")
+    return (clips, None)
+
