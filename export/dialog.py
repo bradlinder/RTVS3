@@ -676,7 +676,7 @@ class UnifiedExportDialog(QDialog):
         media_row.addWidget(self.cb_apply_fades)
 
         self.edit_id3_btn = QPushButton("Edit ID3 Tags")
-        self.edit_id3_btn.setToolTip("Edit ID3 metadata tags (applied automatically to MP3 exports)")
+        self.edit_id3_btn.setToolTip("Edit ID3 metadata tags (applied automatically to full-episode MP3 exports)")
         if local_theme_mode == "light":
             self.edit_id3_btn.setStyleSheet("""
                 QPushButton {

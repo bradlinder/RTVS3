@@ -250,7 +250,7 @@ class ID3TagEditorDialog(QDialog):
     def _sync_mode_ui(self):
         if self._project_mode:
             self.save_btn.setText("Save Project ID3 Tags")
-            self.save_btn.setToolTip("Save these ID3 tags to the project so they are applied automatically when exporting as MP3")
+            self.save_btn.setToolTip("Save these ID3 tags to the project so they are applied automatically when exporting the full episode as MP3")
         else:
             self.save_btn.setText("Save ID3 Tags")
             self.save_btn.setToolTip("Write these ID3v2 tags directly to the selected MP3 file")
@@ -311,17 +311,17 @@ class ID3TagEditorDialog(QDialog):
         else:
             audio_file = getattr(self.main_window, "audio_file", None) if self.main_window else None
             src_name = Path(audio_file).name if audio_file else "Active Project"
-            self.path_edit.setText(f"{src_name} (Project ID3 tags — applied when exporting as MP3)")
+            self.path_edit.setText(f"{src_name} (Project ID3 tags — applied to full-episode MP3 export)")
             saved = get_project_id3_tags(self.main_window)
 
         if has_any_id3_tags(saved):
             self._apply_tags_to_form(saved)
-            self.status_lbl.setText("Loaded saved project ID3 tags (applied automatically on MP3 export).")
+            self.status_lbl.setText("Loaded saved project ID3 tags (applied automatically on full-episode MP3 export).")
             self.status_lbl.setStyleSheet("font-size: 12px; color: #2e7d32; font-weight: bold;")
         else:
             self._autofill_from_project(silent=True)
             self.status_lbl.setText(
-                "Populated for project MP3 export. Click 'Save Project ID3 Tags' to apply when exporting as MP3."
+                "Populated for project MP3 export. Click 'Save Project ID3 Tags' to apply on full-episode MP3 export."
             )
             self.status_lbl.setStyleSheet("font-size: 12px; color: #1976d2; font-weight: bold;")
 

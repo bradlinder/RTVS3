@@ -324,20 +324,6 @@ class ExportStoryPipelineMixin:
                             return False
                         raise
 
-                    if media_file.suffix.lower() == ".mp3":
-                        from id3_tags import apply_mp3_export_id3_tags
-                        apply_mp3_export_id3_tags(
-                            media_file,
-                            self,
-                            fallback_title=getattr(story, "title", "") or getattr(story, "suggestion", "") or "",
-                            fallback_artist=getattr(story, "speaker", "") or getattr(story, "speaker_label", "") or "",
-                            fallback_album=base,
-                            fallback_track=f"{idx}/{len(stories_with_indices)}",
-                            is_story_clip=True,
-                            default_empty_title=f"Story {idx}",
-                            log_cb=getattr(self, "log_activity", None),
-                        )
-
         if export_daw:
             self._export_daw_interchange_files(
                 formats,
