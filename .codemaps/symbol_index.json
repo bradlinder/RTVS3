@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-04 15:54:19",
-  "total_files": 239,
+  "generated_at": "2026-12-04 15:57:49",
+  "total_files": 241,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 770,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.29-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.30-beta",
       "exports": null,
       "classes": [
         {
@@ -8722,7 +8722,7 @@
     },
     "export_media_clipper.py": {
       "path": "export_media_clipper.py",
-      "lines": 365,
+      "lines": 398,
       "summary": "Radio & TV Story Segmenter \u2014 Media Clipper & Audio Track Renderer.",
       "exports": null,
       "classes": [
@@ -8730,42 +8730,49 @@
           "name": "ExportMediaClipperMixin",
           "bases": [],
           "start_line": 26,
-          "end_line": 365,
+          "end_line": 398,
           "doc": "Provides audio/video track rendering, story clip extraction, and YouTube media handling.",
           "methods": [
             {
+              "name": "_run_ffmpeg_responsive",
+              "sig": "_run_ffmpeg_responsive(cmd, timeout, creationflags)",
+              "start_line": 30,
+              "end_line": 60,
+              "doc": "Run an FFmpeg subprocess while pumping Qt events so the UI remains responsive."
+            },
+            {
               "name": "cancel_export",
               "sig": "cancel_export(self)",
-              "start_line": 29,
-              "end_line": 34,
+              "start_line": 62,
+              "end_line": 67,
               "doc": "Flag the running export operation to halt at the next iteration."
             },
             {
               "name": "extract_media",
               "sig": "extract_media(self, start, end, output_file, fade_in, fade_out, cancel_check)",
-              "start_line": 36,
-              "end_line": 63,
+              "start_line": 69,
+              "end_line": 96,
               "doc": "Export a media range using the same container/format as the imported file,"
             },
             {
               "name": "extract_audio",
               "sig": "extract_audio(self, start, end, output_file)",
-              "start_line": 65,
-              "end_line": 71,
+              "start_line": 98,
+              "end_line": 104,
               "doc": "Backward-compatible helper for older project/export code."
             },
             {
               "name": "_generate_broadcast_slate_thumbnail",
               "sig": "_generate_broadcast_slate_thumbnail(self, title, output_path)",
-              "start_line": 73,
-              "end_line": 107,
+              "start_line": 106,
+              "end_line": 140,
               "doc": "Render a clean 1280x720 dark broadcast slate image for audio-only YouTube exports."
             },
             {
               "name": "_handle_youtube_export_result",
               "sig": "_handle_youtube_export_result(self, result)",
-              "start_line": 109,
-              "end_line": 365,
+              "start_line": 142,
+              "end_line": 398,
               "doc": ""
             }
           ]
@@ -13395,6 +13402,22 @@
         }
       ]
     },
+    "plugins/wordpress/wp_metadata_ui.py": {
+      "path": "plugins/wordpress/wp_metadata_ui.py",
+      "lines": 43,
+      "summary": "UI helper for populating WordPress author, category, and podcast feed lists.",
+      "exports": null,
+      "classes": [],
+      "functions": [
+        {
+          "name": "apply_wp_metadata_lists",
+          "sig": "apply_wp_metadata_lists(tab, categories, authors, podcast_feeds)",
+          "start_line": 10,
+          "end_line": 43,
+          "doc": "Populate author, category, and Castos feed widgets from metadata dicts."
+        }
+      ]
+    },
     "plugins/wordpress/wp_post_builder.py": {
       "path": "plugins/wordpress/wp_post_builder.py",
       "lines": 456,
@@ -13568,7 +13591,7 @@
     },
     "plugins/wordpress/wp_tab_widget.py": {
       "path": "plugins/wordpress/wp_tab_widget.py",
-      "lines": 1000,
+      "lines": 1002,
       "summary": "WordPress export tab configuration widget and preview controller.",
       "exports": null,
       "classes": [
@@ -13578,7 +13601,7 @@
             "QWidget"
           ],
           "start_line": 43,
-          "end_line": 999,
+          "end_line": 1001,
           "doc": "Configuration and preview panel for WordPress Draft Posts.",
           "methods": [
             {
@@ -13879,126 +13902,154 @@
               "name": "_on_wp_scrub_timer_timeout",
               "sig": "_on_wp_scrub_timer_timeout(self)",
               "start_line": 612,
-              "end_line": 616,
+              "end_line": 630,
+              "doc": ""
+            },
+            {
+              "name": "_on_wp_frame_captured_async",
+              "sig": "_on_wp_frame_captured_async(self, gen, idx, pos, out_path, ok)",
+              "start_line": 632,
+              "end_line": 646,
               "doc": ""
             },
             {
               "name": "_on_wp_step",
               "sig": "_on_wp_step(self, delta_secs)",
-              "start_line": 618,
-              "end_line": 626,
+              "start_line": 648,
+              "end_line": 656,
               "doc": ""
             },
             {
               "name": "_on_wp_sync_playhead",
               "sig": "_on_wp_sync_playhead(self)",
-              "start_line": 628,
-              "end_line": 635,
+              "start_line": 658,
+              "end_line": 665,
               "doc": ""
             },
             {
               "name": "_load_post_editor_state",
               "sig": "_load_post_editor_state(self, index)",
-              "start_line": 637,
-              "end_line": 671,
+              "start_line": 667,
+              "end_line": 701,
               "doc": ""
             },
             {
               "name": "_on_wp_thumb_mode_changed",
               "sig": "_on_wp_thumb_mode_changed(self)",
-              "start_line": 673,
-              "end_line": 674,
+              "start_line": 703,
+              "end_line": 704,
               "doc": ""
             },
             {
               "name": "_on_wp_thumb_meta_changed",
               "sig": "_on_wp_thumb_meta_changed(self)",
-              "start_line": 676,
-              "end_line": 683,
+              "start_line": 706,
+              "end_line": 713,
               "doc": ""
             },
             {
               "name": "_capture_wp_frame",
               "sig": "_capture_wp_frame(self, pos, user_initiated)",
-              "start_line": 685,
-              "end_line": 724,
+              "start_line": 715,
+              "end_line": 754,
               "doc": ""
             },
             {
               "name": "_on_wp_browse_thumb",
               "sig": "_on_wp_browse_thumb(self)",
-              "start_line": 726,
-              "end_line": 748,
+              "start_line": 756,
+              "end_line": 778,
               "doc": ""
             },
             {
               "name": "_cleanup_temp_files",
               "sig": "_cleanup_temp_files(self)",
-              "start_line": 750,
-              "end_line": 759,
+              "start_line": 780,
+              "end_line": 789,
               "doc": "Purge temporary frame grabs and preview images."
+            },
+            {
+              "name": "_stop_bg_worker",
+              "sig": "_stop_bg_worker(self, attr, wait_ms)",
+              "start_line": 791,
+              "end_line": 803,
+              "doc": ""
             },
             {
               "name": "cleanup",
               "sig": "cleanup(self)",
-              "start_line": 761,
-              "end_line": 778,
-              "doc": "Stop timers, background thumbnail workers, and clean up temp files."
+              "start_line": 805,
+              "end_line": 815,
+              "doc": "Stop timers, background thumbnail/metadata workers, and clean up temp files."
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 780,
-              "end_line": 782,
+              "start_line": 817,
+              "end_line": 819,
               "doc": ""
             },
             {
               "name": "select_full_episode",
               "sig": "select_full_episode(self)",
-              "start_line": 784,
-              "end_line": 793,
+              "start_line": 821,
+              "end_line": 830,
               "doc": ""
             },
             {
               "name": "select_story_index",
               "sig": "select_story_index(self, story_idx)",
-              "start_line": 795,
-              "end_line": 804,
+              "start_line": 832,
+              "end_line": 841,
               "doc": ""
             },
             {
               "name": "rebuild_post_items",
               "sig": "rebuild_post_items(self, scope)",
-              "start_line": 806,
-              "end_line": 878,
+              "start_line": 843,
+              "end_line": 915,
+              "doc": ""
+            },
+            {
+              "name": "_apply_wp_metadata_lists",
+              "sig": "_apply_wp_metadata_lists(self, categories, authors, podcast_feeds)",
+              "start_line": 917,
+              "end_line": 919,
+              "doc": ""
+            },
+            {
+              "name": "_start_wp_metadata_fetch",
+              "sig": "_start_wp_metadata_fetch(self, client, test_conn, feeds_only, notify)",
+              "start_line": 921,
+              "end_line": 960,
               "doc": ""
             },
             {
               "name": "_populate_wp_export_metadata",
               "sig": "_populate_wp_export_metadata(self, force_refresh)",
-              "start_line": 880,
-              "end_line": 947,
+              "start_line": 962,
+              "end_line": 982,
               "doc": ""
             },
             {
               "name": "_prompt_wp_credentials",
               "sig": "_prompt_wp_credentials(self, title, message)",
-              "start_line": 949,
-              "end_line": 962,
+              "start_line": 984,
+              "end_line": 987,
               "doc": ""
             },
             {
               "name": "_refresh_castos_feeds",
               "sig": "_refresh_castos_feeds(self)",
-              "start_line": 964,
-              "end_line": 981,
+              "start_line": 989,
+              "end_line": 994,
               "doc": ""
             },
             {
               "name": "_refresh_wp_metadata",
               "sig": "_refresh_wp_metadata(self)",
-              "start_line": 983,
-              "end_line": 999,
+              "start_line": 996,
+              "end_line": 1001,
               "doc": ""
             }
           ]
@@ -14316,11 +14367,13 @@
     },
     "plugins/wordpress/wp_workers.py": {
       "path": "plugins/wordpress/wp_workers.py",
-      "lines": 106,
+      "lines": 172,
       "summary": "Background QThread worker for publishing individual WordPress stories.",
       "exports": [
         "WordPressPublishWorker",
-        "YouTubeThumbnailFetchWorker"
+        "YouTubeThumbnailFetchWorker",
+        "WordPressMetadataWorker",
+        "WPVideoFrameCaptureWorker"
       ],
       "classes": [
         {
@@ -14369,6 +14422,56 @@
               "sig": "run(self)",
               "start_line": 89,
               "end_line": 103,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "WordPressMetadataWorker",
+          "bases": [
+            "QThread"
+          ],
+          "start_line": 106,
+          "end_line": 139,
+          "doc": "Background thread that fetches WordPress categories, authors, and podcast feeds.",
+          "methods": [
+            {
+              "name": "__init__",
+              "sig": "__init__(self, client, test_conn, feeds_only)",
+              "start_line": 111,
+              "end_line": 115,
+              "doc": ""
+            },
+            {
+              "name": "run",
+              "sig": "run(self)",
+              "start_line": 117,
+              "end_line": 139,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "WPVideoFrameCaptureWorker",
+          "bases": [
+            "QThread"
+          ],
+          "start_line": 142,
+          "end_line": 164,
+          "doc": "Background thread that grabs a single video thumbnail frame via FFmpeg.",
+          "methods": [
+            {
+              "name": "__init__",
+              "sig": "__init__(self, gen, post_index, media_file, pos, out_path)",
+              "start_line": 147,
+              "end_line": 153,
+              "doc": ""
+            },
+            {
+              "name": "run",
+              "sig": "run(self)",
+              "start_line": 155,
+              "end_line": 164,
               "doc": ""
             }
           ]
@@ -14500,7 +14603,7 @@
     },
     "plugins/youtube/export_destination.py": {
       "path": "plugins/youtube/export_destination.py",
-      "lines": 615,
+      "lines": 653,
       "summary": "YouTube Export Destination for UnifiedExportDialog with Zero-Auth Manual Publishing.",
       "exports": null,
       "classes": [
@@ -14510,7 +14613,7 @@
             "QWidget"
           ],
           "start_line": 87,
-          "end_line": 531,
+          "end_line": 569,
           "doc": "Configuration and preview panel for YouTube Zero-Auth Manual Publishing.",
           "methods": [
             {
@@ -14580,42 +14683,42 @@
               "name": "_on_yt_scrub_timer_timeout",
               "sig": "_on_yt_scrub_timer_timeout(self)",
               "start_line": 435,
-              "end_line": 449,
+              "end_line": 474,
               "doc": ""
             },
             {
               "name": "_on_yt_browse_thumb",
               "sig": "_on_yt_browse_thumb(self)",
-              "start_line": 451,
-              "end_line": 462,
+              "start_line": 476,
+              "end_line": 487,
               "doc": ""
             },
             {
               "name": "_cleanup_temp_files",
               "sig": "_cleanup_temp_files(self)",
-              "start_line": 464,
-              "end_line": 473,
+              "start_line": 489,
+              "end_line": 498,
               "doc": "Purge temporary thumbnail frame grabs."
             },
             {
               "name": "cleanup",
               "sig": "cleanup(self)",
-              "start_line": 475,
-              "end_line": 480,
-              "doc": "Stop scrub timer and purge temporary thumbnail frame grabs."
+              "start_line": 500,
+              "end_line": 518,
+              "doc": "Stop scrub timer, background frame worker, and purge temporary thumbnail frame grabs."
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 482,
-              "end_line": 485,
+              "start_line": 520,
+              "end_line": 523,
               "doc": "Clean up temporary thumbnail files and timers on closure."
             },
             {
               "name": "populate_metadata",
               "sig": "populate_metadata(self)",
-              "start_line": 487,
-              "end_line": 531,
+              "start_line": 525,
+              "end_line": 569,
               "doc": "Builds default title, description, chapter timestamps, and speaker credits from current stories."
             }
           ]
@@ -14625,57 +14728,57 @@
           "bases": [
             "ExportDestination"
           ],
-          "start_line": 534,
-          "end_line": 615,
+          "start_line": 572,
+          "end_line": 653,
           "doc": "Export destination handler for YouTube Zero-Auth Manual Publishing.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, plugin)",
-              "start_line": 537,
-              "end_line": 545,
+              "start_line": 575,
+              "end_line": 583,
               "doc": ""
             },
             {
               "name": "create_widget",
               "sig": "create_widget(self, parent, main_window)",
-              "start_line": 547,
-              "end_line": 549,
+              "start_line": 585,
+              "end_line": 587,
               "doc": ""
             },
             {
               "name": "_ensure_tab_widget",
               "sig": "_ensure_tab_widget(self)",
-              "start_line": 551,
-              "end_line": 567,
+              "start_line": 589,
+              "end_line": 605,
               "doc": "Defensive resolver to bind tab_widget from cached dialog entries if unlinked."
             },
             {
               "name": "on_scope_changed",
               "sig": "on_scope_changed(self, scope, stories)",
-              "start_line": 569,
-              "end_line": 572,
+              "start_line": 607,
+              "end_line": 610,
               "doc": ""
             },
             {
               "name": "validate",
               "sig": "validate(self)",
-              "start_line": 574,
-              "end_line": 580,
+              "start_line": 612,
+              "end_line": 618,
               "doc": ""
             },
             {
               "name": "get_export_data",
               "sig": "get_export_data(self)",
-              "start_line": 582,
-              "end_line": 609,
+              "start_line": 620,
+              "end_line": 647,
               "doc": ""
             },
             {
               "name": "execute_export",
               "sig": "execute_export(self, main_window, export_data, progress_dialog)",
-              "start_line": 611,
-              "end_line": 615,
+              "start_line": 649,
+              "end_line": 653,
               "doc": ""
             }
           ]
@@ -14690,6 +14793,40 @@
           "doc": ""
         }
       ]
+    },
+    "plugins/youtube/frame_worker.py": {
+      "path": "plugins/youtube/frame_worker.py",
+      "lines": 28,
+      "summary": "Background QThread worker for non-blocking YouTube thumbnail frame capture.",
+      "exports": null,
+      "classes": [
+        {
+          "name": "YouTubeFrameCaptureWorker",
+          "bases": [
+            "QThread"
+          ],
+          "start_line": 7,
+          "end_line": 28,
+          "doc": "Captures a single video frame via FFmpeg off the Qt GUI thread.",
+          "methods": [
+            {
+              "name": "__init__",
+              "sig": "__init__(self, gen, video_path, timestamp, output_path)",
+              "start_line": 12,
+              "end_line": 17,
+              "doc": ""
+            },
+            {
+              "name": "run",
+              "sig": "run(self)",
+              "start_line": 19,
+              "end_line": 28,
+              "doc": ""
+            }
+          ]
+        }
+      ],
+      "functions": []
     },
     "plugins/youtube/guide_dialog.py": {
       "path": "plugins/youtube/guide_dialog.py",
@@ -25480,7 +25617,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.12.29-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.30-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

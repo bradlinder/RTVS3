@@ -442,11 +442,36 @@ class YouTubeExportTabWidget(QWidget):
         tmp = tempfile.NamedTemporaryFile(suffix=".jpg", delete=False)
         tmp.close()
         self._temp_preview_files.add(tmp.name)
-        ok = capture_video_frame(str(video_path), self._yt_frame_pos, tmp.name)
-        if ok and Path(tmp.name).exists():
-            pix = QPixmap(tmp.name)
-            if not pix.isNull():
-                self.yt_thumb_preview_label.setPixmap(pix.scaled(160, 90, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+        gen = getattr(self, "_yt_frame_gen", 0) + 1
+        self._yt_frame_gen = gen
+        prev = getattr(self, "_yt_frame_worker", None)
+        if prev is not None:
+            try:
+                prev.finished_signal.disconnect()
+            except Exception:
+                pass
+            try:
+                if prev.isRunning():
+                    prev.requestInterruption()
+            except RuntimeError:
+                pass
+        from plugins.youtube.frame_worker import YouTubeFrameCaptureWorker
+        worker = YouTubeFrameCaptureWorker(gen, str(video_path), self._yt_frame_pos, tmp.name)
+        self._yt_frame_worker = worker
+
+        def _on_captured(cb_gen: int, out_path: str, ok: bool):
+            if cb_gen != getattr(self, "_yt_frame_gen", 0):
+                return
+            if ok and Path(out_path).exists():
+                pix = QPixmap(out_path)
+                if not pix.isNull():
+                    self.yt_thumb_preview_label.setPixmap(
+                        pix.scaled(160, 90, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+                    )
+
+        worker.finished_signal.connect(_on_captured)
+        worker.finished.connect(worker.deleteLater)
+        worker.start()
 
     def _on_yt_browse_thumb(self):
         path, _ = QFileDialog.getOpenFileName(
@@ -473,10 +498,23 @@ class YouTubeExportTabWidget(QWidget):
             self._temp_preview_files.clear()
 
     def cleanup(self) -> None:
-        """Stop scrub timer and purge temporary thumbnail frame grabs."""
+        """Stop scrub timer, background frame worker, and purge temporary thumbnail frame grabs."""
         timer = getattr(self, "_yt_scrub_timer", None)
         if timer is not None and timer.isActive():
             timer.stop()
+        worker = getattr(self, "_yt_frame_worker", None)
+        if worker is not None:
+            try:
+                worker.finished_signal.disconnect()
+            except Exception:
+                pass
+            try:
+                if worker.isRunning():
+                    worker.requestInterruption()
+                    worker.wait(500)
+            except RuntimeError:
+                pass
+            self._yt_frame_worker = None
         self._cleanup_temp_files()
 
     def closeEvent(self, event: Any) -> None:

@@ -26,6 +26,39 @@ from export.audio import export_audio_track as render_audio_track, extract_audio
 class ExportMediaClipperMixin:
     """Provides audio/video track rendering, story clip extraction, and YouTube media handling."""
 
+    @staticmethod
+    def _run_ffmpeg_responsive(cmd: List[str], timeout: float = 120.0, creationflags: int = 0) -> tuple[int, str]:
+        """Run an FFmpeg subprocess while pumping Qt events so the UI remains responsive."""
+        import time as _time
+        app = QApplication.instance()
+        if app is not None:
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        proc = subprocess.Popen(
+            cmd,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
+            creationflags=creationflags,
+        )
+        deadline = _time.monotonic() + float(timeout)
+        try:
+            while True:
+                rc = proc.poll()
+                if rc is not None:
+                    stderr_txt = proc.stderr.read() if proc.stderr else ""
+                    return rc, stderr_txt
+                if _time.monotonic() >= deadline:
+                    proc.kill()
+                    proc.wait(timeout=5)
+                    raise subprocess.TimeoutExpired(cmd, timeout)
+                if app is not None:
+                    app.processEvents()
+                _time.sleep(0.03)
+        finally:
+            if app is not None:
+                QApplication.restoreOverrideCursor()
+
     def cancel_export(self):
         """Flag the running export operation to halt at the next iteration."""
         if getattr(self, "is_exporting", False) or getattr(self, "export_active", False):
@@ -220,10 +253,10 @@ class ExportMediaClipperMixin:
                 mp4_ok = False
                 err_detail = ""
                 try:
-                    res = subprocess.run(cmd_mp4, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=180, creationflags=flags)
-                    mp4_ok = (res.returncode == 0 and dst_media.exists() and dst_media.stat().st_size > 0)
+                    rc, stderr_txt = self._run_ffmpeg_responsive(cmd_mp4, timeout=180, creationflags=flags)
+                    mp4_ok = (rc == 0 and dst_media.exists() and dst_media.stat().st_size > 0)
                     if not mp4_ok:
-                        err_detail = (res.stderr or "").strip() or f"FFmpeg exited with code {res.returncode}."
+                        err_detail = (stderr_txt or "").strip() or f"FFmpeg exited with code {rc}."
                 except Exception as exc:
                     err_detail = str(exc)
                 if not mp4_ok:
@@ -240,7 +273,7 @@ class ExportMediaClipperMixin:
                         if hasattr(self, "log_activity"):
                             self.log_activity(f"[YOUTUBE EXPORT] Audio-to-MP4 render failed: {err_detail}", mark_dirty=False)
                         QMessageBox.critical(self, "YouTube Export Error", f"Failed to render MP4 video clip:\n\n{err_detail}")
-                        return
+                        return {"error": err_detail}
                 exported_media_path = dst_media
             else:
                 dst_media = out_dir / f"{base_name}{ext or '.mp4'}"
@@ -256,10 +289,10 @@ class ExportMediaClipperMixin:
                         str(dst_media),
                     ]
                     try:
-                        res = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120, creationflags=flags)
-                        clip_ok = (res.returncode == 0 and dst_media.exists() and dst_media.stat().st_size > 0)
+                        rc, stderr_txt = self._run_ffmpeg_responsive(cmd, timeout=120, creationflags=flags)
+                        clip_ok = (rc == 0 and dst_media.exists() and dst_media.stat().st_size > 0)
                         if not clip_ok:
-                            err_detail = (res.stderr or "").strip() or f"FFmpeg exited with code {res.returncode}."
+                            err_detail = (stderr_txt or "").strip() or f"FFmpeg exited with code {rc}."
                     except Exception as exc:
                         err_detail = str(exc)
                     if not clip_ok:
@@ -271,7 +304,7 @@ class ExportMediaClipperMixin:
                             if hasattr(self, "log_activity"):
                                 self.log_activity(f"[YOUTUBE EXPORT] Video clip extraction failed: {err_detail}", mark_dirty=False)
                             QMessageBox.critical(self, "YouTube Export Error", f"Failed to clip video segment:\n\n{err_detail}")
-                            return
+                            return {"error": err_detail}
                 else:
                     try:
                         if not dst_media.exists() or dst_media.resolve() != src_path.resolve():

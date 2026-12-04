@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-04 15:54:19 | Total Files: 239
+> Generated: 2026-12-04 15:57:49 | Total Files: 241
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 770 | Radio & TV Segmenter — v3.12.29-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 770 | Radio & TV Segmenter — v3.12.30-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -88,7 +88,7 @@
 | `export/timeline.py` | 878 | Multi-Platform Timeline and DAW Interchange Engine for Ra... | `reaper_color_from_hex()`, `format_edl_timestamp()`, `build_timeline_clips()`, `generate_reaper_project()` *(+8 more)* |
 | `export_dialogs.py` | 479 | Radio & TV Story Segmenter — Export Dialogs & Scope Selec... | `ExportDialogsMixin`, `show_export_completion_dialog()` |
 | `export_documents.py` | 802 | Radio & TV Story Segmenter — Document, Transcript & Timel... | `ExportDocumentsMixin` |
-| `export_media_clipper.py` | 365 | Radio & TV Story Segmenter — Media Clipper & Audio Track ... | `ExportMediaClipperMixin` |
+| `export_media_clipper.py` | 398 | Radio & TV Story Segmenter — Media Clipper & Audio Track ... | `ExportMediaClipperMixin` |
 | `export_story_pipeline.py` | 984 | Radio & TV Story Segmenter — Story & Full Episode Export ... | `ExportStoryPipelineMixin` |
 | `glossary_dialog.py` | 490 | Custom Vocabulary & Glossary Dialog. | `GlossaryDialog` |
 | `gpu_acceleration.py` | 309 | Radio & TV Segmenter v1.1.1 — optional GPU acceleration r... | `GpuAccelerationInstallWorker`, `GpuAccelerationMixin` |
@@ -129,16 +129,18 @@
 | `plugins/wordpress/plugin.py` | 112 | WordPress Publisher Plugin for Radio & TV Segmenter. | `Plugin` |
 | `plugins/wordpress/pub_date_picker.py` | 341 | Non-focus-stealing click-to-drop-down calendar & time pic... | `_PublicationDatePickerPopup`, `PublicationDateLineEdit` |
 | `plugins/wordpress/wordpress_dialog.py` | 28 | Backward-compatible facade for legacy WordPress dialog im... | `generate_wp_excerpt()` |
+| `plugins/wordpress/wp_metadata_ui.py` | 43 | UI helper for populating WordPress author, category, and ... | `apply_wp_metadata_lists()` |
 | `plugins/wordpress/wp_post_builder.py` | 456 | Post item builder, transcript slicing, and video frame ex... | `capture_video_frame()`, `get_primary_text_slice()`, `build_wp_post_items()`, `sync_featured_image_meta()` |
 | `plugins/wordpress/wp_publish_dialog.py` | 560 | WordPress single-story publish dialog with featured image... | `WordPressPublishDialog` |
-| `plugins/wordpress/wp_tab_widget.py` | 1000 | WordPress export tab configuration widget and preview con... | `WordPressExportTabWidget` |
+| `plugins/wordpress/wp_tab_widget.py` | 1002 | WordPress export tab configuration widget and preview con... | `WordPressExportTabWidget` |
 | `plugins/wordpress/wp_thumb_ui.py` | 414 | UI presentation controller for WordPress Featured Image c... | `ClickableThumbnailLabel`, `FeaturedImageLightboxDialog`, `set_preview_pixmap()`, `clear_preview_pixmap()` *(+4 more)* |
 | `plugins/wordpress/wp_thumbnail_defaults.py` | 445 | Headless YouTube-source featured image defaults, thumbnai... | `extract_youtube_id_headless()`, `get_youtube_thumbnail_cache_path()`, `get_youtube_source_info()`, `resolve_post_youtube_video_id()` *(+6 more)* |
 | `plugins/wordpress/wp_ui_builder.py` | 996 | UI layout construction and widget setup for WordPressExpo... | `setup_wp_tab_ui()`, `show_wp_excluded_placeholder()`, `hide_wp_excluded_placeholder()`, `include_excluded_item_in_export()` *(+1 more)* |
-| `plugins/wordpress/wp_workers.py` | 106 | Background QThread worker for publishing individual WordP... | `WordPressPublishWorker`, `YouTubeThumbnailFetchWorker` |
+| `plugins/wordpress/wp_workers.py` | 172 | Background QThread worker for publishing individual WordP... | `WordPressPublishWorker`, `YouTubeThumbnailFetchWorker`, `WordPressMetadataWorker`, `WPVideoFrameCaptureWorker` |
 | `plugins/wordpress/youtube_embed.py` | 672 | YouTube Video Embed helpers, Gutenberg iframe generator, ... | `extract_youtube_video_id()`, `build_youtube_embed_block()`, `setup_wp_youtube_ui()`, `update_youtube_status_label()` *(+4 more)* |
 | `plugins/youtube/__init__.py` | 9 | YouTube Video Publisher Plugin for Radio & TV Segmenter. | - |
-| `plugins/youtube/export_destination.py` | 615 | YouTube Export Destination for UnifiedExportDialog with Z... | `YouTubeExportTabWidget`, `YouTubeExportDestination`, `capture_video_frame()` |
+| `plugins/youtube/export_destination.py` | 653 | YouTube Export Destination for UnifiedExportDialog with Z... | `YouTubeExportTabWidget`, `YouTubeExportDestination`, `capture_video_frame()` |
+| `plugins/youtube/frame_worker.py` | 28 | Background QThread worker for non-blocking YouTube thumbn... | `YouTubeFrameCaptureWorker` |
 | `plugins/youtube/guide_dialog.py` | 147 | Interactive Assisted Upload Guide Dialog for YouTube Studio. | `YouTubeAssistedUploadGuideDialog` |
 | `plugins/youtube/plugin.py` | 291 | YouTube Video Publisher Plugin for Radio & TV Segmenter. | `YouTubeSettingsDialog`, `Plugin`, `capture_video_frame()` |
 | `plugins/youtube/yt_dlp_runner.py` | 902 | Headless yt-dlp runtime provisioner, URL parser, metadata... | `extract_youtube_id_strict()`, `normalize_quality_preset()`, `normalize_cookie_browser()`, `get_format_selector_for_preset()` *(+18 more)* |
@@ -220,7 +222,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 883 | Radio & TV Segmenter v3.12.29-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 883 | Radio & TV Segmenter v3.12.30-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 596 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -250,7 +252,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (770 lines)
-*Radio & TV Segmenter — v3.12.29-beta*
+*Radio & TV Segmenter — v3.12.30-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 160–637):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L178-L390]
@@ -1681,15 +1683,16 @@
   - `copy_youtube_chapters_to_clipboard(self)` [L581-L598] — *Format story segments as YouTube chapters and copy them directly to the system clipboard.*
   - `export_timeline_interchange(self, formats, base, options, directory, scope, is_custom_location)` [L600-L802] — *Export multi-platform timeline and DAW interchange project files.*
 
-### `export_media_clipper.py` (365 lines)
+### `export_media_clipper.py` (398 lines)
 *Radio & TV Story Segmenter — Media Clipper & Audio Track Renderer.*
-- **class `ExportMediaClipperMixin`** (lines 26–365):
+- **class `ExportMediaClipperMixin`** (lines 26–398):
   *Provides audio/video track rendering, story clip extraction, and YouTube media handling.*
-  - `cancel_export(self)` [L29-L34] — *Flag the running export operation to halt at the next iteration.*
-  - `extract_media(self, start, end, output_file, fade_in, fade_out, cancel_check)` [L36-L63] — *Export a media range using the same container/format as the imported file,*
-  - `extract_audio(self, start, end, output_file)` [L65-L71] — *Backward-compatible helper for older project/export code.*
-  - `_generate_broadcast_slate_thumbnail(self, title, output_path)` [L73-L107] — *Render a clean 1280x720 dark broadcast slate image for audio-only YouTube exports.*
-  - `_handle_youtube_export_result(self, result)` [L109-L365]
+  - `_run_ffmpeg_responsive(cmd, timeout, creationflags)` [L30-L60] — *Run an FFmpeg subprocess while pumping Qt events so the UI remains responsive.*
+  - `cancel_export(self)` [L62-L67] — *Flag the running export operation to halt at the next iteration.*
+  - `extract_media(self, start, end, output_file, fade_in, fade_out, cancel_check)` [L69-L96] — *Export a media range using the same container/format as the imported file,*
+  - `extract_audio(self, start, end, output_file)` [L98-L104] — *Backward-compatible helper for older project/export code.*
+  - `_generate_broadcast_slate_thumbnail(self, title, output_path)` [L106-L140] — *Render a clean 1280x720 dark broadcast slate image for audio-only YouTube exports.*
+  - `_handle_youtube_export_result(self, result)` [L142-L398]
 
 ### `export_story_pipeline.py` (984 lines)
 *Radio & TV Story Segmenter — Story & Full Episode Export Pipeline.*
@@ -2445,6 +2448,11 @@
 - **Functions**:
   - `generate_wp_excerpt(transcript_words, start_t, end_t)` [L15-L20] — *Legacy wrapper preserving the historical `(transcript_words, start_t, end_t)` signature.*
 
+### `plugins/wordpress/wp_metadata_ui.py` (43 lines)
+*UI helper for populating WordPress author, category, and podcast feed lists.*
+- **Functions**:
+  - `apply_wp_metadata_lists(tab, categories, authors, podcast_feeds)` [L10-L43] — *Populate author, category, and Castos feed widgets from metadata dicts.*
+
 ### `plugins/wordpress/wp_post_builder.py` (456 lines)
 *Post item builder, transcript slicing, and video frame extraction for WordPress export.*
 - **Functions**:
@@ -2475,9 +2483,9 @@
   - `reject(self)` [L548-L550]
   - `closeEvent(self, event)` [L552-L554]
 
-### `plugins/wordpress/wp_tab_widget.py` (1000 lines)
+### `plugins/wordpress/wp_tab_widget.py` (1002 lines)
 *WordPress export tab configuration widget and preview controller.*
-- **class `WordPressExportTabWidget(QWidget)`** (lines 43–999):
+- **class `WordPressExportTabWidget(QWidget)`** (lines 43–1001):
   *Configuration and preview panel for WordPress Draft Posts.*
   - `__init__(self, parent, main_window, metadata_editor_mode)` [L55-L76]
   - `_setup_ui(self)` [L78-L79]
@@ -2521,24 +2529,28 @@
   - `_get_wp_post_bounds(self, post_index)` [L578-L587]
   - `_sync_wp_slider_to_pos(self, pos)` [L589-L599]
   - `_on_wp_slider_value_changed(self, val)` [L601-L610]
-  - `_on_wp_scrub_timer_timeout(self)` [L612-L616]
-  - `_on_wp_step(self, delta_secs)` [L618-L626]
-  - `_on_wp_sync_playhead(self)` [L628-L635]
-  - `_load_post_editor_state(self, index)` [L637-L671]
-  - `_on_wp_thumb_mode_changed(self)` [L673-L674]
-  - `_on_wp_thumb_meta_changed(self)` [L676-L683]
-  - `_capture_wp_frame(self, pos, user_initiated)` [L685-L724]
-  - `_on_wp_browse_thumb(self)` [L726-L748]
-  - `_cleanup_temp_files(self)` [L750-L759] — *Purge temporary frame grabs and preview images.*
-  - `cleanup(self)` [L761-L778] — *Stop timers, background thumbnail workers, and clean up temp files.*
-  - `closeEvent(self, event)` [L780-L782]
-  - `select_full_episode(self)` [L784-L793]
-  - `select_story_index(self, story_idx)` [L795-L804]
-  - `rebuild_post_items(self, scope)` [L806-L878]
-  - `_populate_wp_export_metadata(self, force_refresh)` [L880-L947]
-  - `_prompt_wp_credentials(self, title, message)` [L949-L962]
-  - `_refresh_castos_feeds(self)` [L964-L981]
-  - `_refresh_wp_metadata(self)` [L983-L999]
+  - `_on_wp_scrub_timer_timeout(self)` [L612-L630]
+  - `_on_wp_frame_captured_async(self, gen, idx, pos, out_path, ok)` [L632-L646]
+  - `_on_wp_step(self, delta_secs)` [L648-L656]
+  - `_on_wp_sync_playhead(self)` [L658-L665]
+  - `_load_post_editor_state(self, index)` [L667-L701]
+  - `_on_wp_thumb_mode_changed(self)` [L703-L704]
+  - `_on_wp_thumb_meta_changed(self)` [L706-L713]
+  - `_capture_wp_frame(self, pos, user_initiated)` [L715-L754]
+  - `_on_wp_browse_thumb(self)` [L756-L778]
+  - `_cleanup_temp_files(self)` [L780-L789] — *Purge temporary frame grabs and preview images.*
+  - `_stop_bg_worker(self, attr, wait_ms)` [L791-L803]
+  - `cleanup(self)` [L805-L815] — *Stop timers, background thumbnail/metadata workers, and clean up temp files.*
+  - `closeEvent(self, event)` [L817-L819]
+  - `select_full_episode(self)` [L821-L830]
+  - `select_story_index(self, story_idx)` [L832-L841]
+  - `rebuild_post_items(self, scope)` [L843-L915]
+  - `_apply_wp_metadata_lists(self, categories, authors, podcast_feeds)` [L917-L919]
+  - `_start_wp_metadata_fetch(self, client, test_conn, feeds_only, notify)` [L921-L960]
+  - `_populate_wp_export_metadata(self, force_refresh)` [L962-L982]
+  - `_prompt_wp_credentials(self, title, message)` [L984-L987]
+  - `_refresh_castos_feeds(self)` [L989-L994]
+  - `_refresh_wp_metadata(self)` [L996-L1001]
 
 ### `plugins/wordpress/wp_thumb_ui.py` (414 lines)
 *UI presentation controller for WordPress Featured Image controls and preview.*
@@ -2592,9 +2604,9 @@
   - `include_excluded_item_in_export(tab_widget)` [L942-L961] — *Check the currently focused excluded item in ExportStorySelectorSidebar and open its editor.*
   - `sync_wp_excluded_state_for_sidebar(tab_widget, ext_sidebar, fallback_row)` [L964-L996] — *Return the wp_post_items row to display, or None if the Not Included placeholder was shown.*
 
-### `plugins/wordpress/wp_workers.py` (106 lines)
+### `plugins/wordpress/wp_workers.py` (172 lines)
 *Background QThread worker for publishing individual WordPress stories.*
-- **Public Exports (`__all__`)**: WordPressPublishWorker, YouTubeThumbnailFetchWorker
+- **Public Exports (`__all__`)**: WordPressPublishWorker, YouTubeThumbnailFetchWorker, WordPressMetadataWorker, WPVideoFrameCaptureWorker
 - **class `WordPressPublishWorker(QThread)`** (lines 13–75):
   *Background thread that uploads featured media and publishes a WordPress post.*
   - `__init__(self, client, title, content, excerpt, status, image_path, image_caption, image_alt_text)` [L18-L37]
@@ -2603,6 +2615,14 @@
   *Background thread that downloads and caches a YouTube video's default thumbnail.*
   - `__init__(self, video_id, thumbnail_url, timeout)` [L83-L87]
   - `run(self)` [L89-L103]
+- **class `WordPressMetadataWorker(QThread)`** (lines 106–139):
+  *Background thread that fetches WordPress categories, authors, and podcast feeds.*
+  - `__init__(self, client, test_conn, feeds_only)` [L111-L115]
+  - `run(self)` [L117-L139]
+- **class `WPVideoFrameCaptureWorker(QThread)`** (lines 142–164):
+  *Background thread that grabs a single video thumbnail frame via FFmpeg.*
+  - `__init__(self, gen, post_index, media_file, pos, out_path)` [L147-L153]
+  - `run(self)` [L155-L164]
 
 ### `plugins/wordpress/youtube_embed.py` (672 lines)
 *YouTube Video Embed helpers, Gutenberg iframe generator, and UI setup for WordPress export.*
@@ -2626,9 +2646,9 @@
 ### `plugins/youtube/__init__.py` (9 lines)
 *YouTube Video Publisher Plugin for Radio & TV Segmenter.*
 
-### `plugins/youtube/export_destination.py` (615 lines)
+### `plugins/youtube/export_destination.py` (653 lines)
 *YouTube Export Destination for UnifiedExportDialog with Zero-Auth Manual Publishing.*
-- **class `YouTubeExportTabWidget(QWidget)`** (lines 87–531):
+- **class `YouTubeExportTabWidget(QWidget)`** (lines 87–569):
   *Configuration and preview panel for YouTube Zero-Auth Manual Publishing.*
   - `__init__(self, parent, main_window)` [L90-L103]
   - `_setup_ui(self)` [L105-L350]
@@ -2639,23 +2659,30 @@
   - `_on_yt_step(self, delta_sec)` [L416-L421]
   - `_on_yt_sync_playhead(self)` [L423-L428]
   - `_schedule_yt_frame_preview(self)` [L430-L433]
-  - `_on_yt_scrub_timer_timeout(self)` [L435-L449]
-  - `_on_yt_browse_thumb(self)` [L451-L462]
-  - `_cleanup_temp_files(self)` [L464-L473] — *Purge temporary thumbnail frame grabs.*
-  - `cleanup(self)` [L475-L480] — *Stop scrub timer and purge temporary thumbnail frame grabs.*
-  - `closeEvent(self, event)` [L482-L485] — *Clean up temporary thumbnail files and timers on closure.*
-  - `populate_metadata(self)` [L487-L531] — *Builds default title, description, chapter timestamps, and speaker credits from current stories.*
-- **class `YouTubeExportDestination(ExportDestination)`** (lines 534–615):
+  - `_on_yt_scrub_timer_timeout(self)` [L435-L474]
+  - `_on_yt_browse_thumb(self)` [L476-L487]
+  - `_cleanup_temp_files(self)` [L489-L498] — *Purge temporary thumbnail frame grabs.*
+  - `cleanup(self)` [L500-L518] — *Stop scrub timer, background frame worker, and purge temporary thumbnail frame grabs.*
+  - `closeEvent(self, event)` [L520-L523] — *Clean up temporary thumbnail files and timers on closure.*
+  - `populate_metadata(self)` [L525-L569] — *Builds default title, description, chapter timestamps, and speaker credits from current stories.*
+- **class `YouTubeExportDestination(ExportDestination)`** (lines 572–653):
   *Export destination handler for YouTube Zero-Auth Manual Publishing.*
-  - `__init__(self, plugin)` [L537-L545]
-  - `create_widget(self, parent, main_window)` [L547-L549]
-  - `_ensure_tab_widget(self)` [L551-L567] — *Defensive resolver to bind tab_widget from cached dialog entries if unlinked.*
-  - `on_scope_changed(self, scope, stories)` [L569-L572]
-  - `validate(self)` [L574-L580]
-  - `get_export_data(self)` [L582-L609]
-  - `execute_export(self, main_window, export_data, progress_dialog)` [L611-L615]
+  - `__init__(self, plugin)` [L575-L583]
+  - `create_widget(self, parent, main_window)` [L585-L587]
+  - `_ensure_tab_widget(self)` [L589-L605] — *Defensive resolver to bind tab_widget from cached dialog entries if unlinked.*
+  - `on_scope_changed(self, scope, stories)` [L607-L610]
+  - `validate(self)` [L612-L618]
+  - `get_export_data(self)` [L620-L647]
+  - `execute_export(self, main_window, export_data, progress_dialog)` [L649-L653]
 - **Functions**:
   - `capture_video_frame(video_path, timestamp, output_path)` [L69-L84]
+
+### `plugins/youtube/frame_worker.py` (28 lines)
+*Background QThread worker for non-blocking YouTube thumbnail frame capture.*
+- **class `YouTubeFrameCaptureWorker(QThread)`** (lines 7–28):
+  *Captures a single video frame via FFmpeg off the Qt GUI thread.*
+  - `__init__(self, gen, video_path, timestamp, output_path)` [L12-L17]
+  - `run(self)` [L19-L28]
 
 ### `plugins/youtube/guide_dialog.py` (147 lines)
 *Interactive Assisted Upload Guide Dialog for YouTube Studio.*
@@ -4397,7 +4424,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (883 lines)
-*Radio & TV Segmenter v3.12.29-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.30-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–882):
   - `render_transcript(self)` [L64-L486]

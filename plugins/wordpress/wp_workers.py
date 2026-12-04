@@ -103,4 +103,70 @@ class YouTubeThumbnailFetchWorker(QThread):
             self.finished_signal.emit(self.video_id, "")
 
 
-__all__ = ["WordPressPublishWorker", "YouTubeThumbnailFetchWorker"]
+class WordPressMetadataWorker(QThread):
+    """Background thread that fetches WordPress categories, authors, and podcast feeds."""
+
+    finished_signal = Signal(bool, str, dict)
+
+    def __init__(self, client, test_conn: bool = False, feeds_only: bool = False):
+        super().__init__()
+        self.client = client
+        self.test_conn = bool(test_conn)
+        self.feeds_only = bool(feeds_only)
+
+    def run(self):
+        try:
+            if self.isInterruptionRequested():
+                return
+            if self.test_conn and hasattr(self.client, "test_connection"):
+                ok, msg = self.client.test_connection()
+                if not ok:
+                    self.finished_signal.emit(False, str(msg or "Connection failed"), {})
+                    return
+            if self.feeds_only:
+                feeds = self.client.get_podcast_feeds() if hasattr(self.client, "get_podcast_feeds") else []
+                self.finished_signal.emit(True, "", {"podcast_feeds": feeds or []})
+                return
+            cats = self.client.get_categories() if hasattr(self.client, "get_categories") else []
+            if self.isInterruptionRequested():
+                return
+            auths = self.client.get_authors() if hasattr(self.client, "get_authors") else []
+            if self.isInterruptionRequested():
+                return
+            feeds = self.client.get_podcast_feeds() if hasattr(self.client, "get_podcast_feeds") else []
+            self.finished_signal.emit(True, "", {"categories": cats or [], "authors": auths or [], "podcast_feeds": feeds or []})
+        except Exception as exc:
+            self.finished_signal.emit(False, str(exc), {})
+
+
+class WPVideoFrameCaptureWorker(QThread):
+    """Background thread that grabs a single video thumbnail frame via FFmpeg."""
+
+    finished_signal = Signal(int, int, float, str, bool)
+
+    def __init__(self, gen: int, post_index: int, media_file: str, pos: float, out_path: str):
+        super().__init__()
+        self.gen = int(gen)
+        self.post_index = int(post_index)
+        self.media_file = str(media_file)
+        self.pos = float(pos)
+        self.out_path = str(out_path)
+
+    def run(self):
+        ok = False
+        try:
+            if not self.isInterruptionRequested():
+                from plugins.wordpress.wp_thumb_ui import capture_video_frame
+                ok = bool(capture_video_frame(self.media_file, self.pos, self.out_path, timeout=5.0))
+        except Exception:
+            ok = False
+        if not self.isInterruptionRequested():
+            self.finished_signal.emit(self.gen, self.post_index, self.pos, self.out_path, ok)
+
+
+__all__ = [
+    "WordPressPublishWorker",
+    "YouTubeThumbnailFetchWorker",
+    "WordPressMetadataWorker",
+    "WPVideoFrameCaptureWorker",
+]

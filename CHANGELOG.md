@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.12.30-beta
+- **Wave 3.2b — WordPress, YouTube & Media Clipper Async GUI-Thread I/O Offloading (`export_media_clipper.py`, `plugins/wordpress/wp_workers.py`, `plugins/wordpress/wp_metadata_ui.py`, `plugins/wordpress/wp_tab_widget.py`, `plugins/wordpress/manifest.json`, `plugins/youtube/frame_worker.py`, `plugins/youtube/export_destination.py`, `plugins/youtube/manifest.json`)**:
+  - Offloaded WordPress REST metadata & Castos podcast feed fetching (`_populate_wp_export_metadata`, `_refresh_wp_metadata`, `_refresh_castos_feeds`) onto a background `WordPressMetadataWorker` (`QThread`) so opening the Export Dialog populates immediately from cache without network stalls, with clean teardown in `cleanup()`.
+  - Offloaded video thumbnail scrub frame capture in both WordPress (`WPVideoFrameCaptureWorker`) and YouTube (`YouTubeFrameCaptureWorker`) onto background `QThread`s with generation counters to discard stale scrub frames.
+  - Made YouTube MP4 rendering/clipping in `ExportMediaClipperMixin` keep the Qt UI responsive via `_run_ffmpeg_responsive()` (with timeout `proc.kill()` cleanup and `WaitCursor`) and fixed two bare `return` error paths to return `{"error": err_detail}` instead of `None`.
+
 ## v3.12.29-beta
 - **Wave 3.2a — Core GUI-Thread I/O & Batch Skip-Existing Responsiveness (`media_batch.py`, `voice_profile_ops_mixin.py`, `model_install_workers.py`, `model_cleanup_dialog.py`, `gpu_acceleration.py`, `backup_manager.py`, `updater_dialog.py`)**:
   - Moved the batch **"Skip Existing"** check in `_batch_next_media()` ahead of `load_media_file()` so already-exported files skip instantaneously without probing loudness or building waveforms.

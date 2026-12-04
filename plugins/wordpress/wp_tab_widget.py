@@ -610,10 +610,40 @@ class WordPressExportTabWidget(QWidget):
         self._wp_scrub_timer.start(120)
 
     def _on_wp_scrub_timer_timeout(self):
-        if 0 <= self._current_post_index < len(self.wp_post_items):
-            post = self.wp_post_items[self._current_post_index]
-            pos = post.get("frame_pos")
-            self._capture_wp_frame(pos=pos, user_initiated=True)
+        if not (0 <= self._current_post_index < len(self.wp_post_items)) or not self._is_video_project:
+            return
+        media_file = getattr(self.main_window, "audio_file", None)
+        if not media_file or not Path(media_file).exists():
+            return
+        idx = self._current_post_index
+        post = self.wp_post_items[idx]
+        pos = float(post.get("frame_pos") or 0.0)
+        out_path = str(Path(tempfile.gettempdir()) / f"rtvs_wp_frame_{idx}_{os.getpid()}.jpg")
+        gen = getattr(self, "_wp_frame_gen", 0) + 1
+        self._wp_frame_gen = gen
+        self._stop_bg_worker("_wp_frame_worker", wait_ms=0)
+        from plugins.wordpress.wp_workers import WPVideoFrameCaptureWorker
+        worker = WPVideoFrameCaptureWorker(gen, idx, str(media_file), pos, out_path)
+        self._wp_frame_worker = worker
+        worker.finished_signal.connect(self._on_wp_frame_captured_async)
+        worker.finished.connect(worker.deleteLater)
+        worker.start()
+
+    def _on_wp_frame_captured_async(self, gen: int, idx: int, pos: float, out_path: str, ok: bool):
+        if gen != getattr(self, "_wp_frame_gen", 0) or not (0 <= idx < len(self.wp_post_items)):
+            return
+        from plugins.wordpress.wp_thumb_ui import set_preview_pixmap, clear_preview_pixmap
+        if ok and Path(out_path).exists():
+            post = self.wp_post_items[idx]
+            post.update({"frame_pos": pos, "featured_image": out_path, "featured_image_mode": "grab", "featured_image_user_set": True})
+            self._temp_preview_files.add(out_path)
+            if idx == self._current_post_index:
+                desc = f"Video frame captured at {format_time(pos, include_millis=True)}"
+                self.wp_thumb_path_label.setText(desc); set_preview_pixmap(self, out_path, source_description=desc)
+            self._update_post_list_item_label(idx)
+            if hasattr(self, "_sync_post_to_project"): self._sync_post_to_project(idx)
+        elif idx == self._current_post_index:
+            clear_preview_pixmap(self, "Frame capture\nfailed")
 
     def _on_wp_step(self, delta_secs: float):
         if not (0 <= self._current_post_index < len(self.wp_post_items)):
@@ -758,20 +788,27 @@ class WordPressExportTabWidget(QWidget):
                     pass
             self._temp_preview_files.clear()
 
+    def _stop_bg_worker(self, attr: str, wait_ms: int = 500) -> None:
+        worker = getattr(self, attr, None)
+        if worker is None:
+            return
+        try: worker.finished_signal.disconnect()
+        except Exception: pass
+        try:
+            if worker.isRunning():
+                worker.requestInterruption()
+                if wait_ms > 0:
+                    worker.wait(wait_ms)
+        except RuntimeError: pass
+        setattr(self, attr, None)
+
     def cleanup(self) -> None:
-        """Stop timers, background thumbnail workers, and clean up temp files."""
+        """Stop timers, background thumbnail/metadata workers, and clean up temp files."""
         timer = getattr(self, "_wp_scrub_timer", None)
         if timer is not None and timer.isActive():
             timer.stop()
-        worker = getattr(self, "_yt_thumb_worker", None)
-        if worker is not None:
-            try: worker.finished_signal.disconnect()
-            except Exception: pass
-            try:
-                if worker.isRunning():
-                    worker.requestInterruption(); worker.wait(500)
-            except RuntimeError: pass
-            self._yt_thumb_worker = None
+        for attr in ("_yt_thumb_worker", "_wp_meta_worker", "_wp_frame_worker"):
+            self._stop_bg_worker(attr, wait_ms=500)
         try:
             if hasattr(self, "save_all_posts_to_project"): self.save_all_posts_to_project()
         except Exception: pass
@@ -877,124 +914,89 @@ class WordPressExportTabWidget(QWidget):
                 host._update_export_button_label()
                 break
 
-    def _populate_wp_export_metadata(self, force_refresh: bool = False):
-        categories = []
-        authors = []
-        podcast_feeds = []
+    def _apply_wp_metadata_lists(self, categories, authors, podcast_feeds):
+        from plugins.wordpress.wp_metadata_ui import apply_wp_metadata_lists
+        apply_wp_metadata_lists(self, categories, authors, podcast_feeds)
 
+    def _start_wp_metadata_fetch(self, client, test_conn: bool = False, feeds_only: bool = False, notify: bool = False):
+        self._stop_bg_worker("_wp_meta_worker", wait_ms=0)
+        if hasattr(self, "wp_refresh_meta_btn") and self.wp_refresh_meta_btn is not None:
+            self.wp_refresh_meta_btn.setEnabled(False)
+            self.wp_refresh_meta_btn.setText("Refreshing WordPress Metadata…")
+        from plugins.wordpress.wp_workers import WordPressMetadataWorker
+        worker = WordPressMetadataWorker(client, test_conn=test_conn, feeds_only=feeds_only)
+        self._wp_meta_worker = worker
+        def _done(ok: bool, err: str, data: dict):
+            self._wp_meta_worker = None
+            if hasattr(self, "wp_refresh_meta_btn") and self.wp_refresh_meta_btn is not None:
+                self.wp_refresh_meta_btn.setEnabled(True)
+                self.wp_refresh_meta_btn.setText("Refresh WordPress Metadata")
+            if not ok:
+                if test_conn:
+                    self._prompt_wp_credentials("WordPress Connection Failed", f"Could not connect to WordPress:\n{err}")
+                else:
+                    print(f"[WORDPRESS EXPORT UI] Failed to fetch metadata: {err}")
+                return
+            if feeds_only:
+                feeds = data.get("podcast_feeds") or []
+                self.settings.setValue("wp_cached_podcast_feeds", json.dumps(feeds))
+                self.wp_cached_podcast_feeds = feeds or [{"id": 0, "name": "Default Podcast Feed", "slug": "default"}]
+                from plugins.wordpress.castos import populate_castos_feeds_combo
+                populate_castos_feeds_combo(self, self.wp_cached_podcast_feeds)
+                if notify:
+                    QMessageBox.information(self, "Podcast Feeds", f"Refreshed podcast feeds ({len(self.wp_cached_podcast_feeds)} available).")
+                return
+            cats, auths, feeds = data.get("categories") or [], data.get("authors") or [], data.get("podcast_feeds") or []
+            self.settings.setValue("wp_cached_categories", json.dumps(cats))
+            self.settings.setValue("wp_cached_authors", json.dumps(auths))
+            self.settings.setValue("wp_cached_podcast_feeds", json.dumps(feeds))
+            self._apply_wp_metadata_lists(cats, auths, feeds)
+            if 0 <= self._current_post_index < len(self.wp_post_items):
+                self._load_post_editor_state(self._current_post_index)
+            if notify:
+                QMessageBox.information(self, "WordPress Metadata", "Author, Category, and Podcast Feed lists refreshed successfully.")
+        worker.finished_signal.connect(_done)
+        worker.finished.connect(worker.deleteLater)
+        worker.start()
+
+    def _populate_wp_export_metadata(self, force_refresh: bool = False):
+        categories, authors, podcast_feeds = [], [], []
         if not force_refresh:
             cached_cats = self.settings.value("wp_cached_categories", "")
             cached_auths = self.settings.value("wp_cached_authors", "")
             cached_feeds = self.settings.value("wp_cached_podcast_feeds", "")
             if cached_cats and cached_auths:
                 try:
-                    categories = json.loads(cached_cats)
-                    authors = json.loads(cached_auths)
-                except Exception:
-                    pass
+                    categories = json.loads(cached_cats); authors = json.loads(cached_auths)
+                except Exception: pass
             if cached_feeds:
                 try:
                     from plugins.wordpress.castos import sanitize_castos_feeds
                     podcast_feeds = sanitize_castos_feeds(json.loads(cached_feeds))
-                except Exception:
-                    pass
-
+                except Exception: pass
+        self._apply_wp_metadata_lists(categories, authors, podcast_feeds)
         if not os.environ.get("RTVS_TEST_MODE") and (not categories or not authors or not podcast_feeds or force_refresh):
             from plugins.wordpress.client import get_wp_client
             client = get_wp_client()
             if client:
-                try:
-                    categories = client.get_categories() if hasattr(client, "get_categories") else []
-                    authors = client.get_authors() if hasattr(client, "get_authors") else []
-                    podcast_feeds = client.get_podcast_feeds() if hasattr(client, "get_podcast_feeds") else []
-                    self.settings.setValue("wp_cached_categories", json.dumps(categories))
-                    self.settings.setValue("wp_cached_authors", json.dumps(authors))
-                    self.settings.setValue("wp_cached_podcast_feeds", json.dumps(podcast_feeds))
-                except Exception as exc:
-                    print(f"[WORDPRESS EXPORT UI] Failed to fetch metadata: {exc}")
+                self._start_wp_metadata_fetch(client, test_conn=False, feeds_only=False, notify=False)
 
-        self.wp_cached_authors_data = authors or []
-        self.wp_cached_categories_data = categories or []
-        self.wp_cached_podcast_feeds = podcast_feeds or [{"id": 0, "name": "Default Podcast Feed", "slug": "default"}]
-
-        from plugins.wordpress.castos import populate_castos_feeds_combo
-        populate_castos_feeds_combo(self, self.wp_cached_podcast_feeds)
-
-        self.wp_author_list.blockSignals(True)
-        self.wp_author_list.clear()
-        for author in self.wp_cached_authors_data:
-            if isinstance(author, dict):
-                name = author.get("name", "Unknown Author")
-                slug = author.get("slug", "")
-                slug_str = f" (@{slug})" if slug else ""
-                auth_type = author.get("type", "Guest Author" if author.get("is_guest") else "WP User")
-                item = QListWidgetItem(f"{name}{slug_str} [{auth_type}]")
-                item.setData(Qt.ItemDataRole.UserRole, author)
-                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                item.setCheckState(Qt.CheckState.Unchecked)
-                self.wp_author_list.addItem(item)
-        self.wp_author_list.blockSignals(False)
-
-        self.wp_category_list.blockSignals(True)
-        self.wp_category_list.clear()
-        for cat in self.wp_cached_categories_data:
-            if isinstance(cat, dict):
-                item = QListWidgetItem(cat.get("name", "Unnamed Category"))
-                item.setData(Qt.ItemDataRole.UserRole, cat.get("id"))
-                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                item.setCheckState(Qt.CheckState.Unchecked)
-                self.wp_category_list.addItem(item)
-        self.wp_category_list.blockSignals(False)
-
-    def _prompt_wp_credentials(
-        self,
-        title: str = "WordPress Credentials Required",
-        message: str = "WordPress site connection is not configured or missing login credentials.",
-    ) -> None:
-        reply = QMessageBox.question(
-            self,
-            title,
-            f"{message}\n\nWould you like to enter or correct your website URL and login details now?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes,
-        )
+    def _prompt_wp_credentials(self, title: str = "WordPress Credentials Required", message: str = "WordPress site connection is not configured or missing login credentials.") -> None:
+        reply = QMessageBox.question(self, title, f"{message}\n\nWould you like to enter or correct your website URL and login details now?", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.Yes)
         if reply == QMessageBox.StandardButton.Yes:
             self._open_wp_settings()
 
     def _refresh_castos_feeds(self):
         from plugins.wordpress.client import get_wp_client
-        from plugins.wordpress.castos import populate_castos_feeds_combo
         client = get_wp_client()
         if not client or not client.is_configured():
-            self._prompt_wp_credentials()
-            return
-
-        feeds = []
-        if hasattr(client, "get_podcast_feeds"):
-            try:
-                feeds = client.get_podcast_feeds()
-                self.settings.setValue("wp_cached_podcast_feeds", json.dumps(feeds))
-            except Exception as exc:
-                print(f"[CASTOS] Error refreshing feeds: {exc}")
-        self.wp_cached_podcast_feeds = feeds or [{"id": 0, "name": "Default Podcast Feed", "slug": "default"}]
-        populate_castos_feeds_combo(self, self.wp_cached_podcast_feeds)
-        QMessageBox.information(self, "Podcast Feeds", f"Refreshed podcast feeds ({len(self.wp_cached_podcast_feeds)} available).")
+            self._prompt_wp_credentials(); return
+        self._start_wp_metadata_fetch(client, test_conn=False, feeds_only=True, notify=True)
 
     def _refresh_wp_metadata(self):
         from plugins.wordpress.client import get_wp_client
         client = get_wp_client()
         if not client or not client.is_configured():
-            self._prompt_wp_credentials()
-            return
-
-        if not os.environ.get("RTVS_TEST_MODE"):
-            ok, test_msg = client.test_connection()
-            if not ok:
-                self._prompt_wp_credentials("WordPress Connection Failed", f"Could not connect to WordPress:\n{test_msg}")
-                return
-
-        self._populate_wp_export_metadata(force_refresh=True)
-        if 0 <= self._current_post_index < len(self.wp_post_items):
-            self._load_post_editor_state(self._current_post_index)
-        QMessageBox.information(self, "WordPress Metadata", "Author, Category, and Podcast Feed lists refreshed successfully.")
+            self._prompt_wp_credentials(); return
+        self._start_wp_metadata_fetch(client, test_conn=not bool(os.environ.get("RTVS_TEST_MODE")), feeds_only=False, notify=True)
 
