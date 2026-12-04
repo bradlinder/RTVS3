@@ -9,6 +9,7 @@ Hosts the isolated QStackedWidget page for `"project_type": "assembly"` projects
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 

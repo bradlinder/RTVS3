@@ -627,7 +627,9 @@ os._exit(0)
         timeout=25,
     )
     if res.returncode != 0 or "E2E_OK" not in res.stdout:
-        tail = ((res.stderr or "") + "\n" + (res.stdout or "")).strip().splitlines()[-4:]
+        err_lines = [l for l in (res.stderr or "").splitlines() if l.strip()][-4:]
+        out_lines = [l for l in (res.stdout or "").splitlines() if l.strip()][-3:]
+        tail = err_lines or out_lines
         return False, " | ".join(tail) or f"Exited with code {res.returncode}"
     return True, "Live offscreen Qt E2E shortcuts (Ctrl+F/H/B/Esc) & Story Builder handoff verified"
 
