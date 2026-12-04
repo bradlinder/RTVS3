@@ -28,7 +28,7 @@ class RestoreSelectedSettingsDialog(QDialog):
         ("keyboard_shortcuts", "Keyboard Shortcuts", "Custom keyboard shortcut assignments for all menu actions, tools, navigation, and editing commands."),
         ("audio_hardware", "Audio Settings & Volume", "Audio output device (System Default), default volume (100%), and automatic loudness normalization settings."),
         ("software_updates", "Software Updates & Repository", "Automatic update checks (Enabled), release channel (Stable), and official GitHub repository."),
-        ("ai_models", "AI Models & Storage Directory", "Whisper speech recognition model (small, beam size 5), translation model (tiny), and models storage folder."),
+        ("ai_models", "AI Models & Storage Directory", "Whisper speech recognition model (small, beam size 5), translation model (OPUS-MT), and models storage folder."),
         ("gpu_acceleration", "Hardware / GPU Acceleration", "GPU and DirectML hardware acceleration settings."),
         ("playback_timeline", "Playback & Timeline Display", "Skip duration (5s), waveform visibility, thumbnail strip, and transcript selection mode."),
         ("audio_fades", "Audio Fades & Fade Curve Defaults", "Enable audio fades (disabled), fade audio preview (disabled), default fade-in duration (0.0s), default fade-out duration (1.0s), and default fade curve (linear)."),
@@ -360,11 +360,11 @@ class PreferencesResetMixin:
                 def_model_dir = ""
             self.settings_store.setValue("whisper_model", "parakeet-onnx")
             self.settings_store.setValue("whisper_beam_size", 5)
-            self.settings_store.setValue("translation_model_variant", "tiny")
+            self.settings_store.setValue("translation_model_variant", "standard")
             self.settings_store.setValue("auto_detect_fallback_whisper", "true")
             self.whisper_model = "parakeet-onnx"
             self.whisper_beam_size = 5
-            self.translation_model_variant = "tiny"
+            self.translation_model_variant = "standard"
             if hasattr(self, "refresh_whisper_model_chooser"):
                 try:
                     self.refresh_whisper_model_chooser()
@@ -386,7 +386,7 @@ class PreferencesResetMixin:
                 if idx >= 0:
                     lw["pref_beam_combo"].setCurrentIndex(idx)
             if "pref_trans_combo" in lw and lw["pref_trans_combo"]:
-                idx = lw["pref_trans_combo"].findData("tiny")
+                idx = lw["pref_trans_combo"].findData("standard")
                 if idx >= 0:
                     lw["pref_trans_combo"].setCurrentIndex(idx)
             if "pref_auto_lang_chk" in lw and lw["pref_auto_lang_chk"]:

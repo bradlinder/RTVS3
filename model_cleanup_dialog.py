@@ -198,7 +198,7 @@ class ModelCleanupDialog(QDialog):
         all_trans_items = []
         orphan_trans_items = []
         if worker_cls is not None:
-            for variant, variant_label in (("tiny", "OPUS-MT-tiny"), ("standard", "OPUS-MT")):
+            for variant, variant_label in (("standard", "OPUS-MT"), ("tiny", "OPUS-MT-tiny")):
                 for (from_code, to_code), pair_label in ((("en", "es"), "English → Spanish"), (("es", "en"), "Spanish → English")):
                     path = worker_cls.model_dir(from_code, to_code, variant)
                     installed = worker_cls.model_is_installed(from_code, to_code, variant)
@@ -230,7 +230,7 @@ class ModelCleanupDialog(QDialog):
                 "Translation Runtime & Dependencies (CTranslate2, CPU-only)",
                 _tr_env_dir,
                 _tr_env_installed,
-                lambda _, f="en", t="es", d="tiny": self.owner.install_translation_models_for_manager(f, t, d, self),
+                lambda _, f="en", t="es", d="standard": self.owner.install_translation_models_for_manager(f, t, d, self),
             )
 
             _diar_env_dir = _rm.get_env_dir("diarize")

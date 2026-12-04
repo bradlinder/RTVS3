@@ -38,11 +38,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: WeSpeaker ResNet34 Model Install & Manage Models Detection Fix (`model_install_workers.py`) [x] [COMPLETED in v3.11.10]
-   [x] 1.1 Real WeSpeaker ResNet34 Download & Verification (`model_install_workers.py`): Fixed `DiarizationModelInstallWorker.run()` to download the real `voxceleb_resnet34_LM.onnx` into `~/.wespeaker/en/model.onnx` (removing silent `except Exception: pass` and verifying `is_diarization_model_available()` before reporting success) and pointed `get_diarization_model_dir()` to `~/.wespeaker` so Manage Models shows accurate installed state and size on macOS/Windows/Linux.
+1. Immediate Predecessor Release: Fix Manage Models Buttons Staying Disabled After Translation Model Download (`translation.py`, `model_management.py`) [x] [COMPLETED in v3.11.11]
+   [x] 1.1 Translation Process Cleanup Order & Model Manager Re-Enable (`translation.py`, `model_management.py`): Cleared `self.translation_process` before invoking `proc._rtvs_callback` so `ModelCleanupDialog.refresh_models()` sees `busy == False` and immediately re-enables all model buttons and `Remove` checkboxes upon OPUS-MT download completion or cancellation.
 
-2. Active Release: Fix Manage Models Buttons Staying Disabled After Translation Model Download (`translation.py`, `model_management.py`) [x] [COMPLETED in v3.11.11]
-   [x] 2.1 Translation Process Cleanup Order & Model Manager Re-Enable (`translation.py`, `model_management.py`): Cleared `self.translation_process` before invoking `proc._rtvs_callback` so `ModelCleanupDialog.refresh_models()` sees `busy == False` and immediately re-enables all model buttons and `Remove` checkboxes upon OPUS-MT download completion or cancellation.
+2. Active Release: Default Translation Model Upgraded to `OPUS-MT` (`standard`) (`RadioTVSegmenter.py`, `translation.py`, `preferences_tabs_core.py`, `preferences_reset.py`, `preferences_reset_dialog.py`, `model_cleanup_dialog.py`, `plugins/translation/runtime_entry.py`) [x] [COMPLETED in v3.11.12]
+   [x] 2.1 `OPUS-MT` (`standard`) Default Translation Variant (`RadioTVSegmenter.py`, `translation.py`, `preferences_tabs_core.py`, `model_cleanup_dialog.py`, `plugins/translation/`): Switched default `translation_model_variant` from `tiny` to `standard` while keeping `OPUS-MT-tiny (Fast / Lightweight)` selectable and preserving existing user settings.
 
 3. Deferred Milestone: Domain Separation & Purpose-Driven Monolithic File Modularization [-] [IN-PROGRESS]
    - *Purpose*: Systematic architectural refactoring prioritizing **file purpose, single responsibility, and domain cohesion** alongside line count reduction (<800 lines target, 1,000 lines ceiling), systematically decoupling grandfathered multi-domain monoliths into focused submodules with 100% backward-compatible facade re-exports.

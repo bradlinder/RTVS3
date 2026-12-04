@@ -31,7 +31,7 @@ def main():
         to_code=req.get("to_code","es"),
         install_if_missing=bool(req.get("install_if_missing",True)),
         installation_only=bool(req.get("installation_only",False)),
-        model_variant=req.get("model_variant","tiny"),
+        model_variant=req.get("model_variant","standard"),
         transcript=req.get("transcript"),
         variant=req.get("variant"),
         device=req.get("device","cpu"),

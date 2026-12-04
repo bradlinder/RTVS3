@@ -465,8 +465,8 @@ def build_ai_models_tab(win, dialog, live_widgets, add_custom_defaults_btn) -> Q
     )
     if translation_installed:
         trans_variants = [
-            ("tiny", "OPUS-MT-tiny"),
-            ("standard", "OPUS-MT (Standard)")
+            ("standard", "OPUS-MT (Recommended)"),
+            ("tiny", "OPUS-MT-tiny (Fast / Lightweight)")
         ]
         try:
             from plugins.translation.support import model_is_installed as _trans_model_is_installed
@@ -487,7 +487,7 @@ def build_ai_models_tab(win, dialog, live_widgets, add_custom_defaults_btn) -> Q
             installed = installed_en_es and installed_es_en
             display = f"{label} ✓" if installed else label
             pref_trans_combo.addItem(display, v_id)
-        curr_trans = getattr(win, "translation_model_variant", "tiny")
+        curr_trans = getattr(win, "translation_model_variant", "standard")
         t_idx = pref_trans_combo.findData(curr_trans)
         if t_idx >= 0:
             pref_trans_combo.setCurrentIndex(t_idx)

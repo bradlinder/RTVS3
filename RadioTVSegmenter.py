@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.11.11
+"""Radio & TV Segmenter — v3.11.12
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -214,7 +214,7 @@ class MainWindow(
         self.translation_installing = False
         self.translation_install_key = None
         self.translation_model_status_cache = {}
-        self.translation_model_variant = "tiny"
+        self.translation_model_variant = "standard"
         self.translation_status_threads = []
         self.current_operation = None
 
@@ -483,7 +483,7 @@ class MainWindow(
             self.whisper_beam_size = int(s.value("whisper_beam_size", 5) or 5)
         except Exception:
             self.whisper_beam_size = 5
-        self.translation_model_variant = str(s.value("translation_model_variant", "tiny") or "tiny")
+        self.translation_model_variant = str(s.value("translation_model_variant", "standard") or "standard")
         self.show_timestamps = str(s.value("show_timestamps", "true")).lower() in {"1", "true", "yes"}
         self.show_milliseconds = str(s.value("show_milliseconds", "false")).lower() in {"1", "true", "yes"}
         self.show_speaker_labels = str(s.value("show_speaker_labels", "true")).lower() in {"1", "true", "yes"}
