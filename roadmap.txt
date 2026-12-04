@@ -45,7 +45,13 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 2. Active Release: Story Builder New-Window Full-Transcript Handoff Fix (`project_lifecycle.py`, `RadioTVSegmenter.py`) [x] [COMPLETED in v3.12.24-beta]
    [x] 2.1 New-Window Handoff Foreground Activation & Mode-Action Sync (`project_lifecycle.py`, `RadioTVSegmenter.py`): Replaced non-existent `_sync_mode_ui_actions()` in `load_story_builder_handoff()` with full Story Builder menu/Save/Undo/Tools sync + foreground activation, passed explicit working directory to `QProcess.startDetached()` with tuple-return unwrapping, and added foreground activation for `--new-window`/`--story-builder-handoff` launches.
 
-3. Deferred Milestone: Domain Separation & Purpose-Driven Monolithic File Modularization [-] [IN-PROGRESS]
+3. Planned Next: Deep Audit Wave 3 — Performance, UI-Thread Responsiveness, Export & Subprocess Reliability (`timeline_widgets.py`, `timeline_overview_widget.py`, `transcript_timeline_sync_mixin.py`, `media_batch.py`, `voice_profile_ops_mixin.py`, `audio_normalization.py`, `export_media_clipper.py`, `export/timeline.py`, `export/audio.py`, `plugins/wordpress/*`, `plugins/youtube/*`, `worker_asr_engines.py`, `worker_diarization_engine.py`, `bootstrap.py`) [ ] [PLANNED]
+   [ ] 3.1 Playback & Timeline Rendering Performance (`timeline_widgets.py`, `timeline_overview_widget.py`, `transcript_timeline_sync_mixin.py`): Throttle zoomed `follow_playhead` waveform re-rasterization and `TimelineOverviewBar` drag/hover repaints, and cache comment spans in `update_extra_selections()` instead of calling `doc.toPlainText()` on every word transition.
+   [ ] 3.2 Move Synchronous Network, FFmpeg & Disk I/O Off the Qt GUI Thread (`media_batch.py`, `voice_profile_ops_mixin.py`, `export_media_clipper.py`, `plugins/wordpress/wp_ui_builder.py`, `plugins/wordpress/wp_tab_widget.py`, `plugins/youtube/export_destination.py`, `backup_manager.py`, `model_cleanup_dialog.py`, `gpu_acceleration.py`, `updater_dialog.py`): Check batch `"Skip Existing"` before `load_media_file()` loudness probing, move YouTube clipping / voice-profile embedding / WordPress REST taxonomy pagination / thumbnail frame capture / multi-GB `rmtree` & `rglob` scans off the main GUI thread.
+   [ ] 3.3 Subprocess, Memory & Security Hardening (`audio_normalization.py`, `assembly/exporter.py`, `worker_asr_engines.py`, `worker_diarization_engine.py`, `runtime_manager.py`, `bootstrap.py`, `thumbnail_workers.py`): Ensure `proc.kill()` + `proc.wait()` on FFmpeg/ffprobe timeouts, add timeout/cancellation hooks to `export_assembly_rough_cut_audio`, guard 0-Hz WAV headers and multi-hour RAM spikes in ASR/diarization workers, bound `VideoThumbnailWorker` stderr reads, and remove silent unverified TLS fallback in `bootstrap.py` / `runtime_manager.py`.
+   [ ] 3.4 DAW, Audio Clip & Standard Formatting Edge-Case Fixes (`export/timeline.py`, `export/audio.py`, `assembly/exporter.py`, `transcript_formatting_mixin.py`, `project_state_mixin.py`, `export/dialog.py`): URL-encode `file:///` URIs in FCPXML/FCP7/AAF and sanitize `"`/`\n` in `.rpp`/`.edl`/`.cue`, fix `extract_audio_clip` codec/duration guards and stale `lufs_cache` length check, persist & undo Standard View formatting toggles, invalidate `_diar_index_key` on undo/redo, and persist `cb_highlights` in `UnifiedExportDialog`.
+
+4. Deferred Milestone: Domain Separation & Purpose-Driven Monolithic File Modularization [-] [IN-PROGRESS]
    - *Purpose*: Systematic architectural refactoring prioritizing **file purpose, single responsibility, and domain cohesion** alongside line count reduction (<800 lines target, 1,000 lines ceiling), systematically decoupling grandfathered multi-domain monoliths into focused submodules with 100% backward-compatible facade re-exports.
    [-] 3.1 Priority 1: Safest High-Payoff Splits (Low Blast Radius, High Architectural Value):
      * `plugins/wordpress/client.py` (2,169 lines — #1 largest file): Separate REST API client/credentials, HTML/Gutenberg formatting, `execute_wordpress_upload()`, and Qt settings UI (`WordPressSettingsDialog`/`WordPressPreferencesPage`) behind a `client.py` facade. [P7-01]
@@ -74,7 +80,7 @@ TABLE OF CONTENTS & STATUS OVERVIEW
    [x] 3.9 WordPress Publishing UI Consolidation & Worker Extraction (`plugins/wordpress/wp_tab_widget.py`, `wp_ui_builder.py`, `wp_publish_dialog.py`, `wp_workers.py`, `wordpress_dialog.py`, `plugin.py` — COMPLETED in v3.10.14-beta): Consolidated `wordpress_dialog.py` (903 → 28 lines) into a facade over canonical `wp_tab_widget.py` / `export_destination.py` / `wp_post_builder.py`, extracted `WordPressPublishWorker` into `wp_workers.py` (78 lines) and `WordPressPublishDialog` into `wp_publish_dialog.py` (524 lines), pruned dead `WordPressStoryMetadataWidget` and duplicate `capture_video_frame()`, and reduced `plugin.py` (980 → 89 lines) with 0 SRP collisions.
    [ ] 3.10 Opportunistic Dead-Code & Duplicate-Helper Pruning Policy: Whenever decomposing a monolith under items 3.1–3.4 or modifying a module for a feature/bug fix, prune confirmed dead legacy paths and duplicated helpers in-place rather than relocating bloat into new submodules. Explicitly out of scope (not worth the regression risk): replacing the `QMainWindow` mixin/state architecture, building a generic declarative Qt form wrapper, or rewriting `qt_compat.py` / the diagnostic test suite.
 
-4. Milestone 4 Series: Multi-Window Paper-Edit & Story Builder Project Mode (`assembly/model.py`, `assembly/clipboard.py`, `assembly/preview_renderer.py`, `assembly/canvas_widget.py`, `assembly/exporter.py`) [x] [COMPLETED in v3.12.18-beta]
+5. Milestone 4 Series: Multi-Window Paper-Edit & Story Builder Project Mode (`assembly/model.py`, `assembly/clipboard.py`, `assembly/preview_renderer.py`, `assembly/canvas_widget.py`, `assembly/exporter.py`) [x] [COMPLETED in v3.12.18-beta]
    [x] 4.1 Assembly Project Model, Dual-Format Clipboard & `.rtvs` Serialization (`assembly/model.py`, `assembly/clipboard.py`, `project_lifecycle.py`): Introduce `"project_type": "assembly"` inside `.rtvs` projects storing clips by value (`source_audio`, `source_project`, `start`, `end`, `speaker`, `text`, `words`, `track_role`, `pad_in`, `pad_out`), portable relative/absolute paths + missing-media relink, and dual-format OS clipboard (`text/plain` + `application/x-rtvs-clip+json`) with smart paste (plain text auto-converts to Narration/Script Note blocks).
    [x] 4.2 Isolated Assembly Mode UI, Source Bin & Background Stitched Preview (`assembly/canvas_widget.py`, `assembly/preview_renderer.py`, `ui_layout.py`, `ui_menus.py`): Swap standard vs. assembly workspaces via `QStackedWidget` (zero changes to standard-project code paths), show `[Assembly]` title + live total broadcast runtime counter, clip reorder list, lead-in/out padding nudges, Narration/Script placeholder cards, collapsible Source Bin ("Add Source Project...", "Import Marked Segments", right-click "Open Source at Timestamp"), and debounced background FFmpeg preview stitching with sample-rate/channel normalization and alternating temp WAVs to avoid Windows `QMediaPlayer` file locks.
    [x] 4.3 Multi-Track DAW/NLE, Rough-Cut Audio & Script Exports (`assembly/exporter.py`, `export/timeline.py`, `export/dialog.py`): Export stitched rough-cut WAV/MP3 (with optional loudness matching via `audio_normalization.py`), non-destructive multi-track REAPER `.rpp` / EDL / FCPXML / AAF referencing full original source media with handles and grouped by Track Role (`Narration`, `Interview`, `Nat Sound`), and printable broadcast scripts (DOCX/PDF).
@@ -103,19 +109,19 @@ TABLE OF CONTENTS & STATUS OVERVIEW
    [x] 4.13 User Guides & Documentation Refresh (`docs/guides/*.md`, `docs/images/story_builder_*.png`, `embedded_guides.py`, `user_guide_dialog.py`, `README.md`) [COMPLETED in v3.12.18-beta]: Update the Markdown user guides, embedded fallback guides, and `README.md` to reflect the latest application features—especially Story Builder mode (Milestones 4.6–4.12: full-transcript import & new-window handoff, streaming playback & `Shift+Space` Play Around Edit, strikethrough soft-cuts & long-pause indicators, Room Tone Fill & Target LUFS Audio Polish, offline spellcheck / shared Find & Replace / Follow Playhead / Font Scale / consolidated `Display` menu, Bold/Italic/Underline/Highlight formatting & `.docx` producer comments, and ID3 show presets / MP3 chapters).
 
 
-5. Planned Milestone: Tight REAPER Workflow Integration & Scoped Round-Trip Sync (`reaper_bridge.py`, `assembly/exporter.py`, `export/timeline.py`, `assembly/canvas_widget.py`, `ui_menus.py`, `preferences_dialog.py`) [PLANNED] [NOT STARTED]
+6. Planned Milestone: Tight REAPER Workflow Integration & Scoped Round-Trip Sync (`reaper_bridge.py`, `assembly/exporter.py`, `export/timeline.py`, `assembly/canvas_widget.py`, `ui_menus.py`, `preferences_dialog.py`) [PLANNED] [NOT STARTED]
    [ ] 5.1 One-Click "Open in REAPER" Export & Launch (`reaper_bridge.py`, `assembly/exporter.py`, `export/timeline.py`, `assembly/canvas_widget.py`, `ui_menus.py`, `preferences_dialog.py`): Add an **Open in REAPER** action (available in both Story Builder and Standard View) that writes a companion `.rpp` project (embedding each clip's `rtvs_clip_id` in item notes/metadata) and launches REAPER directly—opening cleanly in a new project tab if REAPER is already running—with automatic OS REAPER path detection and an optional executable path override in Preferences.
    [ ] 5.2 Scoped Editorial Round-Trip Sync via Bundled Lua ReaScripts (`reaper_bridge.py`, `assembly/model.py`, `assembly/trim_engine.py`, `assembly/canvas_widget.py`): Add bundled Lua ReaScripts (installed via RTVS's existing REAPER script installer) for **non-destructive dialogue-only sync** over the sidecar JSON IPC folder: (a) **Sync Dialogue from RTVS** to update or append RTVS-managed dialogue items in REAPER without disturbing music beds, SFX tracks, FX chains, envelopes, or routing; and (b) **Pull Editorial Cut Back from REAPER** to import dialogue trims, splits, reorders, deletions, and silence gaps back into Story Builder and automatically re-sync transcript text to original source timestamps (flagging glued, time-stretched, or pitch-shifted items gracefully).
    [ ] 5.3 Live Playhead & Script Companion Sync (`reaper_bridge.py`, `assembly/canvas_widget.py`, `assembly/script_editor.py`): Optional lightweight deferred Lua ReaScript that mirrors REAPER's edit/playhead cursor and selected dialogue item with RTVS so clicking a word in RTVS jumps REAPER's cursor and playing in REAPER highlights the matching word in RTVS without mutating project state.
 
-6. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
+7. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
    [ ] 6.1 Social Reel Plugin Architecture & Manifest (`plugins/social_reel/plugin.py`, `plugins/social_reel/manifest.json`, `plugins/social_reel/export_destination.py`)
    [ ] 6.2 Multi-Source Input & Template Image Configuration (`plugins/social_reel/reel_config.py`, `plugins/social_reel/reel_dialog.py`)
    [ ] 6.3 9:16 Vertical Video Compositor & Audiogram Pipeline (`plugins/social_reel/reel_renderer.py`, `export_media_clipper.py`)
    [ ] 6.4 Burned-in Subtitles & Platform Safe Zone Enforcement (`plugins/social_reel/reel_subtitles.py`)
    [ ] 6.5 Unified Export Integration & Social Reel Diagnostic Tests (`export/dialog.py`, `test_runner.py`)
 
-7. Optional Future Milestone: Drupal Publishing & Export Plugin (`plugins/drupal/`, `export_destination.py`) [PLANNED / ON HOLD] [NOT STARTED]
+8. Optional Future Milestone: Drupal Publishing & Export Plugin (`plugins/drupal/`, `export_destination.py`) [PLANNED / ON HOLD] [NOT STARTED]
    [ ] 7.1 Drupal JSON:API Integration & Content Modeling: Direct publishing of segmented stories, transcripts, formatted HTML bodies, and audio/media file uploads to Drupal sites via the core JSON:API module (`/jsonapi/node/{bundle}`) with configurable authentication (Basic Auth / API Key / OAuth2) and bundle/field mapping. Detailed architectural planning deferred pending target site specifications.
 
 ================================================================================
@@ -134,12 +140,16 @@ DETAILED MILESTONE SPECIFICATIONS
 - Implementation Details:
   * [x] Fixed `StoryScriptSpellHighlighter.highlightBlock()` attributes (`self.spellchecker` / `self._format`), routed Story Builder `Ctrl+F` / `Ctrl+H` / context menu to Standard View's `FindReplaceDialog` (Match Case, Whole Word, Include Speakers, Preserve Case) with synced inline search strip and timing-preserving `QUndoStack` commits, and removed `setFontUnderline(True)` from `highlight_playing_word()`.
 
-3. DEFERRED MILESTONE: DOMAIN SEPARATION & PURPOSE-DRIVEN MONOLITHIC FILE MODULARIZATION:
+3. PLANNED NEXT: DEEP AUDIT WAVE 3 — PERFORMANCE, UI-THREAD RESPONSIVENESS, EXPORT & SUBPROCESS RELIABILITY:
+- Purpose: Address the remaining P1/P2 findings from the v3.12.20-beta 4-stage deep audit—eliminating GUI-thread blocking I/O, zoomed waveform/transcript repaint churn, subprocess timeout leaks, DAW/audio export edge cases, and Standard View formatting persistence gaps.
+- Target Release: Planned (Next after v3.12.24-beta)
+
+4. DEFERRED MILESTONE: DOMAIN SEPARATION & PURPOSE-DRIVEN MONOLITHIC FILE MODULARIZATION:
 - Purpose: Systematic architectural refactoring ordered by **safety and payoff** — prioritizing low-blast-radius monoliths and SRP fixes first (`3.1`), moderate-risk monoliths and warning-zone files second (`3.2`), and deferring higher-risk core, subprocess, and interactive canvas modules (`3.3`) unless actively modifying them with frozen-build verification.
 - Target Release: In-Progress (Phase 3.1a Completed in v3.10.19-beta)
 - Technical References: `scripts/modular_audit.py`, `background_workers.py`, `plugins/wordpress/client.py`, `export/dialog.py`, `media_batch.py`, `project_lifecycle.py`.
 
-4. PLANNED MILESTONE: MULTI-WINDOW PAPER-EDIT & STORY ASSEMBLY PROJECT MODE:
+5. PLANNED MILESTONE: MULTI-WINDOW PAPER-EDIT & STORY ASSEMBLY PROJECT MODE:
 - Purpose: Enable broadcast producers to open multiple source projects (interviews + narration) across windows, copy/paste audio snippets into a dedicated Assembly project (`"project_type": "assembly"`), optionally write narration placeholders and trim/split words inside pasted clips, audition a stitched preview waveform, and export rough-cut WAV/MP3, printable scripts, or non-destructive multi-track DAW/NLE timelines (REAPER `.rpp`, EDL, XML, AAF).
 - Target Release: v3.12.0 (Planned)
 - Architectural & Safety Boundaries:
@@ -148,7 +158,7 @@ DETAILED MILESTONE SPECIFICATIONS
   * Clips are stored by value with portable paths; DAW exports reference full original source media with non-destructive handles; preview stitching normalizes sample rate/channels and uses alternating temp WAVs to prevent Windows `QMediaPlayer` file locks.
   * Includes full keyboard shortcut registration (`shortcuts/schema.py`), updated user guides (`docs/guides/*.md`, `embedded_guides.py`, `README.md`), and diagnostic tests (`test_runner.py`).
 
-5. PLANNED MILESTONE: TIGHT REAPER WORKFLOW INTEGRATION & SCOPED ROUND-TRIP SYNC:
+6. PLANNED MILESTONE: TIGHT REAPER WORKFLOW INTEGRATION & SCOPED ROUND-TRIP SYNC:
 - Purpose: Make moving between RTVS (Story Builder and Standard View) and REAPER feel seamless without building a native C++ REAPER plugin or risking mix-state conflicts.
 - Target Release: Planned (Phased: 5.1 → 5.2 → 5.3)
 - Technical References: `reaper_bridge.py`, `assembly/exporter.py`, `export/timeline.py`, `assembly/canvas_widget.py`, `preferences_dialog.py`.
@@ -157,12 +167,12 @@ DETAILED MILESTONE SPECIFICATIONS
   * **Graceful Divergence Handling:** Items that are glued, rendered, time-stretched, or pitch-shifted inside REAPER are detected and flagged cleanly rather than silently corrupting word-level transcript alignment.
   * **Zero Native Extension Lock-In:** Relies strictly on standard REAPER CLI invocation (`.rpp` launch / new tab), bundled Lua ReaScripts, and RTVS's existing sidecar JSON IPC folder.
 
-6. OPTIONAL FUTURE MILESTONE: SOCIAL REEL & SHORT VIDEO EXPORT PLUGIN:
+7. OPTIONAL FUTURE MILESTONE: SOCIAL REEL & SHORT VIDEO EXPORT PLUGIN:
 - Purpose: Vertical 9:16 video renderer with animated audiograms, platform safe-zone margin enforcement, and burned-in subtitles for social platforms.
 - Target Release: v4.3.0 (Optional / Planned)
 - Technical References: Subsystem architecture, plugin manifest, and FFmpeg filtergraph pipeline specifications in `ARCHITECTURE.md` (Section 6).
 
-7. OPTIONAL FUTURE MILESTONE: DRUPAL PUBLISHING & EXPORT PLUGIN:
+8. OPTIONAL FUTURE MILESTONE: DRUPAL PUBLISHING & EXPORT PLUGIN:
 - Purpose: Direct publishing of segmented stories, transcripts, HTML notes, and audio media to Drupal installations via Drupal's core JSON:API module.
 - Target Release: Future / Planned (On hold pending target site specifications)
 - Technical References: `plugins/drupal/`, modeled on `plugins/wordpress/` export destination architecture.
