@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-04 07:47:22 | Total Files: 214
+> Generated: 2026-12-04 13:02:04 | Total Files: 214
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 686 | Radio & TV Segmenter — v3.11.9 | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 686 | Radio & TV Segmenter — v3.11.10 | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `audio_normalization.py` | 477 | Radio & TV Story Segmenter — Audio Loudness Probing & Nor... | `LoudnessReport`, `parse_ebur128_summary()`, `probe_media_duration_seconds()`, `probe_media_loudness()` *(+2 more)* |
 | `audio_normalization_worker.py` | 89 | Background QThread worker for non-blocking EBU R128 loudn... | `AudioLoudnessProbeWorker` |
@@ -77,7 +77,7 @@
 | `installer/pyinstaller/torch_dll_hook.py` | 70 | PyInstaller runtime hook for Windows ML/native DLL resolu... | - |
 | `media_batch.py` | 1897 | Radio & TV Segmenter v1.1.1 — media batch responsibilities. | `MediaBatchMixin` |
 | `model_cleanup_dialog.py` | 471 | Manage Models dialog and shared runtime cleanup helpers f... | `ModelCleanupDialog`, `format_directory_size()` |
-| `model_install_workers.py` | 189 | Radio & TV Segmenter — Model Download and Installation Ba... | `WhisperModelInstallWorker`, `DiarizationModelInstallWorker`, `get_diarization_model_dir()`, `is_diarization_model_available()` |
+| `model_install_workers.py` | 234 | Radio & TV Segmenter — Model Download and Installation Ba... | `WhisperModelInstallWorker`, `DiarizationModelInstallWorker`, `get_diarization_model_dir()`, `is_diarization_model_available()` |
 | `model_management.py` | 621 | Radio & TV Segmenter v1.1.1 — model management responsibi... | `_DummyTranslationWorker`, `ModelManagementMixin` |
 | `playback_controller.py` | 640 | Radio & TV Story Segmenter — Media Player Transport & Pla... | `PlaybackControllerMixin` |
 | `playback_preferences.py` | 822 | Radio & TV Story Segmenter — Playback Preferences & Appli... | `PlaybackPreferencesMixin` |
@@ -195,7 +195,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 883 | Radio & TV Segmenter v3.11.9 — transcript story responsib... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 883 | Radio & TV Segmenter v3.11.10 — transcript story responsi... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 655 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 592 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -225,7 +225,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (686 lines)
-*Radio & TV Segmenter — v3.11.9*
+*Radio & TV Segmenter — v3.11.10*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 160–582):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L178-L354]
@@ -1213,21 +1213,21 @@
   - `format_directory_size(path)` [L38-L44] — *Return total size in MB for files under path, or a fallback string.*
   - `_stop_and_remove_runtime_env(owner, *env_names)` [L47-L60] — *Stop tracked subprocesses and remove one or more isolated runtime environments.*
 
-### `model_install_workers.py` (189 lines)
+### `model_install_workers.py` (234 lines)
 *Radio & TV Segmenter — Model Download and Installation Background Workers.*
-- **class `WhisperModelInstallWorker(QObject)`** (lines 57–140):
+- **class `WhisperModelInstallWorker(QObject)`** (lines 64–147):
   *Background worker for downloading Whisper, Parakeet, and FastConformer models.*
-  - `__init__(self, model_name, parent)` [L63-L66]
-  - `cancel(self)` [L68-L70] — *Request cancellation of active download.*
-  - `run(self)` [L72-L140] — *Execute download in background thread.*
-- **class `DiarizationModelInstallWorker(QObject)`** (lines 143–189):
+  - `__init__(self, model_name, parent)` [L70-L73]
+  - `cancel(self)` [L75-L77] — *Request cancellation of active download.*
+  - `run(self)` [L79-L147] — *Execute download in background thread.*
+- **class `DiarizationModelInstallWorker(QObject)`** (lines 150–234):
   *Background worker for downloading WeSpeaker ResNet34/CAM++ ONNX diarization models.*
-  - `__init__(self, parent)` [L149-L151]
-  - `cancel(self)` [L153-L155] — *Request cancellation of active download.*
-  - `run(self)` [L157-L189] — *Execute download in background thread.*
+  - `__init__(self, parent)` [L156-L158]
+  - `cancel(self)` [L160-L162] — *Request cancellation of active download.*
+  - `run(self)` [L164-L234] — *Execute download in background thread.*
 - **Functions**:
-  - `get_diarization_model_dir()` [L35-L37] — *Return canonical directory for WeSpeaker ONNX diarization models.*
-  - `is_diarization_model_available()` [L40-L54] — *Check if a valid WeSpeaker ONNX model is present in candidate directories.*
+  - `get_diarization_model_dir()` [L36-L44] — *Return canonical directory for WeSpeaker ONNX diarization models.*
+  - `is_diarization_model_available()` [L47-L61] — *Check if a valid WeSpeaker ONNX model is present in candidate directories.*
 
 ### `model_management.py` (621 lines)
 *Radio & TV Segmenter v1.1.1 — model management responsibilities.*
@@ -3667,7 +3667,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (883 lines)
-*Radio & TV Segmenter v3.11.9 — transcript story responsibilities.*
+*Radio & TV Segmenter v3.11.10 — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–882):
   - `render_transcript(self)` [L64-L486]

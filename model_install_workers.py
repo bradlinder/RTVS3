@@ -6,6 +6,7 @@ Extracted background worker classes for AI speech models and speaker diarization
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 from typing import Optional
 
@@ -34,7 +35,13 @@ logger = logging.getLogger(__name__)
 
 def get_diarization_model_dir() -> Path:
     """Return canonical directory for WeSpeaker ONNX diarization models."""
-    return get_models_storage_dir() / "wespeaker"
+    home_ws = Path.home() / ".wespeaker"
+    if home_ws.is_dir() and any(f.is_file() and f.stat().st_size > 1024 for f in home_ws.rglob("*.onnx")):
+        return home_ws
+    storage_ws = get_models_storage_dir() / "wespeaker"
+    if storage_ws.is_dir() and any(f.is_file() and f.stat().st_size > 1024 for f in storage_ws.rglob("*.onnx")):
+        return storage_ws
+    return home_ws
 
 
 def is_diarization_model_available() -> bool:
@@ -158,29 +165,67 @@ class DiarizationModelInstallWorker(QObject):
         """Execute download in background thread."""
         error = None
         try:
-            self.progress.emit(10, "Preparing download for WeSpeaker diarization model...")
+            self.progress.emit(10, "Preparing download for WeSpeaker ResNet34 diarization model...")
             if self._cancelled:
                 self.finished.emit("Download cancelled")
                 return
 
-            target_dir = get_diarization_model_dir()
+            target_dir = Path.home() / ".wespeaker" / "en"
             target_dir.mkdir(parents=True, exist_ok=True)
+            model_path = target_dir / "model.onnx"
 
-            self.progress.emit(30, "Downloading WeSpeaker ResNet34 ONNX embedding model...")
-            from huggingface_hub import hf_hub_download
+            if not (model_path.is_file() and model_path.stat().st_size > 1024):
+                self.progress.emit(25, "Downloading WeSpeaker ResNet34 ONNX embedding model...")
+                downloaded = False
+                try:
+                    from wespeakerruntime.hub import Hub
 
-            repo_id = "csukuangfj/sherpa-onnx-wespeaker-cam++-en-voxceleb-CAM++-onnx"
-            try:
-                hf_hub_download(
-                    repo_id=repo_id,
-                    filename="wespeaker_en_voxceleb_CAM++.onnx",
-                    local_dir=str(target_dir),
-                )
-            except Exception:
-                pass
+                    resolved = Path(Hub.get_model_by_lang("en"))
+                    if resolved.is_file() and resolved.stat().st_size > 1024:
+                        downloaded = True
+                except Exception as hub_exc:
+                    logger.warning("wespeakerruntime.hub download failed (%s); falling back to direct download", hub_exc)
+
+                if not downloaded:
+                    import urllib.request
+                    from core_utils import safe_replace
+
+                    url = "https://wespeaker-1256283475.cos.ap-shanghai.myqcloud.com/models/voxceleb/voxceleb_resnet34_LM.onnx"
+                    tmp_path = model_path.with_suffix(".onnx.tmp")
+                    try:
+                        req = urllib.request.Request(url, headers={"User-Agent": "RadioTVStorySegmenter"})
+                        with urllib.request.urlopen(req, timeout=120) as resp:
+                            total = int(resp.headers.get("Content-Length") or 0)
+                            read_bytes = 0
+                            with open(tmp_path, "wb") as out_f:
+                                while True:
+                                    if self._cancelled:
+                                        raise RuntimeError("Download cancelled by user")
+                                    chunk = resp.read(65536)
+                                    if not chunk:
+                                        break
+                                    out_f.write(chunk)
+                                    read_bytes += len(chunk)
+                                    if total > 0:
+                                        pct = min(95, 25 + int((read_bytes / total) * 70))
+                                        self.progress.emit(pct, f"Downloading WeSpeaker ResNet34 ({read_bytes // (1024 * 1024)} MB)...")
+                                out_f.flush()
+                                os.fsync(out_f.fileno())
+                        if not (tmp_path.is_file() and tmp_path.stat().st_size > 1024):
+                            raise RuntimeError("Downloaded WeSpeaker ONNX file is empty or incomplete.")
+                        safe_replace(tmp_path, model_path)
+                    finally:
+                        try:
+                            if tmp_path.exists():
+                                tmp_path.unlink(missing_ok=True)
+                        except Exception:
+                            pass
 
             if self._cancelled:
                 raise RuntimeError("Download cancelled by user")
+
+            if not is_diarization_model_available():
+                raise RuntimeError("WeSpeaker ResNet34 ONNX model file was not found on disk after download.")
 
             self.progress.emit(100, "Diarization model download complete.")
         except Exception as exc:

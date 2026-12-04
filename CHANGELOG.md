@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.11.10
+- **Fix WeSpeaker ResNet34 Diarization Model Install & Manage Models Detection (`model_install_workers.py`)**:
+  - Replaced the broken HuggingFace download + silent `except Exception: pass` in `DiarizationModelInstallWorker.run()` with the real WeSpeaker ResNet34 ONNX download (`wespeakerruntime.hub.Hub.get_model_by_lang("en")` with streaming atomic fallback to `~/.wespeaker/en/model.onnx`) and post-download `is_diarization_model_available()` verification so **Manage Models** never reports *"Model Ready"* when the `.onnx` file is missing.
+  - Updated `get_diarization_model_dir()` to prefer `~/.wespeaker` when present so **Manage Models** accurately displays the installed status, path, and disk size on macOS, Windows, and Linux.
+
 ## v3.11.9
 - **Stable Maintenance Backports & ID3/MP3 Export Enhancements (`export/timeline.py`, `export/audio.py`, `ui_window_helpers.py`, `transcript_editor.py`, `comment_widgets.py`, `id3_tags.py`, `id3_editor.py`, `export/dialog.py`, `export_story_pipeline.py`, `ui_menus.py`)**:
   - **REAPER `.rpp` Non-WAV/MP3 Source Decoding (`export/timeline.py`)**: Mapped `.m4a`, `.mp4`, `.aac`, `.m4v`, `.mov`, `.mkv`, `.webm`, `.avi`, and `.wma` to `<SOURCE VIDEO`, `.opus` to `<SOURCE OPUS`, and `.ogg`/`.oga` to `<SOURCE VORBIS` so REAPER decodes non-WAV/MP3 exports cleanly.
