@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-04 11:20:35",
+  "generated_at": "2026-12-04 13:00:20",
   "total_files": 239,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 770,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.24-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.25-beta",
       "exports": null,
       "classes": [
         {
@@ -10105,7 +10105,7 @@
     },
     "model_install_workers.py": {
       "path": "model_install_workers.py",
-      "lines": 189,
+      "lines": 234,
       "summary": "Radio & TV Segmenter \u2014 Model Download and Installation Background Workers.",
       "exports": null,
       "classes": [
@@ -10114,29 +10114,29 @@
           "bases": [
             "QObject"
           ],
-          "start_line": 57,
-          "end_line": 140,
+          "start_line": 64,
+          "end_line": 147,
           "doc": "Background worker for downloading Whisper, Parakeet, and FastConformer models.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, model_name, parent)",
-              "start_line": 63,
-              "end_line": 66,
+              "start_line": 70,
+              "end_line": 73,
               "doc": ""
             },
             {
               "name": "cancel",
               "sig": "cancel(self)",
-              "start_line": 68,
-              "end_line": 70,
+              "start_line": 75,
+              "end_line": 77,
               "doc": "Request cancellation of active download."
             },
             {
               "name": "run",
               "sig": "run(self)",
-              "start_line": 72,
-              "end_line": 140,
+              "start_line": 79,
+              "end_line": 147,
               "doc": "Execute download in background thread."
             }
           ]
@@ -10146,29 +10146,29 @@
           "bases": [
             "QObject"
           ],
-          "start_line": 143,
-          "end_line": 189,
+          "start_line": 150,
+          "end_line": 234,
           "doc": "Background worker for downloading WeSpeaker ResNet34/CAM++ ONNX diarization models.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent)",
-              "start_line": 149,
-              "end_line": 151,
+              "start_line": 156,
+              "end_line": 158,
               "doc": ""
             },
             {
               "name": "cancel",
               "sig": "cancel(self)",
-              "start_line": 153,
-              "end_line": 155,
+              "start_line": 160,
+              "end_line": 162,
               "doc": "Request cancellation of active download."
             },
             {
               "name": "run",
               "sig": "run(self)",
-              "start_line": 157,
-              "end_line": 189,
+              "start_line": 164,
+              "end_line": 234,
               "doc": "Execute download in background thread."
             }
           ]
@@ -10178,15 +10178,15 @@
         {
           "name": "get_diarization_model_dir",
           "sig": "get_diarization_model_dir()",
-          "start_line": 35,
-          "end_line": 37,
+          "start_line": 36,
+          "end_line": 44,
           "doc": "Return canonical directory for WeSpeaker ONNX diarization models."
         },
         {
           "name": "is_diarization_model_available",
           "sig": "is_diarization_model_available()",
-          "start_line": 40,
-          "end_line": 54,
+          "start_line": 47,
+          "end_line": 61,
           "doc": "Check if a valid WeSpeaker ONNX model is present in candidate directories."
         }
       ]
@@ -25406,7 +25406,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.12.24-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.25-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.25-beta
+- **Fix WeSpeaker ResNet34 Diarization Model Install & Manage Models Detection (`model_install_workers.py`)**:
+  - Replaced the broken HuggingFace download + silent `except Exception: pass` in `DiarizationModelInstallWorker.run()` with the real WeSpeaker ResNet34 ONNX download (`wespeakerruntime.hub.Hub.get_model_by_lang("en")` with streaming atomic fallback to `~/.wespeaker/en/model.onnx`) and post-download `is_diarization_model_available()` verification so **Manage Models** never reports *"Model Ready"* when the `.onnx` file is missing.
+  - Updated `get_diarization_model_dir()` to prefer `~/.wespeaker` when present so **Manage Models** accurately displays the installed status, path, and disk size on macOS, Windows, and Linux.
+
 ## v3.12.24-beta
 - **Fix Story Builder New-Window Full-Transcript Handoff (`project_lifecycle.py`, `RadioTVSegmenter.py`)**:
   - Replaced the non-existent `self._sync_mode_ui_actions()` call in `load_story_builder_handoff()` with full Story Builder menu/Save/Undo/Tools action sync, explicit foreground activation (`showNormal()`/`show()`/`raise_()`/`activateWindow()`), and activity logging.
