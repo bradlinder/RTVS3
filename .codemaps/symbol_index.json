@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-04 13:02:04",
+  "generated_at": "2026-12-04 15:39:22",
   "total_files": 214,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 686,
-      "summary": "Radio & TV Segmenter \u2014 v3.11.10",
+      "summary": "Radio & TV Segmenter \u2014 v3.11.11",
       "exports": null,
       "classes": [
         {
@@ -5933,7 +5933,7 @@
     },
     "model_management.py": {
       "path": "model_management.py",
-      "lines": 621,
+      "lines": 638,
       "summary": "Radio & TV Segmenter v1.1.1 \u2014 model management responsibilities.",
       "exports": null,
       "classes": [
@@ -5971,7 +5971,7 @@
           "name": "ModelManagementMixin",
           "bases": [],
           "start_line": 77,
-          "end_line": 621,
+          "end_line": 638,
           "doc": "",
           "methods": [
             {
@@ -6090,70 +6090,70 @@
               "name": "cancel_model_installation",
               "sig": "cancel_model_installation(self)",
               "start_line": 405,
-              "end_line": 410,
+              "end_line": 419,
               "doc": ""
             },
             {
               "name": "_on_model_install_progress",
               "sig": "_on_model_install_progress(self, percent, message)",
-              "start_line": 412,
-              "end_line": 422,
+              "start_line": 421,
+              "end_line": 431,
               "doc": ""
             },
             {
               "name": "_install_whisper_model_background",
               "sig": "_install_whisper_model_background(self, model_name)",
-              "start_line": 424,
-              "end_line": 462,
+              "start_line": 433,
+              "end_line": 471,
               "doc": ""
             },
             {
               "name": "_model_install_finished",
               "sig": "_model_install_finished(self, error)",
-              "start_line": 464,
-              "end_line": 465,
+              "start_line": 473,
+              "end_line": 474,
               "doc": ""
             },
             {
               "name": "_model_install_thread_finished",
               "sig": "_model_install_thread_finished(self)",
-              "start_line": 467,
-              "end_line": 521,
+              "start_line": 476,
+              "end_line": 530,
               "doc": ""
             },
             {
               "name": "_poll_model_install",
               "sig": "_poll_model_install(self, dialog)",
-              "start_line": 523,
-              "end_line": 525,
+              "start_line": 532,
+              "end_line": 534,
               "doc": ""
             },
             {
               "name": "install_diarization_model_for_manager",
               "sig": "install_diarization_model_for_manager(self, dialog)",
-              "start_line": 527,
-              "end_line": 555,
+              "start_line": 536,
+              "end_line": 564,
               "doc": "Install or repair the WeSpeaker ResNet34 ONNX diarization voice embedding model."
             },
             {
               "name": "install_translation_models_for_manager",
               "sig": "install_translation_models_for_manager(self, from_code, to_code, variant, dialog)",
-              "start_line": 557,
-              "end_line": 595,
+              "start_line": 566,
+              "end_line": 612,
               "doc": "Install an OPUS-MT model through the translation plugin's isolated runtime."
             },
             {
               "name": "_translation_manager_install_finished",
               "sig": "_translation_manager_install_finished(self, from_code, to_code, variant, dialog)",
-              "start_line": 598,
-              "end_line": 611,
+              "start_line": 615,
+              "end_line": 628,
               "doc": ""
             },
             {
               "name": "_translation_manager_install_error",
               "sig": "_translation_manager_install_error(self, message, dialog)",
-              "start_line": 613,
-              "end_line": 621,
+              "start_line": 630,
+              "end_line": 638,
               "doc": ""
             }
           ]
@@ -20982,7 +20982,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.11.10 \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.11.11 \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -21378,7 +21378,7 @@
     },
     "translation.py": {
       "path": "translation.py",
-      "lines": 954,
+      "lines": 959,
       "summary": "Radio & TV Segmenter \u2014 Local Translation Mixin.",
       "exports": null,
       "classes": [
@@ -21418,7 +21418,7 @@
           "name": "TranslationMixin",
           "bases": [],
           "start_line": 132,
-          "end_line": 954,
+          "end_line": 959,
           "doc": "Mixin class managing transcript translation, language toggling, and worker lifecycle.",
           "methods": [
             {
@@ -21544,63 +21544,63 @@
               "name": "_on_translation_env_setup_finished",
               "sig": "_on_translation_env_setup_finished(self, error)",
               "start_line": 555,
-              "end_line": 600,
+              "end_line": 605,
               "doc": ""
             },
             {
               "name": "_launch_translation_process",
               "sig": "_launch_translation_process(self, request, on_finished, python_exe, entry)",
-              "start_line": 602,
-              "end_line": 753,
+              "start_line": 607,
+              "end_line": 758,
               "doc": ""
             },
             {
               "name": "start_translation",
               "sig": "start_translation(self, from_code, to_code, install_if_missing)",
-              "start_line": 755,
-              "end_line": 829,
+              "start_line": 760,
+              "end_line": 834,
               "doc": "Start local translation in the translation plugin's isolated runtime."
             },
             {
               "name": "_on_translation_progress",
               "sig": "_on_translation_progress(self, percent, message)",
-              "start_line": 831,
-              "end_line": 841,
+              "start_line": 836,
+              "end_line": 846,
               "doc": "Handle progress updates from _translation_worker_class()."
             },
             {
               "name": "_on_translation_finished",
               "sig": "_on_translation_finished(self, translated_transcript, translation_key)",
-              "start_line": 843,
-              "end_line": 895,
+              "start_line": 848,
+              "end_line": 900,
               "doc": "Handle successful translation results."
             },
             {
               "name": "_on_translation_cancelled",
               "sig": "_on_translation_cancelled(self, results, translation_key)",
-              "start_line": 897,
-              "end_line": 909,
+              "start_line": 902,
+              "end_line": 914,
               "doc": "Handle translation worker cancellation."
             },
             {
               "name": "_on_translation_error",
               "sig": "_on_translation_error(self, error_message)",
-              "start_line": 911,
-              "end_line": 945,
+              "start_line": 916,
+              "end_line": 950,
               "doc": "Handle translation worker failures."
             },
             {
               "name": "_on_translation_thread_finished",
               "sig": "_on_translation_thread_finished(self)",
-              "start_line": 947,
-              "end_line": 950,
+              "start_line": 952,
+              "end_line": 955,
               "doc": "Clean up thread reference."
             },
             {
               "name": "_translation_thread_finished",
               "sig": "_translation_thread_finished(self)",
-              "start_line": 952,
-              "end_line": 954,
+              "start_line": 957,
+              "end_line": 959,
               "doc": "Alias for _on_translation_thread_finished."
             }
           ]

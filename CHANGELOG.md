@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.11.11
+- **Fix Manage Models Controls Staying Disabled After Translation Model Download (`translation.py`, `model_management.py`)**:
+  - Cleared `self.translation_process`, `self.translation_thread`, and `self.translation_worker` **before** invoking `proc._rtvs_callback(...)` in `_launch_translation_process()`'s `finished` handler so `ModelCleanupDialog.refresh_models()` immediately sees `busy == False` and re-enables all model action buttons and `Remove` checkboxes after an OPUS-MT download finishes.
+  - Added fallback callback notification when `_launch_translation_process()` fails to start after async environment setup, immediate busy-state refresh on translation model install start/failure, and proper `stop_translation_worker()` cleanup when cancelling a translation model download in `cancel_model_installation()`.
+
 ## v3.11.10
 - **Fix WeSpeaker ResNet34 Diarization Model Install & Manage Models Detection (`model_install_workers.py`)**:
   - Replaced the broken HuggingFace download + silent `except Exception: pass` in `DiarizationModelInstallWorker.run()` with the real WeSpeaker ResNet34 ONNX download (`wespeakerruntime.hub.Hub.get_model_by_lang("en")` with streaming atomic fallback to `~/.wespeaker/en/model.onnx`) and post-download `is_diarization_model_available()` verification so **Manage Models** never reports *"Model Ready"* when the `.onnx` file is missing.

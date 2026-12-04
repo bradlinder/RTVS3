@@ -24,7 +24,7 @@ except ImportError:
         from prs_shared import INTERNAL_APP_ID, make_dialog_maximizable, PROJECT_VERSION
     except Exception:
         INTERNAL_APP_ID = "RadioTVStorySegmenter"
-        PROJECT_VERSION = "3.11.10"
+        PROJECT_VERSION = "3.11.11"
         def make_dialog_maximizable(dlg): pass
 
 logger = logging.getLogger(__name__)
