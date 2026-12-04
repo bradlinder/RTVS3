@@ -434,13 +434,108 @@ class DiagnosticExportPipelineMixin:
             if not win_cancelled:
                 raise AssertionError("win.extract_media did not propagate cancellation")
 
+            # 5. Verify WAV project ID3 tag serialization, presets, and MP3 CHAP/CTOC round-trip
+            from id3_editor import (
+                build_mp3_export_id3_tags,
+                get_project_id3_tags,
+                read_id3_tags,
+                set_project_id3_tags,
+                write_id3_tags,
+            )
+            from id3_tags import (
+                apply_id3_preset_to_tags,
+                build_chapters_from_stories,
+                delete_id3_preset,
+                load_id3_presets,
+                save_id3_preset,
+            )
+
+            win.project_metadata = {}
+            win.is_dirty = False
+            cover_stub = b"\xff\xd8\xff\xe0\x00\x10JFIF"
+            saved_ser = set_project_id3_tags(
+                win,
+                {
+                    "title": "Morning Dispatch",
+                    "artist": "Host A",
+                    "album": "Daily News",
+                    "year": "2026",
+                    "track": "1/1",
+                    "genre": "News",
+                    "publisher": "WXYZ",
+                    "composer": "Producer B",
+                    "comment": "Full WAV source broadcast",
+                    "cover_bytes": cover_stub,
+                    "cover_mime": "image/jpeg",
+                },
+            )
+            assert "cover_b64" in saved_ser and win.is_dirty is True
+            restored_tags = get_project_id3_tags(win)
+            assert restored_tags["title"] == "Morning Dispatch"
+            assert restored_tags["cover_bytes"] == cover_stub
+
+            full_merged = build_mp3_export_id3_tags(
+                restored_tags, fallback_title="fallback", fallback_album="fallback_alb", is_story_clip=False
+            )
+            assert full_merged["title"] == "Morning Dispatch" and full_merged["album"] == "Daily News"
+            story_merged = build_mp3_export_id3_tags(
+                restored_tags,
+                fallback_title="City Budget",
+                fallback_artist="Reporter X",
+                fallback_album="fallback_alb",
+                fallback_track="2/4",
+                is_story_clip=True,
+            )
+            assert story_merged["title"] == "City Budget"
+            assert story_merged["track"] == "2/4"
+            assert story_merged["artist"] == "Host A"
+            assert story_merged["album"] == "Daily News"
+            assert story_merged["cover_bytes"] == cover_stub
+
+            presets_file = tmp_path / "id3_presets.json"
+            saved_preset = save_id3_preset("Morning Show", restored_tags, presets_path=presets_file)
+            assert saved_preset["artist"] == "Host A" and saved_preset["album"] == "Daily News"
+            assert saved_preset["title"] == ""
+            assert saved_preset["cover_bytes"] == cover_stub
+            loaded_presets = load_id3_presets(presets_path=presets_file)
+            assert "Morning Show" in loaded_presets and loaded_presets["Morning Show"]["publisher"] == "WXYZ"
+            ep_tags = {"title": "Episode 42", "year": "2026", "track": "42/100", "artist": ""}
+            applied = apply_id3_preset_to_tags(ep_tags, loaded_presets["Morning Show"])
+            assert applied["title"] == "Episode 42" and applied["year"] == "2026" and applied["track"] == "42/100"
+            assert applied["artist"] == "Host A" and applied["album"] == "Daily News" and applied["cover_bytes"] == cover_stub
+            assert delete_id3_preset("Morning Show", presets_path=presets_file) is True
+            assert load_id3_presets(presets_path=presets_file) == {}
+
+            story_chapters = build_chapters_from_stories(
+                [
+                    {"title": "Intro Headlines", "start": 0.0, "end": 45.5},
+                    {"title": "City Budget Debate", "start": 45.5, "end": 120.0},
+                ],
+                total_duration_sec=120.0,
+            )
+            assert len(story_chapters) == 2 and story_chapters[0]["start_ms"] == 0 and story_chapters[1]["end_ms"] == 120000
+            dummy_mp3 = tmp_path / "wav_exported_as.mp3"
+            dummy_mp3.write_bytes(b"\xff\xfb\x90\x00" + b"\x00" * 512)
+            write_id3_tags(str(dummy_mp3), full_merged, chapters=story_chapters)
+            read_back = read_id3_tags(str(dummy_mp3))
+            assert read_back["title"] == "Morning Dispatch"
+            assert read_back["artist"] == "Host A"
+            assert read_back["album"] == "Daily News"
+            assert read_back["genre"] == "News"
+            assert read_back["publisher"] == "WXYZ"
+            assert read_back["cover_bytes"] == cover_stub
+            assert len(read_back["chapters"]) == 2
+            assert read_back["chapters"][0]["title"] == "Intro Headlines"
+            assert read_back["chapters"][1]["title"] == "City Budget Debate"
+            assert read_back["chapters"][1]["start_ms"] == 45500
+
             # Verify no leaked processes in process_lifecycle registry
             active_procs = get_all_processes()
             if active_procs:
                 raise AssertionError(f"Process registry leaked subprocesses after export: {active_procs}")
 
         item.status = "PASS"
-        item.message = "Audio export non-blocking polling, process registry tracking, and cancel_check user abortion handling fully verified"
+        item.message = "Audio export non-blocking polling, ID3 presets, and MP3 CHAP/CTOC chapters fully verified"
 
     def _test_modal_dialog_maximizable_import_integrity(self, item: DiagnosticItem):
         modules_to_check = [

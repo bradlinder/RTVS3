@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.11.9
+- **Stable Maintenance Backports & ID3/MP3 Export Enhancements (`export/timeline.py`, `export/audio.py`, `ui_window_helpers.py`, `transcript_editor.py`, `comment_widgets.py`, `id3_tags.py`, `id3_editor.py`, `export/dialog.py`, `export_story_pipeline.py`, `ui_menus.py`)**:
+  - **REAPER `.rpp` Non-WAV/MP3 Source Decoding (`export/timeline.py`)**: Mapped `.m4a`, `.mp4`, `.aac`, `.m4v`, `.mov`, `.mkv`, `.webm`, `.avi`, and `.wma` to `<SOURCE VIDEO`, `.opus` to `<SOURCE OPUS`, and `.ogg`/`.oga` to `<SOURCE VORBIS` so REAPER decodes non-WAV/MP3 exports cleanly.
+  - **Audio Export Container-Mismatch Guard (`export/audio.py`)**: Guarded the FFmpeg `-c copy` fast path in `export_audio_track()` so stream-copy only runs when the output container matches the source and not exporting video to an audio-only extension.
+  - **High-Contrast Adaptive Transcript I-Beam Cursor (`ui_window_helpers.py`, `transcript_editor.py`)**: Added `get_adaptive_ibeam_cursor()` so the transcript I-beam cursor renders with a bright off-white (Dark Mode) or vivid yellow (High Contrast) core and dark outline while preserving the native I-beam in Light Mode.
+  - **Comments Sidebar Transient Card Overlap Fix (`comment_widgets.py`)**: Called `w.hide()` and `w.setParent(None)` immediately before `w.deleteLater()` in `CommentsPanel.set_comments()`.
+  - **Project-Level ID3 Tag Editor, MP3 Export Transcode, Show Presets & MP3 Chapters (`id3_tags.py`, `id3_editor.py`, `export/dialog.py`, `export_story_pipeline.py`, `ui_menus.py`)**: Enabled project-level ID3v2 tag editing and persistence for non-MP3 sources, added `Original` / `MP3 (.mp3)` export format selection with automatic ID3 embedding on full-episode MP3 exports, added reusable `id3_presets.json` show presets, and added optional **Embed MP3 Chapters** (`CHAP`/`CTOC`) markers on full-episode MP3 exports.
+
 ## v3.11.8
 - **Clear Transcript Search on Media & Project Load (`media_batch.py`, `project_lifecycle.py`)**:
   - Cleared `transcript_search_input` (along with its match badge and search highlights) inside `load_media_file()` and `load_project_file(..., preserve_media=True)` so previous search terms never persist when loading new media or starting a new project.

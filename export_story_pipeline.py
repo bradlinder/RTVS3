@@ -310,7 +310,8 @@ class ExportStoryPipelineMixin:
                     if hasattr(self, "log_activity"):
                         self.log_activity(f"[WARNING] Skipped empty media clip for story {idx} (end <= start).", mark_dirty=False)
                 else:
-                    media_file = media_out / f"{story_base}{audio_file.suffix.lower()}"
+                    media_ext = ".mp3" if str(options.get("media_export_format") or "original").lower().strip() == "mp3" else audio_file.suffix.lower()
+                    media_file = media_out / f"{story_base}{media_ext}"
                     apply_fades = bool(options.get("apply_audio_fades", True))
                     f_in = getattr(story, "fade_in", 0.0) if apply_fades else 0.0
                     f_out = getattr(story, "fade_out", 0.0) if apply_fades else 0.0
@@ -322,28 +323,6 @@ class ExportStoryPipelineMixin:
                                 self.log_activity("[EXPORT] Export operation stopped by user.")
                             return False
                         raise
-
-                    # Embed ID3 tags if exported media is MP3
-                    if media_file.suffix.lower() == ".mp3" and media_file.is_file():
-                        try:
-                            import datetime
-                            from id3_editor import write_id3_tags
-                            st_title = getattr(story, "title", "") or getattr(story, "suggestion", "") or f"Story {idx}"
-                            st_spk = getattr(story, "speaker", "") or getattr(story, "speaker_label", "") or ""
-                            write_id3_tags(
-                                str(media_file),
-                                {
-                                    "title": st_title,
-                                    "artist": st_spk,
-                                    "album": base,
-                                    "track": str(idx),
-                                    "year": str(datetime.datetime.now().year),
-                                    "composer": "Radio & TV Segmenter",
-                                },
-                            )
-                        except Exception as id3_exc:
-                            if hasattr(self, "log_activity"):
-                                self.log_activity(f"[WARNING] ID3 tagging skipped for '{media_file.name}': {id3_exc}", mark_dirty=False)
 
         if export_daw:
             self._export_daw_interchange_files(
@@ -908,7 +887,8 @@ class ExportStoryPipelineMixin:
             if formats.get("media"):
                 if not audio_file:
                     raise RuntimeError("Media export is unavailable because this project has no imported media file.")
-                media_file = media_out / f"{base}{audio_file.suffix.lower()}"
+                media_ext = ".mp3" if str(options.get("media_export_format") or "original").lower().strip() == "mp3" else audio_file.suffix.lower()
+                media_file = media_out / f"{base}{media_ext}"
                 cancel_chk = lambda: bool(getattr(self, "export_cancelled", False) or (progress_dialog and progress_dialog.wasCanceled()))
                 dur = float(getattr(self, "duration", 0.0) or getattr(self, "audio_duration", 0.0) or 0.0)
                 if dur <= 0.0:
@@ -921,6 +901,19 @@ class ExportStoryPipelineMixin:
                             self.log_activity("[EXPORT] Export operation stopped by user.")
                         return False
                     raise
+
+                if media_file.suffix.lower() == ".mp3":
+                    from id3_tags import apply_mp3_export_id3_tags, build_chapters_from_stories
+                    mp3_chaps = build_chapters_from_stories(getattr(self, "stories", None), dur) if options.get("embed_mp3_chapters") else None
+                    apply_mp3_export_id3_tags(
+                        media_file,
+                        self,
+                        fallback_title=base,
+                        fallback_album=base,
+                        is_story_clip=False,
+                        chapters=mp3_chaps,
+                        log_cb=getattr(self, "log_activity", None),
+                    )
 
             self._export_daw_interchange_files(
                 formats,

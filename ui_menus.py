@@ -569,7 +569,7 @@ class UiMenusMixin:
         self.manage_plugins_action.triggered.connect(self.open_plugins_manager)
         tools_menu.addAction(self.manage_plugins_action)
 
-        self.id3_editor_action = QAction("ID3 &Tag Editor (MP3)...", self)
+        self.id3_editor_action = QAction("ID3 &Tag Editor...", self)
         self.id3_editor_action.setShortcut(platform_seq("Ctrl+Shift+I"))
         self.id3_editor_action.triggered.connect(lambda: self.open_id3_tag_editor())
         tools_menu.addAction(self.id3_editor_action)

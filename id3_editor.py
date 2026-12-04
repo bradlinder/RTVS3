@@ -6,14 +6,12 @@ Uses mutagen if available, with a complete pure-Python ID3v2.3 parser and writer
 
 from __future__ import annotations
 
-import os
-import re
-import sys
+import datetime
 from pathlib import Path
 from typing import Dict, Any, Optional
 
-from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QPixmap, QImage, QCursor
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QDialog,
     QVBoxLayout,
@@ -25,354 +23,85 @@ from PySide6.QtWidgets import (
     QPushButton,
     QLabel,
     QFileDialog,
+    QInputDialog,
     QMessageBox,
     QGroupBox,
-    QFrame,
     QWidget,
-    QApplication,
 )
 
 from core_utils import make_dialog_maximizable
-
-# Optional mutagen import
-try:
-    import mutagen
-    from mutagen.mp3 import MP3
-    from mutagen.id3 import (
-        ID3,
-        TIT2,
-        TPE1,
-        TALB,
-        TDRC,
-        TYER,
-        TRCK,
-        TCON,
-        TPUB,
-        TCOM,
-        COMM,
-        APIC,
-        ID3NoHeaderError,
-    )
-    HAS_MUTAGEN = True
-except ImportError:
-    HAS_MUTAGEN = False
-
-
-def _encode_synchsafe(size: int) -> bytes:
-    """Encode an integer as a 4-byte ID3v2 synchsafe integer (7 bits per byte)."""
-    b1 = (size >> 21) & 0x7F
-    b2 = (size >> 14) & 0x7F
-    b3 = (size >> 7) & 0x7F
-    b4 = size & 0x7F
-    return bytes([b1, b2, b3, b4])
-
-
-def _decode_synchsafe(data: bytes) -> int:
-    """Decode a 4-byte synchsafe integer."""
-    if len(data) < 4:
-        return 0
-    return (data[0] << 21) | (data[1] << 14) | (data[2] << 7) | data[3]
-
-
-def read_id3_tags(file_path: str) -> Dict[str, Any]:
-    """Reads ID3 tag metadata from an MP3 file.
-    
-    Returns a dictionary with keys:
-    - title, artist, album, year, track, genre, publisher, composer, comment
-    - cover_bytes (bytes | None), cover_mime (str)
-    """
-    path = Path(file_path)
-    tags: Dict[str, Any] = {
-        "title": "",
-        "artist": "",
-        "album": "",
-        "year": "",
-        "track": "",
-        "genre": "",
-        "publisher": "",
-        "composer": "",
-        "comment": "",
-        "cover_bytes": None,
-        "cover_mime": "image/jpeg",
-    }
-
-    if not path.is_file():
-        return tags
-
-    if HAS_MUTAGEN:
-        try:
-            audio = ID3(str(path))
-            tags["title"] = str(audio.get("TIT2", ""))
-            tags["artist"] = str(audio.get("TPE1", ""))
-            tags["album"] = str(audio.get("TALB", ""))
-            
-            # Year can be in TDRC or TYER
-            year_frame = audio.get("TDRC") or audio.get("TYER")
-            tags["year"] = str(year_frame) if year_frame else ""
-            
-            tags["track"] = str(audio.get("TRCK", ""))
-            tags["genre"] = str(audio.get("TCON", ""))
-            tags["publisher"] = str(audio.get("TPUB", ""))
-            tags["composer"] = str(audio.get("TCOM", ""))
-
-            # Comment
-            comm_frames = audio.getall("COMM")
-            if comm_frames:
-                tags["comment"] = str(comm_frames[0].text[0]) if comm_frames[0].text else ""
-
-            # Cover Art
-            apic_frames = audio.getall("APIC")
-            if apic_frames:
-                tags["cover_bytes"] = apic_frames[0].data
-                tags["cover_mime"] = apic_frames[0].mime
-            return tags
-        except Exception:
-            pass  # Fall through to pure-Python parser if mutagen fails
-
-    # Pure-Python ID3v2 Parser Fallback
-    try:
-        with open(path, "rb") as f:
-            header = f.read(10)
-            if len(header) < 10 or not header.startswith(b"ID3"):
-                return tags
-
-            version_major = header[3]
-            tag_size = _decode_synchsafe(header[6:10])
-            tag_data = f.read(tag_size)
-
-            offset = 0
-            while offset + 10 <= len(tag_data):
-                frame_id = tag_data[offset:offset+4].decode("latin1", errors="ignore")
-                if not frame_id.strip("\x00"):
-                    break
-
-                if version_major == 4:
-                    frame_size = _decode_synchsafe(tag_data[offset+4:offset+8])
-                else:
-                    frame_size = int.from_bytes(tag_data[offset+4:offset+8], "big")
-
-                if frame_size <= 0 or offset + 10 + frame_size > len(tag_data):
-                    break
-
-                frame_payload = tag_data[offset+10 : offset+10+frame_size]
-                offset += 10 + frame_size
-
-                # Parse text frame payload
-                if frame_id in ("TIT2", "TPE1", "TALB", "TYER", "TDRC", "TRCK", "TCON", "TPUB", "TCOM"):
-                    if len(frame_payload) > 1:
-                        enc = frame_payload[0]
-                        payload_bytes = frame_payload[1:]
-                        if enc == 0:
-                            val = payload_bytes.decode("latin1", errors="ignore").rstrip("\x00")
-                        elif enc == 1:
-                            val = payload_bytes.decode("utf-16", errors="ignore").rstrip("\x00")
-                        elif enc == 2:
-                            val = payload_bytes.decode("utf-16-be", errors="ignore").rstrip("\x00")
-                        else:
-                            val = payload_bytes.decode("utf-8", errors="ignore").rstrip("\x00")
-
-                        field_map = {
-                            "TIT2": "title",
-                            "TPE1": "artist",
-                            "TALB": "album",
-                            "TYER": "year",
-                            "TDRC": "year",
-                            "TRCK": "track",
-                            "TCON": "genre",
-                            "TPUB": "publisher",
-                            "TCOM": "composer",
-                        }
-                        if field_map.get(frame_id):
-                            tags[field_map[frame_id]] = val
-
-                elif frame_id == "COMM":
-                    if len(frame_payload) > 4:
-                        enc = frame_payload[0]
-                        comm_data = frame_payload[4:]  # Skip 3-byte lang
-                        # Split by null terminator (desc)
-                        parts = comm_data.split(b"\x00", 1)
-                        comm_text_bytes = parts[-1] if len(parts) > 1 else comm_data
-                        if enc == 0:
-                            tags["comment"] = comm_text_bytes.decode("latin1", errors="ignore").rstrip("\x00")
-                        elif enc == 1:
-                            tags["comment"] = comm_text_bytes.decode("utf-16", errors="ignore").rstrip("\x00")
-                        else:
-                            tags["comment"] = comm_text_bytes.decode("utf-8", errors="ignore").rstrip("\x00")
-
-                elif frame_id == "APIC":
-                    if len(frame_payload) > 2:
-                        enc = frame_payload[0]
-                        apic_sub = frame_payload[1:]
-                        # Find MIME type null byte
-                        null_idx = apic_sub.find(b"\x00")
-                        if null_idx > 0:
-                            mime = apic_sub[:null_idx].decode("latin1", errors="ignore")
-                            rest = apic_sub[null_idx+1:]
-                            if len(rest) > 1:
-                                # Skip picture_type (1 byte) + description (terminated by null)
-                                rest_sub = rest[1:]
-                                desc_null = rest_sub.find(b"\x00")
-                                if desc_null >= 0:
-                                    img_data = rest_sub[desc_null+1:]
-                                    tags["cover_bytes"] = img_data
-                                    tags["cover_mime"] = mime or "image/jpeg"
-    except Exception:
-        pass
-
-    return tags
-
-
-def write_id3_tags(file_path: str, tags: Dict[str, Any]) -> None:
-    """Writes or updates ID3v2 tags in an MP3 file."""
-    path = Path(file_path)
-    if not path.is_file():
-        raise FileNotFoundError(f"File not found: {file_path}")
-
-    if HAS_MUTAGEN:
-        try:
-            try:
-                audio = ID3(str(path))
-            except ID3NoHeaderError:
-                audio = ID3()
-
-            audio.delete(str(path))  # Replace with clean tags
-
-            if tags.get("title"):
-                audio.add(TIT2(encoding=3, text=str(tags["title"])))
-            if tags.get("artist"):
-                audio.add(TPE1(encoding=3, text=str(tags["artist"])))
-            if tags.get("album"):
-                audio.add(TALB(encoding=3, text=str(tags["album"])))
-            if tags.get("year"):
-                audio.add(TDRC(encoding=3, text=str(tags["year"])))
-            if tags.get("track"):
-                audio.add(TRCK(encoding=3, text=str(tags["track"])))
-            if tags.get("genre"):
-                audio.add(TCON(encoding=3, text=str(tags["genre"])))
-            if tags.get("publisher"):
-                audio.add(TPUB(encoding=3, text=str(tags["publisher"])))
-            if tags.get("composer"):
-                audio.add(TCOM(encoding=3, text=str(tags["composer"])))
-            if tags.get("comment"):
-                audio.add(COMM(encoding=3, lang="eng", desc="", text=str(tags["comment"])))
-
-            if tags.get("cover_bytes"):
-                audio.add(
-                    APIC(
-                        encoding=0,
-                        mime=tags.get("cover_mime", "image/jpeg"),
-                        type=3,  # Cover Front
-                        desc="Cover",
-                        data=tags["cover_bytes"],
-                    )
-                )
-
-            audio.save(str(path), v2_version=3)
-            return
-        except Exception as exc:
-            print(f"[ID3] mutagen write warning: {exc}, using pure-Python writer")
-
-    # Pure-Python ID3v2.3 Writer Fallback (streaming + atomic replace + valid UTF-16 BOM)
-    audio_offset = 0
-    with open(path, "rb") as f:
-        hdr = f.read(10)
-        if hdr.startswith(b"ID3") and len(hdr) >= 10:
-            tag_size = _decode_synchsafe(hdr[6:10])
-            audio_offset = 10 + tag_size
-
-    # Build ID3v2.3 frames
-    frame_blocks = []
-
-    def _build_text_frame(frame_id: str, text_val: str) -> bytes:
-        if not text_val:
-            return b""
-        payload = b"\x01" + text_val.encode("utf-16")
-        fid = frame_id.encode("latin1")
-        fsize = len(payload).to_bytes(4, "big")
-        flags = b"\x00\x00"
-        return fid + fsize + flags + payload
-
-    for fid, key in [
-        ("TIT2", "title"),
-        ("TPE1", "artist"),
-        ("TALB", "album"),
-        ("TYER", "year"),
-        ("TRCK", "track"),
-        ("TCON", "genre"),
-        ("TPUB", "publisher"),
-        ("TCOM", "composer"),
-    ]:
-        val = str(tags.get(key, "")).strip()
-        if val:
-            frame_blocks.append(_build_text_frame(fid, val))
-
-    if tags.get("comment"):
-        comm_val = str(tags["comment"]).strip()
-        if comm_val:
-            payload = b"\x01eng\x00\x00" + comm_val.encode("utf-16")
-            fsize = len(payload).to_bytes(4, "big")
-            frame_blocks.append(b"COMM" + fsize + b"\x00\x00" + payload)
-
-    if tags.get("cover_bytes"):
-        img_bytes = tags["cover_bytes"]
-        mime = (tags.get("cover_mime") or "image/jpeg").encode("latin1") + b"\x00"
-        payload = b"\x00" + mime + b"\x03\x00" + img_bytes
-        fsize = len(payload).to_bytes(4, "big")
-        frame_blocks.append(b"APIC" + fsize + b"\x00\x00" + payload)
-
-    frames_data = b"".join(frame_blocks)
-    synch_size = _encode_synchsafe(len(frames_data))
-    header = b"ID3\x03\x00\x00" + synch_size
-
-    tmp_path = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-    try:
-        with open(path, "rb") as src_f, open(tmp_path, "wb") as dst_f:
-            dst_f.write(header)
-            dst_f.write(frames_data)
-            src_f.seek(audio_offset)
-            while True:
-                chunk = src_f.read(1024 * 1024)
-                if not chunk:
-                    break
-                dst_f.write(chunk)
-            dst_f.flush()
-            try:
-                os.fsync(dst_f.fileno())
-            except OSError:
-                pass
-        from core_utils import safe_replace
-        safe_replace(tmp_path, path)
-    finally:
-        tmp_path.unlink(missing_ok=True)
+from id3_tags import (
+    HAS_MUTAGEN,
+    _decode_synchsafe,
+    _encode_synchsafe,
+    apply_id3_preset_to_tags,
+    build_chapters_from_assembly_project,
+    build_chapters_from_stories,
+    build_mp3_export_id3_tags,
+    delete_id3_preset,
+    deserialize_id3_tags_from_project,
+    empty_id3_tags,
+    get_id3_presets_path,
+    get_project_id3_tags,
+    has_any_id3_tags,
+    is_story_builder_active as _is_story_builder_active,
+    load_id3_presets,
+    normalize_id3_chapters,
+    read_id3_tags,
+    save_id3_preset,
+    serialize_id3_tags_for_project,
+    set_project_id3_tags,
+    write_id3_tags,
+)
 
 
 class ID3TagEditorDialog(QDialog):
-    """PySide6 GUI Dialog for viewing, editing, auto-filling, and saving ID3 tags on MP3 files."""
+    """PySide6 GUI Dialog for viewing, editing, auto-filling, and saving ID3 tags for MP3 files and WAV/project exports."""
 
-    def __init__(self, parent: Optional[QWidget] = None, mp3_path: Optional[str] = None):
+    def __init__(
+        self,
+        parent: Optional[QWidget] = None,
+        mp3_path: Optional[str] = None,
+        *,
+        assembly_project: Any = None,
+    ):
         super().__init__(parent)
         self.main_window = parent
+        self._assembly_project = assembly_project
         self.mp3_path = mp3_path or ""
+        self._project_mode: bool = False
+        self._loaded_chapters: list = []
         self.cover_bytes: Optional[bytes] = None
         self.cover_mime: str = "image/jpeg"
 
-        self.setWindowTitle("ID3 Tag Editor (MP3) — Radio & TV Segmenter")
+        self.setWindowTitle("ID3 Tag Editor — Radio & TV Segmenter")
         self.setMinimumWidth(560)
-        self.resize(620, 640)
+        self.resize(620, 700)
         make_dialog_maximizable(self)
 
         self._build_ui()
+        self._refresh_presets_combo()
 
-        # If a path was passed or active audio is an MP3, auto-load
-        if self.mp3_path and Path(self.mp3_path).is_file():
+        # Auto-load: explicit MP3 path -> Story Builder project -> active MP3 or non-MP3 (e.g. WAV) project
+        if self.mp3_path and Path(self.mp3_path).is_file() and self.mp3_path.lower().endswith(".mp3"):
+            self._project_mode = False
             self.path_edit.setText(str(Path(self.mp3_path).resolve()))
             self.load_tags_from_file()
+        elif self._assembly_project is not None or _is_story_builder_active(self.main_window):
+            self._enter_project_export_mode()
         elif self.main_window and hasattr(self.main_window, "audio_file") and self.main_window.audio_file:
             cand = str(self.main_window.audio_file)
             if cand.lower().endswith(".mp3") and Path(cand).is_file():
+                self._project_mode = False
                 self.mp3_path = cand
                 self.path_edit.setText(str(Path(cand).resolve()))
                 self.load_tags_from_file()
+            else:
+                self._enter_project_export_mode()
+        elif self.main_window is not None:
+            self._enter_project_export_mode()
+
+        self._sync_mode_ui()
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
@@ -384,14 +113,14 @@ class ID3TagEditorDialog(QDialog):
         header_lbl.setStyleSheet("font-size: 15px; font-weight: bold;")
         layout.addWidget(header_lbl)
 
-        # File Selector Row
-        file_box = QGroupBox("Selected MP3 File")
+        # File / Project Target Selector Row
+        file_box = QGroupBox("Target Audio / Project")
         file_layout = QHBoxLayout(file_box)
         file_layout.setContentsMargins(10, 10, 10, 10)
         file_layout.setSpacing(8)
 
         self.path_edit = QLineEdit()
-        self.path_edit.setPlaceholderText("Select an MP3 file to view or edit ID3 tags...")
+        self.path_edit.setPlaceholderText("Select an MP3 file or edit tags for project MP3 export...")
         self.path_edit.setReadOnly(True)
         file_layout.addWidget(self.path_edit, 1)
 
@@ -399,13 +128,41 @@ class ID3TagEditorDialog(QDialog):
         browse_btn.clicked.connect(self._browse_mp3)
         file_layout.addWidget(browse_btn)
 
-        if self.main_window and hasattr(self.main_window, "audio_file") and self.main_window.audio_file:
-            load_active_btn = QPushButton("Use Active Audio")
-            load_active_btn.setToolTip("Load current active audio file from workspace")
+        if self._assembly_project is not None or self.main_window is not None:
+            load_active_btn = QPushButton("Use Active Project")
+            load_active_btn.setToolTip("Load active audio file or project MP3 export tags")
             load_active_btn.clicked.connect(self._load_active_audio)
             file_layout.addWidget(load_active_btn)
 
         layout.addWidget(file_box)
+
+        # Reusable Show Presets Row
+        preset_box = QGroupBox("Show Preset", self)
+        preset_layout = QHBoxLayout(preset_box)
+        preset_layout.setContentsMargins(10, 8, 10, 8)
+        preset_layout.setSpacing(8)
+
+        self.preset_combo = QComboBox(preset_box)
+        self.preset_combo.setToolTip("Apply recurring show metadata (artist, album, genre, publisher, composer, comments, and cover art)")
+        self.preset_combo.currentIndexChanged.connect(self._sync_preset_buttons)
+        preset_layout.addWidget(self.preset_combo, 1)
+
+        self.apply_preset_btn = QPushButton("Apply", preset_box)
+        self.apply_preset_btn.setToolTip("Apply the selected Show Preset while preserving the current episode title, year, and track")
+        self.apply_preset_btn.clicked.connect(self._apply_selected_preset)
+        preset_layout.addWidget(self.apply_preset_btn)
+
+        self.save_preset_btn = QPushButton("Save Preset...", preset_box)
+        self.save_preset_btn.setToolTip("Save current show fields and cover art as a reusable Show Preset")
+        self.save_preset_btn.clicked.connect(self._save_current_as_preset)
+        preset_layout.addWidget(self.save_preset_btn)
+
+        self.delete_preset_btn = QPushButton("Delete", preset_box)
+        self.delete_preset_btn.setToolTip("Delete the selected Show Preset")
+        self.delete_preset_btn.clicked.connect(self._delete_selected_preset)
+        preset_layout.addWidget(self.delete_preset_btn)
+
+        layout.addWidget(preset_box)
 
         # Tag Form Fields
         form_box = QGroupBox("ID3v2 Metadata Fields")
@@ -529,6 +286,86 @@ class ID3TagEditorDialog(QDialog):
 
         layout.addLayout(btn_row)
 
+    def _sync_mode_ui(self):
+        if self._project_mode:
+            self.save_btn.setText("Save Project ID3 Tags")
+            self.save_btn.setToolTip("Save these ID3 tags to the project so they are applied automatically when exporting the full episode as MP3")
+        else:
+            self.save_btn.setText("Save ID3 Tags")
+            self.save_btn.setToolTip("Write these ID3v2 tags directly to the selected MP3 file")
+
+    def _apply_tags_to_form(self, tags: Dict[str, Any]) -> None:
+        self.title_edit.setText(str(tags.get("title", "") or ""))
+        self.artist_edit.setText(str(tags.get("artist", "") or ""))
+        self.album_edit.setText(str(tags.get("album", "") or ""))
+        self.year_edit.setText(str(tags.get("year", "") or ""))
+        self.track_edit.setText(str(tags.get("track", "") or ""))
+
+        genre = str(tags.get("genre", "") or "")
+        if genre:
+            idx = self.genre_combo.findText(genre)
+            if idx >= 0:
+                self.genre_combo.setCurrentIndex(idx)
+            else:
+                self.genre_combo.setCurrentText(genre)
+
+        self.pub_edit.setText(str(tags.get("publisher", "") or ""))
+        self.composer_edit.setText(str(tags.get("composer", "") or ""))
+        self.comment_edit.setPlainText(str(tags.get("comment", "") or ""))
+
+        self.cover_bytes = tags.get("cover_bytes")
+        self.cover_mime = tags.get("cover_mime") or "image/jpeg"
+        self._update_art_preview()
+
+    def _collect_tags_from_form(self) -> Dict[str, Any]:
+        return {
+            "title": self.title_edit.text().strip(),
+            "artist": self.artist_edit.text().strip(),
+            "album": self.album_edit.text().strip(),
+            "year": self.year_edit.text().strip(),
+            "track": self.track_edit.text().strip(),
+            "genre": self.genre_combo.currentText().strip(),
+            "publisher": self.pub_edit.text().strip(),
+            "composer": self.composer_edit.text().strip(),
+            "comment": self.comment_edit.toPlainText().strip(),
+            "cover_bytes": self.cover_bytes,
+            "cover_mime": self.cover_mime,
+        }
+
+    def _enter_project_export_mode(self) -> None:
+        """Load project-level ID3 tags for non-MP3 sources (e.g. WAV) or Story Builder exports."""
+        self._project_mode = True
+        self.mp3_path = ""
+
+        if self._assembly_project is not None:
+            proj_label = str(getattr(self._assembly_project, "title", "") or "Story Builder").strip()
+            self.path_edit.setText(f"{proj_label} (Project ID3 tags — applied when exporting as MP3)")
+            saved = deserialize_id3_tags_from_project(getattr(self._assembly_project, "id3_tags", None))
+        elif _is_story_builder_active(self.main_window):
+            ws = getattr(self.main_window, "story_builder_workspace", None)
+            proj = ws.get_project() if (ws is not None and hasattr(ws, "get_project")) else None
+            proj_label = str(getattr(proj, "title", "") or "Story Builder").strip()
+            self.path_edit.setText(f"{proj_label} (Project ID3 tags — applied when exporting as MP3)")
+            saved = get_project_id3_tags(self.main_window)
+        else:
+            audio_file = getattr(self.main_window, "audio_file", None) if self.main_window else None
+            src_name = Path(audio_file).name if audio_file else "Active Project"
+            self.path_edit.setText(f"{src_name} (Project ID3 tags — applied to full-episode MP3 export)")
+            saved = get_project_id3_tags(self.main_window)
+
+        if has_any_id3_tags(saved):
+            self._apply_tags_to_form(saved)
+            self.status_lbl.setText("Loaded saved project ID3 tags (applied automatically on full-episode MP3 export).")
+            self.status_lbl.setStyleSheet("font-size: 12px; color: #2e7d32; font-weight: bold;")
+        else:
+            self._autofill_from_project(silent=True)
+            self.status_lbl.setText(
+                "Populated for project MP3 export. Click 'Save Project ID3 Tags' to apply on full-episode MP3 export."
+            )
+            self.status_lbl.setStyleSheet("font-size: 12px; color: #1976d2; font-weight: bold;")
+
+        self._sync_mode_ui()
+
     def _browse_mp3(self):
         file_path, _ = QFileDialog.getOpenFileName(
             self,
@@ -537,53 +374,112 @@ class ID3TagEditorDialog(QDialog):
             "MP3 Audio Files (*.mp3);;All Files (*.*)",
         )
         if file_path:
+            self._project_mode = False
             self.mp3_path = file_path
             self.path_edit.setText(str(Path(file_path).resolve()))
             self.load_tags_from_file()
+            self._sync_mode_ui()
 
     def _load_active_audio(self):
+        if self._assembly_project is not None or _is_story_builder_active(self.main_window):
+            self._enter_project_export_mode()
+            return
         if self.main_window and hasattr(self.main_window, "audio_file") and self.main_window.audio_file:
             path_str = str(self.main_window.audio_file)
-            if not path_str.lower().endswith(".mp3"):
-                QMessageBox.information(
-                    self,
-                    "Non-MP3 Active Audio",
-                    f"The active audio file '{Path(path_str).name}' is not an MP3 file.\n\n"
-                    "ID3 tags are supported on MP3 files. Please select or export an MP3 file.",
-                )
+            if path_str.lower().endswith(".mp3") and Path(path_str).is_file():
+                self._project_mode = False
+                self.mp3_path = path_str
+                self.path_edit.setText(str(Path(path_str).resolve()))
+                self.load_tags_from_file()
+                self._sync_mode_ui()
                 return
-            self.mp3_path = path_str
-            self.path_edit.setText(str(Path(path_str).resolve()))
-            self.load_tags_from_file()
+        self._enter_project_export_mode()
+
+    def _refresh_presets_combo(self, select_name: str = "") -> None:
+        presets = load_id3_presets()
+        self.preset_combo.blockSignals(True)
+        self.preset_combo.clear()
+        self.preset_combo.addItem("Select a show preset...", "")
+        for name in presets.keys():
+            self.preset_combo.addItem(name, name)
+        if select_name:
+            idx = self.preset_combo.findData(select_name)
+            if idx >= 0:
+                self.preset_combo.setCurrentIndex(idx)
+        self.preset_combo.blockSignals(False)
+        self._sync_preset_buttons()
+
+    def _sync_preset_buttons(self) -> None:
+        has_sel = bool(self.preset_combo.currentData())
+        self.apply_preset_btn.setEnabled(has_sel)
+        self.delete_preset_btn.setEnabled(has_sel)
+
+    def _apply_selected_preset(self) -> None:
+        preset_name = str(self.preset_combo.currentData() or "").strip()
+        if not preset_name:
+            return
+        presets = load_id3_presets()
+        preset_tags = presets.get(preset_name)
+        if not preset_tags:
+            return
+        merged = apply_id3_preset_to_tags(self._collect_tags_from_form(), preset_tags)
+        self._apply_tags_to_form(merged)
+        self.status_lbl.setText(f"Applied show preset: {preset_name} (episode title, year, and track preserved)")
+        self.status_lbl.setStyleSheet("font-size: 12px; color: #1976d2; font-weight: bold;")
+
+    def _save_current_as_preset(self) -> None:
+        default_name = (
+            str(self.preset_combo.currentData() or "").strip()
+            or self.album_edit.text().strip()
+            or self.pub_edit.text().strip()
+        )
+        name, ok = QInputDialog.getText(
+            self,
+            "Save Show Preset",
+            "Enter a name for this reusable ID3 Show Preset:",
+            text=default_name,
+        )
+        if not ok:
+            return
+        clean_name = str(name or "").strip()
+        if not clean_name:
+            QMessageBox.warning(self, "Invalid Name", "Please enter a non-empty preset name.")
+            return
+        try:
+            save_id3_preset(clean_name, self._collect_tags_from_form())
+            self._refresh_presets_combo(select_name=clean_name)
+            self.status_lbl.setText(f"Saved show preset: {clean_name}")
+            self.status_lbl.setStyleSheet("font-size: 12px; color: #2e7d32; font-weight: bold;")
+        except Exception as exc:
+            QMessageBox.critical(self, "Preset Error", f"Failed to save show preset:\n{exc}")
+
+    def _delete_selected_preset(self) -> None:
+        preset_name = str(self.preset_combo.currentData() or "").strip()
+        if not preset_name:
+            return
+        reply = QMessageBox.question(
+            self,
+            "Delete Show Preset",
+            f"Delete the show preset '{preset_name}'?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        )
+        if reply != QMessageBox.StandardButton.Yes:
+            return
+        if delete_id3_preset(preset_name):
+            self._refresh_presets_combo()
+            self.status_lbl.setText(f"Deleted show preset: {preset_name}")
+            self.status_lbl.setStyleSheet("font-size: 12px; color: #555;")
 
     def load_tags_from_file(self):
         if not self.mp3_path or not Path(self.mp3_path).is_file():
             return
 
         tags = read_id3_tags(self.mp3_path)
-        self.title_edit.setText(tags.get("title", ""))
-        self.artist_edit.setText(tags.get("artist", ""))
-        self.album_edit.setText(tags.get("album", ""))
-        self.year_edit.setText(tags.get("year", ""))
-        self.track_edit.setText(tags.get("track", ""))
+        self._loaded_chapters = list(tags.get("chapters") or [])
+        self._apply_tags_to_form(tags)
 
-        genre = tags.get("genre", "")
-        if genre:
-            idx = self.genre_combo.findText(genre)
-            if idx >= 0:
-                self.genre_combo.setCurrentIndex(idx)
-            else:
-                self.genre_combo.setCurrentText(genre)
-
-        self.pub_edit.setText(tags.get("publisher", ""))
-        self.composer_edit.setText(tags.get("composer", ""))
-        self.comment_edit.setPlainText(tags.get("comment", ""))
-
-        self.cover_bytes = tags.get("cover_bytes")
-        self.cover_mime = tags.get("cover_mime") or "image/jpeg"
-        self._update_art_preview()
-
-        self.status_lbl.setText(f"✓ Loaded tags from: {Path(self.mp3_path).name}")
+        chap_note = f" ({len(self._loaded_chapters)} chapters)" if self._loaded_chapters else ""
+        self.status_lbl.setText(f"Loaded tags from: {Path(self.mp3_path).name}{chap_note}")
         self.status_lbl.setStyleSheet("font-size: 12px; color: #2e7d32; font-weight: bold;")
 
     def _update_art_preview(self):
@@ -622,7 +518,7 @@ class ID3TagEditorDialog(QDialog):
                     self.cover_mime = "image/jpeg"
 
                 self._update_art_preview()
-                self.status_lbl.setText("✓ New cover art selected (unsaved)")
+                self.status_lbl.setText("New cover art selected (unsaved)")
             except Exception as exc:
                 QMessageBox.warning(self, "Image Error", f"Failed to load image:\n{exc}")
 
@@ -631,16 +527,41 @@ class ID3TagEditorDialog(QDialog):
         self._update_art_preview()
         self.status_lbl.setText("Cover art removed (unsaved)")
 
-    def _autofill_from_project(self):
-        if not self.main_window:
-            return
-
-        import datetime
+    def _autofill_from_project(self, silent: bool = False):
         now_year = str(datetime.datetime.now().year)
         self.year_edit.setText(now_year)
         self.composer_edit.setText("Radio & TV Segmenter")
 
-        # Project name or media name
+        # Story Builder project autofill
+        asm_proj = self._assembly_project
+        if asm_proj is None and _is_story_builder_active(self.main_window):
+            ws = getattr(self.main_window, "story_builder_workspace", None)
+            if ws is not None and hasattr(ws, "get_project"):
+                asm_proj = ws.get_project()
+
+        if asm_proj is not None:
+            proj_title = str(getattr(asm_proj, "title", "") or "").strip()
+            if proj_title:
+                self.title_edit.setText(proj_title)
+                self.album_edit.setText(proj_title)
+            speakers = sorted(
+                {
+                    str(getattr(c, "speaker", "") or "").strip()
+                    for c in (getattr(asm_proj, "clips", None) or [])
+                    if str(getattr(c, "speaker", "") or "").strip().lower() not in ("", "unknown", "speaker")
+                }
+            )
+            if speakers:
+                self.artist_edit.setText(", ".join(speakers))
+            if not silent:
+                self.status_lbl.setText("Auto-filled metadata from Story Builder project.")
+                self.status_lbl.setStyleSheet("font-size: 12px; color: #1976d2; font-weight: bold;")
+            return
+
+        if not self.main_window:
+            return
+
+        # Standard project name or media name
         proj_name = ""
         if hasattr(self.main_window, "project_file") and self.main_window.project_file:
             proj_name = Path(self.main_window.project_file).stem
@@ -677,34 +598,42 @@ class ID3TagEditorDialog(QDialog):
             if len(stories) > 5:
                 summary_lines.append(f"... and {len(stories)-5} more stories.")
             self.comment_edit.setPlainText("\n".join(summary_lines))
-        elif proj_name and not self.title_edit.text():
+        elif proj_name:
             self.title_edit.setText(proj_name)
 
-        self.status_lbl.setText("Auto-filled metadata from active project!")
-        self.status_lbl.setStyleSheet("font-size: 12px; color: #1976d2; font-weight: bold;")
+        if not silent:
+            self.status_lbl.setText("Auto-filled metadata from active project.")
+            self.status_lbl.setStyleSheet("font-size: 12px; color: #1976d2; font-weight: bold;")
 
     def save_tags(self):
-        if not self.mp3_path or not Path(self.mp3_path).is_file():
-            QMessageBox.warning(self, "Invalid File", "Please select a valid MP3 file before saving tags.")
+        tags = self._collect_tags_from_form()
+
+        if self._project_mode:
+            set_project_id3_tags(self.main_window, tags, assembly_project=self._assembly_project)
+            self.status_lbl.setText("Saved project ID3 tags (will be applied automatically on MP3 export).")
+            self.status_lbl.setStyleSheet("font-size: 13px; color: #2e7d32; font-weight: bold;")
+            QMessageBox.information(
+                self,
+                "Project ID3 Tags Saved",
+                "ID3v2 tags have been saved to this project and will be applied automatically when you export as MP3.",
+            )
             return
 
-        tags = {
-            "title": self.title_edit.text().strip(),
-            "artist": self.artist_edit.text().strip(),
-            "album": self.album_edit.text().strip(),
-            "year": self.year_edit.text().strip(),
-            "track": self.track_edit.text().strip(),
-            "genre": self.genre_combo.currentText().strip(),
-            "publisher": self.pub_edit.text().strip(),
-            "composer": self.composer_edit.text().strip(),
-            "comment": self.comment_edit.toPlainText().strip(),
-            "cover_bytes": self.cover_bytes,
-            "cover_mime": self.cover_mime,
-        }
+        if not self.mp3_path or not Path(self.mp3_path).is_file():
+            QMessageBox.warning(self, "Invalid File", "Please select a valid MP3 file or use active project tags before saving.")
+            return
 
         try:
-            write_id3_tags(self.mp3_path, tags)
-            self.status_lbl.setText(f"✓ Successfully saved ID3 tags to: {Path(self.mp3_path).name}")
+            write_id3_tags(self.mp3_path, tags, chapters=self._loaded_chapters or None)
+            # Also sync to project metadata when editing the active project's MP3 file
+            active_audio = getattr(self.main_window, "audio_file", None) if self.main_window else None
+            if active_audio:
+                try:
+                    if Path(active_audio).resolve() == Path(self.mp3_path).resolve():
+                        set_project_id3_tags(self.main_window, tags)
+                except OSError:
+                    pass
+            self.status_lbl.setText(f"Successfully saved ID3 tags to: {Path(self.mp3_path).name}")
             self.status_lbl.setStyleSheet("font-size: 13px; color: #2e7d32; font-weight: bold;")
             QMessageBox.information(
                 self,

@@ -65,6 +65,9 @@ class InteractiveTranscriptEdit(TranscriptContextMenuMixin, TranscriptFormatting
     def dropEvent(self, event):
         ...
 
+    def _apply_adaptive_text_cursor(self):
+        ...
+
     def apply_theme_style(self, mode):
         ...
 
