@@ -14,11 +14,29 @@ Provides production-grade timeline formatting and sequence project generators fo
 from __future__ import annotations
 
 import os
+import urllib.parse
 import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from export.subtitles import generate_cue_content
+
+
+def _sanitize_line_token(text: str) -> str:
+    """Sanitize a single-line DAW label/path for quoted .rpp/.edl tokens."""
+    return str(text or "").replace("\r", " ").replace("\n", " ").replace('"', "'").strip()
+
+
+def _file_uri(media_filename: str) -> str:
+    """Build a percent-encoded RFC 3986 file:/// URI for XML/AAF interchange."""
+    raw = str(media_filename or "audio.wav").strip()
+    name = Path(raw).name or "audio.wav"
+    if os.path.isabs(raw):
+        try:
+            return Path(raw).as_uri()
+        except Exception:
+            pass
+    return "file:///" + urllib.parse.quote(name, safe="/:@-._~")
 
 
 def _xml_escape(text: str) -> str:
@@ -274,7 +292,7 @@ def _build_reaper_track_block(
         start = clip["start"]
         end = clip["end"]
         length = max(0.001, end - start)
-        title = clip["title"].replace('"', "'")
+        title = _sanitize_line_token(clip["title"])
         item_guid = f"{{{str(uuid.uuid4()).upper()}}}"
         mute_val = 1 if clip.get("is_muted") else 0
         f_in = clip.get("fade_in", 0.0)
@@ -452,7 +470,7 @@ def generate_reaper_project(
         s_start = _get_story_start(s)
         s_end = _get_story_end(s, s_start)
         s_title = str(getattr(s, "title", "") if not isinstance(s, dict) else s.get("title", "")).strip() or f"Story {i}"
-        clean_s_title = s_title.replace('"', "'")
+        clean_s_title = _sanitize_line_token(s_title)
         c_hex = RTVS_STORY_PALETTE[(i - 1) % len(RTVS_STORY_PALETTE)]
         c_val = reaper_color_from_hex(c_hex)
         region_guid = f"{{{str(uuid.uuid4()).upper()}}}"
@@ -477,8 +495,8 @@ def generate_samplitude_edl(
 ) -> str:
     """Generate a standard Magix Samplitude EDL (v1.5) broadcast edit decision list."""
     clips = build_timeline_clips(stories, total_duration, unselected_audio_mode, apply_fades, scope=scope, all_stories=all_stories)
-    clean_proj_title = (project_title or "Segmented Project").replace('"', "'")
-    media_name_only = Path(media_filename or "audio.wav").name
+    clean_proj_title = _sanitize_line_token(project_title or "Segmented Project")
+    media_name_only = _sanitize_line_token(Path(media_filename or "audio.wav").name)
 
     lines: List[str] = [
         '"Samplitude EDL File Version 1.5"',
@@ -494,7 +512,7 @@ def generate_samplitude_edl(
         start = clip["start"]
         end = clip["end"]
         dur = max(0.0, end - start)
-        title = clip["title"].replace('"', "'")
+        title = _sanitize_line_token(clip["title"])
 
         src_in_tc = format_edl_timestamp(start)
         src_out_tc = format_edl_timestamp(end)
@@ -585,7 +603,7 @@ def generate_fcp7_xml(
                 f'            <mute>{mute_str}</mute>',
                 '            <file id="file-1">',
                 f'              <name>{media_name}</name>',
-                f'              <pathurl>{media_name}</pathurl>',
+                f'              <pathurl>{_xml_escape(_file_uri(media_filename))}</pathurl>',
                 '              <rate>',
                 f'                <timebase>{timebase}</timebase>',
                 '                <ntsc>FALSE</ntsc>',
@@ -635,7 +653,7 @@ def generate_fcpxml(
         '<fcpxml version="1.9">',
         '  <resources>',
         '    <format id="r1" name="FFVideoFormatRateUndefined" frameDuration="1/30s"/>',
-        f'    <asset id="r2" name="{media_name}" src="file://{media_name}" hasAudio="1" audioSources="1" audioChannels="2" audioRate="{int(sample_rate)}"/>',
+        f'    <asset id="r2" name="{media_name}" src="{_xml_escape(_file_uri(media_filename))}" hasAudio="1" audioSources="1" audioChannels="2" audioRate="{int(sample_rate)}"/>',
         '  </resources>',
         '  <library>',
         f'    <event name="{clean_title}">',
@@ -732,7 +750,7 @@ def generate_aaf_interchange(
         '        </CompositionMob>',
         f'        <MasterMob id="{master_mob_id}">',
         f'          <Name>{media_name}</Name>',
-        f'          <NetworkLocator url="{media_name}"/>',
+        f'          <NetworkLocator url="{_xml_escape(_file_uri(media_filename))}"/>',
         '        </MasterMob>',
         '      </Mob>',
         '    </ContentStorage>',

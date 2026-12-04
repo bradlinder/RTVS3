@@ -421,7 +421,15 @@ class VideoThumbnailWorker(QObject):
         def _drain_stderr():
             try:
                 if process.stderr is not None:
-                    stderr_chunks.append(process.stderr.read() or "")
+                    kept = 0
+                    while True:
+                        chunk = process.stderr.read(8192)
+                        if not chunk:
+                            break
+                        stderr_chunks.append(chunk)
+                        kept += len(chunk)
+                        while kept > 32768 and len(stderr_chunks) > 1:
+                            kept -= len(stderr_chunks.pop(0))
             except Exception:
                 pass
 

@@ -94,10 +94,7 @@ def _robust_urlretrieve(url: str, destination: Path, timeout: float = 45.0) -> N
     except Exception:
         pass
     if ssl_ctx is None:
-        try:
-            ssl_ctx = ssl.create_default_context()
-        except Exception:
-            ssl_ctx = ssl._create_unverified_context()
+        ssl_ctx = ssl.create_default_context()
 
     req = urllib.request.Request(url, headers={"User-Agent": "Radio-TV-Story-Segmenter-RuntimeManager"})
     try:
@@ -566,8 +563,9 @@ class RuntimeManager:
         try:
             for p in python_dir.rglob(target_name):
                 if p.is_file():
-                    p_parts = [part.lower() for part in p.parts]
-                    if "scripts" in p_parts or "_env" in str(p):
+                    rel_p = p.relative_to(python_dir)
+                    p_parts = [part.lower() for part in rel_p.parts]
+                    if "scripts" in p_parts or "_env" in str(rel_p):
                         continue
                     candidates.append(p)
         except Exception:

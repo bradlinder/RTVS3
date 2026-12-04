@@ -1323,6 +1323,8 @@ class UnifiedExportDialog(QDialog):
         self.cb_milliseconds.setChecked(str(settings.value("export_opt_include_milliseconds", str(getattr(self.main_window, "show_milliseconds", False)))).lower() in {"1", "true", "yes"})
         self.cb_milliseconds.setEnabled(self.cb_timestamps.isChecked())
         self.cb_notes.setChecked(str(settings.value("export_opt_include_notes", "true")).lower() in {"1", "true", "yes"})
+        if hasattr(self, "cb_highlights") and self.cb_highlights is not None:
+            self.cb_highlights.setChecked(str(settings.value("export_opt_include_highlights", "true")).lower() in {"1", "true", "yes"})
         src_code = self.main_window.source_language_code() if hasattr(self.main_window, "source_language_code") else "en"
         if src_code == "es":
             if self.cb_es.isEnabled():
@@ -1408,6 +1410,8 @@ class UnifiedExportDialog(QDialog):
         settings.setValue("export_opt_include_timestamps", self.cb_timestamps.isChecked())
         settings.setValue("export_opt_include_milliseconds", self.cb_milliseconds.isChecked())
         settings.setValue("export_opt_include_notes", self.cb_notes.isChecked())
+        if hasattr(self, "cb_highlights") and self.cb_highlights is not None:
+            settings.setValue("export_opt_include_highlights", self.cb_highlights.isChecked())
         settings.setValue("export_opt_include_en", self.cb_en.isChecked())
         settings.setValue("export_opt_include_es", self.cb_es.isChecked())
 

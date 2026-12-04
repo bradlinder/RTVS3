@@ -2,10 +2,17 @@
 from __future__ import annotations
 from __future__ import annotations
 import os
+import urllib.parse
 import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from export.subtitles import generate_cue_content
+
+def _sanitize_line_token(text: str) -> str:
+    ...
+
+def _file_uri(media_filename: str) -> str:
+    ...
 
 def _xml_escape(text: str) -> str:
     ...

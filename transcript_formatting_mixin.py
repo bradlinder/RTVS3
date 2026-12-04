@@ -33,76 +33,74 @@ except ImportError:
 class TranscriptFormattingMixin:
     """Mixin for text formatting actions (bold, italic, underline, highlight, clear)."""
 
-    def toggle_bold(self):
+    def _apply_style_toggle(self, fmt: QTextCharFormat, word_key: str, enabled: bool, undo_label: str):
         cursor = self.textCursor()
-        fmt = QTextCharFormat()
-        curr_weight = self.fontWeight()
-        new_weight = QFont.Weight.Normal if curr_weight > QFont.Weight.Medium else QFont.Weight.Bold
-        fmt.setFontWeight(new_weight)
-        if cursor.hasSelection():
-            sel_start = cursor.selectionStart()
-            sel_end = cursor.selectionEnd()
-            cursor.mergeCharFormat(fmt)
-            cursor.setPosition(sel_start)
-            cursor.setPosition(sel_end, QTextCursor.MoveMode.KeepAnchor)
-            self.setTextCursor(cursor)
-        else:
-            self.mergeCurrentCharFormat(fmt)
+        main_win = self.window()
+        t_data = getattr(self, "transcript_data", None)
+        if not t_data and hasattr(main_win, "transcript"):
+            t_data = main_win.transcript
+        before_state = main_win._capture_project_state() if hasattr(main_win, "_capture_project_state") else None
+        if hasattr(main_win, "is_updating_transcript_view"):
+            main_win.is_updating_transcript_view = True
+        try:
+            if cursor.hasSelection():
+                sel_start = cursor.selectionStart()
+                sel_end = cursor.selectionEnd()
+                cursor.mergeCharFormat(fmt)
+                cursor.setPosition(sel_start)
+                cursor.setPosition(sel_end, QTextCursor.MoveMode.KeepAnchor)
+                self.setTextCursor(cursor)
+            else:
+                self.mergeCurrentCharFormat(fmt)
+
+            if t_data and isinstance(t_data, dict) and "segments" in t_data:
+                flat_words = []
+                for s_i, seg in enumerate(t_data["segments"]):
+                    words = seg.get("words", [])
+                    if words:
+                        for w_i, w in enumerate(words):
+                            flat_words.append({"seg_idx": s_i, "word_idx": w_i, "word_dict": w})
+                    else:
+                        flat_words.append({"seg_idx": s_i, "word_idx": -1, "word_dict": seg})
+                for f_i in self._get_target_word_indices_for_selection_or_cursor(flat_words):
+                    w_dict = flat_words[f_i]["word_dict"]
+                    if enabled:
+                        w_dict[word_key] = True
+                    else:
+                        w_dict.pop(word_key, None)
+        finally:
+            if hasattr(main_win, "is_updating_transcript_view"):
+                main_win.is_updating_transcript_view = False
+
+        if before_state and hasattr(main_win, "_commit_project_state_change"):
+            main_win._commit_project_state_change(before_state, undo_label)
         self.setFocus()
         if hasattr(self, "formatChanged"):
             self.formatChanged.emit()
+
+    def toggle_bold(self):
+        fmt = QTextCharFormat()
+        enable = not (self.fontWeight() > QFont.Weight.Medium)
+        fmt.setFontWeight(QFont.Weight.Bold if enable else QFont.Weight.Normal)
+        self._apply_style_toggle(fmt, "bold", enable, "Toggle Bold")
 
     def toggle_italic(self):
-        cursor = self.textCursor()
         fmt = QTextCharFormat()
-        fmt.setFontItalic(not self.fontItalic())
-        if cursor.hasSelection():
-            sel_start = cursor.selectionStart()
-            sel_end = cursor.selectionEnd()
-            cursor.mergeCharFormat(fmt)
-            cursor.setPosition(sel_start)
-            cursor.setPosition(sel_end, QTextCursor.MoveMode.KeepAnchor)
-            self.setTextCursor(cursor)
-        else:
-            self.mergeCurrentCharFormat(fmt)
-        self.setFocus()
-        if hasattr(self, "formatChanged"):
-            self.formatChanged.emit()
+        enable = not self.fontItalic()
+        fmt.setFontItalic(enable)
+        self._apply_style_toggle(fmt, "italic", enable, "Toggle Italic")
 
     def toggle_underline(self):
-        cursor = self.textCursor()
         fmt = QTextCharFormat()
-        fmt.setFontUnderline(not self.fontUnderline())
-        if cursor.hasSelection():
-            sel_start = cursor.selectionStart()
-            sel_end = cursor.selectionEnd()
-            cursor.mergeCharFormat(fmt)
-            cursor.setPosition(sel_start)
-            cursor.setPosition(sel_end, QTextCursor.MoveMode.KeepAnchor)
-            self.setTextCursor(cursor)
-        else:
-            self.mergeCurrentCharFormat(fmt)
-        self.setFocus()
-        if hasattr(self, "formatChanged"):
-            self.formatChanged.emit()
+        enable = not self.fontUnderline()
+        fmt.setFontUnderline(enable)
+        self._apply_style_toggle(fmt, "underline", enable, "Toggle Underline")
 
     def toggle_strikethrough(self):
-        cursor = self.textCursor()
         fmt = QTextCharFormat()
-        is_strike = self.currentCharFormat().fontStrikeOut()
-        fmt.setFontStrikeOut(not is_strike)
-        if cursor.hasSelection():
-            sel_start = cursor.selectionStart()
-            sel_end = cursor.selectionEnd()
-            cursor.mergeCharFormat(fmt)
-            cursor.setPosition(sel_start)
-            cursor.setPosition(sel_end, QTextCursor.MoveMode.KeepAnchor)
-            self.setTextCursor(cursor)
-        else:
-            self.mergeCurrentCharFormat(fmt)
-        self.setFocus()
-        if hasattr(self, "formatChanged"):
-            self.formatChanged.emit()
+        enable = not self.currentCharFormat().fontStrikeOut()
+        fmt.setFontStrikeOut(enable)
+        self._apply_style_toggle(fmt, "strikethrough", enable, "Toggle Strikethrough")
 
     def _get_target_word_indices_for_selection_or_cursor(self, flat_words):
         cursor = self.textCursor()
@@ -301,6 +299,9 @@ class TranscriptFormattingMixin:
     def clear_formatting(self):
         cursor = self.textCursor()
         main_win = self.window()
+        t_data = getattr(self, "transcript_data", None)
+        if not t_data and hasattr(main_win, "transcript"):
+            t_data = main_win.transcript
         before_state = main_win._capture_project_state() if hasattr(main_win, "_capture_project_state") else None
 
         fmt = QTextCharFormat()
@@ -310,15 +311,35 @@ class TranscriptFormattingMixin:
         fmt.setFontStrikeOut(False)
         fmt.setBackground(QBrush(Qt.BrushStyle.NoBrush))
         fmt.setForeground(QBrush(Qt.BrushStyle.NoBrush))
-        if cursor.hasSelection():
-            sel_start = cursor.selectionStart()
-            sel_end = cursor.selectionEnd()
-            cursor.setCharFormat(fmt)
-            cursor.setPosition(sel_start)
-            cursor.setPosition(sel_end, QTextCursor.MoveMode.KeepAnchor)
-            self.setTextCursor(cursor)
-        else:
-            self.setCurrentCharFormat(fmt)
+        if hasattr(main_win, "is_updating_transcript_view"):
+            main_win.is_updating_transcript_view = True
+        try:
+            if cursor.hasSelection():
+                sel_start = cursor.selectionStart()
+                sel_end = cursor.selectionEnd()
+                cursor.setCharFormat(fmt)
+                cursor.setPosition(sel_start)
+                cursor.setPosition(sel_end, QTextCursor.MoveMode.KeepAnchor)
+                self.setTextCursor(cursor)
+            else:
+                self.setCurrentCharFormat(fmt)
+
+            if t_data and isinstance(t_data, dict) and "segments" in t_data:
+                flat_words = []
+                for s_i, seg in enumerate(t_data["segments"]):
+                    words = seg.get("words", [])
+                    if words:
+                        for w_i, w in enumerate(words):
+                            flat_words.append({"seg_idx": s_i, "word_idx": w_i, "word_dict": w})
+                    else:
+                        flat_words.append({"seg_idx": s_i, "word_idx": -1, "word_dict": seg})
+                for f_i in self._get_target_word_indices_for_selection_or_cursor(flat_words):
+                    w_dict = flat_words[f_i]["word_dict"]
+                    for k in ("bold", "italic", "underline", "strikethrough", "highlight"):
+                        w_dict.pop(k, None)
+        finally:
+            if hasattr(main_win, "is_updating_transcript_view"):
+                main_win.is_updating_transcript_view = False
 
         if before_state and hasattr(main_win, "_commit_project_state_change"):
             main_win._commit_project_state_change(before_state, "Clear Formatting")
@@ -326,6 +347,8 @@ class TranscriptFormattingMixin:
         self.setFocus()
         if hasattr(self, "formatChanged"):
             self.formatChanged.emit()
+        if hasattr(self, "update_extra_selections"):
+            self.update_extra_selections()
 
     def get_current_formatting(self):
         fmt = self.currentCharFormat()

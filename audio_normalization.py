@@ -120,7 +120,21 @@ def probe_media_duration_seconds(media_path: str | Path, timeout: float = 6.0) -
         stdout, _ = proc.communicate(timeout=timeout)
         val = float(stdout.strip())
         return val if val > 0.0 else None
+    except subprocess.TimeoutExpired:
+        if proc is not None:
+            try:
+                proc.kill()
+                proc.wait(timeout=5)
+            except Exception:
+                pass
+        return None
     except Exception:
+        if proc is not None and proc.poll() is None:
+            try:
+                proc.kill()
+                proc.wait(timeout=5)
+            except Exception:
+                pass
         return None
     finally:
         if proc is not None:
@@ -251,6 +265,7 @@ def probe_media_loudness(
         if proc:
             try:
                 proc.kill()
+                proc.wait(timeout=5)
             except Exception:
                 pass
         return LoudnessReport(

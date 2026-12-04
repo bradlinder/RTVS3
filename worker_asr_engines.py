@@ -453,12 +453,14 @@ def transcribe_parakeet_onnx(audio_file, model_name="parakeet-onnx", detected_la
         with wave.open(str(norm_wav), "rb") as wf:
             framerate = wf.getframerate()
             nframes = wf.getnframes()
-            audio_bytes = wf.readframes(nframes)
             channels = wf.getnchannels()
             width = wf.getsampwidth()
+            if framerate != 16000 or channels != 1 or width != 2:
+                raise RuntimeError(
+                    f"Normalized audio has unexpected format: {framerate} Hz, {channels} channel(s), {width * 8}-bit."
+                )
             duration_sec = max(0.1, nframes / float(framerate))
-        if framerate != 16000 or channels != 1 or width != 2:
-            raise RuntimeError(f"Normalized audio has unexpected format: {framerate} Hz, {channels} channel(s), {width * 8}-bit.")
+            audio_bytes = wf.readframes(nframes)
         samples = np.frombuffer(audio_bytes, dtype=np.int16).astype(np.float32) / 32768.0
 
         if "fastconformer-es" in str(model_name).lower():

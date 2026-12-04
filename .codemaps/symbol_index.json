@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-04 15:57:49",
+  "generated_at": "2026-12-04 16:04:04",
   "total_files": 241,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 770,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.30-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.31-beta",
       "exports": null,
       "classes": [
         {
@@ -1776,7 +1776,7 @@
     },
     "assembly/exporter.py": {
       "path": "assembly/exporter.py",
-      "lines": 609,
+      "lines": 634,
       "summary": "assembly/exporter.py \u2014 Headless Story Builder Multi-Track DAW, Rough-Cut Audio & Script Exporter.",
       "exports": null,
       "classes": [],
@@ -1811,72 +1811,72 @@
         },
         {
           "name": "export_assembly_rough_cut_audio",
-          "sig": "export_assembly_rough_cut_audio(project, output_path, *, base_dir, ffmpeg_exe, audio_format, normalize_loudness, target_lufs, embed_chapters)",
+          "sig": "export_assembly_rough_cut_audio(project, output_path, *, base_dir, ffmpeg_exe, audio_format, normalize_loudness, target_lufs, embed_chapters, timeout, cancel_check)",
           "start_line": 163,
-          "end_line": 224,
+          "end_line": 249,
           "doc": "Render a stitched rough-cut WAV or MP3 file from all playable clips."
         },
         {
           "name": "_rpp_escape",
           "sig": "_rpp_escape(text)",
-          "start_line": 230,
-          "end_line": 231,
+          "start_line": 255,
+          "end_line": 256,
           "doc": ""
         },
         {
           "name": "_reaper_source_type",
           "sig": "_reaper_source_type(src_path)",
-          "start_line": 234,
-          "end_line": 249,
+          "start_line": 259,
+          "end_line": 274,
           "doc": "Map audio/video file extension to Cockos REAPER `<SOURCE ...>` block type."
         },
         {
           "name": "_speaker_track_name",
           "sig": "_speaker_track_name(clip)",
-          "start_line": 252,
-          "end_line": 257,
+          "start_line": 277,
+          "end_line": 282,
           "doc": "Return the DAW/NLE track name for a clip: Nat Sound, speaker name, or track role."
         },
         {
           "name": "export_assembly_reaper_rpp",
           "sig": "export_assembly_reaper_rpp(project, output_path, *, base_dir)",
-          "start_line": 260,
-          "end_line": 327,
+          "start_line": 285,
+          "end_line": 352,
           "doc": "Export a non-destructive multi-track REAPER `.rpp` grouped by speaker (no empty tracks)."
         },
         {
           "name": "export_assembly_edl",
           "sig": "export_assembly_edl(project, output_path, *, base_dir)",
-          "start_line": 333,
-          "end_line": 370,
+          "start_line": 358,
+          "end_line": 395,
           "doc": "Export a CMX 3600 `.edl` referencing full original source media."
         },
         {
           "name": "export_assembly_fcpxml",
           "sig": "export_assembly_fcpxml(project, output_path, *, base_dir)",
-          "start_line": 376,
-          "end_line": 453,
+          "start_line": 401,
+          "end_line": 478,
           "doc": "Export a non-destructive multi-track FCPXML 1.9 timeline grouped by Track Role."
         },
         {
           "name": "format_broadcast_script_lines",
           "sig": "format_broadcast_script_lines(project, base_dir)",
-          "start_line": 459,
-          "end_line": 482,
+          "start_line": 484,
+          "end_line": 507,
           "doc": "Build clean broadcast script lines for printable DOCX/PDF/TXT export."
         },
         {
           "name": "export_assembly_script_docx",
           "sig": "export_assembly_script_docx(project, output_path, *, base_dir)",
-          "start_line": 485,
-          "end_line": 560,
+          "start_line": 510,
+          "end_line": 585,
           "doc": "Export a formatted printable broadcast script `.docx` with emphasis formatting and native Word comments."
         },
         {
           "name": "export_assembly_script_pdf",
           "sig": "export_assembly_script_pdf(project, output_path, *, base_dir)",
-          "start_line": 563,
-          "end_line": 609,
+          "start_line": 588,
+          "end_line": 634,
           "doc": "Export a formatted printable broadcast script `.pdf` preserving emphasis formatting and producer notes."
         }
       ]
@@ -4210,7 +4210,7 @@
     },
     "audio_normalization.py": {
       "path": "audio_normalization.py",
-      "lines": 477,
+      "lines": 492,
       "summary": "Radio & TV Story Segmenter \u2014 Audio Loudness Probing & Normalization Engine.",
       "exports": null,
       "classes": [
@@ -4250,35 +4250,35 @@
           "name": "probe_media_duration_seconds",
           "sig": "probe_media_duration_seconds(media_path, timeout)",
           "start_line": 98,
-          "end_line": 127,
+          "end_line": 141,
           "doc": "Fast probe of total media duration in seconds via ffprobe."
         },
         {
           "name": "probe_media_loudness",
           "sig": "probe_media_loudness(media_path, target_lufs, quiet_threshold_lufs, quiet_threshold_dbfs, timeout)",
-          "start_line": 130,
-          "end_line": 269,
+          "start_line": 144,
+          "end_line": 284,
           "doc": "Measure loudness (LUFS), dynamic range (LRA), and peak (dBTP) of an audio/video file."
         },
         {
           "name": "normalize_audio_sidecar",
           "sig": "normalize_audio_sidecar(media_path, report, target_lufs, max_true_peak, quiet_threshold_lufs, quiet_threshold_dbfs, timeout, cache_dir_override)",
-          "start_line": 272,
-          "end_line": 388,
+          "start_line": 287,
+          "end_line": 403,
           "doc": "Non-destructively generate a normalized 16 kHz mono WAV sidecar."
         },
         {
           "name": "get_effective_audio_for_processing",
           "sig": "get_effective_audio_for_processing(media_path, settings_store, project_metadata, cache_dir_override)",
-          "start_line": 391,
-          "end_line": 470,
+          "start_line": 406,
+          "end_line": 485,
           "doc": "Return the audio path to feed into ASR or diarization."
         },
         {
           "name": "__getattr__",
           "sig": "__getattr__(name)",
-          "start_line": 473,
-          "end_line": 477,
+          "start_line": 488,
+          "end_line": 492,
           "doc": ""
         }
       ]
@@ -5021,7 +5021,7 @@
     },
     "bootstrap.py": {
       "path": "bootstrap.py",
-      "lines": 385,
+      "lines": 379,
       "summary": "Install-safe startup environment configuration for Radio & TV Segmenter.",
       "exports": null,
       "classes": [
@@ -5096,35 +5096,35 @@
           "name": "configure_ssl_certificates",
           "sig": "configure_ssl_certificates()",
           "start_line": 232,
-          "end_line": 264,
+          "end_line": 258,
           "doc": "Ensure HTTPS certificate verification works seamlessly across macOS, Linux, and Windows."
         },
         {
           "name": "configure_runtime_environment",
           "sig": "configure_runtime_environment()",
-          "start_line": 267,
-          "end_line": 290,
+          "start_line": 261,
+          "end_line": 284,
           "doc": "Prepare writable user data and model-cache locations before imports."
         },
         {
           "name": "ensure_sherpa_onnx_runtime",
           "sig": "ensure_sherpa_onnx_runtime()",
-          "start_line": 293,
-          "end_line": 349,
+          "start_line": 287,
+          "end_line": 343,
           "doc": "Make sure the Parakeet runtime is importable before the GUI starts."
         },
         {
           "name": "ensure_keyring_runtime",
           "sig": "ensure_keyring_runtime()",
-          "start_line": 351,
-          "end_line": 377,
+          "start_line": 345,
+          "end_line": 371,
           "doc": "Ensure keyring (and pywin32-ctypes on Windows) is installed for secure credential storage."
         },
         {
           "name": "check_and_install_core",
           "sig": "check_and_install_core()",
-          "start_line": 379,
-          "end_line": 382,
+          "start_line": 373,
+          "end_line": 376,
           "doc": "Backward-compatible startup dependency check."
         }
       ]
@@ -7552,7 +7552,7 @@
     },
     "export/audio.py": {
       "path": "export/audio.py",
-      "lines": 289,
+      "lines": 304,
       "summary": "Radio & TV Story Segmenter \u2014 Broadcast Audio Rendering & Stem Processing.",
       "exports": null,
       "classes": [],
@@ -7582,7 +7582,7 @@
           "name": "extract_audio_clip",
           "sig": "extract_audio_clip(source_media, start, end, output_file, timeout_sec, cancel_check)",
           "start_line": 269,
-          "end_line": 289,
+          "end_line": 304,
           "doc": "Extract an audio clip without filtering (fast helper)."
         }
       ]
@@ -7610,7 +7610,7 @@
     },
     "export/dialog.py": {
       "path": "export/dialog.py",
-      "lines": 1780,
+      "lines": 1784,
       "summary": "Unified Export Dialog for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -7620,7 +7620,7 @@
             "QDialog"
           ],
           "start_line": 64,
-          "end_line": 1780,
+          "end_line": 1784,
           "doc": "Unified Export Center supporting Local Files and dynamic plugin destinations.",
           "methods": [
             {
@@ -7795,91 +7795,91 @@
               "name": "_load_saved_options",
               "sig": "_load_saved_options(self)",
               "start_line": 1290,
-              "end_line": 1385,
+              "end_line": 1387,
               "doc": ""
             },
             {
               "name": "save_options_to_settings",
               "sig": "save_options_to_settings(self, as_default)",
-              "start_line": 1387,
-              "end_line": 1461,
+              "start_line": 1389,
+              "end_line": 1465,
               "doc": ""
             },
             {
               "name": "_handle_accept",
               "sig": "_handle_accept(self)",
-              "start_line": 1463,
-              "end_line": 1541,
+              "start_line": 1467,
+              "end_line": 1545,
               "doc": ""
             },
             {
               "name": "get_result",
               "sig": "get_result(self)",
-              "start_line": 1543,
-              "end_line": 1661,
+              "start_line": 1547,
+              "end_line": 1665,
               "doc": ""
             },
             {
               "name": "_persist_plugin_draft_states",
               "sig": "_persist_plugin_draft_states(self)",
-              "start_line": 1663,
-              "end_line": 1671,
+              "start_line": 1667,
+              "end_line": 1675,
               "doc": "Persist any unsaved plugin destination edits (such as WordPress post drafts) back to the project."
             },
             {
               "name": "toggle_float_mode",
               "sig": "toggle_float_mode(self, pinned)",
-              "start_line": 1673,
-              "end_line": 1689,
+              "start_line": 1677,
+              "end_line": 1693,
               "doc": "Toggle whether the non-modal floating window stays pinned on top of other windows."
             },
             {
               "name": "set_scope_and_destination",
               "sig": "set_scope_and_destination(self, scope, dest_id)",
-              "start_line": 1691,
-              "end_line": 1702,
+              "start_line": 1695,
+              "end_line": 1706,
               "doc": "Update export scope and active destination tab on an open modeless export window."
             },
             {
               "name": "refresh_from_main_window",
               "sig": "refresh_from_main_window(self)",
-              "start_line": 1704,
-              "end_line": 1727,
+              "start_line": 1708,
+              "end_line": 1731,
               "doc": "Synchronize post items, excerpts, and story lists from the main window without losing draft edits."
             },
             {
               "name": "_toggle_maximize",
               "sig": "_toggle_maximize(self)",
-              "start_line": 1729,
-              "end_line": 1737,
+              "start_line": 1733,
+              "end_line": 1741,
               "doc": ""
             },
             {
               "name": "changeEvent",
               "sig": "changeEvent(self, event)",
-              "start_line": 1739,
-              "end_line": 1750,
+              "start_line": 1743,
+              "end_line": 1754,
               "doc": ""
             },
             {
               "name": "_cleanup_embedded_plugin_tabs",
               "sig": "_cleanup_embedded_plugin_tabs(self)",
-              "start_line": 1752,
-              "end_line": 1770,
+              "start_line": 1756,
+              "end_line": 1774,
               "doc": "Persist draft edits and clean up embedded plugin tabs (timers/workers/temp files)."
             },
             {
               "name": "done",
               "sig": "done(self, r)",
-              "start_line": 1772,
-              "end_line": 1775,
+              "start_line": 1776,
+              "end_line": 1779,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 1777,
-              "end_line": 1780,
+              "start_line": 1781,
+              "end_line": 1784,
               "doc": "Persist draft edits and propagate close to embedded plugin tabs so workers/temp files clean up."
             }
           ]
@@ -8375,128 +8375,142 @@
     },
     "export/timeline.py": {
       "path": "export/timeline.py",
-      "lines": 878,
+      "lines": 896,
       "summary": "Multi-Platform Timeline and DAW Interchange Engine for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [],
       "functions": [
         {
+          "name": "_sanitize_line_token",
+          "sig": "_sanitize_line_token(text)",
+          "start_line": 25,
+          "end_line": 27,
+          "doc": "Sanitize a single-line DAW label/path for quoted .rpp/.edl tokens."
+        },
+        {
+          "name": "_file_uri",
+          "sig": "_file_uri(media_filename)",
+          "start_line": 30,
+          "end_line": 39,
+          "doc": "Build a percent-encoded RFC 3986 file:/// URI for XML/AAF interchange."
+        },
+        {
           "name": "_xml_escape",
           "sig": "_xml_escape(text)",
-          "start_line": 24,
-          "end_line": 35,
+          "start_line": 42,
+          "end_line": 53,
           "doc": "Escape special XML characters for well-formed interchange output."
         },
         {
           "name": "reaper_color_from_hex",
           "sig": "reaper_color_from_hex(hex_str)",
-          "start_line": 51,
-          "end_line": 62,
+          "start_line": 69,
+          "end_line": 80,
           "doc": "Convert #RRGGBB hex color to Cockos REAPER custom color integer (0x1000000 | 0x1RRGGBB)."
         },
         {
           "name": "_reaper_fade_curve_index",
           "sig": "_reaper_fade_curve_index(curve_name)",
-          "start_line": 65,
-          "end_line": 74,
+          "start_line": 83,
+          "end_line": 92,
           "doc": "Map RTVS fade curve name to Cockos REAPER native curve shape index."
         },
         {
           "name": "format_edl_timestamp",
           "sig": "format_edl_timestamp(seconds)",
-          "start_line": 77,
-          "end_line": 93,
+          "start_line": 95,
+          "end_line": 111,
           "doc": "Format seconds into standard Samplitude EDL timecode (HH:MM:SS:mmm)."
         },
         {
           "name": "_get_story_start",
           "sig": "_get_story_start(s)",
-          "start_line": 96,
-          "end_line": 101,
+          "start_line": 114,
+          "end_line": 119,
           "doc": ""
         },
         {
           "name": "_get_story_end",
           "sig": "_get_story_end(s, start_val)",
-          "start_line": 104,
-          "end_line": 109,
+          "start_line": 122,
+          "end_line": 127,
           "doc": ""
         },
         {
           "name": "build_timeline_clips",
           "sig": "build_timeline_clips(stories, total_duration, unselected_audio_mode, apply_fades, scope, all_stories)",
-          "start_line": 112,
-          "end_line": 239,
+          "start_line": 130,
+          "end_line": 257,
           "doc": "Build an ordered list of timeline clips, supporting Full Episode continuous splits and story cuts."
         },
         {
           "name": "_build_reaper_track_block",
           "sig": "_build_reaper_track_block(track_name, clips, source_type, media_name_only, main_win, reaper_include_notes, reaper_include_markers, reaper_marker_style, reaper_speaker_colors, precomputed_sentences)",
-          "start_line": 242,
-          "end_line": 351,
+          "start_line": 260,
+          "end_line": 369,
           "doc": "Generate a clean Cockos REAPER <TRACK block with media items, fades, colors, notes, markers, and source offsets."
         },
         {
           "name": "generate_reaper_project",
           "sig": "generate_reaper_project(stories, media_filename, project_title, apply_fades, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories, main_win, reaper_include_notes, reaper_include_markers, reaper_marker_style, reaper_speaker_colors)",
-          "start_line": 354,
-          "end_line": 463,
+          "start_line": 372,
+          "end_line": 481,
           "doc": "Generate a clean, warning-free Cockos REAPER project file (.rpp) with scope-aware tracks, fades, and regions."
         },
         {
           "name": "generate_samplitude_edl",
           "sig": "generate_samplitude_edl(stories, media_filename, project_title, sample_rate, apply_fades, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 466,
-          "end_line": 517,
+          "start_line": 484,
+          "end_line": 535,
           "doc": "Generate a standard Magix Samplitude EDL (v1.5) broadcast edit decision list."
         },
         {
           "name": "generate_fcp7_xml",
           "sig": "generate_fcp7_xml(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 520,
-          "end_line": 607,
+          "start_line": 538,
+          "end_line": 625,
           "doc": "Generate Final Cut Pro 7 XML (xmeml v5) interchange format for Premiere Pro and Audition."
         },
         {
           "name": "generate_fcpxml",
           "sig": "generate_fcpxml(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 614,
-          "end_line": 670,
+          "start_line": 632,
+          "end_line": 688,
           "doc": "Generate Apple Final Cut Pro X XML (.fcpxml) format for FCPX, DaVinci Resolve, and Logic Pro."
         },
         {
           "name": "generate_aaf_interchange",
           "sig": "generate_aaf_interchange(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 673,
-          "end_line": 743,
+          "start_line": 691,
+          "end_line": 761,
           "doc": "Generate Universal AAF XML Interchange format (.aaf) for Avid Media Composer and Pro Tools."
         },
         {
           "name": "generate_hindenburg_session",
           "sig": "generate_hindenburg_session(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, apply_fades, scope, all_stories)",
-          "start_line": 746,
-          "end_line": 823,
+          "start_line": 764,
+          "end_line": 841,
           "doc": "Generate a Hindenburg Broadcast Session (.nhx) for Hindenburg Journalist and Broadcaster."
         },
         {
           "name": "generate_audacity_labels",
           "sig": "generate_audacity_labels(stories, total_duration, unselected_audio_mode, scope, all_stories)",
-          "start_line": 826,
-          "end_line": 839,
+          "start_line": 844,
+          "end_line": 857,
           "doc": "Generate an Audacity Label Track (.txt) import file."
         },
         {
           "name": "generate_cue_sheet",
           "sig": "generate_cue_sheet(stories, media_filename, project_title, total_duration)",
-          "start_line": 842,
-          "end_line": 853,
+          "start_line": 860,
+          "end_line": 871,
           "doc": "Generate a standard Red Book Audio CD CUE sheet (.cue)."
         },
         {
           "name": "generate_daw_marker_csv",
           "sig": "generate_daw_marker_csv(stories, total_duration, unselected_audio_mode, scope, all_stories)",
-          "start_line": 856,
-          "end_line": 878,
+          "start_line": 874,
+          "end_line": 896,
           "doc": "Generate a Universal DAW & NLE Marker List (.csv) format."
         }
       ]
@@ -16566,7 +16580,7 @@
     },
     "project_state_mixin.py": {
       "path": "project_state_mixin.py",
-      "lines": 372,
+      "lines": 374,
       "summary": "Radio & TV Story Segmenter \u2014 Project State, Undo/Redo & Processing Progress Mixin.",
       "exports": null,
       "classes": [
@@ -16574,7 +16588,7 @@
           "name": "ProjectStateMixin",
           "bases": [],
           "start_line": 18,
-          "end_line": 372,
+          "end_line": 374,
           "doc": "Provides project state snapshotting, undo/redo state restoration, and progress tracking.",
           "methods": [
             {
@@ -16658,42 +16672,42 @@
               "name": "_restore_project_state_for_undo",
               "sig": "_restore_project_state_for_undo(self, state)",
               "start_line": 259,
-              "end_line": 307,
+              "end_line": 309,
               "doc": "Restore a complete editable project state without creating another undo entry."
             },
             {
               "name": "_commit_project_state_change",
               "sig": "_commit_project_state_change(self, before_state, description)",
-              "start_line": 309,
-              "end_line": 318,
+              "start_line": 311,
+              "end_line": 320,
               "doc": "Push a complete project-state undo command after a mutation."
             },
             {
               "name": "flush_pending_transcript_undo",
               "sig": "flush_pending_transcript_undo(self)",
-              "start_line": 320,
-              "end_line": 328,
+              "start_line": 322,
+              "end_line": 330,
               "doc": "Commit a pending grouped text edit before another project action or Ctrl+Z."
             },
             {
               "name": "mark_project_dirty",
               "sig": "mark_project_dirty(self, reason)",
-              "start_line": 330,
-              "end_line": 343,
+              "start_line": 332,
+              "end_line": 345,
               "doc": "Mark the current project as needing a save and refresh the UI state."
             },
             {
               "name": "update_window_title",
               "sig": "update_window_title(self)",
-              "start_line": 345,
-              "end_line": 359,
+              "start_line": 347,
+              "end_line": 361,
               "doc": ""
             },
             {
               "name": "is_project_empty",
               "sig": "is_project_empty(self)",
-              "start_line": 361,
-              "end_line": 372,
+              "start_line": 363,
+              "end_line": 374,
               "doc": "Returns True if the current workspace has no loaded audio, project file, transcript text, or stories."
             }
           ]
@@ -19352,162 +19366,162 @@
     },
     "runtime_manager.py": {
       "path": "runtime_manager.py",
-      "lines": 1000,
+      "lines": 998,
       "summary": "",
       "exports": null,
       "classes": [
         {
           "name": "RuntimeManager",
           "bases": [],
-          "start_line": 359,
-          "end_line": 1000,
+          "start_line": 356,
+          "end_line": 998,
           "doc": "Manages isolated Python virtual environments for ML features with auto-upgrade support.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, base_dir)",
-              "start_line": 362,
-              "end_line": 373,
+              "start_line": 359,
+              "end_line": 370,
               "doc": ""
             },
             {
               "name": "get_last_error",
               "sig": "get_last_error(self)",
-              "start_line": 375,
-              "end_line": 377,
+              "start_line": 372,
+              "end_line": 374,
               "doc": "Returns the most recent detailed error message from environment setup or execution."
             },
             {
               "name": "get_env_dir",
               "sig": "get_env_dir(self, feature_name)",
-              "start_line": 379,
-              "end_line": 380,
+              "start_line": 376,
+              "end_line": 377,
               "doc": ""
             },
             {
               "name": "get_manifest_path",
               "sig": "get_manifest_path(self, feature_name)",
-              "start_line": 382,
-              "end_line": 383,
+              "start_line": 379,
+              "end_line": 380,
               "doc": ""
             },
             {
               "name": "_get_raw_executable",
               "sig": "_get_raw_executable(self, feature_name)",
-              "start_line": 385,
-              "end_line": 389,
+              "start_line": 382,
+              "end_line": 386,
               "doc": ""
             },
             {
               "name": "get_executable",
               "sig": "get_executable(self, feature_name)",
-              "start_line": 391,
-              "end_line": 397,
+              "start_line": 388,
+              "end_line": 394,
               "doc": "Returns the path to the python executable inside the target feature environment if valid."
             },
             {
               "name": "resolve_target_python",
               "sig": "resolve_target_python(self, target_version)",
-              "start_line": 399,
-              "end_line": 431,
+              "start_line": 396,
+              "end_line": 428,
               "doc": "Finds a matching Python binary on the host system for building the environment."
             },
             {
               "name": "bundled_uv_path",
               "sig": "bundled_uv_path(self)",
-              "start_line": 434,
-              "end_line": 462,
+              "start_line": 431,
+              "end_line": 459,
               "doc": "Return the uv binary shipped with the application across Windows, macOS, and Linux, or None if unavailable."
             },
             {
               "name": "ensure_uv",
               "sig": "ensure_uv(self, progress_cb)",
-              "start_line": 464,
-              "end_line": 540,
+              "start_line": 461,
+              "end_line": 537,
               "doc": "Locates bundled or system uv, or automatically downloads standalone uv for the active OS/arch."
             },
             {
               "name": "_get_uv_env",
               "sig": "_get_uv_env(self)",
-              "start_line": 542,
-              "end_line": 556,
+              "start_line": 539,
+              "end_line": 553,
               "doc": "Constructs environment dictionary with managed Python directory for uv."
             },
             {
               "name": "_find_extracted_python",
               "sig": "_find_extracted_python(self, target_version)",
-              "start_line": 558,
-              "end_line": 587,
+              "start_line": 555,
+              "end_line": 585,
               "doc": "Scan managed python directory for a working extracted python binary."
             },
             {
               "name": "_download_standalone_python",
               "sig": "_download_standalone_python(self, target_version, progress_cb)",
-              "start_line": 589,
-              "end_line": 626,
+              "start_line": 587,
+              "end_line": 624,
               "doc": "Directly download and extract standalone CPython distribution without symlinks."
             },
             {
               "name": "ensure_managed_python",
               "sig": "ensure_managed_python(self, target_version, progress_cb)",
-              "start_line": 628,
-              "end_line": 684,
+              "start_line": 626,
+              "end_line": 682,
               "doc": "Provision a private Python runtime with uv when the host has no matching Python."
             },
             {
               "name": "kill_all_subprocesses",
               "sig": "kill_all_subprocesses(self)",
-              "start_line": 686,
-              "end_line": 688,
+              "start_line": 684,
+              "end_line": 686,
               "doc": "Force terminate any lingering isolated worker subprocesses."
             },
             {
               "name": "remove_environment",
               "sig": "remove_environment(self, feature_name)",
-              "start_line": 690,
-              "end_line": 730,
+              "start_line": 688,
+              "end_line": 728,
               "doc": "Remove an isolated feature environment without touching its models."
             },
             {
               "name": "prune_cuda_artifacts",
               "sig": "prune_cuda_artifacts(env_dir)",
-              "start_line": 733,
-              "end_line": 741,
+              "start_line": 731,
+              "end_line": 739,
               "doc": "No-op safeguard retained for backward compatibility with callers."
             },
             {
               "name": "get_runtime_executable",
               "sig": "get_runtime_executable(self, feature_name, progress_cb)",
-              "start_line": 743,
-              "end_line": 747,
+              "start_line": 741,
+              "end_line": 745,
               "doc": "Ensure and return the executable for an isolated feature runtime."
             },
             {
               "name": "get_plugin_requirements",
               "sig": "get_plugin_requirements(self, feature_name, plugin_dir)",
-              "start_line": 749,
-              "end_line": 778,
+              "start_line": 747,
+              "end_line": 776,
               "doc": "Read requirements-runtime.txt from plugin directory if available, fallback to ENV_CONFIGS."
             },
             {
               "name": "is_env_up_to_date",
               "sig": "is_env_up_to_date(self, feature_name)",
-              "start_line": 780,
-              "end_line": 803,
+              "start_line": 778,
+              "end_line": 801,
               "doc": "Verifies if environment exists and matches current config version and specs."
             },
             {
               "name": "write_manifest",
               "sig": "write_manifest(self, feature_name, python_used, packages)",
-              "start_line": 805,
-              "end_line": 825,
+              "start_line": 803,
+              "end_line": 823,
               "doc": "Writes configuration metadata upon successful environment creation."
             },
             {
               "name": "ensure_environment",
               "sig": "ensure_environment(self, feature_name, force_rebuild, progress_cb, plugin_dir, cancel_event)",
-              "start_line": 827,
-              "end_line": 1000,
+              "start_line": 825,
+              "end_line": 998,
               "doc": "Creates or upgrades an isolated feature environment."
             }
           ]
@@ -19539,35 +19553,35 @@
           "name": "_robust_urlretrieve",
           "sig": "_robust_urlretrieve(url, destination, timeout)",
           "start_line": 81,
-          "end_line": 119,
+          "end_line": 116,
           "doc": "Download url to destination with explicit timeout, SSL certificate verification, and atomic write."
         },
         {
           "name": "_emit_progress",
           "sig": "_emit_progress(progress_cb, percent, message)",
-          "start_line": 122,
-          "end_line": 135,
+          "start_line": 119,
+          "end_line": 132,
           "doc": "Safely emit progress supporting both 1-argument (message) and 2-argument (percent, message) callbacks."
         },
         {
           "name": "_run_pip_with_progress",
           "sig": "_run_pip_with_progress(cmd, feature_name, packages, progress_cb, env, creationflags, start_pct, end_pct, cancel_event)",
-          "start_line": 138,
-          "end_line": 253,
+          "start_line": 135,
+          "end_line": 250,
           "doc": "Execute pip or uv pip with real-time output monitoring and progress reporting."
         },
         {
           "name": "detect_nvidia_gpu",
           "sig": "detect_nvidia_gpu()",
-          "start_line": 325,
-          "end_line": 339,
+          "start_line": 322,
+          "end_line": 336,
           "doc": "Best-effort check for a usable NVIDIA GPU on this machine, so the"
         },
         {
           "name": "_remove_macos_quarantine",
           "sig": "_remove_macos_quarantine(target_path)",
-          "start_line": 342,
-          "end_line": 356,
+          "start_line": 339,
+          "end_line": 353,
           "doc": "Strip Gatekeeper com.apple.quarantine attribute on macOS for standalone executables."
         }
       ]
@@ -23608,7 +23622,7 @@
     },
     "thumbnail_workers.py": {
       "path": "thumbnail_workers.py",
-      "lines": 523,
+      "lines": 531,
       "summary": "Video thumbnail cache helpers, network-share detection, and background thumbnail workers.",
       "exports": [
         "TIMELINE_THUMBNAIL_DENSITY_SPECS",
@@ -23666,7 +23680,7 @@
             "QObject"
           ],
           "start_line": 339,
-          "end_line": 504,
+          "end_line": 512,
           "doc": "Background FFmpeg video thumbnail extractor with keyframe acceleration and live progress.",
           "methods": [
             {
@@ -23694,14 +23708,14 @@
               "name": "_run_ffmpeg_pass",
               "sig": "_run_ffmpeg_pass(self, keyframe_skip)",
               "start_line": 400,
-              "end_line": 454,
+              "end_line": 462,
               "doc": ""
             },
             {
               "name": "run",
               "sig": "run(self)",
-              "start_line": 456,
-              "end_line": 504,
+              "start_line": 464,
+              "end_line": 512,
               "doc": ""
             }
           ]
@@ -25201,7 +25215,7 @@
     },
     "transcript_formatting_mixin.py": {
       "path": "transcript_formatting_mixin.py",
-      "lines": 340,
+      "lines": 363,
       "summary": "Radio & TV Story Segmenter \u2014 Interactive Transcript Formatting Mixin.",
       "exports": null,
       "classes": [
@@ -25209,70 +25223,77 @@
           "name": "TranscriptFormattingMixin",
           "bases": [],
           "start_line": 33,
-          "end_line": 340,
+          "end_line": 363,
           "doc": "Mixin for text formatting actions (bold, italic, underline, highlight, clear).",
           "methods": [
             {
+              "name": "_apply_style_toggle",
+              "sig": "_apply_style_toggle(self, fmt, word_key, enabled, undo_label)",
+              "start_line": 36,
+              "end_line": 79,
+              "doc": ""
+            },
+            {
               "name": "toggle_bold",
               "sig": "toggle_bold(self)",
-              "start_line": 36,
-              "end_line": 53,
+              "start_line": 81,
+              "end_line": 85,
               "doc": ""
             },
             {
               "name": "toggle_italic",
               "sig": "toggle_italic(self)",
-              "start_line": 55,
-              "end_line": 70,
+              "start_line": 87,
+              "end_line": 91,
               "doc": ""
             },
             {
               "name": "toggle_underline",
               "sig": "toggle_underline(self)",
-              "start_line": 72,
-              "end_line": 87,
+              "start_line": 93,
+              "end_line": 97,
               "doc": ""
             },
             {
               "name": "toggle_strikethrough",
               "sig": "toggle_strikethrough(self)",
-              "start_line": 89,
-              "end_line": 105,
+              "start_line": 99,
+              "end_line": 103,
               "doc": ""
             },
             {
               "name": "_get_target_word_indices_for_selection_or_cursor",
               "sig": "_get_target_word_indices_for_selection_or_cursor(self, flat_words)",
-              "start_line": 107,
-              "end_line": 177,
+              "start_line": 105,
+              "end_line": 175,
               "doc": ""
             },
             {
               "name": "toggle_highlight",
               "sig": "toggle_highlight(self, color_name, force_apply)",
-              "start_line": 179,
-              "end_line": 245,
+              "start_line": 177,
+              "end_line": 243,
               "doc": ""
             },
             {
               "name": "remove_highlight",
               "sig": "remove_highlight(self)",
-              "start_line": 247,
-              "end_line": 299,
+              "start_line": 245,
+              "end_line": 297,
               "doc": ""
             },
             {
               "name": "clear_formatting",
               "sig": "clear_formatting(self)",
-              "start_line": 301,
-              "end_line": 328,
+              "start_line": 299,
+              "end_line": 351,
               "doc": ""
             },
             {
               "name": "get_current_formatting",
               "sig": "get_current_formatting(self)",
-              "start_line": 330,
-              "end_line": 340,
+              "start_line": 353,
+              "end_line": 363,
               "doc": ""
             }
           ]
@@ -25617,7 +25638,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.12.30-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.31-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -27817,7 +27838,7 @@
     },
     "worker_asr_engines.py": {
       "path": "worker_asr_engines.py",
-      "lines": 959,
+      "lines": 961,
       "summary": "worker_asr_engines.py - Faster-Whisper, CTranslate2 & Sherpa-ONNX ASR Engines.",
       "exports": null,
       "classes": [],
@@ -27896,21 +27917,21 @@
           "name": "transcribe_parakeet_onnx",
           "sig": "transcribe_parakeet_onnx(audio_file, model_name, detected_lang, detected_confidence, initial_prompt, beam_size)",
           "start_line": 373,
-          "end_line": 625,
+          "end_line": 627,
           "doc": "Run installed ONNX models (Parakeet TDT, Spanish FastConformer, Multilingual FastConformer) through sherpa-onnx."
         },
         {
           "name": "probe_audio_language",
           "sig": "probe_audio_language(audio_file, sample_duration, preferred_model)",
-          "start_line": 628,
-          "end_line": 729,
+          "start_line": 630,
+          "end_line": 731,
           "doc": "Run a fast language detection probe using faster-whisper's mel feature extractor."
         },
         {
           "name": "transcribe",
           "sig": "transcribe(audio_file, model_name, initial_prompt, beam_size)",
-          "start_line": 732,
-          "end_line": 959,
+          "start_line": 734,
+          "end_line": 961,
           "doc": "Transcribe media file using either Sherpa-ONNX or Faster-Whisper."
         }
       ]

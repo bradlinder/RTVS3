@@ -265,6 +265,8 @@ class ProjectStateMixin:
             self.stories = [Story.from_dict(item) for item in state.get("stories", [])]
             self.transcript = self._clone_transcript_state(state.get("transcript"))
             self.diarization = copy.deepcopy(state.get("diarization")) if state.get("diarization") is not None else None
+            self._diar_index_key = None
+            self._diar_index_cache = None
             self.speaker_names = {str(k): str(v) for k, v in state.get("speaker_names", {}).items()}
             self.segment_speaker_overrides = {int(k): str(v) for k, v in state.get("segment_speaker_overrides", {}).items()}
             self.translations = copy.deepcopy(state.get("translations", {}))

@@ -276,10 +276,25 @@ def extract_audio_clip(
 ) -> None:
     """Extract an audio clip without filtering (fast helper)."""
     duration = float(end) - float(start)
+    if duration <= 0.0:
+        raise ValueError(f"Invalid clip duration ({duration:.3f}s): end ({end}) must be greater than start ({start}).")
     ff_bin = ffmpeg_path() or "ffmpeg"
+    ext = Path(output_file).suffix.lower()
+    if ext == ".wav":
+        codec_args = ["-codec:a", "pcm_s16le"]
+    elif ext == ".flac":
+        codec_args = ["-codec:a", "flac"]
+    elif ext in (".m4a", ".aac"):
+        codec_args = ["-codec:a", "aac", "-b:a", "192k"]
+    elif ext == ".ogg":
+        codec_args = ["-codec:a", "libvorbis", "-q:a", "5"]
+    elif ext == ".opus":
+        codec_args = ["-codec:a", "libopus", "-b:a", "128k"]
+    else:
+        codec_args = ["-codec:a", "libmp3lame", "-q:a", "2"]
     command = [
-        ff_bin, "-y", "-ss", str(start), "-i", str(source_media),
-        "-t", str(duration), "-vn", "-codec:a", "libmp3lame", "-q:a", "2",
+        ff_bin, "-y", "-ss", str(max(0.0, float(start))), "-i", str(source_media),
+        "-t", f"{duration:.6f}", "-vn", *codec_args,
         str(output_file),
     ]
     result = _run_ffmpeg_export(

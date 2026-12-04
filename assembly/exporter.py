@@ -112,7 +112,7 @@ def build_rough_cut_ffmpeg_command(
     if normalize_loudness:
         lufs_cache = dict(getattr(project, "clip_lufs_cache", {}) or {})
         unique_audio_paths = {str(s["path"]) for s in segments if not s.get("is_silence") and s.get("path")}
-        if len(unique_audio_paths) >= 2 and len(lufs_cache) < len(unique_audio_paths):
+        if len(unique_audio_paths) >= 2 and any(p not in lufs_cache for p in unique_audio_paths):
             lufs_cache = probe_project_source_loudness(
                 project.clips,
                 base_dir=base_dir,
@@ -170,6 +170,8 @@ def export_assembly_rough_cut_audio(
     normalize_loudness: bool = False,
     target_lufs: float = -16.0,
     embed_chapters: bool = False,
+    timeout: float = 1800.0,
+    cancel_check: Optional[Any] = None,
 ) -> Path:
     """Render a stitched rough-cut WAV or MP3 file from all playable clips."""
     import tempfile
@@ -199,9 +201,32 @@ def export_assembly_rough_cut_audio(
             filter_script_path=tmp_script,
         )
         creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if os.name == "nt" else 0
-        res = subprocess.run(cmd, capture_output=True, text=True, creationflags=creationflags)
-        if res.returncode != 0 or not out_path.exists():
-            raise RuntimeError(res.stderr.strip() or f"FFmpeg exited with code {res.returncode}")
+        import time as _time
+        proc = subprocess.Popen(
+            cmd,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
+            creationflags=creationflags,
+        )
+        deadline = _time.monotonic() + max(10.0, float(timeout))
+        while True:
+            rc = proc.poll()
+            if rc is not None:
+                stderr_txt = proc.stderr.read() if proc.stderr else ""
+                break
+            if callable(cancel_check) and cancel_check():
+                proc.kill()
+                proc.wait(timeout=5)
+                raise RuntimeError("Rough-cut audio export cancelled by user.")
+            if _time.monotonic() >= deadline:
+                proc.kill()
+                proc.wait(timeout=5)
+                raise RuntimeError(f"FFmpeg rough-cut export timed out after {timeout:.0f}s.")
+            _time.sleep(0.05)
+        if rc != 0 or not out_path.exists():
+            raise RuntimeError(stderr_txt.strip() or f"FFmpeg exited with code {rc}")
     finally:
         if tmp_script is not None:
             try:

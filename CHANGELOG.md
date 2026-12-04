@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.12.31-beta
+- **Wave 3.3 — Subprocess, Memory & Security Hardening (`audio_normalization.py`, `assembly/exporter.py`, `worker_asr_engines.py`, `thumbnail_workers.py`, `bootstrap.py`, `runtime_manager.py`)**:
+  - Added `proc.kill()` + `proc.wait(timeout=5)` cleanup on FFmpeg/ffprobe timeouts in `audio_normalization.py` and added `timeout` + `cancel_check` polling hooks to `export_assembly_rough_cut_audio()`.
+  - Validated WAV header (`16000 Hz`, mono, 16-bit) before reading frames or dividing by `framerate` in `worker_asr_engines.py` (preventing 0-Hz `ZeroDivisionError`), and capped `VideoThumbnailWorker` stderr retention to a 32 KB rolling tail in `thumbnail_workers.py`.
+  - Removed silent `ssl._create_unverified_context()` fallback in `bootstrap.py` and `runtime_manager.py`, and fixed `_find_extracted_python()` in `runtime_manager.py` to check only relative path parts so usernames containing `_env` or `scripts` never break Python discovery.
+- **Wave 3.4 — DAW, Audio Clip & Standard Formatting Edge-Case Fixes (`export/timeline.py`, `export/audio.py`, `assembly/exporter.py`, `transcript_formatting_mixin.py`, `project_state_mixin.py`, `export/dialog.py`)**:
+  - Added percent-encoded `file:///` URIs in FCP7 XML, FCPXML, and AAF exports and sanitized `"`/`\r`/`\n` in `.rpp` and `.edl` labels.
+  - Guarded `extract_audio_clip()` against `duration <= 0` and matched output audio codec to the target file extension instead of hardcoding `libmp3lame`; fixed stale `clip_lufs_cache` key checks in `build_rough_cut_ffmpeg_command()`.
+  - Made Standard View Bold/Italic/Underline/Strikethrough/Clear Formatting persist to transcript word dicts and push to `undo_stack`, invalidated `_diar_index_key`/`_diar_index_cache` on undo/redo restore, and persisted `cb_highlights` in `UnifiedExportDialog`.
+
 ## v3.12.30-beta
 - **Wave 3.2b — WordPress, YouTube & Media Clipper Async GUI-Thread I/O Offloading (`export_media_clipper.py`, `plugins/wordpress/wp_workers.py`, `plugins/wordpress/wp_metadata_ui.py`, `plugins/wordpress/wp_tab_widget.py`, `plugins/wordpress/manifest.json`, `plugins/youtube/frame_worker.py`, `plugins/youtube/export_destination.py`, `plugins/youtube/manifest.json`)**:
   - Offloaded WordPress REST metadata & Castos podcast feed fetching (`_populate_wp_export_metadata`, `_refresh_wp_metadata`, `_refresh_castos_feeds`) onto a background `WordPressMetadataWorker` (`QThread`) so opening the Export Dialog populates immediately from cache without network stalls, with clean teardown in `cleanup()`.
