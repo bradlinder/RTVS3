@@ -852,6 +852,12 @@ class StoryBuilderWorkspace(QWidget):
         self._project_base_dir = base_dir
         if self._project.clips:
             self._set_loading_indicator(True, "Loading Story Builder script & waveform...")
+            if not os.environ.get("RTVS_TEST_MODE"):
+                try:
+                    from PySide6.QtWidgets import QApplication as _QApp
+                    _QApp.processEvents()
+                except Exception:
+                    pass
         else:
             self._set_loading_indicator(False)
         self.apply_preferences(re_render=False)
@@ -1661,11 +1667,20 @@ class StoryBuilderWorkspace(QWidget):
         return len(imported)
 
     def import_full_transcript_from_source(self, source_ref: AssemblySourceRef) -> int:
+        self._set_loading_indicator(True, "Importing full transcript...")
+        if not os.environ.get("RTVS_TEST_MODE"):
+            try:
+                from PySide6.QtWidgets import QApplication as _QApp
+                _QApp.processEvents()
+            except Exception:
+                pass
         imported, err = extract_full_transcript_clips_from_source(source_ref, base_dir=self._project_base_dir)
         if err:
+            self._set_loading_indicator(False, "Import failed")
             QMessageBox.warning(self, "Import Full Transcript", err)
             return 0
         if not imported:
+            self._set_loading_indicator(False)
             return 0
         self.flush_pending_text_undo()
         self.script_editor.insert_clips_at_cursor(imported)

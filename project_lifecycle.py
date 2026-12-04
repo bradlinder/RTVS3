@@ -376,6 +376,9 @@ class ProjectLifecycleMixin:
             if not os.environ.get("RTVS_TEST_MODE"):
                 try:
                     _QApp.setOverrideCursor(Qt.CursorShape.WaitCursor)
+                    if hasattr(self, "progress") and self.progress is not None:
+                        self.progress.setRange(0, 0)
+                        self.progress.show()
                     _QApp.processEvents()
                 except Exception:
                     pass
@@ -385,10 +388,21 @@ class ProjectLifecycleMixin:
             handoff_path.write_text(json.dumps(handoff_payload, ensure_ascii=False), encoding="utf-8")
             launched = self.open_new_window(story_builder_handoff=str(handoff_path))
             if not os.environ.get("RTVS_TEST_MODE"):
+                def _clear_launch_busy():
+                    try:
+                        _QApp.restoreOverrideCursor()
+                    except Exception:
+                        pass
+                    try:
+                        if hasattr(self, "progress") and self.progress is not None:
+                            self.progress.setRange(0, 100)
+                            self.progress.hide()
+                    except Exception:
+                        pass
                 try:
-                    QTimer.singleShot(1200 if launched else 0, _QApp.restoreOverrideCursor)
+                    QTimer.singleShot(1200 if launched else 0, _clear_launch_busy)
                 except Exception:
-                    pass
+                    _clear_launch_busy()
             if not launched:
                 try:
                     handoff_path.unlink(missing_ok=True)
