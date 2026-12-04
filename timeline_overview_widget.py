@@ -247,68 +247,70 @@ class TimelineOverviewBar(QWidget):
         w = max(1, self.width())
         dur = max(0.001, getattr(self.canvas, "duration", 1.0))
 
-        if self._dragging == 'pan':
-            dx = pos_x - self._drag_start_x
-            dt = (dx / w) * dur
-            self.canvas.scroll_offset = self._drag_start_offset + dt
-            self.canvas.clamp_scroll_offset()
-            self.canvas.scrollOffsetChanged.emit(self.canvas.scroll_offset)
-            self.canvas.pixmap_dirty = True
-            self.canvas.update()
-            self.update()
-            event.accept()
-            return
-        elif self._dragging == 'left_handle':
-            new_left_time = max(0.0, min(self._drag_fixed_right - 0.1, (pos_x / w) * dur))
-            new_vis_dur = max(0.05, self._drag_fixed_right - new_left_time)
-            min_vis = dur / self.canvas.max_zoom
-            max_vis = dur / self.canvas.min_zoom
-            new_vis_dur = max(min_vis, min(max_vis, new_vis_dur))
-            new_left_time = max(0.0, self._drag_fixed_right - new_vis_dur)
-            self.canvas.zoom_level = max(self.canvas.min_zoom, min(self.canvas.max_zoom, dur / new_vis_dur))
-            self.canvas.scroll_offset = new_left_time
-            self.canvas.clamp_scroll_offset()
-            self.canvas.zoomChanged.emit()
-            self.canvas.scrollOffsetChanged.emit(self.canvas.scroll_offset)
-            self.canvas.pixmap_dirty = True
-            self.canvas.update()
-            self.update()
-            event.accept()
-            return
-        elif self._dragging == 'right_handle':
-            new_right_time = min(dur, max(self._drag_fixed_left + 0.1, (pos_x / w) * dur))
-            new_vis_dur = max(0.05, new_right_time - self._drag_fixed_left)
-            min_vis = dur / self.canvas.max_zoom
-            max_vis = dur / self.canvas.min_zoom
-            new_vis_dur = max(min_vis, min(max_vis, new_vis_dur))
-            self.canvas.zoom_level = max(self.canvas.min_zoom, min(self.canvas.max_zoom, dur / new_vis_dur))
-            self.canvas.scroll_offset = self._drag_fixed_left
-            self.canvas.clamp_scroll_offset()
-            self.canvas.zoomChanged.emit()
-            self.canvas.scrollOffsetChanged.emit(self.canvas.scroll_offset)
-            self.canvas.pixmap_dirty = True
-            self.canvas.update()
-            self.update()
+        if self._dragging in ('pan', 'left_handle', 'right_handle'):
+            old_zoom = self.canvas.zoom_level
+            old_offset = self.canvas.scroll_offset
+            if self._dragging == 'pan':
+                dx = pos_x - self._drag_start_x
+                dt = (dx / w) * dur
+                self.canvas.scroll_offset = self._drag_start_offset + dt
+                self.canvas.clamp_scroll_offset()
+            elif self._dragging == 'left_handle':
+                new_left_time = max(0.0, min(self._drag_fixed_right - 0.1, (pos_x / w) * dur))
+                new_vis_dur = max(0.05, self._drag_fixed_right - new_left_time)
+                min_vis = dur / self.canvas.max_zoom
+                max_vis = dur / self.canvas.min_zoom
+                new_vis_dur = max(min_vis, min(max_vis, new_vis_dur))
+                new_left_time = max(0.0, self._drag_fixed_right - new_vis_dur)
+                self.canvas.zoom_level = max(self.canvas.min_zoom, min(self.canvas.max_zoom, dur / new_vis_dur))
+                self.canvas.scroll_offset = new_left_time
+                self.canvas.clamp_scroll_offset()
+            elif self._dragging == 'right_handle':
+                new_right_time = min(dur, max(self._drag_fixed_left + 0.1, (pos_x / w) * dur))
+                new_vis_dur = max(0.05, new_right_time - self._drag_fixed_left)
+                min_vis = dur / self.canvas.max_zoom
+                max_vis = dur / self.canvas.min_zoom
+                new_vis_dur = max(min_vis, min(max_vis, new_vis_dur))
+                self.canvas.zoom_level = max(self.canvas.min_zoom, min(self.canvas.max_zoom, dur / new_vis_dur))
+                self.canvas.scroll_offset = self._drag_fixed_left
+                self.canvas.clamp_scroll_offset()
+
+            if self.canvas.zoom_level != old_zoom:
+                self.canvas.zoomChanged.emit()
+            if self.canvas.scroll_offset != old_offset:
+                self.canvas.scrollOffsetChanged.emit(self.canvas.scroll_offset)
+            if self.canvas.zoom_level != old_zoom or self.canvas.scroll_offset != old_offset:
+                import time as _time
+                now_m = _time.monotonic()
+                if (now_m - getattr(self, "_last_drag_repaint_mono", 0.0)) >= 0.033:
+                    self._last_drag_repaint_mono = now_m
+                    self.canvas.pixmap_dirty = True
+                    self.canvas.update()
+                self.update()
             event.accept()
             return
 
         hit = self._hit_test(pos_x)
-        self._hover_handle = hit
-        if hit in ('left', 'right'):
-            self.setCursor(Qt.CursorShape.SizeHorCursor)
-            self.setToolTip("Drag edge to zoom in or out")
-        elif hit == 'pill':
-            self.setCursor(Qt.CursorShape.OpenHandCursor)
-            self.setToolTip("Drag pill to scroll timeline")
-        else:
-            self.setCursor(Qt.CursorShape.PointingHandCursor)
-            self.setToolTip("Click to jump to point in timeline")
-        self.update()
+        if hit != getattr(self, "_hover_handle", None):
+            self._hover_handle = hit
+            if hit in ('left', 'right'):
+                self.setCursor(Qt.CursorShape.SizeHorCursor)
+                self.setToolTip("Drag edge to zoom in or out")
+            elif hit == 'pill':
+                self.setCursor(Qt.CursorShape.OpenHandCursor)
+                self.setToolTip("Drag pill to scroll timeline")
+            else:
+                self.setCursor(Qt.CursorShape.PointingHandCursor)
+                self.setToolTip("Click to jump to point in timeline")
+            self.update()
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event: Any):
         if event.button() == Qt.MouseButton.LeftButton and self._dragging is not None:
             self._dragging = None
+            # Flush final crisp waveform repaint after throttled drag
+            self.canvas.pixmap_dirty = True
+            self.canvas.update()
             pos_x = event.position().x()
             hit = self._hit_test(pos_x)
             if hit in ('left', 'right'):

@@ -366,11 +366,29 @@ class ProjectLifecycleMixin:
         if use_new_win:
             import tempfile
             import uuid
+            from PySide6.QtWidgets import QApplication as _QApp
+
+            if hasattr(self, "statusBar"):
+                self.statusBar().showMessage(
+                    f"Opening {STORY_BUILDER_NAME} window ({len(clips)} speaker turn(s))...",
+                    4000,
+                )
+            if not os.environ.get("RTVS_TEST_MODE"):
+                try:
+                    _QApp.setOverrideCursor(Qt.CursorShape.WaitCursor)
+                    _QApp.processEvents()
+                except Exception:
+                    pass
 
             handoff_path = Path(tempfile.gettempdir()) / f"rtvs_sb_handoff_{uuid.uuid4().hex}.json"
             handoff_payload = new_asm_project.to_dict(base_dir=None)
             handoff_path.write_text(json.dumps(handoff_payload, ensure_ascii=False), encoding="utf-8")
             launched = self.open_new_window(story_builder_handoff=str(handoff_path))
+            if not os.environ.get("RTVS_TEST_MODE"):
+                try:
+                    QTimer.singleShot(1200 if launched else 0, _QApp.restoreOverrideCursor)
+                except Exception:
+                    pass
             if not launched:
                 try:
                     handoff_path.unlink(missing_ok=True)

@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMenu,
     QMessageBox,
+    QProgressBar,
     QPushButton,
     QSplitter,
     QVBoxLayout,
@@ -328,6 +329,11 @@ class StoryBuilderWorkspace(QWidget):
         self.audio_polish_btn.clicked.connect(self._show_audio_polish_menu)
 
         self.preview_time_label = QLabel("00:00.0 / 00:00.0", preview_frame)
+        self.preview_loading_bar = QProgressBar(preview_frame)
+        self.preview_loading_bar.setRange(0, 0)
+        self.preview_loading_bar.setTextVisible(False)
+        self.preview_loading_bar.setFixedSize(90, 12)
+        self.preview_loading_bar.setVisible(False)
         self.preview_status_label = QLabel("Paste audio clips or type narration to begin", preview_frame)
 
         preview_row.addWidget(self.preview_play_btn)
@@ -341,6 +347,7 @@ class StoryBuilderWorkspace(QWidget):
         preview_row.addWidget(self.audio_polish_btn)
         preview_row.addStretch(1)
         preview_row.addWidget(self.preview_time_label)
+        preview_row.addWidget(self.preview_loading_bar)
         preview_row.addWidget(self.preview_status_label)
         root_layout.addWidget(preview_frame)
 
@@ -843,6 +850,10 @@ class StoryBuilderWorkspace(QWidget):
         c.selected_story_indices = []
         self._project = project if isinstance(project, AssemblyProject) else AssemblyProject()
         self._project_base_dir = base_dir
+        if self._project.clips:
+            self._set_loading_indicator(True, "Loading Story Builder script & waveform...")
+        else:
+            self._set_loading_indicator(False)
         self.apply_preferences(re_render=False)
         self._syncing = True
         try:
@@ -866,6 +877,14 @@ class StoryBuilderWorkspace(QWidget):
         QTimer.singleShot(50, self.refresh_spellcheck)
         self.script_editor.setFocus()
         self.schedule_preview_render(delay_ms=100)
+
+    def _set_loading_indicator(self, active: bool, status_text: Optional[str] = None) -> None:
+        """Show or hide the slim indeterminate loading progress bar in the preview transport bar."""
+        bar = getattr(self, "preview_loading_bar", None)
+        if bar is not None:
+            bar.setVisible(bool(active))
+        if status_text is not None and hasattr(self, "preview_status_label"):
+            self.preview_status_label.setText(str(status_text))
 
     def get_project(self) -> AssemblyProject:
         return self._project
@@ -1771,7 +1790,7 @@ class StoryBuilderWorkspace(QWidget):
             self.preview_timeline.canvas.narration_markers = []
             self.preview_timeline.update_scrollbar_range()
             self.preview_time_label.setText("00:00.0 / 00:00.0")
-            self.preview_status_label.setText("Paste audio clips or type narration to begin")
+            self._set_loading_indicator(False, "Paste audio clips or type narration to begin")
             return
 
         # Configure instant on-demand streaming PCM player immediately (zero wait even on 60+ min timelines)
@@ -1839,11 +1858,11 @@ class StoryBuilderWorkspace(QWidget):
                 f"{format_broadcast_runtime(pos_now)} / {format_broadcast_runtime(total_dur_now)}"
             )
             if has_sliced_peaks:
-                self.preview_status_label.setText("Streaming preview ready")
+                self._set_loading_indicator(False, "Streaming preview ready")
                 return
 
         out_wav = self._preview_session.next_output_path()
-        self.preview_status_label.setText("Rendering preview...")
+        self._set_loading_indicator(True, "Rendering preview...")
         worker = AssemblyPreviewRenderWorker(
             token=token,
             segments=segments,
@@ -3241,7 +3260,7 @@ class StoryBuilderWorkspace(QWidget):
             bool(self._selected_timeline_clip_id) and bool(self._sb_prefs.get("sb_enable_split_delete", True))
         )
         self.ctx_play_clip_btn.setEnabled(bool(self._active_clip_id))
-        self.preview_status_label.setText("Preview ready")
+        self._set_loading_indicator(False, "Preview ready")
 
         if self._player.mediaStatus() in (
             QMediaPlayer.MediaStatus.LoadedMedia,
@@ -3275,7 +3294,7 @@ class StoryBuilderWorkspace(QWidget):
         if token != self._render_token:
             return
         self._render_worker = None
-        self.preview_status_label.setText(f"Preview error: {error_msg[:80]}")
+        self._set_loading_indicator(False, f"Preview error: {error_msg[:80]}")
 
     def toggle_preview_playback(self) -> None:
         if not self._can_play_preview():

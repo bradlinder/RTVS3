@@ -521,6 +521,117 @@ def check_shortcut_and_class_hygiene(root_dir: Path = ROOT_DIR) -> Tuple[bool, s
     return True, "Zero shortcut alias collisions and zero duplicate class methods"
 
 
+def check_live_shortcut_and_handoff_e2e(root_dir: Path = ROOT_DIR) -> Tuple[bool, str]:
+    """Run an isolated offscreen Qt E2E probe verifying live shortcut dispatch and Story Builder handoff."""
+    probe = r"""
+import json, os, tempfile
+from pathlib import Path
+from PySide6.QtCore import Qt, qInstallMessageHandler
+from PySide6.QtGui import QAction, QShortcut, QTextCursor
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication
+from RadioTVSegmenter import MainWindow
+from assembly.model import AssemblyClip
+
+qt_ambig = []
+qInstallMessageHandler(lambda _m, _c, s: qt_ambig.append(s) if "ambiguous shortcut" in str(s).lower() else None)
+app = QApplication([])
+app.setQuitOnLastWindowClosed(False)
+win = MainWindow()
+win.show()
+app.processEvents()
+
+# 1. Zero duplicate ApplicationShortcut sequences
+app_seqs = {}
+for act in win.findChildren(QAction):
+    if act.shortcutContext() == Qt.ShortcutContext.ApplicationShortcut:
+        for ks in act.shortcuts():
+            s_txt = ks.toString()
+            if s_txt:
+                app_seqs.setdefault(s_txt, []).append(act.text())
+for qsc in win.findChildren(QShortcut):
+    if qsc.context() == Qt.ShortcutContext.ApplicationShortcut:
+        s_txt = qsc.key().toString()
+        if s_txt:
+            app_seqs.setdefault(s_txt, []).append(qsc.objectName() or "QShortcut")
+dups = {k: v for k, v in app_seqs.items() if len(v) > 1}
+assert not dups, f"Duplicate ApplicationShortcut sequences: {dups}"
+
+# 2. Standard View: Ctrl+F and Ctrl+H
+win.transcript_view.setFocus()
+app.processEvents()
+QTest.keyClick(win.windowHandle(), Qt.Key.Key_F, Qt.KeyboardModifier.ControlModifier)
+app.processEvents()
+assert getattr(win, "find_dialog", None) is not None and win.find_dialog.isVisible(), "Std Ctrl+F failed"
+win.find_dialog.hide()
+QTest.keyClick(win.windowHandle(), Qt.Key.Key_H, Qt.KeyboardModifier.ControlModifier)
+app.processEvents()
+assert win.find_dialog.isVisible(), "Std Ctrl+H failed"
+win.find_dialog.hide()
+
+# 3. Story Builder handoff round-trip
+clip = AssemblyClip(clip_type="audio", source_audio="a.wav", start=0.0, end=2.0, speaker="Host", text="Hello council today.")
+handoff = Path(tempfile.gettempdir()) / "rtvs_devcheck_handoff.json"
+handoff.write_text(json.dumps({"title": "Handoff", "clips": [clip.to_dict()], "sources": []}), encoding="utf-8")
+assert win.load_story_builder_handoff(str(handoff)) is True, "load_story_builder_handoff returned False"
+assert win.workspace_stack.currentIndex() == 1, "Did not switch to Story Builder workspace"
+assert win.save_action.isEnabled() is True, "save_action not enabled after handoff"
+
+# 4. Story Builder: Ctrl+F, Ctrl+H, Ctrl+B, Esc
+sb = win.story_builder_workspace
+sb.script_editor.setFocus()
+app.processEvents()
+QTest.keyClick(win.windowHandle(), Qt.Key.Key_F, Qt.KeyboardModifier.ControlModifier)
+app.processEvents()
+assert win.find_dialog.isVisible(), "SB Ctrl+F failed"
+win.find_dialog.hide()
+QTest.keyClick(win.windowHandle(), Qt.Key.Key_H, Qt.KeyboardModifier.ControlModifier)
+app.processEvents()
+assert win.find_dialog.isVisible(), "SB Ctrl+H failed"
+win.find_dialog.hide()
+
+txt = sb.script_editor.toPlainText()
+idx = txt.find("council")
+assert idx >= 0
+cur = sb.script_editor.textCursor()
+cur.setPosition(idx)
+cur.setPosition(idx + 7, QTextCursor.MoveMode.KeepAnchor)
+sb.script_editor.setTextCursor(cur)
+app.processEvents()
+QTest.keyClick(win.windowHandle(), Qt.Key.Key_B, Qt.KeyboardModifier.ControlModifier)
+app.processEvents()
+assert any(sp.get("bold") for sp in (sb._project.clips[0].formatting or [])), "SB Ctrl+B failed"
+
+cur.setPosition(idx)
+cur.setPosition(idx + 7, QTextCursor.MoveMode.KeepAnchor)
+sb.script_editor.setTextCursor(cur)
+assert sb.script_editor.textCursor().hasSelection()
+QTest.keyClick(win.windowHandle(), Qt.Key.Key_Escape)
+app.processEvents()
+assert not sb.script_editor.textCursor().hasSelection(), "SB Esc failed"
+assert not qt_ambig, f"Qt Ambiguous shortcut warnings: {qt_ambig}"
+print("E2E_OK", flush=True)
+import sys as _sys
+_sys.stdout.flush()
+os._exit(0)
+"""
+    env = dict(os.environ)
+    env["QT_QPA_PLATFORM"] = "offscreen"
+    env["RTVS_TEST_MODE"] = "1"
+    res = subprocess.run(
+        [sys.executable, "-c", probe],
+        capture_output=True,
+        text=True,
+        cwd=str(root_dir),
+        env=env,
+        timeout=25,
+    )
+    if res.returncode != 0 or "E2E_OK" not in res.stdout:
+        tail = ((res.stderr or "") + "\n" + (res.stdout or "")).strip().splitlines()[-4:]
+        return False, " | ".join(tail) or f"Exited with code {res.returncode}"
+    return True, "Live offscreen Qt E2E shortcuts (Ctrl+F/H/B/Esc) & Story Builder handoff verified"
+
+
 def check_regression_tests() -> Tuple[bool, str]:
     """Executes change-aware Tier 2 diagnostic test suite."""
     cmd = [sys.executable, str(ROOT_DIR / "test_runner.py"), "--quiet"]
@@ -549,7 +660,8 @@ def main() -> None:
         ("8. Windows & Frozen-Test Hygiene", check_windows_and_frozen_hygiene),
         ("9. Archive & Pipe Deadlock Hygiene", check_security_and_pipe_hygiene),
         ("10. Shortcut & Class Hygiene", check_shortcut_and_class_hygiene),
-        ("11. Change-Aware Regression Tests", check_regression_tests),
+        ("11. Live Qt E2E Shortcuts & Handoff", check_live_shortcut_and_handoff_e2e),
+        ("12. Change-Aware Regression Tests", check_regression_tests),
     ]
 
     all_passed = True

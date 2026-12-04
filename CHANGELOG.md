@@ -1,5 +1,16 @@
 # Changelog
 
+## v3.12.26-beta
+- **Live Qt E2E Shortcut & Story Builder Handoff Regression Gate (`scripts/dev_check.py`)**:
+  - Added `check_live_shortcut_and_handoff_e2e()` to `scripts/dev_check.py`, running an isolated offscreen Qt probe verifying zero duplicate `ApplicationShortcut`s, zero Qt `"Ambiguous shortcut overload"` warnings, live `QWindowHandle` dispatch of `Ctrl+F`/`Ctrl+H`/`Ctrl+B`/`Esc` across Standard View and Story Builder, and end-to-end `load_story_builder_handoff()`.
+- **Wave 3.1 — Playback & Timeline Rendering Performance (`timeline_widgets.py`, `timeline_overview_widget.py`, `transcript_timeline_sync_mixin.py`)**:
+  - Throttled zoomed `follow_playhead` waveform re-rasterization in `TimelineCanvas.ensure_position_visible()` to ≥2px scroll shifts and ~30fps during active playback.
+  - Skipped redundant hover repaints in `TimelineOverviewBar.mouseMoveEvent()` when `_hover_handle` is unchanged, throttled drag waveform re-rasterization to ~30fps, and flushed a final crisp repaint on `mouseReleaseEvent()`.
+  - Cached resolved comment spans and highlight `ExtraSelection`s in `update_extra_selections()` keyed on `(transcript_id, seg_count, doc.revision(), show_highlights, theme, comments_sig)` so spoken-word playback ticks never call `doc.toPlainText()` or scan comments repeatedly.
+- **Wave 3.5 — Story Builder Loading Progress Indicator (`assembly/canvas_widget.py`, `project_lifecycle.py`)**:
+  - Added a brief `WaitCursor` + status bar message in the source window while launching a new Story Builder window via *Edit Full Transcript in Story Builder*.
+  - Added a slim native indeterminate `QProgressBar` (`setRange(0, 0)`) in Story Builder's preview transport bar during large project/handoff loading and preview rendering, hiding automatically once streaming or rendered preview is ready.
+
 ## v3.12.25-beta
 - **Fix WeSpeaker ResNet34 Diarization Model Install & Manage Models Detection (`model_install_workers.py`)**:
   - Replaced the broken HuggingFace download + silent `except Exception: pass` in `DiarizationModelInstallWorker.run()` with the real WeSpeaker ResNet34 ONNX download (`wespeakerruntime.hub.Hub.get_model_by_lang("en")` with streaming atomic fallback to `~/.wespeaker/en/model.onnx`) and post-download `is_diarization_model_available()` verification so **Manage Models** never reports *"Model Ready"* when the `.onnx` file is missing.

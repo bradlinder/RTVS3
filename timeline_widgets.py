@@ -346,7 +346,19 @@ class TimelineCanvas(QWidget):
             win = self.window()
             if win is not None and not getattr(win, "follow_playhead", True):
                 return
-            self.scroll_offset = target_time - (vis_dur / 2.0)
+            desired_offset = target_time - (vis_dur / 2.0)
+            max_offset = max(0.0, float(self.duration or 0.0) - vis_dur)
+            desired_offset = max(0.0, min(max_offset, desired_offset))
+            # Throttle zoomed follow-playhead waveform re-rasterization to >=2px shift & ~30fps
+            min_dt = (vis_dur / float(max(1, self.width()))) * 2.0
+            now_mono = time.monotonic()
+            last_mono = getattr(self, "_last_follow_scroll_mono", 0.0)
+            if abs(desired_offset - old_offset) < min_dt and (now_mono - last_mono) < 0.08:
+                return
+            if (now_mono - last_mono) < 0.033 and abs(desired_offset - old_offset) < (vis_dur * 0.25):
+                return
+            self._last_follow_scroll_mono = now_mono
+            self.scroll_offset = desired_offset
             self.clamp_scroll_offset()
         else:
             view_start = self.scroll_offset

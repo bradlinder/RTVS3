@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from PySide6.QtCore import Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QKeySequence, QShortcut, QUndoStack
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
-from PySide6.QtWidgets import QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QSplitter, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QProgressBar, QPushButton, QSplitter, QVBoxLayout, QWidget
 from core_utils import get_active_theme_mode
 from prs_shared import ffmpeg_path, platform_seq
 from shortcuts.schema import format_sequence_display
@@ -71,6 +71,9 @@ class StoryBuilderWorkspace(QWidget):
         ...
 
     def set_project(self, project: AssemblyProject, base_dir: Optional[Path]=...) -> None:
+        ...
+
+    def _set_loading_indicator(self, active: bool, status_text: Optional[str]=...) -> None:
         ...
 
     def get_project(self) -> AssemblyProject:

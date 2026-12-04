@@ -179,71 +179,88 @@ class TranscriptTimelineSyncMixin:
         if t_data and isinstance(t_data, dict) and "segments" in t_data:
             segments = t_data.get("segments", [])
             doc = self.document()
-            doc_text = doc.toPlainText()
-            seen_spans = set()
-            for idx, seg in enumerate(segments):
-                comment_text = seg.get("comments") or seg.get("notes", "")
-                if comment_text and comment_text.strip():
-                    c_start = seg.get("comment_char_start")
-                    c_end = seg.get("comment_char_end")
-                    c_selected = (seg.get("comment_selected_text") or "").strip()
+            theme_key = getattr(self, "current_theme", "dark")
+            comments_sig = tuple(
+                (idx, seg.get("comments") or seg.get("notes") or "", seg.get("comment_selected_text") or "", seg.get("comment_char_start"), seg.get("comment_char_end"))
+                for idx, seg in enumerate(segments)
+                if (seg.get("comments") or seg.get("notes") or "").strip()
+            )
+            cache_key = (id(t_data), len(segments), doc.revision() if hasattr(doc, "revision") else -1, show_highlights, theme_key, comments_sig)
+            if getattr(self, "_comment_spans_cache_key", None) == cache_key:
+                self.comment_spans = list(getattr(self, "_cached_comment_spans", []))
+                if show_highlights:
+                    extras.extend(getattr(self, "_cached_comment_extras", []))
+            else:
+                doc_text = doc.toPlainText() if comments_sig else ""
+                seen_spans = set()
+                cached_extras = []
+                for idx, seg in enumerate(segments):
+                    comment_text = seg.get("comments") or seg.get("notes", "")
+                    if comment_text and comment_text.strip():
+                        c_start = seg.get("comment_char_start")
+                        c_end = seg.get("comment_char_end")
+                        c_selected = (seg.get("comment_selected_text") or "").strip()
 
-                    span_key = (comment_text.strip(), c_selected, c_start, c_end)
-                    if span_key in seen_spans:
-                        continue
-                    seen_spans.add(span_key)
+                        span_key = (comment_text.strip(), c_selected, c_start, c_end)
+                        if span_key in seen_spans:
+                            continue
+                        seen_spans.add(span_key)
 
-                    positions = None
-                    if c_selected:
-                        pos_in_doc = doc_text.find(c_selected)
-                        if pos_in_doc >= 0:
-                            positions = (pos_in_doc, pos_in_doc + len(c_selected))
-                        else:
-                            block = doc.findBlockByNumber(idx)
-                            if block.isValid():
-                                block_text = block.text()
-                                pos_in_block = block_text.find(c_selected)
-                                if pos_in_block >= 0:
-                                    start_p = block.position() + pos_in_block
-                                    positions = (start_p, start_p + len(c_selected))
-
-                    if not positions and c_start is not None and c_end is not None and c_end > c_start and c_end <= doc.characterCount():
-                        positions = (c_start, c_end)
-
-                    if not positions:
-                        target_anchor = f"seg_{idx}"
-                        positions = getattr(self, "anchor_ranges", {}).get(target_anchor)
-                        if not positions:
-                            block = doc.findBlockByNumber(idx)
-                            if block.isValid():
-                                positions = (block.position(), block.position() + max(1, block.length() - 1))
-
-                    if positions:
-                        self.comment_spans.append({
-                            "start": positions[0],
-                            "end": positions[1],
-                            "seg_idx": idx,
-                            "comment": comment_text.strip(),
-                            "selected_text": c_selected,
-                            "start_time": float(seg.get("start", 0.0)),
-                            "end_time": float(seg.get("end", 0.0)),
-                        })
-
-                        if show_highlights:
-                            comment_fmt = QTextCharFormat()
-                            if getattr(self, "current_theme", "dark") == "light":
-                                comment_fmt.setBackground(QColor(254, 240, 138, 220))
-                                comment_fmt.setForeground(QColor(133, 77, 14))
+                        positions = None
+                        if c_selected:
+                            pos_in_doc = doc_text.find(c_selected)
+                            if pos_in_doc >= 0:
+                                positions = (pos_in_doc, pos_in_doc + len(c_selected))
                             else:
-                                comment_fmt.setBackground(QColor(133, 77, 14, 200))
-                                comment_fmt.setForeground(QColor(254, 240, 138))
-                            comment_cursor = QTextCursor(doc)
-                            comment_cursor.setPosition(positions[0])
-                            comment_cursor.setPosition(positions[1], QTextCursor.MoveMode.KeepAnchor)
-                            extra = QTextEdit.ExtraSelection()
-                            extra.format = comment_fmt
-                            extra.cursor = comment_cursor
-                            extras.append(extra)
+                                block = doc.findBlockByNumber(idx)
+                                if block.isValid():
+                                    block_text = block.text()
+                                    pos_in_block = block_text.find(c_selected)
+                                    if pos_in_block >= 0:
+                                        start_p = block.position() + pos_in_block
+                                        positions = (start_p, start_p + len(c_selected))
+
+                        if not positions and c_start is not None and c_end is not None and c_end > c_start and c_end <= doc.characterCount():
+                            positions = (c_start, c_end)
+
+                        if not positions:
+                            target_anchor = f"seg_{idx}"
+                            positions = getattr(self, "anchor_ranges", {}).get(target_anchor)
+                            if not positions:
+                                block = doc.findBlockByNumber(idx)
+                                if block.isValid():
+                                    positions = (block.position(), block.position() + max(1, block.length() - 1))
+
+                        if positions:
+                            self.comment_spans.append({
+                                "start": positions[0],
+                                "end": positions[1],
+                                "seg_idx": idx,
+                                "comment": comment_text.strip(),
+                                "selected_text": c_selected,
+                                "start_time": float(seg.get("start", 0.0)),
+                                "end_time": float(seg.get("end", 0.0)),
+                            })
+
+                            if show_highlights:
+                                comment_fmt = QTextCharFormat()
+                                if theme_key == "light":
+                                    comment_fmt.setBackground(QColor(254, 240, 138, 220))
+                                    comment_fmt.setForeground(QColor(133, 77, 14))
+                                else:
+                                    comment_fmt.setBackground(QColor(133, 77, 14, 200))
+                                    comment_fmt.setForeground(QColor(254, 240, 138))
+                                comment_cursor = QTextCursor(doc)
+                                comment_cursor.setPosition(positions[0])
+                                comment_cursor.setPosition(positions[1], QTextCursor.MoveMode.KeepAnchor)
+                                extra = QTextEdit.ExtraSelection()
+                                extra.format = comment_fmt
+                                extra.cursor = comment_cursor
+                                cached_extras.append(extra)
+                                extras.append(extra)
+                self._comment_spans_cache_key = cache_key
+                self._cached_comment_spans = list(self.comment_spans)
+                self._cached_comment_extras = cached_extras
 
         doc = self.document()
         doc_len = doc.characterCount() if doc else 0
