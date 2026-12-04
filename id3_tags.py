@@ -677,12 +677,22 @@ def read_id3_tags(file_path: str) -> Dict[str, Any]:
                     if len(frame_payload) > 4:
                         enc = frame_payload[0]
                         comm_data = frame_payload[4:]
-                        parts = comm_data.split(b"\x00", 1)
-                        comm_text_bytes = parts[-1] if len(parts) > 1 else comm_data
+                        if enc in (1, 2):
+                            desc_null = -1
+                            for j in range(0, len(comm_data) - 1, 2):
+                                if comm_data[j : j + 2] == b"\x00\x00":
+                                    desc_null = j
+                                    break
+                            comm_text_bytes = comm_data[desc_null + 2 :] if desc_null >= 0 else comm_data
+                        else:
+                            parts = comm_data.split(b"\x00", 1)
+                            comm_text_bytes = parts[-1] if len(parts) > 1 else comm_data
                         if enc == 0:
                             tags["comment"] = comm_text_bytes.decode("latin1", errors="ignore").rstrip("\x00")
                         elif enc == 1:
                             tags["comment"] = comm_text_bytes.decode("utf-16", errors="ignore").rstrip("\x00")
+                        elif enc == 2:
+                            tags["comment"] = comm_text_bytes.decode("utf-16-be", errors="ignore").rstrip("\x00")
                         else:
                             tags["comment"] = comm_text_bytes.decode("utf-8", errors="ignore").rstrip("\x00")
 

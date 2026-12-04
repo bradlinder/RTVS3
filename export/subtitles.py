@@ -74,6 +74,27 @@ def seconds_to_cue_time(seconds: float) -> str:
     return f"{minutes:02d}:{secs:02d}:{frames:02d}"
 
 
+def _sanitize_cue_token(text: str, fallback: str = "") -> str:
+    """Sanitize a quoted single-line CUE sheet token against control chars, newlines, and quotes."""
+    cleaned = "".join(" " if ord(ch) < 32 else ch for ch in str(text or ""))
+    cleaned = " ".join(cleaned.replace('"', "'").split())
+    return cleaned or fallback
+
+
+def _get_story_start(story: Any) -> float:
+    if isinstance(story, dict):
+        return float(story.get("start", story.get("start_time", 0.0)) or 0.0)
+    return float(getattr(story, "start", getattr(story, "start_time", 0.0)) or 0.0)
+
+
+def _get_story_title(story: Any, default_lbl: str) -> str:
+    if isinstance(story, dict):
+        val = story.get("title") or story.get("suggestion") or default_lbl
+    else:
+        val = getattr(story, "title", None) or getattr(story, "suggestion", None) or default_lbl
+    return _sanitize_cue_token(str(val).strip() if val else default_lbl, fallback=default_lbl)
+
+
 def generate_cue_sheet(
     stories: list,
     media_filename: str = "",
@@ -84,31 +105,20 @@ def generate_cue_sheet(
     """Generate a standard red-book compatible .cue sheet from story segments."""
     lines = []
     title_to_use = project_title if project_title is not None else album_title
-    clean_title = " ".join((title_to_use or "Album").replace('"', "'").split())
+    clean_title = _sanitize_cue_token(title_to_use, fallback="Album")
     lines.append(f'TITLE "{clean_title}"')
     if media_filename:
         ext = Path(media_filename).suffix.lower()
         file_type = "MP3" if ext == ".mp3" else ("AIFF" if ext in (".aif", ".aiff") else "WAVE")
-        lines.append(f'FILE "{Path(media_filename).name}" {file_type}')
+        clean_file = _sanitize_cue_token(Path(media_filename).name, fallback="audio.wav")
+        lines.append(f'FILE "{clean_file}" {file_type}')
     else:
         lines.append('FILE "audio.wav" WAVE')
 
-    def _story_start(s):
-        if isinstance(s, dict):
-            return float(s.get("start", s.get("start_time", 0.0)) or 0.0)
-        return float(getattr(s, "start", getattr(s, "start_time", 0.0)) or 0.0)
-
-    def _story_title(s, default_lbl):
-        if isinstance(s, dict):
-            val = s.get("title", default_lbl)
-        else:
-            val = getattr(s, "title", default_lbl)
-        return " ".join((str(val).strip() if val else default_lbl).replace('"', "'").split())
-
-    sorted_stories = sorted(stories or [], key=_story_start)
+    sorted_stories = sorted(stories or [], key=_get_story_start)
     for i, story in enumerate(sorted_stories, 1):
-        title = _story_title(story, f"Track {i}")
-        cue_time = seconds_to_cue_time(_story_start(story))
+        title = _get_story_title(story, f"Track {i}")
+        cue_time = seconds_to_cue_time(_get_story_start(story))
         lines.append(f'  TRACK {i:02d} AUDIO')
         lines.append(f'    TITLE "{title}"')
         lines.append(f'    INDEX 01 {cue_time}')
@@ -137,12 +147,12 @@ def generate_youtube_chapters(stories: list, ensure_zero_start: bool = True) -> 
     lines = []
     if not stories:
         return ""
-    sorted_stories = sorted(stories, key=lambda s: getattr(s, "start", 0.0))
-    first_start = getattr(sorted_stories[0], "start", 0.0)
+    sorted_stories = sorted(stories, key=_get_story_start)
+    first_start = _get_story_start(sorted_stories[0])
     if ensure_zero_start and first_start > 0.5:
         lines.append("00:00 - Intro")
     for story in sorted_stories:
-        t = max(0.0, float(getattr(story, "start", 0.0)))
+        t = max(0.0, _get_story_start(story))
         h = int(t // 3600)
         m = int((t % 3600) // 60)
         s = int(t % 60)
@@ -150,7 +160,12 @@ def generate_youtube_chapters(stories: list, ensure_zero_start: bool = True) -> 
             ts_str = f"{h:02d}:{m:02d}:{s:02d}"
         else:
             ts_str = f"{m:02d}:{s:02d}"
-        title = (getattr(story, "title", "") or "Untitled Segment").strip()
+        raw_title = (
+            story.get("title") or story.get("suggestion")
+            if isinstance(story, dict)
+            else getattr(story, "title", None) or getattr(story, "suggestion", None)
+        )
+        title = " ".join(str(raw_title or "").split()) or "Untitled Segment"
         lines.append(f"{ts_str} - {title}")
     return "\n".join(lines) + "\n"
 
@@ -160,6 +175,7 @@ def format_subtitles(
     fmt: str = "srt",
     include_speakers: bool = True,
     clean_text_fn: Optional[Callable[[str, str], str]] = None,
+    time_offset: float = 0.0,
 ) -> str:
     """Format a list of story/transcript blocks into an SRT or WebVTT formatted string."""
     lines: List[str] = []
@@ -167,10 +183,13 @@ def format_subtitles(
     if is_vtt:
         lines.append("WEBVTT\n")
 
+    offset = float(time_offset or 0.0)
     counter = 1
     for block in blocks:
-        start = block.get("start", 0.0)
-        end = block.get("end", start + 1.0)
+        raw_start = float(block.get("start", 0.0) or 0.0)
+        raw_end = block.get("end")
+        start = max(0.0, raw_start - offset)
+        end = max(start, float(raw_end) - offset) if raw_end is not None else (start + 1.0)
         raw_text = block.get("text", "")
         spk = block.get("speaker", "")
 
@@ -203,9 +222,16 @@ def write_subtitles_file(
     fmt: str = "srt",
     include_speakers: bool = True,
     clean_text_fn: Optional[Callable[[str, str], str]] = None,
+    time_offset: float = 0.0,
 ) -> None:
     """Writes formatted subtitles (SRT or VTT) to a destination path."""
-    content = format_subtitles(blocks, fmt=fmt, include_speakers=include_speakers, clean_text_fn=clean_text_fn)
+    content = format_subtitles(
+        blocks,
+        fmt=fmt,
+        include_speakers=include_speakers,
+        clean_text_fn=clean_text_fn,
+        time_offset=time_offset,
+    )
     Path(path).write_text(content, encoding="utf-8")
 
 
@@ -213,16 +239,30 @@ def generate_srt_content(
     blocks: List[Dict[str, Any]],
     include_speakers: bool = True,
     clean_text_fn: Optional[Callable[[str, str], str]] = None,
+    time_offset: float = 0.0,
 ) -> str:
     """Generate SubRip (.srt) subtitle content from blocks."""
-    return format_subtitles(blocks, fmt="srt", include_speakers=include_speakers, clean_text_fn=clean_text_fn)
+    return format_subtitles(
+        blocks,
+        fmt="srt",
+        include_speakers=include_speakers,
+        clean_text_fn=clean_text_fn,
+        time_offset=time_offset,
+    )
 
 
 def generate_vtt_content(
     blocks: List[Dict[str, Any]],
     include_speakers: bool = True,
     clean_text_fn: Optional[Callable[[str, str], str]] = None,
+    time_offset: float = 0.0,
 ) -> str:
     """Generate WebVTT (.vtt) subtitle content from blocks."""
-    return format_subtitles(blocks, fmt="vtt", include_speakers=include_speakers, clean_text_fn=clean_text_fn)
+    return format_subtitles(
+        blocks,
+        fmt="vtt",
+        include_speakers=include_speakers,
+        clean_text_fn=clean_text_fn,
+        time_offset=time_offset,
+    )
 

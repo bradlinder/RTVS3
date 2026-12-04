@@ -540,3 +540,40 @@ def create_story_docx(
         print(f"[DOCX_EXPORT] Error generating DOCX for '{title}': {exc}")
         return False
 
+
+def filter_story_source_segments(
+    all_source_segs: Optional[List[Dict[str, Any]]],
+    segments: Optional[List[Dict[str, Any]]] = None,
+    blocks: Optional[List[Dict[str, Any]]] = None,
+    start_time: float = 0.0,
+    end_time: float = 0.0,
+) -> Optional[List[Dict[str, Any]]]:
+    """Return an index-preserving masked copy of `all_source_segs` containing only segments belonging to the story."""
+    if not all_source_segs:
+        return None
+    allowed_indices = set()
+    for seg in (segments or []):
+        s_i = seg.get("_source_index") if isinstance(seg, dict) else None
+        if isinstance(s_i, int):
+            allowed_indices.add(s_i)
+    for blk in (blocks or []):
+        if not isinstance(blk, dict):
+            continue
+        s_i = blk.get("_source_index")
+        if isinstance(s_i, int):
+            allowed_indices.add(s_i)
+        for si in (blk.get("source_indices") or []):
+            if isinstance(si, int):
+                allowed_indices.add(si)
+    if not allowed_indices:
+        st_start = float(start_time or 0.0)
+        st_end = float(end_time or st_start)
+        for s_i, seg in enumerate(all_source_segs):
+            if not isinstance(seg, dict):
+                continue
+            s_start = float(seg.get("start", 0.0) or 0.0)
+            s_end = float(seg.get("end", s_start) or s_start)
+            if s_end > st_start and s_start < st_end:
+                allowed_indices.add(s_i)
+    return [seg if s_i in allowed_indices else {} for s_i, seg in enumerate(all_source_segs)]
+

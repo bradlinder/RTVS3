@@ -641,3 +641,291 @@ class DiagnosticExportPipelineMixin:
             item.message = f"make_dialog_maximizable verified across {len(verified_modules)} dialog modules: {', '.join(verified_modules)}"
         else:
             item.message = "make_dialog_maximizable verified across dialog modules (compiled frozen binary mode)"
+
+    def _test_export_accuracy_id3_utf_16_and_packaging_hygiene(self, item: DiagnosticItem):
+        import json
+        import struct
+        import types
+        import zipfile
+        from export.subtitles import format_subtitles, generate_cue_sheet, generate_youtube_chapters
+        from export.timeline import generate_reaper_project
+        from export_documents import ExportDocumentsMixin
+        from export_story_pipeline import ExportStoryPipelineMixin
+        from id3_tags import read_id3_tags
+        from backup_manager import (
+            BACKUP_FORMAT_IDENTIFIER,
+            apply_backup_payload,
+            compute_data_checksum,
+            serialize_keyboard_shortcuts,
+        )
+        from plugins.manager import PluginManager, is_valid_plugin_id
+        from installer.build_tools.config import COLLECT_ALL_PACKAGES, COPY_METADATA_PACKAGES, HIDDEN_IMPORTS
+        from installer.build_tools.packaging import package_plugins
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+
+            # 1 & 2 & 3. Per-story DOCX comment isolation, single-story MP3 ID3 tagging, and shifted SRT/VTT timestamps
+            class _StoryStub:
+                def __init__(self, start: float, end: float, title: str):
+                    self.start = start
+                    self.end = end
+                    self.title = title
+                    self.fade_in = 0.0
+                    self.fade_out = 0.0
+                    self.metadata = {}
+
+            class _Harness(ExportStoryPipelineMixin, ExportDocumentsMixin):
+                def __init__(self, audio_path: Path):
+                    self.audio_file = audio_path
+                    self.duration = 200.0
+                    self.export_cancelled = False
+                    self.show_milliseconds = False
+                    self.project_metadata = {
+                        "id3_tags": {
+                            "artist": "Station Host",
+                            "album": "Evening Broadcast",
+                            "year": "2026",
+                            "publisher": "KXYZ",
+                        }
+                    }
+                    self.stories = [
+                        _StoryStub(0.0, 20.0, "Opening Headlines"),
+                        _StoryStub(120.0, 140.0, "Transit Expansion"),
+                    ]
+                    self.transcript = {
+                        "language": "en",
+                        "segments": [
+                            {"start": 2.0, "end": 8.0, "text": "Headline segment text.", "speaker": "Host", "comments": "Story1 Only Note"},
+                            {"start": 122.5, "end": 125.0, "text": "Transit segment text.", "speaker": "Reporter", "comments": "Story2 Secret Note"},
+                        ],
+                    }
+
+                def extract_media(self, start, end, out_path, fade_in=0.0, fade_out=0.0, cancel_check=None):
+                    Path(out_path).write_bytes(b"\xff\xfb\x90\x00" + b"\x00" * 256)
+
+            src_wav = tmp_path / "episode.wav"
+            src_wav.write_bytes(b"RIFF\x24\x00\x00\x00WAVEfmt ")
+            harness = _Harness(src_wav)
+            out_dir = tmp_path / "story_exports"
+            import export_story_pipeline as _esp_mod
+            captured_docx_calls = []
+            _orig_create_story_docx = _esp_mod.create_story_docx
+
+            def _spy_create_story_docx(*args, **kwargs):
+                captured_docx_calls.append(kwargs)
+                return _orig_create_story_docx(*args, **kwargs)
+
+            _esp_mod.create_story_docx = _spy_create_story_docx
+            try:
+                ok = harness._do_export_story_files(
+                    [(1, harness.stories[1])],
+                    {"docx": True, "srt": True, "vtt": True, "media": True},
+                    "Episode",
+                    {
+                        "media_export_format": "mp3",
+                        "include_speakers": True,
+                        "include_timestamps": True,
+                        "include_comments": True,
+                        "include_highlights": True,
+                        "include_english": True,
+                        "include_spanish": False,
+                    },
+                    str(out_dir),
+                    export_daw=False,
+                )
+            finally:
+                _esp_mod.create_story_docx = _orig_create_story_docx
+            assert ok is True
+
+            assert len(captured_docx_calls) == 1, f"Expected 1 create_story_docx call, got {len(captured_docx_calls)}"
+            passed_src_segs = captured_docx_calls[0].get("source_segments")
+            assert isinstance(passed_src_segs, list) and len(passed_src_segs) == 2
+            assert passed_src_segs[0] == {}, f"Out-of-story segment leaked to create_story_docx: {passed_src_segs[0]}"
+            assert passed_src_segs[1].get("comments") == "Story2 Secret Note"
+
+            docx_files = list(out_dir.rglob("*.docx"))
+            if docx_files:
+                with zipfile.ZipFile(docx_files[0], "r") as zf:
+                    xml_blob = "".join(
+                        zf.read(name).decode("utf-8", errors="ignore")
+                        for name in zf.namelist()
+                        if name.endswith(".xml")
+                    )
+                assert "Story2 Secret Note" in xml_blob, "In-story comment missing from single-story DOCX"
+                assert "Story1 Only Note" not in xml_blob, "Out-of-story comment leaked into single-story DOCX"
+
+            srt_files = list(out_dir.rglob("*.srt"))
+            vtt_files = list(out_dir.rglob("*.vtt"))
+            assert len(srt_files) == 1 and len(vtt_files) == 1
+            srt_text = srt_files[0].read_text(encoding="utf-8")
+            vtt_text = vtt_files[0].read_text(encoding="utf-8")
+            assert "00:00:02,500 --> 00:00:05,000" in srt_text, f"Expected shifted SRT timestamps, got: {srt_text}"
+            assert "00:00:02.500 --> 00:00:05.000" in vtt_text, f"Expected shifted VTT timestamps, got: {vtt_text}"
+
+            mp3_files = list(out_dir.rglob("*.mp3"))
+            assert len(mp3_files) == 1
+            clip_tags = read_id3_tags(mp3_files[0])
+            assert clip_tags["title"] == "Transit Expansion", f"Expected story title in MP3 clip tags, got: {clip_tags}"
+            assert clip_tags["album"] == "Evening Broadcast", f"Expected inherited album in MP3 clip tags, got: {clip_tags}"
+            assert clip_tags["track"] == "2/2", f"Expected story track 2/2 in MP3 clip tags, got: {clip_tags}"
+
+            shifted_sub = format_subtitles(
+                [{"start": 58.0, "end": 65.5, "text": "Boundary overlap", "speaker": ""}],
+                fmt="srt",
+                include_speakers=False,
+                time_offset=60.0,
+            )
+            assert "00:00:00,000 --> 00:00:05,500" in shifted_sub
+
+            # 4. ID3v2 UTF-16LE (enc=1) and UTF-16BE (enc=2) COMM frame parsing
+            def _make_comm_mp3(path: Path, enc: int, desc_bytes: bytes, body_bytes: bytes) -> None:
+                payload = bytes([enc]) + b"eng" + desc_bytes + b"\x00\x00" + body_bytes
+                frame = b"COMM" + struct.pack(">I", len(payload)) + b"\x00\x00" + payload
+                sz = len(frame)
+                synch = bytes([(sz >> 21) & 0x7F, (sz >> 14) & 0x7F, (sz >> 7) & 0x7F, sz & 0x7F])
+                header = b"ID3\x03\x00\x00" + synch
+                path.write_bytes(header + frame + b"\xff\xfb\x90\x00" + b"\x00" * 64)
+
+            mp3_u16le = tmp_path / "comm_u16le.mp3"
+            _make_comm_mp3(mp3_u16le, 1, "Desc".encode("utf-16"), "UTF16LE Comment Body".encode("utf-16"))
+            assert read_id3_tags(mp3_u16le)["comment"] == "UTF16LE Comment Body"
+
+            mp3_u16be = tmp_path / "comm_u16be.mp3"
+            _make_comm_mp3(mp3_u16be, 2, "Desc".encode("utf-16-be"), "UTF16BE Comment Body".encode("utf-16-be"))
+            assert read_id3_tags(mp3_u16be)["comment"] == "UTF16BE Comment Body"
+
+            # 5. REAPER .rpp & CUE sanitization + dict-story YouTube chapters
+            rpp_out = generate_reaper_project(
+                [{"start": 0.0, "end": 10.0, "title": 'Story "One"\nInjected'}],
+                media_filename='bad"\nclip.wav',
+                project_title='Show "Title"\n>Breakout',
+                total_duration=10.0,
+                reaper_include_notes=True,
+                reaper_include_markers=True,
+                main_win=types.SimpleNamespace(
+                    transcript={"segments": [{"start": 1.0, "end": 5.0, "text": "Hello\x07world", "speaker": 'Spk"\n1'}]}
+                ),
+            )
+            assert 'FILE "bad\' clip.wav"' in rpp_out
+            assert "|Show 'Title' >Breakout - Exported from Radio & TV Story Segmenter" in rpp_out
+            assert "\x07" not in rpp_out
+
+            cue_out = generate_cue_sheet(
+                [{"start": 0.0, "title": "Intro"}],
+                media_filename='bad"\nclip.mp3',
+                project_title='Album "A"\nLine2',
+            )
+            assert 'FILE "bad\' clip.mp3" MP3' in cue_out
+            assert 'TITLE "Album \'A\' Line2"' in cue_out
+
+            yt_dict_out = generate_youtube_chapters(
+                [{"start": 65.0, "title": "Dict Story 1"}, {"start": 130.0, "title": "Dict Story 2"}]
+            )
+            assert "00:00 - Intro" in yt_dict_out
+            assert "01:05 - Dict Story 1" in yt_dict_out
+            assert "02:10 - Dict Story 2" in yt_dict_out
+
+            # 6. backup_manager beginGroup / endGroup balance on exception
+            class _FailingStore:
+                def __init__(self):
+                    self.depth = 0
+                    self.end_calls = 0
+
+                def beginGroup(self, name):
+                    self.depth += 1
+
+                def endGroup(self):
+                    self.depth -= 1
+                    self.end_calls += 1
+
+                def allKeys(self):
+                    raise RuntimeError("Simulated QSettings read failure")
+
+                def setValue(self, k, v):
+                    pass
+
+                def remove(self, k):
+                    pass
+
+                def sync(self):
+                    pass
+
+            store1 = _FailingStore()
+            serialize_keyboard_shortcuts(settings_store=store1)
+            assert store1.depth == 0 and store1.end_calls == 1
+
+            store2 = _FailingStore()
+            backup_data = {"keyboard_shortcuts": {"play": "Space"}}
+            ok_restore, _ = apply_backup_payload(
+                {
+                    "format": BACKUP_FORMAT_IDENTIFIER,
+                    "data": backup_data,
+                    "archive_checksum": compute_data_checksum(backup_data),
+                },
+                settings_store=store2,
+            )
+            assert ok_restore is True
+            assert store2.depth == 0 and store2.end_calls == 1
+
+            # 7. plugins/manager.py manifest.id validation & path containment
+            assert is_valid_plugin_id("wordpress") is True
+            assert is_valid_plugin_id("../escape") is False
+            assert is_valid_plugin_id("bad/id") is False
+
+            fake_bundled = tmp_path / "bundled_plugins"
+            fake_user = tmp_path / "user_plugins"
+            evil_dir = fake_user / "evil_folder"
+            evil_dir.mkdir(parents=True)
+            (evil_dir / "manifest.json").write_text(
+                json.dumps({"id": "../escape", "name": "Evil", "version": "1.0.0", "entry_point": "plugin:Plugin"}),
+                encoding="utf-8",
+            )
+            fake_bundled.mkdir(parents=True)
+
+            pm = PluginManager()
+            pm.get_bundled_plugins_dir = lambda: fake_bundled
+            pm.get_user_plugins_dir = lambda: fake_user
+            discovered = pm.discover_plugins()
+            assert "../escape" not in discovered
+            assert pm.uninstall_plugin("../escape") is False
+
+            # 8. Frozen Pillow deps & packaging hygiene (.pyi + duplicate .rtvs-addon exclusion)
+            assert "PIL" in COLLECT_ALL_PACKAGES
+            assert "Pillow" in COPY_METADATA_PACKAGES
+            assert "PIL" in HIDDEN_IMPORTS and "PIL.Image" in HIDDEN_IMPORTS
+
+            pkg_root = tmp_path / "repo_root"
+            wp_dir = pkg_root / "plugins" / "wordpress"
+            wp_dir.mkdir(parents=True)
+            (wp_dir / "manifest.json").write_text(json.dumps({"id": "wordpress", "version": "3.12.33-beta"}), encoding="utf-8")
+            (wp_dir / "plugin.py").write_text("class Plugin: pass\n", encoding="utf-8")
+            (wp_dir / "plugin.pyi").write_text("class Plugin: ...\n", encoding="utf-8")
+            (wp_dir / "wordpress.rtvs-addon").write_bytes(b"stale-zip")
+
+            fake_dist = tmp_path / "dist"
+            fake_app_root = tmp_path / "app_bundle"
+            fake_app_root.mkdir(parents=True)
+            generated = package_plugins(
+                app_root=fake_app_root,
+                include_wp=True,
+                include_yt=False,
+                include_tr=False,
+                project_version="3.12.33-beta",
+                root_dir=pkg_root,
+                dist_dir=fake_dist,
+            )
+            addon_archives = [p for p in generated if p.suffix == ".rtvs-addon"]
+            assert len(addon_archives) == 1
+            with zipfile.ZipFile(addon_archives[0], "r") as zf:
+                names = zf.namelist()
+                assert "plugin.py" in names
+                assert not any(n.endswith(".pyi") for n in names), f".pyi stub leaked into addon archive: {names}"
+                assert not any(n.endswith(".rtvs-addon") for n in names), f"Nested .rtvs-addon leaked into archive: {names}"
+
+            assert not list((fake_app_root / "plugins" / "wordpress").rglob("*.pyi"))
+            assert not (fake_app_root / "plugins" / "wordpress" / "wordpress.rtvs-addon").exists()
+            assert (fake_app_root / "plugins" / "wordpress.rtvs-addon").is_file()
+
+        item.status = "PASS"
+        item.message = "All Wave 4B-1 export accuracy, ID3 UTF-16 COMM, DAW sanitization, backup, plugin containment & packaging checks passed"

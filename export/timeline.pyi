@@ -11,6 +11,9 @@ from export.subtitles import generate_cue_content
 def _sanitize_line_token(text: str) -> str:
     ...
 
+def _sanitize_rpp_note_line(line: str) -> str:
+    ...
+
 def _file_uri(media_filename: str) -> str:
     ...
 

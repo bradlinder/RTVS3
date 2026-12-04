@@ -21,7 +21,7 @@ from PySide6.QtWidgets import QFileDialog, QMessageBox, QProgressDialog
 from core_utils import safe_filename, safe_process_events, format_time
 from export_dialogs import show_export_completion_dialog
 from export.pdf import TranscriptPdfWriter
-from export.docx import create_story_docx
+from export.docx import create_story_docx, filter_story_source_segments
 from speaker_palette import SpeakerColorAssigner
 from export.subtitles import generate_cue_sheet, generate_youtube_chapters
 from export.timeline import (
@@ -232,6 +232,10 @@ class ExportStoryPipelineMixin:
                 # Export DOCX
                 if formats.get("docx"):
                     docx_file = transcripts_out / f"{file_base}.docx"
+                    all_source_segs = self.transcript.get("segments", []) if getattr(self, "transcript", None) else None
+                    story_source_segments = filter_story_source_segments(
+                        all_source_segs, segments=segments, blocks=blocks, start_time=story.start, end_time=story.end
+                    )
                     docx_ok = create_story_docx(
                         title=story_title,
                         blocks=blocks,
@@ -245,7 +249,7 @@ class ExportStoryPipelineMixin:
                         include_comments=options.get("include_comments", options.get("include_notes", True)),
                         include_highlights=options.get("include_highlights", True),
                         lang_code=lang_code,
-                        source_segments=(self.transcript.get("segments", []) if getattr(self, "transcript", None) else None),
+                        source_segments=story_source_segments,
                         color_speakers=options.get("color_speakers", options.get("colorize_speakers", False)),
                     )
                     if docx_ok is False and hasattr(self, "log_activity"):
@@ -298,11 +302,12 @@ class ExportStoryPipelineMixin:
                     with open(pdf_file, "wb") as pf:
                         pf.write(pdf_writer.get_pdf_bytes())
 
-                # Export Subtitles
+                # Export Subtitles (shifted relative to individual story clip start)
+                story_time_offset = float(getattr(story, "start", 0.0) or 0.0)
                 if formats.get("srt"):
-                    self.write_subtitles(blocks, transcripts_out / f"{file_base}.srt", "srt", options.get("include_speakers", True))
+                    self.write_subtitles(blocks, transcripts_out / f"{file_base}.srt", "srt", options.get("include_speakers", True), time_offset=story_time_offset)
                 if formats.get("vtt"):
-                    self.write_subtitles(blocks, transcripts_out / f"{file_base}.vtt", "vtt", options.get("include_speakers", True))
+                    self.write_subtitles(blocks, transcripts_out / f"{file_base}.vtt", "vtt", options.get("include_speakers", True), time_offset=story_time_offset)
 
             # Export Media Clip
             if formats.get("media") and audio_file:
@@ -323,6 +328,14 @@ class ExportStoryPipelineMixin:
                                 self.log_activity("[EXPORT] Export operation stopped by user.")
                             return False
                         raise
+
+                    if media_file.suffix.lower() == ".mp3":
+                        from id3_tags import apply_mp3_export_id3_tags
+                        track_total = max(len(getattr(self, "stories", None) or []), total_stories, idx + 1)
+                        apply_mp3_export_id3_tags(
+                            media_file, self, fallback_title=story_title, fallback_album=doc_base,
+                            fallback_track=f"{idx + 1}/{track_total}", is_story_clip=True, log_cb=getattr(self, "log_activity", None),
+                        )
 
         if export_daw:
             self._export_daw_interchange_files(

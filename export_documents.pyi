@@ -19,7 +19,7 @@ class ExportDocumentsMixin:
     def _subtitle_timestamp(self, seconds: float, vtt: bool=...) -> str:
         ...
 
-    def write_subtitles(self, blocks: List[Dict[str, Any]], path: str, fmt: str=..., include_speakers: bool=...):
+    def write_subtitles(self, blocks: List[Dict[str, Any]], path: str, fmt: str=..., include_speakers: bool=..., time_offset: float=...):
         ...
 
     def transcript_for_range(self, start: Optional[float], end: Optional[float]) -> List[Dict[str, Any]]:

@@ -24,7 +24,13 @@ from export.subtitles import generate_cue_content
 
 def _sanitize_line_token(text: str) -> str:
     """Sanitize a single-line DAW label/path for quoted .rpp/.edl tokens."""
-    return str(text or "").replace("\r", " ").replace("\n", " ").replace('"', "'").strip()
+    cleaned = "".join(" " if ord(ch) < 32 else ch for ch in str(text or ""))
+    return " ".join(cleaned.replace('"', "'").split())
+
+
+def _sanitize_rpp_note_line(line: str) -> str:
+    """Sanitize a single line inside a REAPER <NOTES block against control characters."""
+    return "".join(" " if (ord(ch) < 32 and ch != "\t") else ch for ch in str(line or ""))
 
 
 def _file_uri(media_filename: str) -> str:
@@ -271,7 +277,8 @@ def _build_reaper_track_block(
 ) -> List[str]:
     """Generate a clean Cockos REAPER <TRACK block with media items, fades, colors, notes, markers, and source offsets."""
     track_guid = f"{{{str(uuid.uuid4()).upper()}}}"
-    clean_track_name = track_name.replace('"', "'")
+    clean_track_name = _sanitize_line_token(track_name) or "Track"
+    clean_media_name = _sanitize_line_token(media_name_only) or "audio.wav"
 
     lines: List[str] = [
         f'  <TRACK {track_guid}',
@@ -345,13 +352,13 @@ def _build_reaper_track_block(
         if reaper_include_markers and take_markers:
             for m in take_markers:
                 m_off = float(m.get("rel_offset_sec", 0.0))
-                m_name = str(m.get("name", "")).replace('"', "'")
+                m_name = _sanitize_line_token(m.get("name", ""))
                 m_col = int(m.get("color", 0) or 0)
                 item_lines.append(f'      TKM {m_off:.6f} "{m_name}" {m_col} 0')
 
         item_lines.extend([
             f'      <SOURCE {source_type}',
-            f'        FILE "{media_name_only}"',
+            f'        FILE "{clean_media_name}"',
             '      >',
         ])
 
@@ -359,7 +366,7 @@ def _build_reaper_track_block(
         if reaper_include_notes and notes_text:
             item_lines.append('      <NOTES')
             for n_line in notes_text.splitlines():
-                item_lines.append(f'        |{n_line}')
+                item_lines.append(f'        |{_sanitize_rpp_note_line(n_line)}')
             item_lines.append('      >')
 
         item_lines.append('    >')
@@ -388,9 +395,9 @@ def generate_reaper_project(
 ) -> str:
     """Generate a clean, warning-free Cockos REAPER project file (.rpp) with scope-aware tracks, fades, and regions."""
     norm_scope = str(scope or "all_stories").lower().strip()
-    clean_proj_title = (project_title or "Segmented Project").replace('"', "'")
+    clean_proj_title = _sanitize_line_token(project_title or "Segmented Project") or "Segmented Project"
     media_path_str = str(media_filename or "audio.wav")
-    media_name_only = Path(media_path_str).name
+    media_name_only = _sanitize_line_token(Path(media_path_str).name) or "audio.wav"
     ext = Path(media_path_str).suffix.lower()
 
     if ext == ".mp3":

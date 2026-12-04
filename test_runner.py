@@ -578,6 +578,11 @@ class DiagnosticEngine(
                 "Transcript & Speaker Management",
                 "Validates Story Builder offline spellcheck speaker/Glossary allowlisting, timing-preserving Find & Replace, Follow Playhead preference, and Font Size % scaling",
             ),
+            DiagnosticItem(
+                "Export Accuracy, ID3 UTF-16 & Packaging Hygiene",
+                "Export & Packaging Engines",
+                "Validates per-story DOCX comment isolation, story MP3 ID3 tagging, shifted SRT/VTT timestamps, UTF-16 COMM parsing, RPP/CUE sanitization, dict YouTube chapters, backup endGroup balance, plugin manifest.id containment, and Pillow/packaging hygiene",
+            ),
         ]
 
     def run_all(self, stop_requested_fn: Optional[Callable[[], bool]] = None) -> List[DiagnosticItem]:

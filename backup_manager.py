@@ -24,7 +24,7 @@ except ImportError:
         from prs_shared import INTERNAL_APP_ID, make_dialog_maximizable, PROJECT_VERSION
     except Exception:
         INTERNAL_APP_ID = "RadioTVStorySegmenter"
-        PROJECT_VERSION = "3.12.32-beta"
+        PROJECT_VERSION = "3.12.33-beta"
         def make_dialog_maximizable(dlg): pass
 
 logger = logging.getLogger(__name__)
@@ -75,9 +75,11 @@ def serialize_keyboard_shortcuts(settings_store=None, shortcuts_mgr=None) -> Dic
     elif settings_store is not None:
         try:
             settings_store.beginGroup("keyboard_shortcuts")
-            for k in settings_store.allKeys():
-                shortcuts[k] = str(settings_store.value(k, ""))
-            settings_store.endGroup()
+            try:
+                for k in settings_store.allKeys():
+                    shortcuts[k] = str(settings_store.value(k, ""))
+            finally:
+                settings_store.endGroup()
         except Exception:
             pass
     else:
@@ -85,9 +87,11 @@ def serialize_keyboard_shortcuts(settings_store=None, shortcuts_mgr=None) -> Dic
             from PySide6.QtCore import QSettings
             store = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
             store.beginGroup("keyboard_shortcuts")
-            for k in store.allKeys():
-                shortcuts[k] = str(store.value(k, ""))
-            store.endGroup()
+            try:
+                for k in store.allKeys():
+                    shortcuts[k] = str(store.value(k, ""))
+            finally:
+                store.endGroup()
         except Exception:
             pass
     return shortcuts
@@ -279,11 +283,13 @@ def apply_backup_payload(
         if settings_store is not None:
             try:
                 settings_store.beginGroup("keyboard_shortcuts")
-                for k in settings_store.allKeys():
-                    settings_store.remove(k)
-                for k, v in shortcuts.items():
-                    settings_store.setValue(k, v)
-                settings_store.endGroup()
+                try:
+                    for k in settings_store.allKeys():
+                        settings_store.remove(k)
+                    for k, v in shortcuts.items():
+                        settings_store.setValue(k, v)
+                finally:
+                    settings_store.endGroup()
                 if hasattr(settings_store, "sync"):
                     settings_store.sync()
             except Exception:

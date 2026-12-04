@@ -347,6 +347,7 @@ class ExportMediaClipperMixin:
             transcript = getattr(self, "transcript", None)
             if transcript and transcript.get("segments"):
                 sub_path = out_dir / f"{base_name}.srt"
+                sub_time_offset = 0.0
                 if scope == "selected_stories" and not bool(result.get("include_full_episode", False)):
                     sel_indices = getattr(self, "current_selected_story_indices", [])
                     stories = getattr(self, "stories", [])
@@ -355,13 +356,14 @@ class ExportMediaClipperMixin:
                         start_sec = min(getattr(st, "start", 0.0) for st in target_stories)
                         end_sec = max(getattr(st, "end", getattr(st, "start", 0.0) + 1.0) for st in target_stories)
                         sub_segs = self.transcript_for_range(start_sec, end_sec)
+                        sub_time_offset = float(start_sec or 0.0)
                     else:
                         sub_segs = transcript.get("segments", [])
                 else:
                     sub_segs = transcript.get("segments", [])
 
                 blocks = self.build_story_blocks(sub_segs)
-                self.write_subtitles(blocks, str(sub_path), fmt="srt", include_speakers=True)
+                self.write_subtitles(blocks, str(sub_path), fmt="srt", include_speakers=True, time_offset=sub_time_offset)
                 exported_sub_path = sub_path
 
         # Ensure speaker credits are included in description if speakers exist and aren't yet listed

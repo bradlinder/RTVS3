@@ -67,22 +67,34 @@ class ExportDocumentsMixin:
                     h += 1
         return f"{h:02d}:{m:02d}:{sec:02d}{'.' if vtt else ','}{ms:03d}"
 
-    def write_subtitles(self, blocks: List[Dict[str, Any]], path: str, fmt: str = "srt", include_speakers: bool = True):
+    def write_subtitles(
+        self,
+        blocks: List[Dict[str, Any]],
+        path: str,
+        fmt: str = "srt",
+        include_speakers: bool = True,
+        time_offset: float = 0.0,
+    ):
         lines = []
         if fmt == "vtt":
             lines.append("WEBVTT\n")
-        for i, block in enumerate(blocks, 1):
-            start = block.get("start", 0.0)
-            end = block.get("end", start + 1.0)
+        offset = float(time_offset or 0.0)
+        counter = 1
+        for block in blocks:
+            raw_start = float(block.get("start", 0.0) or 0.0)
+            raw_end = block.get("end")
+            start = max(0.0, raw_start - offset)
+            end = max(start, float(raw_end) - offset) if raw_end is not None else (start + 1.0)
             text = self.clean_export_text(block.get("text", ""), block.get("speaker", ""))
             if include_speakers and block.get("speaker"):
                 text = f"{block['speaker']}: {text}"
             if not text:
                 continue
             if fmt == "srt":
-                lines.extend([str(i), f"{self._subtitle_timestamp(start)} --> {self._subtitle_timestamp(end)}", text, ""])
+                lines.extend([str(counter), f"{self._subtitle_timestamp(start)} --> {self._subtitle_timestamp(end)}", text, ""])
             else:
                 lines.extend([f"{self._subtitle_timestamp(start, True)} --> {self._subtitle_timestamp(end, True)}", text, ""])
+            counter += 1
         Path(path).write_text("\n".join(lines), encoding="utf-8")
 
     def transcript_for_range(self, start: Optional[float], end: Optional[float]) -> List[Dict[str, Any]]:

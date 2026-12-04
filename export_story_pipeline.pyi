@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QFileDialog, QMessageBox, QProgressDialog
 from core_utils import safe_filename, safe_process_events, format_time
 from export_dialogs import show_export_completion_dialog
 from export.pdf import TranscriptPdfWriter
-from export.docx import create_story_docx
+from export.docx import create_story_docx, filter_story_source_segments
 from speaker_palette import SpeakerColorAssigner
 from export.subtitles import generate_cue_sheet, generate_youtube_chapters
 from export.timeline import generate_reaper_project, generate_samplitude_edl, generate_audacity_labels, generate_audition_xml, generate_daw_marker_csv

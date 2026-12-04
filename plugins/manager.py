@@ -20,6 +20,29 @@ from plugins.base import BasePlugin, PluginManifest
 
 import re
 
+_VALID_PLUGIN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+_VALID_MODULE_PART_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def is_valid_plugin_id(plugin_id: Any) -> bool:
+    """Validate that a plugin manifest ID is a safe single path segment / module identifier."""
+    return bool(isinstance(plugin_id, str) and _VALID_PLUGIN_ID_RE.fullmatch(plugin_id))
+
+
+def _safe_child_path(base_dir: Path, child_name: str) -> Optional[Path]:
+    """Return resolved direct child path inside base_dir, or None if traversal/escape is detected."""
+    if not child_name or "/" in child_name or "\\" in child_name or ".." in child_name:
+        return None
+    try:
+        base_res = base_dir.resolve()
+        candidate = (base_res / child_name).resolve()
+        if candidate.parent != base_res:
+            return None
+        return candidate
+    except Exception:
+        return None
+
+
 def parse_plugin_version_tuple(version_str: str) -> tuple[tuple[int, ...], int]:
     """Parse plugin version string into comparable numerical components and a stability weight."""
     if not version_str:
@@ -121,6 +144,9 @@ class PluginManager:
                     if manifest_file.exists():
                         try:
                             manifest = PluginManifest.from_file(manifest_file)
+                            if not is_valid_plugin_id(manifest.id):
+                                print(f"[PLUGINS] Skipping bundled plugin with unsafe manifest.id: {manifest.id!r}")
+                                continue
                             if self._is_uninstalled(manifest.id):
                                 continue
                             self.manifests[manifest.id] = manifest
@@ -133,6 +159,9 @@ class PluginManager:
                             if "manifest.json" in zf.namelist():
                                 m_data = json.loads(zf.read("manifest.json").decode("utf-8"))
                                 manifest = PluginManifest.from_dict(m_data)
+                                if not is_valid_plugin_id(manifest.id):
+                                    print(f"[PLUGINS] Skipping bundled addon with unsafe manifest.id: {manifest.id!r}")
+                                    continue
                                 if self._is_uninstalled(manifest.id):
                                     continue
                                 if manifest.id not in self.manifests:
@@ -152,6 +181,9 @@ class PluginManager:
                     if manifest_file.exists():
                         try:
                             manifest = PluginManifest.from_file(manifest_file)
+                            if not is_valid_plugin_id(manifest.id):
+                                print(f"[PLUGINS] Skipping user plugin with unsafe manifest.id: {manifest.id!r}")
+                                continue
                             if self._is_uninstalled(manifest.id):
                                 continue
                             if is_frozen or manifest.id not in self.manifests:
@@ -165,6 +197,9 @@ class PluginManager:
                             if "manifest.json" in zf.namelist():
                                 m_data = json.loads(zf.read("manifest.json").decode("utf-8"))
                                 manifest = PluginManifest.from_dict(m_data)
+                                if not is_valid_plugin_id(manifest.id):
+                                    print(f"[PLUGINS] Skipping user addon with unsafe manifest.id: {manifest.id!r}")
+                                    continue
                                 if self._is_uninstalled(manifest.id):
                                     continue
                                 if is_frozen or manifest.id not in self.manifests:
@@ -236,12 +271,18 @@ class PluginManager:
                 continue
 
             pid = bundled_manifest.id
+            if not is_valid_plugin_id(pid):
+                print(f"[PLUGINS] Skipping auto-update for unsafe plugin id: {pid!r}")
+                continue
             if pid in self.manifests:
                 current_user_manifest = self.manifests[pid]
                 if is_newer_plugin_version(bundled_manifest.version, current_user_manifest.version):
                     print(f"[PLUGINS] App update detected newer bundled plugin for '{pid}' (v{current_user_manifest.version} -> v{bundled_manifest.version}). Auto-updating...")
                     try:
-                        dest = user_dir / pid
+                        dest = _safe_child_path(user_dir, pid)
+                        if dest is None:
+                            print(f"[PLUGINS] Refusing auto-update outside user plugins directory for '{pid}'.")
+                            continue
                         if source_to_install.is_dir():
                             if dest.exists():
                                 shutil.rmtree(dest, ignore_errors=True)
@@ -259,8 +300,8 @@ class PluginManager:
                                             shutil.move(str(f), str(dest / f.name))
                                         shutil.rmtree(sub, ignore_errors=True)
                                         break
-                        old_addon = user_dir / f"{pid}.rtvs-addon"
-                        if old_addon.exists():
+                        old_addon = _safe_child_path(user_dir, f"{pid}.rtvs-addon")
+                        if old_addon and old_addon.exists():
                             old_addon.unlink(missing_ok=True)
 
                         self.manifests[pid] = bundled_manifest
@@ -369,6 +410,9 @@ class PluginManager:
                 self.load_plugin(plugin_id)
 
     def load_plugin(self, plugin_id: str) -> Optional[BasePlugin]:
+        if not is_valid_plugin_id(plugin_id):
+            print(f"[PLUGINS] Refusing to load plugin with unsafe id: {plugin_id!r}")
+            return None
         if plugin_id in self.plugins:
             return self.plugins[plugin_id]
 
@@ -376,14 +420,20 @@ class PluginManager:
         folder = self.plugin_paths.get(plugin_id)
         if not manifest or not folder:
             return None
+        if not is_valid_plugin_id(manifest.id):
+            print(f"[PLUGINS] Refusing to load plugin with unsafe manifest.id: {manifest.id!r}")
+            return None
 
         entry_point = manifest.entry_point or "plugin:Plugin"
         module_name, class_name = entry_point.split(":", 1) if ":" in entry_point else ("plugin", "Plugin")
+        if not _VALID_MODULE_PART_RE.fullmatch(module_name) or not _VALID_MODULE_PART_RE.fullmatch(class_name):
+            print(f"[PLUGINS] Refusing to load plugin '{plugin_id}' with unsafe entry_point: {entry_point!r}")
+            return None
 
         try:
             plugin_cls = None
             # If plugin exists as files in user/extracted plugin folder, prefer loading dynamically from file
-            py_file = (folder / f"{module_name}.py") if (folder and folder.is_dir()) else None
+            py_file = _safe_child_path(folder, f"{module_name}.py") if (folder and folder.is_dir()) else None
             if py_file and py_file.exists():
                 try:
                     user_root = self.get_user_plugins_dir().resolve()
@@ -465,6 +515,10 @@ class PluginManager:
 
     def uninstall_plugin(self, plugin_id: str) -> bool:
         """Uninstalls and removes a plugin completely from the system."""
+        if not is_valid_plugin_id(plugin_id):
+            print(f"[PLUGINS] Refusing to uninstall invalid plugin_id: {plugin_id!r}")
+            return False
+
         # Unload if currently loaded
         self.unload_plugin(plugin_id)
 
@@ -502,51 +556,49 @@ class PluginManager:
             except Exception:
                 pass
 
-        import re
-        if not plugin_id or not re.fullmatch(r"[A-Za-z0-9._-]+", str(plugin_id)) or ".." in str(plugin_id):
-            print(f"[PLUGINS] Refusing to uninstall invalid plugin_id: {plugin_id!r}")
-            return False
-
         self.settings.remove(f"plugins/{plugin_id}")
         self.settings.sync()
 
-        # Remove from user plugins directory
-        user_dir = self.get_user_plugins_dir()
-        target_dir = user_dir / plugin_id
-        if target_dir.exists():
+        # Remove from user plugins directory (with strict resolved path containment)
+        user_dir = self.get_user_plugins_dir().resolve()
+        target_dir = _safe_child_path(user_dir, plugin_id)
+        if target_dir and target_dir.exists():
             try:
                 shutil.rmtree(target_dir, ignore_errors=True)
             except Exception as exc:
                 print(f"[PLUGINS] Error deleting directory {target_dir}: {exc}")
 
         # Remove standalone addon package in user directory if present
-        addon_file = user_dir / f"{plugin_id}.rtvs-addon"
-        if addon_file.exists():
+        addon_file = _safe_child_path(user_dir, f"{plugin_id}.rtvs-addon")
+        if addon_file and addon_file.exists():
             try:
                 addon_file.unlink(missing_ok=True)
             except Exception as exc:
                 print(f"[PLUGINS] Error removing addon file {addon_file}: {exc}")
 
-        # Remove from bundled plugins directory
-        bundled_dir = self.get_bundled_plugins_dir()
-        bundled_target = bundled_dir / plugin_id
-        if bundled_target.exists():
+        # Remove from bundled plugins directory (with strict resolved path containment)
+        bundled_dir = self.get_bundled_plugins_dir().resolve()
+        bundled_target = _safe_child_path(bundled_dir, plugin_id)
+        if bundled_target and bundled_target.exists():
             try:
                 shutil.rmtree(bundled_target, ignore_errors=True)
             except Exception as exc:
                 print(f"[PLUGINS] Error deleting bundled directory {bundled_target}: {exc}")
 
-        bundled_addon_file = bundled_dir / f"{plugin_id}.rtvs-addon"
-        if bundled_addon_file.exists():
+        bundled_addon_file = _safe_child_path(bundled_dir, f"{plugin_id}.rtvs-addon")
+        if bundled_addon_file and bundled_addon_file.exists():
             try:
                 bundled_addon_file.unlink(missing_ok=True)
             except Exception as exc:
                 print(f"[PLUGINS] Error removing bundled addon file {bundled_addon_file}: {exc}")
 
-        # Check if plugin_path was registered and remove from disk if inside plugins folders
+        # Check if plugin_path was registered and remove from disk if strictly inside plugins folders
         if plugin_id in self.plugin_paths:
-            ppath = self.plugin_paths[plugin_id]
-            if (user_dir in ppath.parents or bundled_dir in ppath.parents or ppath.parent in (user_dir, bundled_dir)) and ppath not in (user_dir, bundled_dir):
+            try:
+                ppath = self.plugin_paths[plugin_id].resolve()
+            except Exception:
+                ppath = None
+            if ppath and ppath.parent in (user_dir, bundled_dir) and ppath not in (user_dir, bundled_dir):
                 if ppath.is_dir():
                     shutil.rmtree(ppath, ignore_errors=True)
                 elif ppath.is_file():
@@ -612,11 +664,11 @@ class PluginManager:
 
             manifest = PluginManifest.from_file(manifest_file)
             plugin_id_str = str(manifest.id or "")
-            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", plugin_id_str):
+            if not is_valid_plugin_id(plugin_id_str):
                 raise ValueError(f"Unsafe plugin id in manifest.json: {manifest.id!r}")
-            dest = (user_dir / plugin_id_str).resolve()
-            if dest.parent != user_dir.resolve():
-                raise ValueError(f"Invalid plugin install destination: {dest}")
+            dest = _safe_child_path(user_dir, plugin_id_str)
+            if dest is None:
+                raise ValueError(f"Invalid plugin install destination for id: {plugin_id_str!r}")
             if dest.exists():
                 shutil.rmtree(dest, ignore_errors=True)
 
@@ -658,7 +710,7 @@ class PluginManager:
                 # Ignore __pycache__ and git
                 dirs[:] = [d for d in dirs if d not in {"__pycache__", ".git", ".pytest_cache"}]
                 for file in files:
-                    if file.endswith((".pyc", ".pyo")):
+                    if file.endswith((".pyc", ".pyo", ".pyi", ".rtvs-addon")):
                         continue
                     full = Path(root) / file
                     rel = full.relative_to(src)

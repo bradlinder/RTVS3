@@ -181,6 +181,13 @@ def prune_unneeded_bundled_files(app_root: Path) -> None:
                 elif item.name.lower() in ("doc", "docs") and "site-packages" in item.parts:
                     shutil.rmtree(item, ignore_errors=True)
 
+    plugins_root = app_root / "plugins"
+    if plugins_root.is_dir():
+        for stub_file in list(plugins_root.rglob("*.pyi")):
+            if stub_file.is_file():
+                stub_file.unlink(missing_ok=True)
+                pruned_files += 1
+
     if pruned_files:
         print(f"[BUILD] Pruned {pruned_files} debug/stub/source files from bundle.")
 
@@ -344,7 +351,7 @@ def package_plugins(
         # Build versioned .rtvs-addon archive (which contains the plugin files)
         with zipfile.ZipFile(addon_ver_path, "w", zipfile.ZIP_DEFLATED) as zf:
             for item in p_dir.rglob("*"):
-                if item.is_file() and "__pycache__" not in item.parts and not item.name.endswith((".pyc", ".pyo", ".rtvs-addon")):
+                if item.is_file() and "__pycache__" not in item.parts and not item.name.endswith((".pyc", ".pyo", ".pyi", ".rtvs-addon")):
                     rel = item.relative_to(p_dir)
                     zf.write(item, rel)
 
@@ -358,14 +365,16 @@ def package_plugins(
             dest_plugin_dir = app_root / "plugins" / plugin_id
             dest_plugin_dir.mkdir(parents=True, exist_ok=True)
             for item in p_dir.rglob("*"):
-                if item.is_file() and "__pycache__" not in item.parts and not item.name.endswith((".pyc", ".pyo")):
+                if item.is_file() and "__pycache__" not in item.parts and not item.name.endswith((".pyc", ".pyo", ".pyi", ".rtvs-addon")):
                     rel = item.relative_to(p_dir)
                     target = dest_plugin_dir / rel
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(item, target)
-            # Ensure unversioned .rtvs-addon copy exists locally for fallback loading
-            shutil.copy2(addon_ver_path, dest_plugin_dir / f"{plugin_id}.rtvs-addon")
+            # Remove any stale nested .rtvs-addon copy; keep a single canonical fallback at app_root/plugins/<id>.rtvs-addon
+            stale_sub_addon = dest_plugin_dir / f"{plugin_id}.rtvs-addon"
+            if stale_sub_addon.exists():
+                stale_sub_addon.unlink(missing_ok=True)
             shutil.copy2(addon_ver_path, app_root / "plugins" / f"{plugin_id}.rtvs-addon")
-            print(f"[BUILD] Bundled plugin '{plugin_id}' and versioned add-on into {dest_plugin_dir}")
+            print(f"[BUILD] Bundled plugin '{plugin_id}' and single fallback add-on into {dest_plugin_dir}")
 
     return generated_zips

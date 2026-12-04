@@ -46,14 +46,14 @@ COLLECT_ALL_PACKAGES = [
     "faster_whisper", "ctranslate2", "huggingface_hub", "soundfile",
     "diarize", "silero_vad", "wespeakerruntime", "onnxruntime", "sherpa_onnx",
     "keyring", "docx", "pypdf", "numpy", "scipy", "sklearn", "torchaudio", "certifi",
-    "spellchecker", "requests", "cryptography",
+    "spellchecker", "requests", "cryptography", "PIL",
 ]
 
 COPY_METADATA_PACKAGES = [
     "numpy", "scipy", "scikit-learn", "torch", "torchaudio",
     "silero_vad", "onnxruntime", "wespeakerruntime", "diarize",
     "sherpa-onnx", "ctranslate2", "faster_whisper", "soundfile",
-    "pyspellchecker",
+    "pyspellchecker", "Pillow",
 ]
 
 HIDDEN_IMPORTS = [
@@ -145,6 +145,9 @@ HIDDEN_IMPORTS = [
     "requests",
     "cryptography",
     "cryptography.fernet",
+    "PIL",
+    "PIL.Image",
+    "PIL.ImageOps",
 ]
 
 
