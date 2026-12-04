@@ -406,6 +406,15 @@ class ModelManagementMixin:
         worker = getattr(self, "_model_install_worker", None)
         if worker is not None and hasattr(worker, "cancel"):
             worker.cancel()
+        if getattr(self, "_model_install_process", None) is not None:
+            if hasattr(self, "stop_translation_process"):
+                try:
+                    self.stop_translation_process()
+                except Exception:
+                    pass
+            self._model_install_process = None
+            self._model_install_error = "Cancelled by user"
+            self._model_install_thread_finished()
         if hasattr(self, "log_activity"):
             self.log_activity("[MODELS] Model download cancellation requested by user.", mark_dirty=False)
 
@@ -592,7 +601,15 @@ class ModelManagementMixin:
         started = self._start_translation_runtime_request(request, on_finished=done)
         if not started:
             self._model_install_process = None
+            self._model_install_dialog = None
+            self._model_install_model = None
+            self.progress.hide()
+            self.set_processing_stage(None)
+            if dialog is not None and hasattr(dialog, "refresh_models"):
+                dialog.refresh_models()
             return
+        if dialog is not None and hasattr(dialog, "refresh_models"):
+            dialog.refresh_models()
 
 
     def _translation_manager_install_finished(self, from_code, to_code, variant, dialog):

@@ -597,7 +597,12 @@ class TranslationMixin:
                 self.set_processing_stage(next_stage[1], next_stage[2])
                 self.update_processing_progress(0, f"Starting {next_stage[1]}…")
 
-        self._launch_translation_process(request, on_finished, py_exe, entry)
+        if not self._launch_translation_process(request, on_finished, py_exe, entry):
+            if on_finished:
+                try:
+                    on_finished(-1, "Could not start the isolated translation runtime.", "")
+                except Exception:
+                    pass
 
     def _launch_translation_process(self, request: dict, on_finished, python_exe: str, entry: Path) -> bool:
         from prs_shared import get_models_storage_dir
@@ -716,6 +721,9 @@ class TranslationMixin:
             unregister_process(proc)
             stderr = "".join(proc._rtvs_stderr_chunks).strip()
             if is_current:
+                self.translation_process = None
+                self.translation_thread = None
+                self.translation_worker = None
                 if proc._rtvs_callback:
                     try:
                         proc._rtvs_callback(exit_code, stderr, proc._rtvs_output)
@@ -724,9 +732,6 @@ class TranslationMixin:
                 if (exit_code != 0 or exit_status == QProcess.ExitStatus.CrashExit) and not proc._rtvs_error_emitted:
                     err_msg = stderr[-4000:] if stderr else f"Process crashed or exited with code {exit_code}."
                     self._on_translation_error(err_msg)
-                self.translation_process = None
-                self.translation_thread = None
-                self.translation_worker = None
             try:
                 proc._rtvs_request_file.unlink(missing_ok=True)
             except Exception:

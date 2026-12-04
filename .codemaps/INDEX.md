@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-04 15:23:08 | Total Files: 239
+> Generated: 2026-12-04 15:29:18 | Total Files: 239
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 770 | Radio & TV Segmenter — v3.12.27-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 770 | Radio & TV Segmenter — v3.12.28-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -102,7 +102,7 @@
 | `media_batch.py` | 1902 | Radio & TV Segmenter v1.1.1 — media batch responsibilities. | `MediaBatchMixin` |
 | `model_cleanup_dialog.py` | 471 | Manage Models dialog and shared runtime cleanup helpers f... | `ModelCleanupDialog`, `format_directory_size()` |
 | `model_install_workers.py` | 234 | Radio & TV Segmenter — Model Download and Installation Ba... | `WhisperModelInstallWorker`, `DiarizationModelInstallWorker`, `get_diarization_model_dir()`, `is_diarization_model_available()` |
-| `model_management.py` | 621 | Radio & TV Segmenter v1.1.1 — model management responsibi... | `_DummyTranslationWorker`, `ModelManagementMixin` |
+| `model_management.py` | 638 | Radio & TV Segmenter v1.1.1 — model management responsibi... | `_DummyTranslationWorker`, `ModelManagementMixin` |
 | `playback_controller.py` | 737 | Radio & TV Story Segmenter — Media Player Transport & Pla... | `PlaybackControllerMixin` |
 | `playback_preferences.py` | 822 | Radio & TV Story Segmenter — Playback Preferences & Appli... | `PlaybackPreferencesMixin` |
 | `plugin_base.py` | 225 | Radio & TV Segmenter — Plugin Base Interfaces and Manifest. | `PluginManifest`, `BasePlugin`, `ExportDestination` |
@@ -220,11 +220,11 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 883 | Radio & TV Segmenter v3.12.27-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 883 | Radio & TV Segmenter v3.12.28-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 596 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
-| `translation.py` | 954 | Radio & TV Segmenter — Local Translation Mixin. | `TranslationEnvSetupWorker`, `TranslationMixin` |
+| `translation.py` | 959 | Radio & TV Segmenter — Local Translation Mixin. | `TranslationEnvSetupWorker`, `TranslationMixin` |
 | `ui_dialog_launchers.py` | 400 | Dialog launchers and external modal helpers for Radio & T... | `UiDialogLaunchersMixin` |
 | `ui_layout.py` | 1167 | Radio & TV Segmenter — UI Layout & Menu Construction Mixin. | `UiLayoutMixin` |
 | `ui_menus.py` | 1354 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
@@ -250,7 +250,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (770 lines)
-*Radio & TV Segmenter — v3.12.27-beta*
+*Radio & TV Segmenter — v3.12.28-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 160–637):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L178-L390]
@@ -1923,13 +1923,13 @@
   - `get_diarization_model_dir()` [L36-L44] — *Return canonical directory for WeSpeaker ONNX diarization models.*
   - `is_diarization_model_available()` [L47-L61] — *Check if a valid WeSpeaker ONNX model is present in candidate directories.*
 
-### `model_management.py` (621 lines)
+### `model_management.py` (638 lines)
 *Radio & TV Segmenter v1.1.1 — model management responsibilities.*
 - **class `_DummyTranslationWorker`** (lines 27–40):
   - `model_root(cls, variant)` [L29-L31]
   - `model_dir(cls, from_code, to_code, variant)` [L34-L35]
   - `model_is_installed(cls, from_code, to_code, variant)` [L38-L40]
-- **class `ModelManagementMixin`** (lines 77–621):
+- **class `ModelManagementMixin`** (lines 77–638):
   - `model_cache_candidates(self, model_name)` [L78-L165] — *Return all potential candidate directories where model weights might be stored.*
   - `model_cache_path(self, model_name)` [L167-L179]
   - `is_whisper_model_available(self, model_name)` [L181-L210]
@@ -1946,16 +1946,16 @@
   - `purge_all_data_action(self, parent_widget, on_complete)` [L308-L369] — *Purge all downloaded AI models, log files, updater cache, and translation runtimes.*
   - `open_translation_model_manager(self)` [L371-L373]
   - `install_whisper_model_for_manager(self, model_name, dialog)` [L375-L403]
-  - `cancel_model_installation(self)` [L405-L410]
-  - `_on_model_install_progress(self, percent, message)` [L412-L422]
-  - `_install_whisper_model_background(self, model_name)` [L424-L462]
-  - `_model_install_finished(self, error)` [L464-L465]
-  - `_model_install_thread_finished(self)` [L467-L521]
-  - `_poll_model_install(self, dialog)` [L523-L525]
-  - `install_diarization_model_for_manager(self, dialog)` [L527-L555] — *Install or repair the WeSpeaker ResNet34 ONNX diarization voice embedding model.*
-  - `install_translation_models_for_manager(self, from_code, to_code, variant, dialog)` [L557-L595] — *Install an OPUS-MT model through the translation plugin's isolated runtime.*
-  - `_translation_manager_install_finished(self, from_code, to_code, variant, dialog)` [L598-L611]
-  - `_translation_manager_install_error(self, message, dialog)` [L613-L621]
+  - `cancel_model_installation(self)` [L405-L419]
+  - `_on_model_install_progress(self, percent, message)` [L421-L431]
+  - `_install_whisper_model_background(self, model_name)` [L433-L471]
+  - `_model_install_finished(self, error)` [L473-L474]
+  - `_model_install_thread_finished(self)` [L476-L530]
+  - `_poll_model_install(self, dialog)` [L532-L534]
+  - `install_diarization_model_for_manager(self, dialog)` [L536-L564] — *Install or repair the WeSpeaker ResNet34 ONNX diarization voice embedding model.*
+  - `install_translation_models_for_manager(self, from_code, to_code, variant, dialog)` [L566-L612] — *Install an OPUS-MT model through the translation plugin's isolated runtime.*
+  - `_translation_manager_install_finished(self, from_code, to_code, variant, dialog)` [L615-L628]
+  - `_translation_manager_install_error(self, message, dialog)` [L630-L638]
 - **Functions**:
   - `_translation_worker_class()` [L43-L53] — *Load translation implementation dynamically without hard-importing from plugins.*
   - `_translation_plugin_installed(self)` [L55-L61]
@@ -4388,7 +4388,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (883 lines)
-*Radio & TV Segmenter v3.12.27-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.28-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–882):
   - `render_transcript(self)` [L64-L486]
@@ -4450,14 +4450,14 @@
   - `transcription_finished(self, transcript)` [L433-L546]
   - `transcription_error(self, message)` [L548-L595]
 
-### `translation.py` (954 lines)
+### `translation.py` (959 lines)
 *Radio & TV Segmenter — Local Translation Mixin.*
 - **class `TranslationEnvSetupWorker(QObject)`** (lines 35–92):
   *Background worker that sets up the isolated translation runtime environment.*
   - `__init__(self, plugin_dir, runtime_mgr)` [L40-L45]
   - `cancel(self)` [L47-L49]
   - `run(self)` [L51-L92]
-- **class `TranslationMixin`** (lines 132–954):
+- **class `TranslationMixin`** (lines 132–959):
   *Mixin class managing transcript translation, language toggling, and worker lifecycle.*
   - `source_language_code(self)` [L135-L168] — *Return the source language code for translation.*
   - `target_language_code(self)` [L170-L178] — *Return the target language code for translation (see source_language_code).*
@@ -4476,15 +4476,15 @@
   - `_on_translation_env_progress(self, percent_or_msg, message)` [L397-L410]
   - `stop_translation_worker(self, timeout_ms)` [L412-L465]
   - `_start_translation_runtime_request(self, request, on_finished)` [L467-L553] — *Run translation code in the plugin-owned isolated Python environment.*
-  - `_on_translation_env_setup_finished(self, error)` [L555-L600]
-  - `_launch_translation_process(self, request, on_finished, python_exe, entry)` [L602-L753]
-  - `start_translation(self, from_code, to_code, install_if_missing)` [L755-L829] — *Start local translation in the translation plugin's isolated runtime.*
-  - `_on_translation_progress(self, percent, message)` [L831-L841] — *Handle progress updates from _translation_worker_class().*
-  - `_on_translation_finished(self, translated_transcript, translation_key)` [L843-L895] — *Handle successful translation results.*
-  - `_on_translation_cancelled(self, results, translation_key)` [L897-L909] — *Handle translation worker cancellation.*
-  - `_on_translation_error(self, error_message)` [L911-L945] — *Handle translation worker failures.*
-  - `_on_translation_thread_finished(self)` [L947-L950] — *Clean up thread reference.*
-  - `_translation_thread_finished(self)` [L952-L954] — *Alias for _on_translation_thread_finished.*
+  - `_on_translation_env_setup_finished(self, error)` [L555-L605]
+  - `_launch_translation_process(self, request, on_finished, python_exe, entry)` [L607-L758]
+  - `start_translation(self, from_code, to_code, install_if_missing)` [L760-L834] — *Start local translation in the translation plugin's isolated runtime.*
+  - `_on_translation_progress(self, percent, message)` [L836-L846] — *Handle progress updates from _translation_worker_class().*
+  - `_on_translation_finished(self, translated_transcript, translation_key)` [L848-L900] — *Handle successful translation results.*
+  - `_on_translation_cancelled(self, results, translation_key)` [L902-L914] — *Handle translation worker cancellation.*
+  - `_on_translation_error(self, error_message)` [L916-L950] — *Handle translation worker failures.*
+  - `_on_translation_thread_finished(self)` [L952-L955] — *Clean up thread reference.*
+  - `_translation_thread_finished(self)` [L957-L959] — *Alias for _on_translation_thread_finished.*
 - **Functions**:
   - `_translation_worker_class()` [L22-L25] — *Load the translation worker only when the translation plugin is installed.*
   - `_translation_runtime_entry_path(app)` [L95-L121]

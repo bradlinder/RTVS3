@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.28-beta
+- **Fix Manage Models Controls Staying Disabled After Translation Model Download (`translation.py`, `model_management.py`)**:
+  - Cleared `self.translation_process`, `self.translation_thread`, and `self.translation_worker` **before** invoking `proc._rtvs_callback(...)` in `_launch_translation_process()`'s `finished` handler so `ModelCleanupDialog.refresh_models()` immediately sees `busy == False` and re-enables all model action buttons and `Remove` checkboxes after an OPUS-MT download finishes.
+  - Added fallback callback notification when `_launch_translation_process()` fails to start after async environment setup, immediate busy-state refresh on translation model install start/failure, and proper process cleanup when cancelling a translation model download in `cancel_model_installation()`.
+
 ## v3.12.27-beta
 - **Default Translation Model Switched to `OPUS-MT` (`standard`) (`RadioTVSegmenter.py`, `translation.py`, `preferences_tabs_core.py`, `preferences_reset.py`, `preferences_reset_dialog.py`, `model_cleanup_dialog.py`, `plugins/translation/runtime_entry.py`, `plugins/translation/manifest.json`)**:
   - Updated the default translation model variant from `tiny` to `standard` (`Helsinki-NLP/opus-mt-en-es` / `es-en`) for higher broadcast/podcast translation accuracy while preserving `OPUS-MT-tiny (Fast / Lightweight)` in Preferences and Manage Models (and respecting any user's already-saved preference).
