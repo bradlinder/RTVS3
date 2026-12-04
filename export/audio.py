@@ -194,8 +194,10 @@ def export_audio_track(
     fout = fade_out if fades_enabled else 0.0
     af_chain = build_audio_fade_filter(duration, fin, fout, fade_curve)
 
-    # Fast-path: stream-copy when no audio filters are needed and format matches
-    if not af_chain:
+    audio_only_out_exts = {".mp3", ".wav", ".flac", ".m4a", ".ogg", ".aac"}
+
+    # Fast-path: stream-copy only when no audio filters are needed and container format matches
+    if not af_chain and source_path.suffix.lower() == ext and not (is_video and ext in audio_only_out_exts):
         copy_cmd = [
             ff_bin, "-y", "-nostats", "-loglevel", "error", "-ss", str(start), "-i", str(source_path),
             "-t", str(duration), "-map", "0", "-c", "copy", str(output_path),
@@ -209,7 +211,7 @@ def export_audio_track(
     af_args = ["-af", ",".join(af_chain)] if af_chain else []
 
     # When exporting video with audio fades, keep video stream copied where possible
-    if is_video or ext in {".mp4", ".mov", ".webm", ".mkv", ".avi"}:
+    if (is_video and ext not in audio_only_out_exts) or ext in {".mp4", ".mov", ".webm", ".mkv", ".avi"}:
         if ext == ".webm":
             audio_codec = ["-c:a", "libopus"]
             fallback_vcodec = ["-c:v", "libvpx-vp9"]

@@ -306,6 +306,8 @@ class CommentsPanel(QWidget):
             item = self.cards_layout.takeAt(0)
             w = item.widget()
             if w:
+                w.hide()
+                w.setParent(None)
                 w.deleteLater()
 
         comment_count = 0
