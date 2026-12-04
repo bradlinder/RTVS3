@@ -19,6 +19,7 @@ from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QDialog,
     QDoubleSpinBox,
     QFileDialog,
     QFrame,
@@ -3353,10 +3354,10 @@ class StoryBuilderWorkspace(QWidget):
 
     def seek_preview_relative(self, delta_sec: float) -> None:
         if self._use_streaming and self._stream_player.is_available():
-            cur_sec = float(self._stream_player.position_ms()) / 1000.0
-            dur_sec = float(self._stream_player.duration_ms()) / 1000.0
+            cur_sec = float(self._stream_player.position()) / 1000.0
+            dur_sec = float(self._stream_player.duration()) / 1000.0
             new_sec = max(0.0, min(dur_sec, cur_sec + float(delta_sec)))
-            self._stream_player.seek(new_sec)
+            self._stream_player.setPosition(int(round(new_sec * 1000.0)))
         elif self._preview_wav_path:
             dur_ms = max(0, int(self._player.duration() or 0))
             new_ms = max(0, min(dur_ms, int(self._player.position()) + int(float(delta_sec) * 1000.0)))

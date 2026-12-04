@@ -28,7 +28,8 @@ class ExportMediaClipperMixin:
 
     @staticmethod
     def _run_ffmpeg_responsive(cmd: List[str], timeout: float = 120.0, creationflags: int = 0) -> tuple[int, str]:
-        """Run an FFmpeg subprocess while pumping Qt events so the UI remains responsive."""
+        """Run an FFmpeg subprocess while draining stderr and pumping Qt events."""
+        import threading as _threading
         import time as _time
         app = QApplication.instance()
         if app is not None:
@@ -39,23 +40,50 @@ class ExportMediaClipperMixin:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             creationflags=creationflags,
         )
+        stderr_chunks: List[str] = []
+
+        def _drain_stderr() -> None:
+            try:
+                if proc.stderr is not None:
+                    kept = 0
+                    while True:
+                        chunk = proc.stderr.read(8192)
+                        if not chunk:
+                            break
+                        stderr_chunks.append(chunk)
+                        kept += len(chunk)
+                        while kept > 32768 and len(stderr_chunks) > 1:
+                            kept -= len(stderr_chunks.pop(0))
+            except Exception:
+                pass
+
+        err_thread = _threading.Thread(target=_drain_stderr, daemon=True)
+        err_thread.start()
         deadline = _time.monotonic() + float(timeout)
         try:
             while True:
                 rc = proc.poll()
                 if rc is not None:
-                    stderr_txt = proc.stderr.read() if proc.stderr else ""
-                    return rc, stderr_txt
+                    err_thread.join(timeout=2.0)
+                    return rc, "".join(stderr_chunks)
                 if _time.monotonic() >= deadline:
                     proc.kill()
                     proc.wait(timeout=5)
+                    err_thread.join(timeout=2.0)
                     raise subprocess.TimeoutExpired(cmd, timeout)
                 if app is not None:
                     app.processEvents()
                 _time.sleep(0.03)
         finally:
+            if proc.stderr is not None:
+                try:
+                    proc.stderr.close()
+                except Exception:
+                    pass
             if app is not None:
                 QApplication.restoreOverrideCursor()
 

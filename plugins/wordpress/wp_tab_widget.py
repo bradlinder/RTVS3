@@ -794,13 +794,22 @@ class WordPressExportTabWidget(QWidget):
             return
         try: worker.finished_signal.disconnect()
         except Exception: pass
+        still_running = False
         try:
             if worker.isRunning():
                 worker.requestInterruption()
                 if wait_ms > 0:
                     worker.wait(wait_ms)
+                still_running = worker.isRunning()
         except RuntimeError: pass
         setattr(self, attr, None)
+        if still_running:
+            retired = getattr(self, "_retired_bg_workers", None)
+            if retired is None:
+                retired = []
+                self._retired_bg_workers = retired
+            retired.append(worker)
+            worker.finished.connect(lambda w=worker: retired.remove(w) if w in retired else None)
 
     def cleanup(self) -> None:
         """Stop timers, background thumbnail/metadata workers, and clean up temp files."""

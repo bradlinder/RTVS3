@@ -453,6 +453,12 @@ class YouTubeExportTabWidget(QWidget):
             try:
                 if prev.isRunning():
                     prev.requestInterruption()
+                    retired = getattr(self, "_retired_yt_workers", None)
+                    if retired is None:
+                        retired = []
+                        self._retired_yt_workers = retired
+                    retired.append(prev)
+                    prev.finished.connect(lambda w=prev: retired.remove(w) if w in retired else None)
             except RuntimeError:
                 pass
         from plugins.youtube.frame_worker import YouTubeFrameCaptureWorker

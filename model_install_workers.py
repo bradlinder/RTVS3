@@ -135,10 +135,26 @@ class WhisperModelInstallWorker(QObject):
                 Path(cache_dir).mkdir(parents=True, exist_ok=True)
                 self.progress.emit(25, f"Downloading Hugging Face repository '{resolved}'...")
                 from huggingface_hub import snapshot_download
-                snapshot_download(repo_id=resolved, cache_dir=cache_dir)
+                snap_dir = snapshot_download(repo_id=resolved, cache_dir=cache_dir)
+                if not snap_dir or not Path(snap_dir).exists() or not any(Path(snap_dir).iterdir()):
+                    raise RuntimeError(f"Download completed but model files for '{model_name}' were not found on disk.")
 
             if self._cancelled:
                 raise RuntimeError("Download cancelled by user")
+
+            # Post-download verification for ONNX ASR models
+            if model_name.startswith("parakeet"):
+                vdir = get_models_storage_dir() / "parakeet_onnx"
+                if not (vdir / "encoder.int8.onnx").is_file() or not (vdir / "tokens.txt").is_file():
+                    raise RuntimeError("Parakeet ONNX model files missing after download.")
+            elif model_name == "fastconformer-es-onnx":
+                vdir = get_models_storage_dir() / "fastconformer_es_onnx"
+                if not (vdir / "model.int8.onnx").is_file() or not (vdir / "tokens.txt").is_file():
+                    raise RuntimeError("Spanish FastConformer ONNX model files missing after download.")
+            elif model_name == "fastconformer-multilingual-onnx":
+                vdir = get_models_storage_dir() / "fastconformer_multilingual_onnx"
+                if not (vdir / "model.onnx").is_file() or not (vdir / "tokens.txt").is_file():
+                    raise RuntimeError("Multilingual FastConformer ONNX model files missing after download.")
 
             self.progress.emit(100, f"Model '{model_name}' download complete.")
         except Exception as exc:

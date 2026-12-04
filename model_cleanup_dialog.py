@@ -402,18 +402,33 @@ class ModelCleanupDialog(QDialog):
                 item["remove"].setChecked(False)
 
     def _cleanup_remove_thread(self) -> None:
+        worker = getattr(self, "_remove_worker", None)
+        if worker is not None:
+            try:
+                worker.finished.disconnect()
+            except Exception:
+                pass
         thread = getattr(self, "_remove_thread", None)
         if thread is not None:
+            still_running = False
             try:
                 if thread.isRunning():
                     thread.quit()
                     thread.wait(5000)
+                    still_running = thread.isRunning()
             except Exception:
                 pass
-            try:
-                thread.deleteLater()
-            except Exception:
-                pass
+            if still_running and hasattr(self.owner, "_track_worker_thread"):
+                try:
+                    thread.setParent(self.owner)
+                    self.owner._track_worker_thread(thread)
+                except Exception:
+                    pass
+            elif not still_running:
+                try:
+                    thread.deleteLater()
+                except Exception:
+                    pass
         self._remove_thread = None
         self._remove_worker = None
 

@@ -217,10 +217,26 @@ class GpuAccelerationMixin:
             self._gpu_uninstall_thread = thread
             self._gpu_uninstall_worker = worker
 
+            dialog_closed = {"value": False}
+
+            def _on_dialog_closed(_res=0):
+                dialog_closed["value"] = True
+                try:
+                    worker.finished.disconnect(_on_removed)
+                except Exception:
+                    pass
+
+            dialog.finished.connect(_on_dialog_closed)
+
             def _on_removed(results):
                 self._gpu_uninstall_thread = None
                 self._gpu_uninstall_worker = None
                 err = results[0][1] if results else None
+                if dialog_closed["value"]:
+                    if not err:
+                        self.settings_store.setValue(self.gpu_acceleration_settings_key(), "false")
+                        self.log_activity("[GPU] GPU acceleration environment removed.", mark_dirty=False)
+                    return
                 if err:
                     uninstall_btn.setEnabled(True)
                     install_btn.setEnabled(True)

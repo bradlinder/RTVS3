@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.12.31-beta
+"""Radio & TV Segmenter — v3.12.32-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -379,7 +379,7 @@ class MainWindow(
                     if hasattr(self, "handle_external_open_request"):
                         self.handle_external_open_request(_p)
                     if _s is not None and _s > 0.0:
-                        QTimer.singleShot(350, lambda: self.seek_to_time(_s) if hasattr(self, "seek_to_time") else None)
+                        QTimer.singleShot(350, lambda: self.seek_to(_s) if hasattr(self, "seek_to") else None)
                 QTimer.singleShot(150, _open_and_seek)
 
         self._setup_shortcuts_and_actions()

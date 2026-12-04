@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.12.32-beta
+- **Wave 4A — P0 Crashes, FFmpeg Pipe Deadlocks, Thread Safety & Pipeline Fixes (`assembly/canvas_widget.py`, `assembly/exporter.py`, `export_media_clipper.py`, `voice_profile_ops_mixin.py`, `RadioTVSegmenter.py`, `transcript_editor.py`, `diarization_processing.py`, `model_management.py`, `model_install_workers.py`, `model_cleanup_dialog.py`, `gpu_acceleration.py`, `plugins/wordpress/wp_tab_widget.py`, `plugins/youtube/export_destination.py`)**:
+  - **Story Builder Crashes & Handoff**: Imported `QDialog` in `assembly/canvas_widget.py` (fixing `Ctrl+M` / edit producer note `NameError`), fixed `seek_preview_relative()` to call `position()`/`duration()`/`setPosition()` on `StoryBuilderStreamPlayer`, fixed `--seek` startup in `RadioTVSegmenter.py` to call `seek_to()`, and switched Standard View `Ctrl+C` in `transcript_editor.py` to `extract_clips_from_main_window()` so multi-speaker selections preserve all turns when pasted into Story Builder.
+  - **FFmpeg `stderr=PIPE` Deadlock Prevention**: Added continuous bounded (32 KB) daemon `stderr` drain threads + pipe cleanup in `assembly/exporter.py` and `export_media_clipper.py`.
+  - **Voice Profile & Diarization Fixes**: Fixed `prof.profile_id` → `prof.id` in `voice_profile_ops_mixin.py`, and wired solo diarization fast-path in `diarization_processing.py` to unregister the active AI job and advance automated pipelines / batch queues.
+  - **Safe `QThread` Retirement & Model Verification**: Added safe retirement lists for still-running background workers in WordPress/YouTube tabs, disconnected `worker.finished` on early dialog dismissal in `model_cleanup_dialog.py` and `gpu_acceleration.py`, added post-download file verification to `WhisperModelInstallWorker`, and ensured non-zero translation installer exit codes with empty `stderr` never report `"Model Ready"`.
+
 ## v3.12.31-beta
 - **Wave 3.3 — Subprocess, Memory & Security Hardening (`audio_normalization.py`, `assembly/exporter.py`, `worker_asr_engines.py`, `thumbnail_workers.py`, `bootstrap.py`, `runtime_manager.py`)**:
   - Added `proc.kill()` + `proc.wait(timeout=5)` cleanup on FFmpeg/ffprobe timeouts in `audio_normalization.py` and added `timeout` + `cancel_check` polling hooks to `export_assembly_rough_cut_audio()`.

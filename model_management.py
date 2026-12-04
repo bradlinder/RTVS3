@@ -592,7 +592,11 @@ class ModelManagementMixin:
 
         self._model_install_process = True
         def done(exit_code, stderr, output):
-            self._model_install_error = stderr if exit_code != 0 else None
+            self._model_install_error = (
+                (stderr.strip() if stderr else f"Translation model installer exited with code {exit_code}.")
+                if exit_code != 0
+                else None
+            )
             self._model_install_process = None
             self._model_install_thread_finished()
 

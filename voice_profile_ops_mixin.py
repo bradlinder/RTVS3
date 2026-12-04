@@ -773,7 +773,7 @@ class VoiceProfileOpsMixin:
                         name=prof.name,
                         vector=blended,
                         sample_count=prof.sample_count + len(embs),
-                        profile_id=prof.profile_id,
+                        profile_id=prof.id,
                     )
                     if hasattr(self, "statusBar"):
                         self.statusBar().showMessage(f"Updated saved voice profile '{prof.name}' with {len(embs)} sample(s).")
