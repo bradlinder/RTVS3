@@ -436,6 +436,13 @@ class ProjectExportMixin(
         except Exception:
             pass
 
+        sb_ws = getattr(self, "story_builder_workspace", None)
+        if sb_ws is not None and hasattr(sb_ws, "cleanup"):
+            try:
+                sb_ws.cleanup()
+            except Exception:
+                pass
+
         try:
             terminate_all_registered_processes()
         except Exception:

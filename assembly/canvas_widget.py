@@ -692,9 +692,9 @@ class StoryBuilderWorkspace(QWidget):
             )
         )
 
-        self._sc_escape = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
-        self._sc_escape.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
-        self._sc_escape.activated.connect(self.handle_escape_action)
+        # Esc is routed centrally via MainWindow.deselect_action -> handle_escape_action()
+        # (avoiding duplicate Esc QShortcut ambiguity with MainWindow).
+        self._sc_escape = None
 
         # Focused timeline-only shortcuts (never interfere with typing in transcript)
         self._sc_tl_split = QShortcut(QKeySequence(Qt.Key.Key_S), self.preview_timeline)
@@ -1466,8 +1466,9 @@ class StoryBuilderWorkspace(QWidget):
         return count
 
     def handle_copy_action(self) -> None:
-        focused = self.focusWidget()
-        if isinstance(focused, QLineEdit):
+        from PySide6.QtWidgets import QApplication, QPlainTextEdit, QTextEdit
+        focused = QApplication.focusWidget() or self.focusWidget()
+        if isinstance(focused, (QLineEdit, QPlainTextEdit, QTextEdit)) and focused is not self.script_editor:
             focused.copy()
         else:
             self.script_editor.copy()
@@ -3296,6 +3297,24 @@ class StoryBuilderWorkspace(QWidget):
                     self._clip_stop_at_ms = int(e * 1000.0)
                     self._player.setPosition(int(s * 1000.0))
             self._player.play()
+
+    def pause_preview_playback(self) -> None:
+        if self._use_streaming and self._stream_player.is_available():
+            if self._stream_player.is_playing():
+                self._stream_player.pause()
+        elif self._player.playbackState() == QMediaPlayer.PlaybackState.PlayingState:
+            self._player.pause()
+
+    def seek_preview_relative(self, delta_sec: float) -> None:
+        if self._use_streaming and self._stream_player.is_available():
+            cur_sec = float(self._stream_player.position_ms()) / 1000.0
+            dur_sec = float(self._stream_player.duration_ms()) / 1000.0
+            new_sec = max(0.0, min(dur_sec, cur_sec + float(delta_sec)))
+            self._stream_player.seek(new_sec)
+        elif self._preview_wav_path:
+            dur_ms = max(0, int(self._player.duration() or 0))
+            new_ms = max(0, min(dur_ms, int(self._player.position()) + int(float(delta_sec) * 1000.0)))
+            self._player.setPosition(new_ms)
 
     def stop_preview_playback(self) -> None:
         self._stream_player.stop()

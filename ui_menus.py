@@ -259,7 +259,30 @@ class UiMenusMixin:
         except RuntimeError:
             pass
 
+    def _delegate_to_focused_widget(self, method_name: str, *, allow_main_editors: bool = False) -> bool:
+        """If focus is inside a floating dialog or inline text/spinbox field, delegate undo/redo/copy there."""
+        from PySide6.QtWidgets import QApplication, QLineEdit, QAbstractSpinBox, QTextEdit, QPlainTextEdit
+        focused = QApplication.focusWidget()
+        if focused is None:
+            return False
+        main_editors = (
+            getattr(self, "transcript_view", None),
+            getattr(getattr(self, "story_builder_workspace", None), "script_editor", None),
+        )
+        in_other_window = hasattr(focused, "window") and focused.window() is not self
+        is_inline_input = isinstance(focused, (QLineEdit, QAbstractSpinBox)) or (
+            isinstance(focused, (QTextEdit, QPlainTextEdit)) and focused not in main_editors
+        )
+        if in_other_window or (is_inline_input and not allow_main_editors):
+            fn = getattr(focused, method_name, None)
+            if callable(fn):
+                fn()
+                return True
+        return False
+
     def _trigger_undo(self) -> None:
+        if self._delegate_to_focused_widget("undo"):
+            return
         if self._is_assembly_mode():
             self.story_builder_workspace.undo()
             self._sync_undo_redo_actions()
@@ -267,6 +290,8 @@ class UiMenusMixin:
             self.undo_stack.undo()
 
     def _trigger_redo(self) -> None:
+        if self._delegate_to_focused_widget("redo"):
+            return
         if self._is_assembly_mode():
             self.story_builder_workspace.redo()
             self._sync_undo_redo_actions()
@@ -274,10 +299,18 @@ class UiMenusMixin:
             self.undo_stack.redo()
 
     def _trigger_copy(self) -> None:
+        if self._delegate_to_focused_widget("copy"):
+            return
         if self._is_assembly_mode():
             self.story_builder_workspace.handle_copy_action()
         else:
             getattr(self, "trigger_smart_copy", lambda: None)()
+
+    def _trigger_add_comment(self) -> None:
+        if self._is_assembly_mode():
+            self.story_builder_workspace.add_comment_from_selection()
+        else:
+            getattr(self, "add_comment_from_selection", lambda: None)()
 
     def _trigger_deselect_all(self) -> None:
         if self._is_assembly_mode():
@@ -529,7 +562,7 @@ class UiMenusMixin:
 
         add_comment_act = QAction("Add / Edit &Comment...", self)
         add_comment_act.setShortcut(platform_seq("Ctrl+M"))
-        add_comment_act.triggered.connect(lambda: getattr(self, "add_comment_from_selection", lambda: None)())
+        add_comment_act.triggered.connect(self._trigger_add_comment)
         self.add_comment_action = add_comment_act
         edit_menu.addAction(add_comment_act)
 

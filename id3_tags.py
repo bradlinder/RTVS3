@@ -688,6 +688,7 @@ def read_id3_tags(file_path: str) -> Dict[str, Any]:
 
                 elif frame_id == "APIC":
                     if len(frame_payload) > 2:
+                        apic_enc = frame_payload[0]
                         apic_sub = frame_payload[1:]
                         null_idx = apic_sub.find(b"\x00")
                         if null_idx > 0:
@@ -695,11 +696,23 @@ def read_id3_tags(file_path: str) -> Dict[str, Any]:
                             rest = apic_sub[null_idx + 1 :]
                             if len(rest) > 1:
                                 rest_sub = rest[1:]
-                                desc_null = rest_sub.find(b"\x00")
-                                if desc_null >= 0:
-                                    img_data = rest_sub[desc_null + 1 :]
-                                    tags["cover_bytes"] = img_data
-                                    tags["cover_mime"] = mime or "image/jpeg"
+                                if apic_enc in (1, 2):
+                                    # UTF-16 description is terminated by a 2-byte aligned double null (\x00\x00)
+                                    desc_null = -1
+                                    for j in range(0, len(rest_sub) - 1, 2):
+                                        if rest_sub[j : j + 2] == b"\x00\x00":
+                                            desc_null = j
+                                            break
+                                    if desc_null >= 0:
+                                        img_data = rest_sub[desc_null + 2 :]
+                                        tags["cover_bytes"] = img_data
+                                        tags["cover_mime"] = mime or "image/jpeg"
+                                else:
+                                    desc_null = rest_sub.find(b"\x00")
+                                    if desc_null >= 0:
+                                        img_data = rest_sub[desc_null + 1 :]
+                                        tags["cover_bytes"] = img_data
+                                        tags["cover_mime"] = mime or "image/jpeg"
 
                 elif frame_id == "CHAP":
                     parsed_chap = _parse_pure_python_chap_frame(frame_payload, version_major)
@@ -801,7 +814,8 @@ def write_id3_tags(
         hdr = f.read(10)
         if hdr.startswith(b"ID3") and len(hdr) >= 10:
             tag_size = _decode_synchsafe(hdr[6:10])
-            audio_offset = 10 + tag_size
+            footer_len = 10 if (hdr[3] == 4 and (hdr[5] & 0x10)) else 0
+            audio_offset = 10 + tag_size + footer_len
 
     frame_blocks = []
 

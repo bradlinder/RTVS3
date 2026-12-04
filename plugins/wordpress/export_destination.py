@@ -839,7 +839,24 @@ class WordPressPostMetadataDialog(QDialog):
             self.tab_widget.save_all_posts_to_project()
         except Exception:
             pass
+        try:
+            if hasattr(self.tab_widget, "cleanup") and callable(self.tab_widget.cleanup):
+                self.tab_widget.cleanup()
+        except Exception:
+            pass
         super().done(r)
+
+    def closeEvent(self, event):
+        try:
+            self.tab_widget.save_all_posts_to_project()
+        except Exception:
+            pass
+        try:
+            if hasattr(self.tab_widget, "cleanup") and callable(self.tab_widget.cleanup):
+                self.tab_widget.cleanup()
+        except Exception:
+            pass
+        super().closeEvent(event)
 
 
 from plugins.wordpress.castos import (

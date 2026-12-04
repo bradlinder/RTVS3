@@ -177,19 +177,18 @@ class PlaybackControllerMixin:
                         if key in (Qt.Key.Key_MediaPlay, Qt.Key.Key_MediaTogglePlayPause):
                             sb.toggle_preview_playback()
                         elif key == Qt.Key.Key_MediaPause:
-                            if hasattr(sb, "_player") and sb._player is not None:
+                            if hasattr(sb, "pause_preview_playback"):
+                                sb.pause_preview_playback()
+                            elif hasattr(sb, "_player") and sb._player is not None:
                                 sb._player.pause()
                         elif key == Qt.Key.Key_MediaStop:
                             sb.stop_preview_playback()
                         elif key in (Qt.Key.Key_MediaNext, Qt.Key.Key_MediaPrevious):
-                            player = getattr(sb, "_player", None)
-                            if player is not None and getattr(sb, "_preview_wav_path", ""):
-                                delta_ms = int(getattr(self, "skip_seconds", 5) * 1000)
-                                if key == Qt.Key.Key_MediaPrevious:
-                                    delta_ms = -delta_ms
-                                dur_ms = max(0, int(player.duration() or 0))
-                                new_pos = max(0, min(dur_ms, int(player.position()) + delta_ms))
-                                player.setPosition(new_pos)
+                            delta_sec = float(getattr(self, "skip_seconds", 5) or 5.0)
+                            if key == Qt.Key.Key_MediaPrevious:
+                                delta_sec = -delta_sec
+                            if hasattr(sb, "seek_preview_relative"):
+                                sb.seek_preview_relative(delta_sec)
                     event.accept()
                     return True
                 if key in (Qt.Key.Key_MediaPlay, Qt.Key.Key_MediaTogglePlayPause):
@@ -209,6 +208,8 @@ class PlaybackControllerMixin:
 
             if (event.modifiers() & Qt.KeyboardModifier.ControlModifier) and key in (Qt.Key.Key_Z, Qt.Key.Key_Y):
                 focused_widget = QApplication.focusWidget()
+                if focused_widget is not None and hasattr(focused_widget, "window") and focused_widget.window() is not self:
+                    return super().eventFilter(watched, event)
                 if getattr(self, "_is_assembly_mode", lambda: False)():
                     sb = getattr(self, "story_builder_workspace", None)
                     sb_text_fields = (

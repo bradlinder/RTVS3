@@ -502,6 +502,11 @@ class PluginManager:
             except Exception:
                 pass
 
+        import re
+        if not plugin_id or not re.fullmatch(r"[A-Za-z0-9._-]+", str(plugin_id)) or ".." in str(plugin_id):
+            print(f"[PLUGINS] Refusing to uninstall invalid plugin_id: {plugin_id!r}")
+            return False
+
         self.settings.remove(f"plugins/{plugin_id}")
         self.settings.sync()
 

@@ -99,9 +99,6 @@ class UnifiedExportDialog(QDialog):
     def _persist_plugin_draft_states(self):
         ...
 
-    def done(self, r: int):
-        ...
-
     def toggle_float_mode(self, pinned: Optional[bool]=...):
         ...
 
@@ -120,7 +117,7 @@ class UnifiedExportDialog(QDialog):
     def _cleanup_embedded_plugin_tabs(self):
         ...
 
-    def done(self, r):
+    def done(self, r: int):
         ...
 
     def closeEvent(self, event):

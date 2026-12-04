@@ -71,4 +71,7 @@ class WordPressPostMetadataDialog(QDialog):
 
     def done(self, r: int):
         ...
+
+    def closeEvent(self, event):
+        ...
 from plugins.wordpress.castos import SS_PODCAST_AUDIO_FILE, SS_PODCAST_AUDIO_FILE_ID, SS_PODCAST_DURATION, SS_PODCAST_FILESIZE, SS_PODCAST_FEED, SS_PODCAST_EPISODE_TYPE, CASTOS_SHORTCODE, CASTOS_PLAYER_BLOCK, build_castos_post_meta, format_castos_duration, fetch_castos_feeds

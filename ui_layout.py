@@ -739,34 +739,47 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
             self.transcript_view.formatChanged.connect(self._sync_format_toolbar_buttons)
         self.transcript_view.editingModeChanged.connect(self._on_transcript_editing_mode_changed)
 
-        # Transcript zoom shortcuts. Use platform_seq so Ctrl becomes Command on macOS.
-        self.shortcut_transcript_font_up = QShortcut(platform_seq("Ctrl++"), self)
-        self.shortcut_transcript_font_up.setContext(Qt.ShortcutContext.ApplicationShortcut)
-        self.shortcut_transcript_font_up.activated.connect(lambda: self.adjust_transcript_font_size(1))
-        self.shortcut_transcript_font_down = QShortcut(platform_seq("Ctrl+-"), self)
-        self.shortcut_transcript_font_down.setContext(Qt.ShortcutContext.ApplicationShortcut)
-        self.shortcut_transcript_font_down.activated.connect(lambda: self.adjust_transcript_font_size(-1))
-        self.shortcut_transcript_font_reset = QShortcut(platform_seq("Ctrl+0"), self)
-        self.shortcut_transcript_font_reset.setContext(Qt.ShortcutContext.ApplicationShortcut)
-        self.shortcut_transcript_font_reset.activated.connect(self.reset_transcript_font_size)
+        # Formatting actions (mode-aware: route to Story Builder script editor when in assembly mode)
+        def _sb_script_edit():
+            if getattr(self, "_is_assembly_mode", lambda: False)():
+                ws = getattr(self, "story_builder_workspace", None)
+                return getattr(ws, "script_editor", None)
+            return None
 
-        # Formatting actions
         self.fmt_bold_action = QAction("Bold Text", self)
         self.fmt_bold_action.setShortcut(platform_seq("Ctrl+B"))
         self.fmt_bold_action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
-        self.fmt_bold_action.triggered.connect(lambda: getattr(self.transcript_view, "toggle_bold", lambda: None)())
+        self.fmt_bold_action.triggered.connect(
+            lambda: (
+                _sb_script_edit().toggle_selection_bold()
+                if _sb_script_edit() is not None
+                else getattr(self.transcript_view, "toggle_bold", lambda: None)()
+            )
+        )
         self.addAction(self.fmt_bold_action)
 
         self.fmt_italic_action = QAction("Italic Text", self)
         self.fmt_italic_action.setShortcut(platform_seq("Ctrl+I"))
         self.fmt_italic_action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
-        self.fmt_italic_action.triggered.connect(lambda: getattr(self.transcript_view, "toggle_italic", lambda: None)())
+        self.fmt_italic_action.triggered.connect(
+            lambda: (
+                _sb_script_edit().toggle_selection_italic()
+                if _sb_script_edit() is not None
+                else getattr(self.transcript_view, "toggle_italic", lambda: None)()
+            )
+        )
         self.addAction(self.fmt_italic_action)
 
         self.fmt_underline_action = QAction("Underline Text", self)
         self.fmt_underline_action.setShortcut(platform_seq("Ctrl+U"))
         self.fmt_underline_action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
-        self.fmt_underline_action.triggered.connect(lambda: getattr(self.transcript_view, "toggle_underline", lambda: None)())
+        self.fmt_underline_action.triggered.connect(
+            lambda: (
+                _sb_script_edit().toggle_selection_underline()
+                if _sb_script_edit() is not None
+                else getattr(self.transcript_view, "toggle_underline", lambda: None)()
+            )
+        )
         self.addAction(self.fmt_underline_action)
 
         self.fmt_strike_action = QAction("Strikethrough Text", self)
@@ -779,14 +792,24 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         self.fmt_highlight_action.setShortcut(platform_seq("Ctrl+Shift+H"))
         self.fmt_highlight_action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
         self.fmt_highlight_action.triggered.connect(
-            lambda: getattr(self.transcript_view, "toggle_highlight", lambda c: None)(getattr(self, "current_highlight_color", "#fef08a"))
+            lambda: (
+                _sb_script_edit().apply_selection_highlight("yellow")
+                if _sb_script_edit() is not None
+                else getattr(self.transcript_view, "toggle_highlight", lambda c: None)(getattr(self, "current_highlight_color", "#fef08a"))
+            )
         )
         self.addAction(self.fmt_highlight_action)
 
         self.fmt_clear_action = QAction("Clear Text Formatting", self)
         self.fmt_clear_action.setShortcut(platform_seq("Ctrl+\\"))
         self.fmt_clear_action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
-        self.fmt_clear_action.triggered.connect(lambda: getattr(self.transcript_view, "clear_formatting", lambda: None)())
+        self.fmt_clear_action.triggered.connect(
+            lambda: (
+                _sb_script_edit().apply_selection_highlight("")
+                if _sb_script_edit() is not None
+                else getattr(self.transcript_view, "clear_formatting", lambda: None)()
+            )
+        )
         self.addAction(self.fmt_clear_action)
 
         self.fmt_split_action = QAction("Split Speaker Block", self)

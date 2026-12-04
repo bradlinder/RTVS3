@@ -178,7 +178,15 @@ class RemoteMediaCacheManager:
                         payload = json.load(f)
                     if isinstance(payload, dict) and isinstance(payload.get("entries"), dict):
                         raw_entries = payload["entries"]
-                except Exception:
+                except Exception as exc:
+                    # Preserve unreadable index.json as a .corrupt backup rather than silently wiping it
+                    try:
+                        if self.index_path.stat().st_size > 0:
+                            backup_path = self.index_path.with_suffix(".json.corrupt")
+                            if not backup_path.exists():
+                                shutil.copy2(self.index_path, backup_path)
+                    except Exception:
+                        pass
                     raw_entries = {}
 
             reconciled: Dict[str, Dict[str, Any]] = {}

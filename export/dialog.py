@@ -1670,10 +1670,6 @@ class UnifiedExportDialog(QDialog):
                 except Exception as exc:
                     print(f"[EXPORT] Warning: Failed to save plugin draft state for '{getattr(dest, 'id', 'unknown')}': {exc}")
 
-    def done(self, r: int):
-        self._persist_plugin_draft_states()
-        super().done(r)
-
     def toggle_float_mode(self, pinned: Optional[bool] = None):
         """Toggle whether the non-modal floating window stays pinned on top of other windows."""
         if pinned is None:
@@ -1773,7 +1769,8 @@ class UnifiedExportDialog(QDialog):
                 except Exception:
                     pass
 
-    def done(self, r):
+    def done(self, r: int):
+        self._persist_plugin_draft_states()
         self._cleanup_embedded_plugin_tabs()
         super().done(r)
 

@@ -547,6 +547,8 @@ class TranscriptionProcessingMixin:
 
     def transcription_error(self, message):
         self.cleanup_transcription_process()
+        was_pipeline_active = bool(getattr(self, "pipeline_active", False))
+        remaining_queue = list(getattr(self, "pipeline_queue", []) or [])
         self.pending_diarization = False
         self.pending_auto_detect_stories = False
         self.pipeline_speaker_detection_requested = False
@@ -570,8 +572,8 @@ class TranscriptionProcessingMixin:
             self.statusBar().showMessage("Transcription canceled by user.")
         else:
             self.log_activity(f"[TRANSCRIPTION] Error: {message}")
-            if getattr(self, "pipeline_active", False) and getattr(self, "pipeline_queue", []):
-                next_stage = self.pipeline_queue[0]
+            if was_pipeline_active and remaining_queue:
+                next_stage = remaining_queue[0]
                 reply = QMessageBox.question(
                     self,
                     "Transcription Failed",
@@ -580,6 +582,8 @@ class TranscriptionProcessingMixin:
                     QMessageBox.StandardButton.Yes,
                 )
                 if reply == QMessageBox.StandardButton.Yes:
+                    self.pipeline_active = True
+                    self.pipeline_queue = remaining_queue
                     self.log_activity(f"[PIPELINE RECOVERY] User skipped failed transcription; continuing with '{next_stage}'.")
                     QTimer.singleShot(0, self._run_next_selected_processing)
                     return

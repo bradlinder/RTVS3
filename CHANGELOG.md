@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.12.21-beta
+- **Deep Audit Wave 1 — Shortcuts & Mode-Routing Fixes (`ui_layout.py`, `ui_menus.py`, `RadioTVSegmenter.py`, `timeline_widgets.py`, `playback_controller.py`, `assembly/canvas_widget.py`, `scripts/dev_check.py`)**:
+  - Removed duplicate `Ctrl++`, `Ctrl+-`, and `Ctrl+0` `QShortcut(ApplicationShortcut)` definitions from `ui_layout.py` that caused Qt ambiguous shortcut overloads.
+  - Routed `Ctrl+B`, `Ctrl+I`, `Ctrl+U`, `Ctrl+Shift+H`, `Ctrl+\`, and `Ctrl+M` mode-awarely to Story Builder's script editor & comments panel when in assembly mode instead of silently targeting the hidden Standard View transcript.
+  - Eliminated `Esc` ambiguity in Story Builder by removing redundant `_sc_escape`, registered missing `copy_audio_clip_action` (`Ctrl+Shift+C`) on `MainWindow` + `TimelineCanvas`, protected floating dialogs & inline text fields from `Ctrl+C`/`Ctrl+Z`/`Ctrl+Y` hijacking, and routed hardware media Pause/Next/Previous keys to `StoryBuilderStreamPlayer`.
+  - Added permanent `check_shortcut_and_class_hygiene()` to `scripts/dev_check.py` to prevent shortcut alias collisions and duplicate class method definitions.
+- **Deep Audit Wave 2 — P0 Stability, Data Safety, Security & Packaging Fixes (`project_export.py`, `export/dialog.py`, `plugins/wordpress/wp_thumb_ui.py`, `plugins/wordpress/export_destination.py`, `project_lifecycle.py`, `plugins/manager.py`, `installer/build_tools/packaging.py`, `transcription_processing.py`, `id3_tags.py`, `id3_editor.py`, `export/docx.py`, `remote_media_cache.py`)**:
+  - Added `story_builder_workspace.cleanup()` to `MainWindow.closeEvent`, merged shadowed `UnifiedExportDialog.done()` so plugin draft states persist on close, prevented `YouTubeThumbnailFetchWorker` QThread GC abort + added `WordPressPostMetadataDialog` cleanup, and guarded `.rtvs` loads against JSON `null` fields and premature `project_file` mutation on cancelled saves.
+  - Added strict `plugin_id` path-traversal validation in `PluginManager.uninstall_plugin()`, preserved `torch/testing` in `prune_unneeded_bundled_files()`, restored unreachable stage-skip recovery in `transcription_error()`, fixed UTF-16 APIC description parsing & ID3v2.4 footer offsets in `id3_tags.py` + 25 MB cover cap in `id3_editor.py`, fixed `xml:space="preserve"` on split DOCX comment runs, and preserved corrupt `index.json` backups in `RemoteMediaCacheManager`.
+
 ## v3.12.20-beta
 - **Find & Replace Shortcut Collision Fix (`shortcuts/schema.py`, `transcript_editor.py`, `diagnostic_speaker_cleanup_tests.py`)**:
   - Removed the stale `"find_replace": "find_text"` entry from `ACTION_ALIASES` in `shortcuts/schema.py`, which was overwriting `replace_action` (`Ctrl+H`) with `Ctrl+F` and triggering Qt's ambiguous shortcut overload on both `Ctrl+F` and `Ctrl+H`.

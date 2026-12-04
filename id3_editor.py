@@ -506,8 +506,16 @@ class ID3TagEditorDialog(QDialog):
         )
         if file_path and Path(file_path).is_file():
             try:
+                max_cover_bytes = 25 * 1024 * 1024
+                if Path(file_path).stat().st_size > max_cover_bytes:
+                    QMessageBox.warning(
+                        self,
+                        "Cover Image Too Large",
+                        "Please select a cover image smaller than 25 MB.",
+                    )
+                    return
                 with open(file_path, "rb") as f:
-                    self.cover_bytes = f.read()
+                    self.cover_bytes = f.read(max_cover_bytes + 1)
 
                 suffix = Path(file_path).suffix.lower()
                 if suffix in (".png",):

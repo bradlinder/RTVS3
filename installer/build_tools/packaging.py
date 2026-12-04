@@ -173,6 +173,9 @@ def prune_unneeded_bundled_files(app_root: Path) -> None:
                     item.unlink(missing_ok=True)
                     pruned_files += 1
             elif item.is_dir():
+                # Preserve torch/testing because config.py explicitly includes torch.testing in HIDDEN_IMPORTS
+                if item.name.lower() == "testing" and item.parent.name.lower() == "torch":
+                    continue
                 if item.name.lower() in test_dir_names:
                     shutil.rmtree(item, ignore_errors=True)
                 elif item.name.lower() in ("doc", "docs") and "site-packages" in item.parts:

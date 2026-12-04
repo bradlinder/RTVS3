@@ -484,6 +484,43 @@ def check_windows_and_frozen_hygiene(root_dir: Path | None = None) -> Tuple[bool
     return True, "Windows CREATE_NO_WINDOW & frozen-test hygiene verified"
 
 
+def check_shortcut_and_class_hygiene(root_dir: Path = ROOT_DIR) -> Tuple[bool, str]:
+    """Verify shortcut alias disjointness and zero duplicate method definitions in classes."""
+    errors: list[str] = []
+    try:
+        if str(root_dir) not in sys.path:
+            sys.path.insert(0, str(root_dir))
+        from shortcuts.schema import ACTION_ALIASES, SHORTCUT_DEFINITIONS
+        by_id = {d.action_id for d in SHORTCUT_DEFINITIONS}
+        collisions = {k: v for k, v in ACTION_ALIASES.items() if k in by_id}
+        if collisions:
+            errors.append(f"ACTION_ALIASES shadows active SHORTCUT_DEFINITIONS IDs: {collisions}")
+    except Exception as exc:
+        errors.append(f"Failed importing shortcuts.schema: {exc}")
+
+    for path in _iter_prod_py_files(root_dir):
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8", errors="ignore"))
+        except Exception:
+            continue
+        rel = path.relative_to(root_dir).as_posix()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef):
+                seen: dict[str, int] = {}
+                for item in node.body:
+                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        decs = [ast.unparse(d) for d in item.decorator_list]
+                        if any(d.endswith((".setter", ".deleter")) or d == "overload" for d in decs):
+                            continue
+                        if item.name in seen:
+                            errors.append(f"{rel}:{seen[item.name]} & {item.lineno} duplicate {node.name}.{item.name}()")
+                        else:
+                            seen[item.name] = item.lineno
+    if errors:
+        return False, "; ".join(errors[:6])
+    return True, "Zero shortcut alias collisions and zero duplicate class methods"
+
+
 def check_regression_tests() -> Tuple[bool, str]:
     """Executes change-aware Tier 2 diagnostic test suite."""
     cmd = [sys.executable, str(ROOT_DIR / "test_runner.py"), "--quiet"]
@@ -511,7 +548,8 @@ def main() -> None:
         ("7. Qt Safety & Signal Hygiene", check_qt_safety_hygiene),
         ("8. Windows & Frozen-Test Hygiene", check_windows_and_frozen_hygiene),
         ("9. Archive & Pipe Deadlock Hygiene", check_security_and_pipe_hygiene),
-        ("10. Change-Aware Regression Tests", check_regression_tests),
+        ("10. Shortcut & Class Hygiene", check_shortcut_and_class_hygiene),
+        ("11. Change-Aware Regression Tests", check_regression_tests),
     ]
 
     all_passed = True

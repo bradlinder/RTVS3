@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.12.20-beta
+"""Radio & TV Segmenter — v3.12.21-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -445,6 +445,7 @@ class MainWindow(
             "merge_segments_action": ("Merge Blocks", self.merge_current_segment_with_next),
             "zoom_in_action": ("Timeline Zoom In", lambda: getattr(getattr(self, "timeline", None), "canvas", None) and self.timeline.canvas.set_zoom(self.timeline.canvas.zoom_level * 1.2)),
             "zoom_out_action": ("Timeline Zoom Out", lambda: getattr(getattr(self, "timeline", None), "canvas", None) and self.timeline.canvas.set_zoom(self.timeline.canvas.zoom_level / 1.2)),
+            "copy_audio_clip_action": ("Copy Selection as Audio Clip", lambda: getattr(getattr(self, "transcript_view", None), "copy_selection_as_daw_wav", lambda: None)()),
         }
 
         for attr, (label, handler) in action_bindings.items():

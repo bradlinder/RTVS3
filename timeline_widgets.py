@@ -1009,9 +1009,14 @@ class TimelineCanvas(QWidget):
 
     def keyPressEvent(self, event):
         main_win = self.window()
-        if event.matches(QKeySequence.StandardKey.Copy):
+        mods = event.modifiers()
+        is_ctrl = bool(mods & Qt.KeyboardModifier.ControlModifier)
+        is_shift = bool(mods & Qt.KeyboardModifier.ShiftModifier)
+        is_alt = bool(mods & Qt.KeyboardModifier.AltModifier)
+        if event.matches(QKeySequence.StandardKey.Copy) or (
+            is_ctrl and is_shift and not is_alt and event.key() == Qt.Key.Key_C
+        ):
             tview = getattr(main_win, "transcript_view", None)
-            is_shift = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
             fn_name = "copy_selection_as_daw_wav" if is_shift else "copy_highlighted_selection"
             fn = getattr(tview, fn_name, None)
             if fn and fn():

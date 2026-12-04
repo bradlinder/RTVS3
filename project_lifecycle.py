@@ -624,7 +624,7 @@ class ProjectLifecycleMixin:
         """Writes project state dictionary directly to disk."""
         destination = Path(file_path).expanduser().resolve()
         destination.parent.mkdir(parents=True, exist_ok=True)
-        self.project_file = destination
+        prev_project_file = getattr(self, "project_file", None)
 
         media_mode = str(self.settings_store.value("media_ingest_mode", "reference")).strip().lower()
         copy_media = (
@@ -646,8 +646,11 @@ class ProjectLifecycleMixin:
                         QMessageBox.StandardButton.Yes,
                     )
                     if res == QMessageBox.StandardButton.Cancel:
+                        self.project_file = prev_project_file
                         return False
                     copy_media = (res == QMessageBox.StandardButton.Yes)
+
+        self.project_file = destination
 
         if copy_media and self.audio_file and Path(self.audio_file).exists():
             src_media = Path(self.audio_file).resolve()
@@ -1192,14 +1195,17 @@ class ProjectLifecycleMixin:
         self.transcript = data.get("transcript")
         self.transcript_notes = data.get("transcript_notes", "")
         self.diarization = data.get("diarization")
-        self.speaker_names = {k: str(v) for k, v in data.get("speaker_names", {}).items()}
+        raw_spk_names = data.get("speaker_names")
+        self.speaker_names = {k: str(v) for k, v in (raw_spk_names if isinstance(raw_spk_names, dict) else {}).items()}
+        raw_seg_overrides = data.get("segment_speaker_overrides")
         self.segment_speaker_overrides = {
-            int(k): str(v) for k, v in data.get("segment_speaker_overrides", {}).items()
+            int(k): str(v) for k, v in (raw_seg_overrides if isinstance(raw_seg_overrides, dict) else {}).items()
         }
-        self.translations = data.get("translations", {})
-        self.translation_display_mode = data.get("translation_display_mode", "off")
+        raw_translations = data.get("translations")
+        self.translations = raw_translations if isinstance(raw_translations, dict) else {}
+        self.translation_display_mode = data.get("translation_display_mode") or "off"
         self.stories = []
-        for s in data.get("stories", []):
+        for s in (data.get("stories") or []):
             try:
                 self.stories.append(Story.from_dict(s))
             except Exception:
@@ -1234,7 +1240,8 @@ class ProjectLifecycleMixin:
         if hasattr(self, "render_transcript"):
             self.render_transcript()
 
-        session = data.get("session", {})
+        raw_session = data.get("session")
+        session = raw_session if isinstance(raw_session, dict) else {}
         pos = float(session.get("position", 0.0) or 0.0)
         self.current_position = max(0.0, min(self.duration, pos))
         self.timeline.set_position(self.current_position)

@@ -195,12 +195,18 @@ def _start_youtube_thumbnail_fetch(tab_widget: Any, video_id: str, thumbnail_url
                 return
             if active.isRunning():
                 active.requestInterruption()
+                retired = getattr(tab_widget, "_retired_yt_thumb_workers", None)
+                if retired is None:
+                    retired = []
+                    tab_widget._retired_yt_thumb_workers = retired
+                retired.append(active)
+                active.finished.connect(lambda w=active: retired.remove(w) if w in retired else None)
         except RuntimeError:
             pass
 
     from plugins.wordpress.wp_workers import YouTubeThumbnailFetchWorker
 
-    worker = YouTubeThumbnailFetchWorker(video_id=video_id, thumbnail_url=thumbnail_url)
+    worker = YouTubeThumbnailFetchWorker(video_id=video_id, thumbnail_url=thumbnail_url, parent=tab_widget)
     tab_widget._yt_thumb_worker = worker
     worker.finished_signal.connect(
         lambda vid, path: on_youtube_thumbnail_fetched(tab_widget, vid, path)

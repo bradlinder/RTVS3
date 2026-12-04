@@ -261,7 +261,8 @@ def inject_native_comments_to_docx(
                                                     new_r = ET.Element(f"{{{W_NS}}}r")
                                                     if r_pr is not None:
                                                         new_r.append(ET.fromstring(ET.tostring(r_pr)))
-                                                    new_t = ET.SubElement(new_r, f"{{{W_NS}}}t", {f"{{{W_NS}}}space": "preserve"})
+                                                    XML_NS = "http://www.w3.org/XML/1998/namespace"
+                                                    new_t = ET.SubElement(new_r, f"{{{W_NS}}}t", {f"{{{XML_NS}}}space": "preserve"})
                                                     new_t.text = chunk
                                                     p.insert(idx_in_p, new_r)
                                                     idx_in_p += 1

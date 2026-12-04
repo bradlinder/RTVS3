@@ -43,6 +43,9 @@ class UiMenusMixin:
     def _sync_view_menu_for_mode(self) -> None:
         ...
 
+    def _delegate_to_focused_widget(self, method_name: str, *, allow_main_editors: bool=...) -> bool:
+        ...
+
     def _trigger_undo(self) -> None:
         ...
 
@@ -50,6 +53,9 @@ class UiMenusMixin:
         ...
 
     def _trigger_copy(self) -> None:
+        ...
+
+    def _trigger_add_comment(self) -> None:
         ...
 
     def _trigger_deselect_all(self) -> None:
