@@ -25,8 +25,9 @@ import ast, pathlib
 skip = {'.git','.archive','.snapshots','__pycache__','build','dist','node_modules','diagnostics','scripts','tests','.venv'}
 hits = {k: [] for k in (
     'ui_blocking_io','timers','qthread_defs','subprocess_sync','silent_except',
-    'relpath_unguarded','raw_div','qsettings_geom','unbounded_read','archive_extract',
-    'signal_bool_traps'
+    'worker_silent_except','relpath_unguarded','raw_div','qsettings_geom',
+    'unbounded_read','archive_extract','signal_bool_traps',
+    'callback_before_clear','start_detached'
 )}
 methods = {}
 connects = []
@@ -74,6 +75,23 @@ for p in sorted(pathlib.Path('.').rglob('*.py')):
             if len(n.body) == 1 and isinstance(n.body[0], ast.Pass):
                 if n.type is None or (isinstance(n.type, ast.Name) and n.type.id in ('Exception','BaseException')):
                     hits['silent_except'].append(f'{rel}:{n.lineno}')
+                    if 'worker' in p.name.lower():
+                        hits['worker_silent_except'].append(f'{rel}:{n.lineno}')
+        elif isinstance(n, ast.FunctionDef) and any(tok in n.name.lower() for tok in ('finished', 'complete', 'done')):
+            cb_ln = None
+            clr_ln = None
+            for sub in ast.walk(n):
+                if isinstance(sub, ast.Call):
+                    sfn = ast.unparse(sub.func)
+                    if any(k in sfn for k in ('_callback', 'on_finished', 'refresh_models', '_thread_finished')):
+                        cb_ln = sub.lineno if cb_ln is None else min(cb_ln, sub.lineno)
+                elif isinstance(sub, ast.Assign) and isinstance(sub.value, ast.Constant) and sub.value.value is None:
+                    for tgt in sub.targets:
+                        st = ast.unparse(tgt)
+                        if any(k in st for k in ('_process', '_thread', '_worker', 'translation_process')):
+                            clr_ln = sub.lineno if clr_ln is None else max(clr_ln, sub.lineno)
+            if cb_ln is not None and clr_ln is not None and cb_ln < clr_ln:
+                hits['callback_before_clear'].append(f'{rel}:{n.lineno} {n.name}() callback@L{cb_ln} before clear@L{clr_ln}')
         elif isinstance(n, ast.Call):
             fn = ast.unparse(n.func)
             if isinstance(n.func, ast.Attribute) and n.func.attr == 'connect':
@@ -95,6 +113,8 @@ for p in sorted(pathlib.Path('.').rglob('*.py')):
                 hits['unbounded_read'].append(f'{rel}:{n.lineno} {fn}')
             if fn.endswith(('.extractall','.extract')):
                 hits['archive_extract'].append(f'{rel}:{n.lineno} {fn}')
+            if 'startDetached' in fn:
+                hits['start_detached'].append(f'{rel}:{n.lineno} {fn}')
         elif isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Div, ast.FloorDiv)):
             r = ast.unparse(n.right)
             if any(k in r.lower() for k in ('duration','width','height','total','count','fps','rate')) and 'max(' not in r:
@@ -114,24 +134,24 @@ for k, v in hits.items():
 
 ---
 
-## Stage 2 — 5 Parallel `research` Subagents (`Model="flash"`)
+## Stage 2 — 6 Parallel `research` Subagents (`Model="flash"`)
 
-Launch all 5 `research` subagents **in parallel in a single turn** (`invoke_subagent(TypeName="research", Model="flash", ...)`). Pass each subagent:
+Launch all 6 `research` subagents **in parallel in a single turn** (`invoke_subagent(TypeName="research", Model="flash", ...)`). Pass each subagent:
 - Its assigned subsystem & file list below
 - Relevant Stage 1 AST hits
 - A strict output budget: **max 15–20 concise bullet lines**, reporting **only** verified bugs/bottlenecks with `file:Lstart-Lend`, root cause, and concrete user impact (zero style nits or speculative padding).
 
 1. **Agent 1 — Core Qt UI, Timeline, Playback & Undo/Redo**
-   - Scope: `RadioTVSegmenter.py`, `ui_layout.py`, `ui_menus.py`, `timeline_widgets.py`, `timeline_painter.py`, `timeline_overview_widget.py`, `transcript_editor.py`, `transcript_story.py`, `story_crud_mixin.py`, `playback_controller.py`, `playback_preferences.py`, `preferences_dialog.py`, `preferences_tabs_core.py`, `speaker_dialogs.py`, `voice_profile_dialog.py`, `voice_profile_ops_mixin.py`, `project_state_mixin.py`, `speaker_editing_mixin.py`.
-   - Focus: Event-loop stalls, unthrottled `paintEvent`/`update()` during playback/scrubbing, quadratic loops, `QTimer` leaks on close, undo/redo state-mutation gaps (`_commit_project_state_change` / `undo_stack` / `mark_project_dirty`), off-screen `QSettings` geometry restoration without `QGuiApplication.screens()` bounds check, and `QAction.triggered(bool)` / `clicked(bool)` parameter traps.
+   - Scope: `RadioTVSegmenter.py`, `ui_layout.py`, `ui_menus.py`, `timeline_widgets.py`, `timeline_painter.py`, `timeline_overview_widget.py`, `transcript_editor.py`, `transcript_story.py`, `story_crud_mixin.py`, `playback_controller.py`, `playback_preferences.py`, `preferences_dialog.py`, `preferences_tabs_core.py`, `speaker_dialogs.py`, `voice_profile_dialog.py`, `voice_profile_ops_mixin.py`, `project_state_mixin.py`, `speaker_editing_mixin.py`, `shortcuts/*`.
+   - Focus: Event-loop stalls, unthrottled `paintEvent`/`update()` during playback/scrubbing, quadratic loops, `QTimer` leaks on close, undo/redo state-mutation gaps (`_commit_project_state_change` / `undo_stack` / `mark_project_dirty`), off-screen `QSettings` geometry restoration without `QGuiApplication.screens()` bounds check, shortcut scope collisions, and `QAction.triggered(bool)` / `clicked(bool)` parameter traps.
 
 2. **Agent 2 — Media, Audio/Video, Thumbnails & AI Pipelines**
    - Scope: `media_batch.py`, `batch_dialog.py`, `processing.py`, `background_workers.py`, `thumbnail_workers.py`, `worker_asr_engines.py`, `worker_diarization_engine.py`, `worker_diarization_clustering.py`, `worker_clustering.py`, `worker_story_engine.py`, `diarization_processing.py`, `radio_tv_story_segmenter_worker.py`, `audio_normalization.py`, `audio_normalization_worker.py`, `translation.py`.
-   - Focus: Multi-hour media memory growth, synchronous FFmpeg/probe/`rglob`/`rmtree` calls on the GUI thread, stale worker signal completion after project/media switch (`self.audio_file` mismatch), double-click re-entrancy races, orphaned subprocesses on cancel/close, dual-pipe `stdout`/`stderr` deadlocks, and zero-duration / VBR MP3 `ZeroDivisionError` traps.
+   - Focus: Multi-hour media memory growth, synchronous FFmpeg/probe/`rglob`/`rmtree` calls on the GUI thread, stale worker signal completion after project/media switch (`self.audio_file` mismatch), async completion callbacks running before `*_process`/`*_thread` handles are cleared to `None`, double-click re-entrancy races, orphaned subprocesses on cancel/close, dual-pipe `stdout`/`stderr` deadlocks, and zero-duration / VBR MP3 `ZeroDivisionError` traps.
 
 3. **Agent 3 — Persistence, Caches, Backup, Updater, Models & Runtimes**
-   - Scope: `core_utils.py`, `project_lifecycle.py`, `project_serialization.py`, `cache_manager.py`, `cache_workers.py`, `remote_media_cache.py`, `backup_manager.py`, `runtime_manager.py`, `bootstrap.py`, `updater_core.py`, `updater_workers.py`, `updater_dialog.py`, `model_management.py`, `model_cleanup_dialog.py`, `gpu_acceleration.py`.
-   - Focus: Non-atomic disk writes (writing directly without temp+fsync+replace), cross-drive `os.path.relpath`/`Path.relative_to` `ValueError` crashes on Windows, path-traversal guards on `.zip`/`.tar.gz`/`.rtvs` loads, slow network/UNC share probes, Qt thread-affinity violations, and `except Exception:` blocks silently hiding save/restore/update failures.
+   - Scope: `core_utils.py`, `project_lifecycle.py`, `project_serialization.py`, `cache_manager.py`, `cache_workers.py`, `remote_media_cache.py`, `backup_manager.py`, `runtime_manager.py`, `bootstrap.py`, `updater_core.py`, `updater_workers.py`, `updater_dialog.py`, `model_management.py`, `model_cleanup_dialog.py`, `model_install_workers.py`, `gpu_acceleration.py`.
+   - Focus: Non-atomic disk writes (writing directly without temp+fsync+replace), cross-drive `os.path.relpath`/`Path.relative_to` `ValueError` crashes on Windows, path-traversal guards on `.zip`/`.tar.gz`/`.rtvs` loads, slow network/UNC share probes, `QProcess.startDetached` tuple-unpacking / missing `cwd`, model-install workers reporting success without post-download file verification, Qt thread-affinity violations, and `except Exception:` blocks silently hiding save/restore/update/download failures.
 
 4. **Agent 4 — Export Engines & DAW/Media Packaging**
    - Scope: `project_export.py`, `export/dialog.py`, `export/audio.py`, `export/docx.py`, `export/pdf.py`, `export/daw.py`, `export/subtitles.py`, `export/timeline.py`, `export/story_selector.py`, `export/reorder_dialog.py`, `export_media_clipper.py`, `export_story_pipeline.py`, `reaper_bridge.py`, `id3_editor.py`.
@@ -140,6 +160,10 @@ Launch all 5 `research` subagents **in parallel in a single turn** (`invoke_suba
 5. **Agent 5 — Plugins & Frozen Build Packaging**
    - Scope: `plugins/manager.py`, `plugins/manager_dialog.py`, `plugins/github_dialog.py`, `plugins/installer_workers.py`, `plugins/version_utils.py`, `plugins/base.py`, `plugins/wordpress/*`, `plugins/youtube/*`, `plugins/translation/*`, `installer/build_tools/*`, `installer/pyinstaller/torch_dll_hook.py`.
    - Focus: Synchronous HTTP requests/FFmpeg/`rmtree` in Qt UI/tab initialization, missing `QThread`/`QTimer` teardown on non-`QDialog` `QWidget` tabs, plugin error swallowing, `manifest.id` path traversal, PyInstaller `HIDDEN_IMPORTS`/`COLLECT_ALL_PACKAGES` gaps, and `yt_dlp_runner.py` pipe deadlocks.
+
+6. **Agent 6 — Story Builder (`assembly/*`) & Multi-Window Handoff**
+   - Scope: `assembly/model.py`, `assembly/canvas_widget.py`, `assembly/script_editor.py`, `assembly/script_ergonomics.py`, `assembly/script_formatting.py`, `assembly/streaming_player.py`, `assembly/preview_renderer.py`, `assembly/peak_slicer.py`, `assembly/exporter.py`, `assembly/background_worker.py`, `assembly/source_bin.py`, `assembly/trim_engine.py`, `assembly/cut_pause_ops.py`, `assembly/audio_polish.py`, `assembly/clipboard.py`, `assembly/undo_stack.py`, `assembly/export_dialog.py`, `assembly/preferences.py`.
+   - Focus: Per-keystroke or per-tick SMB/network-drive I/O (`find_missing_media`, uncached `resolve_audio_path`), blocking `wait()` on preview render cancel, missing imports or nonexistent `MainWindow` method calls during handoff, shortcut/focus collisions with Standard View (`Esc`, `Ctrl+F`, `Ctrl+H`, `Ctrl+B`), streaming audio buffer/teardown leaks, and undo/redo snapshot integrity.
 
 ---
 

@@ -270,3 +270,12 @@ Instead, the agent MUST actively perform deep, adversarial code-level inspection
   - NEVER include AI-generated images, illustrations, UI mockups, or synthetic placeholder visuals in `README.md`, `docs/guides/`, or any documentation for this app.
   - **Local Desktop Environments (e.g., Antigravity)**: Capture real screenshots of actual projects running in the PySide6 application whenever possible, and save them under `docs/images/` in PNG or JPG format with descriptive filenames.
   - **Headless / Cloud Platforms (e.g., AI Studio)**: Where capturing real live-app screenshots is not possible, NEVER use `generate_image` or staged mocks—ask the user if they would like to upload or submit a real screenshot instead.
+
+## 17. Shared-Plumbing Blast-Radius & Prove-Before-Deleting Directive
+- **Blast-Radius & Tradeoff Callout Before Editing Shared Plumbing**:
+  - Whenever a bug fix or refactor modifies shared application plumbing — **keyboard shortcuts, `eventFilter`, focus/mode switching, multi-window handoffs, `QProcess`/`QThread` lifecycle & cancellation, `QUndoStack` state mutations, or `.rtvs` serialization** — briefly state (in 2–3 lines before or alongside the plan) what other features share that code path, any tradeoff or regression risk, and how it will be verified live.
+- **Prove Replacement Before Deleting**:
+  - Never delete an existing shortcut, event filter, or lifecycle handler because it "looks redundant" by static inspection alone. Verify via a live offscreen Qt check (e.g., `scripts/dev_check.py` Check 12) that the replacement fires cleanly in every affected workspace/widget context first.
+- **Async Cleanup Ordering & Worker Post-Condition Invariant**:
+  - In every `QProcess`/`QThread` completion handler (`finished`, `_thread_finished`), always clear the active process/thread handle (`self.translation_process = None`, `self._model_install_thread = None`, etc.) **before** invoking completion callbacks or UI refresh methods (`refresh_models()`, etc.).
+  - Every model-download, runtime-setup, or file-export worker MUST verify that its target output actually exists on disk before emitting success — never swallow download/install exceptions with `except Exception: pass`.

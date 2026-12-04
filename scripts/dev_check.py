@@ -521,6 +521,66 @@ def check_shortcut_and_class_hygiene(root_dir: Path = ROOT_DIR) -> Tuple[bool, s
     return True, "Zero shortcut alias collisions and zero duplicate class methods"
 
 
+def check_async_and_import_hygiene(root_dir: Path | None = None) -> Tuple[bool, str]:
+    """Static guard: missing stdlib imports (os/json/re/etc.) and callback-before-state-clear in finished handlers."""
+    base = Path(root_dir) if root_dir is not None else ROOT_DIR
+    stdlib_mods = {"os", "sys", "json", "shutil", "tempfile", "time", "re", "math"}
+    violations: List[str] = []
+
+    for p in _iter_prod_py_files(base):
+        try:
+            tree = ast.parse(p.read_text(encoding="utf-8", errors="ignore"))
+        except Exception:
+            continue
+        rel = p.relative_to(base).as_posix()
+
+        # 1. Track imported/assigned top-level & local names for common stdlib modules
+        bound: set[str] = set()
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Import):
+                for alias in n.names:
+                    bound.add((alias.asname or alias.name.split(".")[0]))
+            elif isinstance(n, ast.ImportFrom):
+                if n.module == "prs_shared" and any(a.name == "*" for a in n.names):
+                    bound.update(stdlib_mods)
+                for alias in n.names:
+                    bound.add(alias.asname or alias.name)
+            elif isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store):
+                bound.add(n.id)
+            elif isinstance(n, ast.arg):
+                bound.add(n.arg)
+
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and isinstance(n.value.ctx, ast.Load):
+                if n.value.id in stdlib_mods and n.value.id not in bound:
+                    violations.append(f"{rel}:{n.lineno} uses '{n.value.id}.{n.attr}' without importing '{n.value.id}'")
+            elif isinstance(n, ast.FunctionDef) and n.name in ("finished", "_model_install_thread_finished"):
+                cb_ln = None
+                clr_ln = None
+                for sub in ast.walk(n):
+                    if isinstance(sub, ast.Call):
+                        try:
+                            sfn = ast.unparse(sub.func)
+                        except Exception:
+                            continue
+                        if any(k in sfn for k in ("_rtvs_callback", "refresh_models")):
+                            cb_ln = sub.lineno if cb_ln is None else min(cb_ln, sub.lineno)
+                    elif isinstance(sub, ast.Assign) and isinstance(sub.value, ast.Constant) and sub.value.value is None:
+                        for tgt in sub.targets:
+                            try:
+                                st = ast.unparse(tgt)
+                            except Exception:
+                                continue
+                            if any(k in st for k in ("self.translation_process", "self._model_install_process", "self._model_install_thread")):
+                                clr_ln = sub.lineno if clr_ln is None else max(clr_ln, sub.lineno)
+                if cb_ln is not None and clr_ln is not None and cb_ln < clr_ln:
+                    violations.append(f"{rel}:{n.lineno} {n.name}() invokes callback@L{cb_ln} before clearing process/thread@L{clr_ln}")
+
+    if violations:
+        return False, f"{len(violations)} async/import issue(s): " + "; ".join(violations[:4])
+    return True, "No missing stdlib imports or callback-before-state-clear hazards"
+
+
 def check_live_shortcut_and_handoff_e2e(root_dir: Path = ROOT_DIR) -> Tuple[bool, str]:
     """Run an isolated offscreen Qt E2E probe verifying live shortcut dispatch and Story Builder handoff."""
     probe = r"""
@@ -535,7 +595,9 @@ from assembly.model import AssemblyClip
 
 qt_ambig = []
 qInstallMessageHandler(lambda _m, _c, s: qt_ambig.append(s) if "ambiguous shortcut" in str(s).lower() else None)
-app = QApplication([])
+import sys as _sys
+_sys.argv = ["RadioTVSegmenter.py", "--new-window"]
+app = QApplication(_sys.argv)
 app.setQuitOnLastWindowClosed(False)
 win = MainWindow()
 win.show()
@@ -610,8 +672,32 @@ QTest.keyClick(win.windowHandle(), Qt.Key.Key_Escape)
 app.processEvents()
 assert not sb.script_editor.textCursor().hasSelection(), "SB Esc failed"
 assert not qt_ambig, f"Qt Ambiguous shortcut warnings: {qt_ambig}"
-print("E2E_OK", flush=True)
+qInstallMessageHandler(None)
+
+# 5. Model Manager translation download busy-state round-trip
 import sys as _sys
+from model_cleanup_dialog import ModelCleanupDialog
+_tmp_py = Path(tempfile.gettempdir()) / "rtvs_devcheck_mm_noop.py"
+_tmp_py.write_text('import json; print(json.dumps({"type":"finished","result":[],"key":""}))', encoding="utf-8")
+try:
+    _dlg = ModelCleanupDialog(win, translation_worker_cls_fn=lambda: None, translation_plugin_installed_fn=lambda _o: False)
+    _seen = []
+    def _mm_done(_code, _err, _out):
+        _seen.append(win.translation_process)
+        win._model_install_process = None
+        _dlg.refresh_models()
+    win._model_install_process = True
+    assert win._launch_translation_process({"installation_only": True}, _mm_done, _sys.executable, _tmp_py), "MM proc launch failed"
+    _proc = win.translation_process
+    _dlg.refresh_models()
+    assert all(not r["button"].isEnabled() for r in _dlg.rows), "MM buttons not disabled while busy"
+    if _proc is not None:
+        _proc.waitForFinished(5000)
+    assert _seen == [None], f"translation_process not cleared before callback: {_seen}"
+    assert all(r["button"].isEnabled() for r in _dlg.rows), "MM buttons stayed disabled after finish"
+finally:
+    _tmp_py.unlink(missing_ok=True)
+print("E2E_OK", flush=True)
 _sys.stdout.flush()
 os._exit(0)
 """
@@ -662,8 +748,9 @@ def main() -> None:
         ("8. Windows & Frozen-Test Hygiene", check_windows_and_frozen_hygiene),
         ("9. Archive & Pipe Deadlock Hygiene", check_security_and_pipe_hygiene),
         ("10. Shortcut & Class Hygiene", check_shortcut_and_class_hygiene),
-        ("11. Live Qt E2E Shortcuts & Handoff", check_live_shortcut_and_handoff_e2e),
-        ("12. Change-Aware Regression Tests", check_regression_tests),
+        ("11. Async Cleanup & Import Hygiene", check_async_and_import_hygiene),
+        ("12. Live Qt E2E Shortcuts, Handoff & Models", check_live_shortcut_and_handoff_e2e),
+        ("13. Change-Aware Regression Tests", check_regression_tests),
     ]
 
     all_passed = True

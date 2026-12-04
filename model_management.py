@@ -407,9 +407,9 @@ class ModelManagementMixin:
         if worker is not None and hasattr(worker, "cancel"):
             worker.cancel()
         if getattr(self, "_model_install_process", None) is not None:
-            if hasattr(self, "stop_translation_process"):
+            if hasattr(self, "stop_translation_worker"):
                 try:
-                    self.stop_translation_process()
+                    self.stop_translation_worker()
                 except Exception:
                     pass
             self._model_install_process = None
