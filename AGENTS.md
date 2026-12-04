@@ -86,9 +86,14 @@ Always adhere strictly to the invariants defined in `ARCHITECTURE.md`:
   - Whenever the user asks to mark a build or release as stable, the agent MUST explicitly ask: *"Would you like to mark this as 'verified-stable' to set it apart from automatic designations?"*
   - Ensure manually user-tested stable builds are explicitly tagged and recorded as `verified-stable` in snapshot metadata (`snapshot_manager.py`).
 
-## 7. UI Design Discipline: Strict Prohibition on Unrequested Icons / Emojis
+## 7. UI Design & Documentation Visual Discipline
 - **No Unrequested Icons or Emojis**:
   Do NOT add icons or emoji symbols (such as folders, clouds, disks, checkmarks, warning signs, labels, or decorative unicode glyphs) to tabs, buttons, dialog titles, menus, table headers, group boxes, or cards unless explicitly requested by the user. Maintain clean, professional, native desktop typography without decorative emoji clutter.
+- **No AI-Generated Images in Documentation (Real Screenshots Only)**:
+  NEVER include AI-generated images, mockups, or synthetic placeholder visuals in `README.md`, `docs/guides/`, or any other documentation for this application.
+  - **Local desktop tools (e.g., Antigravity)**: Capture real screenshots of actual projects running in the live PySide6 app whenever possible.
+  - **Cloud / headless platforms (e.g., AI Studio)**: Where capturing real screenshots from the live desktop app is not possible, do NOT generate or fabricate images—instead, ask the user if they would like to upload or submit a real screenshot.
+  - **One-Time Reminder (Remove After Triggered)**: The next time the user asks to update documentation, ask whether they would like to capture or upload real Story Builder screenshots for `README.md` and `docs/guides/story_builder_workflow.md` (currently text-only), then remove this reminder bullet once triggered.
 
 ## 8. Ephemeral Scripts & Artifact Lifecycle Directive
 - **Prompt for Deletion vs. Archival**:
@@ -262,7 +267,7 @@ Instead, the agent MUST actively perform deep, adversarial code-level inspection
       * Connect the guide into the in-app **Help** menu so users can access it directly from the desktop interface.
   - **Tier 3: Milestone & Major Version Releases (e.g., v4.0)**:
     - Perform a comprehensive audit and synchronization pass across all guides, the master user manual (`docs/USER_GUIDE.md`), and plugin documentation.
-- **Zero-Hallucination Visual Asset Invariant**:
-  - NEVER use generative AI to fabricate or hallucinate screenshots or UI mockups for documentation.
-  - All screenshots and illustrations MUST be programmatically captured from the actual running PySide6 application using native headless/off-screen capture scripts (e.g. `scripts/capture_guide_screenshots.py` using `widget.grab()`).
-  - Store captured images under `docs/images/` using clean PNG format with descriptive filenames.
+- **Zero-Hallucination Visual Asset Invariant (Real Screenshots Only)**:
+  - NEVER include AI-generated images, illustrations, UI mockups, or synthetic placeholder visuals in `README.md`, `docs/guides/`, or any documentation for this app.
+  - **Local Desktop Environments (e.g., Antigravity)**: Capture real screenshots of actual projects running in the PySide6 application whenever possible, and save them under `docs/images/` in PNG or JPG format with descriptive filenames.
+  - **Headless / Cloud Platforms (e.g., AI Studio)**: Where capturing real live-app screenshots is not possible, NEVER use `generate_image` or staged mocks—ask the user if they would like to upload or submit a real screenshot instead.
