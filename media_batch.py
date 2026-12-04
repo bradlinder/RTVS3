@@ -653,6 +653,12 @@ class MediaBatchMixin:
                         (legacy_dir.exists() and all((legacy_dir / f"{base_name}{ext}").exists() for ext in required_exts))
                     )
 
+            # Fast-skip already-exported files BEFORE loading media or probing loudness
+            if all_exist:
+                self.log_activity(f"[BATCH] Requested outputs already exist for {base_name}. Skipping re-processing (Skip Existing enabled).")
+                QTimer.singleShot(0, self._batch_next_media)
+                return
+
             # Silence auto-save prompts before switching contexts
             if self.project_dirty and self.audio_file:
                 if self.project_file:
@@ -668,13 +674,6 @@ class MediaBatchMixin:
             # Pre-bind the project file path so intermediate pipeline stages auto-save silently
             if self.batch_settings.get("save_project", True) or self.batch_settings.get("save_project_only", False):
                 self.project_file = self._get_batch_project_target_path(base_name)
-
-            # If skipping re-processing, trigger immediate export from existing data
-            if all_exist:
-                self.log_activity(f"[BATCH] Requested outputs already exist for {base_name}. Skipping re-processing (Skip Existing enabled).")
-                # Target outputs already exist on disk; skip export to preserve files
-                QTimer.singleShot(0, self._batch_next_media)
-                return
 
             # Non-interactive automated pipeline setup for batch execution
             pipeline_stages = []

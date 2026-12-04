@@ -118,6 +118,7 @@ class VoiceProfileOpsMixin:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,
                 check=True,
+                timeout=30,
                 creationflags=creationflags
             )
 
@@ -166,10 +167,13 @@ class VoiceProfileOpsMixin:
         if not seg_indices:
             return None
         vectors = []
+        app = QApplication.instance()
         for idx in seg_indices:
             embedding = self.get_segment_embedding(idx)
             if embedding is not None:
                 vectors.append(embedding)
+            if app is not None:
+                app.processEvents()
         if not vectors:
             return None
         return centroid(vectors)

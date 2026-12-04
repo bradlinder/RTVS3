@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.12.29-beta
+- **Wave 3.2a — Core GUI-Thread I/O & Batch Skip-Existing Responsiveness (`media_batch.py`, `voice_profile_ops_mixin.py`, `model_install_workers.py`, `model_cleanup_dialog.py`, `gpu_acceleration.py`, `backup_manager.py`, `updater_dialog.py`)**:
+  - Moved the batch **"Skip Existing"** check in `_batch_next_media()` ahead of `load_media_file()` so already-exported files skip instantaneously without probing loudness or building waveforms.
+  - Offloaded multi-GB model/runtime `shutil.rmtree` removal in `ModelCleanupDialog.remove_selected()` and GPU environment uninstallation in `gpu_acceleration.py` onto a background `PathRemovalWorker` (`QThread`) with safe `closeEvent`/`reject` teardown, and replaced `Path.rglob`/`os.walk` directory size scans in `model_cleanup_dialog.py` and `backup_manager.py` with faster `os.scandir()` recursion.
+  - Added a 30s subprocess timeout to `get_segment_embedding()` (with event pumping between segments in `get_composite_embedding()`), guarded cached update size checks against `expected_size <= 0`, and kept the UI responsive with `WaitCursor` + periodic event pumping during cached installer SHA-256 verification.
+
 ## v3.12.28-beta
 - **Fix Manage Models Controls Staying Disabled After Translation Model Download (`translation.py`, `model_management.py`)**:
   - Cleared `self.translation_process`, `self.translation_thread`, and `self.translation_worker` **before** invoking `proc._rtvs_callback(...)` in `_launch_translation_process()`'s `finished` handler so `ModelCleanupDialog.refresh_models()` immediately sees `busy == False` and re-enables all model action buttons and `Remove` checkboxes after an OPUS-MT download finishes.

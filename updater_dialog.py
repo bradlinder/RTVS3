@@ -422,7 +422,12 @@ class CheckUpdateDialog(QDialog):
             updates_dir = get_app_data_dir() / "updates"
             existing_file = (updates_dir / Path(asset_name).name).resolve() if asset_name else None
             expected_size = int(self.asset_info.get("size", 0))
-            is_cached = bool(existing_file and existing_file.is_file() and (expected_size <= 0 or existing_file.stat().st_size == expected_size))
+            is_cached = bool(
+                existing_file
+                and existing_file.is_file()
+                and expected_size > 0
+                and existing_file.stat().st_size == expected_size
+            )
 
             if is_current:
                 self.downloaded_path = str(existing_file) if is_cached else None
@@ -588,9 +593,17 @@ class CheckUpdateDialog(QDialog):
                 expected_sha = _find_release_checksum(self.release_info, pkg_path.name)
                 if expected_sha and pkg_path.is_file():
                     h = hashlib.sha256()
-                    with open(pkg_path, "rb") as fh:
-                        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-                            h.update(chunk)
+                    QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+                    try:
+                        chunks_read = 0
+                        with open(pkg_path, "rb") as fh:
+                            for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                                h.update(chunk)
+                                chunks_read += 1
+                                if chunks_read % 8 == 0:
+                                    QApplication.processEvents()
+                    finally:
+                        QApplication.restoreOverrideCursor()
                     if h.hexdigest().lower() != expected_sha.lower():
                         pkg_path.unlink(missing_ok=True)
                         self.downloaded_path = None

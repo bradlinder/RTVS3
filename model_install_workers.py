@@ -232,3 +232,25 @@ class DiarizationModelInstallWorker(QObject):
             error = str(exc)
 
         self.finished.emit(error)
+
+
+class PathRemovalWorker(QObject):
+    """Background worker that executes filesystem/runtime removal callables off the Qt GUI thread."""
+
+    finished = Signal(list)  # list of (label, error_str_or_None)
+
+    def __init__(self, tasks):
+        super().__init__()
+        # tasks: list of (label, callable)
+        self._tasks = list(tasks or [])
+
+    def run(self):
+        results = []
+        for label, fn in self._tasks:
+            err = None
+            try:
+                fn()
+            except Exception as exc:
+                err = str(exc)
+            results.append((label, err))
+        self.finished.emit(results)

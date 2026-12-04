@@ -190,6 +190,8 @@ class GpuAccelerationMixin:
         enable_checkbox.toggled.connect(on_enable_toggled)
 
         def on_uninstall():
+            if getattr(self, "_gpu_uninstall_thread", None) is not None:
+                return
             confirm = QMessageBox.question(
                 dialog, "Uninstall GPU Acceleration",
                 "Remove the downloaded GPU acceleration environment? Transcription and "
@@ -197,16 +199,47 @@ class GpuAccelerationMixin:
             )
             if confirm != QMessageBox.StandardButton.Yes:
                 return
-            try:
+            from model_install_workers import PathRemovalWorker
+
+            uninstall_btn.setEnabled(False)
+            install_btn.setEnabled(False)
+            enable_checkbox.setEnabled(False)
+            close_btn.setEnabled(False)
+            uninstall_btn.setText("Removing…")
+
+            def _do_remove():
                 runtime_mgr = RuntimeManager()
                 shutil.rmtree(runtime_mgr.get_env_dir("gpu_transcribe"), ignore_errors=True)
-            except Exception as exc:
-                QMessageBox.critical(dialog, "Uninstall Failed", str(exc))
-                return
-            self.settings_store.setValue(self.gpu_acceleration_settings_key(), "false")
-            self.log_activity("[GPU] GPU acceleration environment removed.", mark_dirty=False)
-            dialog.accept()
-            self.open_gpu_acceleration_settings()
+
+            thread = QThread(self)
+            worker = PathRemovalWorker([("GPU acceleration environment", _do_remove)])
+            worker.moveToThread(thread)
+            self._gpu_uninstall_thread = thread
+            self._gpu_uninstall_worker = worker
+
+            def _on_removed(results):
+                self._gpu_uninstall_thread = None
+                self._gpu_uninstall_worker = None
+                err = results[0][1] if results else None
+                if err:
+                    uninstall_btn.setEnabled(True)
+                    install_btn.setEnabled(True)
+                    enable_checkbox.setEnabled(True)
+                    close_btn.setEnabled(True)
+                    uninstall_btn.setText("Uninstall")
+                    QMessageBox.critical(dialog, "Uninstall Failed", str(err))
+                    return
+                self.settings_store.setValue(self.gpu_acceleration_settings_key(), "false")
+                self.log_activity("[GPU] GPU acceleration environment removed.", mark_dirty=False)
+                dialog.accept()
+                self.open_gpu_acceleration_settings()
+
+            thread.started.connect(worker.run)
+            worker.finished.connect(_on_removed)
+            worker.finished.connect(thread.quit)
+            thread.finished.connect(worker.deleteLater)
+            thread.finished.connect(thread.deleteLater)
+            thread.start()
 
         uninstall_btn.clicked.connect(on_uninstall)
         close_btn.clicked.connect(dialog.accept)

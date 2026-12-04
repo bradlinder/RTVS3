@@ -24,7 +24,7 @@ except ImportError:
         from prs_shared import INTERNAL_APP_ID, make_dialog_maximizable, PROJECT_VERSION
     except Exception:
         INTERNAL_APP_ID = "RadioTVStorySegmenter"
-        PROJECT_VERSION = "3.12.28-beta"
+        PROJECT_VERSION = "3.12.29-beta"
         def make_dialog_maximizable(dlg): pass
 
 logger = logging.getLogger(__name__)
@@ -122,18 +122,26 @@ def serialize_models_inventory(models_dir_override: str | Path | None = None) ->
                     pass
 
         if md and os.path.exists(md):
+            def _scandir_size(root_p: str) -> int:
+                total = 0
+                try:
+                    with os.scandir(root_p) as it:
+                        for ent in it:
+                            try:
+                                if ent.is_file(follow_symlinks=False):
+                                    total += ent.stat(follow_symlinks=False).st_size
+                                elif ent.is_dir(follow_symlinks=False):
+                                    total += _scandir_size(ent.path)
+                            except OSError:
+                                pass
+                except OSError:
+                    pass
+                return total
+
             for entry in sorted(os.listdir(md)):
                 entry_path = os.path.join(md, entry)
                 if os.path.isdir(entry_path):
-                    size_mb = 0.0
-                    try:
-                        size_mb = round(
-                            sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(entry_path) for f in fs)
-                            / (1024 * 1024),
-                            2,
-                        )
-                    except Exception:
-                        pass
+                    size_mb = round(_scandir_size(entry_path) / (1024 * 1024), 2)
                     models.append({
                         "name": entry,
                         "type": "directory",

@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 from pathlib import Path
+import os
 import shutil
 from typing import Any, Callable, Optional
 
+from PySide6.QtCore import QThread
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
@@ -20,7 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 from core_utils import get_app_data_dir, get_models_storage_dir
-from model_install_workers import get_diarization_model_dir, is_diarization_model_available
+from model_install_workers import PathRemovalWorker, get_diarization_model_dir, is_diarization_model_available
 
 
 WHISPER_MODEL_CATALOG = (
@@ -35,10 +37,30 @@ WHISPER_MODEL_CATALOG = (
 )
 
 
+def _scandir_dir_size(path: str) -> int:
+    total = 0
+    try:
+        with os.scandir(path) as it:
+            for ent in it:
+                try:
+                    if ent.is_file(follow_symlinks=False):
+                        total += ent.stat(follow_symlinks=False).st_size
+                    elif ent.is_dir(follow_symlinks=False):
+                        total += _scandir_dir_size(ent.path)
+                except OSError:
+                    pass
+    except OSError:
+        pass
+    return total
+
+
 def format_directory_size(path: Any) -> str:
     """Return total size in MB for files under path, or a fallback string."""
     try:
-        total = sum(f.stat().st_size for f in Path(path).rglob("*") if f.is_file())
+        p = Path(path)
+        if not p.exists():
+            return "0.0 MB"
+        total = p.stat().st_size if p.is_file() else _scandir_dir_size(str(p))
         return f"{total / (1024 * 1024):.1f} MB"
     except Exception:
         return "size unavailable"
@@ -340,6 +362,7 @@ class ModelCleanupDialog(QDialog):
             getattr(self.owner, "translation_process", None) is not None
             or getattr(self.owner, "_model_install_process", None) is not None
             or getattr(self.owner, "_model_install_thread", None) is not None
+            or getattr(self, "_remove_thread", None) is not None
         )
         worker_cls = self._get_translation_worker_cls()
         for item in self.rows:
@@ -378,7 +401,33 @@ class ModelCleanupDialog(QDialog):
             if not installed_now:
                 item["remove"].setChecked(False)
 
+    def _cleanup_remove_thread(self) -> None:
+        thread = getattr(self, "_remove_thread", None)
+        if thread is not None:
+            try:
+                if thread.isRunning():
+                    thread.quit()
+                    thread.wait(5000)
+            except Exception:
+                pass
+            try:
+                thread.deleteLater()
+            except Exception:
+                pass
+        self._remove_thread = None
+        self._remove_worker = None
+
+    def closeEvent(self, event) -> None:
+        self._cleanup_remove_thread()
+        super().closeEvent(event)
+
+    def reject(self) -> None:
+        self._cleanup_remove_thread()
+        super().reject()
+
     def remove_selected(self) -> None:
+        if getattr(self, "_remove_thread", None) is not None:
+            return
         selected = [item for item in self.rows if item["remove"].isChecked()]
         if not selected:
             QMessageBox.information(self, "Remove Models", "Select at least one installed model to remove.")
@@ -392,75 +441,115 @@ class ModelCleanupDialog(QDialog):
         )
         if answer != QMessageBox.StandardButton.Yes:
             return
+
+        owner = self.owner
+        tasks = []
         for item in selected:
-            try:
-                if item["kind"] == "translation_runtime":
-                    _stop_and_remove_runtime_env(self.owner, "translate")
-                elif item["kind"] in ("diarize_model", "diarize_runtime"):
+            kind = item["kind"]
+            label = item["label"]
+            item_path = item["path"]
+
+            def _make_task(k=kind, p=item_path):
+                if k == "translation_runtime":
+                    _stop_and_remove_runtime_env(owner, "translate")
+                elif k in ("diarize_model", "diarize_runtime"):
                     diar_errors = []
-                    for p in [get_models_storage_dir() / "wespeaker", Path.home() / ".wespeaker"]:
-                        if p.exists():
+                    for dp in [get_models_storage_dir() / "wespeaker", Path.home() / ".wespeaker"]:
+                        if dp.exists():
                             try:
-                                shutil.rmtree(p)
+                                shutil.rmtree(dp)
                             except Exception as exc:
-                                diar_errors.append(f"{p}: {exc}")
+                                diar_errors.append(f"{dp}: {exc}")
                     try:
-                        _stop_and_remove_runtime_env(self.owner, "diarize")
+                        _stop_and_remove_runtime_env(owner, "diarize")
                     except Exception as exc:
                         diar_errors.append(f"diarize runtime: {exc}")
                     if diar_errors:
                         raise RuntimeError("; ".join(diar_errors))
-                elif item["kind"] == "installer_cache":
+                elif k == "installer_cache":
                     from updater import cleanup_old_installers
-
                     cleanup_old_installers(force_all=True)
-                elif item["path"].exists():
-                    shutil.rmtree(item["path"])
-                item["remove"].setChecked(False)
-                self.owner.log_activity(f"[MODELS] Removed {item['label']}", mark_dirty=False)
-            except Exception as exc:
-                self.owner.log_activity(f"[MODELS] Could not remove {item['label']}: {exc}", mark_dirty=False)
-                QMessageBox.warning(self, "Remove Model", f"Could not remove {item['label']}:\n\n{exc}")
+                elif p.exists():
+                    shutil.rmtree(p)
 
-        # Check if all translation models have been removed and suggest cleaning up dependencies
-        if self._is_translation_active() and any(it["kind"] == "translation" for it in selected):
-            try:
-                from runtime_manager import RuntimeManager
+            tasks.append((label, _make_task))
 
-                rm = RuntimeManager()
-                env_dir = rm.get_env_dir("translate")
-                worker_cls = self._get_translation_worker_cls()
-                if env_dir.exists() and worker_cls is not None:
-                    any_models_remain = any(
-                        worker_cls.model_is_installed(f_c, t_c, variant)
-                        for variant in ("tiny", "standard")
-                        for f_c, t_c in (("en", "es"), ("es", "en"))
-                    )
-                    if not any_models_remain:
-                        env_size = format_directory_size(env_dir)
-                        reply = QMessageBox.question(
-                            self,
-                            "Remove Translation Dependencies?",
-                            f"All translation models have been removed.\n\n"
-                            f"Would you also like to remove the translation runtime environment and its dependencies ({env_size}) to free up disk space?\n\n"
-                            "They will be automatically reinstalled the next time you install a translation model.",
-                            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                            QMessageBox.StandardButton.Yes,
-                        )
-                        if reply == QMessageBox.StandardButton.Yes:
-                            rm.kill_all_subprocesses()
-                            rm.remove_environment("translate")
-                            self.owner.log_activity(
-                                "[MODELS] Removed translation runtime environment and dependencies.",
-                                mark_dirty=False,
-                            )
-            except Exception as exc:
-                self.owner.log_activity(f"[MODELS] Error cleaning up translation dependencies: {exc}", mark_dirty=False)
+        self.progress_panel.setVisible(True)
+        self.prog_cancel_btn.setVisible(False)
+        self.dlg_progress_bar.setRange(0, 0)
+        self.prog_status_label.setText(f"Removing {len(selected)} selected item(s)…")
 
-        self.owner.refresh_whisper_model_chooser()
-        if self._is_translation_active():
-            self.owner.refresh_translation_model_chooser()
+        thread = QThread(self)
+        worker = PathRemovalWorker(tasks)
+        worker.moveToThread(thread)
+        self._remove_thread = thread
+        self._remove_worker = worker
+        self._remove_selected_items = selected
         self.refresh_models()
+
+        def _on_done(results):
+            self._remove_thread = None
+            self._remove_worker = None
+            self.dlg_progress_bar.setRange(0, 100)
+            self.prog_cancel_btn.setVisible(True)
+            self.hide_install_progress()
+
+            by_label = {it["label"]: it for it in selected}
+            for label, err in results:
+                it = by_label.get(label)
+                if err:
+                    self.owner.log_activity(f"[MODELS] Could not remove {label}: {err}", mark_dirty=False)
+                    QMessageBox.warning(self, "Remove Model", f"Could not remove {label}:\n\n{err}")
+                else:
+                    if it is not None:
+                        it["remove"].setChecked(False)
+                    self.owner.log_activity(f"[MODELS] Removed {label}", mark_dirty=False)
+
+            if self._is_translation_active() and any(it["kind"] == "translation" for it in selected):
+                try:
+                    from runtime_manager import RuntimeManager
+
+                    rm = RuntimeManager()
+                    env_dir = rm.get_env_dir("translate")
+                    worker_cls = self._get_translation_worker_cls()
+                    if env_dir.exists() and worker_cls is not None:
+                        any_models_remain = any(
+                            worker_cls.model_is_installed(f_c, t_c, variant)
+                            for variant in ("tiny", "standard")
+                            for f_c, t_c in (("en", "es"), ("es", "en"))
+                        )
+                        if not any_models_remain:
+                            env_size = format_directory_size(env_dir)
+                            reply = QMessageBox.question(
+                                self,
+                                "Remove Translation Dependencies?",
+                                f"All translation models have been removed.\n\n"
+                                f"Would you also like to remove the translation runtime environment and its dependencies ({env_size}) to free up disk space?\n\n"
+                                "They will be automatically reinstalled the next time you install a translation model.",
+                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                                QMessageBox.StandardButton.Yes,
+                            )
+                            if reply == QMessageBox.StandardButton.Yes:
+                                rm.kill_all_subprocesses()
+                                rm.remove_environment("translate")
+                                self.owner.log_activity(
+                                    "[MODELS] Removed translation runtime environment and dependencies.",
+                                    mark_dirty=False,
+                                )
+                except Exception as exc:
+                    self.owner.log_activity(f"[MODELS] Error cleaning up translation dependencies: {exc}", mark_dirty=False)
+
+            self.owner.refresh_whisper_model_chooser()
+            if self._is_translation_active():
+                self.owner.refresh_translation_model_chooser()
+            self.refresh_models()
+
+        thread.started.connect(worker.run)
+        worker.finished.connect(_on_done)
+        worker.finished.connect(thread.quit)
+        thread.finished.connect(worker.deleteLater)
+        thread.finished.connect(thread.deleteLater)
+        thread.start()
 
 
 __all__ = [
