@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-04 11:04:04",
+  "generated_at": "2026-12-04 11:20:35",
   "total_files": 239,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
-      "lines": 767,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.23-beta",
+      "lines": 770,
+      "summary": "Radio & TV Segmenter \u2014 v3.12.24-beta",
       "exports": null,
       "classes": [
         {
@@ -97,7 +97,7 @@
           "name": "main",
           "sig": "main()",
           "start_line": 640,
-          "end_line": 763,
+          "end_line": 766,
           "doc": ""
         }
       ]
@@ -16108,7 +16108,7 @@
     },
     "project_lifecycle.py": {
       "path": "project_lifecycle.py",
-      "lines": 1453,
+      "lines": 1479,
       "summary": "Radio & TV Story Segmenter \u2014 Project Lifecycle & Persistence Management.",
       "exports": [
         "ProjectLifecycleMixin",
@@ -16119,7 +16119,7 @@
           "name": "ProjectLifecycleMixin",
           "bases": [],
           "start_line": 59,
-          "end_line": 1449,
+          "end_line": 1475,
           "doc": "Provides project lifecycle and persistence methods for MainWindow.",
           "methods": [
             {
@@ -16182,133 +16182,133 @@
               "name": "load_story_builder_handoff",
               "sig": "load_story_builder_handoff(self, handoff_path)",
               "start_line": 485,
-              "end_line": 522,
+              "end_line": 546,
               "doc": "Load an unsaved Story Builder project handed off from another window via a temp JSON file."
             },
             {
               "name": "open_new_window",
               "sig": "open_new_window(self, story_builder, open_file, seek_seconds, window_geometry, story_builder_handoff)",
-              "start_line": 524,
-              "end_line": 556,
+              "start_line": 548,
+              "end_line": 582,
               "doc": "Launch a new independent application window in a separate process."
             },
             {
               "name": "project_audio_reference",
               "sig": "project_audio_reference(self)",
-              "start_line": 558,
-              "end_line": 566,
+              "start_line": 584,
+              "end_line": 592,
               "doc": ""
             },
             {
               "name": "project_data",
               "sig": "project_data(self)",
-              "start_line": 568,
-              "end_line": 621,
+              "start_line": 594,
+              "end_line": 647,
               "doc": ""
             },
             {
               "name": "_write_project_file",
               "sig": "_write_project_file(self, file_path)",
-              "start_line": 623,
-              "end_line": 697,
+              "start_line": 649,
+              "end_line": 723,
               "doc": "Writes project state dictionary directly to disk."
             },
             {
               "name": "prepare_export_directories",
               "sig": "prepare_export_directories(self, target_base_dir, default_name, prompt_user)",
-              "start_line": 699,
-              "end_line": 760,
+              "start_line": 725,
+              "end_line": 786,
               "doc": "Resolves project export subfolders (Transcripts, Media)."
             },
             {
               "name": "get_default_save_directory",
               "sig": "get_default_save_directory(self)",
-              "start_line": 762,
-              "end_line": 775,
+              "start_line": 788,
+              "end_line": 801,
               "doc": "Returns target base directory based on preferences and loaded media."
             },
             {
               "name": "validate_project_data",
               "sig": "validate_project_data(self, data)",
-              "start_line": 777,
-              "end_line": 840,
+              "start_line": 803,
+              "end_line": 866,
               "doc": "Return a list of structural project-data problems before saving."
             },
             {
               "name": "save_project_as",
               "sig": "save_project_as(self)",
-              "start_line": 842,
-              "end_line": 900,
+              "start_line": 868,
+              "end_line": 926,
               "doc": ""
             },
             {
               "name": "schedule_project_save",
               "sig": "schedule_project_save(self, delay_ms)",
-              "start_line": 902,
-              "end_line": 922,
+              "start_line": 928,
+              "end_line": 948,
               "doc": "Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects."
             },
             {
               "name": "_run_debounced_save",
               "sig": "_run_debounced_save(self)",
-              "start_line": 924,
-              "end_line": 930,
+              "start_line": 950,
+              "end_line": 956,
               "doc": ""
             },
             {
               "name": "cancel_pending_project_save",
               "sig": "cancel_pending_project_save(self)",
-              "start_line": 932,
-              "end_line": 937,
+              "start_line": 958,
+              "end_line": 963,
               "doc": "Cancel any queued debounced save timer without writing to disk."
             },
             {
               "name": "flush_pending_project_save",
               "sig": "flush_pending_project_save(self)",
-              "start_line": 939,
-              "end_line": 948,
+              "start_line": 965,
+              "end_line": 974,
               "doc": "Immediately execute any pending debounced project save."
             },
             {
               "name": "save_project",
               "sig": "save_project(self, force)",
-              "start_line": 950,
-              "end_line": 1069,
+              "start_line": 976,
+              "end_line": 1095,
               "doc": ""
             },
             {
               "name": "open_backup_restore_dialog",
               "sig": "open_backup_restore_dialog(self)",
-              "start_line": 1071,
-              "end_line": 1078,
+              "start_line": 1097,
+              "end_line": 1104,
               "doc": "Opens the unified Backup & Restore Center dialog."
             },
             {
               "name": "load_project_file",
               "sig": "load_project_file(self, filename, prompt, preserve_media, preloaded_data)",
-              "start_line": 1080,
-              "end_line": 1288,
+              "start_line": 1106,
+              "end_line": 1314,
               "doc": ""
             },
             {
               "name": "load_project",
               "sig": "load_project(self, filename)",
-              "start_line": 1290,
-              "end_line": 1304,
+              "start_line": 1316,
+              "end_line": 1330,
               "doc": ""
             },
             {
               "name": "open_purge_project_data_dialog",
               "sig": "open_purge_project_data_dialog(self)",
-              "start_line": 1306,
-              "end_line": 1318,
+              "start_line": 1332,
+              "end_line": 1344,
               "doc": "Open the modal dialog allowing users to selectively wipe project data."
             },
             {
               "name": "purge_project_data",
               "sig": "purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)",
-              "start_line": 1320,
-              "end_line": 1449,
+              "start_line": 1346,
+              "end_line": 1475,
               "doc": "Selectively wipe project components while preserving user undo history."
             }
           ]
@@ -25406,7 +25406,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.12.23-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.24-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

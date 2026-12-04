@@ -510,10 +510,34 @@ class ProjectLifecycleMixin:
             self.story_builder_workspace.set_project(self.assembly_project, base_dir=None)
         if hasattr(self, "workspace_stack") and self.workspace_stack is not None:
             self.workspace_stack.setCurrentIndex(1)
-        if hasattr(self, "_sync_mode_ui_actions"):
-            self._sync_mode_ui_actions()
+        if hasattr(self, "save_action"):
+            self.save_action.setEnabled(True)
+        if hasattr(self, "save_as_action"):
+            self.save_as_action.setEnabled(True)
+        if hasattr(self, "quick_save_button"):
+            self.quick_save_button.setEnabled(True)
+        if hasattr(self, "set_tools_actions_enabled"):
+            self.set_tools_actions_enabled(True)
+        if hasattr(self, "_sync_undo_redo_actions"):
+            self._sync_undo_redo_actions()
+        if hasattr(self, "_sync_view_menu_for_mode"):
+            self._sync_view_menu_for_mode()
         if hasattr(self, "update_window_title"):
             self.update_window_title()
+        if not os.environ.get("RTVS_TEST_MODE"):
+            try:
+                if self.isMinimized():
+                    self.showNormal()
+                self.show()
+                self.raise_()
+                self.activateWindow()
+            except Exception:
+                pass
+        if hasattr(self, "log_activity"):
+            self.log_activity(
+                f"[STORY BUILDER] Loaded full transcript handoff ({len(asm_proj.clips)} clip(s)).",
+                mark_dirty=False,
+            )
         if hasattr(self, "statusBar"):
             self.statusBar().showMessage(
                 f"Loaded full transcript ({len(asm_proj.clips)} speaker turn(s)) into {STORY_BUILDER_NAME}.",
@@ -550,10 +574,12 @@ class ProjectLifecycleMixin:
             args.extend(["--window-geometry", f"{gx},{gy},{gw},{gh}"])
         if open_file:
             args.append(str(open_file))
-        started = QProcess.startDetached(program, args)
+        work_dir = str(Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent)
+        res = QProcess.startDetached(program, args, work_dir)
+        started = bool(res[0]) if isinstance(res, tuple) else bool(res)
         if not started and hasattr(self, "statusBar"):
             self.statusBar().showMessage("Could not launch a new window.")
-        return bool(started)
+        return started
 
     def project_audio_reference(self):
         if not self.audio_file:

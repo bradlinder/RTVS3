@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-04 11:04:04 | Total Files: 239
+> Generated: 2026-12-04 11:20:35 | Total Files: 239
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 767 | Radio & TV Segmenter — v3.12.23-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 770 | Radio & TV Segmenter — v3.12.24-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -156,7 +156,7 @@
 | `processing.py` | 1313 | Radio & TV Segmenter v3.3.29 — processing responsibilities. | `RuntimeSetupWorker`, `ProcessingMixin` |
 | `project_data_purge_dialog.py` | 169 | Modal dialog allowing users to selectively clear/purge pr... | `ProjectDataPurgeDialog` |
 | `project_export.py` | 473 | Radio & TV Story Segmenter — Unified Project & Media Expo... | `ProjectExportMixin` |
-| `project_lifecycle.py` | 1453 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
+| `project_lifecycle.py` | 1479 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
 | `project_serialization.py` | 126 | Radio & TV Segmenter — Project file serialization and saf... | `sanitize_project_data_for_storage()`, `serialize_rtvs_project()`, `deserialize_rtvs_project()`, `read_rtvs_project_file()` *(+1 more)* |
 | `project_state_mixin.py` | 372 | Radio & TV Story Segmenter — Project State, Undo/Redo & P... | `ProjectStateMixin` |
 | `prs_shared.py` | 1538 |  | `ProjectMetadataDict`, `ResizableTextEdit`, `CollapsibleSection`, `ExportDialog` *(+9 more)* |
@@ -220,7 +220,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 883 | Radio & TV Segmenter v3.12.23-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 883 | Radio & TV Segmenter v3.12.24-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 655 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 596 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -249,8 +249,8 @@
 
 ## Detailed Symbol Catalog
 
-### `RadioTVSegmenter.py` (767 lines)
-*Radio & TV Segmenter — v3.12.23-beta*
+### `RadioTVSegmenter.py` (770 lines)
+*Radio & TV Segmenter — v3.12.24-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 160–637):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L178-L390]
@@ -263,7 +263,7 @@
   - `dragMoveEvent(self, event)` [L614-L621]
   - `dropEvent(self, event)` [L623-L637]
 - **Functions**:
-  - `main()` [L640-L763]
+  - `main()` [L640-L766]
 
 ### `ai_job_guard.py` (122 lines)
 *ai_job_guard.py — Cross-process active AI job registry and contention warning.*
@@ -2900,10 +2900,10 @@
   - `resolve_project_media(self, project_file, audio_reference, audio_file_abs)` [L205-L263] — *Resolves portable or absolute project media reference with security extension validation.*
   - `closeEvent(self, event)` [L265-L473] — *MainWindow close event handling shutdown, worker cancellation, and QSettings sync.*
 
-### `project_lifecycle.py` (1453 lines)
+### `project_lifecycle.py` (1479 lines)
 *Radio & TV Story Segmenter — Project Lifecycle & Persistence Management.*
 - **Public Exports (`__all__`)**: ProjectLifecycleMixin, ProjectDataPurgeDialog
-- **class `ProjectLifecycleMixin`** (lines 59–1449):
+- **class `ProjectLifecycleMixin`** (lines 59–1475):
   *Provides project lifecycle and persistence methods for MainWindow.*
   - `close_project(self, prompt, confirm_if_open)` [L62-L241]
   - `new_project(self)` [L243-L245]
@@ -2913,25 +2913,25 @@
   - `_on_story_builder_modified(self, reason)` [L434-L447] — *Sync duration and dirty/autosave state when the Story Builder workspace changes.*
   - `open_source_at_timestamp(self, target_path, start_seconds)` [L449-L455] — *Open a clip's source project or audio file in a new window at the given timestamp.*
   - `open_story_builder_side_by_side(self)` [L457-L483] — *Snap current window to the left half of its screen and open Story Builder on the right.*
-  - `load_story_builder_handoff(self, handoff_path)` [L485-L522] — *Load an unsaved Story Builder project handed off from another window via a temp JSON file.*
-  - `open_new_window(self, story_builder, open_file, seek_seconds, window_geometry, story_builder_handoff)` [L524-L556] — *Launch a new independent application window in a separate process.*
-  - `project_audio_reference(self)` [L558-L566]
-  - `project_data(self)` [L568-L621]
-  - `_write_project_file(self, file_path)` [L623-L697] — *Writes project state dictionary directly to disk.*
-  - `prepare_export_directories(self, target_base_dir, default_name, prompt_user)` [L699-L760] — *Resolves project export subfolders (Transcripts, Media).*
-  - `get_default_save_directory(self)` [L762-L775] — *Returns target base directory based on preferences and loaded media.*
-  - `validate_project_data(self, data)` [L777-L840] — *Return a list of structural project-data problems before saving.*
-  - `save_project_as(self)` [L842-L900]
-  - `schedule_project_save(self, delay_ms)` [L902-L922] — *Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects.*
-  - `_run_debounced_save(self)` [L924-L930]
-  - `cancel_pending_project_save(self)` [L932-L937] — *Cancel any queued debounced save timer without writing to disk.*
-  - `flush_pending_project_save(self)` [L939-L948] — *Immediately execute any pending debounced project save.*
-  - `save_project(self, force)` [L950-L1069]
-  - `open_backup_restore_dialog(self)` [L1071-L1078] — *Opens the unified Backup & Restore Center dialog.*
-  - `load_project_file(self, filename, prompt, preserve_media, preloaded_data)` [L1080-L1288]
-  - `load_project(self, filename)` [L1290-L1304]
-  - `open_purge_project_data_dialog(self)` [L1306-L1318] — *Open the modal dialog allowing users to selectively wipe project data.*
-  - `purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)` [L1320-L1449] — *Selectively wipe project components while preserving user undo history.*
+  - `load_story_builder_handoff(self, handoff_path)` [L485-L546] — *Load an unsaved Story Builder project handed off from another window via a temp JSON file.*
+  - `open_new_window(self, story_builder, open_file, seek_seconds, window_geometry, story_builder_handoff)` [L548-L582] — *Launch a new independent application window in a separate process.*
+  - `project_audio_reference(self)` [L584-L592]
+  - `project_data(self)` [L594-L647]
+  - `_write_project_file(self, file_path)` [L649-L723] — *Writes project state dictionary directly to disk.*
+  - `prepare_export_directories(self, target_base_dir, default_name, prompt_user)` [L725-L786] — *Resolves project export subfolders (Transcripts, Media).*
+  - `get_default_save_directory(self)` [L788-L801] — *Returns target base directory based on preferences and loaded media.*
+  - `validate_project_data(self, data)` [L803-L866] — *Return a list of structural project-data problems before saving.*
+  - `save_project_as(self)` [L868-L926]
+  - `schedule_project_save(self, delay_ms)` [L928-L948] — *Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects.*
+  - `_run_debounced_save(self)` [L950-L956]
+  - `cancel_pending_project_save(self)` [L958-L963] — *Cancel any queued debounced save timer without writing to disk.*
+  - `flush_pending_project_save(self)` [L965-L974] — *Immediately execute any pending debounced project save.*
+  - `save_project(self, force)` [L976-L1095]
+  - `open_backup_restore_dialog(self)` [L1097-L1104] — *Opens the unified Backup & Restore Center dialog.*
+  - `load_project_file(self, filename, prompt, preserve_media, preloaded_data)` [L1106-L1314]
+  - `load_project(self, filename)` [L1316-L1330]
+  - `open_purge_project_data_dialog(self)` [L1332-L1344] — *Open the modal dialog allowing users to selectively wipe project data.*
+  - `purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)` [L1346-L1475] — *Selectively wipe project components while preserving user undo history.*
 
 ### `project_serialization.py` (126 lines)
 *Radio & TV Segmenter — Project file serialization and safe decompression.*
@@ -4386,7 +4386,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (883 lines)
-*Radio & TV Segmenter v3.12.23-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.24-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–882):
   - `render_transcript(self)` [L64-L486]

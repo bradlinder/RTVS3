@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.12.23-beta
+"""Radio & TV Segmenter — v3.12.24-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -751,6 +751,9 @@ def main():
             pass
 
     window.show()
+    if "--new-window" in sys.argv[1:] or "--story-builder-handoff" in sys.argv[1:]:
+        window.raise_()
+        window.activateWindow()
     if pending_outer_rect is not None:
         try:
             from PySide6.QtCore import QTimer

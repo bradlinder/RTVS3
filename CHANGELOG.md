@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.24-beta
+- **Fix Story Builder New-Window Full-Transcript Handoff (`project_lifecycle.py`, `RadioTVSegmenter.py`)**:
+  - Replaced the non-existent `self._sync_mode_ui_actions()` call in `load_story_builder_handoff()` with full Story Builder menu/Save/Undo/Tools action sync, explicit foreground activation (`showNormal()`/`show()`/`raise_()`/`activateWindow()`), and activity logging.
+  - Passed an explicit working directory to `QProcess.startDetached()` in `open_new_window()` (properly unwrapping PySide6's `(ok, pid)` tuple return value) and added foreground activation for `--new-window`/`--story-builder-handoff` launches in `RadioTVSegmenter.py`.
+
 ## v3.12.23-beta
 - **Configurable Story Builder Filename Suffix (`assembly/preferences.py`, `preferences_tab_story_builder.py`, `preferences_dialog.py`, `project_lifecycle.py`)**:
   - Added a configurable **Default Story Builder filename suffix** setting (`sb_filename_suffix`, defaulting to `_edit`, with presets `_edit`, `_story`, `_cut`, `_script`, `_assembly`, or custom/blank) in **Settings → Preferences → Story Builder**.
