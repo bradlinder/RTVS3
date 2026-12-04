@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-04 15:05:42",
+  "generated_at": "2026-12-04 15:23:08",
   "total_files": 239,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 770,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.26-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.27-beta",
       "exports": null,
       "classes": [
         {
@@ -416,7 +416,7 @@
     },
     "assembly/canvas_widget.py": {
       "path": "assembly/canvas_widget.py",
-      "lines": 3434,
+      "lines": 3450,
       "summary": "assembly/canvas_widget.py \u2014 Single-Document Word-Processor Story Builder Workspace.",
       "exports": null,
       "classes": [
@@ -425,1009 +425,1009 @@
           "bases": [
             "QWidget"
           ],
-          "start_line": 150,
-          "end_line": 3434,
+          "start_line": 151,
+          "end_line": 3450,
           "doc": "Single-document Word-processor Story Builder workspace inside MainWindow.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent)",
-              "start_line": 157,
-              "end_line": 221,
+              "start_line": 158,
+              "end_line": 222,
               "doc": ""
             },
             {
               "name": "_build_ui",
               "sig": "_build_ui(self)",
-              "start_line": 226,
-              "end_line": 674,
+              "start_line": 227,
+              "end_line": 675,
               "doc": ""
             },
             {
               "name": "_setup_shortcuts",
               "sig": "_setup_shortcuts(self)",
-              "start_line": 676,
-              "end_line": 741,
+              "start_line": 677,
+              "end_line": 742,
               "doc": ""
             },
             {
               "name": "_shortcut_label",
               "sig": "_shortcut_label(self, action_id, default_label)",
-              "start_line": 743,
-              "end_line": 747,
+              "start_line": 744,
+              "end_line": 748,
               "doc": ""
             },
             {
               "name": "_shortcut_suffix",
               "sig": "_shortcut_suffix(self, action_id, default_label)",
-              "start_line": 749,
-              "end_line": 751,
+              "start_line": 750,
+              "end_line": 752,
               "doc": ""
             },
             {
               "name": "apply_shortcuts",
               "sig": "apply_shortcuts(self, shortcuts_mgr)",
-              "start_line": 753,
-              "end_line": 801,
+              "start_line": 754,
+              "end_line": 802,
               "doc": "Synchronize Story Builder QShortcuts and tooltips to the user's current shortcut bindings."
             },
             {
               "name": "_on_workspace_paste_shortcut",
               "sig": "_on_workspace_paste_shortcut(self)",
-              "start_line": 803,
-              "end_line": 811,
+              "start_line": 804,
+              "end_line": 812,
               "doc": ""
             },
             {
               "name": "block_count",
               "sig": "block_count(self)",
-              "start_line": 817,
-              "end_line": 818,
+              "start_line": 818,
+              "end_line": 819,
               "doc": ""
             },
             {
               "name": "_audio_signature",
               "sig": "_audio_signature(self, clips)",
-              "start_line": 820,
-              "end_line": 827,
+              "start_line": 821,
+              "end_line": 828,
               "doc": ""
             },
             {
               "name": "set_project",
               "sig": "set_project(self, project, base_dir)",
-              "start_line": 829,
-              "end_line": 879,
+              "start_line": 830,
+              "end_line": 886,
               "doc": ""
             },
             {
               "name": "_set_loading_indicator",
               "sig": "_set_loading_indicator(self, active, status_text)",
-              "start_line": 881,
-              "end_line": 887,
+              "start_line": 888,
+              "end_line": 894,
               "doc": "Show or hide the slim indeterminate loading progress bar in the preview transport bar."
             },
             {
               "name": "get_project",
               "sig": "get_project(self)",
-              "start_line": 889,
-              "end_line": 890,
+              "start_line": 896,
+              "end_line": 897,
               "doc": ""
             },
             {
               "name": "set_project_base_dir",
               "sig": "set_project_base_dir(self, base_dir)",
-              "start_line": 892,
-              "end_line": 894,
+              "start_line": 899,
+              "end_line": 901,
               "doc": ""
             },
             {
               "name": "cleanup",
               "sig": "cleanup(self)",
-              "start_line": 896,
-              "end_line": 906,
+              "start_line": 903,
+              "end_line": 913,
               "doc": ""
             },
             {
               "name": "_on_toggle_source_bin",
               "sig": "_on_toggle_source_bin(self, visible)",
-              "start_line": 908,
-              "end_line": 909,
+              "start_line": 915,
+              "end_line": 916,
               "doc": ""
             },
             {
               "name": "get_view_panel_states",
               "sig": "get_view_panel_states(self)",
-              "start_line": 911,
-              "end_line": 923,
+              "start_line": 918,
+              "end_line": 930,
               "doc": "Return current visibility states for all toggleable Story Builder UI panels."
             },
             {
               "name": "set_view_panel_visible",
               "sig": "set_view_panel_visible(self, panel_key, visible, *, persist)",
-              "start_line": 925,
-              "end_line": 981,
+              "start_line": 932,
+              "end_line": 988,
               "doc": "Show or hide a Story Builder panel (`timeline`, `transport`, `inspector`, `source_bin`, `waveform`, `silence_markers`, `deleted_cuts`, `long_pauses`, `follow_playhead`)."
             },
             {
               "name": "_apply_saved_view_panel_states",
               "sig": "_apply_saved_view_panel_states(self)",
-              "start_line": 983,
-              "end_line": 1001,
+              "start_line": 990,
+              "end_line": 1008,
               "doc": ""
             },
             {
               "name": "_on_title_edited",
               "sig": "_on_title_edited(self, text)",
-              "start_line": 1003,
-              "end_line": 1007,
+              "start_line": 1010,
+              "end_line": 1014,
               "doc": ""
             },
             {
               "name": "apply_preferences",
               "sig": "apply_preferences(self, re_render)",
-              "start_line": 1009,
-              "end_line": 1054,
+              "start_line": 1016,
+              "end_line": 1061,
               "doc": "Reload Story Builder preferences from QSettings and apply live to timeline and renderer."
             },
             {
               "name": "has_pending_text_undo",
               "sig": "has_pending_text_undo(self)",
-              "start_line": 1059,
-              "end_line": 1062,
+              "start_line": 1066,
+              "end_line": 1069,
               "doc": ""
             },
             {
               "name": "_sync_undo_buttons",
               "sig": "_sync_undo_buttons(self)",
-              "start_line": 1064,
-              "end_line": 1074,
+              "start_line": 1071,
+              "end_line": 1081,
               "doc": ""
             },
             {
               "name": "flush_pending_text_undo",
               "sig": "flush_pending_text_undo(self, description)",
-              "start_line": 1076,
-              "end_line": 1091,
+              "start_line": 1083,
+              "end_line": 1098,
               "doc": ""
             },
             {
               "name": "commit_clips_edit",
               "sig": "commit_clips_edit(self, new_clips, description, *, reload_editor, immediate_render)",
-              "start_line": 1093,
-              "end_line": 1142,
+              "start_line": 1100,
+              "end_line": 1149,
               "doc": "Atomically commit a clip-list mutation onto the dedicated Story Builder QUndoStack."
             },
             {
               "name": "_apply_undo_snapshot",
               "sig": "_apply_undo_snapshot(self, clips)",
-              "start_line": 1144,
-              "end_line": 1169,
+              "start_line": 1151,
+              "end_line": 1176,
               "doc": ""
             },
             {
               "name": "undo",
               "sig": "undo(self)",
-              "start_line": 1171,
-              "end_line": 1176,
+              "start_line": 1178,
+              "end_line": 1183,
               "doc": ""
             },
             {
               "name": "redo",
               "sig": "redo(self)",
-              "start_line": 1178,
-              "end_line": 1182,
+              "start_line": 1185,
+              "end_line": 1189,
               "doc": ""
             },
             {
               "name": "_on_document_reconciled",
               "sig": "_on_document_reconciled(self, clips)",
-              "start_line": 1184,
-              "end_line": 1203,
+              "start_line": 1191,
+              "end_line": 1210,
               "doc": ""
             },
             {
               "name": "_on_active_clip_changed",
               "sig": "_on_active_clip_changed(self, info)",
-              "start_line": 1205,
-              "end_line": 1241,
+              "start_line": 1212,
+              "end_line": 1248,
               "doc": ""
             },
             {
               "name": "_on_ctx_role_changed",
               "sig": "_on_ctx_role_changed(self, role)",
-              "start_line": 1243,
-              "end_line": 1246,
+              "start_line": 1250,
+              "end_line": 1253,
               "doc": ""
             },
             {
               "name": "_on_clip_role_change_requested",
               "sig": "_on_clip_role_change_requested(self, clip_id, role)",
-              "start_line": 1248,
-              "end_line": 1260,
+              "start_line": 1255,
+              "end_line": 1267,
               "doc": ""
             },
             {
               "name": "_on_ctx_speaker_changed",
               "sig": "_on_ctx_speaker_changed(self, text)",
-              "start_line": 1262,
-              "end_line": 1266,
+              "start_line": 1269,
+              "end_line": 1273,
               "doc": ""
             },
             {
               "name": "_on_ctx_padding_changed",
               "sig": "_on_ctx_padding_changed(self, _val)",
-              "start_line": 1268,
-              "end_line": 1284,
+              "start_line": 1275,
+              "end_line": 1291,
               "doc": ""
             },
             {
               "name": "_on_ctx_open_source",
               "sig": "_on_ctx_open_source(self)",
-              "start_line": 1286,
-              "end_line": 1288,
+              "start_line": 1293,
+              "end_line": 1295,
               "doc": ""
             },
             {
               "name": "_on_ctx_rename_speaker",
               "sig": "_on_ctx_rename_speaker(self)",
-              "start_line": 1290,
-              "end_line": 1292,
+              "start_line": 1297,
+              "end_line": 1299,
               "doc": ""
             },
             {
               "name": "_on_speaker_relabel_requested",
               "sig": "_on_speaker_relabel_requested(self, clip_id, current_speaker, preset_new)",
-              "start_line": 1294,
-              "end_line": 1321,
+              "start_line": 1301,
+              "end_line": 1328,
               "doc": ""
             },
             {
               "name": "refresh_spellcheck",
               "sig": "refresh_spellcheck(self)",
-              "start_line": 1323,
-              "end_line": 1336,
+              "start_line": 1330,
+              "end_line": 1343,
               "doc": "Synchronize Story Builder title and script offline spellcheckers with Glossary & project speakers."
             },
             {
               "name": "open_find_bar",
               "sig": "open_find_bar(self)",
-              "start_line": 1338,
-              "end_line": 1340,
+              "start_line": 1345,
+              "end_line": 1347,
               "doc": ""
             },
             {
               "name": "set_script_search_query",
               "sig": "set_script_search_query(self, query, *, case_sensitive, whole_word, preserve_index, sync_find_input)",
-              "start_line": 1342,
-              "end_line": 1366,
+              "start_line": 1349,
+              "end_line": 1373,
               "doc": ""
             },
             {
               "name": "_on_search_text_changed",
               "sig": "_on_search_text_changed(self, text)",
-              "start_line": 1368,
-              "end_line": 1374,
+              "start_line": 1375,
+              "end_line": 1381,
               "doc": ""
             },
             {
               "name": "_on_search_return_pressed",
               "sig": "_on_search_return_pressed(self)",
-              "start_line": 1376,
-              "end_line": 1384,
+              "start_line": 1383,
+              "end_line": 1391,
               "doc": "Exit the search box on Enter and focus the timeline so Space toggles play/pause."
             },
             {
               "name": "find_in_script",
               "sig": "find_in_script(self, forward)",
-              "start_line": 1386,
-              "end_line": 1396,
+              "start_line": 1393,
+              "end_line": 1403,
               "doc": ""
             },
             {
               "name": "replace_current_in_script",
               "sig": "replace_current_in_script(self, query, replacement, *, case_sensitive, whole_word, preserve_case, occurrence_index)",
-              "start_line": 1398,
-              "end_line": 1447,
+              "start_line": 1405,
+              "end_line": 1454,
               "doc": "Replace a single script match via atomic QUndoStack commit while preserving timing."
             },
             {
               "name": "replace_all_in_script",
               "sig": "replace_all_in_script(self, query, replacement, *, case_sensitive, whole_word, preserve_case, include_speakers)",
-              "start_line": 1449,
-              "end_line": 1485,
+              "start_line": 1456,
+              "end_line": 1492,
               "doc": "Replace all script matches across active clips in one atomic QUndoStack step."
             },
             {
               "name": "handle_copy_action",
               "sig": "handle_copy_action(self)",
-              "start_line": 1487,
-              "end_line": 1493,
+              "start_line": 1494,
+              "end_line": 1500,
               "doc": ""
             },
             {
               "name": "handle_escape_action",
               "sig": "handle_escape_action(self)",
-              "start_line": 1495,
-              "end_line": 1508,
+              "start_line": 1502,
+              "end_line": 1515,
               "doc": ""
             },
             {
               "name": "set_follow_playhead",
               "sig": "set_follow_playhead(self, enabled, *, persist)",
-              "start_line": 1510,
-              "end_line": 1511,
+              "start_line": 1517,
+              "end_line": 1518,
               "doc": ""
             },
             {
               "name": "set_script_font_scale_pct",
               "sig": "set_script_font_scale_pct(self, scale_pct, *, persist)",
-              "start_line": 1513,
-              "end_line": 1526,
+              "start_line": 1520,
+              "end_line": 1533,
               "doc": ""
             },
             {
               "name": "_on_font_size_combo_changed",
               "sig": "_on_font_size_combo_changed(self, label)",
-              "start_line": 1528,
-              "end_line": 1530,
+              "start_line": 1535,
+              "end_line": 1537,
               "doc": ""
             },
             {
               "name": "adjust_script_font_size",
               "sig": "adjust_script_font_size(self, delta)",
-              "start_line": 1532,
-              "end_line": 1535,
+              "start_line": 1539,
+              "end_line": 1542,
               "doc": ""
             },
             {
               "name": "reset_script_font_size",
               "sig": "reset_script_font_size(self)",
-              "start_line": 1537,
-              "end_line": 1538,
+              "start_line": 1544,
+              "end_line": 1545,
               "doc": ""
             },
             {
               "name": "_on_editor_open_source",
               "sig": "_on_editor_open_source(self, clip_id, word_start)",
-              "start_line": 1540,
-              "end_line": 1554,
+              "start_line": 1547,
+              "end_line": 1561,
               "doc": ""
             },
             {
               "name": "_update_runtime_and_missing_indicators",
               "sig": "_update_runtime_and_missing_indicators(self, *, check_media)",
-              "start_line": 1556,
-              "end_line": 1562,
+              "start_line": 1563,
+              "end_line": 1569,
               "doc": ""
             },
             {
               "name": "paste_from_clipboard",
               "sig": "paste_from_clipboard(self, clipboard)",
-              "start_line": 1567,
-              "end_line": 1580,
+              "start_line": 1574,
+              "end_line": 1587,
               "doc": ""
             },
             {
               "name": "add_narration_card",
               "sig": "add_narration_card(self, text)",
-              "start_line": 1582,
-              "end_line": 1590,
+              "start_line": 1589,
+              "end_line": 1597,
               "doc": ""
             },
             {
               "name": "open_export_dialog",
               "sig": "open_export_dialog(self)",
-              "start_line": 1592,
-              "end_line": 1601,
+              "start_line": 1599,
+              "end_line": 1608,
               "doc": ""
             },
             {
               "name": "_refresh_source_list",
               "sig": "_refresh_source_list(self)",
-              "start_line": 1606,
-              "end_line": 1613,
+              "start_line": 1613,
+              "end_line": 1620,
               "doc": ""
             },
             {
               "name": "_on_source_selection_changed",
               "sig": "_on_source_selection_changed(self, row)",
-              "start_line": 1615,
-              "end_line": 1616,
+              "start_line": 1622,
+              "end_line": 1623,
               "doc": ""
             },
             {
               "name": "add_source_project_dialog",
               "sig": "add_source_project_dialog(self)",
-              "start_line": 1618,
-              "end_line": 1630,
+              "start_line": 1625,
+              "end_line": 1637,
               "doc": ""
             },
             {
               "name": "add_source_project_path",
               "sig": "add_source_project_path(self, proj_path)",
-              "start_line": 1632,
-              "end_line": 1643,
+              "start_line": 1639,
+              "end_line": 1650,
               "doc": ""
             },
             {
               "name": "import_marked_segments_from_selected_source",
               "sig": "import_marked_segments_from_selected_source(self)",
-              "start_line": 1645,
-              "end_line": 1649,
+              "start_line": 1652,
+              "end_line": 1656,
               "doc": ""
             },
             {
               "name": "import_marked_segments_from_source",
               "sig": "import_marked_segments_from_source(self, source_ref)",
-              "start_line": 1651,
-              "end_line": 1661,
+              "start_line": 1658,
+              "end_line": 1668,
               "doc": ""
             },
             {
               "name": "import_full_transcript_from_source",
               "sig": "import_full_transcript_from_source(self, source_ref)",
-              "start_line": 1663,
-              "end_line": 1673,
+              "start_line": 1670,
+              "end_line": 1689,
               "doc": ""
             },
             {
               "name": "_show_source_context_menu",
               "sig": "_show_source_context_menu(self, pos)",
-              "start_line": 1675,
-              "end_line": 1697,
+              "start_line": 1691,
+              "end_line": 1713,
               "doc": ""
             },
             {
               "name": "_open_source_ref",
               "sig": "_open_source_ref(self, src)",
-              "start_line": 1699,
-              "end_line": 1704,
+              "start_line": 1715,
+              "end_line": 1720,
               "doc": ""
             },
             {
               "name": "_remove_source_row",
               "sig": "_remove_source_row(self, row)",
-              "start_line": 1706,
-              "end_line": 1710,
+              "start_line": 1722,
+              "end_line": 1726,
               "doc": ""
             },
             {
               "name": "prompt_relink_missing_media",
               "sig": "prompt_relink_missing_media(self)",
-              "start_line": 1712,
-              "end_line": 1732,
+              "start_line": 1728,
+              "end_line": 1748,
               "doc": ""
             },
             {
               "name": "schedule_preview_render",
               "sig": "schedule_preview_render(self, delay_ms)",
-              "start_line": 1737,
-              "end_line": 1743,
+              "start_line": 1753,
+              "end_line": 1759,
               "doc": ""
             },
             {
               "name": "_cancel_active_render",
               "sig": "_cancel_active_render(self, *, wait_ms)",
-              "start_line": 1745,
-              "end_line": 1762,
+              "start_line": 1761,
+              "end_line": 1778,
               "doc": ""
             },
             {
               "name": "_start_preview_render",
               "sig": "_start_preview_render(self)",
-              "start_line": 1764,
-              "end_line": 1880,
+              "start_line": 1780,
+              "end_line": 1896,
               "doc": ""
             },
             {
               "name": "_sync_narration_markers",
               "sig": "_sync_narration_markers(self, offsets)",
-              "start_line": 1882,
-              "end_line": 1892,
+              "start_line": 1898,
+              "end_line": 1908,
               "doc": ""
             },
             {
               "name": "_on_toggle_source_times",
               "sig": "_on_toggle_source_times(self, checked)",
-              "start_line": 1894,
-              "end_line": 1895,
+              "start_line": 1910,
+              "end_line": 1911,
               "doc": ""
             },
             {
               "name": "_on_gutter_clip_clicked",
               "sig": "_on_gutter_clip_clicked(self, _clip_id, preview_start)",
-              "start_line": 1897,
-              "end_line": 1898,
+              "start_line": 1913,
+              "end_line": 1914,
               "doc": ""
             },
             {
               "name": "_can_play_preview",
               "sig": "_can_play_preview(self)",
-              "start_line": 1900,
-              "end_line": 1903,
+              "start_line": 1916,
+              "end_line": 1919,
               "doc": ""
             },
             {
               "name": "_active_playback_duration_sec",
               "sig": "_active_playback_duration_sec(self)",
-              "start_line": 1905,
-              "end_line": 1910,
+              "start_line": 1921,
+              "end_line": 1926,
               "doc": ""
             },
             {
               "name": "_on_word_clicked",
               "sig": "_on_word_clicked(self, seek_sec)",
-              "start_line": 1912,
-              "end_line": 1928,
+              "start_line": 1928,
+              "end_line": 1944,
               "doc": ""
             },
             {
               "name": "_nudge_playhead",
               "sig": "_nudge_playhead(self, delta_sec)",
-              "start_line": 1930,
-              "end_line": 1940,
+              "start_line": 1946,
+              "end_line": 1956,
               "doc": ""
             },
             {
               "name": "_clear_timeline_selection",
               "sig": "_clear_timeline_selection(self)",
-              "start_line": 1942,
-              "end_line": 1947,
+              "start_line": 1958,
+              "end_line": 1963,
               "doc": ""
             },
             {
               "name": "_on_speed_changed",
               "sig": "_on_speed_changed(self, text)",
-              "start_line": 1949,
-              "end_line": 1955,
+              "start_line": 1965,
+              "end_line": 1971,
               "doc": ""
             },
             {
               "name": "_on_waveform_selection_changed",
               "sig": "_on_waveform_selection_changed(self, sel_s, sel_e)",
-              "start_line": 1957,
-              "end_line": 1964,
+              "start_line": 1973,
+              "end_line": 1980,
               "doc": ""
             },
             {
               "name": "_on_timeline_story_clicked",
               "sig": "_on_timeline_story_clicked(self, story_idx)",
-              "start_line": 1966,
-              "end_line": 1976,
+              "start_line": 1982,
+              "end_line": 1992,
               "doc": ""
             },
             {
               "name": "_on_timeline_delete_key",
               "sig": "_on_timeline_delete_key(self)",
-              "start_line": 1978,
-              "end_line": 2004,
+              "start_line": 1994,
+              "end_line": 2020,
               "doc": ""
             },
             {
               "name": "split_clip_at_playhead",
               "sig": "split_clip_at_playhead(self, split_time_sec)",
-              "start_line": 2006,
-              "end_line": 2026,
+              "start_line": 2022,
+              "end_line": 2042,
               "doc": "Split the audio clip under the playhead (or `split_time_sec`) into two editable clips."
             },
             {
               "name": "delete_selected_timeline_clip",
               "sig": "delete_selected_timeline_clip(self, clip_id)",
-              "start_line": 2028,
-              "end_line": 2062,
+              "start_line": 2044,
+              "end_line": 2078,
               "doc": "Delete the currently selected clip from the timeline (with optional confirmation)."
             },
             {
               "name": "restore_soft_cut",
               "sig": "restore_soft_cut(self, clip_id)",
-              "start_line": 2064,
-              "end_line": 2070,
+              "start_line": 2080,
+              "end_line": 2086,
               "doc": "Restore a single non-destructive soft-cut clip back into active playback."
             },
             {
               "name": "permanently_remove_soft_cut",
               "sig": "permanently_remove_soft_cut(self, clip_id)",
-              "start_line": 2072,
-              "end_line": 2077,
+              "start_line": 2088,
+              "end_line": 2093,
               "doc": "Permanently remove a single soft-cut clip from the project."
             },
             {
               "name": "trim_long_pause",
               "sig": "trim_long_pause(self, clip_id, gap_start, gap_end)",
-              "start_line": 2079,
-              "end_line": 2092,
+              "start_line": 2095,
+              "end_line": 2108,
               "doc": "One-click trim an inline long inter-word pause down to the configured target duration."
             },
             {
               "name": "shorten_all_long_pauses",
               "sig": "shorten_all_long_pauses(self)",
-              "start_line": 2094,
-              "end_line": 2109,
+              "start_line": 2110,
+              "end_line": 2125,
               "doc": "Batch-shorten all inter-word pauses above the configured threshold in one undoable step."
             },
             {
               "name": "heal_split_at",
               "sig": "heal_split_at(self, left_clip_id, right_clip_id)",
-              "start_line": 2111,
-              "end_line": 2117,
+              "start_line": 2127,
+              "end_line": 2133,
               "doc": "Non-destructively merge two contiguous same-source split clips back into one clip."
             },
             {
               "name": "_on_editor_silence_clips_committed",
               "sig": "_on_editor_silence_clips_committed(self, new_clips, description)",
-              "start_line": 2119,
-              "end_line": 2124,
+              "start_line": 2135,
+              "end_line": 2140,
               "doc": ""
             },
             {
               "name": "_prompt_custom_silence_duration",
               "sig": "_prompt_custom_silence_duration(self, initial_sec, title)",
-              "start_line": 2126,
-              "end_line": 2136,
+              "start_line": 2142,
+              "end_line": 2152,
               "doc": ""
             },
             {
               "name": "insert_silence_at_timeline",
               "sig": "insert_silence_at_timeline(self, insert_time_sec, duration_sec)",
-              "start_line": 2138,
-              "end_line": 2151,
+              "start_line": 2154,
+              "end_line": 2167,
               "doc": ""
             },
             {
               "name": "replace_timeline_selection_with_silence",
               "sig": "replace_timeline_selection_with_silence(self, sel_start, sel_end)",
-              "start_line": 2153,
-              "end_line": 2169,
+              "start_line": 2169,
+              "end_line": 2185,
               "doc": ""
             },
             {
               "name": "replace_timeline_clip_with_silence",
               "sig": "replace_timeline_clip_with_silence(self, clip_id)",
-              "start_line": 2171,
-              "end_line": 2186,
+              "start_line": 2187,
+              "end_line": 2202,
               "doc": ""
             },
             {
               "name": "resize_silence_clip_prompt",
               "sig": "resize_silence_clip_prompt(self, clip_id)",
-              "start_line": 2188,
-              "end_line": 2211,
+              "start_line": 2204,
+              "end_line": 2227,
               "doc": ""
             },
             {
               "name": "_show_timeline_context_menu",
               "sig": "_show_timeline_context_menu(self, global_pos, click_time, clip_idx)",
-              "start_line": 2213,
-              "end_line": 2346,
+              "start_line": 2229,
+              "end_line": 2362,
               "doc": ""
             },
             {
               "name": "_cancel_loudness_probe_worker",
               "sig": "_cancel_loudness_probe_worker(self)",
-              "start_line": 2351,
-              "end_line": 2362,
+              "start_line": 2367,
+              "end_line": 2378,
               "doc": ""
             },
             {
               "name": "_sync_audio_polish_to_player",
               "sig": "_sync_audio_polish_to_player(self)",
-              "start_line": 2364,
-              "end_line": 2394,
+              "start_line": 2380,
+              "end_line": 2410,
               "doc": "Apply current project Room Tone PCM and Target LUFS gain map to live playback."
             },
             {
               "name": "capture_room_tone_from_timeline",
               "sig": "capture_room_tone_from_timeline(self, anchor_sec)",
-              "start_line": 2396,
-              "end_line": 2447,
+              "start_line": 2412,
+              "end_line": 2463,
               "doc": "Capture a 0.2s\u201310.0s room-tone sample from the highlighted timeline range or playhead."
             },
             {
               "name": "set_room_tone_enabled",
               "sig": "set_room_tone_enabled(self, enabled)",
-              "start_line": 2449,
-              "end_line": 2455,
+              "start_line": 2465,
+              "end_line": 2471,
               "doc": ""
             },
             {
               "name": "clear_room_tone",
               "sig": "clear_room_tone(self)",
-              "start_line": 2457,
-              "end_line": 2464,
+              "start_line": 2473,
+              "end_line": 2480,
               "doc": ""
             },
             {
               "name": "set_preview_loudness_enabled",
               "sig": "set_preview_loudness_enabled(self, enabled)",
-              "start_line": 2466,
-              "end_line": 2473,
+              "start_line": 2482,
+              "end_line": 2489,
               "doc": ""
             },
             {
               "name": "set_target_lufs",
               "sig": "set_target_lufs(self, lufs)",
-              "start_line": 2475,
-              "end_line": 2478,
+              "start_line": 2491,
+              "end_line": 2494,
               "doc": ""
             },
             {
               "name": "prompt_custom_target_lufs",
               "sig": "prompt_custom_target_lufs(self)",
-              "start_line": 2480,
-              "end_line": 2494,
+              "start_line": 2496,
+              "end_line": 2510,
               "doc": ""
             },
             {
               "name": "measure_project_loudness",
               "sig": "measure_project_loudness(self, *, force)",
-              "start_line": 2496,
-              "end_line": 2512,
+              "start_line": 2512,
+              "end_line": 2528,
               "doc": ""
             },
             {
               "name": "_on_loudness_probe_finished",
               "sig": "_on_loudness_probe_finished(self, lufs_map)",
-              "start_line": 2514,
-              "end_line": 2524,
+              "start_line": 2530,
+              "end_line": 2540,
               "doc": ""
             },
             {
               "name": "_on_loudness_probe_failed",
               "sig": "_on_loudness_probe_failed(self, err)",
-              "start_line": 2526,
-              "end_line": 2528,
+              "start_line": 2542,
+              "end_line": 2544,
               "doc": ""
             },
             {
               "name": "_show_audio_polish_menu",
               "sig": "_show_audio_polish_menu(self)",
-              "start_line": 2530,
-              "end_line": 2584,
+              "start_line": 2546,
+              "end_line": 2600,
               "doc": ""
             },
             {
               "name": "set_comments_panel_visible",
               "sig": "set_comments_panel_visible(self, visible)",
-              "start_line": 2589,
-              "end_line": 2597,
+              "start_line": 2605,
+              "end_line": 2613,
               "doc": ""
             },
             {
               "name": "_refresh_comments_panel",
               "sig": "_refresh_comments_panel(self)",
-              "start_line": 2599,
-              "end_line": 2605,
+              "start_line": 2615,
+              "end_line": 2621,
               "doc": ""
             },
             {
               "name": "add_comment_from_selection",
               "sig": "add_comment_from_selection(self)",
-              "start_line": 2607,
-              "end_line": 2634,
+              "start_line": 2623,
+              "end_line": 2650,
               "doc": "Open Standard View's CommentEditorDialog to attach a range-anchored Producer Note."
             },
             {
               "name": "add_comment_to_clip",
               "sig": "add_comment_to_clip(self, clip_id, comment_text, *, selected_text, start_char, end_char, author)",
-              "start_line": 2636,
-              "end_line": 2676,
+              "start_line": 2652,
+              "end_line": 2692,
               "doc": "Attach a range-anchored comment to the matching clip in one undoable step."
             },
             {
               "name": "_on_comment_card_clicked",
               "sig": "_on_comment_card_clicked(self, start_sec, item_idx)",
-              "start_line": 2678,
-              "end_line": 2685,
+              "start_line": 2694,
+              "end_line": 2701,
               "doc": ""
             },
             {
               "name": "_edit_comment_by_panel_index",
               "sig": "_edit_comment_by_panel_index(self, item_idx)",
-              "start_line": 2687,
-              "end_line": 2721,
+              "start_line": 2703,
+              "end_line": 2737,
               "doc": ""
             },
             {
               "name": "_delete_comment_by_panel_index",
               "sig": "_delete_comment_by_panel_index(self, item_idx)",
-              "start_line": 2723,
-              "end_line": 2744,
+              "start_line": 2739,
+              "end_line": 2760,
               "doc": ""
             },
             {
               "name": "_build_colored_timeline_stories",
               "sig": "_build_colored_timeline_stories(self, clips, offsets)",
-              "start_line": 2746,
-              "end_line": 2777,
+              "start_line": 2762,
+              "end_line": 2793,
               "doc": ""
             },
             {
               "name": "_open_story_builder_preferences",
               "sig": "_open_story_builder_preferences(self)",
-              "start_line": 2779,
-              "end_line": 2782,
+              "start_line": 2795,
+              "end_line": 2798,
               "doc": ""
             },
             {
               "name": "_apply_optimistic_timeline_update",
               "sig": "_apply_optimistic_timeline_update(self, new_clips, *, removed_range, zeroed_range, inserted_silence, edge_edit, zero_extend)",
-              "start_line": 2784,
-              "end_line": 2896,
+              "start_line": 2800,
+              "end_line": 2912,
               "doc": "Immediately update timeline blocks and splice local waveform peaks so edits feel instant."
             },
             {
               "name": "_on_cut_selection_btn_clicked",
               "sig": "_on_cut_selection_btn_clicked(self)",
-              "start_line": 2898,
-              "end_line": 2904,
+              "start_line": 2914,
+              "end_line": 2920,
               "doc": ""
             },
             {
               "name": "_on_waveform_cut_selection",
               "sig": "_on_waveform_cut_selection(self, sel_start, sel_end)",
-              "start_line": 2906,
-              "end_line": 2914,
+              "start_line": 2922,
+              "end_line": 2930,
               "doc": ""
             },
             {
               "name": "_on_timeline_story_double_clicked",
               "sig": "_on_timeline_story_double_clicked(self, story_idx)",
-              "start_line": 2916,
-              "end_line": 2925,
+              "start_line": 2932,
+              "end_line": 2941,
               "doc": ""
             },
             {
               "name": "_cancel_edge_peaks_worker",
               "sig": "_cancel_edge_peaks_worker(self)",
-              "start_line": 2927,
-              "end_line": 2938,
+              "start_line": 2943,
+              "end_line": 2954,
               "doc": ""
             },
             {
               "name": "_on_edge_peaks_ready",
               "sig": "_on_edge_peaks_ready(self, token, peaks)",
-              "start_line": 2940,
-              "end_line": 2959,
+              "start_line": 2956,
+              "end_line": 2975,
               "doc": ""
             },
             {
               "name": "_on_timeline_edge_drag_started",
               "sig": "_on_timeline_edge_drag_started(self, clip_idx, edge_side)",
-              "start_line": 2961,
-              "end_line": 3036,
+              "start_line": 2977,
+              "end_line": 3052,
               "doc": ""
             },
             {
               "name": "_on_timeline_edge_trimmed",
               "sig": "_on_timeline_edge_trimmed(self, clip_idx, edge_side, delta_sec)",
-              "start_line": 3038,
-              "end_line": 3096,
+              "start_line": 3054,
+              "end_line": 3112,
               "doc": ""
             },
             {
               "name": "play_active_clip",
               "sig": "play_active_clip(self)",
-              "start_line": 3098,
-              "end_line": 3114,
+              "start_line": 3114,
+              "end_line": 3130,
               "doc": ""
             },
             {
               "name": "play_around_edit",
               "sig": "play_around_edit(self, anchor_sec)",
-              "start_line": 3116,
-              "end_line": 3145,
+              "start_line": 3132,
+              "end_line": 3161,
               "doc": "Audition ~1.75s before and after the current edit boundary or playhead (`Shift+Space`)."
             },
             {
               "name": "open_trim_dialog",
               "sig": "open_trim_dialog(self)",
-              "start_line": 3147,
-              "end_line": 3177,
+              "start_line": 3163,
+              "end_line": 3193,
               "doc": ""
             },
             {
               "name": "_on_preview_render_finished",
               "sig": "_on_preview_render_finished(self, token, wav_path, offsets, peaks)",
-              "start_line": 3179,
-              "end_line": 3271,
+              "start_line": 3195,
+              "end_line": 3287,
               "doc": ""
             },
             {
               "name": "_on_preview_media_status_changed",
               "sig": "_on_preview_media_status_changed(self, status)",
-              "start_line": 3273,
-              "end_line": 3291,
+              "start_line": 3289,
+              "end_line": 3307,
               "doc": ""
             },
             {
               "name": "_on_preview_render_failed",
               "sig": "_on_preview_render_failed(self, token, error_msg)",
-              "start_line": 3293,
-              "end_line": 3297,
+              "start_line": 3309,
+              "end_line": 3313,
               "doc": ""
             },
             {
               "name": "toggle_preview_playback",
               "sig": "toggle_preview_playback(self)",
-              "start_line": 3299,
-              "end_line": 3329,
+              "start_line": 3315,
+              "end_line": 3345,
               "doc": ""
             },
             {
               "name": "pause_preview_playback",
               "sig": "pause_preview_playback(self)",
-              "start_line": 3331,
-              "end_line": 3336,
+              "start_line": 3347,
+              "end_line": 3352,
               "doc": ""
             },
             {
               "name": "seek_preview_relative",
               "sig": "seek_preview_relative(self, delta_sec)",
-              "start_line": 3338,
-              "end_line": 3347,
+              "start_line": 3354,
+              "end_line": 3363,
               "doc": ""
             },
             {
               "name": "stop_preview_playback",
               "sig": "stop_preview_playback(self)",
-              "start_line": 3349,
-              "end_line": 3351,
+              "start_line": 3365,
+              "end_line": 3367,
               "doc": ""
             },
             {
               "name": "_on_stream_fallback_requested",
               "sig": "_on_stream_fallback_requested(self, reason)",
-              "start_line": 3353,
-              "end_line": 3358,
+              "start_line": 3369,
+              "end_line": 3374,
               "doc": ""
             },
             {
               "name": "_on_stream_state_changed",
               "sig": "_on_stream_state_changed(self, is_playing)",
-              "start_line": 3360,
-              "end_line": 3364,
+              "start_line": 3376,
+              "end_line": 3380,
               "doc": ""
             },
             {
               "name": "_on_stream_duration_changed",
               "sig": "_on_stream_duration_changed(self, duration_ms)",
-              "start_line": 3366,
-              "end_line": 3373,
+              "start_line": 3382,
+              "end_line": 3389,
               "doc": ""
             },
             {
               "name": "_on_stream_position_changed",
               "sig": "_on_stream_position_changed(self, position_ms)",
-              "start_line": 3375,
-              "end_line": 3378,
+              "start_line": 3391,
+              "end_line": 3394,
               "doc": ""
             },
             {
               "name": "_on_preview_state_changed",
               "sig": "_on_preview_state_changed(self, state)",
-              "start_line": 3380,
-              "end_line": 3388,
+              "start_line": 3396,
+              "end_line": 3404,
               "doc": ""
             },
             {
               "name": "_on_preview_duration_changed",
               "sig": "_on_preview_duration_changed(self, duration_ms)",
-              "start_line": 3390,
-              "end_line": 3397,
+              "start_line": 3406,
+              "end_line": 3413,
               "doc": ""
             },
             {
               "name": "_on_preview_position_changed",
               "sig": "_on_preview_position_changed(self, position_ms)",
-              "start_line": 3399,
-              "end_line": 3409,
+              "start_line": 3415,
+              "end_line": 3425,
               "doc": ""
             },
             {
               "name": "_sync_ui_to_playback_position",
               "sig": "_sync_ui_to_playback_position(self, position_ms, duration_ms)",
-              "start_line": 3411,
-              "end_line": 3434,
+              "start_line": 3427,
+              "end_line": 3450,
               "doc": ""
             }
           ]
@@ -1437,8 +1437,8 @@
         {
           "name": "format_broadcast_runtime",
           "sig": "format_broadcast_runtime(seconds)",
-          "start_line": 139,
-          "end_line": 147,
+          "start_line": 140,
+          "end_line": 148,
           "doc": "Format duration in seconds as MM:SS.d or HH:MM:SS.d."
         }
       ]
@@ -16115,7 +16115,7 @@
     },
     "project_lifecycle.py": {
       "path": "project_lifecycle.py",
-      "lines": 1497,
+      "lines": 1511,
       "summary": "Radio & TV Story Segmenter \u2014 Project Lifecycle & Persistence Management.",
       "exports": [
         "ProjectLifecycleMixin",
@@ -16126,7 +16126,7 @@
           "name": "ProjectLifecycleMixin",
           "bases": [],
           "start_line": 59,
-          "end_line": 1493,
+          "end_line": 1507,
           "doc": "Provides project lifecycle and persistence methods for MainWindow.",
           "methods": [
             {
@@ -16154,168 +16154,168 @@
               "name": "edit_full_transcript_in_story_builder",
               "sig": "edit_full_transcript_in_story_builder(self, prompt, open_in_new_window)",
               "start_line": 288,
-              "end_line": 438,
+              "end_line": 452,
               "doc": "Send the active standard project's complete transcript into Story Builder split by speaker turns."
             },
             {
               "name": "on_assembly_project_loaded",
               "sig": "on_assembly_project_loaded(self, project_path)",
-              "start_line": 440,
-              "end_line": 450,
+              "start_line": 454,
+              "end_line": 464,
               "doc": "Bind a loaded AssemblyProject into the Story Builder workspace and show it."
             },
             {
               "name": "_on_story_builder_modified",
               "sig": "_on_story_builder_modified(self, reason)",
-              "start_line": 452,
-              "end_line": 465,
+              "start_line": 466,
+              "end_line": 479,
               "doc": "Sync duration and dirty/autosave state when the Story Builder workspace changes."
             },
             {
               "name": "open_source_at_timestamp",
               "sig": "open_source_at_timestamp(self, target_path, start_seconds)",
-              "start_line": 467,
-              "end_line": 473,
+              "start_line": 481,
+              "end_line": 487,
               "doc": "Open a clip's source project or audio file in a new window at the given timestamp."
             },
             {
               "name": "open_story_builder_side_by_side",
               "sig": "open_story_builder_side_by_side(self)",
-              "start_line": 475,
-              "end_line": 501,
+              "start_line": 489,
+              "end_line": 515,
               "doc": "Snap current window to the left half of its screen and open Story Builder on the right."
             },
             {
               "name": "load_story_builder_handoff",
               "sig": "load_story_builder_handoff(self, handoff_path)",
-              "start_line": 503,
-              "end_line": 564,
+              "start_line": 517,
+              "end_line": 578,
               "doc": "Load an unsaved Story Builder project handed off from another window via a temp JSON file."
             },
             {
               "name": "open_new_window",
               "sig": "open_new_window(self, story_builder, open_file, seek_seconds, window_geometry, story_builder_handoff)",
-              "start_line": 566,
-              "end_line": 600,
+              "start_line": 580,
+              "end_line": 614,
               "doc": "Launch a new independent application window in a separate process."
             },
             {
               "name": "project_audio_reference",
               "sig": "project_audio_reference(self)",
-              "start_line": 602,
-              "end_line": 610,
+              "start_line": 616,
+              "end_line": 624,
               "doc": ""
             },
             {
               "name": "project_data",
               "sig": "project_data(self)",
-              "start_line": 612,
-              "end_line": 665,
+              "start_line": 626,
+              "end_line": 679,
               "doc": ""
             },
             {
               "name": "_write_project_file",
               "sig": "_write_project_file(self, file_path)",
-              "start_line": 667,
-              "end_line": 741,
+              "start_line": 681,
+              "end_line": 755,
               "doc": "Writes project state dictionary directly to disk."
             },
             {
               "name": "prepare_export_directories",
               "sig": "prepare_export_directories(self, target_base_dir, default_name, prompt_user)",
-              "start_line": 743,
-              "end_line": 804,
+              "start_line": 757,
+              "end_line": 818,
               "doc": "Resolves project export subfolders (Transcripts, Media)."
             },
             {
               "name": "get_default_save_directory",
               "sig": "get_default_save_directory(self)",
-              "start_line": 806,
-              "end_line": 819,
+              "start_line": 820,
+              "end_line": 833,
               "doc": "Returns target base directory based on preferences and loaded media."
             },
             {
               "name": "validate_project_data",
               "sig": "validate_project_data(self, data)",
-              "start_line": 821,
-              "end_line": 884,
+              "start_line": 835,
+              "end_line": 898,
               "doc": "Return a list of structural project-data problems before saving."
             },
             {
               "name": "save_project_as",
               "sig": "save_project_as(self)",
-              "start_line": 886,
-              "end_line": 944,
+              "start_line": 900,
+              "end_line": 958,
               "doc": ""
             },
             {
               "name": "schedule_project_save",
               "sig": "schedule_project_save(self, delay_ms)",
-              "start_line": 946,
-              "end_line": 966,
+              "start_line": 960,
+              "end_line": 980,
               "doc": "Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects."
             },
             {
               "name": "_run_debounced_save",
               "sig": "_run_debounced_save(self)",
-              "start_line": 968,
-              "end_line": 974,
+              "start_line": 982,
+              "end_line": 988,
               "doc": ""
             },
             {
               "name": "cancel_pending_project_save",
               "sig": "cancel_pending_project_save(self)",
-              "start_line": 976,
-              "end_line": 981,
+              "start_line": 990,
+              "end_line": 995,
               "doc": "Cancel any queued debounced save timer without writing to disk."
             },
             {
               "name": "flush_pending_project_save",
               "sig": "flush_pending_project_save(self)",
-              "start_line": 983,
-              "end_line": 992,
+              "start_line": 997,
+              "end_line": 1006,
               "doc": "Immediately execute any pending debounced project save."
             },
             {
               "name": "save_project",
               "sig": "save_project(self, force)",
-              "start_line": 994,
-              "end_line": 1113,
+              "start_line": 1008,
+              "end_line": 1127,
               "doc": ""
             },
             {
               "name": "open_backup_restore_dialog",
               "sig": "open_backup_restore_dialog(self)",
-              "start_line": 1115,
-              "end_line": 1122,
+              "start_line": 1129,
+              "end_line": 1136,
               "doc": "Opens the unified Backup & Restore Center dialog."
             },
             {
               "name": "load_project_file",
               "sig": "load_project_file(self, filename, prompt, preserve_media, preloaded_data)",
-              "start_line": 1124,
-              "end_line": 1332,
+              "start_line": 1138,
+              "end_line": 1346,
               "doc": ""
             },
             {
               "name": "load_project",
               "sig": "load_project(self, filename)",
-              "start_line": 1334,
-              "end_line": 1348,
+              "start_line": 1348,
+              "end_line": 1362,
               "doc": ""
             },
             {
               "name": "open_purge_project_data_dialog",
               "sig": "open_purge_project_data_dialog(self)",
-              "start_line": 1350,
-              "end_line": 1362,
+              "start_line": 1364,
+              "end_line": 1376,
               "doc": "Open the modal dialog allowing users to selectively wipe project data."
             },
             {
               "name": "purge_project_data",
               "sig": "purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)",
-              "start_line": 1364,
-              "end_line": 1493,
+              "start_line": 1378,
+              "end_line": 1507,
               "doc": "Selectively wipe project components while preserving user undo history."
             }
           ]
@@ -19438,7 +19438,7 @@
     },
     "scripts/dev_check.py": {
       "path": "scripts/dev_check.py",
-      "lines": 693,
+      "lines": 697,
       "summary": "scripts/dev_check.py - Ultra-Fast Pre-Flight Development & AI Safety Gate",
       "exports": null,
       "classes": [],
@@ -19545,21 +19545,21 @@
           "name": "check_live_shortcut_and_handoff_e2e",
           "sig": "check_live_shortcut_and_handoff_e2e(root_dir)",
           "start_line": 524,
-          "end_line": 630,
+          "end_line": 634,
           "doc": "Run an isolated offscreen Qt E2E probe verifying live shortcut dispatch and Story Builder handoff."
         },
         {
           "name": "check_regression_tests",
           "sig": "check_regression_tests()",
-          "start_line": 633,
-          "end_line": 641,
+          "start_line": 637,
+          "end_line": 645,
           "doc": "Executes change-aware Tier 2 diagnostic test suite."
         },
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 644,
-          "end_line": 689,
+          "start_line": 648,
+          "end_line": 693,
           "doc": ""
         }
       ]
@@ -25420,7 +25420,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.12.26-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.27-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

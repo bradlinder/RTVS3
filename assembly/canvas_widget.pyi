@@ -1,6 +1,7 @@
 # canvas_widget.pyi — Typing and Interface Stub for canvas_widget
 from __future__ import annotations
 from __future__ import annotations
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 from PySide6.QtCore import Qt, QTimer, QUrl, Signal

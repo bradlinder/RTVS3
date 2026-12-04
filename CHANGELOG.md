@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.12.27-beta
+- **Default Translation Model Switched to `OPUS-MT` (`standard`) (`RadioTVSegmenter.py`, `translation.py`, `preferences_tabs_core.py`, `preferences_reset.py`, `preferences_reset_dialog.py`, `model_cleanup_dialog.py`, `plugins/translation/runtime_entry.py`, `plugins/translation/manifest.json`)**:
+  - Updated the default translation model variant from `tiny` to `standard` (`Helsinki-NLP/opus-mt-en-es` / `es-en`) for higher broadcast/podcast translation accuracy while preserving `OPUS-MT-tiny (Fast / Lightweight)` in Preferences and Manage Models (and respecting any user's already-saved preference).
+
 ## v3.12.26-beta
 - **Live Qt E2E Shortcut & Story Builder Handoff Regression Gate (`scripts/dev_check.py`)**:
   - Added `check_live_shortcut_and_handoff_e2e()` to `scripts/dev_check.py`, running an isolated offscreen Qt probe verifying zero duplicate `ApplicationShortcut`s, zero Qt `"Ambiguous shortcut overload"` warnings, live `QWindowHandle` dispatch of `Ctrl+F`/`Ctrl+H`/`Ctrl+B`/`Esc` across Standard View and Story Builder, and end-to-end `load_story_builder_handoff()`.

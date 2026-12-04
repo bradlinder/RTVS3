@@ -352,7 +352,7 @@ class TranslationMixin:
     def check_translation_models_async(self):
         """Asynchronously verify if required translation models are installed."""
         def _check():
-            variant = getattr(self, "translation_model_variant", "tiny")
+            variant = getattr(self, "translation_model_variant", "standard")
             try:
                 if hasattr(self, "plugin_manager") and not self.plugin_manager.is_plugin_installed("translation"):
                     return
@@ -481,7 +481,7 @@ class TranslationMixin:
 
         from_code = request.get("from_code", "en")
         to_code = request.get("to_code", "es")
-        variant = request.get("model_variant") or request.get("variant") or "tiny"
+        variant = request.get("model_variant") or request.get("variant") or "standard"
         is_install_only = bool(request.get("installation_only", False))
         self._active_translation_from = from_code
         self._active_translation_to = to_code
