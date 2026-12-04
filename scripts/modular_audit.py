@@ -65,6 +65,7 @@ GRANDFATHERED_LEGACY_MODULES = {
     "plugins/youtube/export_destination.py",
     "radio_tv_story_segmenter_worker.py",
     "RadioTVSegmenter.py",
+    "timeline_widgets.py",
 }
 
 

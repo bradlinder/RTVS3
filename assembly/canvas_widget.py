@@ -692,9 +692,9 @@ class StoryBuilderWorkspace(QWidget):
             )
         )
 
-        # Esc is routed centrally via MainWindow.deselect_action -> handle_escape_action()
-        # (avoiding duplicate Esc QShortcut ambiguity with MainWindow).
-        self._sc_escape = None
+        self._sc_escape = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
+        self._sc_escape.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_escape.activated.connect(self.handle_escape_action)
 
         # Focused timeline-only shortcuts (never interfere with typing in transcript)
         self._sc_tl_split = QShortcut(QKeySequence(Qt.Key.Key_S), self.preview_timeline)
@@ -1166,7 +1166,7 @@ class StoryBuilderWorkspace(QWidget):
         if self._syncing or self._restoring_undo:
             return
         self._project.clips = list(clips)
-        self._update_runtime_and_missing_indicators()
+        self._update_runtime_and_missing_indicators(check_media=False)
         was_typing = self._text_undo_timer.isActive()
         self._text_undo_timer.start()
         if not was_typing:
@@ -1534,12 +1534,13 @@ class StoryBuilderWorkspace(QWidget):
             return
         self.open_source_requested.emit(str(target), float(word_start))
 
-    def _update_runtime_and_missing_indicators(self) -> None:
+    def _update_runtime_and_missing_indicators(self, *, check_media: bool = True) -> None:
         total_sec = self._project.total_duration()
         self.runtime_label.setText(f"Total Runtime: {format_broadcast_runtime(total_sec)}")
-        missing = self._project.find_missing_media(base_dir=self._project_base_dir)
-        self.relink_btn.setEnabled(bool(missing))
-        self.relink_btn.setText(f"Relink Media ({len(missing)})..." if missing else "Relink Media...")
+        if check_media:
+            missing = self._project.find_missing_media(base_dir=self._project_base_dir)
+            self.relink_btn.setEnabled(bool(missing))
+            self.relink_btn.setText(f"Relink Media ({len(missing)})..." if missing else "Relink Media...")
 
     # ------------------------------------------------------------------
     # Clip Operations & Export
@@ -1722,16 +1723,24 @@ class StoryBuilderWorkspace(QWidget):
         else:
             self._preview_timer.start(d)
 
-    def _cancel_active_render(self) -> None:
+    def _cancel_active_render(self, *, wait_ms: int = 0) -> None:
         worker = self._render_worker
         if worker is not None:
+            self._render_worker = None
             try:
                 worker.cancel()
                 if worker.isRunning():
-                    worker.wait(1500)
+                    if wait_ms > 0:
+                        worker.wait(wait_ms)
+                    else:
+                        retired = getattr(self, "_retired_render_workers", None)
+                        if retired is None:
+                            retired = []
+                            self._retired_render_workers = retired
+                        retired.append(worker)
+                        worker.finished.connect(lambda w=worker: retired.remove(w) if w in retired else None)
             except Exception:
                 pass
-            self._render_worker = None
 
     def _start_preview_render(self) -> None:
         self._cancel_active_render()

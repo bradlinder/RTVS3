@@ -196,7 +196,7 @@ class StoryBuilderWorkspace(QWidget):
     def _on_editor_open_source(self, clip_id: str, word_start: float) -> None:
         ...
 
-    def _update_runtime_and_missing_indicators(self) -> None:
+    def _update_runtime_and_missing_indicators(self, *, check_media: bool=...) -> None:
         ...
 
     def paste_from_clipboard(self, clipboard: Any=...) -> int:
@@ -244,7 +244,7 @@ class StoryBuilderWorkspace(QWidget):
     def schedule_preview_render(self, delay_ms: int=...) -> None:
         ...
 
-    def _cancel_active_render(self) -> None:
+    def _cancel_active_render(self, *, wait_ms: int=...) -> None:
         ...
 
     def _start_preview_render(self) -> None:

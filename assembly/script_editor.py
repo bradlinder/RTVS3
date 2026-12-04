@@ -677,9 +677,15 @@ class StoryScriptDocumentEdit(QTextEdit):
     ) -> None:
         """Highlight the currently spoken word during playback using a non-mutating ExtraSelection."""
         if not clip_id:
+            self._last_playing_word_bounds = None
             if self._playing_word_sel is not None:
                 self._playing_word_sel = None
                 self._refresh_extra_selections()
+            return
+
+        # Fast-path O(1) cache check: skip full-document scan & repaint while still on the same word
+        cached = getattr(self, "_last_playing_word_bounds", None)
+        if cached is not None and cached[0] == clip_id and cached[1] - 0.05 <= source_sec <= cached[2] + 0.05:
             return
 
         doc = self.document()
@@ -694,6 +700,7 @@ class StoryScriptDocumentEdit(QTextEdit):
                         ws = float(fmt.property(PROP_WORD_START) or 0.0)
                         we = float(fmt.property(PROP_WORD_END) or ws)
                         if ws - 0.05 <= source_sec <= we + 0.05:
+                            self._last_playing_word_bounds = (clip_id, ws, we)
                             sel = QTextEdit.ExtraSelection()
                             cur = QTextCursor(doc)
                             cur.setPosition(frag.position())
@@ -712,6 +719,7 @@ class StoryScriptDocumentEdit(QTextEdit):
                             return
                 it += 1
             block = block.next()
+        self._last_playing_word_bounds = None
         if self._playing_word_sel is not None:
             self._playing_word_sel = None
             self._refresh_extra_selections()

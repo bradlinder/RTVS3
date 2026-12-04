@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.12.22-beta
+- **Story Builder Responsiveness & Freeze Fixes (`assembly/canvas_widget.py`, `assembly/script_editor.py`)**:
+  - Stopped running synchronous `find_missing_media()` filesystem/SMB checks on every keystroke inside `_on_document_reconciled()` (now only checks media presence on load/paste/source/relink events, eliminating network-share typing freezes).
+  - Replaced the blocking `worker.wait(1500)` in `_cancel_active_render()` with non-blocking worker retirement + render-token discarding so edits never stall the GUI thread.
+  - Added an O(1) word-bounds cache in `StoryScriptDocumentEdit.highlight_playing_word()` so 40Hz streaming playback ticks skip full-document scans and repaints while on the same word.
+- **Shortcut Reliability Fixes (`assembly/canvas_widget.py`, `shortcuts/manager.py`, `playback_controller.py`, `ui_dialog_launchers.py`, `roadmap.txt`)**:
+  - Restored Story Builder's `_sc_escape` (`Esc`) shortcut, added `Ctrl+=` alongside `Ctrl++` for `transcript_font_up` on US keyboards, added a direct `Ctrl+F`/`Ctrl+H` `eventFilter` route in `playback_controller.py` plus unminimize/on-screen bounds guards in `open_find_dialog()`, and pruned completed Section 0 from `roadmap.txt` so the Roadmap N-1 integrity test passes.
+
 ## v3.12.21-beta
 - **Deep Audit Wave 1 — Shortcuts & Mode-Routing Fixes (`ui_layout.py`, `ui_menus.py`, `RadioTVSegmenter.py`, `timeline_widgets.py`, `playback_controller.py`, `assembly/canvas_widget.py`, `scripts/dev_check.py`)**:
   - Removed duplicate `Ctrl++`, `Ctrl+-`, and `Ctrl+0` `QShortcut(ApplicationShortcut)` definitions from `ui_layout.py` that caused Qt ambiguous shortcut overloads.

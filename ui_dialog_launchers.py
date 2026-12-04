@@ -89,8 +89,21 @@ class UiDialogLaunchersMixin:
 
         if os.environ.get("RTVS_TEST_MODE"):
             self.find_dialog.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
+        if self.find_dialog.isMinimized():
+            self.find_dialog.showNormal()
         self.find_dialog.show()
         if not os.environ.get("RTVS_TEST_MODE"):
+            try:
+                from PySide6.QtGui import QGuiApplication
+                screens = QGuiApplication.screens()
+                if screens and not any(s.availableGeometry().intersects(self.find_dialog.frameGeometry()) for s in screens):
+                    center = self.frameGeometry().center()
+                    self.find_dialog.move(
+                        center.x() - self.find_dialog.width() // 2,
+                        center.y() - self.find_dialog.height() // 2,
+                    )
+            except Exception:
+                pass
             self.find_dialog.raise_()
             self.find_dialog.activateWindow()
             self.find_dialog.find_input.setFocus()

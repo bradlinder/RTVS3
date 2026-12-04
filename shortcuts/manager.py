@@ -161,7 +161,10 @@ class ShortcutsManager(QObject):
                 if target is not None:
                     try:
                         if defn.is_qshortcut:
-                            target.setKey(qt_seq)
+                            if defn.action_id == "transcript_font_up" and cur_seq == "Ctrl++" and hasattr(target, "setKeys"):
+                                target.setKeys([qt_seq, platform_seq("Ctrl+=")])
+                            else:
+                                target.setKey(qt_seq)
                             if hasattr(target, "setContext"):
                                 target.setContext(
                                     Qt.ShortcutContext.WidgetShortcut

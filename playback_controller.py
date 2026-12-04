@@ -206,6 +206,35 @@ class PlaybackControllerMixin:
                 event.accept()
                 return True
 
+            if (
+                (event.modifiers() & Qt.KeyboardModifier.ControlModifier)
+                and not (event.modifiers() & Qt.KeyboardModifier.AltModifier)
+                and not (event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
+                and key in (Qt.Key.Key_F, Qt.Key.Key_H)
+            ):
+                focused_widget = QApplication.focusWidget()
+                find_dlg = getattr(self, "find_dialog", None)
+                in_find_dlg = (
+                    find_dlg is not None
+                    and focused_widget is not None
+                    and hasattr(focused_widget, "window")
+                    and focused_widget.window() is find_dlg
+                )
+                in_other_dlg = (
+                    focused_widget is not None
+                    and hasattr(focused_widget, "window")
+                    and focused_widget.window() is not self
+                    and not in_find_dlg
+                )
+                if not in_other_dlg:
+                    if in_find_dlg and hasattr(find_dlg, "find_input"):
+                        find_dlg.find_input.setFocus()
+                        find_dlg.find_input.selectAll()
+                    elif hasattr(self, "open_find_dialog"):
+                        self.open_find_dialog()
+                    event.accept()
+                    return True
+
             if (event.modifiers() & Qt.KeyboardModifier.ControlModifier) and key in (Qt.Key.Key_Z, Qt.Key.Key_Y):
                 focused_widget = QApplication.focusWidget()
                 if focused_widget is not None and hasattr(focused_widget, "window") and focused_widget.window() is not self:
