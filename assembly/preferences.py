@@ -45,7 +45,32 @@ STORY_BUILDER_PREF_DEFAULTS: Dict[str, Any] = {
     "sb_view_waveform": True,
     "sb_follow_playhead": True,
     "sb_font_scale_pct": 100,
+    "sb_filename_suffix": "_edit",
 }
+
+PRESET_FILENAME_SUFFIXES = ("_edit", "_story", "_cut", "_script", "_assembly", "")
+
+
+def sanitize_filename_suffix(raw: Any) -> str:
+    """Sanitize a configurable Story Builder filename suffix (empty string disables suffixing)."""
+    if raw is None:
+        return "_edit"
+    s = str(raw).strip()
+    if not s:
+        return ""
+    s = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "", s).strip()
+    return s[:24]
+
+
+def apply_story_builder_filename_suffix(stem: str, suffix: str) -> str:
+    """Append `suffix` to `stem` if non-empty and not already present (case-insensitive)."""
+    base = str(stem or "").strip() or "story_builder"
+    suf = sanitize_filename_suffix(suffix)
+    if not suf:
+        return base
+    if base.lower().endswith(suf.lower()):
+        return base
+    return f"{base}{suf}"
 
 
 def _to_bool(val: Any, default: bool) -> bool:
@@ -189,6 +214,9 @@ def load_story_builder_prefs(settings_store: Any = None) -> Dict[str, Any]:
             d["sb_font_scale_pct"],
             75,
             250,
+        ),
+        "sb_filename_suffix": sanitize_filename_suffix(
+            store.value("sb_filename_suffix", d["sb_filename_suffix"])
         ),
     }
 

@@ -57,6 +57,7 @@ def resolve_playable_preview_segments(
     segments: List[Dict[str, Any]] = []
     offsets: List[Dict[str, Any]] = []
     cursor = 0.0
+    resolved_audio_cache: Dict[tuple, Optional[Path]] = {}
 
     for clip in clips:
         if bool(getattr(clip, "is_soft_cut", False)):
@@ -87,7 +88,10 @@ def resolve_playable_preview_segments(
             continue
         if not clip.is_audio:
             continue
-        resolved = clip.resolve_audio_path(base_dir=base_dir)
+        cache_key = (clip.source_audio, clip.source_audio_abs)
+        if cache_key not in resolved_audio_cache:
+            resolved_audio_cache[cache_key] = clip.resolve_audio_path(base_dir=base_dir)
+        resolved = resolved_audio_cache[cache_key]
         if resolved is None:
             continue
         start_s = clip.effective_start

@@ -778,6 +778,7 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                     "sb_default_wpm": int(live_widgets["sb_default_wpm_spin"].value()),
                     "sb_default_show_source_times": live_widgets["sb_default_show_source_times_chk"].isChecked(),
                     "sb_side_by_side_ratio": str(live_widgets["sb_side_by_side_ratio_combo"].currentData() or "50_50"),
+                    "sb_filename_suffix": str(live_widgets["sb_filename_suffix_combo"].currentText() or "").strip() if "sb_filename_suffix_combo" in live_widgets else "_edit",
                 }
                 if "sb_default_silence_sec_spin" in live_widgets:
                     sb_payload["sb_default_silence_sec"] = round(

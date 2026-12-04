@@ -861,14 +861,17 @@ class ProjectLifecycleMixin:
             default_name = self.project_file.name
             if not default_name.lower().endswith(".rtvs"):
                 default_name = f"{self.project_file.stem}.rtvs"
+        elif is_assembly:
+            from assembly.preferences import apply_story_builder_filename_suffix, load_story_builder_prefs
+            sb_suffix = load_story_builder_prefs(getattr(self, "settings_store", None)).get("sb_filename_suffix", "_edit")
+            asm_proj = getattr(self, "assembly_project", None)
+            asm_title = getattr(asm_proj, "title", "") if asm_proj else ""
+            raw_stem = suggested_stem or (Path(self.audio_file).stem if self.audio_file else "") or asm_title or "story_builder"
+            default_name = f"{safe_filename(apply_story_builder_filename_suffix(raw_stem, sb_suffix))}.rtvs"
         elif suggested_stem:
             default_name = f"{safe_filename(suggested_stem)}.rtvs"
         elif self.audio_file:
             default_name = f"{safe_filename(Path(self.audio_file).stem)}.rtvs"
-        elif is_assembly:
-            asm_proj = getattr(self, "assembly_project", None)
-            asm_title = getattr(asm_proj, "title", "") if asm_proj else ""
-            default_name = f"{safe_filename(asm_title)}.rtvs" if asm_title else "story_builder.rtvs"
         else:
             default_name = "project.rtvs"
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.12.23-beta
+- **Configurable Story Builder Filename Suffix (`assembly/preferences.py`, `preferences_tab_story_builder.py`, `preferences_dialog.py`, `project_lifecycle.py`)**:
+  - Added a configurable **Default Story Builder filename suffix** setting (`sb_filename_suffix`, defaulting to `_edit`, with presets `_edit`, `_story`, `_cut`, `_script`, `_assembly`, or custom/blank) in **Settings → Preferences → Story Builder**.
+  - Pre-filled Save As for unsaved Story Builder projects with `<stem><suffix>.rtvs` (skipping if the stem already ends with the suffix) so Story Builder projects never accidentally overwrite Standard View `.rtvs` files while remaining editable in the Save dialog.
+- **Fast Network-Drive Story Builder Loading (`assembly/model.py`, `assembly/preview_renderer.py`, `assembly/peak_slicer.py`, `assembly/canvas_widget.py`)**:
+  - Deduplicated repeated per-clip `resolve_audio_path()` and `resolve_project_path()` filesystem checks inside `find_missing_media()`, `resolve_playable_preview_segments()`, and `slice_assembly_peaks_from_sources()`, added raw-path fast lookup in `SourcePeakCache.get()`, passed precomputed segments directly into `slice_assembly_peaks_from_sources()`, and deferred initial `refresh_spellcheck()` via `QTimer.singleShot(50, ...)`—cutting ~260 redundant SMB network round-trips down to ~2 on multi-clip projects.
+
 ## v3.12.22-beta
 - **Story Builder Responsiveness & Freeze Fixes (`assembly/canvas_widget.py`, `assembly/script_editor.py`)**:
   - Stopped running synchronous `find_missing_media()` filesystem/SMB checks on every keystroke inside `_on_document_reconciled()` (now only checks media presence on load/paste/source/relink events, eliminating network-share typing freezes).

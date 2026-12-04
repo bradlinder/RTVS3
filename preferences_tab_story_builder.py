@@ -311,6 +311,25 @@ def build_story_builder_tab(
     script_layout.addLayout(ratio_row)
     live_widgets["sb_side_by_side_ratio_combo"] = ratio_combo
 
+    suffix_row = QHBoxLayout()
+    suffix_lbl = QLabel("Default Story Builder filename suffix:")
+    suffix_combo = QComboBox()
+    suffix_combo.setEditable(True)
+    for preset_suf in ("_edit", "_story", "_cut", "_script", "_assembly", ""):
+        suffix_combo.addItem(preset_suf)
+    cur_suf = str(prefs.get("sb_filename_suffix", "_edit") or "")
+    suffix_combo.setCurrentText(cur_suf)
+    if suffix_combo.lineEdit() is not None:
+        suffix_combo.lineEdit().setPlaceholderText("(none)")
+    suffix_combo.setToolTip(
+        "Appended by default when saving a new Story Builder project (e.g. episode_edit.rtvs) "
+        "to distinguish it from the original Standard View project. Leave blank to disable."
+    )
+    suffix_row.addWidget(suffix_lbl)
+    suffix_row.addWidget(suffix_combo, 1)
+    script_layout.addLayout(suffix_row)
+    live_widgets["sb_filename_suffix_combo"] = suffix_combo
+
     guide_row = QHBoxLayout()
     guide_btn = QPushButton(f"View {STORY_BUILDER_NAME} Guide...")
     guide_btn.setToolTip("Open the built-in Story Builder & Paper-Edit workflow guide.")

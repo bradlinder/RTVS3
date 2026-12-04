@@ -502,10 +502,14 @@ class AssemblyProject:
     def find_missing_media(self, base_dir: Optional[Path] = None) -> List[Dict[str, Any]]:
         """Return unique missing audio media references across all audio clips."""
         grouped: Dict[str, Dict[str, Any]] = {}
+        resolved_cache: Dict[tuple, Optional[Path]] = {}
         for clip in self.clips:
             if not clip.is_audio:
                 continue
-            if clip.resolve_audio_path(base_dir=base_dir) is not None:
+            cache_key = (clip.source_audio, clip.source_audio_abs)
+            if cache_key not in resolved_cache:
+                resolved_cache[cache_key] = clip.resolve_audio_path(base_dir=base_dir)
+            if resolved_cache[cache_key] is not None:
                 continue
             canonical_ref = clip.source_audio_abs or clip.source_audio
             key = _normalize_path_key(canonical_ref)

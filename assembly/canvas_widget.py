@@ -863,7 +863,7 @@ class StoryBuilderWorkspace(QWidget):
         self._update_runtime_and_missing_indicators()
         self._sync_audio_polish_to_player()
         self._refresh_comments_panel()
-        self.refresh_spellcheck()
+        QTimer.singleShot(50, self.refresh_spellcheck)
         self.script_editor.setFocus()
         self.schedule_preview_render(delay_ms=100)
 
@@ -1794,6 +1794,8 @@ class StoryBuilderWorkspace(QWidget):
                 self._project.clips,
                 base_dir=self._project_base_dir,
                 peak_cache=self._source_peak_cache,
+                precomputed_segments=segments,
+                precomputed_offsets=offsets,
             )
             if sliced is not None:
                 s_peaks, s_offsets = sliced

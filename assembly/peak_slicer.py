@@ -89,15 +89,22 @@ class SourcePeakCache:
         audio_path: str | Path,
         project_path: Optional[str | Path] = None,
     ) -> Optional[Tuple[List[float], float]]:
+        raw_key = (str(audio_path), str(project_path) if project_path else "")
+        if raw_key in self._entries:
+            self._entries.move_to_end(raw_key)
+            return self._entries[raw_key]
         p_audio = Path(audio_path).expanduser().resolve()
         p_proj = Path(project_path).expanduser().resolve() if project_path else None
         key = (str(p_audio), str(p_proj) if p_proj else "")
         if key in self._entries:
             self._entries.move_to_end(key)
+            self._entries[raw_key] = self._entries[key]
             return self._entries[key]
         loaded = self._load_from_disk(p_audio, p_proj)
         self._entries[key] = loaded
-        while len(self._entries) > self._max_entries:
+        if raw_key != key:
+            self._entries[raw_key] = loaded
+        while len(self._entries) > self._max_entries * 2:
             self._entries.popitem(last=False)
         return loaded
 
@@ -111,6 +118,8 @@ def slice_assembly_peaks_from_sources(
     base_dir: Optional[Path] = None,
     peak_cache: Optional[SourcePeakCache] = None,
     target_bins: int = DEFAULT_TIMELINE_BINS,
+    precomputed_segments: Optional[Sequence[Dict[str, Any]]] = None,
+    precomputed_offsets: Optional[Sequence[Dict[str, Any]]] = None,
 ) -> Optional[Tuple[List[float], List[Dict[str, Any]]]]:
     """Build Story Builder timeline peaks directly by slicing cached source `.peaks` envelopes.
 
@@ -118,7 +127,10 @@ def slice_assembly_peaks_from_sources(
     (or if all playable segments are silence), otherwise returns `None` so callers can fall
     back to preview-decoded peaks.
     """
-    segments, offsets = resolve_playable_preview_segments(clips, base_dir=base_dir)
+    if precomputed_segments is not None and precomputed_offsets is not None:
+        segments, offsets = list(precomputed_segments), list(precomputed_offsets)
+    else:
+        segments, offsets = resolve_playable_preview_segments(clips, base_dir=base_dir)
     if not segments or not offsets:
         return None
 
@@ -128,6 +140,7 @@ def slice_assembly_peaks_from_sources(
 
     cache = peak_cache or SourcePeakCache()
     clip_by_id = {c.id: c for c in clips}
+    proj_path_cache: Dict[Tuple[str, str], Optional[Path]] = {}
     bins_total = max(64, int(target_bins or DEFAULT_TIMELINE_BINS))
 
     out_peaks: List[float] = []
@@ -145,7 +158,12 @@ def slice_assembly_peaks_from_sources(
         has_any_audio = True
         src_path = seg.get("path")
         cl = clip_by_id.get(str(seg.get("clip_id") or ""))
-        src_proj = cl.resolve_project_path(base_dir=base_dir) if cl is not None else None
+        src_proj = None
+        if cl is not None:
+            pkey = (cl.source_project, cl.source_project_abs)
+            if pkey not in proj_path_cache:
+                proj_path_cache[pkey] = cl.resolve_project_path(base_dir=base_dir)
+            src_proj = proj_path_cache[pkey]
         cached = cache.get(src_path, src_proj) if src_path else None
         if not cached:
             out_peaks.extend([0.05] * seg_bins)
