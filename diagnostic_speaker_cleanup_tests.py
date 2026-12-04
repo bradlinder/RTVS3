@@ -820,10 +820,20 @@ class DiagnosticSpeakerCleanupTestsMixin:
             if missing_menu_shortcuts:
                 raise AssertionError(f"Menu QActions with shortcuts missing from SHORTCUT_DEFINITIONS: {missing_menu_shortcuts}")
 
-            # 3. Verify delete_story alias & newly registered formatting/help/menu shortcuts
+            # 3. Verify delete_story alias, zero alias/ID collisions & newly registered shortcuts
             if ACTION_ALIASES.get("delete_story") != "delete_selected_story":
                 raise AssertionError(f"ACTION_ALIASES['delete_story'] mismatch: {ACTION_ALIASES.get('delete_story')!r}")
             by_id = {d.action_id: d for d in SHORTCUT_DEFINITIONS}
+            alias_collisions = {k: v for k, v in ACTION_ALIASES.items() if k in by_id}
+            if alias_collisions:
+                raise AssertionError(f"ACTION_ALIASES shadows active SHORTCUT_DEFINITIONS IDs: {alias_collisions}")
+            from shortcuts.manager import ShortcutsManager
+            _sm = ShortcutsManager()
+            if _sm.get_current_shortcut("find_text") != "Ctrl+F" or _sm.get_current_shortcut("find_replace") != "Ctrl+H":
+                raise AssertionError(
+                    f"Expected distinct Find/Replace shortcuts (Ctrl+F / Ctrl+H), got "
+                    f"{_sm.get_current_shortcut('find_text')!r} / {_sm.get_current_shortcut('find_replace')!r}"
+                )
             for req_id, expected_seq in (
                 ("fmt_strikethrough", "Alt+Shift+5"),
                 ("fmt_highlight", "Ctrl+Shift+H"),

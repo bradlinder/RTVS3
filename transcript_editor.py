@@ -915,7 +915,9 @@ class InteractiveTranscriptEdit(
                 event.accept()
                 return
 
-        if event.matches(QKeySequence.StandardKey.Find) or (is_ctrl and key == Qt.Key.Key_F and not is_alt and not is_shift):
+        if event.matches(QKeySequence.StandardKey.Find) or (
+            is_ctrl and key in (Qt.Key.Key_F, Qt.Key.Key_H) and not is_alt and not is_shift
+        ):
             main_win = self.window()
             if hasattr(main_win, "open_find_replace"):
                 main_win.open_find_replace()

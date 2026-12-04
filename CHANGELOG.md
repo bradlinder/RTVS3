@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.12.20-beta
+- **Find & Replace Shortcut Collision Fix (`shortcuts/schema.py`, `transcript_editor.py`, `diagnostic_speaker_cleanup_tests.py`)**:
+  - Removed the stale `"find_replace": "find_text"` entry from `ACTION_ALIASES` in `shortcuts/schema.py`, which was overwriting `replace_action` (`Ctrl+H`) with `Ctrl+F` and triggering Qt's ambiguous shortcut overload on both `Ctrl+F` and `Ctrl+H`.
+  - Added `Ctrl+H` interception alongside `Ctrl+F` inside `InteractiveTranscriptEdit.keyPressEvent()` so both shortcuts open Find & Replace reliably in both Standard View and Story Builder.
+  - Added an automated regression test verifying `ACTION_ALIASES` never shadows an active `SHORTCUT_DEFINITIONS` ID and confirming distinct `Ctrl+F` / `Ctrl+H` bindings.
+- **Live Story Builder Screenshots & User Guide Refresh (`docs/images/story_builder_*.png`, `README.md`, `docs/guides/story_builder_workflow.md`, `embedded_guides.py`)**:
+  - Captured real live PySide6 Story Builder screenshots from an actual podcast project (`lpx_ep01.rtvs`) showing synchronized waveforms, Narration blocks, inline emphasis formatting, soft-cuts, pause indicators, offline spellcheck, and range-anchored Producer Comments.
+  - Embedded both screenshots in `README.md` and `docs/guides/story_builder_workflow.md` and synchronized all 7 guides into `embedded_guides.py`.
+
 ## v3.12.19-beta
 - **Story Builder Script Editor Stability Fixes (`assembly/script_editor.py`, `assembly/canvas_widget.py`)**:
   - **Fixed `Ctrl+F` / `Ctrl+H` Inside Story Builder Script Editor**: Intercepted `QKeySequence.StandardKey.Find` / `Ctrl+F` and `Ctrl+H` directly inside `StoryScriptDocumentEdit.keyPressEvent()` (matching Standard View's `TranscriptTextEdit`) so `QTextEdit` never swallows `Ctrl+F` before the shared `FindReplaceDialog` opens.

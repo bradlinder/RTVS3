@@ -2,6 +2,8 @@
 
 **Story Builder** lets you assemble multi-source radio stories, podcast segments, and broadcast scripts—either by copying spoken quotes from one or more transcribed recordings or by sending an entire episode transcript directly into a Descript-style paper-edit workspace—with instant streaming playback, text-driven audio trimming, broadcast audio polish, producer comments, and multi-format DAW/script exports.
 
+![Story Builder Workspace](../images/story_builder_workspace.png)
+
 ---
 
 ## 1. Starting a Story Builder Project
@@ -31,6 +33,8 @@ Story Builder projects save as standard `.rtvs` files (`"project_type": "assembl
 ## 3. Single-Document Script Editing, Formatting & Producer Notes
 
 The Story Builder script behaves like a continuous broadcast word processor—long same-speaker turns automatically break into readable paragraphs using Standard Window's sentence-boundary rules without slicing the underlying audio timeline:
+
+![Story Builder Formatting, Soft-Cuts & Producer Comments](../images/story_builder_formatting_and_comments.png)
 
 - **Inline word edits & non-destructive Soft-Cuts**:
   - Typing inside an audio clip fixes transcript typos without breaking audio timing.

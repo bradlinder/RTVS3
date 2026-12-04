@@ -82,7 +82,6 @@ ACTION_ALIASES = {
     "save_project": "save_document",
     "save_project_as": "save_document_as",
     "exit_app": "quit_app",
-    "find_replace": "find_text",
     "glossary": "manage_terminology",
     "id3_tags": "edit_id3_tags",
     "fades": "configure_fades",

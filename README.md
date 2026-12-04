@@ -61,13 +61,18 @@ For architecture notes, see [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ---
 
-## Story Builder Walkthrough
+## Story Builder: Visual Walkthrough
 
 **Story Builder** turns any transcribed recording—or quotes pulled from multiple interviews—into a synchronized broadcast script and non-destructive audio timeline.
+
+![Story Builder Workspace](docs/images/story_builder_workspace.png)
 
 1. **Open a Story Builder Window:** Press **`Ctrl+Alt+E`** (**Tools > Edit Full Transcript in Story Builder**) to send the current transcript into a new Story Builder window split by speaker turns, or press **`Ctrl+Shift+Alt+S`** to tile a source transcript and Story Builder **Side-by-Side** and copy/paste quotes (`Ctrl+C` / `Ctrl+V`).
 2. **Edit Audio from Text & Timeline:** Delete words in the script to trim audio inline without breaking paragraphs, click **`[1.7s]`** long-pause badges to tighten pauses in one click, split clips on the waveform with **`S`**, drag clip edges outward to recover surrounding audio, and press **`Shift+Space`** (**Audition Edit**) to hear ~1.75 s before and after any splice using the instant streaming PCM engine.
 3. **Polish Audio Levels & Pauses:** Open **Audio Polish** on the transport bar to capture a **Room Tone** sample (`Ctrl+Alt+R`) that seamlessly fills inserted pauses, and toggle **Preview Target LUFS Leveling** (`Ctrl+Alt+L`) to match loudness across multi-source clips (`-24`, `-16`, `-14`, or custom LUFS).
+
+![Story Builder Formatting, Soft-Cuts & Producer Comments](docs/images/story_builder_formatting_and_comments.png)
+
 4. **Review Soft-Cuts, Format Scripts & Add Producer Notes:** Use the **`B` / `I` / `U` / `Highlight`** buttons (`Ctrl+B` / `I` / `U` / `Ctrl+Shift+H`) to mark anchor emphasis, press **`Ctrl+M`** to attach range-anchored Producer Notes in the collapsible **Comments Sidebar** (`Ctrl+Alt+C`), and toggle **Display > Show Deleted Cuts** (`Ctrl+Alt+D`) anytime to reveal strikethrough soft-cuts and right-click to **Restore Cut**.
 5. **Export Ready for Air or DAW:** Press **`Ctrl+E`** to export rough-cut **WAV / MP3** (with Room Tone Fill, EBU R128 loudness leveling, reusable ID3 Show Presets, and embedded MP3 chapters), **REAPER / EDL / FCPXML** timelines, or studio-ready **DOCX / PDF** scripts preserving all emphasis formatting and native Word comments.
 

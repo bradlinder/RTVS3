@@ -93,7 +93,6 @@ Always adhere strictly to the invariants defined in `ARCHITECTURE.md`:
   NEVER include AI-generated images, mockups, or synthetic placeholder visuals in `README.md`, `docs/guides/`, or any other documentation for this application.
   - **Local desktop tools (e.g., Antigravity)**: Capture real screenshots of actual projects running in the live PySide6 app whenever possible.
   - **Cloud / headless platforms (e.g., AI Studio)**: Where capturing real screenshots from the live desktop app is not possible, do NOT generate or fabricate images—instead, ask the user if they would like to upload or submit a real screenshot.
-  - **One-Time Reminder (Remove After Triggered)**: The next time the user asks to update documentation, ask whether they would like to capture or upload real Story Builder screenshots for `README.md` and `docs/guides/story_builder_workflow.md` (currently text-only), then remove this reminder bullet once triggered.
 
 ## 8. Ephemeral Scripts & Artifact Lifecycle Directive
 - **Prompt for Deletion vs. Archival**:
