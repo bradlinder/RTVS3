@@ -186,8 +186,11 @@ Instead, the agent MUST actively perform deep, adversarial code-level inspection
   - When decomposing a monolithic file into submodules, preserve the original module filename as a lightweight facade that imports and re-exports public classes/functions (`from .submodule import ClassName`).
   - This guarantees 100% backward compatibility for external callers, plugins, and the automated diagnostic suite (`test_runner.py`).
 - **Grandfathered Legacy Monoliths vs. New Modules**:
-  - Existing legacy monoliths (e.g. `prs_shared.py`, `processing.py`, `ui_layout.py`) that pre-date this rule are cataloged in `GRANDFATHERED_LEGACY_MODULES` and tracked in `roadmap.txt` Section 3 for phased, risk-managed decomposition.
+  - Existing legacy monoliths (e.g. `prs_shared.py`, `processing.py`, `ui_layout.py`) that pre-date this rule are cataloged in `GRANDFATHERED_LEGACY_MODULES` and tracked in `roadmap.txt` under Deferred / Opportunistic Maintenance for phased, risk-managed decomposition.
   - All new files and modified modules must strictly comply with the single responsibility invariant.
+- **Opportunistic Dead-Code & Duplicate-Helper Pruning Policy**:
+  - Whenever decomposing a legacy monolith or modifying a module for a feature or bug fix, prune confirmed dead legacy paths and duplicated helpers in-place rather than relocating bloat into new submodules.
+  - Explicitly out of scope (not worth the regression risk): replacing the `QMainWindow` mixin/state architecture, building a generic declarative Qt form wrapper, or rewriting `qt_compat.py` / the diagnostic test suite.
 - **AST Decomposition Suggester & Automated Budget Guard (`scripts/modular_audit.py`)**:
   - Run `python scripts/modular_audit.py --suggest <file>` on any file approaching 850 lines to automatically generate an AST-driven decomposition blueprint with recommended submodules, method groupings, and backward-compatible re-exports.
   - Run `python scripts/modular_audit.py --audit` to inspect repository-wide line counts, or `python scripts/modular_audit.py --budget-guard` to verify line budget compliance.
