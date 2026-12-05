@@ -422,7 +422,7 @@ class DiagnosticBatchExportTestsMixin:
                 pass
 
         item.status = "PASS"
-        item.message = "YouTube export, removed Google Docs plugin check, WordPress story panel exclusion, and export dialog guards verified"
+        item.message = "YouTube export, export plugin guards, and WordPress story panel layout verified"
 
     def _test_pdf_transcript_export_and_bold_speaker_labels(self, item: DiagnosticItem):
         from export.pdf import TranscriptPdfWriter
@@ -479,7 +479,7 @@ class DiagnosticBatchExportTestsMixin:
         assert len(wrapped[0]) < len(wrapped[1]), "First line with prefix must be shorter than subsequent lines"
 
         item.status = "PASS"
-        item.message = "PDF vector generator, bold speaker labels (/F2), timestamps, comments, and wrapping verified"
+        item.message = "PDF transcript export, bold speaker labels, timestamps, comments, and line wrapping verified"
 
     def _test_exporter_structure_invariant_tests(self, item: DiagnosticItem):
         mod = _resolve_export_daw_module()
@@ -522,4 +522,4 @@ class DiagnosticBatchExportTestsMixin:
             raise AssertionError("Audition XML missing required sequence or media subtrees")
 
         item.status = "PASS"
-        item.message = "REAPER, Samplitude EDL, and Audition XML structural invariants validated"
+        item.message = "REAPER, Samplitude EDL, and Audition XML timeline export formats verified"

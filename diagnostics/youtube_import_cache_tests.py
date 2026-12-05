@@ -244,7 +244,7 @@ class DiagnosticYouTubeImportCacheTestsMixin:
             assert tools_enabled == [True]
 
         item.status = "PASS"
-        item.message = "YouTube URL validation, 1080p format selection, SHA-256 verification, MainWindow load_media_file handoff, chapter seeding, error recovery, and WP New/Update wiring verified"
+        item.message = "YouTube URL validation, 1080p download presets, file verification, chapter import, error recovery, and WordPress embed wiring verified"
 
     def _test_managed_remote_media_cache_and_menu_shortcut_sync(self, item):
         from remote_media_cache import (
@@ -377,7 +377,7 @@ class DiagnosticYouTubeImportCacheTestsMixin:
             assert "apply_user_shortcuts" in _rpm_names and "apply_custom_shortcuts" not in _rpm_names
 
         item.status = "PASS"
-        item.message = "Managed Remote Media Cache (LRU, path jail, active-file immunity), plugin hooks, shortcuts, and user guides parity verified"
+        item.message = "Remote media cache cleanup, safety checks, plugin integration, shortcuts, and user guides verified"
 
 
 __all__ = ["DiagnosticYouTubeImportCacheTestsMixin"]

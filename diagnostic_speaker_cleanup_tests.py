@@ -394,7 +394,7 @@ class DiagnosticSpeakerCleanupTestsMixin:
                     raise AssertionError("speaker_profiles.py must not import PySide6")
 
         item.status = "PASS"
-        item.message = "Station Voices checkboxes, threshold 78->0.78 normalization, and save/remove lifecycle verified"
+        item.message = "Station Voices checkboxes, match threshold settings, and profile save/remove lifecycle verified"
 
     def _test_offline_spellcheck_and_metadata_terminology_alignment(self, item: DiagnosticItem):
         self._ensure_qt_app()
@@ -873,7 +873,7 @@ class DiagnosticSpeakerCleanupTestsMixin:
                         raise AssertionError(f"embedded_guides[{gid!r}] is out of sync with {rel}")
 
             item.status = "PASS"
-            item.message = "Main menu deduplication, Qt && escaping, checkable View->Theme state, shortcuts schema, dynamic guide, and docs sync verified"
+            item.message = "Menu bar layout, theme menu state, keyboard shortcuts, and built-in guides verified"
         finally:
             win.close()
             win.deleteLater()

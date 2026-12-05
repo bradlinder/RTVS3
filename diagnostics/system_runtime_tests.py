@@ -258,7 +258,7 @@ class DiagnosticSystemRuntimeTestsMixin:
                     assert hidden_mod in HIDDEN_IMPORTS, f"Missing {hidden_mod} in PyInstaller HIDDEN_IMPORTS"
 
         item.status = "PASS"
-        item.message = "Detached update helper script architecture, modular facade parity, dialog init, and logging validated"
+        item.message = "Automatic update installer, helper launch, dialog startup, and logging verified"
 
     def _test_multiprocessing_freeze_support_and_spawn_intercept(self, item: DiagnosticItem):
         """Validates that frozen process spawn intercepts -c invocations from resource_tracker and multiprocessing."""
@@ -460,7 +460,7 @@ class DiagnosticSystemRuntimeTestsMixin:
         assert "color:#000000;" in cleaned, "Default body text color must be explicitly defined as black"
 
         item.status = "PASS"
-        item.message = "Option C muted low-contrast silver/fog palette and dark-mode rich clipboard normalization validated"
+        item.message = "Light and dark UI theme palettes and rich-text clipboard formatting verified"
 
     def _test_windows_ci_build_and_packaging_optimization_invariants(self, item: DiagnosticItem):
         """Validates Inno Setup compression parameters, Stage 3 PyInstaller optimizations, and CI settings."""
@@ -601,8 +601,8 @@ class DiagnosticSystemRuntimeTestsMixin:
         if legacy_exceeding:
             item.status = "WARNING"
             item.message = (
-                f"Modularity guard active: all Wave 1-5 refactored modules <=1,000 lines; "
-                f"{len(legacy_exceeding)} legacy module(s) queued for future decomposition waves"
+                f"Modularity guard active: all refactored modules <=1,000 lines; "
+                f"{len(legacy_exceeding)} legacy module(s) queued for future modularization"
             )
         else:
             item.status = "PASS"

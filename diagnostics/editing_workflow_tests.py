@@ -287,7 +287,7 @@ class DiagnosticEditingWorkflowTestsMixin:
             raise AssertionError("get_translation_item() did not return None for stale translation")
 
         item.status = "PASS"
-        item.message = "Translation editing, status propagation, and mark_stale_translations verified"
+        item.message = "Translation editing and outdated-translation tracking verified"
 
     def _test_interactive_change_speaker_dialogue_flow_test(self, item: DiagnosticItem):
         segments = [

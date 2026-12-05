@@ -928,4 +928,4 @@ class DiagnosticExportPipelineMixin:
             assert (fake_app_root / "plugins" / "wordpress.rtvs-addon").is_file()
 
         item.status = "PASS"
-        item.message = "All Wave 4B-1 export accuracy, ID3 UTF-16 COMM, DAW sanitization, backup, plugin containment & packaging checks passed"
+        item.message = "Per-story document exports, MP3 ID3 tags, clipped subtitles, DAW exports, backups, and plugin safety verified"

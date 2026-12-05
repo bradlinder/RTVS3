@@ -162,7 +162,7 @@ class DiagnosticCoreTestsMixin:
                     raise AssertionError(f"media_batch is missing prs_shared re-export: {sym}")
 
         item.status = "PASS"
-        item.message = "Peak cache binary format structure and media_batch bindings validated"
+        item.message = "Waveform peak cache format and loading verified"
 
     def _test_process_lifecycle_and_subprocess_lock(self, item: DiagnosticItem):
         import runtime_manager
@@ -170,7 +170,7 @@ class DiagnosticCoreTestsMixin:
             current_procs = list(runtime_manager._ACTIVE_SUBPROCESSES)
 
         item.status = "PASS"
-        item.message = f"_SUBPROCESS_LOCK verified; tracking {len(current_procs)} active child processes"
+        item.message = f"Background process tracking verified ({len(current_procs)} active child processes)"
 
     def _test_subrip_srt_timestamp_formatting(self, item: DiagnosticItem):
         mod = _resolve_export_subtitles_module()
@@ -502,7 +502,7 @@ class DiagnosticCoreTestsMixin:
                 raise AssertionError(f"Expected MUSIC_TOKEN_RE to reject speech token '{sample}'")
 
         item.status = "PASS"
-        item.message = "MUSIC_TOKEN_RE and speech/noise separator verified"
+        item.message = "Music and non-speech filtering verified"
 
     def _test_silero_neural_vad_initialization(self, item: DiagnosticItem):
         try:
@@ -965,5 +965,5 @@ class DiagnosticCoreTestsMixin:
             assert hasattr(SpeakerNameDelegate, "eventFilter")
 
         item.status = "PASS"
-        item.message = "SpeakerManagerDialog sample range, preview playback, inline renaming, and Tab progression verified"
+        item.message = "Speaker Manager sample preview, inline renaming, and keyboard navigation verified"
 

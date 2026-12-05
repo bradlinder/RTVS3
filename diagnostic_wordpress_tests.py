@@ -106,4 +106,4 @@ class DiagnosticWordPressTestsMixin:
         assert "ppma_author" not in captured_payloads[-1]
 
         item.status = "PASS"
-        item.message = "PublishPress User + Guest term_id extraction, fetch selection, and overwrite payloads verified"
+        item.message = "WordPress user and PublishPress guest author mapping and post updates verified"

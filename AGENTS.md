@@ -287,3 +287,18 @@ Instead, the agent MUST actively perform deep, adversarial code-level inspection
 - **Async Cleanup Ordering & Worker Post-Condition Invariant**:
   - In every `QProcess`/`QThread` completion handler (`finished`, `_thread_finished`), always clear the active process/thread handle (`self.translation_process = None`, `self._model_install_thread = None`, etc.) **before** invoking completion callbacks or UI refresh methods (`refresh_models()`, etc.).
   - Every model-download, runtime-setup, or file-export worker MUST verify that its target output actually exists on disk before emitting success — never swallow download/install exceptions with `except Exception: pass`.
+
+## 18. User-Facing Copy, Release Notes & Diagnostic Label Hygiene Policy
+- **Audience Separation (Plain Language for Users, Technical Traceability for Developers)**:
+  - **User-Facing Surfaces** (`CHANGELOG.md`, GitHub Release notes, System Bench test titles/descriptions/messages in `test_runner.py` and `diagnostics/*.py`, UI menus/dialogs/tooltips, `README.md`, and `docs/guides/*.md` + `docs/guides/es/*.md`) MUST be written in clear, plain language describing **observable behavior and user value**.
+  - **Developer-Facing Surfaces** (`roadmap.txt`, `docs/audit/`, `ARCHITECTURE.md`, code comments, and git commit messages) are the proper home for internal technical detail (file paths, class/function/mixin names, audit waves, milestone numbers, and implementation architecture).
+- **Prohibited Dev-Process Jargon in User-Facing Copy**:
+  - Do NOT include internal sprint/audit labels (e.g., `Wave 4A`, `Deep Audit Wave 2`, `Phase 1`, `Milestone 4.10`, `P0`/`P1`/`P2`, `Option A`/`Option C`) in `CHANGELOG.md`, System Bench labels/messages, UI strings, or User Guides.
+  - Do NOT list internal `.py` filenames, Qt widget/signal/class names (`QTextEdit`, `QThread`, `QMimeData`, `SpeakerManagerDialog`), Python internals (`sys.modules`, `endGroup`, `manifest.id`, `modular facade`), or raw method names (`format_time()`, `mark_stale_translations()`, `load_media_file()`) in user-facing descriptions or changelog entries.
+- **Changelog Writing Format (`CHANGELOG.md`)**:
+  - Group entries with concise user-facing prefixes (`**Added — ...**`, `**Improved — ...**`, `**Fixed — ...**`) focusing on what changed for the user and where to find it in the UI.
+- **System Bench Diagnostic Naming & Visibility (`test_runner.py`, `diagnostics/*.py`)**:
+  - Every end-user-visible `DiagnosticItem` title, description, and `item.message` pass summary must explain what capability was verified in plain language (never referencing audit waves, design option letters, or internal symbol names).
+  - Purely developer/codebase-structure checks (CI build config, roadmap format, line-count modularity, source-tree package isolation) MUST set `dev_only=True` so they are hidden in regular packaged builds unless developer mode is explicitly enabled.
+  - When renaming an existing user-visible `DiagnosticItem` title, preserve its `_test_*` handler mapping in `DiagnosticEngine._TEST_METHOD_ALIASES` so CLI filters, main-thread dispatch, and existing test handlers never break.
+
