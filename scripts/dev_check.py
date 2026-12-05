@@ -724,8 +724,8 @@ def check_responsive_layout_audit(root_dir: Path = ROOT_DIR) -> Tuple[bool, str]
     """Run static fixed-size AST check and (when PySide6 is available) live offscreen multi-resolution layout audit."""
     from scripts.layout_audit import check_live_responsive_layout_e2e, check_responsive_layout_static
 
-    s_ok, s_msg, _ = check_responsive_layout_static(root_dir, strict=False)
-    l_ok, l_msg, _ = check_live_responsive_layout_e2e(root_dir, strict=False)
+    s_ok, s_msg, _ = check_responsive_layout_static(root_dir, strict=True)
+    l_ok, l_msg, _ = check_live_responsive_layout_e2e(root_dir, strict=True)
     return (s_ok and l_ok), f"Static: {s_msg} | Live: {l_msg}"
 
 

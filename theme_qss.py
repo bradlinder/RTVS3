@@ -239,13 +239,22 @@ QLineEdit#transcript_search_input {
 QLineEdit#transcript_search_input:focus { border-color: #38bdf8; background: #1e222a; }
 
 QPushButton#transcript_font_down_btn, QPushButton#transcript_font_reset_btn,
-QPushButton#transcript_font_up_btn, QComboBox#transcript_font_size_combo {
+QPushButton#transcript_font_up_btn {
     background: #181b20;
     color: #8b949e;
     border: 1px solid #282c35;
     border-radius: 5px;
     padding: 4px 8px;
     min-width: 28px;
+    min-height: 20px;
+    font-weight: 700;
+}
+QComboBox#transcript_font_size_combo {
+    background: #181b20;
+    color: #8b949e;
+    border: 1px solid #282c35;
+    border-radius: 5px;
+    padding: 4px 8px;
     min-height: 20px;
     font-weight: 700;
 }

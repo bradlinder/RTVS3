@@ -18,6 +18,7 @@ try:
         QDialog,
         QFileDialog,
         QFrame,
+        QGridLayout,
         QHBoxLayout,
         QLabel,
         QLineEdit,
@@ -81,9 +82,9 @@ class UnifiedExportDialog(QDialog):
         )
         # Avoid QSizeGrip on top-level windows: Qt6 + qdarktheme size-grip rules can occlude lower-right buttons when unmaximized
         self.setSizeGripEnabled(False)
-        self.setMinimumWidth(780)
+        self.setMinimumWidth(860)
         self.setMinimumHeight(560)
-        self.resize(860, 700)
+        self.resize(960, 700)
         apply_window_titlebar_theme(self)
 
         self._dest_entries: List[Dict[str, Any]] = []
@@ -100,6 +101,7 @@ class UnifiedExportDialog(QDialog):
         hdr_row.setContentsMargins(2, 0, 2, 0)
         hdr_row.setSpacing(6)
         hdr_label = QLabel("<b>Unified Export Center</b>")
+        hdr_label.setWordWrap(True)
         if theme_mode == "light":
             hdr_label.setStyleSheet("font-size: 13px; font-weight: bold; color: #22262c;")
             b_bg, b_fg, b_bd, h_bg, h_fg, a_bg, a_fg = "#e3e6ea", "#22262c", "#b6bcc4", "#d0d4d9", "#22262c", "#0284c7", "#ffffff"
@@ -155,7 +157,12 @@ class UnifiedExportDialog(QDialog):
 
         # Export Destination Selection
         self.dest_section = CollapsibleSection("Export Destination", self, is_expanded=True)
-        self.dest_content_layout = QHBoxLayout()
+        self.dest_content_layout = QGridLayout()
+        self.dest_content_layout.setContentsMargins(4, 4, 4, 4)
+        self.dest_content_layout.setHorizontalSpacing(14)
+        self.dest_content_layout.setVerticalSpacing(6)
+        self.dest_content_layout.setColumnStretch(0, 1)
+        self.dest_content_layout.setColumnStretch(1, 1)
         self.dest_button_group = QButtonGroup(self)
 
         # Scope Selection
@@ -375,10 +382,10 @@ class UnifiedExportDialog(QDialog):
         self._dest_entries = sorted_entries
 
         # Add to button group and layout
-        for entry in sorted_entries:
+        for idx, entry in enumerate(sorted_entries):
             radio = entry["radio"]
             self.dest_button_group.addButton(radio)
-            self.dest_content_layout.addWidget(radio)
+            self.dest_content_layout.addWidget(radio, idx // 2, idx % 2)
             radio.toggled.connect(self._on_dest_changed)
 
         # Add Reorder Button
@@ -434,8 +441,10 @@ class UnifiedExportDialog(QDialog):
                 }
             """)
         self.reorder_dests_btn.clicked.connect(self._on_reorder_destinations)
-        self.dest_content_layout.addStretch()
-        self.dest_content_layout.addWidget(self.reorder_dests_btn)
+        reorder_row = (len(sorted_entries) + 1) // 2
+        self.dest_content_layout.addWidget(
+            self.reorder_dests_btn, reorder_row, 1, alignment=Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        )
 
         # Select first destination if none selected
         if not any(e["radio"].isChecked() for e in sorted_entries):

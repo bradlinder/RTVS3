@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
     QInputDialog,
     QMessageBox,
     QGroupBox,
+    QScrollArea,
     QWidget,
 )
 
@@ -75,8 +76,8 @@ class ID3TagEditorDialog(QDialog):
         self.cover_mime: str = "image/jpeg"
 
         self.setWindowTitle("ID3 Tag Editor — Radio & TV Segmenter")
-        self.setMinimumWidth(560)
-        self.resize(620, 700)
+        self.setMinimumSize(700, 520)
+        self.resize(820, 660)
         make_dialog_maximizable(self)
 
         self._build_ui()
@@ -113,6 +114,16 @@ class ID3TagEditorDialog(QDialog):
         header_lbl.setStyleSheet("font-size: 15px; font-weight: bold;")
         layout.addWidget(header_lbl)
 
+        scroll_area = QScrollArea(self)
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll_body = QWidget(scroll_area)
+        body_layout = QVBoxLayout(scroll_body)
+        body_layout.setContentsMargins(0, 0, 4, 0)
+        body_layout.setSpacing(12)
+        scroll_area.setWidget(scroll_body)
+        layout.addWidget(scroll_area, 1)
+
         # File / Project Target Selector Row
         file_box = QGroupBox("Target Audio / Project")
         file_layout = QHBoxLayout(file_box)
@@ -134,7 +145,7 @@ class ID3TagEditorDialog(QDialog):
             load_active_btn.clicked.connect(self._load_active_audio)
             file_layout.addWidget(load_active_btn)
 
-        layout.addWidget(file_box)
+        body_layout.addWidget(file_box)
 
         # Reusable Show Presets Row
         preset_box = QGroupBox("Show Preset", self)
@@ -162,7 +173,7 @@ class ID3TagEditorDialog(QDialog):
         self.delete_preset_btn.clicked.connect(self._delete_selected_preset)
         preset_layout.addWidget(self.delete_preset_btn)
 
-        layout.addWidget(preset_box)
+        body_layout.addWidget(preset_box)
 
         # Tag Form Fields
         form_box = QGroupBox("ID3v2 Metadata Fields")
@@ -230,7 +241,7 @@ class ID3TagEditorDialog(QDialog):
         self.comment_edit.setMaximumHeight(75)
         form_layout.addRow("Comments:", self.comment_edit)
 
-        layout.addWidget(form_box)
+        body_layout.addWidget(form_box)
 
         # Cover Art Section
         art_box = QGroupBox("Cover Artwork (APIC)")
@@ -238,6 +249,7 @@ class ID3TagEditorDialog(QDialog):
         art_layout.setContentsMargins(12, 10, 12, 10)
 
         self.art_preview = QLabel("No Cover Art")
+        self.art_preview.setWordWrap(True)
         self.art_preview.setFixedSize(96, 96)
         self.art_preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.art_preview.setStyleSheet("border: 1px dashed #aaa; border-radius: 4px; color: #777; font-size: 11px;")
@@ -257,10 +269,11 @@ class ID3TagEditorDialog(QDialog):
         art_btn_vbox.addStretch()
         art_layout.addLayout(art_btn_vbox, 1)
 
-        layout.addWidget(art_box)
+        body_layout.addWidget(art_box)
 
         # Status & Action Buttons
         self.status_lbl = QLabel("")
+        self.status_lbl.setWordWrap(True)
         self.status_lbl.setStyleSheet("font-size: 12px; color: #555;")
         layout.addWidget(self.status_lbl)
 

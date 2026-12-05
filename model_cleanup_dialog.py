@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -118,10 +119,12 @@ class ModelCleanupDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(12)
-        layout.addWidget(QLabel(
+        intro_lbl = QLabel(
             "Download, install, inspect, or remove local transcription and translation models. "
             "Models are never removed automatically."
-        ))
+        )
+        intro_lbl.setWordWrap(True)
+        layout.addWidget(intro_lbl)
 
         # Storage directory banner with link to Preferences
         storage_box = QFrame()
@@ -130,8 +133,10 @@ class ModelCleanupDialog(QDialog):
         storage_layout.setContentsMargins(8, 6, 8, 6)
         curr_dir_str = str(get_models_storage_dir())
         loc_label = QLabel(f"<b>Model Storage Folder:</b> {curr_dir_str}")
+        loc_label.setWordWrap(True)
         loc_label.setToolTip(curr_dir_str)
         pref_link_btn = QPushButton("Change Storage Folder in Preferences…")
+        pref_link_btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         pref_link_btn.setToolTip("Open Preferences to change the download/storage directory for models")
 
         def _go_to_prefs():
@@ -325,10 +330,12 @@ class ModelCleanupDialog(QDialog):
         layout.addWidget(self.progress_panel)
 
         layout.addSpacing(4)
-        layout.addWidget(QLabel(
+        footer_lbl = QLabel(
             "Select <b>Remove</b> beside any installed model you no longer need, "
             "or click <b>Purge All Models & Cache</b> to free up disk space."
-        ))
+        )
+        footer_lbl.setWordWrap(True)
+        layout.addWidget(footer_lbl)
         buttons = QHBoxLayout()
         purge_all_btn = QPushButton("Purge All Models & Cache Data…")
         purge_all_btn.setToolTip(

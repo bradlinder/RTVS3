@@ -719,7 +719,8 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
     def prompt_set_auto_detect_thresholds(self):
         dialog = QDialog(self)
         dialog.setWindowTitle("Story Detection Settings")
-        dialog.setFixedWidth(380)
+        dialog.setMinimumWidth(380)
+        dialog.resize(420, 220)
 
         layout = QVBoxLayout(dialog)
         form = QFormLayout()

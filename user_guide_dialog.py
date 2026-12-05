@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
+    QSizePolicy,
     QSplitter,
     QTextBrowser,
     QTextEdit,
@@ -268,6 +269,7 @@ class UserGuideDialog(QDialog):
         header_bar.setSpacing(8)
 
         self.guide_heading_label = QLabel("User Documentation")
+        self.guide_heading_label.setWordWrap(True)
         heading_font = self.guide_heading_label.font()
         heading_font.setPointSize(13)
         heading_font.setBold(True)
@@ -276,6 +278,7 @@ class UserGuideDialog(QDialog):
 
         # Guide Language Selector (independent of transcription/translation defaults)
         self.lang_combo = QComboBox(self)
+        self.lang_combo.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.lang_combo.addItem("English", "en")
         self.lang_combo.addItem("Español", "es")
         self.lang_combo.setCurrentIndex(1 if self.language == "es" else 0)
@@ -284,18 +287,22 @@ class UserGuideDialog(QDialog):
 
         # Zoom Controls
         self.zoom_out_btn = QPushButton("Zoom -")
+        self.zoom_out_btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.zoom_out_btn.clicked.connect(self._zoom_out)
         header_bar.addWidget(self.zoom_out_btn)
 
         self.zoom_in_btn = QPushButton("Zoom +")
+        self.zoom_in_btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.zoom_in_btn.clicked.connect(self._zoom_in)
         header_bar.addWidget(self.zoom_in_btn)
 
         self.reset_zoom_btn = QPushButton("Reset Zoom")
+        self.reset_zoom_btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.reset_zoom_btn.clicked.connect(self._reset_zoom)
         header_bar.addWidget(self.reset_zoom_btn)
 
         self.browser_btn = QPushButton("Open in Web Browser")
+        self.browser_btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.browser_btn.clicked.connect(self._open_in_external_browser)
         header_bar.addWidget(self.browser_btn)
 

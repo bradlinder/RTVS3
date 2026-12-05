@@ -86,7 +86,6 @@ class FindReplaceDialog(QDialog):
         self.whitespace_warn_label = QLabel("Replace text has leading or trailing spaces.", self.whitespace_warn_widget)
         self.whitespace_warn_label.setStyleSheet("color: #f59e0b; font-size: 11px;")
         self.trim_replace_btn = QPushButton("Trim", self.whitespace_warn_widget)
-        self.trim_replace_btn.setMaximumWidth(64)
         self.trim_replace_btn.clicked.connect(self._on_trim_replace_text)
         warn_lay.addWidget(self.whitespace_warn_label, 1)
         warn_lay.addWidget(self.trim_replace_btn)

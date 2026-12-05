@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QSplitter,
     QStackedWidget,
     QStatusBar,
@@ -131,12 +132,14 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
 
         self.time_label = QLabel("00:00:00 / 00:00:00", self)
         self.time_label.setObjectName("time_label")
-        self.time_label.setMinimumWidth(160)
+        self.time_label.setMinimumWidth(260)
+        self.time_label.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Preferred)
         controls_row.addWidget(self.time_label)
 
         self.speaker_status = QLabel("Speaker detection has not been run.", self)
+        self.speaker_status.setWordWrap(True)
         self.speaker_status.setStyleSheet("color: #888888; font-size: 11px;")
-        controls_row.addWidget(self.speaker_status)
+        controls_row.addWidget(self.speaker_status, 1)
 
         controls_row.addStretch()
 
@@ -332,6 +335,7 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         # rest of the application and is persisted between sessions.
         self.transcript_font_size_combo = QComboBox(self)
         self.transcript_font_size_combo.setObjectName("transcript_font_size_combo")
+        self.transcript_font_size_combo.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.transcript_font_size_combo.setToolTip("Transcript font size (Ctrl++, Ctrl+-, Ctrl+0)")
         self.transcript_font_size_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.transcript_font_size_combo.setStyleSheet("padding: 2px 6px;")
@@ -516,7 +520,7 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         self.popout_stories_btn = QPushButton("Story Settings", stories_box)
         self.popout_stories_btn.setObjectName("popout_stories_btn")
         self.popout_stories_btn.setToolTip("Open Story & Post Settings in a floating window to configure titles, excerpts, taxonomies, thumbnails, and podcast metadata")
-        self.popout_stories_btn.setFixedHeight(20)
+        self.popout_stories_btn.setMinimumHeight(20)
         self.popout_stories_btn.setStyleSheet("QPushButton { font-size: 10px; padding: 0px 6px; margin: 0px; border-radius: 3px; }")
         self.popout_stories_btn.clicked.connect(lambda: self.open_story_metadata_dialog())
         header_row.addWidget(self.popout_stories_btn)
