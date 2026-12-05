@@ -54,8 +54,8 @@ class PreferencesDialogMixin(PreferencesResetMixin):
         if os.environ.get("RTVS_TEST_MODE"):
             dialog.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
         dialog.setWindowTitle(f"Preferences — {APP_DISPLAY_NAME}")
-        dialog.resize(740, 540)
-        dialog.setMinimumSize(680, 460)
+        dialog.resize(800, 560)
+        dialog.setMinimumSize(720, 480)
         dialog.setWindowModality(Qt.WindowModality.NonModal)
         dialog.setAttribute(Qt.WidgetAttribute.WA_QuitOnClose, False)
         dialog.setWindowFlags(
@@ -137,11 +137,13 @@ class PreferencesDialogMixin(PreferencesResetMixin):
         search_input = QLineEdit(dialog)
         search_input.setPlaceholderText("Search settings...")
         search_input.setClearButtonEnabled(True)
-        search_input.setFixedWidth(175)
+        search_input.setMinimumWidth(220)
+        search_input.setMaximumWidth(250)
         search_input.setToolTip("Type to search settings and filter category tabs.")
 
         cat_list = QListWidget(dialog)
-        cat_list.setFixedWidth(175)
+        cat_list.setMinimumWidth(220)
+        cat_list.setMaximumWidth(250)
         categories = [
             "General", "Keyboard Shortcuts", "Audio Settings", "Updates & GitHub",
             "AI Models", "GPU Acceleration", "Playback & Timeline", "Story Builder",
@@ -749,13 +751,19 @@ class PreferencesDialogMixin(PreferencesResetMixin):
 
             # Save DAW & REAPER Companion Integration
             reaper_auto_sidecar_chk = live_widgets.get("reaper_auto_sidecar_chk")
+            reaper_include_notes_chk = live_widgets.get("reaper_include_notes_chk")
             reaper_color_items_chk = live_widgets.get("reaper_color_items_chk")
+            reaper_auto_sync_chk = live_widgets.get("reaper_auto_sync_chk")
             reaper_marker_style_combo = live_widgets.get("reaper_marker_style_combo")
             daw_wav_clipboard_chk = live_widgets.get("daw_wav_clipboard_chk")
             if reaper_auto_sidecar_chk:
                 self.settings_store.setValue("reaper_auto_sidecar", "true" if reaper_auto_sidecar_chk.isChecked() else "false")
+            if reaper_include_notes_chk:
+                self.settings_store.setValue("reaper_include_notes", "true" if reaper_include_notes_chk.isChecked() else "false")
             if reaper_color_items_chk:
                 self.settings_store.setValue("reaper_color_items", "true" if reaper_color_items_chk.isChecked() else "false")
+            if reaper_auto_sync_chk:
+                self.settings_store.setValue("reaper_auto_sync", "true" if reaper_auto_sync_chk.isChecked() else "false")
             if reaper_marker_style_combo:
                 style_val = str(reaper_marker_style_combo.currentData() or "speakers")
                 self.settings_store.setValue("reaper_marker_style", style_val)

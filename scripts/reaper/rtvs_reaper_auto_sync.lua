@@ -1,12 +1,12 @@
 -- @description RTVS3: Toggle Background Live Auto-Sync for Trimmed & Split Clips
--- @version 1.2.0
+-- @version 1.3.0
 -- @author Radio & TV Story Segmenter
 -- @about
 --   Continuously monitors REAPER project media items in the background.
 --   Whenever an RTVS3 clip's left or right boundaries are adjusted (D_STARTOFFS or D_LENGTH),
 --   or whenever an item is split with 'S', this watcher automatically re-slices the
---   verbatim transcript from the RTVS3 index, updates Item Notes (P_NOTES) with line
---   and paragraph breaks, updates the Take Name timecode range, and refreshes Take Markers.
+--   verbatim transcript from the RTVS3 index, updates Item Notes (P_NOTES), Take Name
+--   timecode range, and Take Markers while preserving manual REAPER edits.
 --   Can be toggled on/off from a REAPER toolbar button or assigned shortcut.
 
 local function resolve_companion_path()
@@ -71,7 +71,6 @@ if reaper and reaper.SetExtState then
     reaper.SetExtState("RTVS3", "WATCHER_TOKEN", "", false)
 end
 set_toggle_state(true)
-local first_sync_done = false
 
 local function main_loop()
     if not is_running then return end
@@ -88,8 +87,7 @@ local function main_loop()
         end
 
         if cached_index_data and Companion.sync_trimmed_or_split_items then
-            Companion.sync_trimmed_or_split_items(cached_index_data, not first_sync_done)
-            first_sync_done = true
+            Companion.sync_trimmed_or_split_items(cached_index_data, false)
         end
     end
 

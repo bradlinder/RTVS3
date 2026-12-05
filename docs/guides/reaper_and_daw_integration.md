@@ -107,38 +107,48 @@ Mayor Bradley: Transit funding announcement [00:10.0 - 01:10.0]
 
 ---
 
-## 5. Speaker Color Coding & Take Marker Styles
+## 5. Granular REAPER Preferences (Item Notes, Colors, Auto-Sync & Take Markers)
 
-### Automatic Speaker Color Coding:
-By default, pasted clips and take markers use the primary speaker's assigned color from RTVS3. If you prefer to manage colors manually in REAPER:
-- Go to **Settings > Preferences... > External Audio & Video Editors**.
-- Uncheck **Apply speaker color coding to pasted DAW clips**.
-- When disabled, media items, takes, and take markers keep your default REAPER track and theme colors.
+Under **Settings > Preferences... > External Audio & Video Editors > REAPER DAW Companion Bridge**, you can independently control every metadata layer RTVS3 sends to REAPER:
+
+- **Automatically emit REAPER DAW clip cues when copying transcript text or stories**: Master toggle for the REAPER sidecar bridge.
+- **Include verbatim transcript in REAPER Item Notes**: Populates REAPER **Item Notes** (`P_NOTES`) with speaker-attributed dialogue on paste and sync. Uncheck this if you prefer blank Item Notes.
+- **Apply speaker color coding to pasted DAW clips**: Applies the primary speaker's assigned RTVS3 color to media items, takes, and take markers. Uncheck to keep your default REAPER track and theme colors.
+- **Auto-sync transcript and markers when trimming or splitting clips in REAPER**: Keeps a lightweight background watcher running after pasting so trimming or splitting a clip updates its metadata automatically. Uncheck for one-shot pasting (you can still sync manually anytime with `rtvs_reaper_sync.lua`).
 
 ### Customizing Take Marker Styles:
-Take markers appear directly on media items in REAPER as visual landmarks. Configure them under **Settings > Preferences... > External Audio & Video Editors > REAPER Take Marker Style**:
+Take markers appear directly on media items in REAPER as visual landmarks. Configure them under **REAPER Take Marker Style**:
 
 1. **Speaker Changes Only (Default & Recommended)**:
    - Places a single color-coded take marker at the start of each speaker turn (e.g., `[Mayor Bradley]`), keeping the timeline clean while showing speaker hand-offs.
 2. **Speaker Changes + True Sentence Cues**:
    - Places short 6-word preview markers at grammatical sentence breaks (periods, question marks, exclamation points, or pauses ≥ 1.5 seconds) as well as speaker turns, working cleanly with both Parakeet and Whisper transcripts.
 3. **None (No Take Markers)**:
-   - Omits take markers completely while keeping the full transcript available inside **Item Notes**.
+   - Omits take markers completely while still letting you keep or hide **Item Notes** independently.
 
 ---
 
-## 6. Live Trim, Extend & Split Auto-Sync
+## 6. Live Trim, Extend & Split Auto-Sync (With Manual Edit Preservation)
 
 Because pasted REAPER clips reference your original master audio file rather than a cropped copy, you can freely adjust edits inside REAPER:
 1. Drag the **left edge** earlier to pull in preceding context or intro dialogue.
 2. Drag the **right edge** later to extend the quote or reaction.
 3. Position the edit cursor and press `S` to **split** one clip into two separate clips.
 
-Whenever a clip's boundaries change, RTVS3's companion script automatically updates its **Item Notes** transcript, **Take Name** timecode range, and **Take Markers** to match.
+Whenever a clip's boundaries change (and auto-sync is enabled), RTVS3's companion script updates its **Item Notes** transcript, **Take Name** timecode range, and **Take Markers** to match.
+
+### Smart Preservation of Manual REAPER Edits:
+The companion script tracks what RTVS3 itself wrote to each clip so your own edits inside REAPER are respected on future trims, extensions, or splits:
+- **Deleted or edited Take Markers**: If you delete all take markers from a clip in REAPER, RTVS3 remembers that choice for that clip so markers do **not** reappear when you lengthen or shorten it. If you manually add, rename, or remove individual take markers, your custom markers are preserved intact.
+- **Custom Item Colors**: If you recolor a clip in REAPER, auto-sync leaves your custom color untouched.
+- **Custom Take Names**: If you rename a clip in REAPER, auto-sync preserves your custom title (updating only the trailing `[start - end]` timecode suffix if you kept it).
+- **Edited Item Notes**: If you manually edit a clip's Item Notes in REAPER, auto-sync will not overwrite your changes.
+
+> **Updating Existing REAPER Installs:** After upgrading RTVS3, open **Settings > Preferences... > External Audio & Video Editors** and click **Install REAPER Companion Scripts...** once so REAPER uses the latest `.lua` companion scripts.
 
 ### Ways to Run Auto-Sync:
 1. **Automatic on Paste (`rtvs_reaper_companion.lua`)**:
-   - Pasting a clip automatically starts a lightweight background watcher in REAPER that refreshes trimmed or split clips within ~0.35 seconds—no separate script needed.
+   - When **Auto-sync transcript and markers when trimming or splitting clips in REAPER** is enabled, pasting a clip automatically starts a lightweight background watcher in REAPER that refreshes trimmed or split clips within ~0.35 seconds—no separate script needed.
 2. **Dedicated Background Toggle (`rtvs_reaper_auto_sync.lua`)**:
    - Run **`Script: rtvs_reaper_auto_sync.lua`** (or assign it to a toolbar button) to turn live syncing on or off anytime.
 3. **One-Shot Manual Sync (`rtvs_reaper_sync.lua`)**:

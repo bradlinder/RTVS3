@@ -1,16 +1,16 @@
 -- @description RTVS3: Paste Transcript Selection / Story Clip at Edit Cursor
--- @version 1.2.0
+-- @version 1.3.0
 -- @author Radio & TV Story Segmenter
 -- @about
 --   Companion ReaScript for Radio & TV Story Segmenter (RTVS3).
 --   Reads the latest clip cue sidecar emitted by RTVS3 when copying a story
 --   or transcript selection (from either the Transcript or Timeline view),
 --   inserts the corresponding audio/video clip at the REAPER edit cursor,
---   populates the Take Name and Item Notes with formatted speaker-attributed
---   transcript text with clean line and paragraph breaks, applies optional
---   speaker color coding, injects configurable Take Markers (Speaker Changes,
---   Sentence Cues, or None), and dynamically re-syncs Item Notes and Take
---   Markers when clips are trimmed, extended, or split non-destructively.
+--   optionally populates Take Name and Item Notes with formatted speaker-attributed
+--   transcript text, applies optional speaker color coding, injects configurable
+--   Take Markers (Speaker Changes, Sentence Cues, or None), and dynamically
+--   re-syncs clips when trimmed, extended, or split while preserving manual
+--   REAPER edits (deleted/edited take markers, custom colors, renames, and edited notes).
 
 local RTVS3 = {}
 
@@ -323,12 +323,11 @@ end
 
 function RTVS3.apply_markers_to_take(take, start_sec, end_sec, use_rendered_wav, marker_style, speakers, sentence_cues, word_cues, fallback_hex, apply_color)
     if not reaper or not reaper.SetTakeMarker or not take then return end
-    RTVS3.clear_take_markers(take)
-
     local style = string.lower(tostring(marker_style or "speakers"))
     if style == "none" then
         return
     end
+    RTVS3.clear_take_markers(take)
 
     local use_color = (apply_color == nil or apply_color == true or apply_color == 1 or apply_color == "1")
 
@@ -642,6 +641,137 @@ function RTVS3.get_or_create_target_track()
     return new_tr
 end
 
+function RTVS3.parse_bool(val, default_val)
+    if val == nil then
+        return default_val
+    end
+    if val == true or val == 1 or val == "1" or val == "true" or val == "TRUE" then
+        return true
+    end
+    if val == false or val == 0 or val == "0" or val == "false" or val == "FALSE" then
+        return false
+    end
+    return default_val
+end
+
+function RTVS3.normalize_text_for_diff(str)
+    if type(str) ~= "string" or str == "" then
+        return ""
+    end
+    local norm = string.gsub(str, "\r\n", "\n")
+    norm = string.gsub(norm, "\r", "\n")
+    norm = string.gsub(norm, "[ \t\n]+$", "")
+    return norm
+end
+
+function RTVS3.fingerprint_text(str)
+    local norm = RTVS3.normalize_text_for_diff(str)
+    if norm == "" then
+        return ""
+    end
+    local h1 = 5381
+    local h2 = 2166136261 % 2147483647
+    for i = 1, #norm do
+        local b = string.byte(norm, i)
+        h1 = (h1 * 33 + b) % 2147483647
+        h2 = (h2 * 131 + b + i) % 2147483647
+    end
+    return string.format("%d:%08x:%08x", #norm, h1, h2)
+end
+
+function RTVS3.get_color_signature(item, take)
+    if not reaper or not item or not take then
+        return "0:0"
+    end
+    local item_col = 0
+    local take_col = 0
+    if reaper.GetMediaItemInfo_Value then
+        item_col = math.floor(tonumber(reaper.GetMediaItemInfo_Value(item, "I_CUSTOMCOLOR")) or 0)
+    end
+    if reaper.GetMediaItemTakeInfo_Value then
+        take_col = math.floor(tonumber(reaper.GetMediaItemTakeInfo_Value(take, "I_CUSTOMCOLOR")) or 0)
+    end
+    return tostring(item_col) .. ":" .. tostring(take_col)
+end
+
+function RTVS3.read_take_markers(take)
+    local out = {}
+    if not reaper or not take or not reaper.GetNumTakeMarkers or not reaper.GetTakeMarker then
+        return out
+    end
+    local cnt = tonumber(reaper.GetNumTakeMarkers(take)) or 0
+    for idx = 0, cnt - 1 do
+        local pos, name = reaper.GetTakeMarker(take, idx)
+        if pos and tonumber(pos) then
+            local clean_name = string.gsub(tostring(name or ""), "[\r\n\t]", " ")
+            out[#out + 1] = {
+                pos = tonumber(pos),
+                name = clean_name,
+            }
+        end
+    end
+    return out
+end
+
+function RTVS3.serialize_take_markers(markers)
+    if type(markers) ~= "table" or #markers == 0 then
+        return ""
+    end
+    local parts = {}
+    for _, m in ipairs(markers) do
+        local clean_name = string.gsub(tostring(m.name or ""), "[\r\n\t]", " ")
+        parts[#parts + 1] = string.format("%.3f\t%s", tonumber(m.pos) or 0.0, clean_name)
+    end
+    return table.concat(parts, "\n")
+end
+
+function RTVS3.deserialize_take_markers(sig)
+    local out = {}
+    if type(sig) ~= "string" or sig == "" then
+        return out
+    end
+    for line in string.gmatch(sig, "[^\n]+") do
+        local pos_s, name = string.match(line, "^([%-%d%.]+)\t(.*)$")
+        if pos_s then
+            out[#out + 1] = {
+                pos = tonumber(pos_s) or 0.0,
+                name = name or "",
+            }
+        end
+    end
+    return out
+end
+
+function RTVS3.markers_user_modified(cur_markers, last_markers, new_start, new_end)
+    if #last_markers == 0 then
+        return #cur_markers > 0
+    end
+    local last_lookup = {}
+    for _, lm in ipairs(last_markers) do
+        local key = string.format("%.3f\t%s", lm.pos, lm.name)
+        last_lookup[key] = (last_lookup[key] or 0) + 1
+    end
+    local cur_lookup = {}
+    for _, cm in ipairs(cur_markers) do
+        local key = string.format("%.3f\t%s", cm.pos, cm.name)
+        if not last_lookup[key] or last_lookup[key] <= 0 then
+            -- User added, renamed, or moved a take marker
+            return true
+        end
+        cur_lookup[key] = (cur_lookup[key] or 0) + 1
+    end
+    -- Check if any previously written marker strictly inside [new_start, new_end] was removed by the user
+    for _, lm in ipairs(last_markers) do
+        if lm.pos >= (new_start + 0.05) and lm.pos <= (new_end - 0.05) then
+            local key = string.format("%.3f\t%s", lm.pos, lm.name)
+            if not cur_lookup[key] or cur_lookup[key] <= 0 then
+                return true
+            end
+        end
+    end
+    return false
+end
+
 function RTVS3.insert_cue_payload(payload)
     if not reaper then
         return false, "REAPER API environment is not active."
@@ -700,32 +830,22 @@ function RTVS3.insert_cue_payload(payload)
         reaper.SetMediaItemInfo_Value(item, "D_FADEOUTLEN", math.min(fade_out, duration_sec * 0.5))
     end
 
-    -- 2.3 Populate Take Name & Verbatim Transcript Item Notes with paragraph breaks
+    -- 2.3 Populate Take Name & Optional Verbatim Transcript Item Notes with paragraph breaks
     local base_title = tostring(payload.title or "RTVS3 Clip")
     local take_name = tostring(payload.take_name or base_title)
     local plain_text = tostring(payload.plain_text or "")
-    local marker_style = tostring(payload.marker_style or "speakers")
-
-    -- Check if speaker color coding should be applied
-    local apply_color = true
-    if payload.apply_speaker_color ~= nil then
-        apply_color = (payload.apply_speaker_color == true or payload.apply_speaker_color == 1 or payload.apply_speaker_color == "1")
-    end
+    local marker_style = string.lower(tostring(payload.marker_style or "speakers"))
+    local include_notes = RTVS3.parse_bool(payload.include_notes, true)
+    local auto_sync_on_trim = RTVS3.parse_bool(payload.auto_sync_on_trim, true)
+    local apply_color = RTVS3.parse_bool(payload.apply_speaker_color, true)
 
     reaper.GetSetMediaItemTakeInfo_String(take, "P_NAME", take_name, true)
-    if plain_text ~= "" then
+    local written_notes_fp = ""
+    if include_notes and plain_text ~= "" then
         local notes_crlf = string.gsub(string.gsub(plain_text, "\r\n", "\n"), "\n", "\r\n")
         reaper.GetSetMediaItemInfo_String(item, "P_NOTES", notes_crlf, true)
+        written_notes_fp = RTVS3.fingerprint_text(plain_text)
     end
-
-    -- Tag MediaItem with RTVS3 Extended State for live Trim/Extend/Split Sync
-    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_MANAGED", "1", true)
-    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_BASE_TITLE", base_title, true)
-    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_MARKER_STYLE", marker_style, true)
-    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_SOURCE_MEDIA", tostring(payload.source_media_path or media_path), true)
-    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_USE_RENDERED_WAV", use_rendered_wav and "1" or "0", true)
-    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_RANGE", string.format("%.4f:%.4f", start_sec, end_sec), true)
-    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_APPLY_COLOR", apply_color and "1" or "0", true)
 
     -- Apply speaker color coding to take/item (if enabled in preferences)
     if apply_color then
@@ -742,24 +862,41 @@ function RTVS3.insert_cue_payload(payload)
             reaper.SetMediaItemInfo_Value(item, "I_CUSTOMCOLOR", native_color)
             reaper.SetMediaItemTakeInfo_Value(take, "I_CUSTOMCOLOR", native_color)
         end
-    else
-        reaper.SetMediaItemInfo_Value(item, "I_CUSTOMCOLOR", 0)
-        reaper.SetMediaItemTakeInfo_Value(take, "I_CUSTOMCOLOR", 0)
     end
 
     -- 2.4 Inject Take Markers according to marker_style ("speakers", "sentences", or "none")
-    RTVS3.apply_markers_to_take(
-        take,
-        start_sec,
-        end_sec,
-        use_rendered_wav,
-        marker_style,
-        payload.speakers,
-        payload.sentence_cues,
-        payload.word_cues,
-        payload.speaker_color_hex,
-        apply_color
-    )
+    if marker_style ~= "none" then
+        RTVS3.apply_markers_to_take(
+            take,
+            start_sec,
+            end_sec,
+            use_rendered_wav,
+            marker_style,
+            payload.speakers,
+            payload.sentence_cues,
+            payload.word_cues,
+            payload.speaker_color_hex,
+            apply_color
+        )
+    end
+
+    -- Tag MediaItem with RTVS3 Extended State & Snapshots for Edit-Preserving Sync
+    local marker_sig = RTVS3.serialize_take_markers(RTVS3.read_take_markers(take))
+    local color_sig = RTVS3.get_color_signature(item, take)
+    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_MANAGED", "1", true)
+    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_BASE_TITLE", base_title, true)
+    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_MARKER_STYLE", marker_style, true)
+    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_SOURCE_MEDIA", tostring(payload.source_media_path or media_path), true)
+    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_USE_RENDERED_WAV", use_rendered_wav and "1" or "0", true)
+    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_RANGE", string.format("%.4f:%.4f", start_sec, end_sec), true)
+    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_APPLY_COLOR", apply_color and "1" or "0", true)
+    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_INCLUDE_NOTES", include_notes and "1" or "0", true)
+    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_AUTO_SYNC", auto_sync_on_trim and "1" or "0", true)
+    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_NAME", take_name, true)
+    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_NOTES", written_notes_fp, true)
+    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_COLOR", color_sig, true)
+    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_MARKER_SIG", marker_sig, true)
+    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_MARKERS_USER_EDITED", "0", true)
 
     -- Select only the newly inserted item and advance the edit cursor
     reaper.SelectAllMediaItems(0, false)
@@ -769,7 +906,7 @@ function RTVS3.insert_cue_payload(payload)
     reaper.PreventUIRefresh(-1)
     reaper.UpdateArrange()
     reaper.Undo_EndBlock("RTVS3: Paste Transcript Selection / Story Clip", -1)
-    return true, take_name
+    return true, take_name, auto_sync_on_trim
 end
 
 function RTVS3.parse_range_pair(range_str)
@@ -796,16 +933,23 @@ function RTVS3.sync_trimmed_or_split_items(index_data, force_all)
         local item = reaper.GetMediaItem(0, i)
         local take = item and reaper.GetActiveTake(item) or nil
         if take then
+            -- Only manage clips explicitly inserted by RTVS3 (never overwrite unrelated REAPER items)
             local _, is_managed = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_MANAGED", "", false)
             local matches_source = (is_managed == "1")
 
-            if not matches_source and index_media_norm ~= "" and reaper.GetMediaItemTake_Source and reaper.GetMediaSourceFileName then
-                local src = reaper.GetMediaItemTake_Source(take)
-                if src then
-                    local src_file = reaper.GetMediaSourceFileName(src, "")
-                    if RTVS3.normalize_path(src_file) == index_media_norm then
-                        matches_source = true
-                    end
+            -- Ensure this managed item belongs to the active transcript index media file (if known)
+            if matches_source and index_media_norm ~= "" then
+                local _, item_src = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_SOURCE_MEDIA", "", false)
+                if item_src and item_src ~= "" and RTVS3.normalize_path(item_src) ~= index_media_norm then
+                    matches_source = false
+                end
+            end
+
+            -- Respect per-item auto-sync preference during background watcher checks
+            if matches_source and not force_all then
+                local _, auto_sync_str = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_AUTO_SYNC", "", false)
+                if auto_sync_str == "0" then
+                    matches_source = false
                 end
             end
 
@@ -821,68 +965,153 @@ function RTVS3.sync_trimmed_or_split_items(index_data, force_all)
                 local _, last_range = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_RANGE", "", false)
                 local old_start, old_end = RTVS3.parse_range_pair(last_range)
 
-                local needs_sync = false
-                if force_all then
-                    needs_sync = true
-                elseif old_start and old_end then
+                local range_changed = false
+                if old_start and old_end then
                     if math.abs(new_start - old_start) > 0.005 or math.abs(new_end - old_end) > 0.005 then
-                        needs_sync = true
+                        range_changed = true
                     end
-                elseif is_managed == "1" then
-                    needs_sync = true
+                else
+                    range_changed = true
                 end
 
-                if needs_sync then
-                    local _, marker_style = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_MARKER_STYLE", "", false)
-                    if not marker_style or marker_style == "" then
-                        marker_style = "speakers"
+                local _, marker_style = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_MARKER_STYLE", "", false)
+                if not marker_style or marker_style == "" then
+                    marker_style = "speakers"
+                else
+                    marker_style = string.lower(marker_style)
+                end
+                local _, last_marker_sig = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_MARKER_SIG", "", false)
+                local _, markers_user_edited = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_MARKERS_USER_EDITED", "", false)
+
+                -- Detect user deletion or customization of take markers BEFORE a trim occurs
+                if not range_changed and marker_style ~= "none" and markers_user_edited ~= "1" and last_marker_sig ~= "" then
+                    local cur_markers_pre = RTVS3.read_take_markers(take)
+                    if #cur_markers_pre == 0 then
+                        reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_MARKER_STYLE", "none", true)
+                        reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_MARKER_SIG", "", true)
+                        marker_style = "none"
+                        last_marker_sig = ""
+                    else
+                        local cur_sig_pre = RTVS3.serialize_take_markers(cur_markers_pre)
+                        if cur_sig_pre ~= last_marker_sig then
+                            reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_MARKERS_USER_EDITED", "1", true)
+                            markers_user_edited = "1"
+                        end
                     end
+                end
+
+                local needs_sync = force_all or range_changed
+
+                if needs_sync then
                     local _, base_title = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_BASE_TITLE", "", false)
+                    local _, cur_name = reaper.GetSetMediaItemTakeInfo_String(take, "P_NAME", "", false)
+                    local _, last_name = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_NAME", "", false)
+                    local range_pat = "%s*%[%d+:%d+%.%d+%s*%-%s*%d+:%d+%.%d+%]$"
                     if not base_title or base_title == "" then
-                        local _, cur_name = reaper.GetSetMediaItemTakeInfo_String(take, "P_NAME", "", false)
-                        base_title = string.gsub(tostring(cur_name or "RTVS3 Clip"), "%s*%[%d+:%d+%.%d+%s*%-%s*%d+:%d+%.%d+%]$", "")
+                        base_title = string.gsub(tostring(cur_name or "RTVS3 Clip"), range_pat, "")
                     end
 
                     local sliced = RTVS3.slice_transcript_for_range(index_data, new_start, new_end, marker_style)
                     local new_range_label = string.format("[%s - %s]", RTVS3.format_clock(new_start), RTVS3.format_clock(new_end))
-                    local new_take_name = base_title .. " " .. new_range_label
 
-                    reaper.GetSetMediaItemTakeInfo_String(take, "P_NAME", new_take_name, true)
-                    reaper.GetSetMediaItemInfo_String(item, "P_NOTES", sliced.plain_text or "", true)
+                    -- 1. Take Name: respect user manual renames
+                    local cur_name_str = tostring(cur_name or "")
+                    if last_name == "" or cur_name_str == last_name then
+                        local new_take_name = base_title .. " " .. new_range_label
+                        reaper.GetSetMediaItemTakeInfo_String(take, "P_NAME", new_take_name, true)
+                        reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_NAME", new_take_name, true)
+                        reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_BASE_TITLE", base_title, true)
+                    elseif string.match(cur_name_str, range_pat) then
+                        -- User kept the [start - end] suffix but customized the base title
+                        local custom_base = string.gsub(cur_name_str, range_pat, "")
+                        local new_take_name = custom_base .. " " .. new_range_label
+                        reaper.GetSetMediaItemTakeInfo_String(take, "P_NAME", new_take_name, true)
+                        reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_NAME", new_take_name, true)
+                        reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_BASE_TITLE", custom_base, true)
+                    end
+                    -- Otherwise leave the user's completely custom Take Name untouched.
+
                     reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_MANAGED", "1", true)
-                    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_BASE_TITLE", base_title, true)
                     reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_RANGE", string.format("%.4f:%.4f", new_start, new_end), true)
 
-                    -- Check color setting
+                    -- 2. Item Color: only update if speaker color coding is enabled AND user has not manually recolored
                     local _, apply_col_str = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_APPLY_COLOR", "", false)
                     local item_apply_color = (apply_col_str == "1")
-                    if item_apply_color and sliced.primary_color_hex then
+                    local _, last_color_sig = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_COLOR", "", false)
+                    local cur_color_sig = RTVS3.get_color_signature(item, take)
+                    local color_untouched = (last_color_sig == "" or cur_color_sig == last_color_sig)
+                    if item_apply_color and color_untouched and sliced.primary_color_hex then
                         local cr, cg, cb = RTVS3.hex_to_rgb(sliced.primary_color_hex)
                         local nat_col = RTVS3.rgb_to_reaper_native(cr, cg, cb)
                         if nat_col ~= 0 then
                             reaper.SetMediaItemInfo_Value(item, "I_CUSTOMCOLOR", nat_col)
                             reaper.SetMediaItemTakeInfo_Value(take, "I_CUSTOMCOLOR", nat_col)
+                            reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_COLOR", RTVS3.get_color_signature(item, take), true)
                         end
-                    else
-                        reaper.SetMediaItemInfo_Value(item, "I_CUSTOMCOLOR", 0)
-                        reaper.SetMediaItemTakeInfo_Value(take, "I_CUSTOMCOLOR", 0)
                     end
 
-                    local sync_notes_crlf = string.gsub(string.gsub(sliced.plain_text or "", "\r\n", "\n"), "\n", "\r\n")
-                    reaper.GetSetMediaItemInfo_String(item, "P_NOTES", sync_notes_crlf, true)
+                    -- 3. Item Notes: respect include_notes flag AND preserve user manual note edits
+                    local _, include_notes_str = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_INCLUDE_NOTES", "", false)
+                    local item_include_notes = (include_notes_str ~= "0")
+                    if item_include_notes then
+                        local _, cur_notes = reaper.GetSetMediaItemInfo_String(item, "P_NOTES", "", false)
+                        local _, last_notes_fp = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_NOTES", "", false)
+                        local cur_notes_fp = RTVS3.fingerprint_text(cur_notes or "")
+                        local notes_untouched = (last_notes_fp == "" or cur_notes_fp == last_notes_fp)
+                        if notes_untouched then
+                            local sync_notes_crlf = string.gsub(string.gsub(sliced.plain_text or "", "\r\n", "\n"), "\n", "\r\n")
+                            reaper.GetSetMediaItemInfo_String(item, "P_NOTES", sync_notes_crlf, true)
+                            reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_NOTES", RTVS3.fingerprint_text(sliced.plain_text or ""), true)
+                        end
+                    end
 
-                    RTVS3.apply_markers_to_take(
-                        take,
-                        new_start,
-                        new_end,
-                        false,
-                        marker_style,
-                        sliced.speakers,
-                        sliced.sentence_cues,
-                        nil,
-                        sliced.primary_color_hex,
-                        item_apply_color
-                    )
+                    -- 4. Take Markers: preserve user deletion or customization of take markers
+                    if marker_style ~= "none" and markers_user_edited ~= "1" then
+                        local should_update_markers = true
+                        if last_marker_sig ~= "" then
+                            local cur_markers = RTVS3.read_take_markers(take)
+                            local last_markers = RTVS3.deserialize_take_markers(last_marker_sig)
+                            if #cur_markers == 0 and #last_markers > 0 then
+                                -- Check if this looks like a right-half split where no previous markers fell in [new_start, new_end]
+                                local any_in_new_range = false
+                                for _, lm in ipairs(last_markers) do
+                                    if lm.pos >= (new_start - 0.05) and lm.pos <= (new_end + 0.05) then
+                                        any_in_new_range = true
+                                        break
+                                    end
+                                end
+                                local is_right_split = (old_start ~= nil) and (new_start > old_start + 0.05) and (not any_in_new_range)
+                                if not is_right_split then
+                                    -- User deleted all take markers: remember this permanently for this clip
+                                    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_MARKER_STYLE", "none", true)
+                                    reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_MARKER_SIG", "", true)
+                                    should_update_markers = false
+                                end
+                            elseif RTVS3.markers_user_modified(cur_markers, last_markers, new_start, new_end) then
+                                -- User manually added, renamed, moved, or deleted specific markers
+                                reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_MARKERS_USER_EDITED", "1", true)
+                                should_update_markers = false
+                            end
+                        end
+
+                        if should_update_markers then
+                            RTVS3.apply_markers_to_take(
+                                take,
+                                new_start,
+                                new_end,
+                                false,
+                                marker_style,
+                                sliced.speakers,
+                                sliced.sentence_cues,
+                                nil,
+                                sliced.primary_color_hex,
+                                item_apply_color
+                            )
+                            local new_sig = RTVS3.serialize_take_markers(RTVS3.read_take_markers(take))
+                            reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_MARKER_SIG", new_sig, true)
+                        end
+                    end
+
                     updated_count = updated_count + 1
                 end
             end
@@ -928,20 +1157,27 @@ function RTVS3.main()
     if not reaper then return end
     local payload, path_or_err = RTVS3.load_latest_cue_payload()
     local pasted = false
+    local want_auto_sync = true
     if payload then
-        local ok, msg = RTVS3.insert_cue_payload(payload)
+        local ok, msg, auto_sync = RTVS3.insert_cue_payload(payload)
         if ok then
             pasted = true
+            want_auto_sync = (auto_sync ~= false)
         else
             reaper.ShowMessageBox(tostring(msg), "RTVS3 REAPER Companion", 0)
         end
     end
 
     local index_data, _ = RTVS3.load_latest_index_payload()
-    if index_data then
-        RTVS3.sync_trimmed_or_split_items(index_data, true)
-        RTVS3.start_background_watcher()
-    elseif pasted then
+    if pasted then
+        if want_auto_sync then
+            if index_data then
+                RTVS3.sync_trimmed_or_split_items(index_data, false)
+            end
+            RTVS3.start_background_watcher()
+        end
+    elseif index_data then
+        RTVS3.sync_trimmed_or_split_items(index_data, false)
         RTVS3.start_background_watcher()
     else
         reaper.ShowMessageBox(tostring(path_or_err), "RTVS3 REAPER Companion", 0)

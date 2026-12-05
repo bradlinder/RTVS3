@@ -510,14 +510,20 @@ class PreferencesResetMixin:
         # 8c. External Audio & Video Editors / REAPER Companion
         if "reaper_companion" in selected_set or "external_editors" in selected_set or "daw_wav_clipboard" in selected_set:
             self.settings_store.setValue("reaper_auto_sidecar", "true")
+            self.settings_store.setValue("reaper_include_notes", "true")
             self.settings_store.setValue("reaper_color_items", "true")
+            self.settings_store.setValue("reaper_auto_sync", "true")
             self.settings_store.setValue("reaper_marker_style", "speakers")
             self.settings_store.setValue("reaper_include_word_markers", "false")
             self.settings_store.setValue("daw_wav_clipboard", "false")
             if "reaper_auto_sidecar_chk" in lw and lw["reaper_auto_sidecar_chk"]:
                 lw["reaper_auto_sidecar_chk"].setChecked(True)
+            if "reaper_include_notes_chk" in lw and lw["reaper_include_notes_chk"]:
+                lw["reaper_include_notes_chk"].setChecked(True)
             if "reaper_color_items_chk" in lw and lw["reaper_color_items_chk"]:
                 lw["reaper_color_items_chk"].setChecked(True)
+            if "reaper_auto_sync_chk" in lw and lw["reaper_auto_sync_chk"]:
+                lw["reaper_auto_sync_chk"].setChecked(True)
             if "reaper_marker_style_combo" in lw and lw["reaper_marker_style_combo"]:
                 idx_rms = lw["reaper_marker_style_combo"].findData("speakers")
                 if idx_rms >= 0:

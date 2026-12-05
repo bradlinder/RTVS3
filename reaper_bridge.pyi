@@ -36,7 +36,7 @@ def _extract_formatted_transcript_sentences(main_win: Any) -> List[Dict[str, Any
 def get_reaper_clip_notes_and_markers(main_win: Any, start_sec: float, end_sec: float, marker_style: str=..., apply_speaker_color: bool=..., include_notes: bool=..., include_markers: bool=..., precomputed_sentences: Optional[List[Dict[str, Any]]]=...) -> Dict[str, Any]:
     ...
 
-def build_reaper_cue_payload(main_win: Any, start_sec: float, end_sec: float, plain_text: str, title: str=..., clip_type: str=..., story_obj: Any=..., include_word_cues: bool=..., rendered_wav_path: str=..., marker_style: Optional[str]=...) -> Dict[str, Any]:
+def build_reaper_cue_payload(main_win: Any, start_sec: float, end_sec: float, plain_text: str, title: str=..., clip_type: str=..., story_obj: Any=..., include_word_cues: bool=..., rendered_wav_path: str=..., marker_style: Optional[str]=..., include_notes: Optional[bool]=..., auto_sync_on_trim: Optional[bool]=...) -> Dict[str, Any]:
     ...
 
 def get_reaper_index_paths() -> List[Path]:

@@ -107,38 +107,48 @@ Alcalde Bradley: Anuncio de fondos de transporte [00:10.0 - 01:10.0]
 
 ---
 
-## 5. Colores de locutor y estilos de marcadores de toma
+## 5. Preferencias detalladas de REAPER (Item Notes, colores, sincronización y marcadores)
 
-### Codificación automática de color por locutor:
-Por defecto, los clips pegados y los marcadores de toma usan el color asignado al locutor principal en RTVS3. Si prefieres administrar los colores manualmente en REAPER:
-- Ve a **Configuración > Preferencias... > Editores externos de audio y video**.
-- Desmarca **Aplicar codificación de color por locutor a los clips pegados en DAW**.
-- Al desactivarlo, los ítems, tomas y marcadores conservarán los colores predeterminados de tus pistas y tema de REAPER.
+En **Configuración > Preferencias... > Editores externos de audio y video > Puente complementario REAPER DAW**, puedes controlar por separado cada tipo de metadato que RTVS3 envía a REAPER:
+
+- **Emitir automáticamente señales de clip de REAPER DAW al copiar texto o notas**: Interruptor principal del puente complementario de REAPER.
+- **Incluir transcripción literal en las notas del ítem de REAPER**: Rellena las **Item Notes** (`P_NOTES`) de REAPER con el diálogo atribuido por locutor al pegar y sincronizar. Desmárcalo si prefieres dejar las Item Notes vacías.
+- **Aplicar codificación de color por locutor a los clips pegados en DAW**: Aplica el color asignado al locutor principal en RTVS3 a los ítems, tomas y marcadores. Desmárcalo para mantener los colores predeterminados de tus pistas y tema de REAPER.
+- **Sincronizar automáticamente transcripción y marcadores al recortar o dividir clips en REAPER**: Mantiene un monitor ligero en segundo plano tras pegar para que recortar o dividir un clip actualice sus metadatos automáticamente. Desmárcalo para un pegado puntual (siempre puedes sincronizar manualmente con `rtvs_reaper_sync.lua`).
 
 ### Personalización de estilos de marcadores de toma:
-Los marcadores de toma aparecen directamente sobre los ítems multimedia en REAPER como referencias visuales. Configúralos en **Configuración > Preferencias... > Editores externos de audio y video > Estilo de marcadores de toma de REAPER**:
+Los marcadores de toma aparecen directamente sobre los ítems multimedia en REAPER como referencias visuales. Configúralos en **Estilo de marcadores de toma de REAPER**:
 
 1. **Solo cambios de locutor (Predeterminado y recomendado)**:
    - Coloca un único marcador con color al comienzo de cada cambio de locutor (por ejemplo, `[Alcalde Bradley]`), manteniendo la línea de tiempo limpia mientras marca los relevos de voz.
 2. **Cambios de locutor + pistas reales de oración**:
    - Coloca breves marcadores de vista previa de 6 palabras en pausas gramaticales (puntos, signos de interrogación, exclamación o pausas >= 1.5 segundos) además de los cambios de locutor, funcionando con precisión tanto en transcripciones de Parakeet como de Whisper.
 3. **Ninguno (Sin marcadores de toma)**:
-   - Omite por completo los marcadores de toma conservando la transcripción completa dentro de **Item Notes**.
+   - Omite por completo los marcadores de toma, permitiéndote mostrar u ocultar **Item Notes** de forma independiente.
 
 ---
 
-## 6. Sincronización automática en vivo al recortar, extender y dividir
+## 6. Sincronización automática en vivo al recortar, extender y dividir (conservando ediciones manuales)
 
 Como los clips pegados en REAPER referencian tu archivo de audio maestro original en lugar de una copia recortada, puedes ajustar ediciones libremente dentro de REAPER:
 1. Arrastra el **borde izquierdo** hacia atrás para recuperar contexto anterior o una introducción.
 2. Arrastra el **borde derecho** hacia adelante para extender la cita o reacción.
 3. Ubica el cursor de edición y presiona `S` para **dividir** un clip en dos clips independientes.
 
-Cada vez que cambian los límites de un clip, el script complementario de RTVS3 actualiza automáticamente la transcripción en **Item Notes**, el rango temporal del **Take Name** y los **Take Markers**.
+Cada vez que cambian los límites de un clip (y la sincronización automática está activada), el script complementario de RTVS3 actualiza la transcripción en **Item Notes**, el rango temporal del **Take Name** y los **Take Markers**.
+
+### Conservación inteligente de ediciones manuales en REAPER:
+El script complementario recuerda exactamente lo que RTVS3 escribió en cada clip para respetar tus cambios manuales en REAPER al recortar, extender o dividir:
+- **Marcadores de toma eliminados o editados**: Si eliminas todos los marcadores de toma de un clip en REAPER, RTVS3 recuerda esa decisión para ese clip y **no** volverán a aparecer al alargarlo o acortarlo. Si agregas, renombras o eliminas marcadores individuales, tus marcadores personalizados se conservan intactos.
+- **Colores personalizados del ítem**: Si cambias el color de un clip en REAPER, la sincronización automática deja tu color personalizado sin cambios.
+- **Nombres de toma personalizados**: Si renombras un clip en REAPER, la sincronización conserva tu título personalizado (actualizando solo el sufijo `[inicio - fin]` si lo mantuviste).
+- **Item Notes editadas**: Si editas manualmente las Item Notes de un clip en REAPER, la sincronización automática no sobrescribirá tus cambios.
+
+> **Actualización de instalaciones existentes de REAPER:** Tras actualizar RTVS3, abre **Configuración > Preferencias... > Editores externos de audio y video** y haz clic en **Instalar scripts complementarios de REAPER...** una vez para que REAPER use la versión más reciente de los scripts `.lua`.
 
 ### Formas de ejecutar la sincronización automática:
 1. **Automática al pegar (`rtvs_reaper_companion.lua`)**:
-   - Pegar un clip inicia automáticamente un monitor ligero en segundo plano en REAPER que actualiza clips recortados o divididos en ~0.35 segundos, sin necesidad de otro script.
+   - Cuando **Sincronizar automáticamente transcripción y marcadores al recortar o dividir clips en REAPER** está activada, pegar un clip inicia automáticamente un monitor ligero en segundo plano en REAPER que actualiza clips recortados o divididos en ~0.35 segundos, sin necesidad de otro script.
 2. **Interruptor dedicado en segundo plano (`rtvs_reaper_auto_sync.lua`)**:
    - Ejecuta **`Script: rtvs_reaper_auto_sync.lua`** (o asígnalo a un botón de barra de herramientas) para activar o desactivar la sincronización en vivo cuando quieras.
 3. **Sincronización manual puntual (`rtvs_reaper_sync.lua`)**:

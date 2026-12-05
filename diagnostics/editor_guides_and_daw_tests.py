@@ -563,6 +563,46 @@ class DiagnosticEditorGuidesAndDawTestsMixin:
         assert len(none_payload["speakers"]) == 0
         assert len(none_payload["sentence_cues"]) == 0
 
+        # 2c. Verify granular include_notes & auto_sync_on_trim preference flags
+        no_notes_payload = build_reaper_cue_payload(
+            main_win=win,
+            start_sec=10.0,
+            end_sec=70.0,
+            plain_text="Should be omitted",
+            title="Lead Headline",
+            include_notes=False,
+            auto_sync_on_trim=False,
+        )
+        assert no_notes_payload["include_notes"] is False
+        assert no_notes_payload["auto_sync_on_trim"] is False
+        assert no_notes_payload["plain_text"] == "", f"Expected empty plain_text when include_notes=False, got {no_notes_payload['plain_text']!r}"
+
+        class _MockSettingsStore:
+            def __init__(self, vals):
+                self._vals = vals
+            def value(self, key, default=None):
+                return self._vals.get(key, default)
+
+        win.settings_store = _MockSettingsStore({
+            "reaper_include_notes": "false",
+            "reaper_auto_sync": "false",
+            "reaper_color_items": "false",
+            "reaper_marker_style": "none",
+        })
+        from_settings_payload = build_reaper_cue_payload(
+            main_win=win,
+            start_sec=10.0,
+            end_sec=70.0,
+            plain_text="Fallback text",
+            title="Lead Headline",
+        )
+        assert from_settings_payload["include_notes"] is False
+        assert from_settings_payload["auto_sync_on_trim"] is False
+        assert from_settings_payload["apply_speaker_color"] is False
+        assert from_settings_payload["marker_style"] == "none"
+        assert from_settings_payload["plain_text"] == ""
+        win.settings_store = None
+
         # 3. Verify transcript index emission (including word-level timings for live trim/split sync)
         idx_paths = write_reaper_transcript_index(win)
         assert len(idx_paths) >= 1, "Failed to write transcript index files"
@@ -576,7 +616,7 @@ class DiagnosticEditorGuidesAndDawTestsMixin:
                 assert idx_data["segments"][0]["speaker"] == "Mayor Bradley"
                 assert len(idx_data["segments"][0].get("words", [])) == 3
 
-        # 4. Verify Lua scripts exist and include live trim/split sync & marker style handlers
+        # 4. Verify Lua scripts exist and include edit-preserving live trim/split sync & marker style handlers
         bundled_lua = get_bundled_lua_scripts()
         assert "rtvs_reaper_companion.lua" in bundled_lua, "rtvs_reaper_companion.lua missing from bundled scripts"
         assert "rtvs_reaper_dock.lua" in bundled_lua, "rtvs_reaper_dock.lua missing from bundled scripts"
@@ -588,6 +628,22 @@ class DiagnosticEditorGuidesAndDawTestsMixin:
                 assert "reaper" in content, f"{lua_name} missing reaper API references"
                 assert "@description" in content, f"{lua_name} missing ReaPack description header"
                 assert "sync_trimmed_or_split_items" in content, f"{lua_name} missing live trim/split sync handler"
+                if lua_name == "rtvs_reaper_companion.lua":
+                    for token in (
+                        "P_EXT:RTVS3_INCLUDE_NOTES",
+                        "P_EXT:RTVS3_AUTO_SYNC",
+                        "P_EXT:RTVS3_LAST_NAME",
+                        "P_EXT:RTVS3_LAST_NOTES",
+                        "P_EXT:RTVS3_LAST_COLOR",
+                        "P_EXT:RTVS3_LAST_MARKER_SIG",
+                        "P_EXT:RTVS3_MARKERS_USER_EDITED",
+                        "markers_user_modified",
+                        "fingerprint_text",
+                    ):
+                        assert token in content, f"rtvs_reaper_companion.lua missing edit-preservation token: {token}"
+                    assert "sync_trimmed_or_split_items(index_data, true)" not in content, (
+                        "rtvs_reaper_companion.lua main() must not force_all sync on paste"
+                    )
 
         # 4b. Verify note paragraph formatting and color coding flag
         norm_plain = payload["plain_text"].replace("\r\n", "\n")
@@ -595,6 +651,8 @@ class DiagnosticEditorGuidesAndDawTestsMixin:
         assert "[00:10.0] Mayor Bradley:\n" in norm_plain
         assert "[00:40.0] Council Member:\n" in norm_plain
         assert payload.get("apply_speaker_color") is True
+        assert payload.get("include_notes") is True
+        assert payload.get("auto_sync_on_trim") is True
 
         # 5. Verify one-click script installer to mock REAPER directory
         with tempfile.TemporaryDirectory() as tmp_reaper_root:

@@ -408,6 +408,8 @@ def build_reaper_cue_payload(
     include_word_cues: bool = False,
     rendered_wav_path: str = "",
     marker_style: Optional[str] = None,
+    include_notes: Optional[bool] = None,
+    auto_sync_on_trim: Optional[bool] = None,
 ) -> Dict[str, Any]:
     """Construct a standardized cross-language cue dictionary conforming to the 1.0 schema."""
     s_sec = max(0.0, float(start_sec))
@@ -468,12 +470,28 @@ def build_reaper_cue_payload(
         resolved_marker_style = "speakers"
 
     apply_speaker_color = True
+    resolved_include_notes = True
+    resolved_auto_sync = True
     if hasattr(main_win, "settings_store") and main_win.settings_store:
         try:
             c_val = main_win.settings_store.value("reaper_color_items", "true")
             apply_speaker_color = str(c_val).strip().lower() in ("1", "true", "yes")
         except Exception:
             apply_speaker_color = True
+        try:
+            n_val = main_win.settings_store.value("reaper_include_notes", "true")
+            resolved_include_notes = str(n_val).strip().lower() in ("1", "true", "yes")
+        except Exception:
+            resolved_include_notes = True
+        try:
+            s_val = main_win.settings_store.value("reaper_auto_sync", "true")
+            resolved_auto_sync = str(s_val).strip().lower() in ("1", "true", "yes")
+        except Exception:
+            resolved_auto_sync = True
+    if include_notes is not None:
+        resolved_include_notes = bool(include_notes)
+    if auto_sync_on_trim is not None:
+        resolved_auto_sync = bool(auto_sync_on_trim)
 
     all_sentences = _extract_formatted_transcript_sentences(main_win)
     clip_data = get_reaper_clip_notes_and_markers(
@@ -482,8 +500,8 @@ def build_reaper_cue_payload(
         end_sec=e_sec,
         marker_style=resolved_marker_style,
         apply_speaker_color=apply_speaker_color,
-        include_notes=True,
-        include_markers=True,
+        include_notes=resolved_include_notes,
+        include_markers=(resolved_marker_style != "none"),
         precomputed_sentences=all_sentences,
     )
 
@@ -511,7 +529,10 @@ def build_reaper_cue_payload(
                         "speaker": spk_label,
                     })
 
-    formatted_plain_text = clip_data["notes"] or str(plain_text or "").replace("\u2029", "\r\n\r\n").replace("\r\n", "\n").replace("\n", "\r\n").strip()
+    if resolved_include_notes:
+        formatted_plain_text = clip_data["notes"] or str(plain_text or "").replace("\u2029", "\r\n\r\n").replace("\r\n", "\n").replace("\n", "\r\n").strip()
+    else:
+        formatted_plain_text = ""
 
     payload: Dict[str, Any] = {
         "schema_version": "1.0",
@@ -529,6 +550,8 @@ def build_reaper_cue_payload(
         "fade_out_sec": round(fade_out_sec, 4),
         "fade_curve": fade_curve,
         "plain_text": formatted_plain_text,
+        "include_notes": resolved_include_notes,
+        "auto_sync_on_trim": resolved_auto_sync,
         "apply_speaker_color": apply_speaker_color,
         "speaker_color_hex": primary_color_hex if apply_speaker_color else None,
         "reaper_native_color_rgb": reaper_native_rgb if apply_speaker_color else None,

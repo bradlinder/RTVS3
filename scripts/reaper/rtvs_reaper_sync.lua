@@ -1,12 +1,13 @@
 -- @description RTVS3: Sync Trimmed & Split Clips on Timeline
--- @version 1.2.0
+-- @version 1.3.0
 -- @author Radio & TV Story Segmenter
 -- @about
 --   One-shot manual action for REAPER DAW.
 --   Scans all media items on the timeline that originated from RTVS3.
 --   If any clips were extended, trimmed, or split with 'S', this script
---   immediately updates Item Notes (P_NOTES) with line and paragraph breaks,
---   updates the Take Name timecode range, and re-aligns Take Markers.
+--   updates Item Notes (P_NOTES), Take Name timecode ranges, and Take Markers
+--   while preserving manual REAPER edits (deleted/edited markers, custom colors,
+--   custom names, and edited notes).
 
 local function resolve_companion_path()
     -- 1. Try action context filename

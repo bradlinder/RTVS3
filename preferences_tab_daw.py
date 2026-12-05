@@ -42,12 +42,33 @@ def build_external_editors_tab(
     reaper_layout.addWidget(reaper_auto_chk)
     live_widgets["reaper_auto_sidecar_chk"] = reaper_auto_chk
 
+    reaper_notes_chk = QCheckBox("Include verbatim transcript in REAPER Item Notes")
+    reaper_notes_val = win.settings_store.value("reaper_include_notes", "true")
+    reaper_notes_chk.setChecked(str(reaper_notes_val).strip().lower() in ("1", "true", "yes"))
+    reaper_notes_chk.setToolTip(
+        "Populates REAPER Media Item Notes (P_NOTES) with speaker-attributed transcript text on paste and sync. "
+        "Uncheck to leave Item Notes blank."
+    )
+    reaper_layout.addWidget(reaper_notes_chk)
+    live_widgets["reaper_include_notes_chk"] = reaper_notes_chk
+
     reaper_color_chk = QCheckBox("Apply speaker color coding to pasted DAW clips")
     reaper_color_val = win.settings_store.value("reaper_color_items", "true")
     reaper_color_chk.setChecked(str(reaper_color_val).strip().lower() in ("1", "true", "yes"))
     reaper_color_chk.setToolTip("Applies speaker turn colors to media items and takes when pasting into REAPER.")
     reaper_layout.addWidget(reaper_color_chk)
     live_widgets["reaper_color_items_chk"] = reaper_color_chk
+
+    reaper_auto_sync_chk = QCheckBox("Auto-sync transcript and markers when trimming or splitting clips in REAPER")
+    reaper_auto_sync_val = win.settings_store.value("reaper_auto_sync", "true")
+    reaper_auto_sync_chk.setChecked(str(reaper_auto_sync_val).strip().lower() in ("1", "true", "yes"))
+    reaper_auto_sync_chk.setToolTip(
+        "Runs background live sync in REAPER after pasting so trimming or splitting a clip updates its notes and markers "
+        "while preserving manual REAPER edits (deleted markers, custom colors, renames, or edited notes). "
+        "Uncheck for one-shot pasting unless you manually run rtvs_reaper_sync.lua."
+    )
+    reaper_layout.addWidget(reaper_auto_sync_chk)
+    live_widgets["reaper_auto_sync_chk"] = reaper_auto_sync_chk
 
     marker_row = QHBoxLayout()
     marker_lbl = QLabel("REAPER Take Marker Style:")
@@ -73,6 +94,13 @@ def build_external_editors_tab(
     reaper_layout.addLayout(marker_row)
     live_widgets["reaper_marker_style_combo"] = marker_combo
 
+    def _sync_reaper_dependent_enabled(enabled: bool):
+        for w in (reaper_notes_chk, reaper_color_chk, reaper_auto_sync_chk, marker_lbl, marker_combo):
+            w.setEnabled(bool(enabled))
+
+    reaper_auto_chk.toggled.connect(_sync_reaper_dependent_enabled)
+    _sync_reaper_dependent_enabled(reaper_auto_chk.isChecked())
+
     install_btn_row = QHBoxLayout()
     install_reaper_btn = QPushButton("Install REAPER Companion Scripts...")
     install_reaper_btn.setToolTip("Copy rtvs_reaper_companion.lua, rtvs_reaper_auto_sync.lua, and dock scripts into your REAPER Scripts directory.")
@@ -87,7 +115,7 @@ def build_external_editors_tab(
     install_reaper_btn.clicked.connect(_on_install_reaper_scripts)
     install_btn_row.addWidget(install_reaper_btn)
 
-    guide_btn = QPushButton("View DAW & Video Integration Guide...")
+    guide_btn = QPushButton("View DAW && Video Integration Guide...")
     guide_btn.setToolTip("Open the comprehensive documentation for the REAPER and DAW copy/paste bridge.")
 
     def _on_view_daw_guide():
@@ -106,7 +134,7 @@ def build_external_editors_tab(
     tab_layout.addWidget(reaper_group)
 
     # 2. Non-REAPER DAWs & Video Editors Group
-    other_group = QGroupBox("Non-REAPER DAWs & Video Editors (Audition, Premiere Pro, DaVinci Resolve)")
+    other_group = QGroupBox("Non-REAPER DAWs && Video Editors (Audition, Premiere Pro, DaVinci Resolve)")
     other_layout = QVBoxLayout(other_group)
     other_layout.setSpacing(8)
 
