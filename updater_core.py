@@ -343,6 +343,45 @@ def _write_update_log(msg: str, log_dir_override: Path | str | None = None):
         pass
 
 
+def _is_windows_store_python_stub(exe_path: str | Path | None) -> bool:
+    """Return True if *exe_path* points to a Microsoft Store WindowsApps python stub."""
+    if not exe_path:
+        return True
+    norm = str(exe_path).replace("/", "\\").lower()
+    if "\\microsoft\\windowsapps\\" in norm or "\\windowsapps\\" in norm:
+        return True
+    try:
+        p = Path(exe_path)
+        if not p.is_file():
+            return True
+        if p.stat().st_size == 0:
+            return True
+    except OSError:
+        return True
+    return False
+
+
+def _find_usable_python_executable() -> str | None:
+    """Locate a real Python interpreter (skipping Windows Store App Execution Alias stubs)."""
+    if not getattr(sys, "frozen", False):
+        return sys.executable if not _is_windows_store_python_stub(sys.executable) else None
+
+    for name in ("pythonw", "python"):
+        candidate = shutil.which(name)
+        if candidate and not _is_windows_store_python_stub(candidate):
+            return candidate
+
+    # If WindowsApps precedes a real Python install on PATH, scan PATH entries directly
+    for raw_dir in os.environ.get("PATH", "").split(os.pathsep):
+        if not raw_dir:
+            continue
+        for exe_name in ("pythonw.exe", "python.exe"):
+            candidate_path = Path(raw_dir) / exe_name
+            if not _is_windows_store_python_stub(candidate_path):
+                return str(candidate_path)
+    return None
+
+
 def launch_and_install(file_path: str, parent: Any = None) -> bool:
     path = Path(file_path).resolve()
     if not path.is_file():
@@ -419,15 +458,20 @@ def launch_and_install(file_path: str, parent: Any = None) -> bool:
             "if ctypes:\n"
             "    try:\n"
             "        shell32 = ctypes.windll.shell32\n"
+            "        shell32.ShellExecuteW.argtypes = [\n"
+            "            wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR,\n"
+            "            wintypes.LPCWSTR, wintypes.LPCWSTR, ctypes.c_int,\n"
+            "        ]\n"
+            "        shell32.ShellExecuteW.restype = wintypes.HINSTANCE\n"
             "        ret = shell32.ShellExecuteW(None, 'open', installer_path, '', os.path.dirname(installer_path), 1)\n"
-            "        ret_val = int(ctypes.cast(ret, ctypes.c_void_p).value or 0)\n"
+            "        ret_val = int(getattr(ret, 'value', ret) or 0)\n"
             "        if ret_val > 32:\n"
             "            launched_installer = True\n"
             "            log(f'ShellExecuteW open successful (code {ret_val})')\n"
             "        else:\n"
             "            log(f'ShellExecuteW open returned {ret_val}, falling back to runas')\n"
             "            ret = shell32.ShellExecuteW(None, 'runas', installer_path, '', os.path.dirname(installer_path), 1)\n"
-            "            ret_val = int(ctypes.cast(ret, ctypes.c_void_p).value or 0)\n"
+            "            ret_val = int(getattr(ret, 'value', ret) or 0)\n"
             "            if ret_val > 32:\n"
             "                launched_installer = True\n"
             "                log(f'ShellExecuteW runas successful (code {ret_val})')\n"
@@ -468,9 +512,9 @@ def launch_and_install(file_path: str, parent: Any = None) -> bool:
             temp_helper_py = get_app_data_dir() / "rtvs_update_helper.py"
             temp_helper_py.write_text(python_helper_code, encoding="utf-8")
 
-            # Determine python executable or fallback to powershell/cmd
-            py_exe = sys.executable if getattr(sys, "frozen", False) is False else shutil.which("pythonw") or shutil.which("python")
-            if py_exe and Path(py_exe).is_file():
+            # Determine python executable (skipping Windows Store stubs) or fallback to powershell/cmd
+            py_exe = _find_usable_python_executable()
+            if py_exe:
                 subprocess.Popen(
                     [str(py_exe), str(temp_helper_py)],
                     cwd=str(path.parent),

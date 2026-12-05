@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-05 13:40:10 | Total Files: 244
+> Generated: 2026-12-05 10:41:58 | Total Files: 244
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 770 | Radio & TV Segmenter — v3.12.34-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 770 | Radio & TV Segmenter — v3.12.35-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -63,14 +63,14 @@
 | `diagnostics/batch_export_tests.py` | 525 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
 | `diagnostics/cloud_storage_tests.py` | 700 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
 | `diagnostics/editing_workflow_tests.py` | 590 | Fades, translation routing, speaker dialog flow, story bo... | `DiagnosticEditingWorkflowTestsMixin` |
-| `diagnostics/editor_guides_and_daw_tests.py` | 611 | Find-replace, user guides viewer, and REAPER DAW companio... | `DiagnosticEditorGuidesAndDawTestsMixin` |
+| `diagnostics/editor_guides_and_daw_tests.py` | 631 | Find-replace, user guides viewer, and REAPER DAW companio... | `DiagnosticEditorGuidesAndDawTestsMixin` |
 | `diagnostics/editor_story_ui_tests.py` | 909 | Story transcript highlighting, smart copy, duration & hea... | `DiagnosticEditorStoryUiTestsMixin` |
 | `diagnostics/export_pipeline.py` | 931 | Multi-format export pipeline, scope slicing, and audio ca... | `DiagnosticExportPipelineMixin` |
 | `diagnostics/export_wordpress_core.py` | 850 | WordPress export scope, content formatting, and YouTube e... | `DiagnosticExportWordPressCoreMixin` |
 | `diagnostics/export_wordpress_media.py` | 758 | WordPress featured image metadata and Castos podcast diag... | `DiagnosticExportWordPressMediaMixin` |
 | `diagnostics/export_wordpress_upload.py` | 685 | WordPress multi-story upload, Gutenberg hygiene, and audi... | `DiagnosticExportWordPressUploadMixin` |
 | `diagnostics/story_builder_ergonomics_tests.py` | 316 | diagnostics/story_builder_ergonomics_tests.py — Headless ... | `_MemSettings`, `DiagnosticStoryBuilderErgonomicsTestsMixin` |
-| `diagnostics/system_runtime_tests.py` | 476 | System runtime, updater, theme, packaging, roadmap, and m... | `DiagnosticSystemRuntimeTestsMixin` |
+| `diagnostics/system_runtime_tests.py` | 584 | System runtime, updater, theme, packaging, roadmap, and m... | `DiagnosticSystemRuntimeTestsMixin` |
 | `diagnostics/voice_and_media_tests.py` | 595 | Voice profile matching, waveform peak cache, and playback... | `DiagnosticVoiceAndMediaTestsMixin` |
 | `diagnostics/youtube_import_cache_tests.py` | 373 | Diagnostic tests for YouTube Episode Import, yt-dlp runne... | `DiagnosticYouTubeImportCacheTestsMixin` |
 | `dialogs.py` | 440 | Radio & TV Story Segmenter — Audio Loudness Normalization... | `AudioLoudnessNormalizationDialog` |
@@ -110,7 +110,7 @@
 | `plugins/base.py` | 6 | Radio & TV Segmenter — Plugin Base Interfaces and Manifes... | - |
 | `plugins/github_dialog.py` | 616 | GitHub plugins browser and installer dialog with multi-se... | `GitHubPluginsDialog` |
 | `plugins/installer_workers.py` | 293 | Background QThread workers for querying, downloading, and... | `GitHubPluginsWorker`, `GitHubDownloadWorker`, `GitHubBatchDownloadWorker`, `get_official_plugins_catalog()` |
-| `plugins/manager.py` | 738 | Radio & TV Segmenter — Plugin Manager and Discovery Engine. | `PluginManager`, `is_valid_plugin_id()`, `parse_plugin_version_tuple()`, `is_newer_plugin_version()` |
+| `plugins/manager.py` | 742 | Radio & TV Segmenter — Plugin Manager and Discovery Engine. | `PluginManager`, `is_valid_plugin_id()`, `parse_plugin_version_tuple()`, `is_newer_plugin_version()` |
 | `plugins/manager_dialog.py` | 569 | Plugin and Add-On Manager Dialog for inspecting, enabling... | `PluginManagerDialog` |
 | `plugins/translation/__init__.py` | 9 | Language Translation Plugin for Radio & TV Segmenter. | - |
 | `plugins/translation/plugin.py` | 58 | Language Translation Plugin for Radio & TV Segmenter. | `Plugin` |
@@ -224,7 +224,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 883 | Radio & TV Segmenter v3.12.34-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 883 | Radio & TV Segmenter v3.12.35-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 596 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -235,8 +235,8 @@
 | `ui_menus.py` | 1354 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
 | `ui_window_helpers.py` | 232 | ui_window_helpers.py — Reusable Qt UI cursor and screen-s... | `clear_adaptive_cursor_cache()`, `get_adaptive_ibeam_cursor()`, `compute_inner_geometry_for_outer_rect()`, `measure_window_frame_margins()` *(+1 more)* |
 | `updater.py` | 80 | Update manager and GitHub release installer facade for Ra... | - |
-| `updater_core.py` | 738 | Headless GitHub release metadata, semantic versioning, ch... | `parse_version_tuple()`, `is_version_newer()`, `is_version_older()`, `format_byte_size()` *(+5 more)* |
-| `updater_dialog.py` | 805 | Qt UI dialog and main-window mixin for checking, download... | `CheckUpdateDialog`, `UpdaterMixin` |
+| `updater_core.py` | 782 | Headless GitHub release metadata, semantic versioning, ch... | `parse_version_tuple()`, `is_version_newer()`, `is_version_older()`, `format_byte_size()` *(+5 more)* |
+| `updater_dialog.py` | 824 | Qt UI dialog and main-window mixin for checking, download... | `CheckUpdateDialog`, `UpdaterMixin` |
 | `updater_workers.py` | 194 | Background QThread workers for GitHub release checking an... | `CheckUpdateWorker`, `DownloadUpdateWorker` |
 | `user_guide_dialog.py` | 963 | Radio & TV Story Segmenter — In-App User Guide & Document... | `ResponsiveTextBrowser`, `UserGuideDialog` |
 | `utils/__init__.py` | 36 | Utility modules for Radio & TV Story Segmenter. | - |
@@ -255,7 +255,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (770 lines)
-*Radio & TV Segmenter — v3.12.34-beta*
+*Radio & TV Segmenter — v3.12.35-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 160–637):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L178-L390]
@@ -1357,13 +1357,13 @@
   - `_test_audio_subtitle_sync_drift_test(self, item)` [L438-L481]
   - `_test_interactive_transcript_editing_and_split_join_unit_tests(self, item)` [L483-L590]
 
-### `diagnostics/editor_guides_and_daw_tests.py` (611 lines)
+### `diagnostics/editor_guides_and_daw_tests.py` (631 lines)
 *Find-replace, user guides viewer, and REAPER DAW companion diagnostic tests.*
-- **class `DiagnosticEditorGuidesAndDawTestsMixin`** (lines 13–611):
+- **class `DiagnosticEditorGuidesAndDawTestsMixin`** (lines 13–631):
   - `_test_find_and_replace_project_synchronization_and_undo(self, item)` [L14-L208] — *Validates that Find & Replace updates segments, word timings, speaker aliases,*
   - `_test_in_app_user_guides_and_documentation_viewer(self, item)` [L210-L301] — *Validates in-app user guide resolution, fallback to embedded content, and bundling invariants.*
-  - `_test_bilingual_en_es_user_guides_and_ui_localization(self, item)` [L303-L401] — *Validates EN/ES user guide parity, image links, embedded fallbacks, reader switching,*
-  - `_test_reaper_daw_companion_and_universal_clipboard_pipeline(self, item)` [L403-L611] — *Validates REAPER DAW clip cue JSON schema, sidecar emission, Lua script syntax,*
+  - `_test_bilingual_en_es_user_guides_and_ui_localization(self, item)` [L303-L421] — *Validates EN/ES user guide parity, image links, embedded fallbacks, reader switching,*
+  - `_test_reaper_daw_companion_and_universal_clipboard_pipeline(self, item)` [L423-L631] — *Validates REAPER DAW clip cue JSON schema, sidecar emission, Lua script syntax,*
 
 ### `diagnostics/editor_story_ui_tests.py` (909 lines)
 *Story transcript highlighting, smart copy, duration & header diagnostic tests.*
@@ -1414,18 +1414,18 @@
   *Headless diagnostics for Story Builder Milestone 4.10 Script Editor Ergonomics.*
   - `_test_story_builder_script_editor_ergonomics(self, item)` [L32-L315]
 
-### `diagnostics/system_runtime_tests.py` (476 lines)
+### `diagnostics/system_runtime_tests.py` (584 lines)
 *System runtime, updater, theme, packaging, roadmap, and modularity diagnostic tests.*
-- **class `DiagnosticSystemRuntimeTestsMixin`** (lines 14–476):
-  - `_test_windows_detached_update_helper_architecture(self, item)` [L15-L128] — *Validates update helper architecture: helper script generation, exit polling, and logging.*
-  - `_test_multiprocessing_freeze_support_and_spawn_intercept(self, item)` [L130-L151] — *Validates that frozen process spawn intercepts -c invocations from resource_tracker and multiprocessing.*
-  - `_resolve_worker_cmd(self)` [L153-L167] — *Resolves the executable and arguments to launch the AI background worker.*
-  - `_test_ai_worker_subprocess_execution_and_ipc_handshake(self, item)` [L169-L235] — *Spawns the AI worker binary in an isolated subprocess, verifying IPC hello handshake and self-test.*
-  - `_test_frozen_subprocess_multiprocessing_spawn_protocol(self, item)` [L237-L275] — *Spawns the AI worker executable with Python -c to verify multiprocessing resource tracker interception.*
-  - `_test_option_c_muted_silver_fog_light_theme_and_dark_mode_clipboard_formatting(self, item)` [L277-L330] — *Validates Option C muted low-contrast silver/fog palette and dark-mode clipboard rich styling.*
-  - `_test_windows_ci_build_and_packaging_optimization_invariants(self, item)` [L332-L364] — *Validates Inno Setup compression parameters, Stage 3 PyInstaller optimizations, and CI settings.*
-  - `_test_roadmap_n_1_sliding_window_and_status_integrity(self, item)` [L366-L385] — *Validates roadmap.txt N-1 sliding window retention, status indicator syntax, and version sync.*
-  - `_test_source_file_modularity_and_1000_line_budget_invariant(self, item)` [L387-L476] — *Validates that recently decomposed modules adhere to the 1,000-line modular budget,*
+- **class `DiagnosticSystemRuntimeTestsMixin`** (lines 14–584):
+  - `_test_windows_detached_update_helper_architecture(self, item)` [L15-L236] — *Validates update helper architecture: helper script generation, exit polling, and logging.*
+  - `_test_multiprocessing_freeze_support_and_spawn_intercept(self, item)` [L238-L259] — *Validates that frozen process spawn intercepts -c invocations from resource_tracker and multiprocessing.*
+  - `_resolve_worker_cmd(self)` [L261-L275] — *Resolves the executable and arguments to launch the AI background worker.*
+  - `_test_ai_worker_subprocess_execution_and_ipc_handshake(self, item)` [L277-L343] — *Spawns the AI worker binary in an isolated subprocess, verifying IPC hello handshake and self-test.*
+  - `_test_frozen_subprocess_multiprocessing_spawn_protocol(self, item)` [L345-L383] — *Spawns the AI worker executable with Python -c to verify multiprocessing resource tracker interception.*
+  - `_test_option_c_muted_silver_fog_light_theme_and_dark_mode_clipboard_formatting(self, item)` [L385-L438] — *Validates Option C muted low-contrast silver/fog palette and dark-mode clipboard rich styling.*
+  - `_test_windows_ci_build_and_packaging_optimization_invariants(self, item)` [L440-L472] — *Validates Inno Setup compression parameters, Stage 3 PyInstaller optimizations, and CI settings.*
+  - `_test_roadmap_n_1_sliding_window_and_status_integrity(self, item)` [L474-L493] — *Validates roadmap.txt N-1 sliding window retention, status indicator syntax, and version sync.*
+  - `_test_source_file_modularity_and_1000_line_budget_invariant(self, item)` [L495-L584] — *Validates that recently decomposed modules adhere to the 1,000-line modular budget,*
 
 ### `diagnostics/voice_and_media_tests.py` (595 lines)
 *Voice profile matching, waveform peak cache, and playback rate diagnostic tests.*
@@ -2144,10 +2144,10 @@
 - **Functions**:
   - `get_official_plugins_catalog(repo)` [L20-L56] — *Returns the base catalog of official plugins for the repository.*
 
-### `plugins/manager.py` (738 lines)
+### `plugins/manager.py` (742 lines)
 *Radio & TV Segmenter — Plugin Manager and Discovery Engine.*
 - **Public Exports (`__all__`)**: PluginManager, PluginManagerDialog, GitHubPluginsDialog, GitHubPluginsWorker, GitHubDownloadWorker, GitHubBatchDownloadWorker, parse_plugin_version_tuple, is_newer_plugin_version
-- **class `PluginManager`** (lines 92–719):
+- **class `PluginManager`** (lines 92–723):
   *Manages discovery, lifecycle, settings, and GUI injection of plugins.*
   - `__init__(self, app)` [L95-L100]
   - `get_user_plugins_dir(cls)` [L103-L113] — *Returns the user-writable plugins folder.*
@@ -2162,12 +2162,12 @@
   - `plugin_runtime(self, plugin_id)` [L385-L389]
   - `set_plugin_enabled(self, plugin_id, enabled)` [L391-L403]
   - `load_all_plugins(self)` [L405-L410] — *Discovers and instantiates all enabled plugins.*
-  - `load_plugin(self, plugin_id)` [L412-L492]
-  - `unload_plugin(self, plugin_id)` [L494-L501]
-  - `get_export_destinations(self)` [L503-L513] — *Returns all ExportDestination objects contributed by currently enabled plugins.*
-  - `uninstall_plugin(self, plugin_id)` [L516-L624] — *Uninstalls and removes a plugin completely from the system.*
-  - `install_addon(self, package_path, enable, expected_sha256, load_ui)` [L626-L695] — *Installs a .rtvs-addon or .zip package into the user plugins directory.*
-  - `package_addon(cls, plugin_folder, output_zip)` [L698-L719] — *Zips a plugin directory into an .rtvs-addon file.*
+  - `load_plugin(self, plugin_id)` [L412-L496]
+  - `unload_plugin(self, plugin_id)` [L498-L505]
+  - `get_export_destinations(self)` [L507-L517] — *Returns all ExportDestination objects contributed by currently enabled plugins.*
+  - `uninstall_plugin(self, plugin_id)` [L520-L628] — *Uninstalls and removes a plugin completely from the system.*
+  - `install_addon(self, package_path, enable, expected_sha256, load_ui)` [L630-L699] — *Installs a .rtvs-addon or .zip package into the user plugins directory.*
+  - `package_addon(cls, plugin_folder, output_zip)` [L702-L723] — *Zips a plugin directory into an .rtvs-addon file.*
 - **Functions**:
   - `is_valid_plugin_id(plugin_id)` [L27-L29] — *Validate that a plugin manifest ID is a safe single path segment / module identifier.*
   - `_safe_child_path(base_dir, child_name)` [L32-L43] — *Return resolved direct child path inside base_dir, or None if traversal/escape is detected.*
@@ -4461,7 +4461,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (883 lines)
-*Radio & TV Segmenter v3.12.34-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.35-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–882):
   - `render_transcript(self)` [L64-L486]
@@ -4657,7 +4657,7 @@
 *Update manager and GitHub release installer facade for Radio & TV Segmenter.*
 - **Public Exports (`__all__`)**: APP_DISPLAY_NAME, DEFAULT_GITHUB_REPO, INTERNAL_APP_ID, PROJECT_VERSION, get_app_data_dir, get_github_repo, get_update_channel, get_app_icon, parse_version_tuple, is_version_newer, is_version_older, format_byte_size, _is_trusted_download_url, _find_release_checksum, select_best_asset_for_platform, fetch_releases, fetch_latest_release, _write_update_log, launch_and_install, cleanup_old_installers, CheckUpdateWorker, DownloadUpdateWorker, CheckUpdateDialog, UpdaterMixin
 
-### `updater_core.py` (738 lines)
+### `updater_core.py` (782 lines)
 *Headless GitHub release metadata, semantic versioning, checksum verification,*
 - **Public Exports (`__all__`)**: APP_DISPLAY_NAME, DEFAULT_GITHUB_REPO, INTERNAL_APP_ID, PROJECT_VERSION, get_app_data_dir, get_github_repo, get_update_channel, parse_version_tuple, is_version_newer, is_version_older, format_byte_size, _is_trusted_download_url, _find_release_checksum, select_best_asset_for_platform, fetch_releases, fetch_latest_release, _write_update_log, launch_and_install, cleanup_old_installers
 - **Functions**:
@@ -4672,13 +4672,15 @@
   - `fetch_releases(repo, max_releases, channel)` [L279-L322] — *Query GitHub API for published releases, sorted semantically by version number.*
   - `fetch_latest_release(repo)` [L325-L330] — *Query GitHub API for the most recent release (backward-compatibility wrapper).*
   - `_write_update_log(msg, log_dir_override)` [L333-L343] — *Append timestamped message to the update helper log in LocalAppData.*
-  - `launch_and_install(file_path, parent)` [L346-L653]
-  - `cleanup_old_installers(max_to_keep, force_all)` [L656-L715] — *Clean up old downloaded application update installers from AppData/updates directory.*
+  - `_is_windows_store_python_stub(exe_path)` [L346-L361] — *Return True if *exe_path* points to a Microsoft Store WindowsApps python stub.*
+  - `_find_usable_python_executable()` [L364-L382] — *Locate a real Python interpreter (skipping Windows Store App Execution Alias stubs).*
+  - `launch_and_install(file_path, parent)` [L385-L697]
+  - `cleanup_old_installers(max_to_keep, force_all)` [L700-L759] — *Clean up old downloaded application update installers from AppData/updates directory.*
 
-### `updater_dialog.py` (805 lines)
+### `updater_dialog.py` (824 lines)
 *Qt UI dialog and main-window mixin for checking, downloading, and installing updates.*
 - **Public Exports (`__all__`)**: get_app_icon, CheckUpdateDialog, UpdaterMixin
-- **class `CheckUpdateDialog(QDialog)`** (lines 78–759):
+- **class `CheckUpdateDialog(QDialog)`** (lines 78–778):
   - `__init__(self, parent, auto_start)` [L79-L109]
   - `_build_ui(self)` [L111-L246]
   - `_on_channel_changed(self, index)` [L248-L255]
@@ -4698,13 +4700,13 @@
   - `_on_download_error(self, message)` [L562-L581]
   - `_install_and_restart(self)` [L583-L698]
   - `_open_github_release(self)` [L700-L702]
-  - `_cleanup_workers(self)` [L704-L747]
-  - `_handle_close(self)` [L749-L751]
-  - `reject(self)` [L753-L755]
-  - `closeEvent(self, event)` [L757-L759]
-- **class `UpdaterMixin`** (lines 765–798):
-  - `check_for_updates(self, interactive)` [L766-L772]
-  - `trigger_silent_update_check(self)` [L774-L798]
+  - `_cleanup_workers(self)` [L704-L766]
+  - `_handle_close(self)` [L768-L770]
+  - `reject(self)` [L772-L774]
+  - `closeEvent(self, event)` [L776-L778]
+- **class `UpdaterMixin`** (lines 784–817):
+  - `check_for_updates(self, interactive)` [L785-L791]
+  - `trigger_silent_update_check(self)` [L793-L817]
 
 ### `updater_workers.py` (194 lines)
 *Background QThread workers for GitHub release checking and installer downloads.*

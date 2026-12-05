@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.12.35-beta
+- **Wave 4B-2 — Frozen Plugin Loading & Windows Updater Runtime (`plugins/manager.py`, `updater_core.py`, `updater_dialog.py`, `diagnostics/system_runtime_tests.py`)**:
+  - **Frozen Bundled Plugin Package Registration (`plugins/manager.py`)**: Registered `sys.modules[f"plugins.{plugin_id}"]` (with `__path__`, `__package__`, and optional `__file__`) when loading bundled plugins from disk in frozen builds (`sys.frozen`), ensuring sibling submodule imports inside bundled plugins resolve reliably.
+  - **Windows `ShellExecuteW` 64-bit `HINSTANCE` & Store Stub Guard (`updater_core.py`)**: Configured `ShellExecuteW.argtypes` and `ShellExecuteW.restype = wintypes.HINSTANCE` (replacing broken `ctypes.cast(ret, c_void_p)`) in the detached Python update helper, and added `_is_windows_store_python_stub()` / `_find_usable_python_executable()` so frozen builds skip 0-byte `WindowsApps\python.exe` Microsoft Store stubs and fall back cleanly to the PowerShell/CMD detached helper.
+  - **Safe `DownloadUpdateWorker` Signal Disconnect on Cancel (`updater_dialog.py`)**: Disconnected `progress`, `finished`, and `error` slots from `DownloadUpdateWorker` before calling `cancel()` in `CheckUpdateDialog._cleanup_workers()`, and wired detached cleanup to both `finished` and `error` so cancelled downloads never fire stale error dialogs or leak references.
+
 ## v3.12.34-beta
 - **Bilingual English / Spanish (`en` / `es`) User Guides, Centralized UI Localization & Permanent Parity Guardrails (`docs/guides/es/*.md`, `docs/README.md`, `embedded_guides.py`, `scripts/sync_embedded_guides.py`, `user_guide_dialog.py`, `ui_i18n.py`, `media_batch.py`, `preferences_dialog.py`, `export_dialogs.py`, `ui_dialog_launchers.py`, `model_management.py`, `playback_preferences.py`, `installer/build_tools/config.py`, `scripts/layout_audit.py`, `AGENTS.md`, `diagnostics/editor_guides_and_daw_tests.py`)**:
   - **Complete Spanish User Guides & Offline Fallbacks**: Translated all 7 user guides into `docs/guides/es/*.md` (preserving all real screenshots via `../../images/...` and local cross-links), indexed them in `docs/README.md`, added `scripts/sync_embedded_guides.py`, and updated `embedded_guides.py` with `EMBEDDED_GUIDES_ES` and `get_embedded_guide(guide_id, lang="en")` with automatic English fallback.

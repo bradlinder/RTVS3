@@ -734,14 +734,33 @@ class CheckUpdateDialog(QDialog):
 
         dl_worker = getattr(self, "download_worker", None)
         if dl_worker is not None:
+            for sig_name, slot in (
+                ("progress", self._on_download_progress),
+                ("finished", self._on_download_finished),
+                ("error", self._on_download_error),
+            ):
+                sig = getattr(dl_worker, sig_name, None)
+                if sig is not None:
+                    try:
+                        sig.disconnect(slot)
+                    except Exception:
+                        pass
             try:
                 if dl_worker.isRunning():
                     dl_worker.cancel()
                     if not dl_worker.wait(2000):
                         dl_worker.setParent(None)
                         _DETACHED_UPDATE_WORKERS.add(dl_worker)
-                        dl_worker.finished.connect(lambda w=dl_worker: _DETACHED_UPDATE_WORKERS.discard(w))
-                        dl_worker.finished.connect(dl_worker.deleteLater)
+
+                        def _release_detached_dl(*_args, w=dl_worker):
+                            _DETACHED_UPDATE_WORKERS.discard(w)
+                            try:
+                                w.deleteLater()
+                            except RuntimeError:
+                                pass
+
+                        dl_worker.finished.connect(_release_detached_dl)
+                        dl_worker.error.connect(_release_detached_dl)
             except RuntimeError:
                 pass
             self.download_worker = None

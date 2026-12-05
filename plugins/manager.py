@@ -437,8 +437,11 @@ class PluginManager:
             if py_file and py_file.exists():
                 try:
                     user_root = self.get_user_plugins_dir().resolve()
+                    bundled_root = self.get_bundled_plugins_dir().resolve()
                     folder_res = folder.resolve()
-                    if folder_res.parent == user_root:
+                    is_user_plugin = folder_res.parent == user_root
+                    is_frozen_bundled = bool(getattr(sys, "frozen", False)) and folder_res.parent == bundled_root
+                    if is_user_plugin or is_frozen_bundled:
                         pkg_prefix = f"plugins.{plugin_id}"
                         for m_name in [k for k in list(sys.modules) if k == pkg_prefix or k.startswith(pkg_prefix + ".")]:
                             m_file = getattr(sys.modules.get(m_name), "__file__", None)
@@ -450,6 +453,7 @@ class PluginManager:
                             else:
                                 sys.modules.pop(m_name, None)
                         pkg_stub = types.ModuleType(pkg_prefix)
+                        pkg_stub.__package__ = pkg_prefix
                         pkg_stub.__path__ = [str(folder_res)]
                         init_py = folder_res / "__init__.py"
                         if init_py.is_file():

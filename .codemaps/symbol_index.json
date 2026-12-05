@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-05 13:40:10",
+  "generated_at": "2026-12-05 10:41:58",
   "total_files": 244,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 770,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.34-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.35-beta",
       "exports": null,
       "classes": [
         {
@@ -6776,7 +6776,7 @@
     },
     "diagnostics/editor_guides_and_daw_tests.py": {
       "path": "diagnostics/editor_guides_and_daw_tests.py",
-      "lines": 611,
+      "lines": 631,
       "summary": "Find-replace, user guides viewer, and REAPER DAW companion diagnostic tests.",
       "exports": null,
       "classes": [
@@ -6784,7 +6784,7 @@
           "name": "DiagnosticEditorGuidesAndDawTestsMixin",
           "bases": [],
           "start_line": 13,
-          "end_line": 611,
+          "end_line": 631,
           "doc": "",
           "methods": [
             {
@@ -6805,14 +6805,14 @@
               "name": "_test_bilingual_en_es_user_guides_and_ui_localization",
               "sig": "_test_bilingual_en_es_user_guides_and_ui_localization(self, item)",
               "start_line": 303,
-              "end_line": 401,
+              "end_line": 421,
               "doc": "Validates EN/ES user guide parity, image links, embedded fallbacks, reader switching,"
             },
             {
               "name": "_test_reaper_daw_companion_and_universal_clipboard_pipeline",
               "sig": "_test_reaper_daw_companion_and_universal_clipboard_pipeline(self, item)",
-              "start_line": 403,
-              "end_line": 611,
+              "start_line": 423,
+              "end_line": 631,
               "doc": "Validates REAPER DAW clip cue JSON schema, sidecar emission, Lua script syntax,"
             }
           ]
@@ -7100,7 +7100,7 @@
     },
     "diagnostics/system_runtime_tests.py": {
       "path": "diagnostics/system_runtime_tests.py",
-      "lines": 476,
+      "lines": 584,
       "summary": "System runtime, updater, theme, packaging, roadmap, and modularity diagnostic tests.",
       "exports": null,
       "classes": [
@@ -7108,70 +7108,70 @@
           "name": "DiagnosticSystemRuntimeTestsMixin",
           "bases": [],
           "start_line": 14,
-          "end_line": 476,
+          "end_line": 584,
           "doc": "",
           "methods": [
             {
               "name": "_test_windows_detached_update_helper_architecture",
               "sig": "_test_windows_detached_update_helper_architecture(self, item)",
               "start_line": 15,
-              "end_line": 128,
+              "end_line": 236,
               "doc": "Validates update helper architecture: helper script generation, exit polling, and logging."
             },
             {
               "name": "_test_multiprocessing_freeze_support_and_spawn_intercept",
               "sig": "_test_multiprocessing_freeze_support_and_spawn_intercept(self, item)",
-              "start_line": 130,
-              "end_line": 151,
+              "start_line": 238,
+              "end_line": 259,
               "doc": "Validates that frozen process spawn intercepts -c invocations from resource_tracker and multiprocessing."
             },
             {
               "name": "_resolve_worker_cmd",
               "sig": "_resolve_worker_cmd(self)",
-              "start_line": 153,
-              "end_line": 167,
+              "start_line": 261,
+              "end_line": 275,
               "doc": "Resolves the executable and arguments to launch the AI background worker."
             },
             {
               "name": "_test_ai_worker_subprocess_execution_and_ipc_handshake",
               "sig": "_test_ai_worker_subprocess_execution_and_ipc_handshake(self, item)",
-              "start_line": 169,
-              "end_line": 235,
+              "start_line": 277,
+              "end_line": 343,
               "doc": "Spawns the AI worker binary in an isolated subprocess, verifying IPC hello handshake and self-test."
             },
             {
               "name": "_test_frozen_subprocess_multiprocessing_spawn_protocol",
               "sig": "_test_frozen_subprocess_multiprocessing_spawn_protocol(self, item)",
-              "start_line": 237,
-              "end_line": 275,
+              "start_line": 345,
+              "end_line": 383,
               "doc": "Spawns the AI worker executable with Python -c to verify multiprocessing resource tracker interception."
             },
             {
               "name": "_test_option_c_muted_silver_fog_light_theme_and_dark_mode_clipboard_formatting",
               "sig": "_test_option_c_muted_silver_fog_light_theme_and_dark_mode_clipboard_formatting(self, item)",
-              "start_line": 277,
-              "end_line": 330,
+              "start_line": 385,
+              "end_line": 438,
               "doc": "Validates Option C muted low-contrast silver/fog palette and dark-mode clipboard rich styling."
             },
             {
               "name": "_test_windows_ci_build_and_packaging_optimization_invariants",
               "sig": "_test_windows_ci_build_and_packaging_optimization_invariants(self, item)",
-              "start_line": 332,
-              "end_line": 364,
+              "start_line": 440,
+              "end_line": 472,
               "doc": "Validates Inno Setup compression parameters, Stage 3 PyInstaller optimizations, and CI settings."
             },
             {
               "name": "_test_roadmap_n_1_sliding_window_and_status_integrity",
               "sig": "_test_roadmap_n_1_sliding_window_and_status_integrity(self, item)",
-              "start_line": 366,
-              "end_line": 385,
+              "start_line": 474,
+              "end_line": 493,
               "doc": "Validates roadmap.txt N-1 sliding window retention, status indicator syntax, and version sync."
             },
             {
               "name": "_test_source_file_modularity_and_1000_line_budget_invariant",
               "sig": "_test_source_file_modularity_and_1000_line_budget_invariant(self, item)",
-              "start_line": 387,
-              "end_line": 476,
+              "start_line": 495,
+              "end_line": 584,
               "doc": "Validates that recently decomposed modules adhere to the 1,000-line modular budget,"
             }
           ]
@@ -11565,7 +11565,7 @@
     },
     "plugins/manager.py": {
       "path": "plugins/manager.py",
-      "lines": 738,
+      "lines": 742,
       "summary": "Radio & TV Segmenter \u2014 Plugin Manager and Discovery Engine.",
       "exports": [
         "PluginManager",
@@ -11582,7 +11582,7 @@
           "name": "PluginManager",
           "bases": [],
           "start_line": 92,
-          "end_line": 719,
+          "end_line": 723,
           "doc": "Manages discovery, lifecycle, settings, and GUI injection of plugins.",
           "methods": [
             {
@@ -11680,42 +11680,42 @@
               "name": "load_plugin",
               "sig": "load_plugin(self, plugin_id)",
               "start_line": 412,
-              "end_line": 492,
+              "end_line": 496,
               "doc": ""
             },
             {
               "name": "unload_plugin",
               "sig": "unload_plugin(self, plugin_id)",
-              "start_line": 494,
-              "end_line": 501,
+              "start_line": 498,
+              "end_line": 505,
               "doc": ""
             },
             {
               "name": "get_export_destinations",
               "sig": "get_export_destinations(self)",
-              "start_line": 503,
-              "end_line": 513,
+              "start_line": 507,
+              "end_line": 517,
               "doc": "Returns all ExportDestination objects contributed by currently enabled plugins."
             },
             {
               "name": "uninstall_plugin",
               "sig": "uninstall_plugin(self, plugin_id)",
-              "start_line": 516,
-              "end_line": 624,
+              "start_line": 520,
+              "end_line": 628,
               "doc": "Uninstalls and removes a plugin completely from the system."
             },
             {
               "name": "install_addon",
               "sig": "install_addon(self, package_path, enable, expected_sha256, load_ui)",
-              "start_line": 626,
-              "end_line": 695,
+              "start_line": 630,
+              "end_line": 699,
               "doc": "Installs a .rtvs-addon or .zip package into the user plugins directory."
             },
             {
               "name": "package_addon",
               "sig": "package_addon(cls, plugin_folder, output_zip)",
-              "start_line": 698,
-              "end_line": 719,
+              "start_line": 702,
+              "end_line": 723,
               "doc": "Zips a plugin directory into an .rtvs-addon file."
             }
           ]
@@ -25817,7 +25817,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.12.34-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.35-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -27041,7 +27041,7 @@
     },
     "updater_core.py": {
       "path": "updater_core.py",
-      "lines": 738,
+      "lines": 782,
       "summary": "Headless GitHub release metadata, semantic versioning, checksum verification,",
       "exports": [
         "APP_DISPLAY_NAME",
@@ -27144,24 +27144,38 @@
           "doc": "Append timestamped message to the update helper log in LocalAppData."
         },
         {
+          "name": "_is_windows_store_python_stub",
+          "sig": "_is_windows_store_python_stub(exe_path)",
+          "start_line": 346,
+          "end_line": 361,
+          "doc": "Return True if *exe_path* points to a Microsoft Store WindowsApps python stub."
+        },
+        {
+          "name": "_find_usable_python_executable",
+          "sig": "_find_usable_python_executable()",
+          "start_line": 364,
+          "end_line": 382,
+          "doc": "Locate a real Python interpreter (skipping Windows Store App Execution Alias stubs)."
+        },
+        {
           "name": "launch_and_install",
           "sig": "launch_and_install(file_path, parent)",
-          "start_line": 346,
-          "end_line": 653,
+          "start_line": 385,
+          "end_line": 697,
           "doc": ""
         },
         {
           "name": "cleanup_old_installers",
           "sig": "cleanup_old_installers(max_to_keep, force_all)",
-          "start_line": 656,
-          "end_line": 715,
+          "start_line": 700,
+          "end_line": 759,
           "doc": "Clean up old downloaded application update installers from AppData/updates directory."
         }
       ]
     },
     "updater_dialog.py": {
       "path": "updater_dialog.py",
-      "lines": 805,
+      "lines": 824,
       "summary": "Qt UI dialog and main-window mixin for checking, downloading, and installing updates.",
       "exports": [
         "get_app_icon",
@@ -27175,7 +27189,7 @@
             "QDialog"
           ],
           "start_line": 78,
-          "end_line": 759,
+          "end_line": 778,
           "doc": "",
           "methods": [
             {
@@ -27315,28 +27329,28 @@
               "name": "_cleanup_workers",
               "sig": "_cleanup_workers(self)",
               "start_line": 704,
-              "end_line": 747,
+              "end_line": 766,
               "doc": ""
             },
             {
               "name": "_handle_close",
               "sig": "_handle_close(self)",
-              "start_line": 749,
-              "end_line": 751,
+              "start_line": 768,
+              "end_line": 770,
               "doc": ""
             },
             {
               "name": "reject",
               "sig": "reject(self)",
-              "start_line": 753,
-              "end_line": 755,
+              "start_line": 772,
+              "end_line": 774,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 757,
-              "end_line": 759,
+              "start_line": 776,
+              "end_line": 778,
               "doc": ""
             }
           ]
@@ -27344,22 +27358,22 @@
         {
           "name": "UpdaterMixin",
           "bases": [],
-          "start_line": 765,
-          "end_line": 798,
+          "start_line": 784,
+          "end_line": 817,
           "doc": "",
           "methods": [
             {
               "name": "check_for_updates",
               "sig": "check_for_updates(self, interactive)",
-              "start_line": 766,
-              "end_line": 772,
+              "start_line": 785,
+              "end_line": 791,
               "doc": ""
             },
             {
               "name": "trigger_silent_update_check",
               "sig": "trigger_silent_update_check(self)",
-              "start_line": 774,
-              "end_line": 798,
+              "start_line": 793,
+              "end_line": 817,
               "doc": ""
             }
           ]

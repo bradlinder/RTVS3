@@ -56,11 +56,31 @@ class DiagnosticSystemRuntimeTestsMixin:
                     log_path = Path(tmp_dir) / "update.log"
                     code_str = eval('(' + m.group(1) + ')')
                     compile(code_str, '<rtvs_update_helper.py>', 'exec')
+                    assert "ShellExecuteW.restype = wintypes.HINSTANCE" in code_str, (
+                        "ShellExecuteW must set restype = wintypes.HINSTANCE"
+                    )
+                    assert "ctypes.cast(ret" not in code_str, (
+                        "ShellExecuteW must not use ctypes.cast(ret, c_void_p) on return value"
+                    )
 
             # Verify Milestone 3.1a modular decomposition & facade identity parity
             import updater_core
             import updater_workers
             import updater_dialog
+
+            # Wave 4B-2: Windows Store WindowsApps python stub detection
+            assert updater_core._is_windows_store_python_stub(
+                r"C:\Users\demo\AppData\Local\Microsoft\WindowsApps\python.exe"
+            ), "WindowsApps python.exe stub must be rejected"
+            assert updater_core._is_windows_store_python_stub(
+                r"C:\Users\demo\AppData\Local\Microsoft\WindowsApps\pythonw.exe"
+            ), "WindowsApps pythonw.exe stub must be rejected"
+            zero_py = Path(tmp_dir) / "zero_python.exe"
+            zero_py.write_bytes(b"")
+            assert updater_core._is_windows_store_python_stub(zero_py), "0-byte python stub must be rejected"
+            real_py = Path(tmp_dir) / "real_python.exe"
+            real_py.write_bytes(b"MZ_REAL_PYTHON")
+            assert not updater_core._is_windows_store_python_stub(real_py), "Non-empty python.exe must be accepted"
 
             assert updater.launch_and_install is updater_core.launch_and_install
             assert updater.cleanup_old_installers is updater_core.cleanup_old_installers
@@ -77,6 +97,43 @@ class DiagnosticSystemRuntimeTestsMixin:
             assert dlg.repo
             assert dlg.action_btn is not None
             assert dlg._display_release is not None
+
+            # Wave 4B-2: DownloadUpdateWorker signals must be disconnected on cancel/cleanup
+            from PySide6.QtCore import QObject, Signal
+
+            class _FakeDownloadWorker(QObject):
+                progress = Signal(int, int, int, str)
+                finished = Signal(str)
+                error = Signal(str)
+
+                def __init__(self):
+                    super().__init__()
+                    self.cancelled = False
+
+                def isRunning(self):
+                    return True
+
+                def cancel(self):
+                    self.cancelled = True
+
+                def wait(self, _ms=0):
+                    return True
+
+            fake_dl = _FakeDownloadWorker()
+            err_hits = []
+            fin_hits = []
+            dlg._on_download_error = lambda msg: err_hits.append(msg)
+            dlg._on_download_finished = lambda p: fin_hits.append(p)
+            fake_dl.progress.connect(dlg._on_download_progress)
+            fake_dl.finished.connect(dlg._on_download_finished)
+            fake_dl.error.connect(dlg._on_download_error)
+            dlg.download_worker = fake_dl
+            dlg._cleanup_workers()
+            assert fake_dl.cancelled, "_cleanup_workers did not cancel running DownloadUpdateWorker"
+            assert dlg.download_worker is None
+            fake_dl.error.emit("Download cancelled by user.")
+            fake_dl.finished.emit(str(tmp_installer))
+            assert not err_hits and not fin_hits, "Disconnected DownloadUpdateWorker signals still fired after cancel"
             dlg.close()
 
             # Phase 1 Security & Reliability Regression Checks
@@ -107,6 +164,57 @@ class DiagnosticSystemRuntimeTestsMixin:
             except ValueError:
                 id_rejected = True
             assert id_rejected, "PluginManager.install_addon did not reject traversal manifest.id"
+
+            # Wave 4B-2: Frozen bundled plugin must register sys.modules[f"plugins.{plugin_id}"]
+            bundled_root = Path(tmp_dir) / "bundled_plugins"
+            test_pid = "wave4b2_frozen_probe"
+            pdir = bundled_root / test_pid
+            pdir.mkdir(parents=True, exist_ok=True)
+            (pdir / "manifest.json").write_text(
+                json.dumps({
+                    "id": test_pid,
+                    "name": "Wave 4B-2 Probe",
+                    "version": "1.0.0",
+                    "entry_point": "plugin:ProbePlugin",
+                }),
+                encoding="utf-8",
+            )
+            (pdir / "subhelper.py").write_text("MAGIC_VAL = 42\n", encoding="utf-8")
+            (pdir / "plugin.py").write_text(
+                "from plugins.base import BasePlugin\n"
+                f"from plugins.{test_pid}.subhelper import MAGIC_VAL\n"
+                "class ProbePlugin(BasePlugin):\n"
+                "    magic = MAGIC_VAL\n"
+                "    def on_load(self):\n"
+                "        return self.magic == 42\n",
+                encoding="utf-8",
+            )
+            pm_frozen = PluginManager(app=None)
+            pm_frozen.get_bundled_plugins_dir = lambda: bundled_root
+            pm_frozen.get_user_plugins_dir = lambda: Path(tmp_dir) / "empty_user_plugins"
+            had_frozen = hasattr(sys, "frozen")
+            prev_frozen = getattr(sys, "frozen", False)
+            try:
+                sys.frozen = True
+                pm_frozen.discover_plugins()
+                inst = pm_frozen.load_plugin(test_pid)
+                assert inst is not None and getattr(inst, "magic", None) == 42, (
+                    "Frozen bundled plugin failed to import sibling via plugins.<plugin_id>"
+                )
+                assert f"plugins.{test_pid}" in sys.modules, (
+                    "Frozen bundled plugin did not register sys.modules['plugins.<plugin_id>']"
+                )
+            finally:
+                if had_frozen:
+                    sys.frozen = prev_frozen
+                else:
+                    try:
+                        delattr(sys, "frozen")
+                    except AttributeError:
+                        pass
+                for k in list(sys.modules):
+                    if k == f"plugins.{test_pid}" or k.startswith(f"plugins.{test_pid}.") or k == f"rtvs_plugin_{test_pid}":
+                        sys.modules.pop(k, None)
 
             # Source-mode checks: headless core/workers isolation & PyInstaller HIDDEN_IMPORTS
             for headless_mod_name in ("updater_core.py", "updater_workers.py"):
