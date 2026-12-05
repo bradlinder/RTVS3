@@ -1,0 +1,497 @@
+"""Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.
+
+This module strictly translates desktop UI chrome (menus, toolbars, buttons, tabs,
+labels, group boxes, placeholders, and dialog titles). It is intentionally decoupled
+from transcription source language and default translation direction preferences.
+"""
+from __future__ import annotations
+
+from typing import Any, Dict, Optional
+
+# Strictly 1-to-1 collision-free EN -> ES UI string catalog so EN <-> ES switching
+# round-trips losslessly across live windows and dialogs.
+EN_TO_ES: Dict[str, str] = {
+    # --- Top-Level Menus & Submenus (ui_menus.py) ---
+    "&File": "&Archivo",
+    "&Edit": "&Editar",
+    "&View": "&Ver",
+    "&Tools": "&Herramientas",
+    "&Settings": "&Configuración",
+    "&Help": "&Ayuda",
+    "&New Project": "&Nuevo proyecto",
+    "New &Window": "Nueva &ventana",
+    "Open &Remote Episode": "Abrir episodio &remoto",
+    "Recent Projects": "Proyectos recientes",
+    "Publishing && Plugins": "Publicación y complementos",
+    "&Timeline": "&Línea de tiempo",
+    "T&ranscript": "T&ranscripción",
+    "&Theme": "&Tema",
+    "&Language Display": "Idioma de &visualización",
+    "&Voice Profile Tools": "Herramientas de perfil de &voz",
+    "&Language / Idioma": "&Idioma / Language",
+    "Insert Silence Here": "Insertar silencio aquí",
+    "Target Loudness": "Sonoridad objetivo",
+
+    # --- File Menu Actions ---
+    "&Standard Project": "Proyecto &estándar",
+    "&Open Media...": "&Abrir medio...",
+    "Open &Document...": "Abrir &documento...",
+    "Open &Project...": "Abrir &proyecto...",
+    "&Load Project...": "&Cargar proyecto...",
+    "&Save Project": "&Guardar proyecto",
+    "Save Project &As...": "Guardar proyecto &como...",
+    "Save &As...": "Guardar &como...",
+    "&Close Project": "&Cerrar proyecto",
+    "Export &Project Archive (.zip)...": "Exportar archivo de &proyecto (.zip)...",
+    "&Export...": "&Exportar...",
+    "Copy &YouTube Chapters to Clipboard": "Copiar capítulos de &YouTube al portapapeles",
+    "Re-download Archived Source Media...": "Volver a descargar medio de origen archivado...",
+    "No Recent Projects": "Sin proyectos recientes",
+    "E&xit": "&Salir",
+
+    # --- Edit Menu Actions ---
+    "&Undo": "&Deshacer",
+    "&Redo": "&Rehacer",
+    "&Copy": "&Copiar",
+    "&Find and Replace...": "&Buscar y reemplazar...",
+    "Find and Replace...": "Buscar y reemplazar...",
+    "Find &Next": "Buscar &siguiente",
+    "Find &Previous": "Buscar &anterior",
+    "&Replace...": "&Reemplazar...",
+    "&Deselect All": "&Deseleccionar todo",
+    "Add / Edit &Comment...": "Añadir / editar &comentario...",
+    "Clear / &Purge Project Data...": "Limpiar / &purgar datos del proyecto...",
+
+    # --- View Menu Actions ---
+    "&Timeline Panel": "Panel de &línea de tiempo",
+    "&Transcript Panel": "Panel de &transcripción",
+    "&Activity History Panel": "Panel de &historial de actividad",
+    "&Comments Sidebar Panel": "Panel lateral de &comentarios",
+    "&Video Preview Window": "Ventana de &vista previa de video",
+    "Show &Waveform": "Mostrar forma de &onda",
+    "Show Video &Thumbnails": "Mostrar &miniaturas de video",
+    "Configure Audio &Fades...": "Configurar &fundidos de audio...",
+    "&Edit Transcript Mode": "Modo de &edición de transcripción",
+    "Show &Speaker Labels": "Mostrar etiquetas de &locutores",
+    "Show T&imestamps": "Mostrar &marcas de tiempo",
+    "Show &Milliseconds in Timestamps": "Mostrar &milisegundos en marcas de tiempo",
+    "Colorize Speaker &Labels": "Colorear &etiquetas de locutores",
+    "Show &Comment Highlights": "Mostrar resaltados de &comentarios",
+    "&Auto-Scroll During Playback": "&Desplazamiento automático durante reproducción",
+    "Follow Play&head (Auto-Scroll)": "Seguir &cabezal (desplazamiento automático)",
+    "Show Silence &Markers": "Mostrar &marcadores de silencio",
+    "Show Long-&Pause Indicators": "Mostrar indicadores de &pausas largas",
+    "Show &Deleted Cuts (Strikethrough)": "Mostrar cortes &eliminados (tachado)",
+    "&Dark": "&Oscuro",
+    "&Light": "&Claro",
+    "&High Contrast": "&Alto contraste",
+    "English (Original)": "Inglés (Original)",
+    "Español (Translation)": "Español (Traducción)",
+    "Bilingual (Split View)": "Bilingüe (Vista dividida)",
+
+    # --- Tools Menu Actions ---
+    "&Transcribe Audio...": "&Transcribir audio...",
+    "&Transcribe": "&Transcribir",
+    "&Detect Speakers...": "&Detectar locutores...",
+    "&Detect Speakers": "&Detectar locutores",
+    "&Detect Stories": "&Detectar historias",
+    "&Translate...": "&Traducir...",
+    "&Translate Transcript...": "&Traducir transcripción...",
+    "Transcribe && Detect &Speakers...": "Transcribir y detectar &locutores...",
+    "&Multi-Stage Processing...": "Procesamiento &multietapa...",
+    "&Teach / Match Voice Across Project...": "&Enseñar / coincidir voz en el proyecto...",
+    "&Set as Reference Profile for New Speaker...": "&Establecer como perfil de referencia para nuevo locutor...",
+    "&Refine Rapid Dialog Turns (A/B Classifier)...": "&Refinar turnos de diálogo rápido (Clasificador A/B)...",
+    "&Manage Speakers && Detection Clusters...": "&Administrar locutores y grupos de detección...",
+    "&Manage Voice Profiles...": "Administrar perfiles de &voz...",
+    "&Batch Processing...": "Procesamiento por &lotes...",
+    "Batch Processing...": "Procesamiento por lotes...",
+    "&Regenerate Waveform": "&Regenerar forma de onda",
+    "Regenerate Video &Thumbnails": "Regenerar minia&turas de video",
+    "&Clear Temporary Cache...": "&Limpiar caché temporal...",
+    "Clear &Temporary Cache...": "Limpiar caché &temporal...",
+    "Manage Cached Remote &Media...": "Administrar &medios remotos en caché...",
+    "&Normalize Audio Loudness...": "&Normalizar sonoridad de audio...",
+    "&Manage Plugins && Add-ons...": "Administrar &complementos y extensiones...",
+    "ID3 &Tag Editor...": "Editor de &etiquetas ID3...",
+
+    # --- Settings Menu Actions ---
+    "&Preferences...": "&Preferencias...",
+    "Customize &Keyboard Shortcuts...": "Personalizar &atajos de teclado...",
+    "&Manage AI Models...": "Administrar &modelos de IA...",
+    "Manage Models...": "Administrar modelos...",
+    "&GPU Acceleration Settings...": "Configuración de aceleración &GPU...",
+    "&Glossary && Custom Vocabulary...": "&Glosario y vocabulario personalizado...",
+    "Custom Vocabulary / Glossary...": "Vocabulario personalizado / glosario...",
+    "&Backup && Restore Settings...": "&Respaldar y restaurar configuración...",
+    "&Restore System Defaults...": "&Restaurar valores predeterminados del sistema...",
+
+    # --- Help Menu Actions ---
+    "&Keyboard Shortcuts": "&Atajos de teclado",
+    "&User Guides && Documentation...": "&Guías de usuario y documentación...",
+    "Check for &Updates...": "Buscar &actualizaciones...",
+    "&About Radio && TV Segmenter": "&Acerca de Radio && TV Segmenter",
+    "Open &Diagnostic Log Folder": "Abrir carpeta de &registros de diagnóstico",
+    "&Run Diagnostic Test Bench...": "Ejecutar banco de &pruebas de diagnóstico...",
+    "Run &Feature && Performance Benchmark...": "Ejecutar prueba de &rendimiento y funciones...",
+    "&Third-Party Licenses": "&Licencias de terceros",
+
+    # --- Main Workspace Panels, Buttons, Labels & Formatting ---
+    "Video Preview": "Vista previa de video",
+    "Timeline": "Línea de tiempo",
+    "Transcript": "Transcripción",
+    "Stories": "Historias",
+    "Activity Log": "Registro de actividad",
+    "Run Processing…": "Ejecutar procesamiento…",
+    "Speaker Labels": "Etiquetas de locutores",
+    "Timestamps": "Marcas de tiempo",
+    "Language": "Idioma",
+    "English": "Inglés",
+    "Spanish": "Español",
+    "English (Translated)": "Inglés (Traducido)",
+    "Spanish (Translated)": "Español (Traducido)",
+    "Search:": "Buscar:",
+    "View:": "Vista:",
+    "Translate…": "Traducir…",
+    "Edit Transcript": "Editar transcripción",
+    "Export Transcript": "Exportar transcripción",
+    "Start:": "Inicio:",
+    "End:": "Fin:",
+    "Title:": "Título:",
+    "Range:": "Rango:",
+    "Set Story Start": "Fijar inicio de historia",
+    "Set Story End": "Fijar fin de historia",
+    "Add Story": "Agregar historia",
+    "Split Story": "Dividir historia",
+    "Merge Stories": "Combinar historias",
+    "Delete Story": "Eliminar historia",
+    "Update Selected Story": "Actualizar historia seleccionada",
+    "Delete Selected Story": "Eliminar historia seleccionada",
+    "Cancel Process": "Cancelar proceso",
+    "Export Activity Log": "Exportar registro de actividad",
+    "Clear Log": "Borrar registro",
+    "Speaker Sensitivity": "Sensibilidad de locutores",
+    "▶ Play": "▶ Reproducir",
+    "❚❚ Pause": "❚❚ Pausa",
+    "■ Stop": "■ Detener",
+    "Bold Text": "Texto en negrita",
+    "Italic Text": "Texto en cursiva",
+    "Underline Text": "Texto subrayado",
+    "Strikethrough Text": "Texto tachado",
+    "Highlight Text": "Resaltar texto",
+    "Clear Text Formatting": "Quitar formato de texto",
+    "Split Speaker Block": "Dividir bloque de locutor",
+
+    # --- Story Builder Workspace Controls (assembly/canvas_widget.py) ---
+    "Source Bin": "Bandeja de fuentes",
+    "Add Source Project...": "Añadir proyecto fuente...",
+    "Import Marked Segments": "Importar segmentos marcados",
+    "Import Full Transcript": "Importar transcripción completa",
+    "Open Source Project in New Window": "Abrir proyecto fuente en nueva ventana",
+    "Remove from Source Bin": "Quitar de la bandeja de fuentes",
+    "Open Source": "Abrir fuente",
+    "Relink Media...": "Revincular medio...",
+    "Paste Clip": "Pegar clip",
+    "Play Preview": "Reproducir vista previa",
+    "Play Clip": "Reproducir clip",
+    "Stop": "Detener",
+    "Audition Edit": "Audicionar edición",
+    "Audio Polish": "Pulido de audio",
+    "Cut Selection": "Cortar selección",
+    "Delete Clip": "Eliminar clip",
+    "Split": "Dividir",
+    "Trim Audio...": "Recortar audio...",
+    "Display": "Visualización",
+    "Highlight": "Resaltar",
+    "Clear Highlight": "Quitar resaltado",
+    "Undo": "Deshacer",
+    "Redo": "Rehacer",
+    "Rename...": "Renombrar...",
+    "Export...": "Exportar...",
+    "Show Silence Markers": "Mostrar marcadores de silencio",
+    "Show Long-Pause Indicators": "Mostrar indicadores de pausas largas",
+    "Show Deleted Cuts (Strikethrough)": "Mostrar cortes eliminados (tachado)",
+    "Show Source Times": "Mostrar tiempos de origen",
+    "Follow Playhead (Ctrl+F12)": "Seguir cabezal (Ctrl+F12)",
+    "Comments Sidebar (Ctrl+Alt+C)": "Panel de comentarios (Ctrl+Alt+C)",
+    "Shorten All Long Pauses...": "Acortar todas las pausas largas...",
+    "Heal Split with Previous Clip": "Unir división con clip anterior",
+    "Heal Split with Next Clip": "Unir división con clip siguiente",
+    "Capture Room Tone Sample Here": "Capturar muestra de tono de sala aquí",
+    "Use Room Tone Fill for Pauses": "Usar relleno de tono de sala para pausas",
+    "Clear Room Tone Sample": "Limpiar muestra de tono de sala",
+    "Preview Target LUFS Leveling": "Previsualizar nivelación LUFS objetivo",
+    "Re-Measure Clip Loudness (EBU R128)": "Volver a medir sonoridad de clips (EBU R128)",
+    "Custom...": "Personalizado...",
+
+    # --- Preferences Dialog Categories & Buttons ---
+    "General": "General",
+    "Keyboard Shortcuts": "Atajos de teclado",
+    "Audio Settings": "Configuración de audio",
+    "Updates & GitHub": "Actualizaciones y GitHub",
+    "AI Models": "Modelos de IA",
+    "GPU Acceleration": "Aceleración GPU",
+    "Playback & Timeline": "Reproducción y línea de tiempo",
+    "Story Builder": "Constructor de notas",
+    "External Audio & Video Editors": "Editores externos de audio y video",
+    "Detection": "Detección",
+    "Batch Processing": "Procesamiento por lotes",
+    "Cleanup Data": "Limpieza de datos",
+    "Pin on Top": "Fijar arriba",
+    "Restore Category Defaults": "Restaurar valores de categoría",
+    "Restore System Defaults…": "Restaurar valores del sistema…",
+    "Save as Custom Defaults": "Guardar como valores personalizados",
+    "Save Preferences": "Guardar preferencias",
+
+    # --- Unified Export Dialog ---
+    "Export": "Exportar",
+    "Export Destination": "Destino de exportación",
+    "Export Scope": "Alcance de exportación",
+    "Items to Export:": "Elementos a exportar:",
+    "Select All": "Seleccionar todo",
+    "Clear": "Limpiar",
+    "Browse...": "Examinar...",
+    "Cancel": "Cancelar",
+    "Close": "Cerrar",
+    "Apply": "Aplicar",
+    "Delete": "Eliminar",
+    "Remove": "Quitar",
+    "Save": "Guardar",
+    "Copy Chapters": "Copiar capítulos",
+    "Edit ID3 Tags": "Editar etiquetas ID3",
+    "Export Files...": "Exportar archivos...",
+    "Save Options as Default": "Guardar opciones por defecto",
+    "Sync Transcript": "Sincronizar transcripción",
+    "⇅ Reorder…": "⇅ Reordenar…",
+    "▾ Collapse All": "▾ Contraer todo",
+    "Local Files (Media & Transcripts)": "Archivos locales (Medios y transcripciones)",
+    "WordPress Draft Post": "Borrador de WordPress",
+    "Timeline & DAW Interchange": "Intercambio de línea de tiempo y DAW",
+    "YouTube Video Publisher": "Publicador de video de YouTube",
+    "Text transcript (.txt)": "Transcripción de texto (.txt)",
+    "Word document (.docx)": "Documento de Word (.docx)",
+    "PDF document (.pdf)": "Documento PDF (.pdf)",
+    "SubRip subtitles (.srt)": "Subtítulos SubRip (.srt)",
+    "WebVTT subtitles (.vtt)": "Subtítulos WebVTT (.vtt)",
+    "Tracklist / YouTube Chapters (.txt)": "Lista de pistas / Capítulos de YouTube (.txt)",
+    "Include Speaker Labels": "Incluir etiquetas de locutores",
+    "Include Timestamps": "Incluir marcas de tiempo",
+    "Show Milliseconds in Timestamps": "Mostrar milisegundos en marcas de tiempo",
+    "Colorize Speaker Labels": "Colorear etiquetas de locutores",
+    "Include Comments": "Incluir comentarios",
+    "Include Comment Highlights": "Incluir resaltados de comentarios",
+    "Embed MP3 Chapters": "Incrustar capítulos MP3",
+    "Apply audio fade-in & fade-out": "Aplicar fundidos de entrada y salida",
+    "Apply audio fade-in & fade-out to timeline clips": "Aplicar fundidos a los clips de la línea de tiempo",
+    "Apply speaker color coding to items and markers": "Aplicar color de locutor a ítems y marcadores",
+    "Include Take Markers on timeline clips": "Incluir marcadores de toma en los clips",
+    "Include formatted transcript as Item Notes": "Incluir transcripción formateada en notas del ítem",
+    "Cockos REAPER project (.rpp)": "Proyecto de Cockos REAPER (.rpp)",
+    "Adobe Audition / FCP XML (.xml)": "Adobe Audition / FCP XML (.xml)",
+    "Final Cut Pro 7 XML (.xml) / Adobe Premiere & Audition": "Final Cut Pro 7 XML (.xml) / Adobe Premiere y Audition",
+    "Final Cut Pro X XML (.fcpxml) / DaVinci Resolve": "Final Cut Pro X XML (.fcpxml) / DaVinci Resolve",
+    "Universal AAF Interchange (.aaf) / Avid Media Composer": "Intercambio AAF universal (.aaf) / Avid Media Composer",
+    "Magix Samplitude EDL v1.5 (.edl)": "Magix Samplitude EDL v1.5 (.edl)",
+    "Samplitude EDL v1.5 (.edl)": "Samplitude EDL v1.5 (.edl)",
+    "Hindenburg Broadcast Session (.nhx)": "Sesión de emisión Hindenburg (.nhx)",
+    "Audacity label track (.txt)": "Pista de etiquetas de Audacity (.txt)",
+    "CUE sheet (.cue)": "Hoja CUE (.cue)",
+    "Red Book Audio CD CUE sheet (.cue)": "Hoja CUE Red Book Audio CD (.cue)",
+    "Universal DAW marker list (.csv)": "Lista universal de marcadores DAW (.csv)",
+
+    # --- ID3 Tag Editor, Model Manager & Common Dialogs ---
+    "ID3 Tag Editor — Radio & TV Segmenter": "Editor de etiquetas ID3 — Radio & TV Segmenter",
+    "Target Audio / Project": "Audio / proyecto de destino",
+    "Show Preset": "Preajuste de programa",
+    "ID3v2 Metadata Fields": "Campos de metadatos ID3v2",
+    "Cover Artwork (APIC)": "Carátula (APIC)",
+    "Browse MP3...": "Examinar MP3...",
+    "Use Active Project": "Usar proyecto activo",
+    "Auto-Fill from Project": "Autocompletar desde proyecto",
+    "Choose Image...": "Elegir imagen...",
+    "Remove Art": "Quitar carátula",
+    "Save ID3 Tags": "Guardar etiquetas ID3",
+    "Save Preset...": "Guardar preajuste...",
+    "Manage Models": "Administrar modelos",
+    "Cancel Download": "Cancelar descarga",
+    "Change Storage Folder in Preferences…": "Cambiar carpeta de almacenamiento en Preferencias…",
+    "Purge All Models & Cache Data…": "Purgar todos los modelos y caché…",
+    "Remove Selected": "Quitar seleccionados",
+    "Repair / Reinstall": "Reparar / reinstalar",
+    "Keyboard Shortcuts Reference": "Referencia de atajos de teclado",
+    "Customize Shortcuts...": "Personalizar atajos...",
+    "Search shortcuts by action name, key, or category...": "Buscar atajos por acción, tecla o categoría...",
+    "Find in transcript...": "Buscar en la transcripción...",
+    "Search script...": "Buscar en el guion...",
+}
+
+# Build strict reverse mapping for collision-free ES -> EN switching.
+ES_TO_EN: Dict[str, str] = {es: en for en, es in EN_TO_ES.items()}
+
+# Window title prefixes that carry dynamic suffixes (e.g. app name or project name).
+_TITLE_PREFIX_EN_TO_ES: Dict[str, str] = {
+    "Preferences — ": "Preferencias — ",
+    "User Guides & Documentation — ": "Guías de usuario y documentación — ",
+    "ID3 Tag Editor — ": "Editor de etiquetas ID3 — ",
+    "Find and Replace — ": "Buscar y reemplazar — ",
+}
+_TITLE_PREFIX_ES_TO_EN: Dict[str, str] = {v: k for k, v in _TITLE_PREFIX_EN_TO_ES.items()}
+
+
+def normalize_ui_language(lang: Optional[str]) -> str:
+    """Normalize any UI language code to 'en' or 'es'."""
+    val = str(lang or "en").strip().lower()
+    return "es" if val.startswith("es") else "en"
+
+
+def get_ui_language(obj: Any = None) -> str:
+    """Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."""
+    cur = obj
+    seen = set()
+    while cur is not None and id(cur) not in seen:
+        seen.add(id(cur))
+        lang = getattr(cur, "language", None)
+        if isinstance(lang, str) and lang.strip():
+            return normalize_ui_language(lang)
+        parent_fn = getattr(cur, "parent", None)
+        cur = parent_fn() if callable(parent_fn) else None
+    try:
+        from PySide6.QtCore import QSettings
+        from core_utils import INTERNAL_APP_ID
+        saved = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID).value("language", "en")
+        return normalize_ui_language(str(saved))
+    except Exception:
+        return "en"
+
+
+def tr_ui(text: str, lang: str = "en") -> str:
+    """Translate a known UI string into the target UI language ('en' or 'es')."""
+    if not text:
+        return text
+    target = normalize_ui_language(lang)
+    table = EN_TO_ES if target == "es" else ES_TO_EN
+    if text in table:
+        return table[text]
+    prefixes = _TITLE_PREFIX_EN_TO_ES if target == "es" else _TITLE_PREFIX_ES_TO_EN
+    for src_prefix, dst_prefix in prefixes.items():
+        if text.startswith(src_prefix):
+            return dst_prefix + text[len(src_prefix):]
+    return text
+
+
+def localize_widget_tree(root: Any, lang: Optional[str] = None) -> None:
+    """Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es').
+
+    Safe to call repeatedly when switching EN -> ES -> EN at runtime, and safe in
+    headless mock environments. Never modifies transcription or translation language state.
+    """
+    if root is None:
+        return
+    target = normalize_ui_language(lang if lang is not None else get_ui_language(root))
+
+    try:
+        from PySide6.QtGui import QAction
+        from PySide6.QtWidgets import (
+            QCheckBox,
+            QDialogButtonBox,
+            QGroupBox,
+            QLabel,
+            QLineEdit,
+            QMenu,
+            QPushButton,
+            QRadioButton,
+            QTabWidget,
+            QToolButton,
+        )
+    except Exception:
+        return
+
+    # Window title
+    if hasattr(root, "windowTitle") and hasattr(root, "setWindowTitle"):
+        try:
+            wt = root.windowTitle()
+            new_wt = tr_ui(wt, target)
+            if new_wt != wt:
+                root.setWindowTitle(new_wt)
+        except Exception:
+            pass
+
+    find_children = getattr(root, "findChildren", None)
+    if not callable(find_children):
+        return
+
+    # Menus (top-level menubar menus and submenus)
+    for menu in find_children(QMenu):
+        try:
+            t = menu.title()
+            nt = tr_ui(t, target)
+            if nt != t:
+                menu.setTitle(nt)
+        except Exception:
+            pass
+
+    # Actions
+    for act in find_children(QAction):
+        try:
+            t = act.text()
+            nt = tr_ui(t, target)
+            if nt != t:
+                act.setText(nt)
+        except Exception:
+            pass
+
+    # Text-bearing widgets (Labels, PushButtons, ToolButtons, CheckBoxes, RadioButtons)
+    for cls in (QLabel, QPushButton, QToolButton, QCheckBox, QRadioButton):
+        for w in find_children(cls):
+            try:
+                t = w.text()
+                nt = tr_ui(t, target)
+                if nt != t:
+                    w.setText(nt)
+            except Exception:
+                pass
+
+    # GroupBoxes
+    for gb in find_children(QGroupBox):
+        try:
+            t = gb.title()
+            nt = tr_ui(t, target)
+            if nt != t:
+                gb.setTitle(nt)
+        except Exception:
+            pass
+
+    # TabWidget tab labels
+    for tw in find_children(QTabWidget):
+        try:
+            for idx in range(tw.count()):
+                t = tw.tabText(idx)
+                nt = tr_ui(t, target)
+                if nt != t:
+                    tw.setTabText(idx, nt)
+        except Exception:
+            pass
+
+    # LineEdit placeholder texts
+    for le in find_children(QLineEdit):
+        try:
+            ph = le.placeholderText()
+            nph = tr_ui(ph, target)
+            if nph != ph:
+                le.setPlaceholderText(nph)
+        except Exception:
+            pass
+
+    # Standard buttons inside QDialogButtonBox
+    for bb in find_children(QDialogButtonBox):
+        try:
+            for btn in bb.buttons():
+                t = btn.text()
+                clean = t.replace("&", "")
+                nt = tr_ui(t, target)
+                if nt == t and clean != t:
+                    nt = tr_ui(clean, target)
+                if nt != t and nt != clean:
+                    btn.setText(nt)
+        except Exception:
+            pass

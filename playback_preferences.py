@@ -497,9 +497,14 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
         if isinstance(guide_id, bool) or not guide_id:
             guide_id = "workflow"
         from user_guide_dialog import UserGuideDialog
+        active_lang = getattr(self, "language", "en")
         if not hasattr(self, "_user_guide_dialog") or self._user_guide_dialog is None:
-            self._user_guide_dialog = UserGuideDialog(self, initial_guide_id=guide_id)
+            self._user_guide_dialog = UserGuideDialog(
+                self, initial_guide_id=guide_id, language=active_lang
+            )
         else:
+            if hasattr(self._user_guide_dialog, "set_language"):
+                self._user_guide_dialog.set_language(active_lang)
             self._user_guide_dialog._load_guide_by_id(guide_id)
         if os.environ.get("RTVS_TEST_MODE"):
             self._user_guide_dialog.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)

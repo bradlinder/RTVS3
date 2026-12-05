@@ -963,6 +963,17 @@ class PreferencesDialogMixin(PreferencesResetMixin):
 
         dialog.finished.connect(_on_finished)
 
+        try:
+            from ui_i18n import get_ui_language, localize_widget_tree, tr_ui
+            active_lang = get_ui_language(self)
+            localize_widget_tree(dialog, active_lang)
+            for idx in range(cat_list.count()):
+                it = cat_list.item(idx)
+                if it is not None:
+                    it.setText(tr_ui(it.text(), active_lang))
+        except Exception:
+            pass
+
         if modal:
             dialog.exec()
             return dialog

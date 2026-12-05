@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from PySide6.QtCore import QSize, Qt, QUrl
+from PySide6.QtCore import QSettings, QSize, Qt, QUrl
 from PySide6.QtGui import (
     QAction,
     QColor,
@@ -23,6 +23,7 @@ from PySide6.QtGui import (
     QTextCursor,
 )
 from PySide6.QtWidgets import (
+    QComboBox,
     QDialog,
     QDialogButtonBox,
     QHBoxLayout,
@@ -116,44 +117,77 @@ class UserGuideDialog(QDialog):
         {
             "id": "workflow",
             "title": "Getting Started & Essential Workflow",
+            "title_es": "Primeros pasos y flujo de trabajo esencial",
             "path": "docs/guides/getting_started_and_workflow.md",
         },
         {
             "id": "story_builder",
             "title": "Story Builder & Multi-Window Paper-Edit",
+            "title_es": "Constructor de notas y edición en papel multiventana",
             "path": "docs/guides/story_builder_workflow.md",
         },
         {
             "id": "wordpress",
             "title": "WordPress Exporting & Setup",
+            "title_es": "Exportación y publicación en WordPress",
             "path": "docs/guides/wordpress_exporting.md",
         },
         {
             "id": "youtube",
             "title": "YouTube Features & Chapter Generation",
+            "title_es": "Funciones de YouTube y generación de capítulos",
             "path": "docs/guides/youtube_features.md",
         },
         {
             "id": "video_shows",
             "title": "Video Shows & YouTube Publishing",
+            "title_es": "Programas de video y publicación en YouTube",
             "path": "docs/guides/video_shows_and_youtube_publishing.md",
         },
         {
             "id": "reaper_bridge",
             "title": "REAPER & DAW Live Bridge",
+            "title_es": "Puente en vivo para REAPER y DAW",
             "path": "docs/guides/reaper_and_daw_integration.md",
         },
         {
             "id": "export_formats",
             "title": "Export Formats & DAW Integration",
+            "title_es": "Formatos de exportación e integración con DAW",
             "path": "docs/guides/export_formats.md",
         },
         {
             "id": "shortcuts",
             "title": "Keyboard Shortcuts & Controls",
+            "title_es": "Atajos de teclado y controles",
             "path": "docs/guides/shortcuts_overview.md",
         },
     ]
+
+    @staticmethod
+    def _normalize_language(lang: Optional[str]) -> str:
+        val = str(lang or "en").strip().lower()
+        return "es" if val.startswith("es") else "en"
+
+    @classmethod
+    def _detect_ui_language(cls, parent: Optional[QWidget] = None) -> str:
+        cur = parent
+        while cur is not None:
+            lang = getattr(cur, "language", None)
+            if isinstance(lang, str) and lang.strip():
+                return cls._normalize_language(lang)
+            cur = cur.parent() if callable(getattr(cur, "parent", None)) else None
+        try:
+            from core_utils import INTERNAL_APP_ID
+            saved = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID).value("language", "en")
+            return cls._normalize_language(str(saved))
+        except Exception:
+            return "en"
+
+    def _guide_title(self, guide: Dict[str, str]) -> str:
+        if self.language == "es":
+            return guide.get("title_es") or guide["title"]
+        return guide["title"]
 
     @staticmethod
     def _find_docs_dir() -> Path:
@@ -192,9 +226,18 @@ class UserGuideDialog(QDialog):
 
         return current_dir / "docs"
 
-    def __init__(self, parent: Optional[QWidget] = None, initial_guide_id: str = "workflow"):
+    def __init__(
+        self,
+        parent: Optional[QWidget] = None,
+        initial_guide_id: str = "workflow",
+        language: Optional[str] = None,
+    ):
         super().__init__(parent)
-        self.setWindowTitle("User Guides & Documentation — Radio & TV Segmenter")
+        self.language = (
+            self._normalize_language(language)
+            if language is not None
+            else self._detect_ui_language(parent)
+        )
         make_dialog_maximizable(self)
         self.resize(1020, 720)
         self.setMinimumSize(740, 500)
@@ -203,12 +246,14 @@ class UserGuideDialog(QDialog):
         self.root_dir = self.docs_dir.parent if self.docs_dir.name == "docs" else self.docs_dir
         self.theme_mode = get_active_theme_mode("dark")
         self.current_zoom = 0
+        self.current_guide_id = initial_guide_id
         self.current_guide_content = ""
         self.current_guide_title = ""
         self._search_matches: List[QTextCursor] = []
         self._search_match_index: int = -1
 
         self._setup_ui()
+        self._apply_ui_language()
         self._load_guide_by_id(initial_guide_id)
         apply_window_titlebar_theme(self, self.theme_mode)
 
@@ -229,24 +274,28 @@ class UserGuideDialog(QDialog):
         self.guide_heading_label.setFont(heading_font)
         header_bar.addWidget(self.guide_heading_label, 1)
 
+        # Guide Language Selector (independent of transcription/translation defaults)
+        self.lang_combo = QComboBox(self)
+        self.lang_combo.addItem("English", "en")
+        self.lang_combo.addItem("Español", "es")
+        self.lang_combo.setCurrentIndex(1 if self.language == "es" else 0)
+        self.lang_combo.currentIndexChanged.connect(self._on_language_combo_changed)
+        header_bar.addWidget(self.lang_combo)
+
         # Zoom Controls
         self.zoom_out_btn = QPushButton("Zoom -")
-        self.zoom_out_btn.setToolTip("Decrease document text size (Ctrl+-)")
         self.zoom_out_btn.clicked.connect(self._zoom_out)
         header_bar.addWidget(self.zoom_out_btn)
 
         self.zoom_in_btn = QPushButton("Zoom +")
-        self.zoom_in_btn.setToolTip("Increase document text size (Ctrl++)")
         self.zoom_in_btn.clicked.connect(self._zoom_in)
         header_bar.addWidget(self.zoom_in_btn)
 
         self.reset_zoom_btn = QPushButton("Reset Zoom")
-        self.reset_zoom_btn.setToolTip("Reset text size to default (Ctrl+0)")
         self.reset_zoom_btn.clicked.connect(self._reset_zoom)
         header_bar.addWidget(self.reset_zoom_btn)
 
         self.browser_btn = QPushButton("Open in Web Browser")
-        self.browser_btn.setToolTip("Open this guide with images in your default external web browser")
         self.browser_btn.clicked.connect(self._open_in_external_browser)
         header_bar.addWidget(self.browser_btn)
 
@@ -257,11 +306,11 @@ class UserGuideDialog(QDialog):
         search_bar.setContentsMargins(0, 0, 0, 0)
         search_bar.setSpacing(6)
 
-        search_lbl = QLabel("Search:")
-        search_lbl_font = search_lbl.font()
+        self.search_lbl = QLabel("Search:")
+        search_lbl_font = self.search_lbl.font()
         search_lbl_font.setBold(True)
-        search_lbl.setFont(search_lbl_font)
-        search_bar.addWidget(search_lbl)
+        self.search_lbl.setFont(search_lbl_font)
+        search_bar.addWidget(self.search_lbl)
 
         self.search_input = QLineEdit(self)
         self.search_input.setPlaceholderText("Search documentation (Ctrl+F)...")
@@ -275,12 +324,10 @@ class UserGuideDialog(QDialog):
         search_bar.addWidget(self.match_count_label)
 
         self.find_prev_btn = QPushButton("Prev")
-        self.find_prev_btn.setToolTip("Previous match (Shift+Enter or Shift+F3)")
         self.find_prev_btn.clicked.connect(self._find_prev_match)
         search_bar.addWidget(self.find_prev_btn)
 
         self.find_next_btn = QPushButton("Next")
-        self.find_next_btn.setToolTip("Next match (Enter or F3)")
         self.find_next_btn.clicked.connect(self._find_next_match)
         search_bar.addWidget(self.find_next_btn)
 
@@ -296,16 +343,16 @@ class UserGuideDialog(QDialog):
         sidebar_layout.setContentsMargins(0, 0, 0, 0)
         sidebar_layout.setSpacing(6)
 
-        sidebar_title = QLabel("Topics")
-        sidebar_title_font = sidebar_title.font()
+        self.sidebar_title = QLabel("Topics")
+        sidebar_title_font = self.sidebar_title.font()
         sidebar_title_font.setBold(True)
-        sidebar_title.setFont(sidebar_title_font)
-        sidebar_layout.addWidget(sidebar_title)
+        self.sidebar_title.setFont(sidebar_title_font)
+        sidebar_layout.addWidget(self.sidebar_title)
 
         self.topics_list = QListWidget(sidebar_widget)
         self.topics_list.setSelectionMode(QListWidget.SelectionMode.SingleSelection)
         for guide in self.GUIDE_CATALOG:
-            item = QListWidgetItem(guide["title"])
+            item = QListWidgetItem(self._guide_title(guide))
             item.setData(Qt.ItemDataRole.UserRole, guide["id"])
             self.topics_list.addItem(item)
         self.topics_list.currentRowChanged.connect(self._on_topic_selected)
@@ -317,12 +364,7 @@ class UserGuideDialog(QDialog):
         self.browser = ResponsiveTextBrowser(splitter)
         self.browser.setOpenExternalLinks(True)
         self.browser.setReadOnly(True)
-        self.browser.setSearchPaths([
-            str(self.docs_dir / "images"),
-            str(self.docs_dir / "guides"),
-            str(self.docs_dir),
-            str(self.root_dir / "docs" / "images"),
-        ])
+        self._update_browser_search_paths()
         self._apply_browser_stylesheet()
 
         splitter.addWidget(self.browser)
@@ -331,9 +373,9 @@ class UserGuideDialog(QDialog):
         main_layout.addWidget(splitter, 1)
 
         # Bottom Button Box
-        button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, self)
-        button_box.rejected.connect(self.close)
-        main_layout.addWidget(button_box)
+        self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, self)
+        self.button_box.rejected.connect(self.close)
+        main_layout.addWidget(self.button_box)
 
         # Shortcut actions for zooming
         zoom_in_act = QAction(self)
@@ -430,40 +472,111 @@ class UserGuideDialog(QDialog):
         # Match ![alt text](path)
         return re.sub(r'!\[([^\]]*)\]\(([^)]+)\)', _replace_img, markdown_text)
 
+    def _update_browser_search_paths(self):
+        paths = [str(self.docs_dir / "images")]
+        if self.language == "es":
+            paths.append(str(self.docs_dir / "guides" / "es"))
+        paths.extend([
+            str(self.docs_dir / "guides"),
+            str(self.docs_dir),
+            str(self.root_dir / "docs" / "images"),
+        ])
+        self.browser.setSearchPaths(paths)
+
+    def _apply_ui_language(self):
+        is_es = (self.language == "es")
+        self.setWindowTitle(
+            "Guías de usuario y documentación — Radio & TV Segmenter"
+            if is_es
+            else "User Guides & Documentation — Radio & TV Segmenter"
+        )
+        self.zoom_out_btn.setText("Zoom -")
+        self.zoom_out_btn.setToolTip("Reducir tamaño de texto (Ctrl+-)" if is_es else "Decrease document text size (Ctrl+-)")
+        self.zoom_in_btn.setText("Zoom +")
+        self.zoom_in_btn.setToolTip("Aumentar tamaño de texto (Ctrl++)" if is_es else "Increase document text size (Ctrl++)")
+        self.reset_zoom_btn.setText("Restablecer zoom" if is_es else "Reset Zoom")
+        self.reset_zoom_btn.setToolTip("Restablecer tamaño de texto (Ctrl+0)" if is_es else "Reset text size to default (Ctrl+0)")
+        self.browser_btn.setText("Abrir en navegador web" if is_es else "Open in Web Browser")
+        self.browser_btn.setToolTip(
+            "Abrir esta guía con imágenes en tu navegador web predeterminado"
+            if is_es
+            else "Open this guide with images in your default external web browser"
+        )
+        self.lang_combo.setToolTip(
+            "Idioma de las guías (independiente del idioma de transcripción o traducción)"
+            if is_es
+            else "Guide reader language (independent of transcription/translation settings)"
+        )
+        self.search_lbl.setText("Buscar:" if is_es else "Search:")
+        self.search_input.setPlaceholderText(
+            "Buscar en la documentación (Ctrl+F)..." if is_es else "Search documentation (Ctrl+F)..."
+        )
+        self.find_prev_btn.setText("Anterior" if is_es else "Prev")
+        self.find_prev_btn.setToolTip("Coincidencia anterior (Shift+Enter o Shift+F3)" if is_es else "Previous match (Shift+Enter or Shift+F3)")
+        self.find_next_btn.setText("Siguiente" if is_es else "Next")
+        self.find_next_btn.setToolTip("Siguiente coincidencia (Enter o F3)" if is_es else "Next match (Enter or F3)")
+        self.sidebar_title.setText("Temas" if is_es else "Topics")
+        close_btn = self.button_box.button(QDialogButtonBox.StandardButton.Close)
+        if close_btn is not None:
+            close_btn.setText("Cerrar" if is_es else "Close")
+        for row in range(self.topics_list.count()):
+            item = self.topics_list.item(row)
+            g_id = item.data(Qt.ItemDataRole.UserRole)
+            guide = next((g for g in self.GUIDE_CATALOG if g["id"] == g_id), None)
+            if guide:
+                item.setText(self._guide_title(guide))
+        self._update_browser_search_paths()
+
+    def set_language(self, lang: str):
+        """Switch reader language ('en' or 'es') and reload the active guide."""
+        norm = self._normalize_language(lang)
+        if norm == self.language:
+            return
+        self.language = norm
+        if hasattr(self, "lang_combo"):
+            self.lang_combo.blockSignals(True)
+            self.lang_combo.setCurrentIndex(1 if norm == "es" else 0)
+            self.lang_combo.blockSignals(False)
+        self._apply_ui_language()
+        self._load_guide_by_id(self.current_guide_id)
+
+    def _on_language_combo_changed(self, _index: int):
+        code = self.lang_combo.currentData() or ("es" if self.lang_combo.currentIndex() == 1 else "en")
+        self.set_language(str(code))
+
+    def _resolve_guide_candidates(self, guide: Dict[str, str], lang: Optional[str] = None) -> List[Path]:
+        target_name = Path(guide["path"]).name
+        eff_lang = self._normalize_language(lang if lang is not None else self.language)
+        candidates: List[Path] = []
+        if eff_lang == "es":
+            candidates.extend([
+                self.docs_dir / "guides" / "es" / target_name,
+                self.root_dir / "docs" / "guides" / "es" / target_name,
+            ])
+        candidates.extend([
+            self.docs_dir / "guides" / target_name,
+            self.docs_dir / guide["path"],
+            self.root_dir / guide["path"],
+            self.docs_dir / target_name,
+        ])
+        return candidates
+
     def _load_guide_by_id(self, guide_id: str):
         guide = next((g for g in self.GUIDE_CATALOG if g["id"] == guide_id), None)
         if not guide:
             guide = self.GUIDE_CATALOG[0]
 
-        self.current_guide_title = guide["title"]
-        self.guide_heading_label.setText(guide["title"])
+        self.current_guide_id = guide["id"]
+        display_title = self._guide_title(guide)
+        self.current_guide_title = display_title
+        self.guide_heading_label.setText(display_title)
 
-        # Try resolving file on disk across candidate locations
-        target_name = Path(guide["path"]).name
-        candidates = [
-            self.docs_dir / "guides" / target_name,
-            self.docs_dir / guide["path"],
-            self.root_dir / guide["path"],
-            self.docs_dir / target_name,
-        ]
-
-        file_path = next((c for c in candidates if c.is_file()), None)
-        raw_text = None
-        if file_path:
-            try:
-                raw_text = file_path.read_text(encoding="utf-8")
-            except Exception:
-                raw_text = None
-
+        raw_text = self._get_guide_raw_text(guide["id"])
         if not raw_text:
-            if guide["id"] == "shortcuts":
-                raw_text = self._build_dynamic_shortcuts_guide()
+            if self.language == "es":
+                raw_text = f"# Guía no encontrada\n\nNo se pudo localizar la guía en `{guide['path']}`."
             else:
-                embedded = get_embedded_guide(guide["id"])
-                if embedded:
-                    raw_text = embedded
-                else:
-                    raw_text = f"# Guide Not Found\n\nThe guide at `{guide['path']}` could not be located."
+                raw_text = f"# Guide Not Found\n\nThe guide at `{guide['path']}` could not be located."
 
         self.current_guide_content = raw_text
         resolved_md = self._resolve_image_urls(raw_text)
@@ -506,21 +619,30 @@ class UserGuideDialog(QDialog):
         guide = next((g for g in self.GUIDE_CATALOG if g["id"] == guide_id), None)
         if not guide:
             return ""
-        target_name = Path(guide["path"]).name
-        candidates = [
-            self.docs_dir / "guides" / target_name,
-            self.docs_dir / guide["path"],
-            self.root_dir / guide["path"],
-            self.docs_dir / target_name,
-        ]
-        file_path = next((c for c in candidates if c.is_file()), None)
-        if file_path:
-            try:
-                return file_path.read_text(encoding="utf-8")
-            except Exception:
-                pass
-        embedded = get_embedded_guide(guide_id)
-        return embedded or ""
+        # When Spanish is active, prefer localized disk file, then embedded Spanish fallback,
+        # and finally English disk/embedded fallback if a guide has not yet been translated.
+        if self.language == "es":
+            target_name = Path(guide["path"]).name
+            for es_path in (
+                self.docs_dir / "guides" / "es" / target_name,
+                self.root_dir / "docs" / "guides" / "es" / target_name,
+            ):
+                if es_path.is_file():
+                    try:
+                        return es_path.read_text(encoding="utf-8")
+                    except Exception:
+                        pass
+            es_emb = get_embedded_guide(guide_id, lang="es")
+            if es_emb:
+                return es_emb
+
+        for file_path in self._resolve_guide_candidates(guide, lang="en"):
+            if file_path.is_file():
+                try:
+                    return file_path.read_text(encoding="utf-8")
+                except Exception:
+                    pass
+        return get_embedded_guide(guide_id, lang="en") or ""
 
     def _update_cross_topic_badges(self, query: str) -> int:
         q_lower = query.lower()
@@ -534,7 +656,7 @@ class UserGuideDialog(QDialog):
             item = self.topics_list.item(row)
             g_id = item.data(Qt.ItemDataRole.UserRole)
             guide = next((g for g in self.GUIDE_CATALOG if g["id"] == g_id), None)
-            base_title = guide["title"] if guide else ""
+            base_title = self._guide_title(guide) if guide else ""
             if not q_lower:
                 item.setText(base_title)
             else:
@@ -730,55 +852,19 @@ class UserGuideDialog(QDialog):
             text_color = "#f8fafc" if is_dark else "#0f172a"
 
             styled_html = f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{self.language}">
 <head>
   <meta charset="utf-8">
   <title>{self.current_guide_title} — RTVS3 Guide</title>
   <style>
-    body {{
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: {bg_color};
-      color: {text_color};
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 40px 20px;
-      line-height: 1.6;
-    }}
-    img {{
-      max-width: 100%;
-      height: auto;
-      border-radius: 6px;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
-      margin: 16px 0;
-      border: 1px solid #334155;
-    }}
-    pre, code {{
-      background-color: #1e293b;
-      color: #38bdf8;
-      border-radius: 4px;
-      padding: 2px 6px;
-    }}
-    pre {{
-      padding: 12px;
-      overflow-x: auto;
-    }}
-    table {{
-      border-collapse: collapse;
-      width: 100%;
-      margin: 20px 0;
-    }}
-    th, td {{
-      border: 1px solid #334155;
-      padding: 8px 12px;
-      text-align: left;
-    }}
-    th {{
-      background-color: #1e293b;
-    }}
-    a {{
-      color: #38bdf8;
-      text-decoration: underline;
-    }}
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: {bg_color}; color: {text_color}; max-width: 960px; margin: 0 auto; padding: 40px 20px; line-height: 1.6; }}
+    img {{ max-width: 100%; height: auto; border-radius: 6px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3); margin: 16px 0; border: 1px solid #334155; }}
+    pre, code {{ background-color: #1e293b; color: #38bdf8; border-radius: 4px; padding: 2px 6px; }}
+    pre {{ padding: 12px; overflow-x: auto; }}
+    table {{ border-collapse: collapse; width: 100%; margin: 20px 0; }}
+    th, td {{ border: 1px solid #334155; padding: 8px 12px; text-align: left; }}
+    th {{ background-color: #1e293b; }}
+    a {{ color: #38bdf8; text-decoration: underline; }}
   </style>
 </head>
 <body>
@@ -801,7 +887,9 @@ class UserGuideDialog(QDialog):
         from collections import OrderedDict
         from shortcuts.schema import SHORTCUT_DEFINITIONS, format_sequence_display
 
-        shortcuts_mgr = getattr(self.parent(), "shortcuts_manager", None) if self.parent() is not None else None
+        is_es = str(getattr(self, "language", "en") or "en").strip().lower().startswith("es")
+        unassigned = "_Sin asignar_" if is_es else "_Unassigned_"
+        shortcuts_mgr = getattr(self.parent(), "shortcuts_manager", None) if callable(getattr(self, "parent", None)) and self.parent() is not None else getattr(self, "shortcuts_manager", None)
         grouped: "OrderedDict[str, list]" = OrderedDict()
         for defn in SHORTCUT_DEFINITIONS:
             win_raw = (
@@ -813,17 +901,28 @@ class UserGuideDialog(QDialog):
             if sys.platform == "darwin" and shortcuts_mgr is not None and win_raw:
                 mac_raw = win_raw
                 win_raw = defn.default_seq
-            win_disp = f"`{format_sequence_display(win_raw)}`" if win_raw else "_Unassigned_"
-            mac_disp = f"`{format_sequence_display(mac_raw)}`" if mac_raw else "_Unassigned_"
+            win_disp = f"`{format_sequence_display(win_raw)}`" if win_raw else unassigned
+            mac_disp = f"`{format_sequence_display(mac_raw)}`" if mac_raw else unassigned
             grouped.setdefault(defn.category, []).append((defn.name, win_disp, mac_disp, defn.description))
 
-        lines = [
-            "# Keyboard Shortcuts & Controls",
-            "",
-            "Radio & TV Segmenter supports customizable keyboard shortcuts across file management, AI pipeline processing, timeline navigation, transcript editing, and help dialogs.",
-            "",
-            "> **Tip**: Customize any binding under **Settings > Customize Keyboard Shortcuts...** (**F8**).",
-        ]
+        if is_es:
+            lines = [
+                "# Atajos de teclado y controles",
+                "",
+                "Radio & TV Segmenter admite atajos de teclado personalizables para gestión de archivos, procesamiento con IA, navegación en línea de tiempo, edición de transcripciones y diálogos de ayuda.",
+                "",
+                "> **Consejo**: Personaliza cualquier atajo en **Configuración > Personalizar atajos de teclado...** (**F8**).",
+            ]
+            col_header = "| Acción | Atajo (Windows/Linux) | Atajo (macOS) | Descripción |"
+        else:
+            lines = [
+                "# Keyboard Shortcuts & Controls",
+                "",
+                "Radio & TV Segmenter supports customizable keyboard shortcuts across file management, AI pipeline processing, timeline navigation, transcript editing, and help dialogs.",
+                "",
+                "> **Tip**: Customize any binding under **Settings > Customize Keyboard Shortcuts...** (**F8**).",
+            ]
+            col_header = "| Action | Shortcut (Windows/Linux) | Shortcut (macOS) | Description |"
         for idx, (category, rows) in enumerate(grouped.items(), start=1):
             lines.extend([
                 "",
@@ -831,21 +930,34 @@ class UserGuideDialog(QDialog):
                 "",
                 f"## {idx}. {category}",
                 "",
-                "| Action | Shortcut (Windows/Linux) | Shortcut (macOS) | Description |",
+                col_header,
                 "| :--- | :--- | :--- | :--- |",
             ])
             for name, win_disp, mac_disp, desc in rows:
                 lines.append(f"| **{name}** | {win_disp} | {mac_disp} | {desc} |")
 
-        lines.extend([
-            "",
-            "---",
-            "",
-            f"## {len(grouped) + 1}. Mouse & Timeline Controls",
-            "",
-            "- **Click Word in Transcript**: Seek audio playback directly to that spoken word.",
-            "- **Drag Waveform Ruler / Canvas**: Scrub playhead or paint an active time selection range.",
-            "- **Right-Click Timeline**: Open segment actions over an assigned segment, plus **Regenerate Waveform** and **Regenerate Video Thumbnails** density presets anywhere on the timeline.",
-            "- **Ctrl + Mouse Wheel** (**Cmd + Mouse Wheel** on macOS): Zoom timeline smoothly up to 300x.",
-        ])
+        if is_es:
+            lines.extend([
+                "",
+                "---",
+                "",
+                f"## {len(grouped) + 1}. Controles de ratón y línea de tiempo",
+                "",
+                "- **Clic en palabra de la transcripción**: Mueve la reproducción directamente a esa palabra.",
+                "- **Arrastrar en la regla / forma de onda**: Desplaza el cabezal o selecciona un rango de tiempo.",
+                "- **Clic derecho en la línea de tiempo**: Abre acciones de segmento, **Regenerar forma de onda** y **Regenerar miniaturas de video**.",
+                "- **Ctrl + rueda del ratón** (**Cmd + rueda** en macOS): Acerca o aleja suavemente la línea de tiempo hasta 300x.",
+            ])
+        else:
+            lines.extend([
+                "",
+                "---",
+                "",
+                f"## {len(grouped) + 1}. Mouse & Timeline Controls",
+                "",
+                "- **Click Word in Transcript**: Seek audio playback directly to that spoken word.",
+                "- **Drag Waveform Ruler / Canvas**: Scrub playhead or paint an active time selection range.",
+                "- **Right-Click Timeline**: Open segment actions over an assigned segment, plus **Regenerate Waveform** and **Regenerate Video Thumbnails** density presets anywhere on the timeline.",
+                "- **Ctrl + Mouse Wheel** (**Cmd + Mouse Wheel** on macOS): Zoom timeline smoothly up to 300x.",
+            ])
         return "\n".join(lines) + "\n"

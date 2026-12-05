@@ -141,6 +141,8 @@ HIDDEN_IMPORTS = [
     "speaker_name_cleanup_dialog",
     "speaker_profiles_dialog",
     "user_guide_dialog",
+    "embedded_guides",
+    "ui_i18n",
     "plugins.manager",
     "requests",
     "cryptography",

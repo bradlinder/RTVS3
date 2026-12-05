@@ -87,6 +87,11 @@ class UiDialogLaunchersMixin:
         if hasattr(self.find_dialog, "_update_local_match_count"):
             self.find_dialog._update_local_match_count()
 
+        try:
+            from ui_i18n import get_ui_language, localize_widget_tree
+            localize_widget_tree(self.find_dialog, get_ui_language(self))
+        except Exception:
+            pass
         if os.environ.get("RTVS_TEST_MODE"):
             self.find_dialog.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
         if self.find_dialog.isMinimized():
@@ -293,6 +298,11 @@ class UiDialogLaunchersMixin:
         close_btn.clicked.connect(dialog.accept)
         layout.addWidget(button_box)
 
+        try:
+            from ui_i18n import get_ui_language, localize_widget_tree
+            localize_widget_tree(dialog, get_ui_language(self))
+        except Exception:
+            pass
         search_bar.setFocus()
         dialog.exec()
 
@@ -330,6 +340,11 @@ class UiDialogLaunchersMixin:
             return
         from plugins.manager import PluginManagerDialog
         dlg = PluginManagerDialog(self.plugin_manager, self)
+        try:
+            from ui_i18n import get_ui_language, localize_widget_tree
+            localize_widget_tree(dlg, get_ui_language(self))
+        except Exception:
+            pass
         dlg.exec()
         self.refresh_plugin_menus()
 
@@ -338,6 +353,11 @@ class UiDialogLaunchersMixin:
         try:
             from id3_editor import ID3TagEditorDialog
             dlg = ID3TagEditorDialog(parent=self, mp3_path=mp3_path)
+            try:
+                from ui_i18n import get_ui_language, localize_widget_tree
+                localize_widget_tree(dlg, get_ui_language(self))
+            except Exception:
+                pass
             dlg.exec()
         except Exception as exc:
             from PySide6.QtWidgets import QMessageBox
@@ -395,6 +415,11 @@ class UiDialogLaunchersMixin:
         """Open the Audio Loudness Normalization & Telemetry modal dialog."""
         from dialogs import AudioLoudnessNormalizationDialog
         dlg = AudioLoudnessNormalizationDialog(self)
+        try:
+            from ui_i18n import get_ui_language, localize_widget_tree
+            localize_widget_tree(dlg, get_ui_language(self))
+        except Exception:
+            pass
         dlg.exec()
 
 

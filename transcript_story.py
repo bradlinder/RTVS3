@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter v3.12.33-beta — transcript story responsibilities.
+"""Radio & TV Segmenter v3.12.34-beta — transcript story responsibilities.
 
 Methods intentionally retain the MainWindow-facing API so behavior remains
 maintaining the established MainWindow-facing API while responsibilities are isolated.

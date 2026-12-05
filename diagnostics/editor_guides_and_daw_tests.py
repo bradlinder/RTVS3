@@ -300,6 +300,126 @@ class DiagnosticEditorGuidesAndDawTestsMixin:
         item.status = "PASS"
         item.message = "User guide resolution, embedded fallbacks, responsive scaling, and installer packaging invariants verified"
 
+    def _test_bilingual_en_es_user_guides_and_ui_localization(self, item: DiagnosticItem):
+        """Validates EN/ES user guide parity, image links, embedded fallbacks, reader switching,
+        collision-free ui_i18n round-tripping, and strict independence from transcription/translation defaults.
+        """
+        import re as _re
+        from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QGroupBox, QWidget
+
+        app = QApplication.instance()
+        if app is None:
+            app = QApplication(sys.argv[:1] + ["-platform", "offscreen"])
+
+        from user_guide_dialog import UserGuideDialog
+        from embedded_guides import EMBEDDED_GUIDES, EMBEDDED_GUIDES_ES, get_embedded_guide
+        import ui_i18n
+
+        # 1. Verify 1:1 EN <-> ES markdown guide parity on disk and valid screenshot paths
+        docs_dir = UserGuideDialog._find_docs_dir()
+        en_dir = docs_dir / "guides"
+        es_dir = en_dir / "es"
+        assert es_dir.is_dir(), f"Spanish guides folder missing: {es_dir}"
+        en_files = sorted(p.name for p in en_dir.glob("*.md"))
+        es_files = sorted(p.name for p in es_dir.glob("*.md"))
+        assert en_files == es_files, f"EN/ES guide file mismatch: EN={en_files} vs ES={es_files}"
+        assert len(en_files) >= 7, f"Expected >=7 bilingual guides, found {len(en_files)}"
+
+        img_re = _re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
+        for fname in es_files:
+            es_path = es_dir / fname
+            text = es_path.read_text(encoding="utf-8")
+            assert len(text) > 200, f"Spanish guide {fname} unexpectedly short"
+            for rel_img in img_re.findall(text):
+                if rel_img.startswith(("http://", "https://", "file:")):
+                    continue
+                resolved = (es_path.parent / rel_img).resolve()
+                assert resolved.is_file(), f"Broken image link {rel_img!r} in {es_path}"
+
+        # 2. Verify embedded_guides.py EN/ES parity & English fallback
+        assert set(EMBEDDED_GUIDES.keys()) == set(EMBEDDED_GUIDES_ES.keys()), (
+            f"EMBEDDED_GUIDES_ES key mismatch: {set(EMBEDDED_GUIDES.keys()) ^ set(EMBEDDED_GUIDES_ES.keys())}"
+        )
+        for gid in EMBEDDED_GUIDES:
+            en_txt = get_embedded_guide(gid, lang="en")
+            es_txt = get_embedded_guide(gid, lang="es")
+            assert en_txt and es_txt and es_txt != en_txt, f"Embedded ES guide '{gid}' missing or identical to EN"
+        # Missing/unknown Spanish guide gracefully returns None; existing guide with unknown lang falls back to EN
+        assert get_embedded_guide("workflow", lang="fr") == get_embedded_guide("workflow", lang="en")
+
+        # 3. Verify UserGuideDialog Spanish initialization, dynamic switching, and offline fallback
+        dlg = UserGuideDialog(initial_guide_id="workflow", language="es")
+        assert dlg.language == "es", f"Expected Spanish reader, got {dlg.language}"
+        assert "Primeros pasos" in dlg.current_guide_content, "Spanish workflow guide did not load"
+        assert "Guías de usuario" in dlg.windowTitle(), f"Expected Spanish title, got {dlg.windowTitle()!r}"
+        dlg.docs_dir = Path("/nonexistent/rtvs_es_test_docs")
+        dlg.root_dir = Path("/nonexistent/rtvs_es_test_root")
+        for guide in UserGuideDialog.GUIDE_CATALOG:
+            dlg._load_guide_by_id(guide["id"])
+            assert dlg.current_guide_content, f"Empty ES fallback for '{guide['id']}'"
+            assert "Guía no encontrada" not in dlg.current_guide_content, f"ES fallback failed for '{guide['id']}'"
+        dlg.set_language("en")
+        assert dlg.language == "en"
+        assert "Getting Started" in dlg.current_guide_content or "Keyboard Shortcuts" in dlg.current_guide_content
+        dlg.close()
+
+        # 4. Verify ui_i18n collision-free bijection & EN -> ES -> EN round-trip
+        assert len(ui_i18n.EN_TO_ES) == len(ui_i18n.ES_TO_EN), (
+            f"ui_i18n reverse mapping collision: {len(ui_i18n.EN_TO_ES)} EN vs {len(ui_i18n.ES_TO_EN)} ES"
+        )
+        for en_str, es_str in ui_i18n.EN_TO_ES.items():
+            assert ui_i18n.tr_ui(en_str, "es") == es_str, f"tr_ui EN->ES failed for {en_str!r}"
+            assert ui_i18n.tr_ui(es_str, "en") == en_str, f"tr_ui ES->EN round-trip failed for {es_str!r}"
+        assert ui_i18n.tr_ui("Preferences — RTVS3", "es") == "Preferencias — RTVS3"
+        assert ui_i18n.tr_ui("Preferencias — RTVS3", "en") == "Preferences — RTVS3"
+
+        # 5. Verify localize_widget_tree on a sample widget hierarchy & zero coupling to transcription/translation
+        class _LocalizeBox(QWidget):
+            def __init__(self):
+                super().__init__()
+                self._tracked_children = []
+
+            def track(self, child):
+                self._tracked_children.append(child)
+                return child
+
+            def findChildren(self, cls, *args, **kwargs):
+                base_fn = getattr(super(), "findChildren", None)
+                found = list(base_fn(cls, *args, **kwargs) or []) if callable(base_fn) else []
+                for c in self._tracked_children:
+                    if isinstance(c, cls) and c not in found:
+                        found.append(c)
+                return found
+
+        root = _LocalizeBox()
+        root.setWindowTitle("Export")
+        root.source_language = "en"
+        root.default_translation_language = "es"
+        lbl = root.track(QLabel("Export Scope", root))
+        btn = root.track(QPushButton("Export Files...", root))
+        gb = root.track(QGroupBox("ID3v2 Metadata Fields", root))
+        gb_has_title = hasattr(gb, "title") and gb.title() == "ID3v2 Metadata Fields"
+        ui_i18n.localize_widget_tree(root, "es")
+        assert root.windowTitle() == "Exportar"
+        assert lbl.text() == "Alcance de exportación"
+        assert btn.text() == "Exportar archivos..."
+        if gb_has_title:
+            assert gb.title() == "Campos de metadatos ID3v2"
+        # Transcription / translation defaults must remain completely untouched
+        assert root.source_language == "en" and root.default_translation_language == "es"
+        ui_i18n.localize_widget_tree(root, "en")
+        assert root.windowTitle() == "Export"
+        assert lbl.text() == "Export Scope"
+        assert btn.text() == "Export Files..."
+        if gb_has_title:
+            assert gb.title() == "ID3v2 Metadata Fields"
+
+        item.status = "PASS"
+        item.message = (
+            f"Verified {len(es_files)} EN/ES guides, embedded fallbacks, reader switching, "
+            f"and {len(ui_i18n.EN_TO_ES)} collision-free UI localization pairs"
+        )
+
     def _test_reaper_daw_companion_and_universal_clipboard_pipeline(self, item: DiagnosticItem):
         """Validates REAPER DAW clip cue JSON schema, sidecar emission, Lua script syntax,
         QMimeData multi-channel attachments, and one-click script installer.

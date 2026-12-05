@@ -125,6 +125,11 @@ class ExportDialogsMixin:
         if existing is not None and existing.isVisible():
             existing.set_scope_and_destination(scope=initial_scope, dest_id=initial_dest)
             existing.refresh_from_main_window()
+            try:
+                from ui_i18n import get_ui_language, localize_widget_tree
+                localize_widget_tree(existing, get_ui_language(self))
+            except Exception:
+                pass
             if existing.isMinimized():
                 existing.showNormal()
             existing.raise_()
@@ -133,6 +138,11 @@ class ExportDialogsMixin:
 
         dialog = UnifiedExportDialog(self, initial_scope=initial_scope, initial_dest=initial_dest)
         self._active_export_dialog = dialog
+        try:
+            from ui_i18n import get_ui_language, localize_widget_tree
+            localize_widget_tree(dialog, get_ui_language(self))
+        except Exception:
+            pass
 
         def _on_accepted():
             res = dialog.get_result()

@@ -1370,42 +1370,27 @@ class MediaBatchMixin:
         self._apply_localization()
 
     def _apply_localization(self):
-        mapping = {
-            "&File": "&Archivo", "&Edit": "&Editar", "&View": "&Ver", "&Tools": "&Herramientas", "&Settings": "&Configuración", "&Help": "&Ayuda",
-            "&New Project": "&Nuevo proyecto", "&Load Project...": "&Cargar proyecto...", "&Save Project": "&Guardar proyecto", "Save &As...": "Guardar &como...", "&Close Project": "&Cerrar proyecto",
-            "&Open Media...": "&Abrir medio...", "Open Document...": "Abrir documento...", "&Export...": "&Exportar...", "E&xit": "&Salir", "&Undo": "&Deshacer", "&Redo": "&Rehacer",
-            "&Preferences...": "&Preferencias...", "&Language / Idioma": "&Idioma / Language",
-            "Find and Replace...": "Buscar y reemplazar...", "Video Preview": "Vista previa de video", "Timeline": "Línea de tiempo", "Transcript": "Transcripción", "Stories": "Historias", "Activity Log": "Registro de actividad",
-            "&Transcribe": "&Transcribir", "&Detect Speakers": "&Detectar hablantes", "&Detect Stories": "&Detectar historias", "&Translate Transcript...": "&Traducir transcripción...", "Manage Models...": "Administrar modelos...",
-            "Run Processing…": "Ejecutar procesamiento…", "Custom Vocabulary / Glossary...": "Vocabulario personalizado / glosario...", "Batch Processing...": "Procesamiento por lotes...",
-            "Speaker Labels": "Etiquetas de hablantes", "Timestamps": "Marcas de tiempo", "Language": "Idioma", "English": "Inglés", "Spanish": "Español",
-            "Search:": "Buscar:", "View:": "Vista:", "Translate…": "Traducir…", "Edit Transcript": "Editar transcripción", "Export Transcript": "Exportar transcripción",
-            "Start:": "Inicio:", "End:": "Fin:", "Title:": "Título:", "Range:": "Rango:",
-            "Set Story Start": "Fijar inicio de historia", "Set Story End": "Fijar fin de historia",
-            "Add Story": "Agregar historia", "Split Story": "Dividir historia", "Merge Stories": "Combinar historias", "Delete Story": "Eliminar historia",
-            "Update Selected Story": "Actualizar historia seleccionada", "Delete Selected Story": "Eliminar historia seleccionada",
-            "&Regenerate Waveform": "&Regenerar forma de onda", "Regenerate Video &Thumbnails": "Regenerar minia&turas de video",
-            "&Clear Temporary Cache...": "&Limpiar caché temporal...", "Clear &Temporary Cache...": "Limpiar caché &temporal...",
-            "Cancel Process": "Cancelar proceso", "Export Activity Log": "Exportar registro de actividad", "Clear Log": "Borrar registro", "Speaker Sensitivity": "Sensibilidad de hablantes",
-            "▶ Play": "▶ Reproducir", "❚❚ Pause": "❚❚ Pausa", "■ Stop": "■ Detener",
-        }
-        reverse = {v: k for k, v in mapping.items()}
-        active = mapping if self.language == "es" else reverse
-        for action in self.findChildren(QAction):
-            txt = action.text()
-            if txt in active:
-                action.setText(active[txt])
-        for w in self.findChildren(QLabel):
-            if w.text() in active:
-                w.setText(active[w.text()])
-        for w in self.findChildren(QPushButton):
-            if w.text() in active:
-                w.setText(active[w.text()])
-        for w in self.findChildren(QGroupBox):
-            if w.title() in active:
-                w.setTitle(active[w.title()])
+        from ui_i18n import localize_widget_tree
+
+        localize_widget_tree(self, self.language)
         if hasattr(self, "transcript_search_input"):
-            self.transcript_search_input.setPlaceholderText("Buscar en la transcripción..." if self.language == "es" else "Find in transcript...")
+            self.transcript_search_input.setPlaceholderText(
+                "Buscar en la transcripción..." if self.language == "es" else "Find in transcript..."
+            )
+        # Propagate live UI language switches to open floating dialogs & Story Builder workspace
+        ug_dlg = getattr(self, "_user_guide_dialog", None)
+        if ug_dlg is not None and hasattr(ug_dlg, "set_language"):
+            try:
+                ug_dlg.set_language(self.language)
+            except Exception:
+                pass
+        for attr in ("_active_preferences_dialog", "_active_export_dialog", "find_dialog", "story_builder_workspace"):
+            target = getattr(self, attr, None)
+            if target is not None:
+                try:
+                    localize_widget_tree(target, self.language)
+                except Exception:
+                    pass
         self.update_story_segment_terminology()
 
     def update_story_segment_terminology(self):

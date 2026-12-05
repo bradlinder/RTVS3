@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-04 21:45:04",
-  "total_files": 241,
+  "generated_at": "2026-12-05 13:40:10",
+  "total_files": 244,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 770,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.33-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.34-beta",
       "exports": null,
       "classes": [
         {
@@ -6776,7 +6776,7 @@
     },
     "diagnostics/editor_guides_and_daw_tests.py": {
       "path": "diagnostics/editor_guides_and_daw_tests.py",
-      "lines": 511,
+      "lines": 611,
       "summary": "Find-replace, user guides viewer, and REAPER DAW companion diagnostic tests.",
       "exports": null,
       "classes": [
@@ -6784,7 +6784,7 @@
           "name": "DiagnosticEditorGuidesAndDawTestsMixin",
           "bases": [],
           "start_line": 13,
-          "end_line": 511,
+          "end_line": 611,
           "doc": "",
           "methods": [
             {
@@ -6802,10 +6802,17 @@
               "doc": "Validates in-app user guide resolution, fallback to embedded content, and bundling invariants."
             },
             {
+              "name": "_test_bilingual_en_es_user_guides_and_ui_localization",
+              "sig": "_test_bilingual_en_es_user_guides_and_ui_localization(self, item)",
+              "start_line": 303,
+              "end_line": 401,
+              "doc": "Validates EN/ES user guide parity, image links, embedded fallbacks, reader switching,"
+            },
+            {
               "name": "_test_reaper_daw_companion_and_universal_clipboard_pipeline",
               "sig": "_test_reaper_daw_companion_and_universal_clipboard_pipeline(self, item)",
-              "start_line": 303,
-              "end_line": 511,
+              "start_line": 403,
+              "end_line": 611,
               "doc": "Validates REAPER DAW clip cue JSON schema, sidecar emission, Lua script syntax,"
             }
           ]
@@ -7504,23 +7511,23 @@
     },
     "embedded_guides.py": {
       "path": "embedded_guides.py",
-      "lines": 21,
-      "summary": "Auto-generated offline fallback user guides synchronized from docs/guides/*.md.",
+      "lines": 38,
+      "summary": "Auto-generated offline fallback user guides synchronized from docs/guides/*.md and docs/guides/es/*.md.",
       "exports": null,
       "classes": [],
       "functions": [
         {
           "name": "get_embedded_guide",
-          "sig": "get_embedded_guide(guide_id)",
-          "start_line": 16,
-          "end_line": 17,
-          "doc": ""
+          "sig": "get_embedded_guide(guide_id, lang)",
+          "start_line": 26,
+          "end_line": 34,
+          "doc": "Return embedded Markdown fallback for a guide in English or Spanish (falls back to English)."
         },
         {
           "name": "get_all_embedded_guide_ids",
           "sig": "get_all_embedded_guide_ids()",
-          "start_line": 20,
-          "end_line": 21,
+          "start_line": 37,
+          "end_line": 38,
           "doc": ""
         }
       ]
@@ -8559,7 +8566,7 @@
     },
     "export_dialogs.py": {
       "path": "export_dialogs.py",
-      "lines": 479,
+      "lines": 489,
       "summary": "Radio & TV Story Segmenter \u2014 Export Dialogs & Scope Selection Interface.",
       "exports": null,
       "classes": [
@@ -8567,7 +8574,7 @@
           "name": "ExportDialogsMixin",
           "bases": [],
           "start_line": 53,
-          "end_line": 479,
+          "end_line": 489,
           "doc": "Provides dialog launchers, format selectors, and destination routing for MainWindow.",
           "methods": [
             {
@@ -8595,21 +8602,21 @@
               "name": "open_unified_export_dialog",
               "sig": "open_unified_export_dialog(self, initial_scope, initial_dest, modal)",
               "start_line": 68,
-              "end_line": 159,
+              "end_line": 169,
               "doc": "Unified Export Dialog entry point for local file exports, WordPress publishing,"
             },
             {
               "name": "_dispatch_unified_export_result",
               "sig": "_dispatch_unified_export_result(self, result)",
-              "start_line": 161,
-              "end_line": 326,
+              "start_line": 171,
+              "end_line": 336,
               "doc": "Execute the selected export operation after UnifiedExportDialog is accepted."
             },
             {
               "name": "_choose_export_formats",
               "sig": "_choose_export_formats(self, title, allow_media)",
-              "start_line": 328,
-              "end_line": 479,
+              "start_line": 338,
+              "end_line": 489,
               "doc": "Modal dialog to choose formats and transcript options for classic export flows."
             }
           ]
@@ -9536,7 +9543,7 @@
     },
     "installer/build_tools/config.py": {
       "path": "installer/build_tools/config.py",
-      "lines": 229,
+      "lines": 231,
       "summary": "Build configuration constants and CLI argument parser.",
       "exports": null,
       "classes": [],
@@ -9544,8 +9551,8 @@
         {
           "name": "parse_build_args",
           "sig": "parse_build_args()",
-          "start_line": 154,
-          "end_line": 229,
+          "start_line": 156,
+          "end_line": 231,
           "doc": "Parse build target, plugin selection, installer, and version CLI flags."
         }
       ]
@@ -9648,7 +9655,7 @@
     },
     "media_batch.py": {
       "path": "media_batch.py",
-      "lines": 1901,
+      "lines": 1886,
       "summary": "Radio & TV Segmenter v1.1.1 \u2014 media batch responsibilities.",
       "exports": null,
       "classes": [
@@ -9656,7 +9663,7 @@
           "name": "MediaBatchMixin",
           "bases": [],
           "start_line": 25,
-          "end_line": 1901,
+          "end_line": 1886,
           "doc": "",
           "methods": [
             {
@@ -9978,98 +9985,98 @@
               "name": "_apply_localization",
               "sig": "_apply_localization(self)",
               "start_line": 1372,
-              "end_line": 1409,
+              "end_line": 1394,
               "doc": ""
             },
             {
               "name": "update_story_segment_terminology",
               "sig": "update_story_segment_terminology(self)",
-              "start_line": 1411,
-              "end_line": 1498,
+              "start_line": 1396,
+              "end_line": 1483,
               "doc": "Update all user-facing labels and tooltips using active vocabulary settings."
             },
             {
               "name": "open_document",
               "sig": "open_document(self)",
-              "start_line": 1500,
-              "end_line": 1525,
+              "start_line": 1485,
+              "end_line": 1510,
               "doc": ""
             },
             {
               "name": "export_text_file",
               "sig": "export_text_file(self)",
-              "start_line": 1527,
-              "end_line": 1535,
+              "start_line": 1512,
+              "end_line": 1520,
               "doc": ""
             },
             {
               "name": "open_media",
               "sig": "open_media(self)",
-              "start_line": 1537,
-              "end_line": 1546,
+              "start_line": 1522,
+              "end_line": 1531,
               "doc": ""
             },
             {
               "name": "prepare_for_new_media",
               "sig": "prepare_for_new_media(self)",
-              "start_line": 1548,
-              "end_line": 1581,
+              "start_line": 1533,
+              "end_line": 1566,
               "doc": "Checks for unsaved changes before loading new media."
             },
             {
               "name": "_batch_media_error",
               "sig": "_batch_media_error(self, message)",
-              "start_line": 1583,
-              "end_line": 1605,
+              "start_line": 1568,
+              "end_line": 1590,
               "doc": ""
             },
             {
               "name": "_get_batch_project_target_path",
               "sig": "_get_batch_project_target_path(self, base_name)",
-              "start_line": 1607,
-              "end_line": 1634,
+              "start_line": 1592,
+              "end_line": 1619,
               "doc": "Determines consistent target .rtvs project file path during batch processing."
             },
             {
               "name": "_batch_save_project_file",
               "sig": "_batch_save_project_file(self)",
-              "start_line": 1636,
-              "end_line": 1651,
+              "start_line": 1621,
+              "end_line": 1636,
               "doc": "Saves project .rtvs to dedicated directory structure during batch processing."
             },
             {
               "name": "_batch_export_current",
               "sig": "_batch_export_current(self)",
-              "start_line": 1653,
-              "end_line": 1737,
+              "start_line": 1638,
+              "end_line": 1722,
               "doc": "Handles automatic export or project saving during batch processing."
             },
             {
               "name": "load_media_file",
               "sig": "load_media_file(self, filename, source, restore_adjacent_project)",
-              "start_line": 1739,
-              "end_line": 1860,
+              "start_line": 1724,
+              "end_line": 1845,
               "doc": ""
             },
             {
               "name": "update_active_media_source",
               "sig": "update_active_media_source(self)",
-              "start_line": 1862,
-              "end_line": 1895,
+              "start_line": 1847,
+              "end_line": 1880,
               "doc": "Update media player source and refresh waveform when normalization state changes."
             },
             {
               "name": "open_audio",
               "sig": "open_audio(self)",
-              "start_line": 1897,
-              "end_line": 1898,
+              "start_line": 1882,
+              "end_line": 1883,
               "doc": ""
             },
             {
               "name": "handle_media_drop",
               "sig": "handle_media_drop(self, filename)",
-              "start_line": 1900,
-              "end_line": 1901,
+              "start_line": 1885,
+              "end_line": 1886,
               "doc": ""
             }
           ]
@@ -10316,7 +10323,7 @@
     },
     "model_management.py": {
       "path": "model_management.py",
-      "lines": 642,
+      "lines": 647,
       "summary": "Radio & TV Segmenter v1.1.1 \u2014 model management responsibilities.",
       "exports": null,
       "classes": [
@@ -10354,7 +10361,7 @@
           "name": "ModelManagementMixin",
           "bases": [],
           "start_line": 77,
-          "end_line": 642,
+          "end_line": 647,
           "doc": "",
           "methods": [
             {
@@ -10445,98 +10452,98 @@
               "name": "open_model_cleanup_dialog",
               "sig": "open_model_cleanup_dialog(self)",
               "start_line": 299,
-              "end_line": 306,
+              "end_line": 311,
               "doc": "Unified local model manager for Whisper and OPUS-MT models."
             },
             {
               "name": "purge_all_data_action",
               "sig": "purge_all_data_action(self, parent_widget, on_complete)",
-              "start_line": 308,
-              "end_line": 369,
+              "start_line": 313,
+              "end_line": 374,
               "doc": "Purge all downloaded AI models, log files, updater cache, and translation runtimes."
             },
             {
               "name": "open_translation_model_manager",
               "sig": "open_translation_model_manager(self)",
-              "start_line": 371,
-              "end_line": 373,
+              "start_line": 376,
+              "end_line": 378,
               "doc": ""
             },
             {
               "name": "install_whisper_model_for_manager",
               "sig": "install_whisper_model_for_manager(self, model_name, dialog)",
-              "start_line": 375,
-              "end_line": 403,
+              "start_line": 380,
+              "end_line": 408,
               "doc": ""
             },
             {
               "name": "cancel_model_installation",
               "sig": "cancel_model_installation(self)",
-              "start_line": 405,
-              "end_line": 419,
+              "start_line": 410,
+              "end_line": 424,
               "doc": ""
             },
             {
               "name": "_on_model_install_progress",
               "sig": "_on_model_install_progress(self, percent, message)",
-              "start_line": 421,
-              "end_line": 431,
+              "start_line": 426,
+              "end_line": 436,
               "doc": ""
             },
             {
               "name": "_install_whisper_model_background",
               "sig": "_install_whisper_model_background(self, model_name)",
-              "start_line": 433,
-              "end_line": 471,
+              "start_line": 438,
+              "end_line": 476,
               "doc": ""
             },
             {
               "name": "_model_install_finished",
               "sig": "_model_install_finished(self, error)",
-              "start_line": 473,
-              "end_line": 474,
+              "start_line": 478,
+              "end_line": 479,
               "doc": ""
             },
             {
               "name": "_model_install_thread_finished",
               "sig": "_model_install_thread_finished(self)",
-              "start_line": 476,
-              "end_line": 530,
+              "start_line": 481,
+              "end_line": 535,
               "doc": ""
             },
             {
               "name": "_poll_model_install",
               "sig": "_poll_model_install(self, dialog)",
-              "start_line": 532,
-              "end_line": 534,
+              "start_line": 537,
+              "end_line": 539,
               "doc": ""
             },
             {
               "name": "install_diarization_model_for_manager",
               "sig": "install_diarization_model_for_manager(self, dialog)",
-              "start_line": 536,
-              "end_line": 564,
+              "start_line": 541,
+              "end_line": 569,
               "doc": "Install or repair the WeSpeaker ResNet34 ONNX diarization voice embedding model."
             },
             {
               "name": "install_translation_models_for_manager",
               "sig": "install_translation_models_for_manager(self, from_code, to_code, variant, dialog)",
-              "start_line": 566,
-              "end_line": 616,
+              "start_line": 571,
+              "end_line": 621,
               "doc": "Install an OPUS-MT model through the translation plugin's isolated runtime."
             },
             {
               "name": "_translation_manager_install_finished",
               "sig": "_translation_manager_install_finished(self, from_code, to_code, variant, dialog)",
-              "start_line": 619,
-              "end_line": 632,
+              "start_line": 624,
+              "end_line": 637,
               "doc": ""
             },
             {
               "name": "_translation_manager_install_error",
               "sig": "_translation_manager_install_error(self, message, dialog)",
-              "start_line": 634,
-              "end_line": 642,
+              "start_line": 639,
+              "end_line": 647,
               "doc": ""
             }
           ]
@@ -10761,7 +10768,7 @@
     },
     "playback_preferences.py": {
       "path": "playback_preferences.py",
-      "lines": 822,
+      "lines": 827,
       "summary": "Radio & TV Story Segmenter \u2014 Playback Preferences & Application Facade.",
       "exports": [
         "PlaybackPreferencesMixin",
@@ -10782,7 +10789,7 @@
             "ProjectStateMixin"
           ],
           "start_line": 52,
-          "end_line": 822,
+          "end_line": 827,
           "doc": "Aggregates all playback, preferences, styling, and application lifecycle mixins.",
           "methods": [
             {
@@ -10873,98 +10880,98 @@
               "name": "open_user_documentation",
               "sig": "open_user_documentation(self, guide_id)",
               "start_line": 495,
-              "end_line": 509,
+              "end_line": 514,
               "doc": "Display the in-app User Guides & Documentation dialog."
             },
             {
               "name": "show_about_dialog",
               "sig": "show_about_dialog(self)",
-              "start_line": 511,
-              "end_line": 550,
+              "start_line": 516,
+              "end_line": 555,
               "doc": ""
             },
             {
               "name": "check_for_updates",
               "sig": "check_for_updates(self, interactive)",
-              "start_line": 552,
-              "end_line": 563,
+              "start_line": 557,
+              "end_line": 568,
               "doc": "Open the Check for Updates dialog to query GitHub releases and install updates."
             },
             {
               "name": "trigger_silent_update_check",
               "sig": "trigger_silent_update_check(self)",
-              "start_line": 565,
-              "end_line": 592,
+              "start_line": 570,
+              "end_line": 597,
               "doc": "Perform a background update check without showing UI unless an update is found."
             },
             {
               "name": "apply_audio_output_device",
               "sig": "apply_audio_output_device(self, device_name, volume)",
-              "start_line": 594,
-              "end_line": 618,
+              "start_line": 599,
+              "end_line": 623,
               "doc": "Apply selected audio output device and volume to the active player."
             },
             {
               "name": "show_licenses_dialog",
               "sig": "show_licenses_dialog(self)",
-              "start_line": 620,
-              "end_line": 659,
+              "start_line": 625,
+              "end_line": 664,
               "doc": ""
             },
             {
               "name": "on_expected_speakers_changed",
               "sig": "on_expected_speakers_changed(self, value)",
-              "start_line": 661,
-              "end_line": 672,
+              "start_line": 666,
+              "end_line": 677,
               "doc": "Kept as a public hook in case a future toolbar control adjusts the expected-speakers hint directly."
             },
             {
               "name": "on_diarization_sensitivity_changed",
               "sig": "on_diarization_sensitivity_changed(self, value)",
-              "start_line": 674,
-              "end_line": 685,
+              "start_line": 679,
+              "end_line": 690,
               "doc": "Public hook for adjusting speaker separation sensitivity."
             },
             {
               "name": "update_auto_save_timer",
               "sig": "update_auto_save_timer(self)",
-              "start_line": 687,
-              "end_line": 691,
+              "start_line": 692,
+              "end_line": 696,
               "doc": ""
             },
             {
               "name": "prompt_set_whisper_model",
               "sig": "prompt_set_whisper_model(self)",
-              "start_line": 693,
-              "end_line": 696,
+              "start_line": 698,
+              "end_line": 701,
               "doc": ""
             },
             {
               "name": "prompt_set_skip_seconds",
               "sig": "prompt_set_skip_seconds(self)",
-              "start_line": 698,
-              "end_line": 712,
+              "start_line": 703,
+              "end_line": 717,
               "doc": ""
             },
             {
               "name": "prompt_set_auto_detect_thresholds",
               "sig": "prompt_set_auto_detect_thresholds(self)",
-              "start_line": 714,
-              "end_line": 780,
+              "start_line": 719,
+              "end_line": 785,
               "doc": ""
             },
             {
               "name": "prompt_set_auto_save",
               "sig": "prompt_set_auto_save(self)",
-              "start_line": 782,
-              "end_line": 800,
+              "start_line": 787,
+              "end_line": 805,
               "doc": ""
             },
             {
               "name": "trigger_auto_save",
               "sig": "trigger_auto_save(self)",
-              "start_line": 802,
-              "end_line": 822,
+              "start_line": 807,
+              "end_line": 827,
               "doc": ""
             }
           ]
@@ -15620,7 +15627,7 @@
     },
     "preferences_dialog.py": {
       "path": "preferences_dialog.py",
-      "lines": 974,
+      "lines": 985,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Modal Dialog.",
       "exports": null,
       "classes": [
@@ -15630,14 +15637,14 @@
             "PreferencesResetMixin"
           ],
           "start_line": 34,
-          "end_line": 974,
+          "end_line": 985,
           "doc": "Provides the main open_preferences_dialog method and settings persistence.",
           "methods": [
             {
               "name": "open_preferences_dialog",
               "sig": "open_preferences_dialog(self, initial_category, modal)",
               "start_line": 37,
-              "end_line": 974,
+              "end_line": 985,
               "doc": "Open the multi-category Preferences dialog as a non-modal floating inspector."
             }
           ]
@@ -19698,7 +19705,7 @@
     },
     "scripts/dev_check.py": {
       "path": "scripts/dev_check.py",
-      "lines": 784,
+      "lines": 794,
       "summary": "scripts/dev_check.py - Ultra-Fast Pre-Flight Development & AI Safety Gate",
       "exports": null,
       "classes": [],
@@ -19816,17 +19823,24 @@
           "doc": "Run an isolated offscreen Qt E2E probe verifying live shortcut dispatch and Story Builder handoff."
         },
         {
+          "name": "check_responsive_layout_audit",
+          "sig": "check_responsive_layout_audit(root_dir)",
+          "start_line": 723,
+          "end_line": 729,
+          "doc": "Run static fixed-size AST check and (when PySide6 is available) live offscreen multi-resolution layout audit."
+        },
+        {
           "name": "check_regression_tests",
           "sig": "check_regression_tests()",
-          "start_line": 723,
-          "end_line": 731,
+          "start_line": 732,
+          "end_line": 740,
           "doc": "Executes change-aware Tier 2 diagnostic test suite."
         },
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 734,
-          "end_line": 780,
+          "start_line": 743,
+          "end_line": 790,
           "doc": ""
         }
       ]
@@ -19962,6 +19976,85 @@
           "sig": "main()",
           "start_line": 345,
           "end_line": 376,
+          "doc": ""
+        }
+      ]
+    },
+    "scripts/layout_audit.py": {
+      "path": "scripts/layout_audit.py",
+      "lines": 521,
+      "summary": "Responsive Layout, DPI Scaling & Text-Clipping Audit Engine for Radio & TV Story Segmenter.",
+      "exports": null,
+      "classes": [],
+      "functions": [
+        {
+          "name": "_iter_prod_py_files",
+          "sig": "_iter_prod_py_files(root_dir)",
+          "start_line": 52,
+          "end_line": 60,
+          "doc": ""
+        },
+        {
+          "name": "_const_str",
+          "sig": "_const_str(node)",
+          "start_line": 63,
+          "end_line": 66,
+          "doc": ""
+        },
+        {
+          "name": "_const_num",
+          "sig": "_const_num(node)",
+          "start_line": 69,
+          "end_line": 72,
+          "doc": ""
+        },
+        {
+          "name": "_is_meaningful_label",
+          "sig": "_is_meaningful_label(text)",
+          "start_line": 75,
+          "end_line": 80,
+          "doc": "Return True if text is a real word/label (not an icon-only glyph or 1-2 char symbol)."
+        },
+        {
+          "name": "_target_name",
+          "sig": "_target_name(node)",
+          "start_line": 83,
+          "end_line": 88,
+          "doc": ""
+        },
+        {
+          "name": "_call_class_name",
+          "sig": "_call_class_name(node)",
+          "start_line": 91,
+          "end_line": 96,
+          "doc": ""
+        },
+        {
+          "name": "_scan_file_static",
+          "sig": "_scan_file_static(path, root_dir)",
+          "start_line": 99,
+          "end_line": 214,
+          "doc": ""
+        },
+        {
+          "name": "check_responsive_layout_static",
+          "sig": "check_responsive_layout_static(root_dir, strict)",
+          "start_line": 217,
+          "end_line": 234,
+          "doc": "Run static AST scan for brittle fixed-size patterns on dialogs and text-bearing widgets."
+        },
+        {
+          "name": "check_live_responsive_layout_e2e",
+          "sig": "check_live_responsive_layout_e2e(root_dir, viewports, scale_factor, lang, strict)",
+          "start_line": 424,
+          "end_line": 472,
+          "doc": "Run an offscreen Qt multi-resolution responsive layout & text-clipping probe."
+        },
+        {
+          "name": "main",
+          "sig": "main()",
+          "start_line": 475,
+          "end_line": 517,
           "doc": ""
         }
       ]
@@ -20125,6 +20218,36 @@
           "sig": "main()",
           "start_line": 658,
           "end_line": 767,
+          "doc": ""
+        }
+      ]
+    },
+    "scripts/sync_embedded_guides.py": {
+      "path": "scripts/sync_embedded_guides.py",
+      "lines": 102,
+      "summary": "Synchronize embedded_guides.py from docs/guides/*.md (English) and docs/guides/es/*.md (Spanish).",
+      "exports": null,
+      "classes": [],
+      "functions": [
+        {
+          "name": "_load_guides",
+          "sig": "_load_guides(base_dir)",
+          "start_line": 28,
+          "end_line": 35,
+          "doc": ""
+        },
+        {
+          "name": "build_embedded_guides_source",
+          "sig": "build_embedded_guides_source()",
+          "start_line": 38,
+          "end_line": 77,
+          "doc": ""
+        },
+        {
+          "name": "main",
+          "sig": "main(argv)",
+          "start_line": 80,
+          "end_line": 98,
           "doc": ""
         }
       ]
@@ -25694,7 +25817,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 883,
-      "summary": "Radio & TV Segmenter v3.12.33-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.34-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -26344,7 +26467,7 @@
     },
     "ui_dialog_launchers.py": {
       "path": "ui_dialog_launchers.py",
-      "lines": 400,
+      "lines": 425,
       "summary": "Dialog launchers and external modal helpers for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -26352,7 +26475,7 @@
           "name": "UiDialogLaunchersMixin",
           "bases": [],
           "start_line": 25,
-          "end_line": 398,
+          "end_line": 423,
           "doc": "Mixin providing dialog launcher methods for shortcuts, benchmarks, diagnostics, and plugins.",
           "methods": [
             {
@@ -26366,76 +26489,113 @@
               "name": "open_find_dialog",
               "sig": "open_find_dialog(self)",
               "start_line": 44,
-              "end_line": 109,
+              "end_line": 114,
               "doc": "Display the Find and Replace dialog window pre-populated with search term."
             },
             {
               "name": "open_find_replace",
               "sig": "open_find_replace(self)",
-              "start_line": 111,
-              "end_line": 113,
+              "start_line": 116,
+              "end_line": 118,
               "doc": "Display the Find and Replace dialog window (alias for open_find_dialog)."
             },
             {
               "name": "show_shortcuts_dialog",
               "sig": "show_shortcuts_dialog(self)",
-              "start_line": 116,
-              "end_line": 297,
+              "start_line": 121,
+              "end_line": 307,
               "doc": "Display a searchable, dynamically generated reference table of all active shortcuts."
             },
             {
               "name": "show_diagnostic_test_bench",
               "sig": "show_diagnostic_test_bench(self)",
-              "start_line": 299,
-              "end_line": 311,
+              "start_line": 309,
+              "end_line": 321,
               "doc": "Open the interactive System Diagnostic Test Bench dialog."
             },
             {
               "name": "show_performance_benchmark",
               "sig": "show_performance_benchmark(self)",
-              "start_line": 313,
-              "end_line": 325,
+              "start_line": 323,
+              "end_line": 335,
               "doc": "Open the interactive System Performance & Speed Benchmark dialog."
             },
             {
               "name": "open_plugins_manager",
               "sig": "open_plugins_manager(self)",
-              "start_line": 327,
-              "end_line": 334,
+              "start_line": 337,
+              "end_line": 349,
               "doc": "Open the Plugin Manager dialog to enable, disable, or inspect plugins."
             },
             {
               "name": "open_id3_tag_editor",
               "sig": "open_id3_tag_editor(self, mp3_path)",
-              "start_line": 336,
-              "end_line": 348,
+              "start_line": 351,
+              "end_line": 368,
               "doc": "Open the ID3 Tag Editor dialog to view and edit MP3 audio metadata."
             },
             {
               "name": "open_youtube_publish_dialog",
               "sig": "open_youtube_publish_dialog(self, story)",
-              "start_line": 351,
-              "end_line": 374,
+              "start_line": 371,
+              "end_line": 394,
               "doc": "Open the YouTube video publishing dialog or export view from the YouTube plugin."
             },
             {
               "name": "open_wordpress_publish_dialog",
               "sig": "open_wordpress_publish_dialog(self, story)",
-              "start_line": 376,
-              "end_line": 392,
+              "start_line": 396,
+              "end_line": 412,
               "doc": "Open the WordPress direct publish dialog from the WordPress plugin."
             },
             {
               "name": "open_loudness_normalization_dialog",
               "sig": "open_loudness_normalization_dialog(self)",
-              "start_line": 394,
-              "end_line": 398,
+              "start_line": 414,
+              "end_line": 423,
               "doc": "Open the Audio Loudness Normalization & Telemetry modal dialog."
             }
           ]
         }
       ],
       "functions": []
+    },
+    "ui_i18n.py": {
+      "path": "ui_i18n.py",
+      "lines": 497,
+      "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
+      "exports": null,
+      "classes": [],
+      "functions": [
+        {
+          "name": "normalize_ui_language",
+          "sig": "normalize_ui_language(lang)",
+          "start_line": 341,
+          "end_line": 344,
+          "doc": "Normalize any UI language code to 'en' or 'es'."
+        },
+        {
+          "name": "get_ui_language",
+          "sig": "get_ui_language(obj)",
+          "start_line": 347,
+          "end_line": 364,
+          "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
+        },
+        {
+          "name": "tr_ui",
+          "sig": "tr_ui(text, lang)",
+          "start_line": 367,
+          "end_line": 379,
+          "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
+        },
+        {
+          "name": "localize_widget_tree",
+          "sig": "localize_widget_tree(root, lang)",
+          "start_line": 382,
+          "end_line": 497,
+          "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
+        }
+      ]
     },
     "ui_layout.py": {
       "path": "ui_layout.py",
@@ -27278,7 +27438,7 @@
     },
     "user_guide_dialog.py": {
       "path": "user_guide_dialog.py",
-      "lines": 851,
+      "lines": 963,
       "summary": "Radio & TV Story Segmenter \u2014 In-App User Guide & Documentation Viewer Dialog.",
       "exports": null,
       "classes": [
@@ -27287,29 +27447,29 @@
           "bases": [
             "QTextBrowser"
           ],
-          "start_line": 49,
-          "end_line": 109,
+          "start_line": 50,
+          "end_line": 110,
           "doc": "QTextBrowser subclass that responsively scales embedded images to viewport width.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent)",
-              "start_line": 52,
-              "end_line": 54,
+              "start_line": 53,
+              "end_line": 55,
               "doc": ""
             },
             {
               "name": "resizeEvent",
               "sig": "resizeEvent(self, event)",
-              "start_line": 56,
-              "end_line": 58,
+              "start_line": 57,
+              "end_line": 59,
               "doc": ""
             },
             {
               "name": "scale_images_to_viewport",
               "sig": "scale_images_to_viewport(self)",
-              "start_line": 60,
-              "end_line": 109,
+              "start_line": 61,
+              "end_line": 110,
               "doc": ""
             }
           ]
@@ -27319,162 +27479,218 @@
           "bases": [
             "QDialog"
           ],
-          "start_line": 112,
-          "end_line": 851,
+          "start_line": 113,
+          "end_line": 963,
           "doc": "In-app reader dialog displaying rich user guides with inline screenshots.",
           "methods": [
             {
+              "name": "_normalize_language",
+              "sig": "_normalize_language(lang)",
+              "start_line": 168,
+              "end_line": 170,
+              "doc": ""
+            },
+            {
+              "name": "_detect_ui_language",
+              "sig": "_detect_ui_language(cls, parent)",
+              "start_line": 173,
+              "end_line": 185,
+              "doc": ""
+            },
+            {
+              "name": "_guide_title",
+              "sig": "_guide_title(self, guide)",
+              "start_line": 187,
+              "end_line": 190,
+              "doc": ""
+            },
+            {
               "name": "_find_docs_dir",
               "sig": "_find_docs_dir()",
-              "start_line": 159,
-              "end_line": 193,
+              "start_line": 193,
+              "end_line": 227,
               "doc": "Locate the docs directory across frozen executables, installed dirs, and dev trees."
             },
             {
               "name": "__init__",
-              "sig": "__init__(self, parent, initial_guide_id)",
-              "start_line": 195,
-              "end_line": 213,
+              "sig": "__init__(self, parent, initial_guide_id, language)",
+              "start_line": 229,
+              "end_line": 258,
               "doc": ""
             },
             {
               "name": "_setup_ui",
               "sig": "_setup_ui(self)",
-              "start_line": 215,
-              "end_line": 367,
+              "start_line": 260,
+              "end_line": 409,
               "doc": ""
             },
             {
               "name": "_apply_browser_stylesheet",
               "sig": "_apply_browser_stylesheet(self)",
-              "start_line": 369,
-              "end_line": 413,
+              "start_line": 411,
+              "end_line": 455,
               "doc": ""
             },
             {
               "name": "_resolve_image_urls",
               "sig": "_resolve_image_urls(self, markdown_text)",
-              "start_line": 415,
-              "end_line": 431,
+              "start_line": 457,
+              "end_line": 473,
               "doc": "Replace relative image paths in markdown with absolute file URIs for instant rendering."
+            },
+            {
+              "name": "_update_browser_search_paths",
+              "sig": "_update_browser_search_paths(self)",
+              "start_line": 475,
+              "end_line": 484,
+              "doc": ""
+            },
+            {
+              "name": "_apply_ui_language",
+              "sig": "_apply_ui_language(self)",
+              "start_line": 486,
+              "end_line": 528,
+              "doc": ""
+            },
+            {
+              "name": "set_language",
+              "sig": "set_language(self, lang)",
+              "start_line": 530,
+              "end_line": 541,
+              "doc": "Switch reader language ('en' or 'es') and reload the active guide."
+            },
+            {
+              "name": "_on_language_combo_changed",
+              "sig": "_on_language_combo_changed(self, _index)",
+              "start_line": 543,
+              "end_line": 545,
+              "doc": ""
+            },
+            {
+              "name": "_resolve_guide_candidates",
+              "sig": "_resolve_guide_candidates(self, guide, lang)",
+              "start_line": 547,
+              "end_line": 562,
+              "doc": ""
             },
             {
               "name": "_load_guide_by_id",
               "sig": "_load_guide_by_id(self, guide_id)",
-              "start_line": 433,
-              "end_line": 491,
+              "start_line": 564,
+              "end_line": 604,
               "doc": ""
             },
             {
               "name": "_on_topic_selected",
               "sig": "_on_topic_selected(self, row)",
-              "start_line": 493,
-              "end_line": 497,
+              "start_line": 606,
+              "end_line": 610,
               "doc": ""
             },
             {
               "name": "_focus_search",
               "sig": "_focus_search(self)",
-              "start_line": 499,
-              "end_line": 501,
+              "start_line": 612,
+              "end_line": 614,
               "doc": ""
             },
             {
               "name": "_get_guide_raw_text",
               "sig": "_get_guide_raw_text(self, guide_id)",
-              "start_line": 503,
-              "end_line": 523,
+              "start_line": 616,
+              "end_line": 645,
               "doc": ""
             },
             {
               "name": "_update_cross_topic_badges",
               "sig": "_update_cross_topic_badges(self, query)",
-              "start_line": 525,
-              "end_line": 565,
+              "start_line": 647,
+              "end_line": 687,
               "doc": ""
             },
             {
               "name": "_on_search_query_changed",
               "sig": "_on_search_query_changed(self, text)",
-              "start_line": 567,
-              "end_line": 570,
+              "start_line": 689,
+              "end_line": 692,
               "doc": ""
             },
             {
               "name": "_execute_in_doc_search",
               "sig": "_execute_in_doc_search(self, query, other_matches_count)",
-              "start_line": 572,
-              "end_line": 611,
+              "start_line": 694,
+              "end_line": 733,
               "doc": ""
             },
             {
               "name": "_update_match_label",
               "sig": "_update_match_label(self)",
-              "start_line": 613,
-              "end_line": 622,
+              "start_line": 735,
+              "end_line": 744,
               "doc": ""
             },
             {
               "name": "_highlight_matches",
               "sig": "_highlight_matches(self, scroll)",
-              "start_line": 624,
-              "end_line": 651,
+              "start_line": 746,
+              "end_line": 773,
               "doc": ""
             },
             {
               "name": "_find_next_match",
               "sig": "_find_next_match(self)",
-              "start_line": 653,
-              "end_line": 674,
+              "start_line": 775,
+              "end_line": 796,
               "doc": ""
             },
             {
               "name": "_find_prev_match",
               "sig": "_find_prev_match(self)",
-              "start_line": 676,
-              "end_line": 697,
+              "start_line": 798,
+              "end_line": 819,
               "doc": ""
             },
             {
               "name": "keyPressEvent",
               "sig": "keyPressEvent(self, event)",
-              "start_line": 699,
-              "end_line": 706,
+              "start_line": 821,
+              "end_line": 828,
               "doc": ""
             },
             {
               "name": "_zoom_in",
               "sig": "_zoom_in(self)",
-              "start_line": 708,
-              "end_line": 711,
+              "start_line": 830,
+              "end_line": 833,
               "doc": ""
             },
             {
               "name": "_zoom_out",
               "sig": "_zoom_out(self)",
-              "start_line": 713,
-              "end_line": 716,
+              "start_line": 835,
+              "end_line": 838,
               "doc": ""
             },
             {
               "name": "_reset_zoom",
               "sig": "_reset_zoom(self)",
-              "start_line": 718,
-              "end_line": 722,
+              "start_line": 840,
+              "end_line": 844,
               "doc": ""
             },
             {
               "name": "_open_in_external_browser",
               "sig": "_open_in_external_browser(self)",
-              "start_line": 724,
-              "end_line": 797,
+              "start_line": 846,
+              "end_line": 883,
               "doc": "Export the current guide as a self-contained styled HTML file and launch the system web browser."
             },
             {
               "name": "_build_dynamic_shortcuts_guide",
               "sig": "_build_dynamic_shortcuts_guide(self)",
-              "start_line": 799,
-              "end_line": 851,
+              "start_line": 885,
+              "end_line": 963,
               "doc": "Build complete keyboard shortcut documentation dynamically from active schema & user bindings."
             }
           ]

@@ -303,6 +303,11 @@ class ModelManagementMixin:
             translation_worker_cls_fn=_translation_worker_class,
             translation_plugin_installed_fn=_translation_plugin_installed,
         )
+        try:
+            from ui_i18n import get_ui_language, localize_widget_tree
+            localize_widget_tree(dialog, get_ui_language(self))
+        except Exception:
+            pass
         dialog.exec()
 
     def purge_all_data_action(self, parent_widget=None, on_complete=None):

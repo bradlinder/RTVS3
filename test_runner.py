@@ -583,6 +583,11 @@ class DiagnosticEngine(
                 "Export & Packaging Engines",
                 "Validates per-story DOCX comment isolation, story MP3 ID3 tagging, shifted SRT/VTT timestamps, UTF-16 COMM parsing, RPP/CUE sanitization, dict YouTube chapters, backup endGroup balance, plugin manifest.id containment, and Pillow/packaging hygiene",
             ),
+            DiagnosticItem(
+                "Bilingual EN/ES User Guides and UI Localization",
+                "Core Logic & File I/O",
+                "Validates EN/ES guide file parity, embedded Spanish fallbacks, UserGuideDialog auto-detection/switching, collision-free ui_i18n round-tripping, and decoupling from transcription/translation defaults",
+            ),
         ]
 
     def run_all(self, stop_requested_fn: Optional[Callable[[], bool]] = None) -> List[DiagnosticItem]:

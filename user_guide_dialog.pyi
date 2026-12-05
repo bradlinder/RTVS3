@@ -7,9 +7,9 @@ import sys
 import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from PySide6.QtCore import QSize, Qt, QUrl
+from PySide6.QtCore import QSettings, QSize, Qt, QUrl
 from PySide6.QtGui import QAction, QColor, QDesktopServices, QFont, QImageReader, QKeySequence, QTextCursor
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QPushButton, QSplitter, QTextBrowser, QTextEdit, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QPushButton, QSplitter, QTextBrowser, QTextEdit, QVBoxLayout, QWidget
 from embedded_guides import get_embedded_guide
 from core_utils import apply_window_titlebar_theme, get_active_theme_mode, make_dialog_maximizable
 
@@ -28,10 +28,21 @@ class UserGuideDialog(QDialog):
     GUIDE_CATALOG: List[Dict[str, str]] = ...
 
     @staticmethod
+    def _normalize_language(lang: Optional[str]) -> str:
+        ...
+
+    @classmethod
+    def _detect_ui_language(cls, parent: Optional[QWidget]=...) -> str:
+        ...
+
+    def _guide_title(self, guide: Dict[str, str]) -> str:
+        ...
+
+    @staticmethod
     def _find_docs_dir() -> Path:
         ...
 
-    def __init__(self, parent: Optional[QWidget]=..., initial_guide_id: str=...):
+    def __init__(self, parent: Optional[QWidget]=..., initial_guide_id: str=..., language: Optional[str]=...):
         ...
 
     def _setup_ui(self):
@@ -41,6 +52,21 @@ class UserGuideDialog(QDialog):
         ...
 
     def _resolve_image_urls(self, markdown_text: str) -> str:
+        ...
+
+    def _update_browser_search_paths(self):
+        ...
+
+    def _apply_ui_language(self):
+        ...
+
+    def set_language(self, lang: str):
+        ...
+
+    def _on_language_combo_changed(self, _index: int):
+        ...
+
+    def _resolve_guide_candidates(self, guide: Dict[str, str], lang: Optional[str]=...) -> List[Path]:
         ...
 
     def _load_guide_by_id(self, guide_id: str):

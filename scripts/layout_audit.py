@@ -254,6 +254,10 @@ app.setQuitOnLastWindowClosed(False)
 win = MainWindow()
 win.show()
 app.processEvents()
+AUDIT_LANG = os.environ.get("RTVS_LAYOUT_LANG", "en").strip().lower()
+if AUDIT_LANG.startswith("es") and hasattr(win, "set_language"):
+    win.set_language("es", persist=False)
+    app.processEvents()
 
 issues = []
 
@@ -384,6 +388,7 @@ dialog_specs = [
     ("ID3TagEditorDialog", "id3_editor", "ID3TagEditorDialog"),
     ("ModelCleanupDialog", "model_cleanup_dialog", "ModelCleanupDialog"),
     ("UnifiedExportDialog", "export.dialog", "UnifiedExportDialog"),
+    ("UserGuideDialog", "user_guide_dialog", "UserGuideDialog"),
 ]
 for label, mod_name, cls_name in dialog_specs:
     try:
@@ -420,6 +425,7 @@ def check_live_responsive_layout_e2e(
     root_dir: Path = ROOT_DIR,
     viewports: List[Tuple[int, int]] | None = None,
     scale_factor: float = 1.0,
+    lang: str = "en",
     strict: bool = False,
 ) -> Tuple[bool, str, List[Dict[str, Any]]]:
     """Run an offscreen Qt multi-resolution responsive layout & text-clipping probe."""
@@ -431,6 +437,7 @@ def check_live_responsive_layout_e2e(
     env["QT_QPA_PLATFORM"] = "offscreen"
     env["RTVS_TEST_MODE"] = "1"
     env["RTVS_LAYOUT_VIEWPORTS"] = json.dumps([[int(w), int(h)] for w, h in vp])
+    env["RTVS_LAYOUT_LANG"] = "es" if str(lang or "en").strip().lower().startswith("es") else "en"
     if scale_factor and abs(float(scale_factor) - 1.0) > 0.01:
         env["QT_SCALE_FACTOR"] = str(scale_factor)
 
@@ -455,7 +462,7 @@ def check_live_responsive_layout_e2e(
     issues = data.get("issues", [])
     if not issues:
         vp_str = ", ".join(f"{w}x{h}" for w, h in vp)
-        return True, f"Zero menu/text clipping or squashed widgets across {vp_str} (@{scale_factor}x)", []
+        return True, f"Zero menu/text clipping or squashed widgets across {vp_str} (@{scale_factor}x, lang={env['RTVS_LAYOUT_LANG']})", []
 
     summary = f"{len(issues)} live layout/clipping issue(s): " + "; ".join(
         f"{i['context']} [{i['viewport']}] {i['widget']} ({i['kind']})" for i in issues[:4]
@@ -471,6 +478,7 @@ def main() -> None:
     parser.add_argument("--live", action="store_true", help="Run live offscreen PySide6 multi-resolution layout probe.")
     parser.add_argument("--all", action="store_true", help="Run both static and live probes (default if no flag given).")
     parser.add_argument("--scale", type=float, default=1.0, help="Simulated QT_SCALE_FACTOR for live probe (e.g. 1.25 or 1.5).")
+    parser.add_argument("--lang", choices=["en", "es"], default="en", help="UI language to test during live probe (en or es).")
     parser.add_argument("--strict", action="store_true", help="Exit with non-zero status if any layout issues are found.")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Emit structured JSON output.")
     args = parser.parse_args()
@@ -488,7 +496,9 @@ def main() -> None:
             exit_code = 1
 
     if run_live:
-        ok, msg, issues = check_live_responsive_layout_e2e(ROOT_DIR, scale_factor=args.scale, strict=args.strict)
+        ok, msg, issues = check_live_responsive_layout_e2e(
+            ROOT_DIR, scale_factor=args.scale, lang=args.lang, strict=args.strict
+        )
         report["live"] = {"ok": ok, "message": msg, "count": len(issues), "issues": issues}
         if not ok:
             exit_code = 1
