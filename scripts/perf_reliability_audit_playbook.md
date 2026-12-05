@@ -9,7 +9,7 @@
 
 1. **Read-only audit first:** Do **not** modify any workspace source files until findings are verified and the user approves fixes.
 2. **Stubs & symbol index first:** Consult [`.codemaps/INDEX.md`](file:///d:/rtvs3/.codemaps/INDEX.md) and module `.pyi` stubs before targeted `read_file(StartLine, EndLine)` reads. Never ingest whole large files.
-3. **Do not duplicate existing static gates:** [`scripts/dev_check.py`](file:///d:/rtvs3/scripts/dev_check.py) already enforces syntax, `.pyi` sync, orphan-window flashes, `MainWindow`/mixin contracts, `QDialog` `QThread` teardown (`closeEvent` + `reject`/`done`), `QPixmap.scaled` null guards, and Windows `CREATE_NO_WINDOW`. Focus on **gaps** beyond those checks.
+3. **Do not duplicate existing static gates:** [`scripts/dev_check.py`](file:///d:/rtvs3/scripts/dev_check.py) already enforces syntax, `.pyi` sync, orphan-window flashes, `MainWindow`/mixin contracts, `QDialog` `QThread` teardown (`closeEvent` + `reject`/`done`), `QPixmap.scaled` null guards, Windows `CREATE_NO_WINDOW`, and responsive layout/clipping checks (`scripts/layout_audit.py`). Focus on **gaps** beyond those checks.
 4. **Follow [`AGENTS.md`](file:///d:/rtvs3/AGENTS.md) §9 & §11** throughout.
 
 ---
@@ -130,6 +130,13 @@ for k, v in hits.items():
     for x in v[:50]:
         print(' ', x)
 '@ | python -
+```
+
+Also run the **Responsive Layout & Text-Clipping Audit** (`scripts/layout_audit.py`) at 100% and 150% DPI scaling to catch squashed controls, clipped labels/tabs, menu bar overflow, and tall non-scrolling dialogs:
+
+```powershell
+python scripts/layout_audit.py --all
+python scripts/layout_audit.py --live --scale 1.5
 ```
 
 ---

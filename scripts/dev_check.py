@@ -720,6 +720,15 @@ os._exit(0)
     return True, "Live offscreen Qt E2E shortcuts (Ctrl+F/H/B/Esc) & Story Builder handoff verified"
 
 
+def check_responsive_layout_audit(root_dir: Path = ROOT_DIR) -> Tuple[bool, str]:
+    """Run static fixed-size AST check and (when PySide6 is available) live offscreen multi-resolution layout audit."""
+    from scripts.layout_audit import check_live_responsive_layout_e2e, check_responsive_layout_static
+
+    s_ok, s_msg, _ = check_responsive_layout_static(root_dir, strict=False)
+    l_ok, l_msg, _ = check_live_responsive_layout_e2e(root_dir, strict=False)
+    return (s_ok and l_ok), f"Static: {s_msg} | Live: {l_msg}"
+
+
 def check_regression_tests() -> Tuple[bool, str]:
     """Executes change-aware Tier 2 diagnostic test suite."""
     cmd = [sys.executable, str(ROOT_DIR / "test_runner.py"), "--quiet"]
@@ -750,7 +759,8 @@ def main() -> None:
         ("10. Shortcut & Class Hygiene", check_shortcut_and_class_hygiene),
         ("11. Async Cleanup & Import Hygiene", check_async_and_import_hygiene),
         ("12. Live Qt E2E Shortcuts, Handoff & Models", check_live_shortcut_and_handoff_e2e),
-        ("13. Change-Aware Regression Tests", check_regression_tests),
+        ("13. Responsive Layout & Clipping Audit", check_responsive_layout_audit),
+        ("14. Change-Aware Regression Tests", check_regression_tests),
     ]
 
     all_passed = True
