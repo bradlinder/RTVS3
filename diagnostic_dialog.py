@@ -9,6 +9,7 @@ from __future__ import annotations
 import inspect
 import os
 import time
+import types
 from typing import TYPE_CHECKING, Dict, Optional
 
 if TYPE_CHECKING:
@@ -36,6 +37,9 @@ _MAIN_THREAD_TEST_HANDLERS: frozenset[str] = frozenset({
     "_test_offline_spellcheck_and_metadata_terminology_alignment",
     "_test_menu_bar_deduplication_and_escaping_integrity",
     "_test_windows_detached_update_helper_architecture",
+    "_test_story_builder_script_editor_ergonomics",
+    "_test_bilingual_en_es_user_guides_and_ui_localization",
+    "_test_managed_remote_media_cache_and_menu_shortcut_sync",
 })
 
 _GUI_SOURCE_MARKERS = (
@@ -56,6 +60,30 @@ _GUI_SOURCE_MARKERS = (
     "AudioLoudnessNormalizationDialog",
     "CheckUpdateDialog",
 )
+
+
+def _code_has_gui_markers(code_obj) -> bool:
+    """Fallback GUI-marker detector using compiled bytecode when source files are absent (frozen builds)."""
+    if not isinstance(code_obj, types.CodeType):
+        return False
+    stack = [code_obj]
+    seen: set[int] = set()
+    while stack:
+        cur = stack.pop()
+        cid = id(cur)
+        if cid in seen:
+            continue
+        seen.add(cid)
+        for name in getattr(cur, "co_names", ()):
+            if any(marker in name for marker in _GUI_SOURCE_MARKERS):
+                return True
+        for const in getattr(cur, "co_consts", ()):
+            if isinstance(const, str):
+                if any(marker in const for marker in _GUI_SOURCE_MARKERS):
+                    return True
+            elif isinstance(const, types.CodeType):
+                stack.append(const)
+    return False
 
 
 _DETACHED_DIAGNOSTIC_THREADS: set = set()
@@ -105,7 +133,7 @@ def create_diagnostic_dialog(parent=None, include_dev_tests: Optional[bool] = No
                         src = inspect.getsource(handler)
                         needs_main = any(marker in src for marker in _GUI_SOURCE_MARKERS)
                     except (OSError, TypeError):
-                        needs_main = False
+                        needs_main = _code_has_gui_markers(getattr(handler, "__code__", None))
             self._main_thread_cache[target_name] = needs_main
             return needs_main
 

@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-05 17:25:43",
+  "generated_at": "2026-12-05 18:08:04",
   "total_files": 244,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 770,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.38-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.39-beta",
       "exports": null,
       "classes": [
         {
@@ -6204,16 +6204,23 @@
     },
     "diagnostic_dialog.py": {
       "path": "diagnostic_dialog.py",
-      "lines": 410,
+      "lines": 438,
       "summary": "PySide6 Graphical Test Bench Dialog for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [],
       "functions": [
         {
+          "name": "_code_has_gui_markers",
+          "sig": "_code_has_gui_markers(code_obj)",
+          "start_line": 65,
+          "end_line": 86,
+          "doc": "Fallback GUI-marker detector using compiled bytecode when source files are absent (frozen builds)."
+        },
+        {
           "name": "create_diagnostic_dialog",
           "sig": "create_diagnostic_dialog(parent, include_dev_tests)",
-          "start_line": 64,
-          "end_line": 410,
+          "start_line": 92,
+          "end_line": 438,
           "doc": "Builds the Diagnostic Test Bench Qt Dialog."
         }
       ]
@@ -7091,7 +7098,7 @@
     },
     "diagnostics/story_builder_ergonomics_tests.py": {
       "path": "diagnostics/story_builder_ergonomics_tests.py",
-      "lines": 316,
+      "lines": 327,
       "summary": "diagnostics/story_builder_ergonomics_tests.py \u2014 Headless Milestone 4.10 Tests.",
       "exports": null,
       "classes": [
@@ -7136,14 +7143,14 @@
           "name": "DiagnosticStoryBuilderErgonomicsTestsMixin",
           "bases": [],
           "start_line": 29,
-          "end_line": 315,
+          "end_line": 326,
           "doc": "Headless diagnostics for Story Builder Milestone 4.10 Script Editor Ergonomics.",
           "methods": [
             {
               "name": "_test_story_builder_script_editor_ergonomics",
               "sig": "_test_story_builder_script_editor_ergonomics(self, item)",
               "start_line": 32,
-              "end_line": 315,
+              "end_line": 326,
               "doc": ""
             }
           ]
@@ -7153,7 +7160,7 @@
     },
     "diagnostics/system_runtime_tests.py": {
       "path": "diagnostics/system_runtime_tests.py",
-      "lines": 584,
+      "lines": 609,
       "summary": "System runtime, updater, theme, packaging, roadmap, and modularity diagnostic tests.",
       "exports": null,
       "classes": [
@@ -7161,70 +7168,70 @@
           "name": "DiagnosticSystemRuntimeTestsMixin",
           "bases": [],
           "start_line": 14,
-          "end_line": 584,
+          "end_line": 609,
           "doc": "",
           "methods": [
             {
               "name": "_test_windows_detached_update_helper_architecture",
               "sig": "_test_windows_detached_update_helper_architecture(self, item)",
               "start_line": 15,
-              "end_line": 236,
+              "end_line": 261,
               "doc": "Validates update helper architecture: helper script generation, exit polling, and logging."
             },
             {
               "name": "_test_multiprocessing_freeze_support_and_spawn_intercept",
               "sig": "_test_multiprocessing_freeze_support_and_spawn_intercept(self, item)",
-              "start_line": 238,
-              "end_line": 259,
+              "start_line": 263,
+              "end_line": 284,
               "doc": "Validates that frozen process spawn intercepts -c invocations from resource_tracker and multiprocessing."
             },
             {
               "name": "_resolve_worker_cmd",
               "sig": "_resolve_worker_cmd(self)",
-              "start_line": 261,
-              "end_line": 275,
+              "start_line": 286,
+              "end_line": 300,
               "doc": "Resolves the executable and arguments to launch the AI background worker."
             },
             {
               "name": "_test_ai_worker_subprocess_execution_and_ipc_handshake",
               "sig": "_test_ai_worker_subprocess_execution_and_ipc_handshake(self, item)",
-              "start_line": 277,
-              "end_line": 343,
+              "start_line": 302,
+              "end_line": 368,
               "doc": "Spawns the AI worker binary in an isolated subprocess, verifying IPC hello handshake and self-test."
             },
             {
               "name": "_test_frozen_subprocess_multiprocessing_spawn_protocol",
               "sig": "_test_frozen_subprocess_multiprocessing_spawn_protocol(self, item)",
-              "start_line": 345,
-              "end_line": 383,
+              "start_line": 370,
+              "end_line": 408,
               "doc": "Spawns the AI worker executable with Python -c to verify multiprocessing resource tracker interception."
             },
             {
               "name": "_test_option_c_muted_silver_fog_light_theme_and_dark_mode_clipboard_formatting",
               "sig": "_test_option_c_muted_silver_fog_light_theme_and_dark_mode_clipboard_formatting(self, item)",
-              "start_line": 385,
-              "end_line": 438,
+              "start_line": 410,
+              "end_line": 463,
               "doc": "Validates Option C muted low-contrast silver/fog palette and dark-mode clipboard rich styling."
             },
             {
               "name": "_test_windows_ci_build_and_packaging_optimization_invariants",
               "sig": "_test_windows_ci_build_and_packaging_optimization_invariants(self, item)",
-              "start_line": 440,
-              "end_line": 472,
+              "start_line": 465,
+              "end_line": 497,
               "doc": "Validates Inno Setup compression parameters, Stage 3 PyInstaller optimizations, and CI settings."
             },
             {
               "name": "_test_roadmap_n_1_sliding_window_and_status_integrity",
               "sig": "_test_roadmap_n_1_sliding_window_and_status_integrity(self, item)",
-              "start_line": 474,
-              "end_line": 493,
+              "start_line": 499,
+              "end_line": 518,
               "doc": "Validates roadmap.txt N-1 sliding window retention, status indicator syntax, and version sync."
             },
             {
               "name": "_test_source_file_modularity_and_1000_line_budget_invariant",
               "sig": "_test_source_file_modularity_and_1000_line_budget_invariant(self, item)",
-              "start_line": 495,
-              "end_line": 584,
+              "start_line": 520,
+              "end_line": 609,
               "doc": "Validates that recently decomposed modules adhere to the 1,000-line modular budget,"
             }
           ]
@@ -7287,7 +7294,7 @@
     },
     "diagnostics/youtube_import_cache_tests.py": {
       "path": "diagnostics/youtube_import_cache_tests.py",
-      "lines": 373,
+      "lines": 383,
       "summary": "Diagnostic tests for YouTube Episode Import, yt-dlp runner, Managed Remote Media Cache, and Shortcut/Guide sync.",
       "exports": [
         "DiagnosticYouTubeImportCacheTestsMixin"
@@ -7297,7 +7304,7 @@
           "name": "DiagnosticYouTubeImportCacheTestsMixin",
           "bases": [],
           "start_line": 10,
-          "end_line": 370,
+          "end_line": 380,
           "doc": "Automated verification mixin for YouTube import & Managed Remote Media Cache.",
           "methods": [
             {
@@ -7311,7 +7318,7 @@
               "name": "_test_managed_remote_media_cache_and_menu_shortcut_sync",
               "sig": "_test_managed_remote_media_cache_and_menu_shortcut_sync(self, item)",
               "start_line": 249,
-              "end_line": 370,
+              "end_line": 380,
               "doc": ""
             }
           ]
@@ -11618,7 +11625,7 @@
     },
     "plugins/manager.py": {
       "path": "plugins/manager.py",
-      "lines": 742,
+      "lines": 765,
       "summary": "Radio & TV Segmenter \u2014 Plugin Manager and Discovery Engine.",
       "exports": [
         "PluginManager",
@@ -11634,141 +11641,141 @@
         {
           "name": "PluginManager",
           "bases": [],
-          "start_line": 92,
-          "end_line": 723,
+          "start_line": 93,
+          "end_line": 746,
           "doc": "Manages discovery, lifecycle, settings, and GUI injection of plugins.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, app)",
-              "start_line": 95,
-              "end_line": 100,
+              "start_line": 96,
+              "end_line": 101,
               "doc": ""
             },
             {
               "name": "get_user_plugins_dir",
               "sig": "get_user_plugins_dir(cls)",
-              "start_line": 103,
-              "end_line": 113,
+              "start_line": 104,
+              "end_line": 114,
               "doc": "Returns the user-writable plugins folder."
             },
             {
               "name": "get_bundled_plugins_dir",
               "sig": "get_bundled_plugins_dir(cls)",
-              "start_line": 116,
-              "end_line": 127,
+              "start_line": 117,
+              "end_line": 128,
               "doc": "Returns the application installation plugins folder."
             },
             {
               "name": "discover_plugins",
               "sig": "discover_plugins(self)",
-              "start_line": 129,
-              "end_line": 217,
+              "start_line": 130,
+              "end_line": 218,
               "doc": "Scans plugin directories (bundled/repository and user folder) and loads manifests of available plugins."
             },
             {
               "name": "sync_bundled_updates",
               "sig": "sync_bundled_updates(self)",
-              "start_line": 219,
-              "end_line": 310,
+              "start_line": 220,
+              "end_line": 311,
               "doc": "Automatically updates installed plugins in the user directory if a newer version is bundled with an app update,"
             },
             {
               "name": "ensure_packaged_addons",
               "sig": "ensure_packaged_addons(self)",
-              "start_line": 312,
-              "end_line": 342,
+              "start_line": 313,
+              "end_line": 343,
               "doc": "Ensures that all bundled directory-based plugins have up-to-date .rtvs-addon files created."
             },
             {
               "name": "get_bundled_addons",
               "sig": "get_bundled_addons(cls)",
-              "start_line": 345,
-              "end_line": 361,
+              "start_line": 346,
+              "end_line": 362,
               "doc": "Returns a map of plugin_id -> Path of bundled .rtvs-addon packages."
             },
             {
               "name": "_is_uninstalled",
               "sig": "_is_uninstalled(self, plugin_id)",
-              "start_line": 363,
-              "end_line": 367,
+              "start_line": 364,
+              "end_line": 368,
               "doc": ""
             },
             {
               "name": "is_plugin_installed",
               "sig": "is_plugin_installed(self, plugin_id)",
-              "start_line": 369,
-              "end_line": 373,
+              "start_line": 370,
+              "end_line": 374,
               "doc": "Checks whether the plugin is installed in the system."
             },
             {
               "name": "is_plugin_enabled",
               "sig": "is_plugin_enabled(self, plugin_id)",
-              "start_line": 375,
-              "end_line": 383,
+              "start_line": 376,
+              "end_line": 384,
               "doc": ""
             },
             {
               "name": "plugin_runtime",
               "sig": "plugin_runtime(self, plugin_id)",
-              "start_line": 385,
-              "end_line": 389,
+              "start_line": 386,
+              "end_line": 390,
               "doc": ""
             },
             {
               "name": "set_plugin_enabled",
               "sig": "set_plugin_enabled(self, plugin_id, enabled)",
-              "start_line": 391,
-              "end_line": 403,
+              "start_line": 392,
+              "end_line": 404,
               "doc": ""
             },
             {
               "name": "load_all_plugins",
               "sig": "load_all_plugins(self)",
-              "start_line": 405,
-              "end_line": 410,
+              "start_line": 406,
+              "end_line": 411,
               "doc": "Discovers and instantiates all enabled plugins."
             },
             {
               "name": "load_plugin",
               "sig": "load_plugin(self, plugin_id)",
-              "start_line": 412,
-              "end_line": 496,
+              "start_line": 413,
+              "end_line": 519,
               "doc": ""
             },
             {
               "name": "unload_plugin",
               "sig": "unload_plugin(self, plugin_id)",
-              "start_line": 498,
-              "end_line": 505,
+              "start_line": 521,
+              "end_line": 528,
               "doc": ""
             },
             {
               "name": "get_export_destinations",
               "sig": "get_export_destinations(self)",
-              "start_line": 507,
-              "end_line": 517,
+              "start_line": 530,
+              "end_line": 540,
               "doc": "Returns all ExportDestination objects contributed by currently enabled plugins."
             },
             {
               "name": "uninstall_plugin",
               "sig": "uninstall_plugin(self, plugin_id)",
-              "start_line": 520,
-              "end_line": 628,
+              "start_line": 543,
+              "end_line": 651,
               "doc": "Uninstalls and removes a plugin completely from the system."
             },
             {
               "name": "install_addon",
               "sig": "install_addon(self, package_path, enable, expected_sha256, load_ui)",
-              "start_line": 630,
-              "end_line": 699,
+              "start_line": 653,
+              "end_line": 722,
               "doc": "Installs a .rtvs-addon or .zip package into the user plugins directory."
             },
             {
               "name": "package_addon",
               "sig": "package_addon(cls, plugin_folder, output_zip)",
-              "start_line": 702,
-              "end_line": 723,
+              "start_line": 725,
+              "end_line": 746,
               "doc": "Zips a plugin directory into an .rtvs-addon file."
             }
           ]
@@ -11778,29 +11785,29 @@
         {
           "name": "is_valid_plugin_id",
           "sig": "is_valid_plugin_id(plugin_id)",
-          "start_line": 27,
-          "end_line": 29,
+          "start_line": 28,
+          "end_line": 30,
           "doc": "Validate that a plugin manifest ID is a safe single path segment / module identifier."
         },
         {
           "name": "_safe_child_path",
           "sig": "_safe_child_path(base_dir, child_name)",
-          "start_line": 32,
-          "end_line": 43,
+          "start_line": 33,
+          "end_line": 44,
           "doc": "Return resolved direct child path inside base_dir, or None if traversal/escape is detected."
         },
         {
           "name": "parse_plugin_version_tuple",
           "sig": "parse_plugin_version_tuple(version_str)",
-          "start_line": 46,
-          "end_line": 61,
+          "start_line": 47,
+          "end_line": 62,
           "doc": "Parse plugin version string into comparable numerical components and a stability weight."
         },
         {
           "name": "is_newer_plugin_version",
           "sig": "is_newer_plugin_version(new_version, current_version)",
-          "start_line": 64,
-          "end_line": 68,
+          "start_line": 65,
+          "end_line": 69,
           "doc": "Returns True if new_version is strictly newer than current_version."
         }
       ]
@@ -25945,7 +25952,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 932,
-      "summary": "Radio & TV Segmenter v3.12.38-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.39-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

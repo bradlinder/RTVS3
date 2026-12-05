@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib
+import importlib.machinery
 import importlib.util
 import json
 import os
@@ -444,21 +445,43 @@ class PluginManager:
                     if is_user_plugin or is_frozen_bundled:
                         pkg_prefix = f"plugins.{plugin_id}"
                         for m_name in [k for k in list(sys.modules) if k == pkg_prefix or k.startswith(pkg_prefix + ".")]:
-                            m_file = getattr(sys.modules.get(m_name), "__file__", None)
+                            m_obj = sys.modules.get(m_name)
+                            m_file = getattr(m_obj, "__file__", None)
+                            keep_mod = False
                             if m_file:
                                 try:
                                     Path(m_file).resolve().relative_to(folder_res)
+                                    keep_mod = True
                                 except Exception:
-                                    sys.modules.pop(m_name, None)
-                            else:
+                                    keep_mod = False
+                            if not keep_mod:
                                 sys.modules.pop(m_name, None)
-                        pkg_stub = types.ModuleType(pkg_prefix)
-                        pkg_stub.__package__ = pkg_prefix
-                        pkg_stub.__path__ = [str(folder_res)]
-                        init_py = folder_res / "__init__.py"
-                        if init_py.is_file():
-                            pkg_stub.__file__ = str(init_py)
-                        sys.modules[pkg_prefix] = pkg_stub
+                                parent_name, _, child_attr = m_name.rpartition(".")
+                                parent_mod = sys.modules.get(parent_name)
+                                if parent_mod is not None and getattr(parent_mod, child_attr, None) is m_obj:
+                                    try:
+                                        delattr(parent_mod, child_attr)
+                                    except Exception:
+                                        pass
+                        pkg_stub = sys.modules.get(pkg_prefix)
+                        if pkg_stub is None:
+                            pkg_stub = types.ModuleType(pkg_prefix)
+                            pkg_stub.__package__ = pkg_prefix
+                            pkg_stub.__path__ = [str(folder_res)]
+                            init_py = folder_res / "__init__.py"
+                            if init_py.is_file():
+                                pkg_stub.__file__ = str(init_py)
+                            pkg_spec = importlib.machinery.ModuleSpec(pkg_prefix, loader=None, is_package=True)
+                            pkg_spec.submodule_search_locations = [str(folder_res)]
+                            pkg_stub.__spec__ = pkg_spec
+                            sys.modules[pkg_prefix] = pkg_stub
+                        else:
+                            pkg_paths = list(getattr(pkg_stub, "__path__", []) or [])
+                            if str(folder_res) not in pkg_paths:
+                                pkg_stub.__path__ = [str(folder_res), *pkg_paths]
+                        parent_pkg = sys.modules.get("plugins")
+                        if parent_pkg is not None:
+                            setattr(parent_pkg, plugin_id, pkg_stub)
                     spec = importlib.util.spec_from_file_location(f"rtvs_plugin_{plugin_id}", py_file)
                     if spec and spec.loader:
                         mod = importlib.util.module_from_spec(spec)

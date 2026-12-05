@@ -194,6 +194,17 @@ class DiagnosticSystemRuntimeTestsMixin:
             pm_frozen.get_user_plugins_dir = lambda: Path(tmp_dir) / "empty_user_plugins"
             had_frozen = hasattr(sys, "frozen")
             prev_frozen = getattr(sys, "frozen", False)
+            import types as _types
+            import plugins as _plugins_pkg
+            # Seed a stale pre-imported package + attribute on parent `plugins` to verify
+            # load_plugin syncs setattr(plugins, test_pid, pkg_stub) and prevents split-brain imports.
+            stale_pkg = _types.ModuleType(f"plugins.{test_pid}")
+            stale_sub = _types.ModuleType(f"plugins.{test_pid}.subhelper")
+            stale_sub.MAGIC_VAL = -1
+            stale_pkg.subhelper = stale_sub
+            sys.modules[f"plugins.{test_pid}"] = stale_pkg
+            sys.modules[f"plugins.{test_pid}.subhelper"] = stale_sub
+            setattr(_plugins_pkg, test_pid, stale_pkg)
             try:
                 sys.frozen = True
                 pm_frozen.discover_plugins()
@@ -203,6 +214,15 @@ class DiagnosticSystemRuntimeTestsMixin:
                 )
                 assert f"plugins.{test_pid}" in sys.modules, (
                     "Frozen bundled plugin did not register sys.modules['plugins.<plugin_id>']"
+                )
+                assert getattr(_plugins_pkg, test_pid, None) is sys.modules[f"plugins.{test_pid}"], (
+                    "Parent plugins package attribute must stay synced with sys.modules['plugins.<plugin_id>']"
+                )
+                import importlib as _importlib
+                canonical_sub = _importlib.import_module(f"plugins.{test_pid}.subhelper")
+                attr_sub = getattr(getattr(_plugins_pkg, test_pid), "subhelper", None)
+                assert attr_sub is canonical_sub and getattr(attr_sub, "MAGIC_VAL", None) == 42, (
+                    "Traversing plugins.<plugin_id>.subhelper must resolve to canonical reloaded submodule"
                 )
             finally:
                 if had_frozen:
@@ -215,6 +235,11 @@ class DiagnosticSystemRuntimeTestsMixin:
                 for k in list(sys.modules):
                     if k == f"plugins.{test_pid}" or k.startswith(f"plugins.{test_pid}.") or k == f"rtvs_plugin_{test_pid}":
                         sys.modules.pop(k, None)
+                if hasattr(_plugins_pkg, test_pid):
+                    try:
+                        delattr(_plugins_pkg, test_pid)
+                    except Exception:
+                        pass
 
             # Source-mode checks: headless core/workers isolation & PyInstaller HIDDEN_IMPORTS
             for headless_mod_name in ("updater_core.py", "updater_workers.py"):

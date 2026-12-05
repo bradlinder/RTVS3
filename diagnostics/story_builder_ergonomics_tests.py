@@ -249,9 +249,20 @@ class DiagnosticStoryBuilderErgonomicsTestsMixin:
 
         # 7. Active playing word highlight uses background tint only (no underline)
         import inspect
-        hpw_src = inspect.getsource(StoryScriptDocumentEdit.highlight_playing_word)
-        assert "setFontUnderline" not in hpw_src
-        assert "setBackground(" in hpw_src
+        import sys
+        try:
+            hpw_src = inspect.getsource(StoryScriptDocumentEdit.highlight_playing_word)
+        except (OSError, TypeError):
+            if not getattr(sys, "frozen", False):
+                raise
+            hpw_src = ""
+        if hpw_src:
+            assert "setFontUnderline" not in hpw_src
+            assert "setBackground(" in hpw_src
+        else:
+            co_names = set(getattr(StoryScriptDocumentEdit.highlight_playing_word.__code__, "co_names", ()))
+            assert "setFontUnderline" not in co_names
+            assert "setBackground" in co_names
 
         if not isinstance(doc_probe, DynamicMock):
             ed = StoryScriptDocumentEdit()

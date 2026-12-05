@@ -359,12 +359,22 @@ class DiagnosticYouTubeImportCacheTestsMixin:
         import preferences_reset_dialog as _prd_mod
         import transcript_context_menu_mixin as _tcmm_mod
         import inspect
+        import sys
         import ui_menus as _um_mod
         assert hasattr(_pp_mod, "Story") and hasattr(_pp_mod, "copy")
         assert hasattr(_prd_mod, "DEFAULT_GITHUB_REPO") and bool(_prd_mod.DEFAULT_GITHUB_REPO)
         assert hasattr(_tcmm_mod, "logger") and hasattr(_tcmm_mod.logger, "warning")
-        _rpm_src = inspect.getsource(_um_mod.UiMenusMixin.refresh_plugin_menus)
-        assert "apply_user_shortcuts" in _rpm_src and "apply_custom_shortcuts" not in _rpm_src
+        try:
+            _rpm_src = inspect.getsource(_um_mod.UiMenusMixin.refresh_plugin_menus)
+        except (OSError, TypeError):
+            if not getattr(sys, "frozen", False):
+                raise
+            _rpm_src = ""
+        if _rpm_src:
+            assert "apply_user_shortcuts" in _rpm_src and "apply_custom_shortcuts" not in _rpm_src
+        else:
+            _rpm_names = set(getattr(_um_mod.UiMenusMixin.refresh_plugin_menus.__code__, "co_names", ()))
+            assert "apply_user_shortcuts" in _rpm_names and "apply_custom_shortcuts" not in _rpm_names
 
         item.status = "PASS"
         item.message = "Managed Remote Media Cache (LRU, path jail, active-file immunity), plugin hooks, shortcuts, and user guides parity verified"
