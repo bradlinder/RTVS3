@@ -164,28 +164,49 @@ class StoryDetectionProcessingMixin:
         if hasattr(self, "update_story_segment_terminology"):
             self.update_story_segment_terminology()
 
+    def _is_stale_story_worker(self) -> bool:
+        """Return True if the signal originates from a superseded or mismatched story worker."""
+        sender_obj = self.sender() if hasattr(self, "sender") else None
+        active_worker = getattr(self, "worker", None)
+        if sender_obj is not None and active_worker is not None and sender_obj is not active_worker:
+            self.log_activity(
+                "[STORY DETECT] Ignored stale signal from superseded story-detection worker.",
+                mark_dirty=False,
+            )
+            return True
+
+        worker_ref = sender_obj if sender_obj is not None else active_worker
+        if worker_ref is None:
+            return False
+
+        current_media = str(Path(self.audio_file).resolve()) if getattr(self, "audio_file", None) else None
+        target_media = getattr(worker_ref, "audio_file", None)
+        target_media_resolved = str(Path(target_media).resolve()) if target_media else None
+        if target_media_resolved and current_media != target_media_resolved:
+            self.log_activity(
+                f"[STORY DETECT] Ignored stale completion payload: active media changed from {target_media_resolved} to {current_media}.",
+                mark_dirty=False,
+            )
+            return True
+
+        worker_token = getattr(worker_ref, "_job_token", None)
+        if worker_token is not None and worker_token != getattr(self, "story_job_token", None):
+            self.log_activity(
+                f"[STORY DETECT] Ignored obsolete job token #{worker_token} (active job is #{getattr(self, 'story_job_token', None)}).",
+                mark_dirty=False,
+            )
+            return True
+        return False
+
     def auto_detect_progress(self, message, percent):
+        if self._is_stale_story_worker():
+            return
         self.update_processing_progress(percent, message)
 
     def auto_detect_finished(self, new_stories):
         try:
-            # Stale Worker State Overwrite Guard (Item 1.1 / P1-03)
-            current_media = str(Path(self.audio_file).resolve()) if getattr(self, "audio_file", None) else None
-            target_media = getattr(getattr(self, "worker", None), "audio_file", None)
-            target_media_resolved = str(Path(target_media).resolve()) if target_media else None
-            if target_media_resolved and current_media != target_media_resolved:
-                self.log_activity(
-                    f"[STORY DETECT] Ignored stale completion payload: active media changed from {target_media_resolved} to {current_media}.",
-                    mark_dirty=False
-                )
-                return
-
-            worker_token = getattr(getattr(self, "worker", None), "_job_token", None)
-            if worker_token is not None and worker_token != getattr(self, "story_job_token", None):
-                self.log_activity(
-                    f"[STORY DETECT] Ignored obsolete job token #{worker_token} (active job is #{getattr(self, 'story_job_token', None)}).",
-                    mark_dirty=False
-                )
+            # Stale Worker State Overwrite Guard (Item 1.1 / P1-03 & Wave 4C sender() guard)
+            if self._is_stale_story_worker():
                 return
 
             # 1. Complete progress and stop the 1-second ETA timer unconditionally
@@ -243,6 +264,8 @@ class StoryDetectionProcessingMixin:
                 self.pipeline_queue = []
 
     def auto_detect_error(self, message):
+        if self._is_stale_story_worker():
+            return
         self.progress.hide()
         self.cancel_button.hide()
         if hasattr(self, "skip_stage_button"):

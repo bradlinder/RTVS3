@@ -696,11 +696,17 @@ class TranslationMixin:
                     self.log_activity(f"[TRANSLATION] JSON parse error on final payload: {exc}", mark_dirty=False)
                     continue
                 kind = msg.get("type")
+                is_media_stale = (
+                    not request.get("installation_only")
+                    and bool(proc._rtvs_audio_file)
+                    and proc._rtvs_audio_file != str(getattr(self, "audio_file", "") or "")
+                )
                 if kind == "progress":
-                    self._on_translation_progress(msg.get("percent", 0), msg.get("message", ""))
+                    if not is_media_stale:
+                        self._on_translation_progress(msg.get("percent", 0), msg.get("message", ""))
                 elif kind == "finished":
                     if not request.get("installation_only"):
-                        if proc._rtvs_audio_file != str(getattr(self, "audio_file", "") or ""):
+                        if is_media_stale:
                             self.log_activity("[TRANSLATION] Ignored stale translation result after media switch.", mark_dirty=False)
                             continue
                         try:
@@ -708,10 +714,12 @@ class TranslationMixin:
                         except Exception as exc:
                             self.log_activity(f"[TRANSLATION] Error during processing finished payload: {exc}", mark_dirty=False)
                 elif kind == "cancelled":
-                    self._on_translation_cancelled(msg.get("result", []), msg.get("key", ""))
+                    if not is_media_stale:
+                        self._on_translation_cancelled(msg.get("result", []), msg.get("key", ""))
                 elif kind == "error":
                     proc._rtvs_error_emitted = True
-                    self._on_translation_error(msg.get("message", "Unknown translation error"))
+                    if not is_media_stale:
+                        self._on_translation_error(msg.get("message", "Unknown translation error"))
 
         def finished(exit_code, exit_status):
             read_stderr()
@@ -833,8 +841,31 @@ class TranslationMixin:
             self.set_processing_stage(None)
             if hasattr(self, "cancel_button") and self.cancel_button is not None: self.cancel_button.hide()
 
+    def _is_stale_translation_sender(self) -> bool:
+        """Return True if the Qt signal sender belongs to an obsolete translation worker/process."""
+        sender_obj = self.sender() if hasattr(self, "sender") else None
+        if sender_obj is None:
+            return False
+        active_objs = {
+            obj
+            for obj in (
+                getattr(self, "translation_process", None),
+                getattr(self, "translation_worker", None),
+                getattr(self, "translation_thread", None),
+            )
+            if obj is not None
+        }
+        if active_objs and sender_obj not in active_objs:
+            return True
+        sender_audio = getattr(sender_obj, "_rtvs_audio_file", None)
+        if sender_audio and str(sender_audio) != str(getattr(self, "audio_file", "") or ""):
+            return True
+        return False
+
     def _on_translation_progress(self, percent: float, message: str):
         """Handle progress updates from _translation_worker_class()."""
+        if self._is_stale_translation_sender():
+            return
         msg_lower = (message or "").lower()
         if "translated" in msg_lower or "loading opus-mt" in msg_lower or "optimizing" in msg_lower:
             if getattr(self, "pipeline_active", False) and getattr(self, "pipeline_current_stage_idx", 1) < getattr(self, "pipeline_total_stages", 1):
@@ -847,6 +878,8 @@ class TranslationMixin:
 
     def _on_translation_finished(self, translated_transcript: Any, translation_key: str):
         """Handle successful translation results."""
+        if self._is_stale_translation_sender():
+            return
         if not hasattr(self, "translations") or not isinstance(self.translations, dict):
             self.translations = {}
 
@@ -901,6 +934,8 @@ class TranslationMixin:
 
     def _on_translation_cancelled(self, results: Any, translation_key: str):
         """Handle translation worker cancellation."""
+        if self._is_stale_translation_sender():
+            return
         self.log_activity(f"[TRANSLATION] Canceled by user ({translation_key}).")
         if getattr(self, "pipeline_active", False):
             self.pipeline_active = False
@@ -915,13 +950,13 @@ class TranslationMixin:
 
     def _on_translation_error(self, error_message: str):
         """Handle translation worker failures."""
+        if self._is_stale_translation_sender():
+            return
         self.log_activity(f"[TRANSLATION ERROR] {error_message}")
         self.set_processing_stage(None)
         self.set_tools_actions_enabled(True)
         if hasattr(self, "cancel_button") and self.cancel_button is not None:
             self.cancel_button.hide()
-        if hasattr(self, "skip_stage_button") and self.skip_stage_button is not None:
-            self.skip_stage_button.hide()
         if hasattr(self, "skip_stage_button") and self.skip_stage_button is not None:
             self.skip_stage_button.hide()
 
@@ -951,6 +986,10 @@ class TranslationMixin:
 
     def _on_translation_thread_finished(self):
         """Clean up thread reference."""
+        sender_obj = self.sender() if hasattr(self, "sender") else None
+        active_thread = getattr(self, "translation_thread", None)
+        if sender_obj is not None and active_thread is not None and sender_obj is not active_thread:
+            return
         self.translation_thread = None
         self.translation_worker = None
 

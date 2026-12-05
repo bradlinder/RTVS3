@@ -605,18 +605,51 @@ def build_gpu_tab(win, dialog, live_widgets, add_custom_defaults_btn) -> QWidget
             QMessageBox.StandardButton.No
         )
         if ans == QMessageBox.StandardButton.Yes:
-            try:
-                import shutil
-                rm_inner = RuntimeManager()
-                env_dir = rm_inner.get_env_dir("gpu_transcribe")
-                shutil.rmtree(env_dir, ignore_errors=True)
-            except Exception as exc:
-                QMessageBox.warning(dialog, "Uninstall Notice", f"Error removing environment directory: {exc}")
-            win.settings_store.setValue("gpu_acceleration_enabled", "false")
-            win.settings_store.sync()
-            QMessageBox.information(dialog, "GPU Runtime Removed", "GPU acceleration runtime has been removed and disk space reclaimed.")
-            dialog.accept()
-            win.open_preferences_dialog(initial_category="GPU Acceleration")
+            import shutil
+            from PySide6.QtCore import QThread
+            from model_install_workers import PathRemovalWorker
+
+            rm_inner = RuntimeManager()
+            env_dir = rm_inner.get_env_dir("gpu_transcribe")
+            uninstall_gpu_btn.setEnabled(False)
+            uninstall_gpu_btn.setText("Uninstalling GPU Runtime...")
+
+            thread = QThread(win)
+            worker = PathRemovalWorker([("gpu_transcribe", lambda: shutil.rmtree(env_dir, ignore_errors=True))])
+            worker.moveToThread(thread)
+            retired = getattr(win, "_retired_pref_threads", None)
+            if not isinstance(retired, list):
+                retired = []
+                win._retired_pref_threads = retired
+            retired.append((thread, worker))
+
+            def _on_gpu_uninstalled(results):
+                err = results[0][1] if results else None
+                if err:
+                    QMessageBox.warning(win, "Uninstall Notice", f"Error removing environment directory: {err}")
+                win.settings_store.setValue("gpu_acceleration_enabled", "false")
+                win.settings_store.sync()
+                QMessageBox.information(win, "GPU Runtime Removed", "GPU acceleration runtime has been removed and disk space reclaimed.")
+                try:
+                    if dialog.isVisible():
+                        dialog.accept()
+                        win.open_preferences_dialog(initial_category="GPU Acceleration")
+                except RuntimeError:
+                    pass
+
+            def _cleanup_gpu_thread():
+                try:
+                    retired.remove((thread, worker))
+                except ValueError:
+                    pass
+                thread.deleteLater()
+
+            thread.started.connect(worker.run)
+            worker.finished.connect(_on_gpu_uninstalled)
+            worker.finished.connect(thread.quit)
+            worker.finished.connect(worker.deleteLater)
+            thread.finished.connect(_cleanup_gpu_thread)
+            thread.start()
     uninstall_gpu_btn.clicked.connect(_on_uninstall_gpu)
     action_layout.addWidget(uninstall_gpu_btn)
 

@@ -32,9 +32,15 @@ class DiarizationProcessingMixin:
             self.cleanup_diarization_process()
             return
 
+        if getattr(self, "_diarization_error_reported", False):
+            self.cleanup_diarization_process()
+            return
+
         if self.diarization_process is None:
             self.cleanup_diarization_process()
             return
+
+        self._diarization_error_reported = True
 
         error_descriptions = {
             QProcess.ProcessError.FailedToStart: "The diarization helper process failed to start. Ensure Python and dependencies are correctly installed.",
@@ -281,15 +287,19 @@ class DiarizationProcessingMixin:
             self.diarization_error(str(exc))
             return
 
+        self._diarization_error_reported = False
         self._apply_worker_env_overrides(process, env_overrides)
         process.start(worker_executable, worker_args)
 
         if not process.waitForStarted(3000):
+            already_reported = bool(getattr(self, "_diarization_error_reported", False))
             error = process.errorString() or "Unknown process-start error."
             self.cleanup_diarization_process()
-            self.diarization_error(
-                f"Could not start the local Speaker Detection process:\n\n{error}"
-            )
+            if not already_reported:
+                self._diarization_error_reported = True
+                self.diarization_error(
+                    f"Could not start the local Speaker Detection process:\n\n{error}"
+                )
             return
 
         register_process(process)

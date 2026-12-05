@@ -164,9 +164,32 @@ class WPVideoFrameCaptureWorker(QThread):
             self.finished_signal.emit(self.gen, self.post_index, self.pos, self.out_path, ok)
 
 
+class WordPressCallableWorker(QThread):
+    """Generic background QThread worker for WordPress REST lookups and MP3 downloads."""
+
+    finished_signal = Signal(object)
+    error_signal = Signal(str)
+
+    def __init__(self, fn):
+        super().__init__()
+        self._fn = fn
+
+    def run(self):
+        try:
+            if self.isInterruptionRequested():
+                return
+            result = self._fn()
+            if not self.isInterruptionRequested():
+                self.finished_signal.emit(result)
+        except Exception as exc:
+            if not self.isInterruptionRequested():
+                self.error_signal.emit(str(exc))
+
+
 __all__ = [
     "WordPressPublishWorker",
     "YouTubeThumbnailFetchWorker",
     "WordPressMetadataWorker",
     "WPVideoFrameCaptureWorker",
+    "WordPressCallableWorker",
 ]

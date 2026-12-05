@@ -324,54 +324,89 @@ class ModelManagementMixin:
         if answer != QMessageBox.StandardButton.Yes:
             return
 
-        try:
-            _stop_and_remove_runtime_env(self, "translate", "diarize")
-        except Exception:
-            pass
+        if getattr(self, "_purge_all_thread", None) is not None:
+            return
 
+        from PySide6.QtCore import QObject, QThread
+        from PySide6.QtWidgets import QProgressDialog
+        from model_install_workers import PathRemovalWorker
+
+        # Stop any active local subprocesses on the GUI thread first, then offload
+        # heavy directory/cache removal to a background QThread.
         models_dir = get_models_storage_dir()
-        if models_dir.exists():
-            try:
+        wespeaker_paths = [Path.home() / ".wespeaker", models_dir / "wespeaker"]
+        log_dir = get_app_data_dir() / "logs"
+
+        def _rm_models():
+            if models_dir.exists():
                 shutil.rmtree(models_dir)
                 models_dir.mkdir(parents=True, exist_ok=True)
-            except Exception as exc:
-                self.log_activity(f"[MODELS] Error purging models directory: {exc}", mark_dirty=False)
 
-        for wespeaker_path in [Path.home() / ".wespeaker", get_models_storage_dir() / "wespeaker"]:
-            if wespeaker_path.exists():
-                try:
-                    shutil.rmtree(wespeaker_path)
-                except Exception as exc:
-                    self.log_activity(f"[MODELS] Error purging WeSpeaker cache: {exc}", mark_dirty=False)
+        def _rm_wespeaker():
+            for wp in wespeaker_paths:
+                if wp.exists():
+                    shutil.rmtree(wp)
 
-        log_dir = get_app_data_dir() / "logs"
-        if log_dir.exists():
-            try:
+        def _rm_logs():
+            if log_dir.exists():
                 for f in log_dir.glob("*"):
                     if f.is_file():
-                        try:
-                            f.unlink(missing_ok=True)
-                        except Exception:
-                            pass
-            except Exception:
-                pass
+                        f.unlink(missing_ok=True)
 
-        try:
+        def _rm_installers():
             from updater import cleanup_old_installers
             cleanup_old_installers(force_all=True)
-        except Exception:
-            pass
 
-        self.log_activity("[MODELS] Purged all downloaded models, log files, and runtime caches.", mark_dirty=False)
-        QMessageBox.information(parent, "Purge Complete", "All downloaded AI models, log files, and runtime caches have been removed.")
-        self.refresh_whisper_model_chooser()
-        if _translation_plugin_installed(self):
-            self.refresh_translation_model_chooser()
-        if callable(on_complete):
+        def _rm_runtimes():
+            _stop_and_remove_runtime_env(self, "translate", "diarize")
+
+        tasks = [
+            ("runtimes", _rm_runtimes),
+            ("models", _rm_models),
+            ("wespeaker", _rm_wespeaker),
+            ("logs", _rm_logs),
+            ("installers", _rm_installers),
+        ]
+
+        prog = QProgressDialog("Purging downloaded models, logs, and caches...", None, 0, 0, parent)
+        prog.setWindowTitle("Purging Data")
+        prog.setCancelButton(None)
+        prog.setMinimumDuration(0)
+        prog.show()
+
+        thread = QThread(self if isinstance(self, QObject) else None)
+        worker = PathRemovalWorker(tasks)
+        worker.moveToThread(thread)
+        self._purge_all_thread = thread
+        self._purge_all_worker = worker
+
+        def _on_purge_done(results):
             try:
-                on_complete()
+                prog.close()
             except Exception:
                 pass
+            for label, err in results or []:
+                if err:
+                    self.log_activity(f"[MODELS] Error purging {label}: {err}", mark_dirty=False)
+            self._purge_all_thread = None
+            self._purge_all_worker = None
+            self.log_activity("[MODELS] Purged all downloaded models, log files, and runtime caches.", mark_dirty=False)
+            QMessageBox.information(parent, "Purge Complete", "All downloaded AI models, log files, and runtime caches have been removed.")
+            self.refresh_whisper_model_chooser()
+            if _translation_plugin_installed(self):
+                self.refresh_translation_model_chooser()
+            if callable(on_complete):
+                try:
+                    on_complete()
+                except Exception:
+                    pass
+
+        thread.started.connect(worker.run)
+        worker.finished.connect(_on_purge_done)
+        worker.finished.connect(thread.quit)
+        worker.finished.connect(worker.deleteLater)
+        thread.finished.connect(thread.deleteLater)
+        thread.start()
 
     def open_translation_model_manager(self):
         # Compatibility alias: translation model management is now consolidated.

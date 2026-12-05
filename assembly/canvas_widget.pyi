@@ -31,7 +31,7 @@ from .streaming_player import StoryBuilderStreamPlayer, compute_play_around_edit
 from comment_widgets import CommentEditorDialog, CommentsPanel
 from .script_formatting import HIGHLIGHT_PALETTE, VALID_HIGHLIGHT_COLORS, build_comments_panel_items, new_comment_id, normalize_clip_comments
 from .audio_polish import LUFS_PRESETS, build_per_file_gain_map, decode_room_tone_sample_pcm16, resolve_room_tone_spec
-from .background_worker import ClipWaveformPeaksWorker, LoudnessProbeWorker
+from .background_worker import ClipWaveformPeaksWorker, LoudnessProbeWorker, RoomToneDecodeWorker
 from .trim_engine import adjacent_same_source_extend_limit, apply_trim_padding_to_clip, are_contiguous_split_clips, cut_time_range_from_clips, delete_clip_by_id, extend_or_trim_clip_edge, heal_split_between_clips, split_clip_at_timeline_time
 from .undo_stack import StoryBuilderClipsCommand, serialize_clips_snapshot
 
@@ -333,6 +333,12 @@ class StoryBuilderWorkspace(QWidget):
         ...
 
     def _cancel_loudness_probe_worker(self) -> None:
+        ...
+
+    def _cancel_room_tone_decode_worker(self) -> None:
+        ...
+
+    def _on_room_tone_decoded(self, spec_key: tuple, pcm: bytes) -> None:
         ...
 
     def _sync_audio_polish_to_player(self) -> None:

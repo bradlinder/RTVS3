@@ -800,13 +800,13 @@ class InteractiveTranscriptEdit(
                 event.accept()
                 return
 
-        # Speed-Listening / Proofreading Tab & Toggle Shortcuts (Tab / F2 / Ctrl+T)
-        # Pressing Tab, F2, or Ctrl+T in viewing mode pauses audio, enters edit mode, and positions the cursor
+        # Speed-Listening / Proofreading Tab & Toggle Shortcuts (Tab / F2)
+        # Pressing Tab or F2 in viewing mode pauses audio, enters edit mode, and positions the cursor
         # directly at the active spoken word for instantaneous correction.
-        # Pressing Tab, F2, or Ctrl+T in editing mode exits editing mode and resumes playback (with optional pre-roll).
+        # Pressing Tab or F2 in editing mode exits editing mode and resumes playback (with optional pre-roll).
+        # (Ctrl+T is reserved for Transcribe Audio.)
         if (key == Qt.Key.Key_Tab and not is_ctrl and not is_alt) or \
-           (key == Qt.Key.Key_F2 and not is_ctrl and not is_alt) or \
-           (is_ctrl and key == Qt.Key.Key_T and not is_alt and not is_shift):
+           (key == Qt.Key.Key_F2 and not is_ctrl and not is_alt):
             main_win = self.window()
             if not self.is_editing_mode:
                 last_anchor = getattr(self, "last_active_highlight_anchor", None) or getattr(self, "active_highlight_anchor", None)
@@ -846,10 +846,6 @@ class InteractiveTranscriptEdit(
                     return
                 elif key == Qt.Key.Key_U:
                     self.toggle_underline()
-                    event.accept()
-                    return
-                elif key == Qt.Key.Key_K:
-                    self.toggle_strikethrough()
                     event.accept()
                     return
                 elif key in (Qt.Key.Key_Backslash, Qt.Key.Key_Space):

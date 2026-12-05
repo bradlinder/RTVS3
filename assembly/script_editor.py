@@ -1572,10 +1572,20 @@ class StoryScriptDocumentEdit(QTextEdit):
             fmt.setProperty(PROP_HIGHLIGHT_NAME, hl)
             desc = f"Highlight ({HIGHLIGHT_PALETTE[hl]['label']})"
         else:
-            fmt.clearBackground()
+            fmt.setBackground(QColor(0, 0, 0, 0))
             fmt.setProperty(PROP_HIGHLIGHT_NAME, "")
             desc = "Clear Highlight"
         return self._merge_selection_emphasis(fmt, desc)
+
+    def clear_selection_formatting(self) -> bool:
+        """Clear bold, italic, underline, and highlight formatting on the active selection."""
+        fmt = QTextCharFormat()
+        fmt.setFontWeight(QFont.Weight.Normal)
+        fmt.setFontItalic(False)
+        fmt.setFontUnderline(False)
+        fmt.setBackground(QColor(0, 0, 0, 0))
+        fmt.setProperty(PROP_HIGHLIGHT_NAME, "")
+        return self._merge_selection_emphasis(fmt, "Clear Formatting")
 
     def get_selection_comment_anchor(self) -> Optional[Dict[str, Any]]:
         """Return `{clip_id, selected_text, start_char, end_char}` for the active selection or cursor block."""

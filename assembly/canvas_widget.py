@@ -121,7 +121,7 @@ from .audio_polish import (
     decode_room_tone_sample_pcm16,
     resolve_room_tone_spec,
 )
-from .background_worker import ClipWaveformPeaksWorker, LoudnessProbeWorker
+from .background_worker import ClipWaveformPeaksWorker, LoudnessProbeWorker, RoomToneDecodeWorker
 from .trim_engine import (
     adjacent_same_source_extend_limit,
     apply_trim_padding_to_clip,
@@ -183,6 +183,9 @@ class StoryBuilderWorkspace(QWidget):
         self._selected_timeline_clip_id: Optional[str] = None
         self._last_edit_anchor_sec: Optional[float] = None
         self._room_tone_pcm_cache: Optional[bytes] = None
+        self._room_tone_spec_key: Optional[tuple] = None
+        self._room_tone_decode_worker: Optional[RoomToneDecodeWorker] = None
+        self._retired_room_tone_workers: List[RoomToneDecodeWorker] = []
         self._loudness_probe_worker: Optional[LoudnessProbeWorker] = None
         self._sb_prefs: Dict[str, Any] = load_story_builder_prefs()
         self._live_shortcut_labels: Dict[str, str] = {}
@@ -841,7 +844,9 @@ class StoryBuilderWorkspace(QWidget):
         self._cancel_edge_peaks_worker()
         self._edge_peak_cache.clear()
         self._cancel_loudness_probe_worker()
+        self._cancel_room_tone_decode_worker()
         self._room_tone_pcm_cache = None
+        self._room_tone_spec_key = None
         self._text_undo_timer.stop()
         self.undo_stack.clear()
         self._restoring_undo = False
@@ -907,7 +912,9 @@ class StoryBuilderWorkspace(QWidget):
         self._cancel_edge_peaks_worker()
         self._edge_peak_cache.clear()
         self._cancel_loudness_probe_worker()
+        self._cancel_room_tone_decode_worker()
         self._room_tone_pcm_cache = None
+        self._room_tone_spec_key = None
         self.stop_preview_playback()
         self._stream_player.cleanup()
         self._player.setSource(QUrl())
@@ -2378,19 +2385,82 @@ class StoryBuilderWorkspace(QWidget):
             except Exception:
                 pass
 
+    def _cancel_room_tone_decode_worker(self) -> None:
+        w = getattr(self, "_room_tone_decode_worker", None)
+        self._room_tone_decode_worker = None
+        if w is not None:
+            try:
+                w.cancel()
+            except Exception:
+                pass
+            for sig in (getattr(w, "decode_finished", None), getattr(w, "decode_failed", None)):
+                if sig is not None:
+                    try:
+                        sig.disconnect()
+                    except Exception:
+                        pass
+            try:
+                if w.isRunning():
+                    w.setParent(None)
+                    self._retired_room_tone_workers.append(w)
+                    w.finished.connect(
+                        lambda wk=w: (
+                            self._retired_room_tone_workers.remove(wk)
+                            if wk in self._retired_room_tone_workers
+                            else None,
+                            wk.deleteLater(),
+                        )
+                    )
+                else:
+                    w.deleteLater()
+            except RuntimeError:
+                pass
+
+    def _on_room_tone_decoded(self, spec_key: tuple, pcm: bytes) -> None:
+        if spec_key != getattr(self, "_room_tone_spec_key", None):
+            return
+        self._room_tone_pcm_cache = bytes(pcm) if pcm else None
+        self._room_tone_decode_worker = None
+        gain_map: Dict[str, float] = {}
+        if bool(getattr(self._project, "preview_normalize_loudness", False)):
+            gain_map = build_per_file_gain_map(
+                getattr(self._project, "clip_lufs_cache", {}),
+                target_lufs=float(getattr(self._project, "target_lufs", -16.0) or -16.0),
+            )
+        self._stream_player.set_audio_polish(
+            room_tone_pcm=self._room_tone_pcm_cache,
+            per_file_gain_db=gain_map,
+        )
+
     def _sync_audio_polish_to_player(self) -> None:
         """Apply current project Room Tone PCM and Target LUFS gain map to live playback."""
         rt_spec = resolve_room_tone_spec(getattr(self._project, "room_tone", None), base_dir=self._project_base_dir)
         if rt_spec is not None:
-            if not self._room_tone_pcm_cache:
-                self._room_tone_pcm_cache = decode_room_tone_sample_pcm16(
+            spec_key = (
+                str(rt_spec["path"]),
+                round(float(rt_spec["start"]), 4),
+                round(float(rt_spec["end"]), 4),
+            )
+            if not self._room_tone_pcm_cache or self._room_tone_spec_key != spec_key:
+                self._room_tone_pcm_cache = None
+                self._room_tone_spec_key = spec_key
+                self._cancel_room_tone_decode_worker()
+                worker = RoomToneDecodeWorker(
+                    spec_key,
                     rt_spec["path"],
                     rt_spec["start"],
                     rt_spec["end"],
                     ffmpeg_exe=ffmpeg_path(),
+                    parent=self,
                 )
+                worker.decode_finished.connect(self._on_room_tone_decoded)
+                worker.finished.connect(worker.deleteLater)
+                self._room_tone_decode_worker = worker
+                worker.start()
         else:
+            self._cancel_room_tone_decode_worker()
             self._room_tone_pcm_cache = None
+            self._room_tone_spec_key = None
 
         gain_map: Dict[str, float] = {}
         if bool(getattr(self._project, "preview_normalize_loudness", False)):

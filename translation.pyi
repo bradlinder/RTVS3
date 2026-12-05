@@ -98,6 +98,9 @@ class TranslationMixin:
     def start_translation(self, from_code: str=..., to_code: str=..., install_if_missing: bool=...):
         ...
 
+    def _is_stale_translation_sender(self) -> bool:
+        ...
+
     def _on_translation_progress(self, percent: float, message: str):
         ...
 

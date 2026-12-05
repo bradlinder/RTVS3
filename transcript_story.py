@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter v3.12.35-beta — transcript story responsibilities.
+"""Radio & TV Segmenter v3.12.36-beta — transcript story responsibilities.
 
 Methods intentionally retain the MainWindow-facing API so behavior remains
 maintaining the established MainWindow-facing API while responsibilities are isolated.
@@ -122,6 +122,8 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
                         "raw_speaker": raw_spk,
                         "deleted": bool(w.get("deleted", False)),
                     }
+                    if w_idx == 0 and segment.get("manual_paragraph_break"):
+                        token["manual_paragraph_break"] = True
                     if w.get("bold"): token["bold"] = True
                     if w.get("italic"): token["italic"] = True
                     if w.get("underline"): token["underline"] = True
@@ -147,6 +149,8 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
                         "raw_speaker": raw_spk,
                         "deleted": False,
                     }
+                    if w_idx == 0 and segment.get("manual_paragraph_break"):
+                        token["manual_paragraph_break"] = True
                     if seg_hl:
                         token["highlight"] = "#fef08a" if isinstance(seg_hl, bool) or seg_hl in ("True", "true", 1) else str(seg_hl)
                     word_tokens.append(token)
@@ -391,6 +395,7 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
             # stray timecode markers.
             should_break = (
                 speaker_changed
+                or bool(token.get("manual_paragraph_break"))
                 or (major_silence and prev_word_ended_sentence)
                 or (word_count >= min_words and prev_word_ended_sentence and not leave_orphan)
             )
@@ -605,6 +610,50 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
 
         any_block_changed = False
         new_cache = {}
+
+        # Preserve paragraphs added via Enter (or multi-line paste) in Edit Mode by
+        # inserting matching segment records and updating _block_segment_groups so
+        # subsequent blocks do not shift or get dropped on the next render_transcript().
+        if blocks_count > len(block_groups) and block_groups:
+            delta = blocks_count - len(block_groups)
+            if 0 < cursor_block_num < blocks_count:
+                parent_block_idx = max(0, min(cursor_block_num - delta, len(block_groups) - 1))
+            else:
+                parent_block_idx = len(block_groups) - 1
+            parent_groups = [g for g in block_groups[parent_block_idx] if 0 <= g[0] < len(target_segments)]
+            if parent_groups:
+                insert_seg_idx = parent_groups[-1][0] + 1
+                parent_seg = target_segments[parent_groups[-1][0]]
+                base_ts = float(parent_seg.get("end", parent_seg.get("start", 0.0)) or 0.0)
+                new_segs = []
+                for _k in range(delta):
+                    seg_rec = {
+                        "start": base_ts,
+                        "end": base_ts,
+                        "text": "",
+                        "words": [],
+                        "manual_paragraph_break": True,
+                    }
+                    if "speaker" in parent_seg:
+                        seg_rec["speaker"] = parent_seg["speaker"]
+                    new_segs.append(seg_rec)
+                target_segments[insert_seg_idx:insert_seg_idx] = new_segs
+
+                shifted_groups = []
+                for grp in block_groups:
+                    shifted_groups.append([
+                        (s_idx + delta if s_idx >= insert_seg_idx else s_idx, cnt)
+                        for s_idx, cnt in grp
+                    ])
+                inserted_groups = [[(insert_seg_idx + k, 1)] for k in range(delta)]
+                shifted_groups[parent_block_idx + 1:parent_block_idx + 1] = inserted_groups
+                block_groups = shifted_groups
+                self._block_segment_groups = block_groups
+                # Invalidate cached entries from parent_block_idx onward so split/added blocks sync immediately
+                for k_idx in list(cache.keys()):
+                    if k_idx >= parent_block_idx:
+                        cache.pop(k_idx, None)
+                any_block_changed = True
 
         for i in range(min(blocks_count, len(block_groups))):
             groups = [g for g in block_groups[i] if 0 <= g[0] < len(target_segments)]

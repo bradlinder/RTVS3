@@ -355,38 +355,93 @@ def setup_wp_mode_and_date_ui(tab_widget: Any, parent_section: Any) -> None:
             wpm["full_episode_status"] = tab_widget.wp_full_status_combo.currentData() or "draft"
             wpm["story_status"] = tab_widget.wp_story_status_combo.currentData() or "draft"
 
-    def _resolve_url_from_tab() -> Optional[Dict[str, Any]]:
+    def _run_tab_bg(btn, work_fn, on_ok, on_err):
+        from plugins.wordpress.wp_workers import WordPressCallableWorker
+
+        workers = getattr(tab_widget, "_wp_ep_workers", None)
+        if not isinstance(workers, list):
+            workers = []
+            tab_widget._wp_ep_workers = workers
+        if btn is not None:
+            btn.setEnabled(False)
+        worker = WordPressCallableWorker(work_fn)
+        workers.append(worker)
+
+        def _finish():
+            if btn is not None:
+                try:
+                    btn.setEnabled(True)
+                except RuntimeError:
+                    pass
+            try:
+                workers.remove(worker)
+            except ValueError:
+                pass
+            worker.deleteLater()
+
+        worker.finished_signal.connect(lambda res: (_finish(), on_ok(res)))
+        worker.error_signal.connect(lambda msg: (_finish(), on_err(msg)))
+        worker.start()
+
+    def _on_fetch_clicked():
         url = tab_widget.wp_existing_url_edit.text().strip()
         if not url:
             QMessageBox.information(tab_widget, "WordPress URL Required", "Please paste an existing WordPress post URL first.")
-            return None
+            return
         client = _get_configured_client(tab_widget)
-        return resolve_wp_post_from_url(client, url) if client else None
-
-    def _on_fetch_clicked():
-        try:
-            post_info = _resolve_url_from_tab()
-            if not post_info:
-                return
-            apply_fetched_post_to_tab(tab_widget, post_info)
-            QMessageBox.information(tab_widget, "WordPress Post Loaded", f"Linked to existing Post #{post_info['id']} ({post_info['status']}).\n\nTitle: {post_info['title']}\nOriginal Date: {post_info['date_display']}\nExisting page text has been placed into the Excerpt field.")
-        except Exception as exc:
-            QMessageBox.warning(tab_widget, "Fetch Post Failed", str(exc))
+        if not client:
+            return
+        btn = getattr(tab_widget, "wp_fetch_existing_btn", None)
+        _run_tab_bg(
+            btn,
+            lambda: resolve_wp_post_from_url(client, url),
+            lambda post_info: (
+                apply_fetched_post_to_tab(tab_widget, post_info),
+                QMessageBox.information(
+                    tab_widget,
+                    "WordPress Post Loaded",
+                    f"Linked to existing Post #{post_info['id']} ({post_info['status']}).\n\n"
+                    f"Title: {post_info['title']}\nOriginal Date: {post_info['date_display']}\n"
+                    "Existing page text has been placed into the Excerpt field.",
+                ),
+            ) if post_info else None,
+            lambda msg: QMessageBox.warning(tab_widget, "Fetch Post Failed", msg),
+        )
 
     def _on_download_mp3_clicked():
-        try:
-            post_info = _resolve_url_from_tab()
+        url = tab_widget.wp_existing_url_edit.text().strip()
+        if not url:
+            QMessageBox.information(tab_widget, "WordPress URL Required", "Please paste an existing WordPress post URL first.")
+            return
+        client = _get_configured_client(tab_widget)
+        if not client:
+            return
+        mw = getattr(tab_widget, "main_window", None)
+        btn = getattr(tab_widget, "wp_load_existing_mp3_btn", None)
+
+        def _work():
+            post_info = resolve_wp_post_from_url(client, url)
             if not post_info:
+                return None
+            mp3_path = download_wp_episode_audio(post_info, main_window=mw)
+            return (post_info, mp3_path)
+
+        def _on_done(payload):
+            if not payload:
                 return
-            mp3_path = download_wp_episode_audio(post_info, main_window=getattr(tab_widget, "main_window", None))
-            mw = getattr(tab_widget, "main_window", None)
+            post_info, mp3_path = payload
             if mw and hasattr(mw, "load_media_file") and mw.load_media_file(str(mp3_path), source="WordPress episode URL"):
                 _populate_project_from_fetched_post(mw, post_info)
                 if hasattr(tab_widget, "rebuild_post_items"):
                     tab_widget.rebuild_post_items()
                 QMessageBox.information(tab_widget, "Episode MP3 Loaded", f"Downloaded '{mp3_path.name}' and loaded WordPress metadata for '{post_info['title']}'.")
-        except Exception as exc:
-            QMessageBox.warning(tab_widget, "Download Episode MP3 Failed", str(exc))
+
+        _run_tab_bg(
+            btn,
+            _work,
+            _on_done,
+            lambda msg: QMessageBox.warning(tab_widget, "Download Episode MP3 Failed", msg),
+        )
 
     def _on_clear_date_clicked():
         tab_widget.wp_pub_date_edit.setText("")
@@ -499,22 +554,94 @@ class LoadWordPressEpisodeDialog(QDialog):
         self._resolved_info = info
         return info
 
+    def _start_bg_worker(self, work_fn, on_ok, on_err):
+        from plugins.wordpress.wp_workers import WordPressCallableWorker
+
+        if not hasattr(self, "_bg_workers"):
+            self._bg_workers = []
+        worker = WordPressCallableWorker(work_fn)
+        self._bg_workers.append(worker)
+
+        def _cleanup():
+            try:
+                self._bg_workers.remove(worker)
+            except ValueError:
+                pass
+            worker.deleteLater()
+
+        worker.finished_signal.connect(lambda res: (_cleanup(), on_ok(res)))
+        worker.error_signal.connect(lambda msg: (_cleanup(), on_err(msg)))
+        worker.start()
+
+    def _cleanup_bg_workers(self):
+        for w in list(getattr(self, "_bg_workers", [])):
+            try:
+                w.requestInterruption()
+                w.finished_signal.disconnect()
+                w.error_signal.disconnect()
+            except Exception:
+                pass
+            if w.isRunning():
+                w.setParent(None)
+                w.finished.connect(w.deleteLater)
+
+    def reject(self):
+        self._cleanup_bg_workers()
+        super().reject()
+
+    def closeEvent(self, event):
+        self._cleanup_bg_workers()
+        super().closeEvent(event)
+
+    def _resolve_target_with_client(self, url: str, client: Any) -> Dict[str, Any]:
+        clean_path = url.lower().split("?")[0]
+        if clean_path.endswith((".mp3", ".wav", ".m4a", ".ogg")) and "/wp-json/" not in url.lower():
+            stem = Path(clean_path).stem or "episode"
+            return {"id": None, "url": url, "slug": stem, "status": "publish", "date": "", "date_display": "", "title": stem, "excerpt": "", "author_ids": [], "author_term_ids": [], "category_ids": [], "audio_url": url}
+        if self._resolved_info and self._cached_url == url:
+            return self._resolved_info
+        if not client:
+            raise RuntimeError("WordPress credentials are required to look up this URL.")
+        info = resolve_wp_post_from_url(client, url)
+        self._cached_url = url
+        self._resolved_info = info
+        return info
+
     def _on_fetch_clicked(self):
         url = self.url_edit.text().strip()
         if not url:
             QMessageBox.warning(self, "URL Required", "Please enter a WordPress episode URL first.")
             return
-        try:
-            info = self._resolve_target(url)
+        clean_path = url.lower().split("?")[0]
+        is_direct = clean_path.endswith((".mp3", ".wav", ".m4a", ".ogg")) and "/wp-json/" not in url.lower()
+        client = None if (is_direct or (self._resolved_info and self._cached_url == url)) else _get_configured_client(self)
+        if not is_direct and not (self._resolved_info and self._cached_url == url) and not client:
+            self.status_lbl.setText("WordPress credentials are required to look up this URL.")
+            self.status_lbl.setStyleSheet("color: #f87171; font-size: 11px;")
+            return
+
+        if hasattr(self, "fetch_btn"):
+            self.fetch_btn.setEnabled(False)
+        self.status_lbl.setText("Looking up WordPress episode...")
+        self.status_lbl.setStyleSheet("color: #9ca3af; font-size: 11px;")
+
+        def _on_ok(info):
+            if hasattr(self, "fetch_btn"):
+                self.fetch_btn.setEnabled(True)
             if info.get("id"):
                 aud_note = "MP3 URL detected" if info.get("audio_url") else "No MP3 URL found in post"
                 self.status_lbl.setText(f"Found Post #{info['id']}: '{info['title']}' ({info['status']}, {info['date_display']}) — {aud_note}")
             else:
                 self.status_lbl.setText(f"Direct audio URL ready: {Path(url.split('?')[0]).name}")
             self.status_lbl.setStyleSheet("color: #4ade80; font-size: 11px;")
-        except Exception as exc:
-            self.status_lbl.setText(str(exc))
+
+        def _on_err(msg):
+            if hasattr(self, "fetch_btn"):
+                self.fetch_btn.setEnabled(True)
+            self.status_lbl.setText(msg)
             self.status_lbl.setStyleSheet("color: #f87171; font-size: 11px;")
+
+        self._start_bg_worker(lambda: self._resolve_target_with_client(url, client), _on_ok, _on_err)
 
     def _on_load_clicked(self):
         url = self.url_edit.text().strip()
@@ -526,16 +653,32 @@ class LoadWordPressEpisodeDialog(QDialog):
             QMessageBox.warning(self, "Local File Required", "Please select a valid local audio or video file.")
             return
 
+        clean_path = url.lower().split("?")[0]
+        is_direct = clean_path.endswith((".mp3", ".wav", ".m4a", ".ogg")) and "/wp-json/" not in url.lower()
+        client = None if (is_direct or (self._resolved_info and self._cached_url == url)) else _get_configured_client(self)
+        if not is_direct and not (self._resolved_info and self._cached_url == url) and not client:
+            QMessageBox.critical(self, "Load Episode Failed", "WordPress credentials are required to look up this URL.")
+            return
+
+        want_download = self.rb_download_mp3.isChecked()
+        want_local = self.rb_local_file.isChecked()
         self.load_btn.setEnabled(False)
-        try:
-            post_info = self._resolve_target(url)
-            if self.rb_download_mp3.isChecked():
-                mp3_path = download_wp_episode_audio(post_info, main_window=self.main_window)
+        self.status_lbl.setText("Downloading episode audio..." if want_download else "Loading WordPress episode metadata...")
+        self.status_lbl.setStyleSheet("color: #9ca3af; font-size: 11px;")
+
+        def _work():
+            post_info = self._resolve_target_with_client(url, client)
+            mp3_path = download_wp_episode_audio(post_info, main_window=self.main_window) if want_download else None
+            return (post_info, mp3_path)
+
+        def _on_ok(payload):
+            post_info, mp3_path = payload
+            if want_download and mp3_path is not None:
                 if self.main_window and hasattr(self.main_window, "load_media_file"):
                     if not self.main_window.load_media_file(str(mp3_path), source="WordPress episode URL"):
                         self.load_btn.setEnabled(True)
                         return
-            elif self.rb_local_file.isChecked():
+            elif want_local:
                 if self.main_window and hasattr(self.main_window, "load_media_file"):
                     if not self.main_window.load_media_file(local_path, source="Local audio for WordPress episode"):
                         self.load_btn.setEnabled(True)
@@ -548,9 +691,12 @@ class LoadWordPressEpisodeDialog(QDialog):
                 msg = f"Loaded audio from {url}."
             QMessageBox.information(self, "WordPress Episode Loaded", msg)
             self.accept()
-        except Exception as exc:
+
+        def _on_err(msg):
             self.load_btn.setEnabled(True)
-            QMessageBox.critical(self, "Load Episode Failed", str(exc))
+            QMessageBox.critical(self, "Load Episode Failed", msg)
+
+        self._start_bg_worker(_work, _on_ok, _on_err)
 
 
 def prompt_load_existing_wp_episode_dialog(main_window: Any, parent: Optional[QWidget] = None) -> bool:

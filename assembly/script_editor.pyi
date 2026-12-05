@@ -253,6 +253,9 @@ class StoryScriptDocumentEdit(QTextEdit):
     def apply_selection_highlight(self, color_name: str=...) -> bool:
         ...
 
+    def clear_selection_formatting(self) -> bool:
+        ...
+
     def get_selection_comment_anchor(self) -> Optional[Dict[str, Any]]:
         ...
 

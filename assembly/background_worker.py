@@ -241,3 +241,49 @@ class LoudnessProbeWorker(QThread):
         except Exception as exc:
             if not self._cancelled:
                 self.probe_failed.emit(str(exc))
+
+
+class RoomToneDecodeWorker(QThread):
+    """Background worker that decodes a Story Builder room-tone sample to PCM16 off the GUI thread."""
+
+    decode_finished = Signal(tuple, bytes)
+    decode_failed = Signal(tuple, str)
+
+    def __init__(
+        self,
+        spec_key: tuple,
+        audio_path: Path,
+        start_sec: float,
+        end_sec: float,
+        *,
+        ffmpeg_exe: str = "ffmpeg",
+        parent: Optional[QObject] = None,
+    ):
+        super().__init__(parent)
+        self._spec_key = tuple(spec_key)
+        self._audio_path = Path(audio_path)
+        self._start_sec = float(start_sec)
+        self._end_sec = float(end_sec)
+        self._ffmpeg_exe = str(ffmpeg_exe or "ffmpeg")
+        self._cancelled = False
+
+    def cancel(self) -> None:
+        self._cancelled = True
+
+    def run(self) -> None:
+        if self._cancelled:
+            return
+        try:
+            from .audio_polish import decode_room_tone_sample_pcm16
+
+            pcm = decode_room_tone_sample_pcm16(
+                self._audio_path,
+                self._start_sec,
+                self._end_sec,
+                ffmpeg_exe=self._ffmpeg_exe,
+            )
+            if not self._cancelled:
+                self.decode_finished.emit(self._spec_key, bytes(pcm or b""))
+        except Exception as exc:
+            if not self._cancelled:
+                self.decode_failed.emit(self._spec_key, str(exc))

@@ -116,6 +116,9 @@ class SpeakerManagerDialog(QDialog):
     def _on_open_voice_profiles(self):
         ...
 
+    def _release_sample_player(self):
+        ...
+
     def reject(self):
         ...
 

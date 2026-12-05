@@ -422,7 +422,7 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         self.fmt_strike_btn.setText("S")
         self.fmt_strike_btn.setCheckable(True)
         self.fmt_strike_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.fmt_strike_btn.setToolTip("Strikethrough (Ctrl+K)")
+        self.fmt_strike_btn.setToolTip("Strikethrough (Alt+Shift+5)")
         self.fmt_strike_btn.setStyleSheet("text-decoration: line-through; min-width: 26px; padding: 2px 6px;")
         self.fmt_strike_btn.clicked.connect(lambda: getattr(self.transcript_view, "toggle_strikethrough", lambda: None)())
         fmt_layout.addWidget(self.fmt_strike_btn)
@@ -455,7 +455,7 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
 
         fmt_layout.addStretch()
 
-        self.fmt_hint_lbl = QLabel("Editing Mode • Ctrl+B: Bold • Ctrl+I: Italic • Ctrl+U: Underline • Ctrl+K: Strike", self.transcript_format_toolbar)
+        self.fmt_hint_lbl = QLabel("Editing Mode • Ctrl+B: Bold • Ctrl+I: Italic • Ctrl+U: Underline • Alt+Shift+5: Strike", self.transcript_format_toolbar)
         self.fmt_hint_lbl.setStyleSheet("color: #94a3b8; font-size: 11px;")
         fmt_layout.addWidget(self.fmt_hint_lbl)
 
@@ -805,7 +805,7 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         self.fmt_clear_action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
         self.fmt_clear_action.triggered.connect(
             lambda: (
-                _sb_script_edit().apply_selection_highlight("")
+                _sb_script_edit().clear_selection_formatting()
                 if _sb_script_edit() is not None
                 else getattr(self.transcript_view, "clear_formatting", lambda: None)()
             )
@@ -814,9 +814,9 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
 
         self.fmt_split_action = QAction("Split Speaker Block", self)
         self.fmt_split_action.setShortcut(platform_seq("Shift+Return"))
-        self.fmt_split_action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
+        self.fmt_split_action.setShortcutContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self.fmt_split_action.triggered.connect(self._on_toolbar_split_speaker)
-        self.addAction(self.fmt_split_action)
+        self.transcript_view.addAction(self.fmt_split_action)
 
         # Connect Story List signals
         self.story_list.itemSelectionChanged.connect(self.story_selection_changed)
@@ -935,6 +935,8 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
                 self.fmt_strike_btn.blockSignals(False)
 
     def _on_toolbar_split_speaker(self):
+        if getattr(self, "is_assembly_mode", False):
+            return
         if hasattr(self, "transcript_view"):
             cursor = self.transcript_view.textCursor()
             seg_idx = self.transcript_view.get_segment_index_at_cursor(cursor)

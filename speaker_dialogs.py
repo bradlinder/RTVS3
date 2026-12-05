@@ -867,19 +867,33 @@ class SpeakerManagerDialog(QDialog):
             self.main_win.open_manage_voice_profiles_dialog()
             self._populate()
 
+    def _release_sample_player(self):
+        """Stop sample playback and clear QMediaPlayer source so Windows file handles are released."""
+        self._stop_sample_playback()
+        player = getattr(self, "_preview_player", None)
+        if player is not None and self._is_gui_thread():
+            try:
+                player.stop()
+            except Exception:
+                pass
+            try:
+                player.setSource(QUrl())
+            except Exception:
+                pass
+
     def reject(self):
         self._flush_debounced_save()
-        self._stop_sample_playback()
+        self._release_sample_player()
         super().reject()
 
     def accept(self):
         self._flush_debounced_save()
-        self._stop_sample_playback()
+        self._release_sample_player()
         super().accept()
 
     def closeEvent(self, event):
         self._flush_debounced_save()
-        self._stop_sample_playback()
+        self._release_sample_player()
         super().closeEvent(event)
 
     def toggle_float_mode(self, pinned: Optional[bool] = None):
