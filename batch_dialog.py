@@ -32,6 +32,8 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QRadioButton,
+    QScrollArea,
+    QSplitter,
     QVBoxLayout,
     QWidget,
 )
@@ -86,6 +88,50 @@ def collect_batch_media_paths(
                 if sub.is_file():
                     _consider_file(sub)
     return added, skipped_count
+
+
+def resolve_batch_save_paths(
+    output_dir: str = "",
+    *,
+    unified_transcripts: bool = False,
+    transcripts_output: str = "",
+    media_file: Optional[str | Path] = None,
+    default_save_dir: Optional[str | Path] = None,
+) -> tuple[Path, Path, Path]:
+    """Resolve ``(base_dir, projects_dir, exports_dir)`` consistently for batch processing.
+
+    Rules:
+    - Explicit ``output_dir`` always wins as ``base_dir``.
+    - Otherwise, when ``unified_transcripts`` is enabled and ``transcripts_output`` is set:
+      only strip a literal trailing ``Transcripts`` directory name; never climb ``.parent``
+      out of an arbitrary custom folder.
+    - Otherwise fall back to ``Path(media_file).parent`` if a media file is given,
+      then ``default_save_dir``, then ``Path.home()``.
+    """
+    raw_out = str(output_dir or "").strip()
+    raw_trans = str(transcripts_output or "").strip()
+
+    base_path: Optional[Path] = None
+    if raw_out:
+        base_path = Path(raw_out)
+    elif unified_transcripts and raw_trans:
+        p = Path(raw_trans)
+        base_path = p.parent if p.name.lower() == "transcripts" else p
+    elif media_file:
+        base_path = Path(media_file).parent
+    elif default_save_dir:
+        base_path = Path(default_save_dir)
+    else:
+        base_path = Path.home()
+
+    if unified_transcripts:
+        projects_dir = base_path / "Projects"
+        exports_dir = Path(raw_trans) if raw_trans else (base_path / "Transcripts")
+    else:
+        projects_dir = base_path
+        exports_dir = base_path
+
+    return base_path, projects_dir, exports_dir
 
 
 class BatchFileListWidget(QListWidget):
@@ -200,17 +246,32 @@ class BatchProcessingDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Batch Processing")
-        self.resize(700, 670)
+        self.setMinimumSize(780, 480)
+        self.resize(960, 600)
         make_dialog_maximizable(self)
         self.setAcceptDrops(True)
         
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("Add audio or video media files. Drag and drop media files or folders directly into the list below."))
+        layout.setContentsMargins(12, 10, 12, 10)
+        layout.setSpacing(8)
+
+        columns_splitter = QSplitter(Qt.Orientation.Horizontal, self)
+        columns_splitter.setChildrenCollapsible(False)
+
+        # Left Column: File Queue + Target Save Location
+        left_pane = QWidget(columns_splitter)
+        left_layout = QVBoxLayout(left_pane)
+        left_layout.setContentsMargins(0, 0, 6, 0)
+        left_layout.setSpacing(8)
+
+        intro_lbl = QLabel("Add audio or video media files. Drag and drop media files or folders directly into the list below.", left_pane)
+        intro_lbl.setWordWrap(True)
+        left_layout.addWidget(intro_lbl)
 
         # File List View
-        self.files = BatchFileListWidget()
+        self.files = BatchFileListWidget(left_pane)
         self.files.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
-        layout.addWidget(self.files, 1)
+        left_layout.addWidget(self.files, 1)
 
         row = QHBoxLayout()
         add = QPushButton("Add Files…")
@@ -218,19 +279,20 @@ class BatchProcessingDialog(QDialog):
         row.addWidget(add)
         row.addWidget(rem)
         row.addStretch()
-        layout.addLayout(row)
+        left_layout.addLayout(row)
 
-        self.skipped_notice_label = QLabel("", self)
+        self.skipped_notice_label = QLabel("", left_pane)
         self.skipped_notice_label.setWordWrap(True)
         self.skipped_notice_label.setStyleSheet("color: #888888; font-size: 11px;")
-        layout.addWidget(self.skipped_notice_label)
+        left_layout.addWidget(self.skipped_notice_label)
 
         # Output / Project Directory Selector
-        dir_group = QGroupBox("Target Save Location")
+        dir_group = QGroupBox("Target Save Location", left_pane)
         dir_vbox = QVBoxLayout(dir_group)
         dir_layout = QHBoxLayout()
         self.output = QLineEdit()
-        self.output.setPlaceholderText("Default (project folder or media file directory if empty)")
+        self.output.setClearButtonEnabled(True)
+        self.output.setPlaceholderText("Default (media file folder, or default project folder if empty)")
         browse = QPushButton("Browse Folder…")
         dir_layout.addWidget(self.output, 1)
         dir_layout.addWidget(browse)
@@ -248,6 +310,7 @@ class BatchProcessingDialog(QDialog):
         transcripts_dir_layout = QHBoxLayout(self.transcripts_dir_widget)
         transcripts_dir_layout.setContentsMargins(20, 0, 0, 0)
         self.transcripts_output = QLineEdit()
+        self.transcripts_output.setClearButtonEnabled(True)
         self.transcripts_output.setPlaceholderText("Default (<Target Save Location>/Transcripts)")
         browse_transcripts = QPushButton("Browse Transcripts Folder…")
         transcripts_dir_layout.addWidget(self.transcripts_output, 1)
@@ -255,7 +318,29 @@ class BatchProcessingDialog(QDialog):
         dir_vbox.addWidget(self.transcripts_dir_widget)
         self.transcripts_dir_widget.setEnabled(False)
 
-        layout.addWidget(dir_group)
+        self.resolved_paths_preview_label = QLabel("", dir_group)
+        self.resolved_paths_preview_label.setWordWrap(True)
+        self.resolved_paths_preview_label.setStyleSheet("color: #9ca3af; font-size: 11px;")
+        dir_vbox.addWidget(self.resolved_paths_preview_label)
+
+        left_layout.addWidget(dir_group)
+
+        # Right Column: Scrollable Processing & Export Options
+        options_scroll = QScrollArea(columns_splitter)
+        options_scroll.setWidgetResizable(True)
+        options_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        options_body = QWidget(options_scroll)
+        options_layout = QVBoxLayout(options_body)
+        options_layout.setContentsMargins(6, 0, 4, 0)
+        options_layout.setSpacing(8)
+        options_scroll.setWidget(options_body)
+
+        columns_splitter.addWidget(left_pane)
+        columns_splitter.addWidget(options_scroll)
+        columns_splitter.setStretchFactor(0, 1)
+        columns_splitter.setStretchFactor(1, 1)
+        columns_splitter.setSizes([450, 480])
+        layout.addWidget(columns_splitter, 1)
 
         # --- Section 1: Pipeline & Process Selection ---
         proc_group = QGroupBox("1. Processing Pipeline Selection")
@@ -339,7 +424,7 @@ class BatchProcessingDialog(QDialog):
         self.custom_proc_widget.setEnabled(False)
 
         self.pipeline_custom_radio.toggled.connect(self.custom_proc_widget.setEnabled)
-        layout.addWidget(proc_group)
+        options_layout.addWidget(proc_group)
 
         # --- Section 2: Project & Save Options ---
         opts_group = QGroupBox("2. Project & Save Options")
@@ -411,7 +496,8 @@ class BatchProcessingDialog(QDialog):
         export_translate_row.addWidget(self.batch_export_translate_direction_combo, 1)
         export_layout.addLayout(export_translate_row)
 
-        layout.addWidget(self.export_group)
+        options_layout.addWidget(self.export_group)
+        options_layout.addStretch(1)
 
         def _on_save_project_only_toggled(checked):
             # Keep the group accessible but disable the file format & scope pickers
@@ -432,6 +518,11 @@ class BatchProcessingDialog(QDialog):
         self.unified_transcripts_check.toggled.connect(
             lambda checked: self.transcripts_dir_widget.setEnabled(checked and not self.save_project_only_check.isChecked())
         )
+        self.output.textChanged.connect(self._update_resolved_paths_preview)
+        self.transcripts_output.textChanged.connect(self._update_resolved_paths_preview)
+        self.unified_transcripts_check.toggled.connect(self._update_resolved_paths_preview)
+        self.save_project_only_check.toggled.connect(self._update_resolved_paths_preview)
+        self.save_project_check.toggled.connect(self._update_resolved_paths_preview)
         self.translate_check.toggled.connect(self.batch_export_translate_direction_combo.setEnabled)
         self.batch_export_translate_direction_combo.setEnabled(self.translate_check.isChecked())
         self.batch_translate_direction_combo.currentIndexChanged.connect(
@@ -459,6 +550,7 @@ class BatchProcessingDialog(QDialog):
 
         # Load remembered preferences or defaults
         self._load_saved_options()
+        self._update_resolved_paths_preview()
 
         # Signal Connections
         add.clicked.connect(self.add_files)
@@ -473,6 +565,8 @@ class BatchProcessingDialog(QDialog):
         self.files.filesDropped.connect(self.add_paths)
         self.files.model().rowsInserted.connect(self.auto_detect_options)
         self.files.model().rowsRemoved.connect(self.auto_detect_options)
+        self.files.model().rowsInserted.connect(self._update_resolved_paths_preview)
+        self.files.model().rowsRemoved.connect(self._update_resolved_paths_preview)
 
         # Install drag and drop event filter on dialog child widgets
         for child in self.findChildren(QWidget):
@@ -554,11 +648,13 @@ class BatchProcessingDialog(QDialog):
         self.include_times.setChecked(_to_bool(settings.value("batch_opt_include_times"), False))
         self.translate_check.setChecked(_to_bool(settings.value("batch_opt_translate_check"), False))
 
+        self.output.setText(str(settings.value("batch_opt_output", "") or ""))
         self.unified_transcripts_check.setChecked(_to_bool(settings.value("batch_opt_unified_transcripts"), False))
         self.transcripts_output.setText(str(settings.value("batch_opt_transcripts_output", "") or ""))
         self.transcripts_dir_widget.setEnabled(
             self.unified_transcripts_check.isChecked() and not self.save_project_only_check.isChecked()
         )
+        self._update_resolved_paths_preview()
 
     def save_options_to_settings(self, as_default=False):
         parent = self.parent()
@@ -591,6 +687,7 @@ class BatchProcessingDialog(QDialog):
         settings.setValue("batch_opt_include_times", self.include_times.isChecked())
         settings.setValue("batch_opt_translate_check", self.translate_check.isChecked())
 
+        settings.setValue("batch_opt_output", self.output.text().strip())
         settings.setValue("batch_opt_unified_transcripts", self.unified_transcripts_check.isChecked())
         settings.setValue("batch_opt_transcripts_output", self.transcripts_output.text().strip())
         if as_default:
@@ -631,9 +728,11 @@ class BatchProcessingDialog(QDialog):
         self.include_times.setChecked(False)
         self.translate_check.setChecked(False)
 
+        self.output.clear()
         self.unified_transcripts_check.setChecked(False)
         self.transcripts_output.clear()
         self.transcripts_dir_widget.setEnabled(False)
+        self._update_resolved_paths_preview()
        
         self.save_options_to_settings()
         QMessageBox.information(self, "Batch Options", "Batch export options reset to factory defaults.")
@@ -682,6 +781,43 @@ class BatchProcessingDialog(QDialog):
         elif added:
             self.skipped_notice_label.setText("")
         self.auto_detect_options()
+        self._update_resolved_paths_preview()
+
+    def _update_resolved_paths_preview(self, *_args):
+        """Show a live preview of where projects (.rtvs) and exports/transcripts will be saved."""
+        lbl = getattr(self, "resolved_paths_preview_label", None)
+        if lbl is None:
+            return
+        parent = self.parent()
+        default_dir = ""
+        if parent is not None and hasattr(parent, "get_default_save_directory"):
+            try:
+                default_dir = str(parent.get_default_save_directory() or "")
+            except Exception:
+                default_dir = ""
+        sample_media = self.files.item(0).text() if self.files.count() > 0 else None
+        unified = self.unified_transcripts_check.isChecked() and not self.save_project_only_check.isChecked()
+        base_dir, proj_dir, exp_dir = resolve_batch_save_paths(
+            self.output.text().strip(),
+            unified_transcripts=unified,
+            transcripts_output=self.transcripts_output.text().strip(),
+            media_file=sample_media,
+            default_save_dir=default_dir or None,
+        )
+        if not self.output.text().strip() and not (unified and self.transcripts_output.text().strip()) and not sample_media:
+            proj_txt = f"{base_dir / 'Projects'}" if unified else f"{base_dir / '<item>'}"
+            exp_txt = f"{exp_dir}" if unified else f"{base_dir / '<item>'}"
+            note = " (or each media file's folder once files are added)"
+        else:
+            proj_txt = str(proj_dir) if unified else str(proj_dir / "<item>")
+            exp_txt = str(exp_dir) if unified else str(exp_dir / "<item>")
+            note = ""
+
+        if self.save_project_only_check.isChecked():
+            lbl.setText(f"Projects (.rtvs): {proj_txt}{note}\nExports: Skipped (Save projects only)")
+        else:
+            proj_line = f"Projects (.rtvs): {proj_txt}{note}" if self.save_project_check.isChecked() else "Projects (.rtvs): Not saved"
+            lbl.setText(f"{proj_line}\nExports / Transcripts: {exp_txt}{note}")
 
     def add_files(self):
         media_globs = " ".join(f"*{ext}" for ext in sorted(BATCH_SUPPORTED_MEDIA_EXTENSIONS))

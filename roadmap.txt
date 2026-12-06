@@ -38,29 +38,32 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: Frozen Build System Bench & Plugin Package-Sync Fixes (`plugins/manager.py`, `diagnostic_dialog.py`, `diagnostics/story_builder_ergonomics_tests.py`, `diagnostics/youtube_import_cache_tests.py`, `diagnostics/system_runtime_tests.py`) [x] [COMPLETED in v3.12.39-beta]
-   [x] 1.1 Frozen Plugin Parent Package Sync & Bytecode Diagnostic Fallbacks: Synchronized parent `plugins` package attributes on frozen/user plugin reloads so alias and canonical imports share identical class objects, and added `sys.frozen` bytecode fallbacks when `inspect.getsource()` is unavailable in packaged builds.
+1. Immediate Predecessor Release: User-Facing System Bench, Changelog & Copy Hygiene (`test_runner.py`, `diagnostics/*.py`, `diagnostic_*_tests.py`, `CHANGELOG.md`, `AGENTS.md`) [x] [COMPLETED in v3.12.40-beta]
+   [x] 1.1 Plain-Language System Bench Diagnostics & Changelog Copy Policy: Rewrote System Bench titles/descriptions/summaries and `CHANGELOG.md` in plain user-facing language, hid dev-only source-tree checks from end-user runs, and added Section 18 to `AGENTS.md`.
 
-2. Active Release: User-Facing System Bench, Changelog & Copy Hygiene (`test_runner.py`, `diagnostics/*.py`, `diagnostic_*_tests.py`, `CHANGELOG.md`, `AGENTS.md`) [x] [COMPLETED in v3.12.40-beta]
-   [x] 2.1 Plain-Language System Bench Diagnostics (`test_runner.py`, `diagnostics/*.py`, `diagnostic_*_tests.py`): Rewrote System Bench test titles, descriptions, and pass summaries in clear user-facing language with preserved `_TEST_METHOD_ALIASES`, removed internal wave/option/symbol jargon, and marked source-tree plugin architecture check as `dev_only=True`.
-   [x] 2.2 User-Facing Changelog & Standing Copy Policy (`CHANGELOG.md`, `AGENTS.md`): Rewrote `CHANGELOG.md` into clean plain-language **Added / Improved / Fixed** release notes free of internal dev-process labels and `.py` file lists, and added Section 18 (*User-Facing Copy, Release Notes & Diagnostic Label Hygiene Policy*) to `AGENTS.md`.
+2. Active Release: Consistent Batch Save-Directory Resolution & Live Save-Path Preview (`batch_dialog.py`, `media_batch.py`, `diagnostics/batch_export_tests.py`) [x] [COMPLETED in v3.12.41-beta]
+   [x] 2.1 Shared Batch Path Resolver, Live Dialog Preview & Clean Defaults: Added `resolve_batch_save_paths()` in `batch_dialog.py` shared across project saving, transcript/media export, Skip Existing checks, and a live save-path preview in `BatchProcessingDialog`, fixed `.parent` climbing on custom folders, added inline clear buttons and symmetric `batch_opt_output` persistence/reset, and added regression tests in `diagnostics/batch_export_tests.py`.
 
 3. Planned Next: Tight REAPER Workflow Integration & Scoped Round-Trip Sync (`reaper_bridge.py`, `assembly/exporter.py`, `export/timeline.py`, `assembly/canvas_widget.py`, `ui_menus.py`, `preferences_dialog.py`) [PLANNED] [NOT STARTED]
    [ ] 3.1 One-Click "Open in REAPER" Export & Launch (`reaper_bridge.py`, `assembly/exporter.py`, `export/timeline.py`, `assembly/canvas_widget.py`, `ui_menus.py`, `preferences_dialog.py`): Add an **Open in REAPER** action (available in both Story Builder and Standard View) that writes a companion `.rpp` project (embedding each clip's `rtvs_clip_id` in item notes/metadata) and launches REAPER directly—opening cleanly in a new project tab if REAPER is already running—with automatic OS REAPER path detection and an optional executable path override in Preferences.
    [ ] 3.2 Scoped Editorial Round-Trip Sync via Bundled Lua ReaScripts (`reaper_bridge.py`, `assembly/model.py`, `assembly/trim_engine.py`, `assembly/canvas_widget.py`): Add bundled Lua ReaScripts (installed via RTVS's existing REAPER script installer) for **non-destructive dialogue-only sync** over the sidecar JSON IPC folder: (a) **Sync Dialogue from RTVS** to update or append RTVS-managed dialogue items in REAPER without disturbing music beds, SFX tracks, FX chains, envelopes, or routing; and (b) **Pull Editorial Cut Back from REAPER** to import dialogue trims, splits, reorders, deletions, and silence gaps back into Story Builder and automatically re-sync transcript text to original source timestamps (flagging glued, time-stretched, or pitch-shifted items gracefully).
    [ ] 3.3 Live Playhead & Script Companion Sync (`reaper_bridge.py`, `assembly/canvas_widget.py`, `assembly/script_editor.py`): Optional lightweight deferred Lua ReaScript that mirrors REAPER's edit/playhead cursor and selected dialogue item with RTVS so clicking a word in RTVS jumps REAPER's cursor and playing in REAPER highlights the matching word in RTVS without mutating project state.
 
-4. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
-   [ ] 4.1 Social Reel Plugin Architecture & Manifest (`plugins/social_reel/plugin.py`, `plugins/social_reel/manifest.json`, `plugins/social_reel/export_destination.py`)
-   [ ] 4.2 Multi-Source Input & Template Image Configuration (`plugins/social_reel/reel_config.py`, `plugins/social_reel/reel_dialog.py`)
-   [ ] 4.3 9:16 Vertical Video Compositor & Audiogram Pipeline (`plugins/social_reel/reel_renderer.py`, `export_media_clipper.py`)
-   [ ] 4.4 Burned-in Subtitles & Platform Safe Zone Enforcement (`plugins/social_reel/reel_subtitles.py`)
-   [ ] 4.5 Unified Export Integration & Social Reel Diagnostic Tests (`export/dialog.py`, `test_runner.py`)
+4. Planned Milestone: Snap-Friendly Low-Res & Side-by-Side Window Responsiveness (`ui_layout.py`, `assembly/canvas_widget.py`, `scripts/layout_audit.py`) [PLANNED] [NOT STARTED]
+   [ ] 4.1 Snap-Friendly Narrow-Window Layout (~640–680px Minimum Width): Ensure both Standard View and Story Builder snap cleanly side-by-side (`Win+Left` / `Win+Right`) on 1280×720 / 1366×768 / 150% DPI screens without toolbar overflow or clipped controls, and add a `680×720` half-screen viewport check to `scripts/layout_audit.py`.
+   [ ] 4.2 Auto-Collapsing & Stacked Side Panels on Narrow Windows: Automatically collapse or vertically stack secondary side panels (Stories, Activity, Comments, Source Bin) when `MainWindow` width drops below ~900px so the transcript or Story Builder script editor retains full readable width during two-window paper-editing.
 
-5. Optional Future Milestone: Drupal Publishing & Export Plugin (`plugins/drupal/`, `export_destination.py`) [PLANNED / ON HOLD] [NOT STARTED]
-   [ ] 5.1 Drupal JSON:API Integration & Content Modeling: Direct publishing of segmented stories, transcripts, formatted HTML bodies, and audio/media file uploads to Drupal sites via the core JSON:API module (`/jsonapi/node/{bundle}`) with configurable authentication (Basic Auth / API Key / OAuth2) and bundle/field mapping. Detailed architectural planning deferred pending target site specifications.
+5. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
+   [ ] 5.1 Social Reel Plugin Architecture & Manifest (`plugins/social_reel/plugin.py`, `plugins/social_reel/manifest.json`, `plugins/social_reel/export_destination.py`)
+   [ ] 5.2 Multi-Source Input & Template Image Configuration (`plugins/social_reel/reel_config.py`, `plugins/social_reel/reel_dialog.py`)
+   [ ] 5.3 9:16 Vertical Video Compositor & Audiogram Pipeline (`plugins/social_reel/reel_renderer.py`, `export_media_clipper.py`)
+   [ ] 5.4 Burned-in Subtitles & Platform Safe Zone Enforcement (`plugins/social_reel/reel_subtitles.py`)
+   [ ] 5.5 Unified Export Integration & Social Reel Diagnostic Tests (`export/dialog.py`, `test_runner.py`)
 
-6. Deferred / Opportunistic Maintenance: Domain Separation & Legacy Monolith Modularization (`scripts/modular_audit.py`) [DEFERRED]
+6. Optional Future Milestone: Drupal Publishing & Export Plugin (`plugins/drupal/`, `export_destination.py`) [PLANNED / ON HOLD] [NOT STARTED]
+   [ ] 6.1 Drupal JSON:API Integration & Content Modeling: Direct publishing of segmented stories, transcripts, formatted HTML bodies, and audio/media file uploads to Drupal sites via the core JSON:API module (`/jsonapi/node/{bundle}`) with configurable authentication (Basic Auth / API Key / OAuth2) and bundle/field mapping. Detailed architectural planning deferred pending target site specifications.
+
+7. Deferred / Opportunistic Maintenance: Domain Separation & Legacy Monolith Modularization (`scripts/modular_audit.py`) [DEFERRED]
    - *Purpose*: Optional internal refactoring of grandfathered legacy monoliths (>800–1,000 lines), deferred until those modules are actively touched for features or bug fixes. (Opportunistic dead-code & duplicate-helper pruning is enforced as a standing rule in `AGENTS.md` Section 10.)
    [-] 6.1 Priority 1 — Safest High-Payoff Splits (Low Blast Radius):
      * `plugins/wordpress/client.py` (~2,169 lines): Separate REST API client/credentials, HTML/Gutenberg formatting, `execute_wordpress_upload()`, and Qt settings UI behind a `client.py` facade.
@@ -75,15 +78,15 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: FROZEN BUILD SYSTEM BENCH & PLUGIN PACKAGE-SYNC FIXES:
-- Purpose: Resolve frozen-build System Bench failures caused by stale parent `plugins.<id>` package attributes on plugin reload and unguarded `inspect.getsource()` calls when `.py` sources are absent in packaged executables.
-- Target Release: v3.12.39-beta (Completed)
-- Technical References: `plugins/manager.py`, `diagnostic_dialog.py`, `diagnostics/story_builder_ergonomics_tests.py`, `diagnostics/youtube_import_cache_tests.py`, `diagnostics/system_runtime_tests.py`.
-
-2. ACTIVE RELEASE: USER-FACING SYSTEM BENCH, CHANGELOG & COPY HYGIENE:
-- Purpose: Keep all user-visible text (`CHANGELOG.md`, System Bench labels/descriptions/messages, and future release copy) free of internal development jargon (audit waves, milestone numbers, option letters, internal filenames, and code symbols) while preserving full technical traceability in developer docs (`roadmap.txt`, `docs/audit/`, `ARCHITECTURE.md`) and enforcing the standard in `AGENTS.md` Section 18.
+1. IMMEDIATE PREDECESSOR RELEASE: USER-FACING SYSTEM BENCH, CHANGELOG & COPY HYGIENE:
+- Purpose: Keep all user-visible text (`CHANGELOG.md`, System Bench labels/descriptions/messages, and future release copy) free of internal development jargon while preserving full technical traceability in developer docs.
 - Target Release: v3.12.40-beta (Completed)
-- Technical References: `test_runner.py`, `diagnostics/system_runtime_tests.py`, `diagnostics/export_pipeline.py`, `diagnostics/editing_workflow_tests.py`, `diagnostics/batch_export_tests.py`, `diagnostics/youtube_import_cache_tests.py`, `diagnostic_core_tests.py`, `diagnostic_speaker_cleanup_tests.py`, `diagnostic_wordpress_tests.py`, `CHANGELOG.md`, `AGENTS.md`.
+- Technical References: `test_runner.py`, `diagnostics/*.py`, `CHANGELOG.md`, `AGENTS.md`.
+
+2. ACTIVE RELEASE: CONSISTENT BATCH SAVE-DIRECTORY RESOLUTION & LIVE SAVE-PATH PREVIEW:
+- Purpose: Unify batch project saving, transcript/media export, Skip Existing checks, and a live save-path preview in `BatchProcessingDialog` onto one shared resolver (`resolve_batch_save_paths`), eliminating `.parent` climbing on custom folders and asymmetric folder persistence.
+- Target Release: v3.12.41-beta (Completed)
+- Technical References: `batch_dialog.py`, `media_batch.py`, `diagnostics/batch_export_tests.py`.
 
 3. PLANNED NEXT: TIGHT REAPER WORKFLOW INTEGRATION & SCOPED ROUND-TRIP SYNC:
 - Purpose: Make moving between RTVS (Story Builder and Standard View) and REAPER feel seamless without building a native C++ REAPER plugin or risking mix-state conflicts.
@@ -94,12 +97,17 @@ DETAILED MILESTONE SPECIFICATIONS
   * **Graceful Divergence Handling:** Items that are glued, rendered, time-stretched, or pitch-shifted inside REAPER are detected and flagged cleanly rather than silently corrupting word-level transcript alignment.
   * **Zero Native Extension Lock-In:** Relies strictly on standard REAPER CLI invocation (`.rpp` launch / new tab), bundled Lua ReaScripts, and RTVS's existing sidecar JSON IPC folder.
 
-4. OPTIONAL FUTURE MILESTONE: SOCIAL REEL & SHORT VIDEO EXPORT PLUGIN:
+4. PLANNED MILESTONE: SNAP-FRIENDLY LOW-RES & SIDE-BY-SIDE WINDOW RESPONSIVENESS:
+- Purpose: Make two-window side-by-side paper-editing comfortable on 1280×720, 1366×768, and 150% DPI screens (~640–680px half-screen width) via snap-friendly toolbars and auto-collapsing/vertically stacked side panels below ~900px width.
+- Target Release: Planned
+- Technical References: `ui_layout.py`, `assembly/canvas_widget.py`, `scripts/layout_audit.py`.
+
+5. OPTIONAL FUTURE MILESTONE: SOCIAL REEL & SHORT VIDEO EXPORT PLUGIN:
 - Purpose: Vertical 9:16 video renderer with animated audiograms, platform safe-zone margin enforcement, and burned-in subtitles for social platforms.
 - Target Release: Optional / Planned
 - Technical References: Subsystem architecture, plugin manifest, and FFmpeg filtergraph pipeline specifications in `ARCHITECTURE.md` (Section 6).
 
-5. OPTIONAL FUTURE MILESTONE: DRUPAL PUBLISHING & EXPORT PLUGIN:
+6. OPTIONAL FUTURE MILESTONE: DRUPAL PUBLISHING & EXPORT PLUGIN:
 - Purpose: Direct publishing of segmented stories, transcripts, HTML notes, and audio media to Drupal installations via Drupal's core JSON:API module.
 - Target Release: Optional / On Hold (pending target site specifications)
 - Technical References: `plugins/drupal/`, modeled on `plugins/wordpress/` export destination architecture.
@@ -108,7 +116,7 @@ DETAILED MILESTONE SPECIFICATIONS
   * [ ] Authentication Adapters: Support HTTP Basic Authentication (`basic_auth`), API Key (`key_auth`), and OAuth2 Bearer tokens.
   * [ ] Content Type & Field Mapping: Dynamic bundle discovery (`GET /jsonapi/`) with flexible field mapping (Body, Summary, Tags, Media/Audio).
 
-6. DEFERRED / OPPORTUNISTIC MAINTENANCE: DOMAIN SEPARATION & LEGACY MONOLITH MODULARIZATION:
+7. DEFERRED / OPPORTUNISTIC MAINTENANCE: DOMAIN SEPARATION & LEGACY MONOLITH MODULARIZATION:
 - Purpose: Keep grandfathered legacy monoliths cataloged by blast-radius tier so splits happen safely and opportunistically rather than blocking user-facing feature work.
 - Target Release: Deferred / Ongoing (opportunistic when touched)
 - Technical References: `scripts/modular_audit.py`, `AGENTS.md` (Section 10).

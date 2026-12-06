@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-05 18:44:37 | Total Files: 244
+> Generated: 2026-12-06 14:48:01 | Total Files: 244
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 770 | Radio & TV Segmenter — v3.12.40-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 770 | Radio & TV Segmenter — v3.12.41-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -35,7 +35,7 @@
 | `audio_normalization_worker.py` | 89 | Background QThread worker for non-blocking EBU R128 loudn... | `AudioLoudnessProbeWorker` |
 | `background_workers.py` | 947 | Radio & TV Story Segmenter — Background Worker Threads & ... | `StoryAutoDetectWorker`, `WaveformWorker`, `get_waveform_peak_cache_path()`, `read_waveform_peak_cache()` *(+2 more)* |
 | `backup_manager.py` | 661 | Unified State Serialization & Local Backup & Restore Engine. | `compute_data_checksum()`, `serialize_preferences()`, `serialize_keyboard_shortcuts()`, `serialize_glossary()` *(+7 more)* |
-| `batch_dialog.py` | 739 | Radio & TV Story Segmenter — Batch Processing Dialog & Dr... | `BatchFileListWidget`, `BatchProcessingDialog`, `is_supported_batch_media()`, `collect_batch_media_paths()` |
+| `batch_dialog.py` | 840 | Radio & TV Story Segmenter — Batch Processing Dialog & Dr... | `BatchFileListWidget`, `BatchProcessingDialog`, `is_supported_batch_media()`, `collect_batch_media_paths()` *(+1 more)* |
 | `benchmark.py` | 216 | Radio & TV Story Segmenter — Performance & Speed Benchmar... | `run_cli_benchmark()`, `main()` |
 | `benchmark_dialog.py` | 708 | benchmark_dialog.py - PySide6 Graphical Benchmark Dialog ... | `create_benchmark_dialog()` |
 | `benchmark_engine.py` | 903 | benchmark_engine.py - Core High-Precision Performance Ben... | `BenchmarkEngine` |
@@ -60,7 +60,7 @@
 | `diagnostic_wordpress_tests.py` | 109 | Diagnostic tests for WordPress PublishPress Author mappin... | `DiagnosticWordPressTestsMixin` |
 | `diagnostics/__init__.py` | 28 | Modular diagnostic test mixin components for the RTVS Tes... | - |
 | `diagnostics/assembly_model_clipboard_tests.py` | 1533 | Diagnostic tests for Milestone 4.1: Story Builder Model, ... | `_MockMimeData`, `_MockClipboard`, `_StubStatusBar`, `DiagnosticAssemblyModelClipboardTestsMixin` |
-| `diagnostics/batch_export_tests.py` | 525 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
+| `diagnostics/batch_export_tests.py` | 558 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
 | `diagnostics/cloud_storage_tests.py` | 700 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
 | `diagnostics/editing_workflow_tests.py` | 590 | Fades, translation routing, speaker dialog flow, story bo... | `DiagnosticEditingWorkflowTestsMixin` |
 | `diagnostics/editor_guides_and_daw_tests.py` | 689 | Find-replace, user guides viewer, and REAPER DAW companio... | `DiagnosticEditorGuidesAndDawTestsMixin` |
@@ -99,7 +99,7 @@
 | `installer/build_tools/env_checks.py` | 188 | Environment validation, external tool resolution, and sub... | `exe_name()`, `find_tool()`, `check_cpu_only_torch()`, `torch_windows_binary_flags()` *(+1 more)* |
 | `installer/build_tools/packaging.py` | 380 | Bundle pruning, plugin archive packaging, runtime tools, ... | `provision_optional_runtime_tools()`, `prune_unneeded_bundled_files()`, `sync_installer_scripts()`, `compile_windows_installer()` *(+1 more)* |
 | `installer/pyinstaller/torch_dll_hook.py` | 70 | PyInstaller runtime hook for Windows ML/native DLL resolu... | - |
-| `media_batch.py` | 1886 | Radio & TV Segmenter v1.1.1 — media batch responsibilities. | `MediaBatchMixin` |
+| `media_batch.py` | 1889 | Radio & TV Segmenter v1.1.1 — media batch responsibilities. | `MediaBatchMixin` |
 | `model_cleanup_dialog.py` | 582 | Manage Models dialog and shared runtime cleanup helpers f... | `ModelCleanupDialog`, `format_directory_size()` |
 | `model_install_workers.py` | 272 | Radio & TV Segmenter — Model Download and Installation Ba... | `WhisperModelInstallWorker`, `DiarizationModelInstallWorker`, `PathRemovalWorker`, `get_diarization_model_dir()` *(+1 more)* |
 | `model_management.py` | 682 | Radio & TV Segmenter v1.1.1 — model management responsibi... | `_DummyTranslationWorker`, `ModelManagementMixin` |
@@ -224,7 +224,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 932 | Radio & TV Segmenter v3.12.40-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 932 | Radio & TV Segmenter v3.12.41-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 596 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -255,7 +255,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (770 lines)
-*Radio & TV Segmenter — v3.12.40-beta*
+*Radio & TV Segmenter — v3.12.41-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 160–637):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L178-L390]
@@ -980,33 +980,35 @@
   - `export_local_backup(target_path, settings_store, shortcuts_mgr, main_window)` [L384-L414] — *Writes a verified state backup archive to a local file atomically.*
   - `restore_local_backup(source_path, main_window, settings_store, shortcuts_mgr)` [L417-L442] — *Restores settings and configurations from a local backup file.*
 
-### `batch_dialog.py` (739 lines)
+### `batch_dialog.py` (840 lines)
 *Radio & TV Story Segmenter — Batch Processing Dialog & Droppable File List.*
-- **class `BatchFileListWidget(QListWidget)`** (lines 91–197):
-  - `__init__(self, parent)` [L94-L101]
-  - `dragEnterEvent(self, event)` [L103-L112]
-  - `dragMoveEvent(self, event)` [L114-L122]
-  - `dragLeaveEvent(self, event)` [L124-L127]
-  - `dropEvent(self, event)` [L129-L139]
-  - `paintEvent(self, event)` [L141-L197]
-- **class `BatchProcessingDialog(QDialog)`** (lines 199–727):
-  - `__init__(self, parent)` [L200-L481]
-  - `eventFilter(self, watched, event)` [L483-L499]
-  - `_load_saved_options(self)` [L501-L561]
-  - `save_options_to_settings(self, as_default)` [L563-L597]
-  - `reset_options_to_defaults(self)` [L599-L639]
-  - `_on_start_clicked(self)` [L641-L643]
-  - `dragEnterEvent(self, event)` [L645-L652]
-  - `dragMoveEvent(self, event)` [L654-L661]
-  - `dropEvent(self, event)` [L663-L671]
-  - `add_paths(self, paths)` [L673-L684]
-  - `add_files(self)` [L686-L699]
-  - `choose_output(self)` [L701-L706]
-  - `choose_transcripts_output(self)` [L708-L718]
-  - `auto_detect_options(self)` [L720-L727] — *Ensure media batch export options remain enabled for supported media queues.*
+- **class `BatchFileListWidget(QListWidget)`** (lines 135–241):
+  - `__init__(self, parent)` [L138-L145]
+  - `dragEnterEvent(self, event)` [L147-L156]
+  - `dragMoveEvent(self, event)` [L158-L166]
+  - `dragLeaveEvent(self, event)` [L168-L171]
+  - `dropEvent(self, event)` [L173-L183]
+  - `paintEvent(self, event)` [L185-L241]
+- **class `BatchProcessingDialog(QDialog)`** (lines 243–828):
+  - `__init__(self, parent)` [L244-L540]
+  - `eventFilter(self, watched, event)` [L542-L558]
+  - `_load_saved_options(self)` [L560-L622]
+  - `save_options_to_settings(self, as_default)` [L624-L659]
+  - `reset_options_to_defaults(self)` [L661-L703]
+  - `_on_start_clicked(self)` [L705-L707]
+  - `dragEnterEvent(self, event)` [L709-L716]
+  - `dragMoveEvent(self, event)` [L718-L725]
+  - `dropEvent(self, event)` [L727-L735]
+  - `add_paths(self, paths)` [L737-L749]
+  - `_update_resolved_paths_preview(self, *_args)` [L751-L785] — *Show a live preview of where projects (.rtvs) and exports/transcripts will be saved.*
+  - `add_files(self)` [L787-L800]
+  - `choose_output(self)` [L802-L807]
+  - `choose_transcripts_output(self)` [L809-L819]
+  - `auto_detect_options(self)` [L821-L828] — *Ensure media batch export options remain enabled for supported media queues.*
 - **Functions**:
   - `is_supported_batch_media(path)` [L51-L53] — *Return True if *path* has a supported audio/video media extension.*
   - `collect_batch_media_paths(paths, existing_paths)` [L56-L88] — *Expand files/folders into deduplicated media paths and count skipped non-media files.*
+  - `resolve_batch_save_paths(output_dir, *, unified_transcripts, transcripts_output, media_file, default_save_dir)` [L91-L132] — *Resolve ``(base_dir, projects_dir, exports_dir)`` consistently for batch processing.*
 
 ### `benchmark.py` (216 lines)
 *Radio & TV Story Segmenter — Performance & Speed Benchmark Engine.*
@@ -1337,14 +1339,14 @@
   *Validates Milestone 4.1 headless model, clipboard, and .rtvs serialization.*
   - `_test_story_builder_model_dual_format_clipboard_and_rtvs_serialization(self, item)` [L56-L1533]
 
-### `diagnostics/batch_export_tests.py` (525 lines)
+### `diagnostics/batch_export_tests.py` (558 lines)
 *Batch processing, drag-and-drop ingestion, PDF, and DAW export structure tests.*
-- **class `DiagnosticBatchExportTestsMixin`** (lines 15–525):
-  - `_test_batch_unified_transcripts_directory_export(self, item)` [L16-L184]
-  - `_test_batch_drag_and_drop_ingestion_and_event_handling(self, item)` [L186-L356]
-  - `_test_unified_export_destinations_and_youtube_auth_integrity(self, item)` [L358-L425]
-  - `_test_pdf_transcript_export_and_bold_speaker_labels(self, item)` [L427-L482]
-  - `_test_exporter_structure_invariant_tests(self, item)` [L484-L525]
+- **class `DiagnosticBatchExportTestsMixin`** (lines 15–558):
+  - `_test_batch_unified_transcripts_directory_export(self, item)` [L16-L217]
+  - `_test_batch_drag_and_drop_ingestion_and_event_handling(self, item)` [L219-L389]
+  - `_test_unified_export_destinations_and_youtube_auth_integrity(self, item)` [L391-L458]
+  - `_test_pdf_transcript_export_and_bold_speaker_labels(self, item)` [L460-L515]
+  - `_test_exporter_structure_invariant_tests(self, item)` [L517-L558]
 
 ### `diagnostics/cloud_storage_tests.py` (700 lines)
 *Plugin interface, project persistence, cache management, YouTube & backup diagnostic tests.*
@@ -1851,9 +1853,9 @@
 ### `installer/pyinstaller/torch_dll_hook.py` (70 lines)
 *PyInstaller runtime hook for Windows ML/native DLL resolution.*
 
-### `media_batch.py` (1886 lines)
+### `media_batch.py` (1889 lines)
 *Radio & TV Segmenter v1.1.1 — media batch responsibilities.*
-- **class `MediaBatchMixin`** (lines 25–1886):
+- **class `MediaBatchMixin`** (lines 25–1889):
   - `probe_media_duration(self, path)` [L26-L40] — *Probe duration locally so video timelines can be populated immediately.*
   - `_track_worker_thread(self, thread)` [L42-L54] — *Keep a strong reference to active worker threads so Python GC never destroys them while executing.*
   - `stop_waveform_worker(self, timeout_ms)` [L56-L87] — *Stop the current waveform worker completely before replacing it or closing.*
@@ -1871,48 +1873,48 @@
   - `_waveform_finished(self, peaks, cancelled)` [L468-L488]
   - `_waveform_thread_finished(self)` [L490-L494]
   - `open_batch_processing_dialog(self)` [L496-L599]
-  - `_batch_next_media(self)` [L601-L717]
-  - `_load_user_preferences(self)` [L719-L802]
-  - `set_thumbnail_position(self, position)` [L804-L808]
-  - `_remember_saved_project(self, path)` [L810-L841] — *Remember only projects that have actually been saved.*
-  - `_dialog_directory(self, fallback)` [L843-L855]
-  - `_remember_open_directory(self, path)` [L857-L864]
-  - `_sync_startup_project_actions(self)` [L866-L872] — *Synchronize the Project Settings startup radio/check actions.*
-  - `set_startup_project_mode(self, mode)` [L874-L880] — *Set the startup project policy.*
-  - `restore_last_opened(self)` [L882-L1022] — *Apply startup policy and offer recovery from a newer autosave snapshot.*
-  - `toggle_speaker_labels(self, checked)` [L1024-L1029]
-  - `toggle_colorize_speaker_labels(self, checked)` [L1031-L1038]
-  - `toggle_timestamps(self, checked)` [L1040-L1047]
-  - `toggle_milliseconds(self, checked)` [L1049-L1056]
-  - `toggle_waveform_view(self, checked)` [L1058-L1067]
-  - `toggle_thumbnail_view(self, checked)` [L1069-L1073]
-  - `choose_default_project_directory(self)` [L1075-L1090]
-  - `open_document_path(self, path)` [L1092-L1181]
-  - `open_clear_cache_dialog(self)` [L1183-L1196]
-  - `open_manage_cached_media_dialog(self)` [L1198-L1201]
-  - `redownload_current_project_remote_media(self)` [L1203-L1214]
-  - `open_glossary_dialog(self)` [L1216-L1220] — *Edit persistent terminology used by every ASR and translation backend.*
-  - `_save_glossary(self)` [L1222-L1229]
-  - `apply_glossary_to_current_transcript(self, entries)` [L1231-L1263] — *Apply glossary rules and contextual name resolution to the active transcript with Undo support.*
-  - `add_to_glossary(self, text)` [L1265-L1285]
-  - `prompt_add_alternate_spelling(self, alternate_text)` [L1287-L1330] — *Prompt user for the preferred glossary spelling that `alternate_text` should map to.*
-  - `apply_glossary_to_whisper_context(self)` [L1332-L1343]
-  - `add_custom_speaker_to_glossary(self, name)` [L1345-L1347]
-  - `set_language(self, language, persist)` [L1349-L1370]
-  - `_apply_localization(self)` [L1372-L1394]
-  - `update_story_segment_terminology(self)` [L1396-L1483] — *Update all user-facing labels and tooltips using active vocabulary settings.*
-  - `open_document(self)` [L1485-L1510]
-  - `export_text_file(self)` [L1512-L1520]
-  - `open_media(self)` [L1522-L1531]
-  - `prepare_for_new_media(self)` [L1533-L1566] — *Checks for unsaved changes before loading new media.*
-  - `_batch_media_error(self, message)` [L1568-L1590]
-  - `_get_batch_project_target_path(self, base_name)` [L1592-L1619] — *Determines consistent target .rtvs project file path during batch processing.*
+  - `_batch_next_media(self)` [L601-L723]
+  - `_load_user_preferences(self)` [L725-L808]
+  - `set_thumbnail_position(self, position)` [L810-L814]
+  - `_remember_saved_project(self, path)` [L816-L847] — *Remember only projects that have actually been saved.*
+  - `_dialog_directory(self, fallback)` [L849-L861]
+  - `_remember_open_directory(self, path)` [L863-L870]
+  - `_sync_startup_project_actions(self)` [L872-L878] — *Synchronize the Project Settings startup radio/check actions.*
+  - `set_startup_project_mode(self, mode)` [L880-L886] — *Set the startup project policy.*
+  - `restore_last_opened(self)` [L888-L1028] — *Apply startup policy and offer recovery from a newer autosave snapshot.*
+  - `toggle_speaker_labels(self, checked)` [L1030-L1035]
+  - `toggle_colorize_speaker_labels(self, checked)` [L1037-L1044]
+  - `toggle_timestamps(self, checked)` [L1046-L1053]
+  - `toggle_milliseconds(self, checked)` [L1055-L1062]
+  - `toggle_waveform_view(self, checked)` [L1064-L1073]
+  - `toggle_thumbnail_view(self, checked)` [L1075-L1079]
+  - `choose_default_project_directory(self)` [L1081-L1096]
+  - `open_document_path(self, path)` [L1098-L1187]
+  - `open_clear_cache_dialog(self)` [L1189-L1202]
+  - `open_manage_cached_media_dialog(self)` [L1204-L1207]
+  - `redownload_current_project_remote_media(self)` [L1209-L1220]
+  - `open_glossary_dialog(self)` [L1222-L1226] — *Edit persistent terminology used by every ASR and translation backend.*
+  - `_save_glossary(self)` [L1228-L1235]
+  - `apply_glossary_to_current_transcript(self, entries)` [L1237-L1269] — *Apply glossary rules and contextual name resolution to the active transcript with Undo support.*
+  - `add_to_glossary(self, text)` [L1271-L1291]
+  - `prompt_add_alternate_spelling(self, alternate_text)` [L1293-L1336] — *Prompt user for the preferred glossary spelling that `alternate_text` should map to.*
+  - `apply_glossary_to_whisper_context(self)` [L1338-L1349]
+  - `add_custom_speaker_to_glossary(self, name)` [L1351-L1353]
+  - `set_language(self, language, persist)` [L1355-L1376]
+  - `_apply_localization(self)` [L1378-L1400]
+  - `update_story_segment_terminology(self)` [L1402-L1489] — *Update all user-facing labels and tooltips using active vocabulary settings.*
+  - `open_document(self)` [L1491-L1516]
+  - `export_text_file(self)` [L1518-L1526]
+  - `open_media(self)` [L1528-L1537]
+  - `prepare_for_new_media(self)` [L1539-L1572] — *Checks for unsaved changes before loading new media.*
+  - `_batch_media_error(self, message)` [L1574-L1596]
+  - `_get_batch_project_target_path(self, base_name)` [L1598-L1619] — *Determines consistent target .rtvs project file path during batch processing.*
   - `_batch_save_project_file(self)` [L1621-L1636] — *Saves project .rtvs to dedicated directory structure during batch processing.*
-  - `_batch_export_current(self)` [L1638-L1722] — *Handles automatic export or project saving during batch processing.*
-  - `load_media_file(self, filename, source, restore_adjacent_project)` [L1724-L1845]
-  - `update_active_media_source(self)` [L1847-L1880] — *Update media player source and refresh waveform when normalization state changes.*
-  - `open_audio(self)` [L1882-L1883]
-  - `handle_media_drop(self, filename)` [L1885-L1886]
+  - `_batch_export_current(self)` [L1638-L1725] — *Handles automatic export or project saving during batch processing.*
+  - `load_media_file(self, filename, source, restore_adjacent_project)` [L1727-L1848]
+  - `update_active_media_source(self)` [L1850-L1883] — *Update media player source and refresh waveform when normalization state changes.*
+  - `open_audio(self)` [L1885-L1886]
+  - `handle_media_drop(self, filename)` [L1888-L1889]
 
 ### `model_cleanup_dialog.py` (582 lines)
 *Manage Models dialog and shared runtime cleanup helpers for Radio & TV Segmenter.*
@@ -4481,7 +4483,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (932 lines)
-*Radio & TV Segmenter v3.12.40-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.41-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–931):
   - `render_transcript(self)` [L64-L491]

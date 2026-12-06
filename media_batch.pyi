@@ -5,7 +5,7 @@ from PySide6.QtCore import Qt, QThread, QTimer
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QGroupBox, QLabel, QMessageBox, QPushButton, QWidget, QVBoxLayout, QHBoxLayout, QTableWidget, QHeaderView, QAbstractItemView
 from prs_shared import *
-from batch_dialog import is_supported_batch_media
+from batch_dialog import is_supported_batch_media, resolve_batch_save_paths
 from background_workers import get_video_thumbnail_cache_dir, read_video_thumbnail_cache, invalidate_video_thumbnail_cache, VideoThumbnailCacheLoader
 
 class MediaBatchMixin:

@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QTableWidget, QHeaderView, QAbstractItemView
 )
 from prs_shared import *
-from batch_dialog import is_supported_batch_media
+from batch_dialog import is_supported_batch_media, resolve_batch_save_paths
 from background_workers import (
     get_video_thumbnail_cache_dir,
     read_video_thumbnail_cache,
@@ -622,7 +622,14 @@ class MediaBatchMixin:
         self.log_activity(f"[BATCH] Processing media file ({self.batch_current_file_idx} of {self.batch_total_files}): {current_file}")
 
         try:
-            output_dir = Path(self.batch_settings.get("output", ""))
+            base_dir, _projects_dir, exports_dir = resolve_batch_save_paths(
+                self.batch_settings.get("output", ""),
+                unified_transcripts=bool(self.batch_settings.get("unified_transcripts", False)),
+                transcripts_output=self.batch_settings.get("transcripts_output", ""),
+                media_file=current_file,
+                default_save_dir=self.get_default_save_directory(),
+            )
+            output_dir = base_dir
             base_name = safe_filename(Path(current_file).stem)
             skip_existing = self.batch_settings.get("skip_existing", False)
 
@@ -641,8 +648,7 @@ class MediaBatchMixin:
             all_exist = False
             if skip_existing and required_exts:
                 if self.batch_settings.get("unified_transcripts", False):
-                    custom_trans_dir = self.batch_settings.get("transcripts_output", "").strip()
-                    trans_dir = Path(custom_trans_dir) if custom_trans_dir else (output_dir / "Transcripts")
+                    trans_dir = exports_dir
                     all_exist = trans_dir.exists() and all((trans_dir / f"{base_name}{ext}").exists() for ext in required_exts)
                 else:
                     sub_trans_dir = output_dir / base_name / "Transcripts"
@@ -1591,31 +1597,25 @@ class MediaBatchMixin:
 
     def _get_batch_project_target_path(self, base_name: str) -> Path:
         """Determines consistent target .rtvs project file path during batch processing."""
-        base_dir = self.batch_settings.get("output") if hasattr(self, "batch_settings") else ""
-        if not base_dir:
-            if hasattr(self, "batch_settings") and self.batch_settings.get("transcripts_output"):
-                custom_t = str(self.batch_settings.get("transcripts_output", "")).strip()
-                if custom_t:
-                    p = Path(custom_t.replace("\\", "/"))
-                    if p.name.lower() == "transcripts":
-                        base_dir = str(p.parent)
-                    else:
-                        base_dir = str(p.parent if p.is_dir() or p.suffix else p)
-            if not base_dir and self.audio_file:
-                base_dir = str(Path(self.audio_file).parent)
-            if not base_dir:
-                base_dir = self.get_default_save_directory()
+        bs = getattr(self, "batch_settings", None) or {}
+        unified = bool(bs.get("unified_transcripts", False))
+        base_dir, projects_dir, _exports_dir = resolve_batch_save_paths(
+            bs.get("output", ""),
+            unified_transcripts=unified,
+            transcripts_output=bs.get("transcripts_output", ""),
+            media_file=getattr(self, "audio_file", None),
+            default_save_dir=self.get_default_save_directory(),
+        )
 
-        if hasattr(self, "batch_settings") and self.batch_settings.get("unified_transcripts", False):
-            projects_dir = Path(base_dir) / "Projects"
+        if unified:
             projects_dir.mkdir(parents=True, exist_ok=True)
             return projects_dir / f"{base_name}.rtvs"
         else:
             project_dir, _, _, _ = self.prepare_export_directories(
-                base_dir, default_name=base_name, prompt_user=False
+                str(base_dir), default_name=base_name, prompt_user=False
             )
             if not project_dir:
-                project_dir = Path(base_dir)
+                project_dir = base_dir
             return Path(project_dir) / f"{base_name}.rtvs"
 
     def _batch_save_project_file(self):
@@ -1654,19 +1654,22 @@ class MediaBatchMixin:
             return
 
         # 3. Otherwise, proceed with requested transcript, subtitle, and media exports
-        base_dir = self.batch_settings.get("output") or self.get_default_save_directory()
-        if not base_dir or not os.path.exists(base_dir):
+        unified_transcripts = bool(self.batch_settings.get("unified_transcripts", False))
+        base_dir_path, _projects_dir, export_target_dir = resolve_batch_save_paths(
+            self.batch_settings.get("output", ""),
+            unified_transcripts=unified_transcripts,
+            transcripts_output=self.batch_settings.get("transcripts_output", ""),
+            media_file=getattr(self, "audio_file", None),
+            default_save_dir=self.get_default_save_directory(),
+        )
+        base_dir = str(base_dir_path)
+        if not base_dir:
             return
+        Path(base_dir).mkdir(parents=True, exist_ok=True)
 
         base_name = safe_filename(Path(self.audio_file).stem if self.audio_file else "batch_output")
-        unified_transcripts = self.batch_settings.get("unified_transcripts", False)
 
         if unified_transcripts:
-            custom_trans = self.batch_settings.get("transcripts_output", "").strip()
-            if custom_trans:
-                export_target_dir = Path(custom_trans)
-            else:
-                export_target_dir = Path(base_dir) / "Transcripts"
             export_target_dir.mkdir(parents=True, exist_ok=True)
             export_directory = str(export_target_dir)
             is_custom = True

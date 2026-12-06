@@ -178,6 +178,39 @@ class DiagnosticBatchExportTestsMixin:
             all_exist = trans_dir.exists() and all((trans_dir / f"{base_name}{ext}").exists() for ext in required_exts)
             assert all_exist, "skip_existing should find exported file in unified transcripts directory"
 
+            # 5. Verify shared resolve_batch_save_paths consistency (no parent climb on custom folder)
+            from batch_dialog import resolve_batch_save_paths
+            media_dir = Path(temp_dir) / "Temp Audio" / "Creative Phila"
+            media_dir.mkdir(parents=True, exist_ok=True)
+            sample_wav = media_dir / "ZOOM0001_Tr1.WAV"
+            b1, p1, e1 = resolve_batch_save_paths(
+                "",
+                unified_transcripts=True,
+                transcripts_output=str(media_dir),
+                media_file=sample_wav,
+            )
+            assert b1 == media_dir and p1 == media_dir / "Projects" and e1 == media_dir, (
+                f"Custom folder must not climb to parent: got {(b1, p1, e1)}"
+            )
+            b2, p2, e2 = resolve_batch_save_paths(
+                "",
+                unified_transcripts=True,
+                transcripts_output=str(media_dir / "Transcripts"),
+                media_file=sample_wav,
+            )
+            assert b2 == media_dir and p2 == media_dir / "Projects" and e2 == media_dir / "Transcripts", (
+                f"Literal Transcripts folder should pair with sibling Projects: got {(b2, p2, e2)}"
+            )
+            b3, p3, e3 = resolve_batch_save_paths(
+                "",
+                unified_transcripts=True,
+                transcripts_output="",
+                media_file=sample_wav,
+            )
+            assert b3 == media_dir and p3 == media_dir / "Projects" and e3 == media_dir / "Transcripts", (
+                f"Default unified mode should anchor to media folder: got {(b3, p3, e3)}"
+            )
+
             item.status = "PASS"
             item.message = "Unified batch transcripts directory routing, Projects/ isolation, and skip-existing check fully verified"
         finally:

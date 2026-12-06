@@ -2,6 +2,10 @@
 
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
+## v3.12.41-beta
+- **Fixed — Consistent Batch Save Locations for Projects & Transcripts**: Fixed an issue where batch processing could save `.rtvs` project files one folder above the chosen transcripts folder or check the wrong directory when skipping existing outputs. Projects, transcripts, and skip-existing checks now always resolve from the same save location rules.
+- **Improved — Compact 2-Column Batch Window with Live Save-Path Preview**: Redesigned the Batch Processing window into a shorter 2-column layout (File Queue and Target Save Location on the left; scrollable Processing & Export Options on the right; action buttons pinned at the bottom) so it fits comfortably on smaller laptop displays, added a live preview showing exact `.rtvs` and transcript save folders before you click Start, added inline clear buttons to both folder fields, and synchronized saving/resetting defaults across both fields.
+
 ## v3.12.40-beta
 - **Improved — Cleaner System Diagnostics & Release Notes**: Rewrote System Bench test titles, descriptions, and pass summaries in plain language, hid internal source-tree checks from regular end-user runs, and refreshed this changelog so every release describes user-facing improvements clearly without internal development jargon.
 
