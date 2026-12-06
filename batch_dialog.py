@@ -656,7 +656,7 @@ class BatchProcessingDialog(QDialog):
         )
         self._update_resolved_paths_preview()
 
-    def save_options_to_settings(self, as_default=False):
+    def save_options_to_settings(self, as_default=False, *, save_paths=None):
         parent = self.parent()
         settings = getattr(parent, "settings_store", None)
         if not settings:
@@ -687,9 +687,11 @@ class BatchProcessingDialog(QDialog):
         settings.setValue("batch_opt_include_times", self.include_times.isChecked())
         settings.setValue("batch_opt_translate_check", self.translate_check.isChecked())
 
-        settings.setValue("batch_opt_output", self.output.text().strip())
         settings.setValue("batch_opt_unified_transcripts", self.unified_transcripts_check.isChecked())
-        settings.setValue("batch_opt_transcripts_output", self.transcripts_output.text().strip())
+        persist_paths = as_default if save_paths is None else bool(save_paths)
+        if persist_paths:
+            settings.setValue("batch_opt_output", self.output.text().strip())
+            settings.setValue("batch_opt_transcripts_output", self.transcripts_output.text().strip())
         if as_default:
             QMessageBox.information(self, "Batch Options", "Current batch export options saved as defaults.")
 
@@ -734,7 +736,7 @@ class BatchProcessingDialog(QDialog):
         self.transcripts_dir_widget.setEnabled(False)
         self._update_resolved_paths_preview()
        
-        self.save_options_to_settings()
+        self.save_options_to_settings(as_default=False, save_paths=True)
         QMessageBox.information(self, "Batch Options", "Batch export options reset to factory defaults.")
 
     def _on_start_clicked(self):
