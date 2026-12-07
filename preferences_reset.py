@@ -516,6 +516,9 @@ class PreferencesResetMixin:
             self.settings_store.setValue("reaper_include_word_markers", "false")
             self.settings_store.setValue("daw_wav_clipboard", "false")
             self.settings_store.setValue("reaper_executable_path", "")
+            self.settings_store.setValue("reaper_prompt_before_send", "true")
+            self.settings_store.setValue("reaper_default_scope", "full")
+            self.settings_store.setValue("reaper_unselected_audio_mode", "split")
             if "reaper_auto_sidecar_chk" in lw and lw["reaper_auto_sidecar_chk"]:
                 lw["reaper_auto_sidecar_chk"].setChecked(True)
             if "reaper_include_notes_chk" in lw and lw["reaper_include_notes_chk"]:
@@ -532,6 +535,16 @@ class PreferencesResetMixin:
                 lw["daw_wav_clipboard_chk"].setChecked(False)
             if "reaper_executable_path_edit" in lw and lw["reaper_executable_path_edit"]:
                 lw["reaper_executable_path_edit"].clear()
+            if "reaper_prompt_before_send_chk" in lw and lw["reaper_prompt_before_send_chk"]:
+                lw["reaper_prompt_before_send_chk"].setChecked(True)
+            if "reaper_default_scope_combo" in lw and lw["reaper_default_scope_combo"]:
+                idx_ds = lw["reaper_default_scope_combo"].findData("full")
+                if idx_ds >= 0:
+                    lw["reaper_default_scope_combo"].setCurrentIndex(idx_ds)
+            if "reaper_unselected_audio_mode_combo" in lw and lw["reaper_unselected_audio_mode_combo"]:
+                idx_un = lw["reaper_unselected_audio_mode_combo"].findData("split")
+                if idx_un >= 0:
+                    lw["reaper_unselected_audio_mode_combo"].setCurrentIndex(idx_un)
 
         # 8d. Story Builder Editing & Preview
         if "story_builder" in selected_set:

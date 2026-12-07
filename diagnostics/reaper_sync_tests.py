@@ -334,5 +334,62 @@ class DiagnosticReaperSyncTestsMixin:
             if [c.id for c in project.clips] != before_ids:
                 raise AssertionError("Live playhead resolution must never mutate project clips")
 
+            # 5. Regression: TKM take markers use source-media time (SOFFS + rel_offset) on Story 2+,
+            #    and Full Episode Send to REAPER preserves post-story trailing audio using main_win.duration
+            import re as _re
+            from reaper_launcher import export_companion_rpp_for_window
+            from transcript_story import Story
+
+            class _MockReaperWin:
+                project_type = "standard"
+                audio_file = str(audio_path)
+                project_file = None
+                duration = 240.0
+                settings_store = None
+                stories = [
+                    Story(title="Story 1", start=10.0, end=40.0),
+                    Story(title="Story 2", start=120.0, end=150.0),
+                ]
+                current_selected_story_indices = [1]
+                transcript = {
+                    "segments": [
+                        {"start": 12.0, "end": 20.0, "speaker": "Host", "text": "Opening segment."},
+                        {"start": 25.0, "end": 35.0, "speaker": "Guest", "text": "Reply in story one."},
+                        {"start": 122.0, "end": 132.0, "speaker": "Host", "text": "Second story intro."},
+                        {"start": 135.0, "end": 148.0, "speaker": "Guest", "text": "Second story guest."},
+                    ]
+                }
+
+            rpp_full_out = tmp_dir / "full_with_tail.rpp"
+            ok_rpp, msg_rpp, written_rpp = export_companion_rpp_for_window(_MockReaperWin(), output_path=rpp_full_out)
+            if not ok_rpp or not written_rpp or not written_rpp.is_file():
+                raise AssertionError(f"export_companion_rpp_for_window failed: {msg_rpp}")
+            rpp_txt = written_rpp.read_text(encoding="utf-8")
+
+            # Verify trailing post-story audio (150.0 -> 240.0, length 90.0s) is present!
+            if "POSITION 150.000000" not in rpp_txt or "LENGTH 90.000000" not in rpp_txt:
+                raise AssertionError("Post-story trailing audio (150s..240s) missing from Full Episode .rpp")
+
+            # Verify Story 2 (SOFFS 120.0) has TKM markers in source-media time (>= 120.0)
+            tkm_times = [float(m) for m in _re.findall(r"TKM\s+([0-9]+(?:\.[0-9]+)?)", rpp_txt)]
+            story2_tkms = [t for t in tkm_times if 120.0 <= t <= 150.0]
+            if len(story2_tkms) < 2:
+                raise AssertionError(
+                    f"Expected >= 2 source-time TKM take markers on Story 2 (120..150s), got {tkm_times}"
+                )
+
+            # Verify Selected Stories Only scope override exports only Story 2
+            rpp_sel_out = tmp_dir / "selected_only.rpp"
+            ok_sel, _m, _p = export_companion_rpp_for_window(
+                _MockReaperWin(),
+                output_path=rpp_sel_out,
+                export_options={"scope": "selected_stories"},
+            )
+            if not ok_sel:
+                raise AssertionError("selected_stories export_options failed")
+            sel_txt = rpp_sel_out.read_text(encoding="utf-8")
+            if "Story 2" not in sel_txt or "Story 1" in sel_txt:
+                raise AssertionError("selected_stories scope should include only Story 2")
+
         item.status = "PASS"
-        item.message = "REAPER scoped editorial round-trip sync, divergence guards & live playhead mirroring verified"
+        item.message = "REAPER scoped editorial round-trip sync, TKM source offsets, tail audio & live playhead mirroring verified"

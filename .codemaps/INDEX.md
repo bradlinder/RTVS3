@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-07 15:36:07 | Total Files: 251
+> Generated: 2026-12-07 15:49:26 | Total Files: 252
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 782 | Radio & TV Segmenter — v3.12.53-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 782 | Radio & TV Segmenter — v3.12.54-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -64,7 +64,7 @@
 | `diagnostics/audit_coverage_tests.py` | 245 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
 | `diagnostics/batch_export_tests.py` | 558 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
 | `diagnostics/cloud_storage_tests.py` | 735 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
-| `diagnostics/desktop_runtime_tests.py` | 439 | Desktop-runtime diagnostic tests requiring real PySide6, ... | `DiagnosticDesktopRuntimeTestsMixin` |
+| `diagnostics/desktop_runtime_tests.py` | 443 | Desktop-runtime diagnostic tests requiring real PySide6, ... | `DiagnosticDesktopRuntimeTestsMixin` |
 | `diagnostics/editing_workflow_tests.py` | 590 | Fades, translation routing, speaker dialog flow, story bo... | `DiagnosticEditingWorkflowTestsMixin` |
 | `diagnostics/editor_guides_and_daw_tests.py` | 836 | Find-replace, user guides viewer, and REAPER DAW companio... | `DiagnosticEditorGuidesAndDawTestsMixin` |
 | `diagnostics/editor_story_ui_tests.py` | 909 | Story transcript highlighting, smart copy, duration & hea... | `DiagnosticEditorStoryUiTestsMixin` |
@@ -72,7 +72,7 @@
 | `diagnostics/export_wordpress_core.py` | 850 | WordPress export scope, content formatting, and YouTube e... | `DiagnosticExportWordPressCoreMixin` |
 | `diagnostics/export_wordpress_media.py` | 826 | WordPress featured image metadata and Castos podcast diag... | `DiagnosticExportWordPressMediaMixin` |
 | `diagnostics/export_wordpress_upload.py` | 685 | WordPress multi-story upload, Gutenberg hygiene, and audi... | `DiagnosticExportWordPressUploadMixin` |
-| `diagnostics/reaper_sync_tests.py` | 338 | diagnostics/reaper_sync_tests.py — Scoped REAPER Editoria... | `DiagnosticReaperSyncTestsMixin` |
+| `diagnostics/reaper_sync_tests.py` | 395 | diagnostics/reaper_sync_tests.py — Scoped REAPER Editoria... | `DiagnosticReaperSyncTestsMixin` |
 | `diagnostics/story_builder_ergonomics_tests.py` | 327 | diagnostics/story_builder_ergonomics_tests.py — Headless ... | `_MemSettings`, `DiagnosticStoryBuilderErgonomicsTestsMixin` |
 | `diagnostics/system_runtime_tests.py` | 609 | System runtime, updater, theme, packaging, roadmap, and m... | `DiagnosticSystemRuntimeTestsMixin` |
 | `diagnostics/voice_and_media_tests.py` | 595 | Voice profile matching, waveform peak cache, and playback... | `DiagnosticVoiceAndMediaTestsMixin` |
@@ -89,8 +89,8 @@
 | `export/reorder_dialog.py` | 255 | export/reorder_dialog.py — Dialog for customizing the dis... | `ReorderExportDestinationsDialog`, `get_export_destinations_order()`, `save_export_destinations_order()` |
 | `export/story_selector.py` | 412 | Checkable story/segment selection sidebar for UnifiedExpo... | `ExportStorySelectorSidebar` |
 | `export/subtitles.py` | 268 | Subtitle and timeline formatters for Radio & TV Story Seg... | `format_subtitle_timestamp()`, `format_srt_timestamp()`, `format_vtt_timestamp()`, `format_cue_timestamp()` *(+9 more)* |
-| `export/timeline.py` | 933 | Multi-Platform Timeline and DAW Interchange Engine for Ra... | `reaper_color_from_hex()`, `format_edl_timestamp()`, `build_timeline_clips()`, `generate_reaper_project()` *(+8 more)* |
-| `export_dialogs.py` | 567 | Radio & TV Story Segmenter — Export Dialogs & Scope Selec... | `ExportDialogsMixin`, `show_export_completion_dialog()` |
+| `export/timeline.py` | 934 | Multi-Platform Timeline and DAW Interchange Engine for Ra... | `reaper_color_from_hex()`, `format_edl_timestamp()`, `build_timeline_clips()`, `generate_reaper_project()` *(+8 more)* |
+| `export_dialogs.py` | 605 | Radio & TV Story Segmenter — Export Dialogs & Scope Selec... | `ExportDialogsMixin`, `show_export_completion_dialog()` |
 | `export_documents.py` | 814 | Radio & TV Story Segmenter — Document, Transcript & Timel... | `ExportDocumentsMixin` |
 | `export_media_clipper.py` | 428 | Radio & TV Story Segmenter — Media Clipper & Audio Track ... | `ExportMediaClipperMixin` |
 | `export_story_pipeline.py` | 997 | Radio & TV Story Segmenter — Story & Full Episode Export ... | `ExportStoryPipelineMixin` |
@@ -99,7 +99,7 @@
 | `id3_editor.py` | 679 | ID3 Tag Editor module for Radio & TV Segmenter. | `ID3TagEditorDialog` |
 | `id3_tags.py` | 969 | Headless ID3v2 tag reader, writer, and project-metadata h... | `empty_id3_tags()`, `has_any_id3_tags()`, `serialize_id3_tags_for_project()`, `deserialize_id3_tags_from_project()` *(+15 more)* |
 | `installer/build_tools/__init__.py` | 50 | Modular build utilities for Radio & TV Segmenter PyInstal... | - |
-| `installer/build_tools/config.py` | 234 | Build configuration constants and CLI argument parser. | `parse_build_args()` |
+| `installer/build_tools/config.py` | 235 | Build configuration constants and CLI argument parser. | `parse_build_args()` |
 | `installer/build_tools/env_checks.py` | 188 | Environment validation, external tool resolution, and sub... | `exe_name()`, `find_tool()`, `check_cpu_only_torch()`, `torch_windows_binary_flags()` *(+1 more)* |
 | `installer/build_tools/packaging.py` | 380 | Bundle pruning, plugin archive packaging, runtime tools, ... | `provision_optional_runtime_tools()`, `prune_unneeded_bundled_files()`, `sync_installer_scripts()`, `compile_windows_installer()` *(+1 more)* |
 | `installer/pyinstaller/torch_dll_hook.py` | 70 | PyInstaller runtime hook for Windows ML/native DLL resolu... | - |
@@ -150,10 +150,10 @@
 | `plugins/youtube/yt_dlp_runner.py` | 902 | Headless yt-dlp runtime provisioner, URL parser, metadata... | `extract_youtube_id_strict()`, `normalize_quality_preset()`, `normalize_cookie_browser()`, `get_format_selector_for_preset()` *(+18 more)* |
 | `plugins/youtube/yt_import_dialog.py` | 796 | Qt Dialogs for importing existing YouTube videos, re-down... | `LoadYouTubeEpisodeDialog`, `populate_project_from_youtube_import()`, `open_yt_dlp_updater_dialog()`, `prompt_load_youtube_episode_dialog()` *(+1 more)* |
 | `plugins/youtube/yt_import_workers.py` | 250 | Background QThread workers for yt-dlp provisioning, YouTu... | `YtDlpInstallWorker`, `YouTubeProbeWorker`, `YouTubeDownloadWorker` |
-| `preferences_dialog.py` | 996 | Radio & TV Story Segmenter — Preferences Modal Dialog. | `PreferencesDialogMixin` |
-| `preferences_reset.py` | 751 | Radio & TV Story Segmenter — Preferences Reset & Factory ... | `RestoreSelectedSettingsDialog`, `PreferencesResetMixin` |
+| `preferences_dialog.py` | 1014 | Radio & TV Story Segmenter — Preferences Modal Dialog. | `PreferencesDialogMixin` |
+| `preferences_reset.py` | 764 | Radio & TV Story Segmenter — Preferences Reset & Factory ... | `RestoreSelectedSettingsDialog`, `PreferencesResetMixin` |
 | `preferences_reset_dialog.py` | 642 | Radio & TV Segmenter — Preferences reset and factory defa... | `RestoreSelectedSettingsDialog`, `PreferencesResetMixin` |
-| `preferences_tab_daw.py` | 215 | preferences_tab_daw.py — External Audio & Video Editors P... | `build_external_editors_tab()` |
+| `preferences_tab_daw.py` | 253 | preferences_tab_daw.py — External Audio & Video Editors P... | `build_external_editors_tab()` |
 | `preferences_tab_story_builder.py` | 355 | preferences_tab_story_builder.py — Story Builder Preferen... | `build_story_builder_tab()` |
 | `preferences_tabs_core.py` | 659 | Radio & TV Story Segmenter — Preferences Modal Core Tab B... | `build_general_tab()`, `build_shortcuts_tab()`, `build_audio_hardware_tab()`, `build_updates_tab()` *(+2 more)* |
 | `preferences_tabs_media.py` | 731 | Radio & TV Story Segmenter — Preferences Modal Media & Wo... | `build_playback_timeline_tab()`, `build_detection_tab()`, `build_batch_tab()`, `build_cleanup_tab()` *(+1 more)* |
@@ -169,7 +169,8 @@
 | `qt_compat.py` | 962 | Radio & TV Segmenter — Headless Qt / PySide6 Compatibilit... | `MockClassMeta`, `DynamicMock`, `MockModule`, `_DummyQtMeta` *(+23 more)* |
 | `radio_tv_story_segmenter_worker.py` | 226 | Radio & TV Story Segmenter — AI Background Subprocess Wor... | `main()` |
 | `reaper_bridge.py` | 997 | reaper_bridge.py — REAPER DAW Companion Bridge & Inter-Pr... | `get_reaper_ipc_paths()`, `reaper_color_from_hex()`, `get_reaper_clip_notes_and_markers()`, `build_reaper_cue_payload()` *(+10 more)* |
-| `reaper_launcher.py` | 475 | Radio & TV Story Segmenter — One-Click "Open in REAPER" E... | `format_rtvs_clip_id_tag()`, `extract_rtvs_clip_id_from_notes()`, `is_valid_reaper_executable()`, `get_default_reaper_candidate_paths()` *(+6 more)* |
+| `reaper_launcher.py` | 518 | Radio & TV Story Segmenter — One-Click "Open in REAPER" E... | `format_rtvs_clip_id_tag()`, `extract_rtvs_clip_id_from_notes()`, `is_valid_reaper_executable()`, `get_default_reaper_candidate_paths()` *(+6 more)* |
+| `reaper_send_dialog.py` | 177 | reaper_send_dialog.py — Compact "Send to REAPER" Options ... | `SendToReaperDialog` |
 | `remote_media_cache.py` | 635 | Headless Managed Remote Media Cache for YouTube and WordP... | `RemoteMediaCacheManager`, `format_bytes_human()`, `get_remote_media_cache_dir()`, `is_path_inside_cache()` *(+2 more)* |
 | `remote_media_cache_dialog.py` | 447 | Qt Dialog for inspecting and managing the Managed Remote ... | `ManageCachedMediaDialog`, `get_configured_cache_cap_gb()`, `find_redownload_provider()`, `reattach_downloaded_media_to_project()` *(+1 more)* |
 | `roadmap_manager.py` | 259 | roadmap_manager.py — Automated Roadmap & N-1 Sliding-Wind... | `RoadmapManager`, `get_current_app_version()`, `main()` |
@@ -230,7 +231,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 934 | Radio & TV Segmenter v3.12.53-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 934 | Radio & TV Segmenter v3.12.54-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 596 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -262,7 +263,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (782 lines)
-*Radio & TV Segmenter — v3.12.53-beta*
+*Radio & TV Segmenter — v3.12.54-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 160–637):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L178-L390]
@@ -1409,13 +1410,13 @@
   - `_test_youtube_data_api_and_direct_video_upload_engine(self, item)` [L547-L622] — *Validates YouTube Zero-Auth manual export packaging (MP4, thumbnail, SRT, metadata .txt with chapters & speakers).*
   - `_test_comprehensive_local_and_cloud_backup_and_restore_engine(self, item)` [L624-L735] — *Validates state serialization, SHA-256 verification, local backup roundtrip, and cloud payload integrity.*
 
-### `diagnostics/desktop_runtime_tests.py` (439 lines)
+### `diagnostics/desktop_runtime_tests.py` (443 lines)
 *Desktop-runtime diagnostic tests requiring real PySide6, QThread, and FFmpeg.*
-- **class `DiagnosticDesktopRuntimeTestsMixin`** (lines 70–439):
+- **class `DiagnosticDesktopRuntimeTestsMixin`** (lines 70–443):
   *Desktop-runtime tests for real FFmpeg frame capture, QThread workers, dialogs, and playback sync.*
   - `_test_real_ffmpeg_video_frame_capture_8bit_and_10bit(self, item)` [L73-L160] — *Exercise real FFmpeg 8-bit and 10-bit video frame capture directly and via Qt workers.*
   - `_test_real_qthread_worker_lifecycle_and_signals(self, item)` [L162-L303] — *Exercise real QThread worker lifecycles and signal delivery offline.*
-  - `_test_real_pyside6_dialogs_and_playback_sync_smoke(self, item)` [L305-L439] — *Smoke-test real PySide6 dialogs and live Transcript <-> Timeline playback sync mixins.*
+  - `_test_real_pyside6_dialogs_and_playback_sync_smoke(self, item)` [L305-L443] — *Smoke-test real PySide6 dialogs and live Transcript <-> Timeline playback sync mixins.*
 - **Functions**:
   - `_require_desktop_runtime(*, need_ffmpeg)` [L21-L46] — *Ensure real PySide6 (and optionally FFmpeg) are available, or raise DesktopRuntimeRequired.*
   - `_run_ffmpeg_quiet(cmd, timeout)` [L49-L60] — *Invoke FFmpeg silently without console window flashes on Windows.*
@@ -1478,11 +1479,11 @@
   - `_test_gutenberg_html_structural_hygiene_audit(self, item)` [L315-L351]
   - `_test_wordpress_audio_inclusion_toggle_and_error_resilience(self, item)` [L353-L685]
 
-### `diagnostics/reaper_sync_tests.py` (338 lines)
+### `diagnostics/reaper_sync_tests.py` (395 lines)
 *diagnostics/reaper_sync_tests.py — Scoped REAPER Editorial Round-Trip Sync Tests.*
-- **class `DiagnosticReaperSyncTestsMixin`** (lines 11–338):
+- **class `DiagnosticReaperSyncTestsMixin`** (lines 11–395):
   *Tests for Story Builder <-> REAPER scoped dialogue-only round-trip sync.*
-  - `_test_reaper_scoped_editorial_round_trip_sync(self, item)` [L14-L338]
+  - `_test_reaper_scoped_editorial_round_trip_sync(self, item)` [L14-L395]
 
 ### `diagnostics/story_builder_ergonomics_tests.py` (327 lines)
 *diagnostics/story_builder_ergonomics_tests.py — Headless Milestone 4.10 Tests.*
@@ -1715,7 +1716,7 @@
   - `generate_srt_content(blocks, include_speakers, clean_text_fn, time_offset)` [L238-L251] — *Generate SubRip (.srt) subtitle content from blocks.*
   - `generate_vtt_content(blocks, include_speakers, clean_text_fn, time_offset)` [L254-L267] — *Generate WebVTT (.vtt) subtitle content from blocks.*
 
-### `export/timeline.py` (933 lines)
+### `export/timeline.py` (934 lines)
 *Multi-Platform Timeline and DAW Interchange Engine for Radio & TV Story Segmenter.*
 - **Functions**:
   - `_sanitize_line_token(text)` [L25-L28] — *Sanitize a single-line DAW label/path for quoted .rpp/.edl tokens.*
@@ -1728,28 +1729,28 @@
   - `_get_story_start(s)` [L120-L125]
   - `_get_story_end(s, start_val)` [L128-L133]
   - `build_timeline_clips(stories, total_duration, unselected_audio_mode, apply_fades, scope, all_stories)` [L136-L267] — *Build an ordered list of timeline clips, supporting Full Episode continuous splits and story cuts.*
-  - `_build_reaper_track_block(track_name, clips, source_type, media_name_only, main_win, reaper_include_notes, reaper_include_markers, reaper_marker_style, reaper_speaker_colors, precomputed_sentences, embed_clip_ids)` [L270-L391] — *Generate a clean Cockos REAPER <TRACK block with media items, fades, colors, notes, markers, and source offsets.*
-  - `generate_reaper_project(stories, media_filename, project_title, apply_fades, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories, main_win, reaper_include_notes, reaper_include_markers, reaper_marker_style, reaper_speaker_colors, use_absolute_media_path, embed_clip_ids)` [L394-L513] — *Generate a clean, warning-free Cockos REAPER project file (.rpp) with scope-aware tracks, fades, and regions.*
-  - `generate_samplitude_edl(stories, media_filename, project_title, sample_rate, apply_fades, total_duration, unselected_audio_mode, track_name, scope, all_stories)` [L516-L567] — *Generate a standard Magix Samplitude EDL (v1.5) broadcast edit decision list.*
-  - `generate_fcp7_xml(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)` [L570-L662] — *Generate Final Cut Pro 7 XML (xmeml v5) interchange format for Premiere Pro and Audition.*
-  - `generate_fcpxml(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)` [L669-L725] — *Generate Apple Final Cut Pro X XML (.fcpxml) format for FCPX, DaVinci Resolve, and Logic Pro.*
-  - `generate_aaf_interchange(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)` [L728-L798] — *Generate Universal AAF XML Interchange format (.aaf) for Avid Media Composer and Pro Tools.*
-  - `generate_hindenburg_session(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, apply_fades, scope, all_stories)` [L801-L878] — *Generate a Hindenburg Broadcast Session (.nhx) for Hindenburg Journalist and Broadcaster.*
-  - `generate_audacity_labels(stories, total_duration, unselected_audio_mode, scope, all_stories)` [L881-L894] — *Generate an Audacity Label Track (.txt) import file.*
-  - `generate_cue_sheet(stories, media_filename, project_title, total_duration)` [L897-L908] — *Generate a standard Red Book Audio CD CUE sheet (.cue).*
-  - `generate_daw_marker_csv(stories, total_duration, unselected_audio_mode, scope, all_stories)` [L911-L933] — *Generate a Universal DAW & NLE Marker List (.csv) format.*
+  - `_build_reaper_track_block(track_name, clips, source_type, media_name_only, main_win, reaper_include_notes, reaper_include_markers, reaper_marker_style, reaper_speaker_colors, precomputed_sentences, embed_clip_ids)` [L270-L392] — *Generate a clean Cockos REAPER <TRACK block with media items, fades, colors, notes, markers, and source offsets.*
+  - `generate_reaper_project(stories, media_filename, project_title, apply_fades, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories, main_win, reaper_include_notes, reaper_include_markers, reaper_marker_style, reaper_speaker_colors, use_absolute_media_path, embed_clip_ids)` [L395-L514] — *Generate a clean, warning-free Cockos REAPER project file (.rpp) with scope-aware tracks, fades, and regions.*
+  - `generate_samplitude_edl(stories, media_filename, project_title, sample_rate, apply_fades, total_duration, unselected_audio_mode, track_name, scope, all_stories)` [L517-L568] — *Generate a standard Magix Samplitude EDL (v1.5) broadcast edit decision list.*
+  - `generate_fcp7_xml(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)` [L571-L663] — *Generate Final Cut Pro 7 XML (xmeml v5) interchange format for Premiere Pro and Audition.*
+  - `generate_fcpxml(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)` [L670-L726] — *Generate Apple Final Cut Pro X XML (.fcpxml) format for FCPX, DaVinci Resolve, and Logic Pro.*
+  - `generate_aaf_interchange(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)` [L729-L799] — *Generate Universal AAF XML Interchange format (.aaf) for Avid Media Composer and Pro Tools.*
+  - `generate_hindenburg_session(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, apply_fades, scope, all_stories)` [L802-L879] — *Generate a Hindenburg Broadcast Session (.nhx) for Hindenburg Journalist and Broadcaster.*
+  - `generate_audacity_labels(stories, total_duration, unselected_audio_mode, scope, all_stories)` [L882-L895] — *Generate an Audacity Label Track (.txt) import file.*
+  - `generate_cue_sheet(stories, media_filename, project_title, total_duration)` [L898-L909] — *Generate a standard Red Book Audio CD CUE sheet (.cue).*
+  - `generate_daw_marker_csv(stories, total_duration, unselected_audio_mode, scope, all_stories)` [L912-L934] — *Generate a Universal DAW & NLE Marker List (.csv) format.*
 
-### `export_dialogs.py` (567 lines)
+### `export_dialogs.py` (605 lines)
 *Radio & TV Story Segmenter — Export Dialogs & Scope Selection Interface.*
-- **class `ExportDialogsMixin`** (lines 53–567):
+- **class `ExportDialogsMixin`** (lines 53–605):
   *Provides dialog launchers, format selectors, and destination routing for MainWindow.*
   - `trigger_export(self)` [L56-L58] — *Standard trigger for Export (File menu Ctrl+E / toolbar).*
   - `export_full_transcript(self)` [L60-L62] — *Triggered from the Export Transcript button above the transcript view.*
   - `open_export_scope_dialog(self)` [L64-L66] — *Standard trigger for the main toolbar Export button.*
-  - `open_in_reaper(self)` [L68-L144] — *Export a companion .rpp project and send it directly to Cockos REAPER.*
-  - `open_unified_export_dialog(self, initial_scope, initial_dest, modal)` [L146-L247] — *Unified Export Dialog entry point for local file exports, WordPress publishing,*
-  - `_dispatch_unified_export_result(self, result)` [L249-L414] — *Execute the selected export operation after UnifiedExportDialog is accepted.*
-  - `_choose_export_formats(self, title, allow_media)` [L416-L567] — *Modal dialog to choose formats and transcript options for classic export flows.*
+  - `open_in_reaper(self)` [L68-L182] — *Export a companion .rpp project and send it directly to Cockos REAPER.*
+  - `open_unified_export_dialog(self, initial_scope, initial_dest, modal)` [L184-L285] — *Unified Export Dialog entry point for local file exports, WordPress publishing,*
+  - `_dispatch_unified_export_result(self, result)` [L287-L452] — *Execute the selected export operation after UnifiedExportDialog is accepted.*
+  - `_choose_export_formats(self, title, allow_media)` [L454-L605] — *Modal dialog to choose formats and transcript options for classic export flows.*
 - **Functions**:
   - `show_export_completion_dialog(parent, title, message, export_path)` [L34-L50] — *Displays export completion with an actionable 'Open Folder' button (Milestone 3.11).*
 
@@ -1898,10 +1899,10 @@
 *Modular build utilities for Radio & TV Segmenter PyInstaller & installer packaging.*
 - **Public Exports (`__all__`)**: UV_VERSION, UV_URLS, PYSIDE6_USED_SUBMODULES, PYSIDE6_EXCLUDES, TEST_AND_BENCHMARK_EXCLUDES, COLLECT_ALL_PACKAGES, COPY_METADATA_PACKAGES, HIDDEN_IMPORTS, parse_build_args, exe_name, find_tool, check_cpu_only_torch, torch_windows_binary_flags, run, provision_optional_runtime_tools, prune_unneeded_bundled_files, sync_installer_scripts, compile_windows_installer, package_plugins
 
-### `installer/build_tools/config.py` (234 lines)
+### `installer/build_tools/config.py` (235 lines)
 *Build configuration constants and CLI argument parser.*
 - **Functions**:
-  - `parse_build_args()` [L159-L234] — *Parse build target, plugin selection, installer, and version CLI flags.*
+  - `parse_build_args()` [L160-L235] — *Parse build target, plugin selection, installer, and version CLI flags.*
 
 ### `installer/build_tools/env_checks.py` (188 lines)
 *Environment validation, external tool resolution, and subprocess execution helpers.*
@@ -2906,13 +2907,13 @@
   - `_set_active_proc(self, proc)` [L150-L151]
   - `run(self)` [L153-L243]
 
-### `preferences_dialog.py` (996 lines)
+### `preferences_dialog.py` (1014 lines)
 *Radio & TV Story Segmenter — Preferences Modal Dialog.*
-- **class `PreferencesDialogMixin(PreferencesResetMixin)`** (lines 34–996):
+- **class `PreferencesDialogMixin(PreferencesResetMixin)`** (lines 34–1014):
   *Provides the main open_preferences_dialog method and settings persistence.*
-  - `open_preferences_dialog(self, initial_category, modal)` [L37-L996] — *Open the multi-category Preferences dialog as a non-modal floating inspector.*
+  - `open_preferences_dialog(self, initial_category, modal)` [L37-L1014] — *Open the multi-category Preferences dialog as a non-modal floating inspector.*
 
-### `preferences_reset.py` (751 lines)
+### `preferences_reset.py` (764 lines)
 *Radio & TV Story Segmenter — Preferences Reset & Factory Defaults Engine.*
 - **class `RestoreSelectedSettingsDialog(QDialog)`** (lines 21–166):
   *Presents users with a list of customizable settings that can be restored to defaults.*
@@ -2920,10 +2921,10 @@
   - `_select_all(self)` [L129-L131]
   - `_deselect_all(self)` [L133-L135]
   - `_handle_reset(self)` [L137-L166]
-- **class `PreferencesResetMixin`** (lines 169–751):
+- **class `PreferencesResetMixin`** (lines 169–764):
   *Provides methods for resetting settings to defaults across all app categories.*
-  - `apply_settings_reset(self, selected_ids, live_widgets)` [L172-L740] — *Apply factory default settings to the requested categories and update live widgets if present.*
-  - `open_restore_system_defaults_dialog(self)` [L742-L751] — *Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center.*
+  - `apply_settings_reset(self, selected_ids, live_widgets)` [L172-L753] — *Apply factory default settings to the requested categories and update live widgets if present.*
+  - `open_restore_system_defaults_dialog(self)` [L755-L764] — *Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center.*
 
 ### `preferences_reset_dialog.py` (642 lines)
 *Radio & TV Segmenter — Preferences reset and factory default restore engine.*
@@ -2938,10 +2939,10 @@
   - `apply_settings_reset(self, selected_ids, live_widgets)` [L169-L630] — *Apply factory default settings to the requested categories and update live widgets if present.*
   - `open_restore_system_defaults_dialog(self)` [L632-L641] — *Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center.*
 
-### `preferences_tab_daw.py` (215 lines)
+### `preferences_tab_daw.py` (253 lines)
 *preferences_tab_daw.py — External Audio & Video Editors Preferences Tab.*
 - **Functions**:
-  - `build_external_editors_tab(win, dialog, live_widgets, add_custom_defaults_btn)` [L25-L215] — *Construct the External Audio & Video Editors preferences tab.*
+  - `build_external_editors_tab(win, dialog, live_widgets, add_custom_defaults_btn)` [L25-L253] — *Construct the External Audio & Video Editors preferences tab.*
 
 ### `preferences_tab_story_builder.py` (355 lines)
 *preferences_tab_story_builder.py — Story Builder Preferences Tab.*
@@ -3425,7 +3426,7 @@
   - `copy_selection_as_daw_wav_clip(main_win, start_sec, end_sec, plain_text, html_text, title, story_obj)` [L863-L920] — *Render a temp WAV audio slice and attach it to the OS file clipboard (CF_HDROP / URLs)*
   - `populate_unified_copy_mimedata(main_win, mime_data, start_sec, end_sec, plain_text, title, clip_type, story_obj)` [L923-L983] — *Populates QMimeData with REAPER JSON cue payloads and optional WAV file attachments*
 
-### `reaper_launcher.py` (475 lines)
+### `reaper_launcher.py` (518 lines)
 *Radio & TV Story Segmenter — One-Click "Open in REAPER" Export & Launch.*
 - **Functions**:
   - `format_rtvs_clip_id_tag(clip_id)` [L31-L36] — *Format a stable RTVS clip identifier tag for REAPER item notes.*
@@ -3439,9 +3440,18 @@
   - `build_reaper_launch_command(reaper_path, rpp_path, platform_name)` [L189-L210] — *Build the subprocess argv vector to open ``rpp_path`` in REAPER.*
   - `resolve_companion_rpp_path(project_file, media_file, project_title, fallback_dir)` [L213-L234] — *Resolve the companion ``.rpp`` destination path for One-Click Open in REAPER.*
   - `launch_reaper_with_project(rpp_path, custom_path, popen_fn, platform_name, env, which_fn, home_dir)` [L237-L272] — *Launch REAPER with ``rpp_path`` using auto-detection or custom executable override.*
-  - `_read_reaper_export_prefs(main_win)` [L275-L295] — *Read REAPER preferences safely from ``main_win.settings_store``.*
-  - `export_companion_rpp_for_window(main_win, output_path)` [L298-L415] — *Write a companion ``.rpp`` project for the active Standard View or Story Builder session.*
-  - `export_and_launch_in_reaper(main_win, custom_reaper_path, output_path, launch, popen_fn, platform_name, env, which_fn, home_dir)` [L418-L475] — *Generate the companion ``.rpp`` project and open it directly in REAPER.*
+  - `_read_reaper_export_prefs(main_win)` [L275-L303] — *Read REAPER preferences safely from ``main_win.settings_store``.*
+  - `export_companion_rpp_for_window(main_win, output_path, export_options)` [L306-L453] — *Write a companion ``.rpp`` project for the active Standard View or Story Builder session.*
+  - `export_and_launch_in_reaper(main_win, custom_reaper_path, output_path, launch, popen_fn, platform_name, env, which_fn, home_dir, export_options)` [L456-L518] — *Generate the companion ``.rpp`` project and open it directly in REAPER.*
+
+### `reaper_send_dialog.py` (177 lines)
+*reaper_send_dialog.py — Compact "Send to REAPER" Options Dialog.*
+- **class `SendToReaperDialog(QDialog)`** (lines 26–177):
+  *Compact options picker shown before exporting & launching a REAPER companion project.*
+  - `__init__(self, main_win, parent)` [L29-L136]
+  - `_sync_unselected_enabled(self)` [L138-L142]
+  - `get_export_options(self)` [L144-L157] — *Return the selected REAPER export options dict.*
+  - `persist_defaults_if_requested(self)` [L159-L177] — *Persist chosen options as defaults and disable future prompts if checked.*
 
 ### `remote_media_cache.py` (635 lines)
 *Headless Managed Remote Media Cache for YouTube and WordPress episode downloads.*
@@ -4585,7 +4595,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (934 lines)
-*Radio & TV Segmenter v3.12.53-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.54-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–933):
   - `render_transcript(self)` [L64-L493]

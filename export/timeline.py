@@ -356,7 +356,8 @@ def _build_reaper_track_block(
         take_markers = clip_data.get("markers", [])
         if reaper_include_markers and take_markers:
             for m in take_markers:
-                m_off = float(m.get("rel_offset_sec", 0.0))
+                # REAPER .rpp TKM positions are in source-media time (matching SOFFS), not item-relative time.
+                m_off = start + max(0.0, float(m.get("rel_offset_sec", 0.0)))
                 m_name = _sanitize_line_token(m.get("name", ""))
                 m_col = int(m.get("color", 0) or 0)
                 item_lines.append(f'      TKM {m_off:.6f} "{m_name}" {m_col} 0')

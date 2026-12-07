@@ -279,6 +279,9 @@ def _read_reaper_export_prefs(main_win: Any) -> Dict[str, Any]:
         "color_items": True,
         "marker_style": "speakers",
         "custom_reaper_path": "",
+        "prompt_before_send": True,
+        "scope": "full",
+        "unselected_audio_mode": "split",
     }
     settings = getattr(main_win, "settings_store", None)
     if settings is None or not hasattr(settings, "value"):
@@ -290,6 +293,11 @@ def _read_reaper_export_prefs(main_win: Any) -> Dict[str, Any]:
         raw_style = str(settings.value("reaper_marker_style", "speakers") or "speakers").strip().lower()
         prefs["marker_style"] = raw_style if raw_style in ("speakers", "sentences", "none") else "speakers"
         prefs["custom_reaper_path"] = str(settings.value("reaper_executable_path", "") or "").strip()
+        prefs["prompt_before_send"] = str(settings.value("reaper_prompt_before_send", "true")).strip().lower() == "true"
+        raw_scope = str(settings.value("reaper_default_scope", "full") or "full").strip().lower()
+        prefs["scope"] = raw_scope if raw_scope in ("full", "all_stories", "selected_stories") else "full"
+        raw_unselected = str(settings.value("reaper_unselected_audio_mode", "split") or "split").strip().lower()
+        prefs["unselected_audio_mode"] = raw_unselected if raw_unselected in ("split", "muted") else "split"
     except Exception:
         pass
     return prefs
@@ -298,6 +306,7 @@ def _read_reaper_export_prefs(main_win: Any) -> Dict[str, Any]:
 def export_companion_rpp_for_window(
     main_win: Any,
     output_path: Optional[Path] = None,
+    export_options: Optional[Mapping[str, Any]] = None,
 ) -> Tuple[bool, str, Optional[Path]]:
     """Write a companion ``.rpp`` project for the active Standard View or Story Builder session.
 
@@ -305,6 +314,10 @@ def export_companion_rpp_for_window(
     an absolute media path so REAPER can open the project cleanly from any folder.
     """
     prefs = _read_reaper_export_prefs(main_win)
+    if isinstance(export_options, Mapping):
+        for key in ("include_notes", "color_items", "marker_style", "scope", "unselected_audio_mode"):
+            if key in export_options and export_options[key] is not None:
+                prefs[key] = export_options[key]
     project_type = str(getattr(main_win, "project_type", "standard") or "standard").strip().lower()
 
     if project_type == "assembly":
@@ -343,7 +356,11 @@ def export_companion_rpp_for_window(
     from export.timeline import generate_reaper_project
 
     stories = list(getattr(main_win, "stories", None) or [])
-    total_dur = float(getattr(main_win, "audio_duration", 0.0) or 0.0)
+    total_dur = float(
+        getattr(main_win, "duration", 0.0)
+        or getattr(main_win, "audio_duration", 0.0)
+        or 0.0
+    )
     if total_dur <= 0.0 and stories:
         total_dur = max(float(getattr(s, "end", 0.0) or 0.0) for s in stories)
     if total_dur <= 0.0:
@@ -355,9 +372,29 @@ def export_companion_rpp_for_window(
     total_dur = max(0.001, total_dur)
 
     media_stem = Path(str(audio_file)).stem or "Episode"
+    req_scope = str(prefs.get("scope", "full") or "full").strip().lower()
+    unselected_mode = str(prefs.get("unselected_audio_mode", "split") or "split").strip().lower()
+    if unselected_mode not in ("split", "muted"):
+        unselected_mode = "split"
+
     if stories:
-        rpp_stories = stories
-        rpp_scope = "full"
+        if req_scope == "selected_stories":
+            sel_indices = [
+                int(i)
+                for i in (getattr(main_win, "current_selected_story_indices", None) or [])
+                if isinstance(i, int) and 0 <= i < len(stories)
+            ]
+            rpp_stories = [stories[i] for i in sel_indices] if sel_indices else stories
+            rpp_scope = "selected_stories"
+            eff_unselected = "exclude"
+        elif req_scope == "all_stories":
+            rpp_stories = stories
+            rpp_scope = "all_stories"
+            eff_unselected = "exclude"
+        else:
+            rpp_stories = stories
+            rpp_scope = "full"
+            eff_unselected = unselected_mode
     else:
         rpp_stories = [{
             "start": 0.0,
@@ -369,6 +406,7 @@ def export_companion_rpp_for_window(
             "rtvs_clip_id": "full_episode_1",
         }]
         rpp_scope = "all_stories"
+        eff_unselected = "exclude"
 
     marker_style = prefs["marker_style"]
     rpp_content = generate_reaper_project(
@@ -376,10 +414,10 @@ def export_companion_rpp_for_window(
         media_filename=str(audio_file),
         project_title=media_stem,
         total_duration=total_dur,
-        unselected_audio_mode="split",
+        unselected_audio_mode=eff_unselected,
         track_name=media_stem,
         scope=rpp_scope,
-        all_stories=rpp_stories,
+        all_stories=stories if stories else rpp_stories,
         main_win=main_win,
         reaper_include_notes=bool(prefs["include_notes"]),
         reaper_include_markers=(marker_style != "none"),
@@ -425,9 +463,14 @@ def export_and_launch_in_reaper(
     env: Optional[Mapping[str, str]] = None,
     which_fn: Optional[Callable[[str], Optional[str]]] = None,
     home_dir: Optional[Path] = None,
+    export_options: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Generate the companion ``.rpp`` project and open it directly in REAPER."""
-    ok, msg, rpp_path = export_companion_rpp_for_window(main_win, output_path=output_path)
+    ok, msg, rpp_path = export_companion_rpp_for_window(
+        main_win,
+        output_path=output_path,
+        export_options=export_options,
+    )
     if not ok or rpp_path is None:
         return {
             "ok": False,

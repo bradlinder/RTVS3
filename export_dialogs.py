@@ -68,7 +68,11 @@ class ExportDialogsMixin:
     def open_in_reaper(self):
         """Export a companion .rpp project and send it directly to Cockos REAPER."""
         import sys as _sys
-        from reaper_launcher import export_and_launch_in_reaper, launch_reaper_with_project
+        from reaper_launcher import (
+            _read_reaper_export_prefs,
+            export_and_launch_in_reaper,
+            launch_reaper_with_project,
+        )
 
         if hasattr(self, "flush_pending_transcript_undo"):
             try:
@@ -76,7 +80,41 @@ class ExportDialogsMixin:
             except Exception:
                 pass
 
-        res = export_and_launch_in_reaper(self)
+        # Pre-check media availability before showing options dialog
+        project_type = str(getattr(self, "project_type", "standard") or "standard").strip().lower()
+        if project_type == "assembly":
+            ws = getattr(self, "story_builder_workspace", None)
+            proj = getattr(ws, "project", None) or getattr(ws, "_project", None)
+            clips = list(getattr(proj, "clips", None) or []) if proj is not None else []
+            if not any(getattr(c, "clip_type", "") == "audio" for c in clips):
+                QMessageBox.information(
+                    self,
+                    "Send to REAPER",
+                    "Add at least one audio clip to the Story Builder before sending to REAPER.",
+                )
+                return {"ok": False, "error": "no_audio_clips"}
+        else:
+            audio_file = getattr(self, "audio_file", None)
+            if not audio_file or not str(audio_file).strip():
+                QMessageBox.information(
+                    self,
+                    "Send to REAPER",
+                    "Open an audio or video file before sending the project to REAPER.",
+                )
+                return {"ok": False, "error": "no_media"}
+
+        export_options = None
+        prefs = _read_reaper_export_prefs(self)
+        if prefs.get("prompt_before_send", True):
+            from reaper_send_dialog import SendToReaperDialog
+
+            dlg = SendToReaperDialog(self, parent=self)
+            if dlg.exec() != QDialog.DialogCode.Accepted:
+                return {"ok": False, "error": "cancelled"}
+            dlg.persist_defaults_if_requested()
+            export_options = dlg.get_export_options()
+
+        res = export_and_launch_in_reaper(self, export_options=export_options)
         if res.get("ok"):
             rpp_p = res.get("rpp_path")
             msg = f"Sent {rpp_p.name} to REAPER" if rpp_p else "Sent project to REAPER"

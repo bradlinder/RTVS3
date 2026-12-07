@@ -227,3 +227,97 @@ def check_worker_and_dialog_call_signatures(root_dir: Path) -> Tuple[bool, str]:
     if violations:
         return False, "; ".join(violations[:6])
     return True, f"Verified {checked_calls} worker/dialog instantiations across {len(targets)} classes"
+
+
+# Intentional cross-host compatibility fallbacks (e.g. mock/test/standalone hosts
+# that are checked only AFTER the canonical MainWindow attribute).
+_MAINWIN_GETATTR_COMPAT_ALLOWLIST: Set[str] = {
+    "audio_duration",
+    "mark_dirty",
+    "is_dirty",
+    "project",
+    "windowTitle",
+    "statusBar",
+    "centralWidget",
+    "isVisible",
+    "close",
+    "show",
+    "raise_",
+    "activateWindow",
+    "window",
+    "parent",
+    "sender",
+    "setWindowTitle",
+}
+
+_MAINWIN_TARGET_NAMES: Set[str] = {"main_win", "main_window"}
+
+
+def _is_mainwin_expr(node: ast.AST) -> bool:
+    if isinstance(node, ast.Name) and node.id in _MAINWIN_TARGET_NAMES:
+        return True
+    if (
+        isinstance(node, ast.Attribute)
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "self"
+        and node.attr in _MAINWIN_TARGET_NAMES
+    ):
+        return True
+    return False
+
+
+def check_mainwindow_getattr_contracts(root_dir: Path) -> Tuple[bool, str]:
+    """Flag `getattr(main_win, '<literal>', ...)` calls referencing attributes never defined on MainWindow/mixins."""
+    trees = _parse_prod_trees(root_dir)
+    defined_attrs: Set[str] = set(_MAINWIN_GETATTR_COMPAT_ALLOWLIST)
+
+    # Collect all methods and self.<attr> assignments across MainWindow and Mixin classes
+    for _rel, tree in trees.items():
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ClassDef):
+                continue
+            is_mw_or_mixin = node.name == "MainWindow" or node.name.endswith("Mixin")
+            if not is_mw_or_mixin:
+                continue
+            for item in ast.walk(node):
+                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    defined_attrs.add(item.name)
+                elif isinstance(item, ast.Attribute) and isinstance(item.value, ast.Name) and item.value.id == "self":
+                    if isinstance(item.ctx, ast.Store):
+                        defined_attrs.add(item.attr)
+                elif (
+                    isinstance(item, ast.Call)
+                    and isinstance(item.func, ast.Name)
+                    and item.func.id == "setattr"
+                    and len(item.args) >= 2
+                    and isinstance(item.args[0], ast.Name)
+                    and item.args[0].id == "self"
+                    and isinstance(item.args[1], ast.Constant)
+                    and isinstance(item.args[1].value, str)
+                ):
+                    defined_attrs.add(item.args[1].value)
+
+    violations: List[str] = []
+    checked = 0
+    for rel, tree in trees.items():
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id == "getattr"
+                and len(node.args) >= 2
+                and _is_mainwin_expr(node.args[0])
+                and isinstance(node.args[1], ast.Constant)
+                and isinstance(node.args[1].value, str)
+            ):
+                attr = node.args[1].value
+                checked += 1
+                if attr.startswith("__"):
+                    continue
+                if attr not in defined_attrs:
+                    violations.append(f"{rel}:{node.lineno}: getattr(main_win, {attr!r}) not defined on MainWindow/mixins")
+
+    if violations:
+        return False, "; ".join(violations[:10])
+    return True, f"Verified {checked} getattr(main_win, ...) calls against {len(defined_attrs)} MainWindow/mixin attributes"
+

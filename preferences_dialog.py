@@ -774,6 +774,24 @@ class PreferencesDialogMixin(PreferencesResetMixin):
             reaper_exe_edit = live_widgets.get("reaper_executable_path_edit")
             if reaper_exe_edit:
                 self.settings_store.setValue("reaper_executable_path", reaper_exe_edit.text().strip())
+            reaper_prompt_chk = live_widgets.get("reaper_prompt_before_send_chk")
+            if reaper_prompt_chk:
+                self.settings_store.setValue(
+                    "reaper_prompt_before_send",
+                    "true" if reaper_prompt_chk.isChecked() else "false",
+                )
+            reaper_scope_combo = live_widgets.get("reaper_default_scope_combo")
+            if reaper_scope_combo:
+                self.settings_store.setValue(
+                    "reaper_default_scope",
+                    str(reaper_scope_combo.currentData() or "full"),
+                )
+            reaper_unsel_combo = live_widgets.get("reaper_unselected_audio_mode_combo")
+            if reaper_unsel_combo:
+                self.settings_store.setValue(
+                    "reaper_unselected_audio_mode",
+                    str(reaper_unsel_combo.currentData() or "split"),
+                )
 
             # Save Story Builder preferences
             if "sb_enable_split_delete_chk" in live_widgets:

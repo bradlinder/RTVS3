@@ -2,6 +2,12 @@
 
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
+## v3.12.54-beta
+- **Fixed — Missing Take Markers on Stories 2+ in REAPER Exports**: Fixed `.rpp` take marker (`TKM`) timestamps to use source-media time (`SOFFS + offset`) instead of item-relative time so speaker and sentence take markers appear on every story, not just the first.
+- **Fixed — Missing Post-Story Audio in Full Episode REAPER Exports**: Fixed `Send to REAPER` reading the loaded media duration (`duration`) so non-segment audio after the final story is preserved alongside pre-story and between-story audio.
+- **Added — "Send to REAPER" Options Dialog & Preference Controls**: Clicking **Send to REAPER** (`Ctrl+Shift+R`) now opens a compact options dialog by default to choose timeline scope (**Full Episode with splits**, **All Stories Only**, or **Selected Stories Only**), non-story audio handling, take markers, item notes, and speaker colors — with a **Save as defaults and don't ask again** option and matching controls/reset under **Preferences → External Audio & Video Editors**.
+- **Fixed — Flash-Free In-App Diagnostic Runs**: Added `WA_DontShowOnScreen` to desktop dialog smoke tests so running the diagnostic suite inside the live app no longer flashes test windows on screen.
+
 ## v3.12.53-beta
 - **Fixed — Media Normalization, Cache Locking & Playback Polish (Audit Wave 3)**:
   - Terminated timed-out FFmpeg audio-normalization processes cleanly so failed normalizations never leave orphaned background processes or locked temporary `.wav` files on Windows.

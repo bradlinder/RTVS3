@@ -306,6 +306,7 @@ class DiagnosticDesktopRuntimeTestsMixin:
         """Smoke-test real PySide6 dialogs and live Transcript <-> Timeline playback sync mixins."""
         app, _ = _require_desktop_runtime(need_ffmpeg=False)
 
+        from PySide6.QtCore import Qt
         from PySide6.QtGui import QTextCursor
         from assembly.export_dialog import StoryBuilderExportDialog
         from assembly.model import AssemblyClip, AssemblyProject
@@ -334,6 +335,7 @@ class DiagnosticDesktopRuntimeTestsMixin:
             RestoreSelectedSettingsDialog(parent=None),
         ]
         for dlg in dialogs:
+            dlg.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
             dlg.show()
             app.processEvents()
             assert dlg.isVisible(), f"{type(dlg).__name__} failed to show"
@@ -355,6 +357,7 @@ class DiagnosticDesktopRuntimeTestsMixin:
         tl.set_duration(20.0)
         tl.canvas.waveform_peaks = env
         overview = TimelineOverviewBar(tl.canvas)
+        overview.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
         overview.resize(400, 22)
         overview.setRange(0, 1000)
         overview.setPageStep(200)
@@ -372,6 +375,7 @@ class DiagnosticDesktopRuntimeTestsMixin:
 
         # 4. InteractiveTranscriptEdit (TranscriptNavigationMixin + PlaybackHighlightMixin + TimelineSyncMixin)
         view = InteractiveTranscriptEdit()
+        view.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
         view.resize(600, 300)
         view.setHtml(
             '<p>'

@@ -143,6 +143,7 @@ HIDDEN_IMPORTS = [
     "user_guide_dialog",
     "embedded_guides",
     "reaper_launcher",
+    "reaper_send_dialog",
     "assembly.reaper_sync",
     "ui_i18n",
     "ui_responsive",

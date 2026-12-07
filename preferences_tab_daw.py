@@ -150,6 +150,44 @@ def build_external_editors_tab(
     reaper_layout.addLayout(exe_row)
     live_widgets["reaper_executable_path_edit"] = exe_edit
 
+    prompt_send_chk = QCheckBox("Ask what to send before launching REAPER (Ctrl+Shift+R)")
+    prompt_val = win.settings_store.value("reaper_prompt_before_send", "true")
+    prompt_send_chk.setChecked(str(prompt_val).strip().lower() in ("1", "true", "yes"))
+    prompt_send_chk.setToolTip(
+        "Show a compact options dialog before Send to REAPER so you can pick timeline scope, "
+        "take markers, notes, and colors. Uncheck (or use 'Don't ask again' in the dialog) for one-click launch."
+    )
+    reaper_layout.addWidget(prompt_send_chk)
+    live_widgets["reaper_prompt_before_send_chk"] = prompt_send_chk
+
+    send_defaults_row = QHBoxLayout()
+    scope_lbl = QLabel("Default Send to REAPER Scope:")
+    scope_combo = QComboBox()
+    scope_combo.addItem("Full Episode (with story splits)", "full")
+    scope_combo.addItem("All Stories Only", "all_stories")
+    scope_combo.addItem("Selected Stories Only", "selected_stories")
+    cur_def_scope = str(win.settings_store.value("reaper_default_scope", "full") or "full").strip().lower()
+    idx_ds = scope_combo.findData(cur_def_scope)
+    if idx_ds >= 0:
+        scope_combo.setCurrentIndex(idx_ds)
+    send_defaults_row.addWidget(scope_lbl)
+    send_defaults_row.addWidget(scope_combo)
+    live_widgets["reaper_default_scope_combo"] = scope_combo
+
+    unsel_lbl = QLabel("Non-Story Audio:")
+    unsel_combo = QComboBox()
+    unsel_combo.addItem("Keep Active (Split)", "split")
+    unsel_combo.addItem("Muted", "muted")
+    cur_unsel = str(win.settings_store.value("reaper_unselected_audio_mode", "split") or "split").strip().lower()
+    idx_un = unsel_combo.findData(cur_unsel)
+    if idx_un >= 0:
+        unsel_combo.setCurrentIndex(idx_un)
+    send_defaults_row.addWidget(unsel_lbl)
+    send_defaults_row.addWidget(unsel_combo)
+    send_defaults_row.addStretch()
+    reaper_layout.addLayout(send_defaults_row)
+    live_widgets["reaper_unselected_audio_mode_combo"] = unsel_combo
+
     install_btn_row = QHBoxLayout()
     install_reaper_btn = QPushButton("Install REAPER Companion Scripts...")
     install_reaper_btn.setToolTip("Copy rtvs_reaper_companion.lua, rtvs_reaper_auto_sync.lua, and dock scripts into your REAPER Scripts directory.")
