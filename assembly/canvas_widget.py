@@ -192,6 +192,11 @@ class StoryBuilderWorkspace(QWidget):
         self._live_shortcut_labels: Dict[str, str] = {}
         self._search_case_sensitive: bool = False
         self._search_whole_word: bool = False
+        self._reaper_live_sync_enabled: bool = False
+        self._last_reaper_live_key: Optional[tuple] = None
+        self._reaper_live_timer = QTimer(self)
+        self._reaper_live_timer.setInterval(120)
+        self._reaper_live_timer.timeout.connect(self._poll_reaper_live_playhead)
 
         self.undo_stack = QUndoStack(self)
         self.undo_stack.setUndoLimit(100)
@@ -286,6 +291,10 @@ class StoryBuilderWorkspace(QWidget):
         reaper_sync_menu = QMenu(self.reaper_sync_btn)
         reaper_sync_menu.addAction("Push Dialogue Update to REAPER", self.push_dialogue_to_reaper)
         reaper_sync_menu.addAction("Pull Editorial Cut from REAPER", self.pull_editorial_from_reaper)
+        reaper_sync_menu.addSeparator()
+        self.reaper_live_sync_action = reaper_sync_menu.addAction("Live Playhead Sync (REAPER Companion)")
+        self.reaper_live_sync_action.setCheckable(True)
+        self.reaper_live_sync_action.toggled.connect(self.toggle_reaper_live_sync)
         reaper_sync_menu.addSeparator()
         reaper_sync_menu.addAction("Install REAPER Lua Scripts...", self.install_reaper_lua_scripts)
         self.reaper_sync_btn.setMenu(reaper_sync_menu)
@@ -934,6 +943,7 @@ class StoryBuilderWorkspace(QWidget):
 
     def cleanup(self) -> None:
         self._preview_timer.stop()
+        self._reaper_live_timer.stop()
         self._cancel_active_render()
         self._cancel_edge_peaks_worker()
         self._edge_peak_cache.clear()
@@ -1750,6 +1760,78 @@ class StoryBuilderWorkspace(QWidget):
 
         install_reaper_scripts_to_resource_path(parent_widget=self)
 
+    def toggle_reaper_live_sync(self, enabled: bool) -> None:
+        """Enable or disable read-only live playhead & word-click mirroring with REAPER."""
+        self._reaper_live_sync_enabled = bool(enabled)
+        self._last_reaper_live_key = None
+        if self._reaper_live_sync_enabled:
+            self._reaper_live_timer.start()
+            self.reaper_sync_btn.setText("REAPER Sync (Live)")
+        else:
+            self._reaper_live_timer.stop()
+            self.reaper_sync_btn.setText("REAPER Sync")
+
+    def _emit_reaper_seek_for_timeline_pos(self, seek_sec: float) -> None:
+        """Emit a read-only seek command to REAPER matching `seek_sec` in Story Builder."""
+        from .reaper_sync import resolve_live_playhead_target, write_reaper_seek_command
+
+        mapped = resolve_live_playhead_target(
+            self._project,
+            {"is_playing": False, "edit_cursor": float(seek_sec), "play_position": float(seek_sec)},
+            preview_offsets=self._preview_offsets,
+        )
+        if mapped is not None:
+            clip_id, source_sec, _tl = mapped
+            write_reaper_seek_command(seek_sec, clip_id=clip_id, source_sec=source_sec)
+        else:
+            write_reaper_seek_command(seek_sec)
+
+    def _poll_reaper_live_playhead(self) -> None:
+        """Poll REAPER's live playhead snapshot and highlight the matching word in Story Builder."""
+        if not self._reaper_live_sync_enabled:
+            return
+        # Avoid fighting local RTVS preview playback
+        is_local_playing = (
+            self._stream_player.is_playing()
+            if (self._use_streaming and self._stream_player.is_available())
+            else (self._player.playbackState() == QMediaPlayer.PlaybackState.PlayingState)
+        )
+        if is_local_playing:
+            return
+
+        from .reaper_sync import load_reaper_live_playhead, resolve_live_playhead_target
+
+        payload = load_reaper_live_playhead(max_age_sec=30.0)
+        if payload is None:
+            return
+
+        state_key = (
+            bool(payload.get("is_playing", False)),
+            round(float(payload.get("play_position", 0.0) or 0.0), 2),
+            round(float(payload.get("edit_cursor", 0.0) or 0.0), 2),
+            str(payload.get("active_clip_id") or ""),
+        )
+        if state_key == self._last_reaper_live_key:
+            return
+        self._last_reaper_live_key = state_key
+
+        mapped = resolve_live_playhead_target(
+            self._project,
+            payload,
+            preview_offsets=self._preview_offsets,
+        )
+        if mapped is None:
+            return
+        clip_id, source_sec, timeline_sec = mapped
+        is_reaper_playing = bool(payload.get("is_playing", False))
+        self.script_editor.highlight_playing_word(
+            clip_id,
+            source_sec,
+            auto_scroll=is_reaper_playing,
+        )
+        if timeline_sec >= 0.0:
+            self.preview_timeline.canvas.set_position(timeline_sec)
+
     # ------------------------------------------------------------------
     # Source Bin Operations
     # ------------------------------------------------------------------
@@ -2069,7 +2151,11 @@ class StoryBuilderWorkspace(QWidget):
         return float(self._preview_offsets[-1]["timeline_end"]) if self._preview_offsets else 0.0
 
     def _on_word_clicked(self, seek_sec: float) -> None:
-        if seek_sec < 0.0 or not self._can_play_preview():
+        if seek_sec < 0.0:
+            return
+        if self._reaper_live_sync_enabled:
+            self._emit_reaper_seek_for_timeline_pos(seek_sec)
+        if not self._can_play_preview():
             return
         self._last_edit_anchor_sec = None
         self._pending_seek_ms = None

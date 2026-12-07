@@ -2,6 +2,9 @@
 
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
+## v3.12.50-beta
+- **Added — Live REAPER Playhead & Script Companion Sync**: Added an optional **Live Playhead Sync (REAPER Companion)** toggle to the Story Builder **REAPER Sync** menu alongside a new bundled deferred ReaScript (`rtvs_reaper_live_playhead.lua`). When enabled, clicking any word in Story Builder jumps REAPER's edit cursor directly to that exact spoken word, and playing or scrubbing in REAPER highlights the matching word and moves the playhead in Story Builder in real time without modifying either project.
+
 ## v3.12.49-beta
 - **Added — Scoped REAPER Dialogue Round-Trip Sync**: Added a **REAPER Sync** menu in the Story Builder header with **Push Dialogue Update to REAPER**, **Pull Editorial Cut from REAPER**, and **Install REAPER Lua Scripts...**, backed by two new bundled REAPER ReaScripts (`rtvs_reaper_sync_dialogue.lua` and `rtvs_reaper_pull_editorial.lua`). Push updates or appends only RTVS-managed dialogue clips without touching music beds, SFX tracks, FX chains, or envelopes; Pull imports dialogue trims, splits, reorders, deletions, and silence gaps back into Story Builder (undoable with `Ctrl+Z`), automatically re-syncing transcript text to source timestamps while flagging glued, time-stretched, pitch-shifted, or reversed items safely.
 

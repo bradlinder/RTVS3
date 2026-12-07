@@ -22,8 +22,11 @@ class DiagnosticReaperSyncTestsMixin:
         from assembly.reaper_sync import (
             EDITORIAL_SYNC_SCHEMA_VERSION,
             load_editorial_pull_payload,
+            load_reaper_live_playhead,
             reconcile_reaper_editorial_pull,
+            resolve_live_playhead_target,
             write_dialogue_push_payload,
+            write_reaper_seek_command,
         )
         from reaper_bridge import (
             get_bundled_lua_scripts,
@@ -35,12 +38,17 @@ class DiagnosticReaperSyncTestsMixin:
         for required_lua in (
             "rtvs_reaper_sync_dialogue.lua",
             "rtvs_reaper_pull_editorial.lua",
+            "rtvs_reaper_live_playhead.lua",
         ):
             if required_lua not in bundled:
                 raise AssertionError(f"Missing bundled Lua ReaScript: {required_lua}")
             lua_src = bundled[required_lua].read_text(encoding="utf-8")
             if "RTVS_CLIP_ID" not in lua_src:
                 raise AssertionError(f"{required_lua} does not reference RTVS_CLIP_ID")
+            if required_lua == "rtvs_reaper_live_playhead.lua":
+                for tok in ("reaper.defer", "SetEditCurPos", "reaper_live_playhead.json"):
+                    if tok not in lua_src:
+                        raise AssertionError(f"rtvs_reaper_live_playhead.lua missing '{tok}'")
 
         with tempfile.TemporaryDirectory(prefix="rtvs_reaper_sync_") as tmp_str:
             tmp_dir = Path(tmp_str)
@@ -274,5 +282,57 @@ class DiagnosticReaperSyncTestsMixin:
             if "REAPER sync note:" not in audio_clips[3].notes:
                 raise AssertionError("Diverged clip_d should record a REAPER sync note")
 
+            # 4. Live Playhead & Script Companion Sync (read-only cursor mirroring)
+            seek_file = tmp_dir / "rtvs_reaper_seek_cmd.json"
+            seek_payload, seek_written = write_reaper_seek_command(
+                2.5,
+                clip_id="clip_a",
+                source_sec=12.5,
+                seq=9991,
+                custom_paths=[seek_file],
+            )
+            if not seek_written or not seek_file.is_file():
+                raise AssertionError("Failed to write REAPER seek command")
+            if seek_payload.get("seq") != 9991 or seek_payload.get("rtvs_clip_id") != "clip_a":
+                raise AssertionError(f"Unexpected seek payload: {seek_payload}")
+
+            live_file = tmp_dir / "reaper_live_playhead.json"
+            live_file.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "is_playing": True,
+                        "play_position": 5.5,
+                        "edit_cursor": 0.0,
+                        "active_clip_id": "clip_b",
+                        "active_source_sec": 21.4,
+                        "selected_clip_id": "clip_b",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            loaded_live = load_reaper_live_playhead(custom_paths=[live_file], max_age_sec=60.0)
+            if loaded_live is None or loaded_live.get("active_clip_id") != "clip_b":
+                raise AssertionError(f"Failed to load live playhead snapshot: {loaded_live}")
+
+            before_ids = [c.id for c in project.clips]
+            preview_offsets = [
+                {"clip_id": "clip_a", "timeline_start": 0.0, "timeline_end": 4.0},
+                {"clip_id": "clip_b", "timeline_start": 4.0, "timeline_end": 7.0},
+            ]
+            mapped_exact = resolve_live_playhead_target(project, loaded_live, preview_offsets=preview_offsets)
+            if mapped_exact is None or mapped_exact[0] != "clip_b" or abs(mapped_exact[1] - 21.4) > 0.01:
+                raise AssertionError(f"Exact live playhead mapping failed: {mapped_exact}")
+
+            mapped_fallback = resolve_live_playhead_target(
+                project,
+                {"is_playing": False, "edit_cursor": 1.5, "play_position": 0.0},
+                preview_offsets=preview_offsets,
+            )
+            if mapped_fallback is None or mapped_fallback[0] != "clip_a" or abs(mapped_fallback[1] - 11.5) > 0.01:
+                raise AssertionError(f"Timeline fallback live playhead mapping failed: {mapped_fallback}")
+            if [c.id for c in project.clips] != before_ids:
+                raise AssertionError("Live playhead resolution must never mutate project clips")
+
         item.status = "PASS"
-        item.message = "REAPER scoped editorial push/pull sync, split/trim/gap reconciliation & divergence guards verified"
+        item.message = "REAPER scoped editorial round-trip sync, divergence guards & live playhead mirroring verified"

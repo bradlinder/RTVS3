@@ -723,6 +723,7 @@ def get_bundled_lua_scripts() -> Dict[str, Path]:
         "rtvs_reaper_dock.lua",
         "rtvs_reaper_sync_dialogue.lua",
         "rtvs_reaper_pull_editorial.lua",
+        "rtvs_reaper_live_playhead.lua",
     ):
         for base_dir in candidates:
             p = base_dir / name
@@ -799,7 +800,8 @@ def install_reaper_scripts_to_resource_path(
         "2. Click 'New action...' > 'Load ReaScript...'\n"
         "3. Select 'rtvs_reaper_companion.lua' to bind a shortcut or toolbar button\n"
         "4. Load 'rtvs_reaper_sync_dialogue.lua' & 'rtvs_reaper_pull_editorial.lua' for Story Builder round-trip sync\n"
-        "5. (Optional) Select 'rtvs_reaper_dock.lua' to run the dockable transcript browser."
+        "5. (Optional) Load 'rtvs_reaper_live_playhead.lua' for live playhead & word-click companion sync\n"
+        "6. (Optional) Select 'rtvs_reaper_dock.lua' to run the dockable transcript browser."
     )
     if parent_widget is not None:
         try:

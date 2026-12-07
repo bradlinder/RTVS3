@@ -21,6 +21,7 @@ import logging
 import os
 import re
 import tempfile
+import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -654,3 +655,188 @@ def reconcile_reaper_editorial_pull(
         divergences=divergences,
         summary=", ".join(parts) + ".",
     )
+
+
+# ---------------------------------------------------------------------------
+# Live Playhead & Script Companion Sync (Read-Only Cursor Mirroring)
+# ---------------------------------------------------------------------------
+
+def get_reaper_live_playhead_paths() -> List[Path]:
+    """Return IPC paths for REAPER -> RTVS live playhead/selection snapshots."""
+    paths: List[Path] = []
+    try:
+        paths.append(get_app_data_dir() / "reaper_ipc" / "reaper_live_playhead.json")
+    except Exception:
+        pass
+    try:
+        tmp_path = Path(tempfile.gettempdir()) / "rtvs3_reaper_live_playhead.json"
+        if tmp_path not in paths:
+            paths.append(tmp_path)
+    except Exception:
+        pass
+    return paths
+
+
+def get_reaper_seek_command_paths() -> List[Path]:
+    """Return IPC paths for RTVS -> REAPER edit-cursor seek commands."""
+    paths: List[Path] = []
+    try:
+        paths.append(get_app_data_dir() / "reaper_ipc" / "rtvs_reaper_seek_cmd.json")
+    except Exception:
+        pass
+    try:
+        tmp_path = Path(tempfile.gettempdir()) / "rtvs3_reaper_seek_cmd.json"
+        if tmp_path not in paths:
+            paths.append(tmp_path)
+    except Exception:
+        pass
+    return paths
+
+
+def write_reaper_seek_command(
+    timeline_pos: float,
+    *,
+    clip_id: str = "",
+    source_sec: Optional[float] = None,
+    seq: Optional[int] = None,
+    custom_paths: Optional[Sequence[Path]] = None,
+) -> Tuple[Dict[str, Any], List[Path]]:
+    """Atomically emit a read-only cursor seek command from RTVS to REAPER."""
+    cmd_seq = int(seq) if seq is not None else int(time.time() * 1000)
+    payload: Dict[str, Any] = {
+        "schema_version": EDITORIAL_SYNC_SCHEMA_VERSION,
+        "seq": cmd_seq,
+        "timeline_pos": round(max(0.0, float(timeline_pos or 0.0)), 4),
+        "rtvs_clip_id": str(clip_id or "").strip(),
+    }
+    if source_sec is not None:
+        payload["source_sec"] = round(max(0.0, float(source_sec)), 4)
+
+    targets = list(custom_paths) if custom_paths is not None else get_reaper_seek_command_paths()
+    serialized = json.dumps(payload, ensure_ascii=False)
+    written: List[Path] = []
+    for target in targets:
+        try:
+            target = Path(target)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            tmp_path = target.with_suffix(target.suffix + ".tmp")
+            with open(tmp_path, "w", encoding="utf-8") as fh:
+                fh.write(serialized)
+                fh.flush()
+                os.fsync(fh.fileno())
+            safe_replace(tmp_path, target)
+            written.append(target)
+        except Exception as exc:
+            logger.debug("Failed to write REAPER seek command to %s: %s", target, exc)
+    return payload, written
+
+
+def load_reaper_live_playhead(
+    custom_paths: Optional[Sequence[Path]] = None,
+    *,
+    max_age_sec: Optional[float] = None,
+) -> Optional[Dict[str, Any]]:
+    """Load the newest REAPER live playhead snapshot, or None if unavailable/stale."""
+    candidates = list(custom_paths) if custom_paths is not None else get_reaper_live_playhead_paths()
+    existing: List[Tuple[float, Path]] = []
+    now = time.time()
+    for cand in candidates:
+        p = Path(cand)
+        try:
+            if p.is_file():
+                mtime = p.stat().st_mtime
+                if max_age_sec is not None and (now - mtime) > float(max_age_sec):
+                    continue
+                existing.append((mtime, p))
+        except OSError:
+            continue
+
+    if not existing:
+        return None
+
+    existing.sort(key=lambda pair: pair[0], reverse=True)
+    for _mtime, path in existing:
+        try:
+            raw = path.read_text(encoding="utf-8-sig")
+            data = json.loads(raw)
+            if isinstance(data, dict) and ("play_position" in data or "edit_cursor" in data):
+                return data
+        except Exception:
+            continue
+    return None
+
+
+def resolve_live_playhead_target(
+    project: AssemblyProject,
+    playhead_payload: Dict[str, Any],
+    preview_offsets: Optional[Sequence[Dict[str, Any]]] = None,
+) -> Optional[Tuple[str, float, float]]:
+    """Map a REAPER live playhead payload to `(clip_id, source_sec, timeline_sec)` without mutating state."""
+    if not isinstance(playhead_payload, dict):
+        return None
+
+    is_playing = bool(playhead_payload.get("is_playing", False))
+    try:
+        play_pos = float(playhead_payload.get("play_position", 0.0) or 0.0)
+    except (TypeError, ValueError):
+        play_pos = 0.0
+    try:
+        edit_pos = float(playhead_payload.get("edit_cursor", 0.0) or 0.0)
+    except (TypeError, ValueError):
+        edit_pos = 0.0
+    active_timeline_pos = max(0.0, play_pos if is_playing else edit_pos)
+
+    clips_by_id = {c.id: c for c in project.clips if c.is_audio}
+    offsets_by_id: Dict[str, Dict[str, Any]] = {}
+    if preview_offsets:
+        for off in preview_offsets:
+            cid = str(off.get("clip_id") or "")
+            if cid:
+                offsets_by_id[cid] = off
+
+    # 1. Exact RTVS clip ID + source time from REAPER (most accurate even if item moved in REAPER)
+    active_cid = str(playhead_payload.get("active_clip_id") or "").strip()
+    if active_cid and active_cid in clips_by_id:
+        clip = clips_by_id[active_cid]
+        raw_src = playhead_payload.get("active_source_sec")
+        if raw_src is not None:
+            try:
+                src_sec = max(clip.effective_start, min(clip.effective_end, float(raw_src)))
+                mapped_tl = active_timeline_pos
+                off = offsets_by_id.get(active_cid)
+                if off is not None:
+                    off_start = float(off.get("timeline_start", off.get("preview_start", 0.0)) or 0.0)
+                    mapped_tl = off_start + max(0.0, src_sec - clip.effective_start)
+                return (active_cid, round(src_sec, 4), round(mapped_tl, 4))
+            except (TypeError, ValueError):
+                pass
+
+    # 2. Fallback: map REAPER timeline position against Story Builder preview offsets
+    if preview_offsets:
+        for off in preview_offsets:
+            cid = str(off.get("clip_id") or "")
+            if not cid or cid not in clips_by_id:
+                continue
+            ps = float(off.get("timeline_start", off.get("preview_start", 0.0)) or 0.0)
+            pe = float(off.get("timeline_end", off.get("preview_end", ps)) or ps)
+            if ps - 0.05 <= active_timeline_pos <= pe + 0.05:
+                clip = clips_by_id[cid]
+                rel = max(0.0, min(pe - ps, active_timeline_pos - ps))
+                src_sec = min(clip.effective_end, clip.effective_start + rel)
+                return (cid, round(src_sec, 4), round(active_timeline_pos, 4))
+
+    # 3. Fallback when preview hasn't rendered yet: use logical timeline entries
+    entries = _build_timeline_entries(project)
+    for entry in entries:
+        clip = entry["clip"]
+        if not clip.is_audio:
+            continue
+        ts = float(entry["timeline_start"])
+        te = ts + float(entry["duration"])
+        if ts - 0.05 <= active_timeline_pos <= te + 0.05:
+            rel = max(0.0, min(te - ts, active_timeline_pos - ts))
+            src_sec = min(clip.effective_end, float(entry["source_in"]) + rel)
+            return (clip.id, round(src_sec, 4), round(active_timeline_pos, 4))
+
+    return None
+
