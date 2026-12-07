@@ -54,15 +54,15 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 5. Optional Future Milestone: Drupal Publishing & Export Plugin (`plugins/drupal/`, `export_destination.py`) [PLANNED / ON HOLD] [NOT STARTED]
    [ ] 5.1 Drupal JSON:API Integration & Content Modeling: Direct publishing of segmented stories, transcripts, formatted HTML bodies, and audio/media file uploads to Drupal sites via the core JSON:API module (`/jsonapi/node/{bundle}`) with configurable authentication (Basic Auth / API Key / OAuth2) and bundle/field mapping. Detailed architectural planning deferred pending target site specifications.
 
-6. Deferred / Opportunistic Maintenance: Domain Separation & Legacy Monolith Modularization (`scripts/modular_audit.py`) [DEFERRED]
-   - *Purpose*: Optional internal refactoring of grandfathered legacy monoliths (>800–1,000 lines), deferred until those modules are actively touched for features or bug fixes. (Opportunistic dead-code & duplicate-helper pruning is enforced as a standing rule in `AGENTS.md` Section 10.)
-   [-] 6.1 Priority 1 — Safest High-Payoff Splits (Low Blast Radius):
-     * `plugins/wordpress/client.py` (~2,169 lines): Separate REST API client/credentials, HTML/Gutenberg formatting, `execute_wordpress_upload()`, and Qt settings UI behind a `client.py` facade.
-     * `export/dialog.py` (~1,793 lines): Extract destination page builders and export execution coordinator out of `UnifiedExportDialog`.
-     * `media_batch.py` (~1,886 lines): Decompose `MediaBatchMixin` into cohesive mixins (`media_waveform_mixin.py`, `batch_processing_mixin.py`, `startup_preferences_mixin.py`, `media_loader_mixin.py`) behind a thin facade.
-   [ ] 6.2 Priority 2 — Moderate-Risk Monoliths & Warning-Zone Decoupling (800–1,350 lines):
-     * `project_lifecycle.py`, `ui_menus.py`, `ui_layout.py`, `voice_profile_dialog.py`, `transcript_editor_dialogs.py`, `shortcuts/schema.py`, and worker/UI decoupling in `speaker_dialogs.py`, `plugins/wordpress/wp_tab_widget.py`, and `plugins/youtube/export_destination.py`.
-   [ ] 6.3 Priority 3 — High-Risk Core, Subprocess & Canvas Modules (Only When Actively Modifying + Frozen Build Verification):
+6. Maintenance & Modularization: Domain Separation & Legacy Monolith Splits (`scripts/modular_audit.py`) [DEFERRED / OPPORTUNISTIC]
+   - *Purpose*: Keep grandfathered legacy monoliths cataloged by blast-radius tier. Priority 1 (6.1) is recommended for its high testability and multi-plugin ROI; Priorities 2–3 (6.2–6.3) remain deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features (see `AGENTS.md` Section 10).
+   [ ] 6.1 Priority 1 — Safest High-Payoff Splits (Low Blast Radius) [RECOMMENDED]:
+     * [ ] `plugins/wordpress/client.py` (~2,185 lines): Separate REST API client/credentials, HTML/Gutenberg formatting, `execute_wordpress_upload()`, and Qt settings UI behind a `client.py` facade.
+     * [ ] `export/dialog.py` (~1,809 lines): Extract destination page builders and export execution coordinator out of `UnifiedExportDialog`.
+     * [ ] `media_batch.py` (~1,899 lines): Decompose `MediaBatchMixin` into cohesive mixins (`media_waveform_mixin.py`, `batch_processing_mixin.py`, `startup_preferences_mixin.py`, `media_loader_mixin.py`) behind a thin facade.
+   [ ] 6.2 Priority 2 — Moderate-Risk Monoliths & Warning-Zone Decoupling (1,000–1,520 lines) [DEFERRED]:
+     * `project_lifecycle.py`, `ui_menus.py`, `ui_layout.py`, `voice_profile_dialog.py`, `transcript_editor_dialogs.py`, `shortcuts/schema.py`, and worker/UI decoupling in `speaker_dialogs.py` and `plugins/wordpress/wp_tab_widget.py`.
+   [ ] 6.3 Priority 3 — High-Risk Core, Subprocess & Canvas Modules (Only When Actively Modifying + Frozen Build Verification) [DEFERRED]:
      * `prs_shared.py` (76 importers — conservative leaf widget extraction only), `processing.py` (async pipeline/cancellation/IPC), `worker_diarization_engine.py`, `worker_asr_engines.py`, `runtime_manager.py`, `timeline_widgets.py`, and `assembly/canvas_widget.py` / `assembly/script_editor.py`.
 
 ================================================================================
@@ -97,7 +97,7 @@ DETAILED MILESTONE SPECIFICATIONS
   * [ ] Authentication Adapters: Support HTTP Basic Authentication (`basic_auth`), API Key (`key_auth`), and OAuth2 Bearer tokens.
   * [ ] Content Type & Field Mapping: Dynamic bundle discovery (`GET /jsonapi/`) with flexible field mapping (Body, Summary, Tags, Media/Audio).
 
-6. DEFERRED / OPPORTUNISTIC MAINTENANCE: DOMAIN SEPARATION & LEGACY MONOLITH MODULARIZATION:
-- Purpose: Keep grandfathered legacy monoliths cataloged by blast-radius tier so splits happen safely and opportunistically rather than blocking user-facing feature work.
-- Target Release: Deferred / Ongoing (opportunistic when touched)
+6. MAINTENANCE & MODULARIZATION: DOMAIN SEPARATION & LEGACY MONOLITH SPLITS:
+- Purpose: Keep grandfathered legacy monoliths cataloged by blast-radius tier — Priority 1 (6.1) is recommended for high testability and multi-plugin ROI, while Priorities 2–3 (6.2–6.3) stay deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features.
+- Target Release: 6.1 Recommended (next maintenance window); 6.2–6.3 Deferred / Opportunistic
 - Technical References: `scripts/modular_audit.py`, `AGENTS.md` (Section 10).

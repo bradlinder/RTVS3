@@ -186,8 +186,14 @@ Instead, the agent MUST actively perform deep, adversarial code-level inspection
   - When decomposing a monolithic file into submodules, preserve the original module filename as a lightweight facade that imports and re-exports public classes/functions (`from .submodule import ClassName`).
   - This guarantees 100% backward compatibility for external callers, plugins, and the automated diagnostic suite (`test_runner.py`).
 - **Grandfathered Legacy Monoliths vs. New Modules**:
-  - Existing legacy monoliths (e.g. `prs_shared.py`, `processing.py`, `ui_layout.py`) that pre-date this rule are cataloged in `GRANDFATHERED_LEGACY_MODULES` and tracked in `roadmap.txt` under Deferred / Opportunistic Maintenance for phased, risk-managed decomposition.
+  - Existing legacy monoliths (e.g. `prs_shared.py`, `processing.py`, `ui_layout.py`) that pre-date this rule are cataloged in `GRANDFATHERED_LEGACY_MODULES` and tracked in `roadmap.txt` Milestone 6 (Priority 1 recommended; Priorities 2–3 deferred for opportunistic splits).
   - All new files and modified modules must strictly comply with the single responsibility invariant.
+- **Opportunistic "Extract-the-Slice" Policy (When Touching Large Legacy Monoliths)**:
+  - **When to shrink**: When implementing a meaningful new feature or subsystem change inside an existing **1,500+ line** legacy file (e.g. `assembly/canvas_widget.py`, `assembly/script_editor.py`, `plugins/wordpress/client.py`, `export/dialog.py`, `media_batch.py`, `project_lifecycle.py`), carve out **only the specific self-contained slice you are already modifying** (pure formatting, payload building, timeline/validation logic, or a dedicated handler) into a clean submodule behind the original facade, leaving the rest of the file untouched.
+  - **When NOT to shrink**:
+    * Do **NOT** turn small bug fixes or localized 5–20 line tweaks into multi-file refactors (keep bug-fix diffs clean and easy to isolate/revert).
+    * Do **NOT** split cohesive, single-purpose dialogs/modules sitting barely over 1,000 lines (e.g. ~1,000–1,150 lines) solely to chase an arbitrary line count when no domain collision exists.
+    * Do **NOT** refactor untouched stable plumbing (`prs_shared.py`, `processing.py`, `timeline_widgets.py`) unless a real task requires modifying that specific logic.
 - **Opportunistic Dead-Code & Duplicate-Helper Pruning Policy**:
   - Whenever decomposing a legacy monolith or modifying a module for a feature or bug fix, prune confirmed dead legacy paths and duplicated helpers in-place rather than relocating bloat into new submodules.
   - Explicitly out of scope (not worth the regression risk): replacing the `QMainWindow` mixin/state architecture, building a generic declarative Qt form wrapper, or rewriting `qt_compat.py` / the diagnostic test suite.
