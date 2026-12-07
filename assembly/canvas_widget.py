@@ -194,6 +194,7 @@ class StoryBuilderWorkspace(QWidget):
         self._search_whole_word: bool = False
         self._reaper_live_sync_enabled: bool = False
         self._last_reaper_live_key: Optional[tuple] = None
+        self._last_reaper_live_mtime: Optional[float] = None
         self._reaper_live_timer = QTimer(self)
         self._reaper_live_timer.setInterval(120)
         self._reaper_live_timer.timeout.connect(self._poll_reaper_live_playhead)
@@ -1764,6 +1765,7 @@ class StoryBuilderWorkspace(QWidget):
         """Enable or disable read-only live playhead & word-click mirroring with REAPER."""
         self._reaper_live_sync_enabled = bool(enabled)
         self._last_reaper_live_key = None
+        self._last_reaper_live_mtime = None
         if self._reaper_live_sync_enabled:
             self._reaper_live_timer.start()
             self.reaper_sync_btn.setText("REAPER Sync (Live)")
@@ -1801,9 +1803,14 @@ class StoryBuilderWorkspace(QWidget):
 
         from .reaper_sync import load_reaper_live_playhead, resolve_live_playhead_target
 
-        payload = load_reaper_live_playhead(max_age_sec=30.0)
+        payload = load_reaper_live_playhead(
+            max_age_sec=30.0,
+            since_mtime=self._last_reaper_live_mtime,
+        )
         if payload is None:
             return
+        if payload.get("_mtime") is not None:
+            self._last_reaper_live_mtime = float(payload["_mtime"])
 
         state_key = (
             bool(payload.get("is_playing", False)),

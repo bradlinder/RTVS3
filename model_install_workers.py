@@ -142,19 +142,33 @@ class WhisperModelInstallWorker(QObject):
             if self._cancelled:
                 raise RuntimeError("Download cancelled by user")
 
-            # Post-download verification for ONNX ASR models
+            # Post-download verification for ONNX ASR models (existence + non-zero size)
+            def _verify_nonempty(vdir_path: Path, req_files: Tuple[str, ...], label: str) -> None:
+                missing = [
+                    fn for fn in req_files
+                    if not (vdir_path / fn).is_file() or (vdir_path / fn).stat().st_size <= 0
+                ]
+                if missing:
+                    raise RuntimeError(f"{label} model files missing or empty after download: {', '.join(missing)}")
+
             if model_name.startswith("parakeet"):
-                vdir = get_models_storage_dir() / "parakeet_onnx"
-                if not (vdir / "encoder.int8.onnx").is_file() or not (vdir / "tokens.txt").is_file():
-                    raise RuntimeError("Parakeet ONNX model files missing after download.")
+                _verify_nonempty(
+                    get_models_storage_dir() / "parakeet_onnx",
+                    ("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt"),
+                    "Parakeet ONNX",
+                )
             elif model_name == "fastconformer-es-onnx":
-                vdir = get_models_storage_dir() / "fastconformer_es_onnx"
-                if not (vdir / "model.int8.onnx").is_file() or not (vdir / "tokens.txt").is_file():
-                    raise RuntimeError("Spanish FastConformer ONNX model files missing after download.")
+                _verify_nonempty(
+                    get_models_storage_dir() / "fastconformer_es_onnx",
+                    ("model.int8.onnx", "tokens.txt"),
+                    "Spanish FastConformer ONNX",
+                )
             elif model_name == "fastconformer-multilingual-onnx":
-                vdir = get_models_storage_dir() / "fastconformer_multilingual_onnx"
-                if not (vdir / "model.onnx").is_file() or not (vdir / "tokens.txt").is_file():
-                    raise RuntimeError("Multilingual FastConformer ONNX model files missing after download.")
+                _verify_nonempty(
+                    get_models_storage_dir() / "fastconformer_multilingual_onnx",
+                    ("model.onnx", "tokens.txt"),
+                    "Multilingual FastConformer ONNX",
+                )
 
             self.progress.emit(100, f"Model '{model_name}' download complete.")
         except Exception as exc:

@@ -105,7 +105,7 @@ class TranscriptPdfWriter:
             f'{self.margin} 42 m {self.width - self.margin} 42 l S\n'
             f'BT /F1 8 Tf 0.45 0.5 0.55 rg\n'
             f'{self.margin} 30 Td (Radio & TV Story Segmenter) Tj\n'
-            f'{self.width - self.margin - 55} 30 Td (Page {self.current_page}) Tj\n'
+            f'{self.width - (2 * self.margin) - 55} 0 Td (Page {self.current_page}) Tj\n'
             f'ET\n'
         )
         self.cur_stream.write(footer_cmd.encode('latin1', errors='replace'))
@@ -293,7 +293,7 @@ class TranscriptPdfWriter:
             self._draw_comment_box(comment)
 
     def _draw_comment_box(self, comment: str) -> None:
-        c_lines = self._wrap_text(comment, self.content_width - 24, 'Helvetica-Oblique', 9.0)
+        c_lines = self._wrap_text(comment, max(120.0, self.content_width - 74), 'Helvetica-Oblique', 9.0)
         box_h = (len(c_lines) * 12.5) + 12
         self.check_space(box_h + 4)
         box_y = self.y - box_h + 6

@@ -708,6 +708,7 @@ class ProjectLifecycleMixin:
                         return False
                     copy_media = (res == QMessageBox.StandardButton.Yes)
 
+        prev_audio_file = self.audio_file
         self.project_file = destination
 
         if copy_media and self.audio_file and Path(self.audio_file).exists():
@@ -741,12 +742,17 @@ class ProjectLifecycleMixin:
             except Exception:
                 pass
 
-        data = self.project_data()
-        errors = self.validate_project_data(data)
-        if errors:
-            raise ValueError("Validation failed: " + "; ".join(errors))
+        try:
+            data = self.project_data()
+            errors = self.validate_project_data(data)
+            if errors:
+                raise ValueError("Validation failed: " + "; ".join(errors))
 
-        write_rtvs_project_file(destination, data)
+            write_rtvs_project_file(destination, data)
+        except Exception:
+            self.project_file = prev_project_file
+            self.audio_file = prev_audio_file
+            raise
         if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
             self.story_builder_workspace.set_project_base_dir(destination.parent)
         self.project_dirty = False
@@ -1006,6 +1012,8 @@ class ProjectLifecycleMixin:
         return True
 
     def save_project(self, force=True):
+        if getattr(self, "save_in_progress", False):
+            return False
         self.cancel_pending_project_save()
         is_assembly = getattr(self, "project_type", PROJECT_TYPE_STANDARD) == PROJECT_TYPE_ASSEMBLY
         if not is_assembly and not self.audio_file and not self.transcript:
@@ -1019,8 +1027,6 @@ class ProjectLifecycleMixin:
             return self.save_project_as()
         if not force and not getattr(self, "project_dirty", False):
             return True
-        if getattr(self, "save_in_progress", False):
-            return False
 
         self.save_in_progress = True
         temp_file = self.project_file.with_name(self.project_file.name + ".tmp")

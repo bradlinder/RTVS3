@@ -439,17 +439,22 @@ def create_story_docx(
                 last_speaker = speaker
 
             words = block.get("words")
-            if not words and source_segments:
+            if not words and source_segments and not block.get("is_translated") and not block.get("translated"):
                 src_indices = block.get("source_indices")
                 if src_indices is None and block.get("_source_index") is not None:
                     src_indices = [block["_source_index"]]
                 if src_indices:
-                    words = []
+                    cand_words = []
                     for s_idx in src_indices:
                         if 0 <= s_idx < len(source_segments):
                             seg_words = source_segments[s_idx].get("words")
                             if seg_words and isinstance(seg_words, list):
-                                words.extend(seg_words)
+                                cand_words.extend(seg_words)
+                    if cand_words:
+                        cand_joined = " ".join(str(w.get("word", "")).strip() for w in cand_words if str(w.get("word", "")).strip())
+                        # Guard against translated blocks that omit is_translated flag: only use source words when text matches
+                        if cand_joined and cand_joined.lower() == p_text.strip().lower():
+                            words = cand_words
 
             _add_formatted_text_to_paragraph(p, p_text, words=words, block_fmt=block, include_highlights=include_highlights)
             p.paragraph_format.space_after = Pt(6)

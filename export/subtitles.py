@@ -198,11 +198,11 @@ def format_subtitles(
         else:
             text = raw_text.strip()
 
-        if include_speakers and spk:
-            text = f"{spk}: {text}"
-
         if not text:
             continue
+
+        if include_speakers and spk:
+            text = f"{spk}: {text}"
 
         start_ts = format_subtitle_timestamp(start, vtt=is_vtt)
         end_ts = format_subtitle_timestamp(end, vtt=is_vtt)

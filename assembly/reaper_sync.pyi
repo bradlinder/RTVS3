@@ -78,7 +78,7 @@ def get_reaper_seek_command_paths() -> List[Path]:
 def write_reaper_seek_command(timeline_pos: float, *, clip_id: str=..., source_sec: Optional[float]=..., seq: Optional[int]=..., custom_paths: Optional[Sequence[Path]]=...) -> Tuple[Dict[str, Any], List[Path]]:
     ...
 
-def load_reaper_live_playhead(custom_paths: Optional[Sequence[Path]]=..., *, max_age_sec: Optional[float]=...) -> Optional[Dict[str, Any]]:
+def load_reaper_live_playhead(custom_paths: Optional[Sequence[Path]]=..., *, max_age_sec: Optional[float]=..., since_mtime: Optional[float]=...) -> Optional[Dict[str, Any]]:
     ...
 
 def resolve_live_playhead_target(project: AssemblyProject, playhead_payload: Dict[str, Any], preview_offsets: Optional[Sequence[Dict[str, Any]]]=...) -> Optional[Tuple[str, float, float]]:

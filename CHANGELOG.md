@@ -2,6 +2,17 @@
 
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
+## v3.12.52-beta
+- **Improved — Faster Editing & Smoother Project Saves (Audit Wave 2)**:
+  - Debounced undo snapshots while typing in the inline Story Excerpt box so long episodes no longer lag on every keystroke or burn through undo history one character at a time.
+  - Switched timeline story-boundary drags and story-list undo/redo to scheduled autosaves instead of synchronous saves so unsaved projects don't pop up Save-As prompts mid-drag, and ensured failed Save-As writes roll back project paths cleanly without dropping queued autosaves.
+  - Optimized Story Builder's live REAPER playhead polling with file-timestamp checks and in-memory timeline lookup (zero unnecessary disk reads per tick), and fixed REAPER pull reconciliation to preserve soft-cut clips, avoid copying metadata onto newly added clips, and keep split bounds on diverged clips.
+- **Fixed — Export Formatting & Model Download Verification**:
+  - Fixed PDF footer page numbers overlapping body text and long comment box lines overflowing borders.
+  - Fixed translated Word (`.docx`) exports so paragraphs never revert to source-language words when words share prefixes or cognates.
+  - Fixed SRT/VTT subtitle exports omitting speaker-only empty cues, and fixed duplicate `<file id="file-1">` definitions in Final Cut Pro 7 XML timelines.
+  - Hardened post-download verification for Parakeet ONNX, FastConformer ONNX, and translation models so partial or zero-byte downloads are caught immediately.
+
 ## v3.12.51-beta
 - **Fixed — Crash, Data-Loss & Thread-Teardown Reliability (Audit Wave 1)**:
   - Fixed a missing import crash during multi-segment voice profile synthesis and fixed project-level ID3 tag edits in Standard View and Story Builder not marking projects as having unsaved changes.

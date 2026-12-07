@@ -86,10 +86,10 @@ class ExportDocumentsMixin:
             start = max(0.0, raw_start - offset)
             end = max(start, float(raw_end) - offset) if raw_end is not None else (start + 1.0)
             text = self.clean_export_text(block.get("text", ""), block.get("speaker", ""))
-            if include_speakers and block.get("speaker"):
-                text = f"{block['speaker']}: {text}"
             if not text:
                 continue
+            if include_speakers and block.get("speaker"):
+                text = f"{block['speaker']}: {text}"
             if fmt == "srt":
                 lines.extend([str(counter), f"{self._subtitle_timestamp(start)} --> {self._subtitle_timestamp(end)}", text, ""])
             else:

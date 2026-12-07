@@ -633,16 +633,21 @@ def generate_fcp7_xml(
                 f'            <in>{start_frame}</in>',
                 f'            <out>{end_frame}</out>',
                 f'            <mute>{mute_str}</mute>',
-                '            <file id="file-1">',
-                f'              <name>{media_name}</name>',
-                f'              <pathurl>{_xml_escape(_file_uri(media_filename))}</pathurl>',
-                '              <rate>',
-                f'                <timebase>{timebase}</timebase>',
-                '                <ntsc>FALSE</ntsc>',
-                '              </rate>',
-                '            </file>',
-                '          </clipitem>',
             ])
+            if clip_id_counter == 1:
+                lines.extend([
+                    '            <file id="file-1">',
+                    f'              <name>{media_name}</name>',
+                    f'              <pathurl>{_xml_escape(_file_uri(media_filename))}</pathurl>',
+                    '              <rate>',
+                    f'                <timebase>{timebase}</timebase>',
+                    '                <ntsc>FALSE</ntsc>',
+                    '              </rate>',
+                    '            </file>',
+                ])
+            else:
+                lines.append('            <file id="file-1"/>')
+            lines.append('          </clipitem>')
             clip_id_counter += 1
 
         lines.append('        </track>')

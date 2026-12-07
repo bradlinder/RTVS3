@@ -417,11 +417,11 @@ def reconcile_reaper_editorial_pull(
         if audio_p and proj_p:
             source_project_by_audio[_normalize_path_key(str(audio_p))] = proj_p
 
-    # Record narration placeholders anchored to the audio clip immediately following them
+    # Record narration placeholders & soft-cut clips anchored to the audio clip immediately following them
     narration_before_anchor: Dict[Optional[str], List[AssemblyClip]] = {}
     pending_narrations: List[AssemblyClip] = []
     for clip in project.clips:
-        if clip.is_narration_placeholder:
+        if clip.is_narration_placeholder or getattr(clip, "is_soft_cut", False):
             pending_narrations.append(clip)
         elif clip.is_audio:
             orig_audio_by_id[clip.id] = clip
@@ -482,9 +482,9 @@ def reconcile_reaper_editorial_pull(
         clip_id = str(item.get("_resolved_clip_id") or "").strip()
         src_file = str(item.get("source_file") or "").strip()
         src_key = _normalize_path_key(src_file)
-        orig_clip = orig_audio_by_id.get(clip_id) if clip_id else None
-        if orig_clip is None and src_key:
-            orig_clip = known_audio_keys.get(src_key)
+        exact_orig_clip = orig_audio_by_id.get(clip_id) if clip_id else None
+        source_template_clip = known_audio_keys.get(src_key) if (exact_orig_clip is None and src_key) else None
+        orig_clip = exact_orig_clip or source_template_clip
 
         timeline_pos = max(0.0, float(item.get("timeline_pos", 0.0) or 0.0))
         duration = max(0.05, float(item.get("duration", 0.0) or 0.0))
@@ -538,10 +538,12 @@ def reconcile_reaper_editorial_pull(
                 )
             )
             if orig_clip is not None:
-                preserved_notes = orig_clip.notes
+                preserved_notes = orig_clip.notes if exact_orig_clip is not None else ""
                 flag_tag = f"[REAPER sync note: {reason_text}]"
                 if flag_tag not in preserved_notes:
                     preserved_notes = f"{preserved_notes}\n{flag_tag}".strip()
+                keep_start = round(source_in, 4) if is_split_child else orig_clip.effective_start
+                keep_end = round(source_out, 4) if is_split_child else orig_clip.effective_end
                 reconciled.append(
                     AssemblyClip(
                         id=_new_clip_id() if is_split_child else orig_clip.id,
@@ -550,8 +552,8 @@ def reconcile_reaper_editorial_pull(
                         source_audio_abs=orig_clip.source_audio_abs,
                         source_project=orig_clip.source_project,
                         source_project_abs=orig_clip.source_project_abs,
-                        start=orig_clip.effective_start,
-                        end=orig_clip.effective_end,
+                        start=keep_start,
+                        end=keep_end,
                         speaker=orig_clip.speaker,
                         text=orig_clip.text,
                         words=list(orig_clip.words),
@@ -559,8 +561,8 @@ def reconcile_reaper_editorial_pull(
                         pad_in=0.0,
                         pad_out=0.0,
                         notes=preserved_notes,
-                        comments=list(orig_clip.comments),
-                        formatting=list(orig_clip.formatting),
+                        comments=list(orig_clip.comments) if (exact_orig_clip is not None and not is_split_child) else [],
+                        formatting=list(orig_clip.formatting) if (exact_orig_clip is not None and not is_split_child) else [],
                     )
                 )
             prev_timeline_end = max(prev_timeline_end or 0.0, timeline_pos + duration)
@@ -613,9 +615,9 @@ def reconcile_reaper_editorial_pull(
                 track_role=orig_clip.track_role if orig_clip is not None else str(item.get("track_role") or "interview"),
                 pad_in=0.0,
                 pad_out=0.0,
-                notes=orig_clip.notes if orig_clip is not None else "",
-                comments=list(orig_clip.comments) if (orig_clip is not None and not is_split_child) else [],
-                formatting=list(orig_clip.formatting) if (orig_clip is not None and not is_split_child) else [],
+                notes=exact_orig_clip.notes if exact_orig_clip is not None else "",
+                comments=list(exact_orig_clip.comments) if (exact_orig_clip is not None and not is_split_child) else [],
+                formatting=list(exact_orig_clip.formatting) if (exact_orig_clip is not None and not is_split_child) else [],
             )
         )
         prev_timeline_end = max(prev_timeline_end or 0.0, timeline_pos + duration)
@@ -735,8 +737,9 @@ def load_reaper_live_playhead(
     custom_paths: Optional[Sequence[Path]] = None,
     *,
     max_age_sec: Optional[float] = None,
+    since_mtime: Optional[float] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Load the newest REAPER live playhead snapshot, or None if unavailable/stale."""
+    """Load the newest REAPER live playhead snapshot, or None if unavailable/stale/unchanged."""
     candidates = list(custom_paths) if custom_paths is not None else get_reaper_live_playhead_paths()
     existing: List[Tuple[float, Path]] = []
     now = time.time()
@@ -755,11 +758,14 @@ def load_reaper_live_playhead(
         return None
 
     existing.sort(key=lambda pair: pair[0], reverse=True)
-    for _mtime, path in existing:
+    if since_mtime is not None and existing[0][0] <= float(since_mtime):
+        return None
+    for mtime, path in existing:
         try:
             raw = path.read_text(encoding="utf-8-sig")
             data = json.loads(raw)
             if isinstance(data, dict) and ("play_position" in data or "edit_cursor" in data):
+                data["_mtime"] = mtime
                 return data
         except Exception:
             continue
@@ -825,17 +831,20 @@ def resolve_live_playhead_target(
                 src_sec = min(clip.effective_end, clip.effective_start + rel)
                 return (cid, round(src_sec, 4), round(active_timeline_pos, 4))
 
-    # 3. Fallback when preview hasn't rendered yet: use logical timeline entries
-    entries = _build_timeline_entries(project)
-    for entry in entries:
-        clip = entry["clip"]
-        if not clip.is_audio:
+    # 3. Fallback when preview hasn't rendered yet: pure in-memory logical timeline (zero filesystem stat)
+    cursor_sec = 0.0
+    for clip in project.clips:
+        if getattr(clip, "is_soft_cut", False):
             continue
-        ts = float(entry["timeline_start"])
-        te = ts + float(entry["duration"])
+        dur = max(0.0, float(clip.duration(project.narration_wpm)))
+        ts = cursor_sec
+        te = ts + dur
+        cursor_sec = te
+        if not clip.is_audio or dur <= 0.0:
+            continue
         if ts - 0.05 <= active_timeline_pos <= te + 0.05:
-            rel = max(0.0, min(te - ts, active_timeline_pos - ts))
-            src_sec = min(clip.effective_end, float(entry["source_in"]) + rel)
+            rel = max(0.0, min(dur, active_timeline_pos - ts))
+            src_sec = min(clip.effective_end, clip.effective_start + rel)
             return (clip.id, round(src_sec, 4), round(active_timeline_pos, 4))
 
     return None

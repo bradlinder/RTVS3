@@ -60,6 +60,9 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
     def auto_generate_selected_story_excerpt(self):
         ...
 
+    def _flush_story_excerpt_undo(self):
+        ...
+
     def _on_story_excerpt_text_changed(self):
         ...
 

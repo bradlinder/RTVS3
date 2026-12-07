@@ -632,11 +632,25 @@ class ModelManagementMixin:
 
         self._model_install_process = True
         def done(exit_code, stderr, output):
-            self._model_install_error = (
-                (stderr.strip() if stderr else f"Translation model installer exited with code {exit_code}.")
-                if exit_code != 0
-                else None
-            )
+            if not getattr(self, "_model_install_process", False):
+                return
+            if exit_code != 0:
+                self._model_install_error = stderr.strip() if stderr else f"Translation model installer exited with code {exit_code}."
+            else:
+                self._model_install_error = None
+                try:
+                    mod = self._get_translation_plugin_module() if hasattr(self, "_get_translation_plugin_module") else None
+                    check_fn = getattr(mod, "model_is_installed", None) if mod is not None else None
+                    if callable(check_fn):
+                        req_keys = list(request.get("install_keys") or [])
+                        missing_keys = [k for k in req_keys if not check_fn(k)]
+                        if missing_keys:
+                            self._model_install_error = (
+                                "Translation installer exited normally, but model files were not found on disk for: "
+                                + ", ".join(str(k) for k in missing_keys)
+                            )
+                except Exception:
+                    pass
             self._model_install_process = None
             self._model_install_thread_finished()
 

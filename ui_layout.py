@@ -1093,8 +1093,15 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
             self.excerpt_edit.setPlainText(excerpt)
             self.excerpt_edit.blockSignals(False)
 
+    def _flush_story_excerpt_undo(self):
+        """Commit any pending debounced story-excerpt undo snapshot."""
+        before_state = getattr(self, "_excerpt_undo_before_state", None)
+        self._excerpt_undo_before_state = None
+        if before_state is not None and hasattr(self, "_commit_project_state_change") and not getattr(self, "is_restoring_undo", False):
+            self._commit_project_state_change(before_state, "Edit Story Excerpt")
+
     def _on_story_excerpt_text_changed(self):
-        """Synchronize excerpt edits from the inline editor into story metadata."""
+        """Synchronize excerpt edits from the inline editor into story metadata (debounced undo)."""
         if getattr(self, "is_updating_selection", False):
             return
         if not getattr(self, "current_selected_story_indices", None) or len(self.current_selected_story_indices) != 1:
@@ -1106,12 +1113,24 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
             if not hasattr(st, "metadata") or st.metadata is None:
                 st.metadata = {}
             if st.metadata.get("excerpt", "") != txt:
-                before_state = self._capture_project_state() if hasattr(self, "_capture_project_state") else None
+                if (
+                    getattr(self, "_excerpt_undo_before_state", None) is None
+                    and hasattr(self, "_capture_project_state")
+                    and not getattr(self, "is_restoring_undo", False)
+                ):
+                    self._excerpt_undo_before_state = self._capture_project_state()
                 st.metadata["excerpt"] = txt
                 wp_meta = st.metadata.setdefault("wordpress", {})
                 wp_meta["excerpt"] = txt
-                if before_state is not None and hasattr(self, "_commit_project_state_change") and not getattr(self, "is_restoring_undo", False):
-                    self._commit_project_state_change(before_state, "Edit Story Excerpt")
+                timer = getattr(self, "_excerpt_undo_timer", None)
+                if timer is None:
+                    from PySide6.QtCore import QTimer
+                    timer = QTimer(self)
+                    timer.setSingleShot(True)
+                    timer.setInterval(500)
+                    timer.timeout.connect(self._flush_story_excerpt_undo)
+                    self._excerpt_undo_timer = timer
+                timer.start()
                 if hasattr(self, "mark_project_dirty"):
                     self.mark_project_dirty("Story excerpt edited")
                 else:
