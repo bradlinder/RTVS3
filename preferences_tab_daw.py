@@ -6,6 +6,7 @@ DAWs and NLEs (Cockos REAPER, Adobe Audition, Premiere Pro, DaVinci Resolve, etc
 """
 
 import sys
+from pathlib import Path
 from typing import Any, Callable, Dict
 from PySide6.QtWidgets import (
     QWidget,

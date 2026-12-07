@@ -97,6 +97,7 @@ class TranslationWorker(QObject):
         resume_results=None,
         model_variant="standard",
         status_only=False,
+        status_pairs=None,
         parent=None,
         transcript=None,
         variant=None,
@@ -131,6 +132,10 @@ class TranslationWorker(QObject):
             eff_variant = "standard"
         self.model_variant = eff_variant
         self.status_only = status_only
+        if status_pairs is not None:
+            self.status_pairs = list(status_pairs)
+        else:
+            self.status_pairs = [(self.from_code, self.to_code)]
         # Enforce CPU execution for translation to avoid CUDA runtime bloat
         self.translation_device = "cpu"
         self._cancelled = False

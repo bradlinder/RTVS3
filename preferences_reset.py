@@ -504,7 +504,9 @@ class PreferencesResetMixin:
             if "fade_out_spin" in lw and lw["fade_out_spin"]:
                 lw["fade_out_spin"].setValue(1.0)
             if "fade_curve_combo" in lw and lw["fade_curve_combo"]:
-                lw["fade_curve_combo"].setCurrentData("linear")
+                idx_fc = lw["fade_curve_combo"].findData("linear")
+                if idx_fc >= 0:
+                    lw["fade_curve_combo"].setCurrentIndex(idx_fc)
 
         # 8c. External Audio & Video Editors / REAPER Companion
         if "reaper_companion" in selected_set or "external_editors" in selected_set or "daw_wav_clipboard" in selected_set:

@@ -621,6 +621,12 @@ class TranslationMixin:
         proc_env.insert("TOKENIZERS_PARALLELISM", "false")
         proc_env.insert("RTVS_MODELS_DIR", models_dir)
         proc_env.insert("HF_HOME", str(Path(models_dir) / "huggingface"))
+        app_root_dir = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+        py_paths = [str(entry.parent), str(app_root_dir)]
+        existing_pypath = proc_env.value("PYTHONPATH", "")
+        if existing_pypath:
+            py_paths.append(existing_pypath)
+        proc_env.insert("PYTHONPATH", os.pathsep.join(dict.fromkeys(p for p in py_paths if p)))
         for key in ("SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE"):
             val = os.environ.get(key)
             if val:

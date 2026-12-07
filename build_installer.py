@@ -44,7 +44,7 @@ try:
 except ImportError as e:
     print(f"[BUILD] Warning: Could not import prs_shared ({e}), using fallback values")
     APP_DISPLAY_NAME = "Radio & TV Segmenter"
-    PROJECT_VERSION = "3.12.57-beta"
+    PROJECT_VERSION = "3.12.58-beta"
 except Exception as e:
     print(f"[BUILD] Unexpected error importing prs_shared: {type(e).__name__}: {e}")
     raise
@@ -408,10 +408,30 @@ def main() -> None:
                 except Exception:
                     pass
 
-    # Ensure worker & terminology python sources are available for isolated virtual environments
+    # Ensure worker & helper python sources are available for isolated virtual environments (e.g. optional GPU venv)
+    frozen_worker_modules = (
+        "radio_tv_story_segmenter_worker.py",
+        "qt_compat.py",
+        "worker_ipc.py",
+        "worker_asr_engines.py",
+        "worker_diarization_engine.py",
+        "worker_diarization_clustering.py",
+        "worker_clustering.py",
+        "worker_story_engine.py",
+        "sentence_boundaries.py",
+        "transcript_cleaner.py",
+        "story_model.py",
+        "bootstrap.py",
+        "core_utils.py",
+        "prs_shared.py",
+        "terminology.py",
+    )
+    for mod_name in frozen_worker_modules:
+        mod_src = ROOT / mod_name
+        if mod_src.exists():
+            shutil.copy2(mod_src, workers_dir / mod_name)
     worker_py_src = ROOT / "radio_tv_story_segmenter_worker.py"
     if worker_py_src.exists():
-        shutil.copy2(worker_py_src, workers_dir / "radio_tv_story_segmenter_worker.py")
         shutil.copy2(worker_py_src, app_root / "radio_tv_story_segmenter_worker.py")
     terminology_py_src = ROOT / "terminology.py"
     if terminology_py_src.exists():

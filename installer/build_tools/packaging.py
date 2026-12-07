@@ -350,10 +350,17 @@ def package_plugins(
         print(f"[BUILD] Packaging plugin '{plugin_id}' (v{p_ver}) -> {addon_ver_path.name}")
         # Build versioned .rtvs-addon archive (which contains the plugin files)
         with zipfile.ZipFile(addon_ver_path, "w", zipfile.ZIP_DEFLATED) as zf:
+            written_names = set()
             for item in p_dir.rglob("*"):
                 if item.is_file() and "__pycache__" not in item.parts and not item.name.endswith((".pyc", ".pyo", ".pyi", ".rtvs-addon")):
                     rel = item.relative_to(p_dir)
-                    zf.write(item, rel)
+                    arcname = rel.as_posix()
+                    zf.write(item, arcname)
+                    written_names.add(arcname)
+            if plugin_id == "translation":
+                term_src = root_dir / "terminology.py"
+                if term_src.is_file() and "terminology.py" not in written_names:
+                    zf.write(term_src, "terminology.py")
 
         # Mirror as versioned .zip for release downloads (same archive payload)
         shutil.copy2(addon_ver_path, zip_path)

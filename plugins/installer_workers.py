@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
+import sys
 import tempfile
 import urllib.error
 import urllib.request
@@ -16,41 +18,71 @@ from prs_shared import PROJECT_VERSION
 if TYPE_CHECKING:
     from plugins.manager import PluginManager
 
+_ASSET_VERSION_RE = re.compile(r"-v(\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?)(?:\.rtvs-addon|\.zip)$", re.IGNORECASE)
+
+
+def _bundled_plugin_version(plugin_id: str) -> str:
+    """Resolve the actual manifest version of a bundled official plugin (Lazy Catch-Up compatible)."""
+    candidates = [Path(__file__).resolve().parent / plugin_id / "manifest.json"]
+    if getattr(sys, "frozen", False):
+        candidates.insert(0, Path(sys.executable).resolve().parent / "plugins" / plugin_id / "manifest.json")
+    for manifest_path in candidates:
+        if manifest_path.is_file():
+            try:
+                data = json.loads(manifest_path.read_text(encoding="utf-8"))
+                ver = str(data.get("version") or "").strip().lstrip("v")
+                if ver:
+                    return ver
+            except Exception:
+                pass
+    return PROJECT_VERSION
+
+
+def _parse_asset_version(asset_name: str, fallback_tag: str) -> str:
+    """Extract the plugin-specific version embedded in an asset filename, falling back to the release tag."""
+    m = _ASSET_VERSION_RE.search(str(asset_name or ""))
+    if m:
+        return m.group(1)
+    return str(fallback_tag or "").lstrip("v") or PROJECT_VERSION
+
 
 def get_official_plugins_catalog(repo: str) -> List[Dict[str, Any]]:
-    """Returns the base catalog of official plugins for the repository."""
+    """Returns the base catalog of official plugins for the repository using each plugin's manifest version."""
+    yt_ver = _bundled_plugin_version("youtube")
+    wp_ver = _bundled_plugin_version("wordpress")
+    tr_ver = _bundled_plugin_version("translation")
     return [
         {
             "id": "youtube",
             "name": "YouTube Video Publisher",
             "category": "export",
-            "version": PROJECT_VERSION,
+            "version": yt_ver,
             "description": "Publishes broadcast video stories to YouTube with chapter timestamps, frame grabs/custom thumbnails, tags, and assisted YouTube Studio upload.",
             "author": "Radio & TV Segmenter Team",
-            "asset_name": f"rtvs-plugin-youtube-v{PROJECT_VERSION}.rtvs-addon",
-            "download_url": f"https://github.com/{repo}/releases/download/v{PROJECT_VERSION}/rtvs-plugin-youtube-v{PROJECT_VERSION}.rtvs-addon",
+            "asset_name": f"rtvs-plugin-youtube-v{yt_ver}.rtvs-addon",
+            "download_url": f"https://github.com/{repo}/releases/download/v{yt_ver}/rtvs-plugin-youtube-v{yt_ver}.rtvs-addon",
             "fallback_url": f"https://raw.githubusercontent.com/{repo}/main/plugins/youtube.rtvs-addon",
         },
         {
             "id": "wordpress",
             "name": "WordPress Publisher",
             "category": "export",
-            "version": PROJECT_VERSION,
+            "version": wp_ver,
             "description": "Publishes segmented audio/video stories, transcripts, excerpts, and custom featured images directly to WordPress posts via the WP REST API.",
             "author": "Radio & TV Segmenter Team",
-            "asset_name": f"rtvs-plugin-wordpress-v{PROJECT_VERSION}.rtvs-addon",
-            "download_url": f"https://github.com/{repo}/releases/download/v{PROJECT_VERSION}/rtvs-plugin-wordpress-v{PROJECT_VERSION}.rtvs-addon",
+            "asset_name": f"rtvs-plugin-wordpress-v{wp_ver}.rtvs-addon",
+            "download_url": f"https://github.com/{repo}/releases/download/v{wp_ver}/rtvs-plugin-wordpress-v{wp_ver}.rtvs-addon",
             "fallback_url": f"https://raw.githubusercontent.com/{repo}/main/plugins/wordpress.rtvs-addon",
         },
         {
             "id": "translation",
             "name": "Language Translation",
             "category": "ai",
-            "version": PROJECT_VERSION,
+            "version": tr_ver,
             "description": "Provides local multi-language neural machine translation (MarianMT and NLLB models) with synchronized bilingual split-view editing and translated exports.",
             "author": "Radio & TV Segmenter Team",
-            "asset_name": f"rtvs-plugin-translation-v{PROJECT_VERSION}.rtvs-addon",
-            "download_url": f"https://github.com/{repo}/releases/download/v{PROJECT_VERSION}/rtvs-plugin-translation-v{PROJECT_VERSION}.rtvs-addon",
+            "asset_name": f"rtvs-plugin-translation-v{tr_ver}.rtvs-addon",
+            "download_url": f"https://github.com/{repo}/releases/download/v{tr_ver}/rtvs-plugin-translation-v{tr_ver}.rtvs-addon",
             "fallback_url": f"https://raw.githubusercontent.com/{repo}/main/plugins/translation.rtvs-addon",
         },
     ]
@@ -87,17 +119,16 @@ class GitHubPluginsWorker(QThread):
                                 continue
 
                             detected_id = None
-                            detected_ver = tag_ver or PROJECT_VERSION
-
                             for pid in catalog_by_id:
                                 if f"plugin-{pid}" in aname or f"{pid}.rtvs-addon" in aname:
                                     detected_id = pid
                                     break
 
                             if detected_id:
+                                detected_ver = _parse_asset_version(aname, tag_ver)
                                 durl = asset.get("browser_download_url", "")
                                 asize = asset.get("size", 0)
-                                if detected_id not in best_assets or (tag_ver and tag_ver == PROJECT_VERSION):
+                                if detected_id not in best_assets:
                                     best_assets[detected_id] = {
                                         "url": durl,
                                         "size": asize,

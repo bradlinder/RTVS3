@@ -124,9 +124,6 @@ class DiarizationProcessingMixin:
                 self.log_activity("[SPEAKER DETECT] User canceled due to concurrent AI job in another window.")
                 return
 
-        from ai_job_guard import register_active_ai_job
-        register_active_ai_job("Speaker Detection")
-
         expected_speakers = str(getattr(self, "expected_speakers", "auto") or "auto")
         # Interactive speaker estimate: batch processing and multi-stage automated pipelines
         # are deliberately non-interactive and use auto without prompting, while standalone
@@ -195,11 +192,6 @@ class DiarizationProcessingMixin:
                 ],
             }
             self.diarization_finished(result)
-            try:
-                from ai_job_guard import unregister_active_ai_job
-                unregister_active_ai_job()
-            except Exception:
-                pass
             if getattr(self, "pipeline_active", False) and getattr(self, "pipeline_queue", None):
                 QTimer.singleShot(0, self._run_next_selected_processing)
             elif getattr(self, "batch_active", False) and getattr(self, "pipeline_active", False):
@@ -210,6 +202,9 @@ class DiarizationProcessingMixin:
 
         if not self._ensure_runtime_environment_responsive("diarize"):
             return
+
+        from ai_job_guard import register_active_ai_job
+        register_active_ai_job("Speaker Detection")
 
         self.set_tools_actions_enabled(False)
         self.progress.setValue(0)

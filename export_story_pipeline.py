@@ -692,6 +692,11 @@ class ExportStoryPipelineMixin:
             transcripts_out = out
             media_out = out
 
+        prev_exporting = bool(getattr(self, "is_exporting", False))
+        if not prev_exporting:
+            self.export_cancelled = False
+        self.is_exporting = True
+
         created_local_dialog = False
         if progress_dialog is None:
             progress_dialog = QProgressDialog("Preparing export...", "Cancel", 0, 1, self)
@@ -964,6 +969,7 @@ class ExportStoryPipelineMixin:
             QMessageBox.critical(self, "Export Error", str(exc))
             return False
         finally:
+            self.is_exporting = prev_exporting
             if created_local_dialog and progress_dialog is not None:
                 progress_dialog.close()
 

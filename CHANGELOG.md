@@ -2,6 +2,15 @@
 
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
+## v3.12.58-beta
+- **Fixed — Critical Crashes, Data-Loss & Packaged Build Reliability (Audit Wave 1)**:
+  - Fixed a crash when clicking **Browse...** for a custom REAPER `.rpp` save folder in **Preferences → External Audio & Video Editors** while the field is empty, and fixed **Reset Settings → Audio Fades** crashing when resetting the default fade curve.
+  - Preserved inline clip comments and rich-text formatting (bold, italic, underline, highlights) across all Story Builder clip trims, splits, cuts, edge adjustments, padding, and heals.
+  - Fixed canceling the **Detect Speakers** prompt or runtime setup leaving a stuck concurrent-AI-job lock, and fixed canceling a previous export from silently blocking subsequent **Export Full Episode** runs.
+  - Fixed YouTube full-episode export bounds reading the wrong duration attribute (which previously defaulted to a 0-second clip) and fixed Plugins Manager showing false "Update available" prompts for unchanged plugins by reading each plugin's real manifest/release version.
+  - Fixed translation model status checks and post-download verification so missing or incomplete translation model downloads are accurately detected and reported instead of silently passing.
+  - Bundled all required AI worker modules (`qt_compat.py`, `worker_ipc.py`, engine helpers) into packaged desktop installers and bundled `terminology.py` into the translation plugin archive with proper runtime module search paths so frozen builds run transcription, speaker detection, and glossary-protected translation cleanly.
+
 ## v3.12.57-beta
 - **Improved — Updated English & Spanish User Guides**: Updated the REAPER/DAW Integration and Story Builder guides (in both English and Spanish, plus embedded fallbacks) to document the unified **Send to REAPER** dialog, multi-track layouts, companion `.rpp` save locations, versioned re-sends, the 7 bundled REAPER Lua ReaScripts (including dialogue Push/Pull and Live Playhead Sync), the **Open Scripts Folder** button, and snap-friendly side-by-side layout support.
 - **Fixed — Shortcut Scope Collisions Across Dialogs & Story Builder**: Scoped main-window editing, formatting, Find/Replace, Comment, `F2`, and `Esc` shortcuts to `WindowShortcut` instead of `ApplicationShortcut` so they no longer hijack typing inside non-modal dialogs or collide ambiguously with Story Builder's `Esc` handler.

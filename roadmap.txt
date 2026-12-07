@@ -38,11 +38,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: Unified Send to REAPER Dialog, Story Builder RPP Parity, Versioned Re-Send & Open Scripts Folder (`export/rpp_writer.py`, `assembly/exporter.py`, `reaper_send_dialog.py`, `reaper_launcher.py`, `reaper_bridge.py`, `export_dialogs.py`, `diagnostics/reaper_sync_tests.py`) [x] [COMPLETED in v3.12.56-beta]
-   [x] 1.1 Shared `.rpp` Writer, Unified Dialog, Versioned Re-Send & Scripts Folder Shortcut (Completed in v3.12.56-beta): Extracted `export/rpp_writer.py` for shared item/track serialization, brought Story Builder `.rpp` export to full parity (speaker colors, source-time take markers, single/per-speaker track layout, `RTVS3_INCLUDE_NOTES 0`), unified `SendToReaperDialog` with separate defaults/prompt checkboxes, added `build_versioned_rpp_path()` re-send prompt, and added an **Open Scripts Folder** button to the REAPER script installer dialog.
+1. Immediate Predecessor Release: Bilingual EN/ES User Guide Refresh & Shortcut Scope Hardening (`docs/guides/reaper_and_daw_integration.md`, `docs/guides/es/reaper_and_daw_integration.md`, `docs/guides/story_builder_workflow.md`, `docs/guides/es/story_builder_workflow.md`, `embedded_guides.py`, `shortcuts/manager.py`) [x] [COMPLETED in v3.12.57-beta]
+   [x] 1.1 EN/ES Documentation Sync & `WindowShortcut` Scoping (Completed in v3.12.57-beta): Updated EN & ES REAPER and Story Builder guides (and synced `embedded_guides.py`) for all `v3.12.47`–`v3.12.56` features, and scoped main-window formatting/find/replace/comment/`F2`/`Esc` actions to `WindowShortcut`.
 
-2. Active Release: Bilingual EN/ES User Guide Refresh & Shortcut Scope Hardening (`docs/guides/reaper_and_daw_integration.md`, `docs/guides/es/reaper_and_daw_integration.md`, `docs/guides/story_builder_workflow.md`, `docs/guides/es/story_builder_workflow.md`, `embedded_guides.py`, `shortcuts/manager.py`) [x] [COMPLETED in v3.12.57-beta]
-   [x] 2.1 EN/ES Documentation Sync & `WindowShortcut` Scoping (Completed in v3.12.57-beta): Updated EN & ES REAPER and Story Builder guides (and synced `embedded_guides.py`) for all `v3.12.47`–`v3.12.56` features, and scoped main-window formatting/find/replace/comment/`F2`/`Esc` actions to `WindowShortcut` (`P1-10`).
+2. Active Release: Audit Wave 1 — P0 Crash, Data-Loss & Frozen Packaging Hotfixes (`preferences_tab_daw.py`, `preferences_reset.py`, `build_installer.py`, `gpu_acceleration.py`, `assembly/script_formatting.py`, `assembly/trim_engine.py`, `diarization_processing.py`, `export_story_pipeline.py`, `plugins/youtube/export_destination.py`, `plugins/installer_workers.py`, `installer/build_tools/packaging.py`, `translation.py`, `plugins/translation/worker.py`, `model_management.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.58-beta]
+   [x] 2.1 Wave 1 P0 Hotfixes & Regression Suite (Completed in v3.12.58-beta): Fixed all 11 P0 findings from the v3.12.57-beta Deep Audit — DAW `Path` import crash, fade-curve reset `setCurrentData` crash, frozen worker module bundling & `PYTHONPATH`, Story Builder trim/split/cut/heal comment & rich-text formatting preservation, diarization cancel AI-lock leak, `export_full_episode()` stale cancel flag & `is_exporting` lifecycle, YouTube full-episode `duration` bounds, Lazy Catch-Up plugin version catalog/update detection, `terminology.py` translation `.rtvs-addon` bundling, `TranslationWorker.status_pairs` init, and post-download translation model verification — backed by automated regressions for all 11 items.
 
 4. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
    [ ] 4.1 Social Reel Plugin Architecture & Manifest (`plugins/social_reel/plugin.py`, `plugins/social_reel/manifest.json`, `plugins/social_reel/export_destination.py`)
@@ -69,19 +69,15 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: UNIFIED SEND TO REAPER DIALOG, STORY BUILDER RPP PARITY, VERSIONED RE-SEND & OPEN SCRIPTS FOLDER:
-- Purpose: Unify Send to REAPER across Standard View and Story Builder via shared `export/rpp_writer.py` (speaker colors, take markers, track layouts, notes guard), split defaults/prompt checkboxes, support versioned `.rpp` re-sends (`_per_speaker`, `_v2`), and add an Open Scripts Folder button on script install.
-- Target Release: v3.12.56-beta (Completed)
-- Technical References: `export/rpp_writer.py`, `assembly/exporter.py`, `reaper_send_dialog.py`, `reaper_launcher.py`, `reaper_bridge.py`, `export_dialogs.py`, `diagnostics/reaper_sync_tests.py`.
-
-2. ACTIVE RELEASE: BILINGUAL EN/ES USER GUIDE REFRESH & SHORTCUT SCOPE HARDENING:
-- Purpose: Bring EN & ES REAPER and Story Builder user guides (and embedded fallbacks) up to date with `v3.12.47`–`v3.12.56` features and fix main-window `ApplicationShortcut` scope collisions (`P1-10`).
+1. IMMEDIATE PREDECESSOR RELEASE: BILINGUAL EN/ES USER GUIDE REFRESH & SHORTCUT SCOPE HARDENING:
+- Purpose: Bring EN & ES REAPER and Story Builder user guides (and embedded fallbacks) up to date with `v3.12.47`–`v3.12.56` features and fix main-window `ApplicationShortcut` scope collisions.
 - Target Release: v3.12.57-beta (Completed)
 - Technical References: `docs/guides/reaper_and_daw_integration.md`, `docs/guides/es/reaper_and_daw_integration.md`, `docs/guides/story_builder_workflow.md`, `docs/guides/es/story_builder_workflow.md`, `embedded_guides.py`, `shortcuts/manager.py`.
-- Architectural & Safety Boundaries:
-  * **Scoped Editorial Sync Only (No Mix Overwrites):** RTVS only owns and syncs the spoken dialogue editorial timeline (`source_file`, `source_in`, `source_out`, `timeline_pos`, `rtvs_clip_id`); REAPER retains full ownership of music beds, SFX tracks, FX chains, sends/busses, volume/pan envelopes, and custom crossfade shapes.
-  * **Graceful Divergence Handling:** Items that are glued, rendered, time-stretched, or pitch-shifted inside REAPER are detected and flagged cleanly rather than silently corrupting word-level transcript alignment.
-  * **Zero Native Extension Lock-In:** Relies strictly on standard REAPER CLI invocation (`.rpp` launch / new tab), bundled Lua ReaScripts, and RTVS's existing sidecar JSON IPC folder.
+
+2. ACTIVE RELEASE: AUDIT WAVE 1 — P0 CRASH, DATA-LOSS & FROZEN PACKAGING HOTFIXES:
+- Purpose: Eliminate all 11 P0 crashes, annotation data-loss paths, state-lock leaks, plugin version false-updates, and frozen installer/plugin packaging gaps identified in the v3.12.57-beta Deep Performance & Reliability Audit.
+- Target Release: v3.12.58-beta (Completed)
+- Technical References: `preferences_tab_daw.py`, `preferences_reset.py`, `build_installer.py`, `gpu_acceleration.py`, `assembly/script_formatting.py`, `assembly/trim_engine.py`, `diarization_processing.py`, `export_story_pipeline.py`, `plugins/youtube/export_destination.py`, `plugins/installer_workers.py`, `installer/build_tools/packaging.py`, `translation.py`, `plugins/translation/worker.py`, `model_management.py`, `diagnostics/audit_coverage_tests.py`.
 
 4. OPTIONAL FUTURE MILESTONE: SOCIAL REEL & SHORT VIDEO EXPORT PLUGIN:
 - Purpose: Vertical 9:16 video renderer with animated audiograms, platform safe-zone margin enforcement, and burned-in subtitles for social platforms.

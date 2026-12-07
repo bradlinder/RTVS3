@@ -425,11 +425,18 @@ def bump_all(new_version: str, dry_run: bool = False, plugins: list[str] | None 
         import zipfile
         for pdir in repackage_dirs:
             files = [f for f in pdir.iterdir() if f.is_file() and f.suffix != ".rtvs-addon" and not f.name.startswith(".")]
+            extra_files: list[Path] = []
+            if pdir.name == "translation":
+                term_src = ROOT_DIR / "terminology.py"
+                if term_src.is_file():
+                    extra_files.append(term_src)
             for dst in (ROOT_DIR / "plugins" / f"{pdir.name}.rtvs-addon", pdir / f"{pdir.name}.rtvs-addon"):
                 if dst.exists():
                     with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zf:
                         for f in files:
                             zf.write(f, f.name)
+                        for ef in extra_files:
+                            zf.write(ef, ef.name)
                     print(f"  [x] repackaged {dst.relative_to(ROOT_DIR)}")
 
     # Synchronize roadmap.txt Section 2

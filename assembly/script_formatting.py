@@ -317,6 +317,137 @@ def build_comments_panel_items(
     return items
 
 
+def preserve_clip_annotations(
+    clip: Any,
+    new_text: str,
+    *,
+    char_offset: Optional[int] = None,
+    keep_unanchored_comments: bool = True,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Preserve and remap range-anchored comments and formatting spans across trim/split/pad edits."""
+    orig_comments = list(getattr(clip, "comments", None) or [])
+    orig_formatting = list(getattr(clip, "formatting", None) or [])
+    if not orig_comments and not orig_formatting:
+        return [], []
+
+    orig_text = str(getattr(clip, "text", "") or "")
+    target_text = str(new_text or "")
+    new_len = len(target_text)
+
+    # Determine shift from orig_text coordinates -> target_text coordinates:
+    # target_idx = orig_idx + shift
+    if char_offset is not None:
+        shift = -int(char_offset)
+    elif target_text == orig_text:
+        shift = 0
+    elif target_text and orig_text and target_text in orig_text:
+        shift = -orig_text.find(target_text)
+    elif orig_text and target_text and orig_text in target_text:
+        shift = target_text.find(orig_text)
+    else:
+        shift = 0
+
+    remapped_fmt: List[Dict[str, Any]] = []
+    for sp in orig_formatting:
+        if not isinstance(sp, dict):
+            continue
+        try:
+            s = int(sp.get("start", 0)) + shift
+            e = int(sp.get("end", s)) + shift
+        except (TypeError, ValueError):
+            continue
+        s_clamped = max(0, min(new_len, s))
+        e_clamped = max(0, min(new_len, e))
+        if e_clamped > s_clamped:
+            remapped_fmt.append(
+                {
+                    "start": s_clamped,
+                    "end": e_clamped,
+                    "bold": bool(sp.get("bold", False)),
+                    "italic": bool(sp.get("italic", False)),
+                    "underline": bool(sp.get("underline", False)),
+                    "highlight": sanitize_highlight_name(sp.get("highlight")),
+                }
+            )
+    final_fmt = normalize_format_spans(remapped_fmt, text_len=new_len)
+
+    remapped_comments: List[Dict[str, Any]] = []
+    for raw in normalize_clip_comments(orig_comments):
+        sc = int(raw.get("start_char", 0))
+        ec = int(raw.get("end_char", sc))
+        if ec <= sc:
+            if keep_unanchored_comments:
+                remapped_comments.append(dict(raw))
+            continue
+        ns = sc + shift
+        ne = ec + shift
+        if ne <= 0 or ns >= new_len:
+            continue
+        c_copy = dict(raw)
+        c_copy["start_char"] = max(0, min(new_len, ns))
+        c_copy["end_char"] = max(c_copy["start_char"], min(new_len, ne))
+        remapped_comments.append(c_copy)
+
+    return remapped_comments, final_fmt
+
+
+def merge_clip_annotations(
+    left: Any,
+    right: Any,
+    merged_text: str,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Combine and shift comments and formatting spans when healing two contiguous split clips."""
+    left_text = str(getattr(left, "text", "") or "")
+    right_text = str(getattr(right, "text", "") or "")
+    target_text = str(merged_text or "")
+    new_len = len(target_text)
+
+    if left_text and right_text:
+        r_offset = len(left_text) + 1
+        found_r = target_text.find(right_text, max(0, len(left_text) - 1))
+        if found_r >= 0:
+            r_offset = found_r
+    else:
+        r_offset = 0
+
+    merged_fmt: List[Dict[str, Any]] = []
+    for sp in list(getattr(left, "formatting", None) or []):
+        if isinstance(sp, dict):
+            merged_fmt.append(dict(sp))
+    for sp in list(getattr(right, "formatting", None) or []):
+        if not isinstance(sp, dict):
+            continue
+        try:
+            s = int(sp.get("start", 0)) + r_offset
+            e = int(sp.get("end", s)) + r_offset
+        except (TypeError, ValueError):
+            continue
+        sp_copy = dict(sp)
+        sp_copy["start"] = s
+        sp_copy["end"] = e
+        merged_fmt.append(sp_copy)
+    final_fmt = normalize_format_spans(merged_fmt, text_len=new_len)
+
+    merged_comments: List[Dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for cmt in normalize_clip_comments(getattr(left, "comments", None) or []):
+        seen_ids.add(cmt["id"])
+        merged_comments.append(dict(cmt))
+    for cmt in normalize_clip_comments(getattr(right, "comments", None) or []):
+        if cmt["id"] in seen_ids:
+            continue
+        c_copy = dict(cmt)
+        sc = int(c_copy.get("start_char", 0))
+        ec = int(c_copy.get("end_char", sc))
+        if ec > sc:
+            c_copy["start_char"] = max(0, min(new_len, sc + r_offset))
+            c_copy["end_char"] = max(c_copy["start_char"], min(new_len, ec + r_offset))
+        seen_ids.add(c_copy["id"])
+        merged_comments.append(c_copy)
+
+    return merged_comments, final_fmt
+
+
 __all__ = [
     "VALID_HIGHLIGHT_COLORS",
     "HIGHLIGHT_PALETTE",
@@ -327,4 +458,6 @@ __all__ = [
     "new_comment_id",
     "normalize_clip_comments",
     "build_comments_panel_items",
+    "preserve_clip_annotations",
+    "merge_clip_annotations",
 ]

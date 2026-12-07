@@ -639,18 +639,15 @@ class ModelManagementMixin:
             else:
                 self._model_install_error = None
                 try:
-                    mod = self._get_translation_plugin_module() if hasattr(self, "_get_translation_plugin_module") else None
-                    check_fn = getattr(mod, "model_is_installed", None) if mod is not None else None
-                    if callable(check_fn):
-                        req_keys = list(request.get("install_keys") or [])
-                        missing_keys = [k for k in req_keys if not check_fn(k)]
-                        if missing_keys:
-                            self._model_install_error = (
-                                "Translation installer exited normally, but model files were not found on disk for: "
-                                + ", ".join(str(k) for k in missing_keys)
-                            )
-                except Exception:
-                    pass
+                    worker_cls = _translation_worker_class()
+                    check_fn = getattr(worker_cls, "model_is_installed", None)
+                    if callable(check_fn) and not check_fn(from_code, to_code, variant):
+                        self._model_install_error = (
+                            f"Translation installer exited normally, but model files were not found on disk for "
+                            f"OPUS-MT-{variant} ({from_code} -> {to_code})."
+                        )
+                except Exception as exc:
+                    self._model_install_error = f"Translation model verification failed: {exc}"
             self._model_install_process = None
             self._model_install_thread_finished()
 

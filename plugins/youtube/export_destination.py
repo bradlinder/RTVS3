@@ -372,7 +372,9 @@ class YouTubeExportTabWidget(QWidget):
         elif scope == "all_stories" and stories:
             return float(min(getattr(s, "start", 0.0) for s in stories)), float(max(getattr(s, "end", 0.0) for s in stories))
 
-        dur = float(getattr(self.main_window, "total_duration", 0.0) or 0.0)
+        dur = float(getattr(self.main_window, "duration", 0.0) or 0.0)
+        if dur <= 0.0 and stories:
+            dur = float(max(getattr(s, "end", 0.0) for s in stories))
         return 0.0, dur
 
     def _on_yt_thumb_mode_changed(self):

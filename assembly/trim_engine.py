@@ -118,6 +118,12 @@ def trim_or_split_clip_by_word_indices(
         new_pad_in = clip.pad_in if first_i == 0 else 0.0
         new_pad_out = clip.pad_out if last_i == total_words - 1 else 0.0
         new_id = clip.id if (len(runs) == 1 and run_pos == 0) else _new_id()
+        from .script_formatting import preserve_clip_annotations
+
+        sub_text = " ".join(w["word"] for w in sub_words)
+        sub_comments, sub_fmt = preserve_clip_annotations(
+            clip, sub_text, keep_unanchored_comments=(run_pos == 0)
+        )
         out_clips.append(
             AssemblyClip(
                 id=new_id,
@@ -129,12 +135,14 @@ def trim_or_split_clip_by_word_indices(
                 start=new_start,
                 end=new_end,
                 speaker=clip.speaker,
-                text=" ".join(w["word"] for w in sub_words),
+                text=sub_text,
                 words=sub_words,
                 track_role=clip.track_role,
                 pad_in=new_pad_in,
                 pad_out=new_pad_out,
                 notes=clip.notes,
+                comments=sub_comments,
+                formatting=sub_fmt,
             )
         )
     return out_clips
@@ -469,10 +477,13 @@ def cut_time_range_from_clips(
             cut_ov = max(0.0, min(we, src_cut_e) - max(ws, src_cut_s))
             return (cut_ov / dur) < 0.80 and ws < src_cut_s + 0.02
 
+        from .script_formatting import preserve_clip_annotations
+
         # Head trim (including tiny <0.15s edge slivers)
         if src_cut_s <= eff_s + 0.15:
             kept = [dict(w) for w in words if _word_kept_for_head(w)]
             txt = " ".join(w["word"] for w in kept).strip() if kept else clip.text
+            c_cmts, c_fmt = preserve_clip_annotations(clip, txt)
             out.append(
                 AssemblyClip(
                     id=_new_id(),
@@ -490,6 +501,8 @@ def cut_time_range_from_clips(
                     pad_in=0.0,
                     pad_out=0.0,
                     notes=clip.notes,
+                    comments=c_cmts,
+                    formatting=c_fmt,
                 )
             )
             continue
@@ -498,6 +511,7 @@ def cut_time_range_from_clips(
         if src_cut_e >= eff_e - 0.15:
             kept = [dict(w) for w in words if _word_kept_for_tail(w)]
             txt = " ".join(w["word"] for w in kept).strip() if kept else clip.text
+            c_cmts, c_fmt = preserve_clip_annotations(clip, txt, char_offset=0)
             out.append(
                 AssemblyClip(
                     id=_new_id(),
@@ -515,6 +529,8 @@ def cut_time_range_from_clips(
                     pad_in=0.0,
                     pad_out=0.0,
                     notes=clip.notes,
+                    comments=c_cmts,
+                    formatting=c_fmt,
                 )
             )
             continue
@@ -524,6 +540,8 @@ def cut_time_range_from_clips(
         right_words = [dict(w) for w in words if _word_kept_for_head(w)]
         left_txt = " ".join(w["word"] for w in left_words).strip() if left_words else "[audio]"
         right_txt = " ".join(w["word"] for w in right_words).strip() if right_words else "[audio]"
+        l_cmts, l_fmt = preserve_clip_annotations(clip, left_txt, char_offset=0, keep_unanchored_comments=True)
+        r_cmts, r_fmt = preserve_clip_annotations(clip, right_txt, keep_unanchored_comments=False)
 
         out.append(
             AssemblyClip(
@@ -542,6 +560,8 @@ def cut_time_range_from_clips(
                 pad_in=0.0,
                 pad_out=0.0,
                 notes=clip.notes,
+                comments=l_cmts,
+                formatting=l_fmt,
             )
         )
         out.append(
@@ -561,6 +581,8 @@ def cut_time_range_from_clips(
                 pad_in=0.0,
                 pad_out=0.0,
                 notes=clip.notes,
+                comments=r_cmts,
+                formatting=r_fmt,
             )
         )
 
@@ -628,6 +650,9 @@ def extend_or_trim_clip_edge(
             new_words = kept
             new_text = " ".join(w["word"] for w in kept)
 
+    from .script_formatting import preserve_clip_annotations
+
+    new_cmts, new_fmt = preserve_clip_annotations(clip, new_text)
     return AssemblyClip(
         id=_new_id(),
         clip_type=CLIP_TYPE_AUDIO,
@@ -644,6 +669,8 @@ def extend_or_trim_clip_edge(
         pad_in=0.0,
         pad_out=0.0,
         notes=clip.notes,
+        comments=new_cmts,
+        formatting=new_fmt,
     )
 
 
@@ -694,6 +721,9 @@ def apply_trim_padding_to_clip(
             new_words = kept
             new_text = " ".join(w["word"] for w in kept)
 
+    from .script_formatting import preserve_clip_annotations
+
+    new_cmts, new_fmt = preserve_clip_annotations(clip, new_text)
     return AssemblyClip(
         id=_new_id(),
         clip_type=CLIP_TYPE_AUDIO,
@@ -710,6 +740,8 @@ def apply_trim_padding_to_clip(
         pad_in=0.0,
         pad_out=0.0,
         notes=clip.notes,
+        comments=new_cmts,
+        formatting=new_fmt,
     )
 
 
@@ -760,8 +792,12 @@ def split_clip_at_timeline_time(
             else:
                 right_words.append(dict(w))
 
+        from .script_formatting import preserve_clip_annotations
+
         left_txt = " ".join(w["word"] for w in left_words).strip() if left_words else "[audio]"
         right_txt = " ".join(w["word"] for w in right_words).strip() if right_words else "[audio]"
+        l_cmts, l_fmt = preserve_clip_annotations(clip, left_txt, char_offset=0, keep_unanchored_comments=True)
+        r_cmts, r_fmt = preserve_clip_annotations(clip, right_txt, keep_unanchored_comments=False)
 
         out.append(
             AssemblyClip(
@@ -780,6 +816,8 @@ def split_clip_at_timeline_time(
                 pad_in=0.0,
                 pad_out=0.0,
                 notes=clip.notes,
+                comments=l_cmts,
+                formatting=l_fmt,
             )
         )
         out.append(
@@ -799,6 +837,8 @@ def split_clip_at_timeline_time(
                 pad_in=0.0,
                 pad_out=0.0,
                 notes=clip.notes,
+                comments=r_cmts,
+                formatting=r_fmt,
             )
         )
         did_split = True
@@ -905,6 +945,9 @@ def heal_split_between_clips(
     if not merged_text:
         merged_text = f"{left.text} {right.text}".strip()
 
+    from .script_formatting import merge_clip_annotations
+
+    m_cmts, m_fmt = merge_clip_annotations(left, right, merged_text)
     merged = AssemblyClip(
         id=_new_id(),
         clip_type=CLIP_TYPE_AUDIO,
@@ -921,5 +964,7 @@ def heal_split_between_clips(
         pad_in=0.0,
         pad_out=0.0,
         notes=left.notes or right.notes,
+        comments=m_cmts,
+        formatting=m_fmt,
     )
     return clip_list[:left_idx] + [merged] + clip_list[right_idx + 1 :]

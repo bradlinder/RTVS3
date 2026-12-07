@@ -103,6 +103,15 @@ class GpuAccelerationMixin:
             return None
 
         env_overrides = {}
+        worker_paths = [str(worker_script.parent)]
+        if getattr(sys, "frozen", False):
+            app_root_dir = str(Path(sys.executable).resolve().parent)
+            if app_root_dir not in worker_paths:
+                worker_paths.append(app_root_dir)
+        existing_pypath = os.environ.get("PYTHONPATH", "").strip()
+        if existing_pypath:
+            worker_paths.append(existing_pypath)
+        env_overrides["PYTHONPATH"] = os.pathsep.join(worker_paths)
         if self.is_gpu_transcription_enabled():
             env_overrides["PRS_WHISPER_DEVICE"] = "cuda"
             env_overrides["PRS_WHISPER_COMPUTE_TYPE"] = "float16"
