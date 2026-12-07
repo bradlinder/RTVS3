@@ -253,9 +253,8 @@ class Plugin(BasePlugin):
         return redownload_youtube_source_dialog(self.app, source_meta, parent=parent or self.app)
 
     def get_export_actions(self) -> List[tuple[str, Callable]]:
-        return [
-            ("Publish to YouTube...", self.open_publish_dialog),
-        ]
+        # YouTube publishing is exposed in the Unified Export Dialog (File -> Export & Publish...).
+        return []
 
     def get_preferences_widget(self, parent=None) -> Any:
         from plugins.youtube.yt_import_dialog import open_yt_dlp_updater_dialog

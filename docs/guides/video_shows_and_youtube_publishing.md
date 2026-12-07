@@ -32,7 +32,7 @@ Uploading multi-gigabyte video files directly to a WordPress server can quickly 
 3. Review segments on the timeline: zoom in up to 300x, drag boundaries, and adjust audio fades.
 
 ### Step 3: Open Unified Export to WordPress
-Press **Ctrl+E** (**File > Export...**) and select the **WordPress Draft Post** radio button from the **Export Destination** bar at the top. Choose **Export Scope > Custom Selection** if you want to check **Full Episode** and/or any specific subset of segments from the **Items to Export:** sidebar.
+Press **Ctrl+E** (**File > Export & Publish...**) and select the **WordPress Draft Post** radio button from the **Export Destination** bar at the top. Choose **Export Scope > Custom Selection** if you want to check **Full Episode** and/or any specific subset of segments from the **Items to Export:** sidebar.
 
 ### Step 4: Configure the "Media" Tab
 Select a segment (or your full episode) from the left-hand **Posts to Export:** list (or **Items to Export:** sidebar under **Custom Selection**), then switch to the **Media** tab (Tab 3):

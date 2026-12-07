@@ -730,6 +730,7 @@ class DiagnosticSpeakerCleanupTestsMixin:
             file_items = submenus_by_path.get("File", [])
             file_open_items = submenus_by_path.get("File -> Open", [])
             file_more_export_items = submenus_by_path.get("File -> More Export & Share", [])
+            edit_items = submenus_by_path.get("Edit", [])
             view_items = submenus_by_path.get("View", [])
             transcript_items = submenus_by_path.get("View -> Transcript", [])
             tools_items = submenus_by_path.get("Tools", [])
@@ -741,11 +742,18 @@ class DiagnosticSpeakerCleanupTestsMixin:
             for req_open in ("Media File...", "Project...", "Document..."):
                 if req_open not in file_open_items:
                     raise AssertionError(f"{req_open!r} missing from File -> Open submenu: {file_open_items}")
+            if "Export & Publish..." not in file_items:
+                raise AssertionError(f"'Export & Publish...' missing from File menu: {file_items}")
             if "Send to REAPER" not in file_items:
                 raise AssertionError(f"'Send to REAPER' missing from File menu: {file_items}")
+            if "Find..." not in edit_items or "Replace..." not in edit_items:
+                raise AssertionError(f"'Find...' and 'Replace...' expected in Edit menu: {edit_items}")
             for req_exp in ("Export Project Archive (.zip)...", "Copy YouTube Chapters to Clipboard"):
                 if req_exp not in file_more_export_items:
                     raise AssertionError(f"{req_exp!r} missing from File -> More Export & Share: {file_more_export_items}")
+            for redundant_exp in ("Publish to WordPress...", "Publish to YouTube...", "Load Existing WordPress Episode..."):
+                if redundant_exp in file_more_export_items:
+                    raise AssertionError(f"Redundant plugin entry {redundant_exp!r} should not appear in File -> More Export & Share: {file_more_export_items}")
 
             if "Backup & Restore..." in file_items or "Backup & Restore Settings..." in file_items:
                 raise AssertionError(f"Backup & Restore should not appear in File menu: {file_items}")

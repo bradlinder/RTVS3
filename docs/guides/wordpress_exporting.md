@@ -44,12 +44,12 @@ You can save your WordPress credentials in preferences so you only need to enter
 When starting a backfill project from an older episode—or after segmenting a new broadcast—you can begin in two ways:
 
 - **Starting a Backfill Project from the File Menu (`File > Open > From Existing WordPress Post...`)**:
-  1. Go to **File > Open > From Existing WordPress Post...** (also available under **File > More Export & Share**). For already-uploaded YouTube video shows, choose **File > Open > From YouTube Video...** (**Ctrl+Alt+Y**), which also supports linking an existing WordPress post for Update Mode.
+  1. Go to **File > Open > From Existing WordPress Post...**. For already-uploaded YouTube video shows, choose **File > Open > From YouTube Video...** (**Ctrl+Alt+Y**), which also supports linking an existing WordPress post for Update Mode.
   2. Paste an existing WordPress episode URL or a direct `.mp3` URL and click **Fetch Info** to preview its Post ID, original publication date, and detected MP3 enclosure.
   3. Choose whether to **Download and load MP3 from WordPress episode / URL** (stored in the **Managed Remote Media Cache** with an automatic size limit and 1-click project re-download) or **Use local audio file from computer** (`Browse...`), then click **Load Episode**. RTVS3 loads the audio and pre-configures your project in **Update Existing Episode & Backfill Stories** mode with the episode's original date, title, authors, categories, and preserved excerpt.
   4. After exporting to WordPress, cached remote downloads are marked as exported so older exported files are cleaned up first if the cache fills up, and the completion dialog offers an optional **Free Cached Media** button if you want to reclaim disk space immediately.
-- **Opening the WordPress Export Panel (`Ctrl+E` / `File > Export...`)**:
-  1. Press **Ctrl+E** (or go to **File > Export...**).
+- **Opening the WordPress Export Panel (`Ctrl+E` / `File > Export & Publish...`)**:
+  1. Press **Ctrl+E** (or go to **File > Export & Publish...**).
   2. In the **Export Destination** bar at the top, select **WordPress Draft Post**.
 
 ![WordPress Content Tab](../images/wordpress_export_content_tab.png)

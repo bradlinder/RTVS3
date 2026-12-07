@@ -56,16 +56,9 @@ class Plugin(BasePlugin):
         return download_wp_episode_audio(post_info, main_window=self.app)
 
     def get_export_actions(self) -> List[tuple[str, Callable]]:
-        def _open_export():
-            if hasattr(self.app, "open_unified_export_dialog"):
-                self.app.open_unified_export_dialog(initial_dest="wordpress")
-            else:
-                self.open_publish_dialog(parent=self.app)
-
-        return [
-            ("Publish to WordPress...", _open_export),
-            ("Load Existing WordPress Episode...", self.open_load_existing_episode_dialog),
-        ]
+        # WordPress publishing is exposed in the Unified Export Dialog (File -> Export & Publish...),
+        # and importing existing WordPress posts lives under File -> Open -> From Existing WordPress Post...
+        return []
 
     def open_load_existing_episode_dialog(self) -> None:
         from plugins.wordpress.episode_updater import prompt_load_existing_wp_episode_dialog

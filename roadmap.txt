@@ -41,8 +41,8 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 1. Immediate Predecessor Release: Streamlined File Menu Consolidation & "Send to REAPER" Naming (`ui_menus.py`, `assembly/canvas_widget.py`, `export_dialogs.py`, `shortcuts/schema.py`, `ui_i18n.py`, `docs/guides/`) [x] [COMPLETED in v3.12.44-beta]
    [x] 1.1 Flattened `File > Open` & `File > More Export & Share` Submenus + "Send to REAPER" Rename: Consolidated media, project, document, and dynamic YouTube/WordPress remote openers under `File > Open`, grouped archive/YouTube-chapters/plugin exports under `File > More Export & Share`, renamed "Open in REAPER" to "Send to REAPER" across menus, Story Builder, shortcuts, bilingual UI/guides, and updated menu layout diagnostics.
 
-2. Active Release: Streamlined Tools & Help Menu Consolidation + Bilingual Guide Sync (`ui_menus.py`, `ui_i18n.py`, `diagnostic_speaker_cleanup_tests.py`, `docs/guides/`, `embedded_guides.py`) [x] [COMPLETED in v3.12.45-beta]
-   [x] 2.1 `Tools > Media & Cache Maintenance` & `Help > Diagnostics & Logs` Submenus + EN/ES Guide Audit: Grouped occasional rebuild/cache utilities into `Tools > Media & Cache Maintenance` (15 → 11 entries) and diagnostic/log/benchmark tools into `Help > Diagnostics & Logs` (8 → 6 entries), added Spanish UI translations, fixed submenu ampersand normalization in menu diagnostics, and audited/synchronized all 14 EN/ES user guides and `embedded_guides.py`.
+2. Active Release: Streamlined Menu Consolidation & Bilingual Guide Sync (`ui_menus.py`, `plugins/wordpress/plugin.py`, `plugins/youtube/plugin.py`, `ui_i18n.py`, `diagnostic_speaker_cleanup_tests.py`, `docs/guides/`, `embedded_guides.py`) [x] [COMPLETED in v3.12.45-beta]
+   [x] 2.1 Menu Redundancy Cleanup (`File`, `Edit`, `Tools`, `Help`) + EN/ES Guide Audit: Renamed `File > Export...` to `File > Export & Publish...`, removed redundant WordPress/YouTube plugin entries (`Publish to WordPress...`, `Publish to YouTube...`, duplicate `Load Existing WordPress Episode...`) from `File > More Export & Share`, renamed `Edit > Find and Replace...` to `Edit > Find...`, grouped maintenance utilities into `Tools > Media & Cache Maintenance` (15 → 11) and diagnostics into `Help > Diagnostics & Logs` (8 → 6), added Spanish UI translations, fixed submenu ampersand normalization in menu diagnostics, and synchronized all 14 EN/ES user guides and `embedded_guides.py`.
 
 3. Active Series (Next): Tight REAPER Workflow Integration & Scoped Round-Trip Sync (`reaper_bridge.py`, `reaper_launcher.py`, `assembly/exporter.py`, `export/timeline.py`, `assembly/canvas_widget.py`, `ui_menus.py`, `preferences_dialog.py`) [-] [IN-PROGRESS]
    [x] 3.1 One-Click "Send to REAPER" Export & Launch (`reaper_launcher.py`, `reaper_bridge.py`, `assembly/exporter.py`, `export/timeline.py`, `assembly/canvas_widget.py`, `ui_menus.py`, `preferences_tab_daw.py`) (Completed in v3.12.43-beta; refined in v3.12.44-beta)
@@ -84,10 +84,10 @@ DETAILED MILESTONE SPECIFICATIONS
 - Target Release: v3.12.44-beta (Completed)
 - Technical References: `ui_menus.py`, `assembly/canvas_widget.py`, `export_dialogs.py`, `shortcuts/schema.py`, `ui_i18n.py`, `diagnostic_speaker_cleanup_tests.py`, `docs/guides/`.
 
-2. ACTIVE RELEASE: STREAMLINED TOOLS & HELP MENU CONSOLIDATION + BILINGUAL GUIDE SYNC:
-- Purpose: Shorten the Tools menu (15 → 11 entries) via `Tools > Media & Cache Maintenance` and the Help menu (8 → 6 entries) via `Help > Diagnostics & Logs`, keep everyday workflows and `Manage Plugins & Add-ons...` one click away, and synchronize all 14 English and Spanish user guides with the latest menu structure and shortcuts.
+2. ACTIVE RELEASE: STREAMLINED MENU CONSOLIDATION & BILINGUAL GUIDE SYNC:
+- Purpose: Eliminate redundant plugin export entries (`Publish to WordPress...`, `Publish to YouTube...`, duplicate `Load Existing WordPress Episode...`) in favor of `File > Export & Publish...`, pair `Edit > Find...` cleanly with `Replace...`, shorten Tools (15 → 11) via `Tools > Media & Cache Maintenance` and Help (8 → 6) via `Help > Diagnostics & Logs`, and synchronize all 14 English and Spanish user guides.
 - Target Release: v3.12.45-beta (Completed)
-- Technical References: `ui_menus.py`, `ui_i18n.py`, `diagnostic_speaker_cleanup_tests.py`, `docs/guides/`, `embedded_guides.py`.
+- Technical References: `ui_menus.py`, `plugins/wordpress/plugin.py`, `plugins/youtube/plugin.py`, `ui_i18n.py`, `diagnostic_speaker_cleanup_tests.py`, `docs/guides/`, `embedded_guides.py`.
 
 3. ACTIVE SERIES (NEXT): TIGHT REAPER WORKFLOW INTEGRATION & SCOPED ROUND-TRIP SYNC:
 - Purpose: Make moving between RTVS (Story Builder and Standard View) and REAPER feel seamless without building a native C++ REAPER plugin or risking mix-state conflicts.

@@ -37,7 +37,7 @@ RTVS3 utiliza las **Contraseñas de aplicación (Application Passwords)** integr
 
 ## 3. Dos modos de flujo de trabajo: Nuevo episodio vs. Actualizar episodio existente
 
-Abre el Centro de exportación unificado (**Archivo > Exportar...** o `Ctrl+E`) y selecciona el destino **WordPress Draft Post** (o **Publicar en WordPress**).
+Abre el Centro de exportación unificado (**Archivo > Exportar y publicar...** o `Ctrl+E`) y selecciona el destino **WordPress Draft Post** (o **Publicar en WordPress**).
 
 1. **Crear nuevo episodio y notas** (predeterminado):
    - Publica nuevas entradas para el **Episodio completo** y/o cada segmento seleccionado.

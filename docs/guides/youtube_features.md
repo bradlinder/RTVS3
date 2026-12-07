@@ -31,7 +31,7 @@ RTVS3 guarantees all three rules are satisfied automatically.
 5. Click **Save**. YouTube will automatically draw chapter markers on your video scrub bar.
 
 #### Method B: Unified Export Center (.txt File)
-1. Press **Ctrl+E** (or go to **File > Export...**).
+1. Press **Ctrl+E** (or go to **File > Export & Publish...**).
 2. Select **Local Files (Media & Transcripts)** at the top.
 3. Check **Tracklist / YouTube Chapters (.txt)** under document exports.
 4. Click **Export Selected Formats** to save the formatted chapter file to disk.
@@ -42,7 +42,7 @@ RTVS3 guarantees all three rules are satisfied automatically.
 
 When publishing articles about individual segments of a show, you can embed the main YouTube video so that it starts and stops at the exact moment of each segment:
 
-1. In RTVS3, open **File > Export...** (**Ctrl+E**) and select **WordPress Draft Post**.
+1. In RTVS3, open **File > Export & Publish...** (**Ctrl+E**) and select **WordPress Draft Post**.
 2. Choose your scope (use **Custom Selection** to toggle **Full Episode** and/or individual segments in the **Items to Export:** sidebar), select a post, and click the **Media** tab (Tab 3).
 3. In the **YouTube Video Link** field, paste your YouTube video URL (projects imported from YouTube pre-fill this automatically and inherit the timestamped embed onto every segment—including newly detected segments—whenever **Apply this YouTube URL to the full episode and all stories** is checked):
    - Supports standard watch URLs (`https://www.youtube.com/watch?v=...`)
@@ -63,7 +63,7 @@ When publishing articles about individual segments of a show, you can embed the 
 
 The **YouTube Video Publisher** plugin uses a **Zero-Auth Assisted Upload** workflow that requires no Google OAuth client secrets or cloud API tokens:
 1. Optional: Configure default privacy, category, and embed preferences under **Settings > Preferences... > YouTube** (**Ctrl+P**).
-2. Go to **File > Export...** (**Ctrl+E**) and select **YouTube Video Publisher** in the **Export Destination** bar (or launch from **File > More Export & Share**). Use **Export Scope > Custom Selection** to pick **Full Episode** and/or specific segments directly from the checkable **Items to Export:** sidebar.
+2. Go to **File > Export & Publish...** (**Ctrl+E**) and select **YouTube Video Publisher** in the **Export Destination** bar. Use **Export Scope > Custom Selection** to pick **Full Episode** and/or specific segments directly from the checkable **Items to Export:** sidebar.
 3. Set your video title, description (auto-populated with YouTube chapter markers), tags, privacy status (*Public*, *Unlisted*, or *Private*), and thumbnail.
 4. Click export to package your local MP4/thumbnail/`.srt` deliverables, copy the formatted video metadata and chapter markers to the clipboard, and open YouTube Studio in your browser for quick drag-and-drop upload.
 

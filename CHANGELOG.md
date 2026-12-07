@@ -3,8 +3,8 @@
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
 ## v3.12.45-beta
-- **Improved — Streamlined Tools & Help Menus**: Grouped occasional rebuild and cache cleanup utilities (**Regenerate Waveform**, **Regenerate Video Thumbnails**, **Clear Temporary Cache...**, and **Manage Cached Remote Media...**) into a **Tools → Media & Cache Maintenance** submenu, and grouped diagnostic utilities (**Open Diagnostic Log Folder**, **Run Diagnostic Test Bench...**, and **Run Feature & Performance Benchmark...**) into a **Help → Diagnostics & Logs** submenu while keeping everyday actions one click away.
-- **Improved — Updated English & Spanish User Guides**: Audited all built-in English and Spanish guides to match the latest **File**, **View**, **Tools**, and **Help** menu paths and keyboard shortcuts.
+- **Improved — Streamlined File, Edit, Tools & Help Menus**: Renamed **File → Export...** to **File → Export & Publish...** and removed the redundant **Publish to WordPress...**, **Publish to YouTube...**, and duplicate **Load Existing WordPress Episode...** entries from **File → More Export & Share**; renamed **Edit → Find and Replace...** to **Edit → Find...** to pair cleanly with **Replace...**; grouped rebuild and cache cleanup utilities into **Tools → Media & Cache Maintenance**; and grouped diagnostic utilities into **Help → Diagnostics & Logs**.
+- **Improved — Updated English & Spanish User Guides**: Audited all built-in English and Spanish guides to match the latest **File**, **Edit**, **View**, **Tools**, and **Help** menu paths and keyboard shortcuts.
 
 ## v3.12.44-beta
 - **Improved — Streamlined File Menu**: Grouped media, project, document, and remote episode openers (YouTube, WordPress, and archived source re-download) into a single **File → Open** submenu and moved secondary archive, chapter-copy, and plugin export actions into **File → More Export & Share**, making the File menu shorter and easier to scan.

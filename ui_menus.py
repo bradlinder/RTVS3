@@ -495,7 +495,7 @@ class UiMenusMixin:
         file_menu.addSeparator()
 
         # 3. Export & Publishing
-        export_act = QAction("&Export...", self)
+        export_act = QAction("&Export && Publish...", self)
         export_act.setShortcut(platform_seq("Ctrl+E"))
         export_act.triggered.connect(
             lambda: (
@@ -581,7 +581,7 @@ class UiMenusMixin:
 
         edit_menu.addSeparator()
 
-        find_act = QAction("&Find and Replace...", self)
+        find_act = QAction("&Find...", self)
         find_act.setShortcut(QKeySequence.Find)
         find_act.triggered.connect(self._trigger_find)
         self.find_action = find_act

@@ -18,11 +18,11 @@ Esta guía recorre de principio a fin el flujo de trabajo recomendado para emiso
 ## 2. Paso a paso: Publicación coordinada en YouTube y WordPress
 
 ### Paso 1: Sube el programa completo a YouTube (o prepáralo en modo No listado / Programado)
-- Si aún no subiste el video a YouTube, usa el destino **YouTube Video Publisher** dentro de **Archivo > Exportar...** (`Ctrl+E`) para generar el archivo `.mp4`, los subtítulos `.srt`/`.vtt` y copiar los **Capítulos de YouTube** al portapapeles.
+- Si aún no subiste el video a YouTube, usa el destino **YouTube Video Publisher** dentro de **Archivo > Exportar y publicar...** (`Ctrl+E`) para generar el archivo `.mp4`, los subtítulos `.srt`/`.vtt` y copiar los **Capítulos de YouTube** al portapapeles.
 - Sube el video completo a YouTube Studio (puede estar como **No listado** o **Programado** mientras preparas las entradas en WordPress) y copia su enlace de YouTube.
 
 ### Paso 2: Abre el Centro de exportación unificado en destino WordPress
-1. Presiona **Ctrl+E** (o ve a **Archivo > Exportar...**) y elige **WordPress Draft Post**.
+1. Presiona **Ctrl+E** (o ve a **Archivo > Exportar y publicar...**) y elige **WordPress Draft Post**.
 2. En **Alcance de exportación**, selecciona **Episodio completo y todos los segmentos** (o **Selección personalizada** si solo publicarás ciertas notas).
 
 ### Paso 3: Vincula la URL de YouTube y configura la pestaña Medios

@@ -1,6 +1,6 @@
 # Guía de formatos de exportación e integración con DAW
 
-Radio & TV Segmenter ofrece un **Centro de exportación unificado** (`Ctrl+E` o `Archivo > Exportar...`) compatible con cortes de audio para emisión, informes y guiones en documentos, líneas de tiempo para estaciones de trabajo de audio digital (DAW) y formatos de intercambio para editores de video.
+Radio & TV Segmenter ofrece un **Centro de exportación unificado** (`Ctrl+E` o `Archivo > Exportar y publicar...`) compatible con cortes de audio para emisión, informes y guiones en documentos, líneas de tiempo para estaciones de trabajo de audio digital (DAW) y formatos de intercambio para editores de video.
 
 ![Cuadro de diálogo de exportación unificado](../../images/unified_export_dialog.png)
 
