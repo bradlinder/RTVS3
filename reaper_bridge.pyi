@@ -57,6 +57,9 @@ def get_default_reaper_scripts_dir() -> Path:
 def get_bundled_lua_scripts() -> Dict[str, Path]:
     ...
 
+def resolve_reaper_scripts_target_dir(selected_dir: Path) -> Path:
+    ...
+
 def install_reaper_scripts_to_resource_path(parent_widget: Any=..., target_dir: Optional[Path]=...) -> Tuple[bool, str, List[Path]]:
     ...
 

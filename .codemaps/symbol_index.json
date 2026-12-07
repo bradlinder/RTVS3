@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-07 22:38:43",
+  "generated_at": "2026-12-07 18:05:48",
   "total_files": 253,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 782,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.58-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.59-beta",
       "exports": null,
       "classes": [
         {
@@ -1871,7 +1871,7 @@
     },
     "assembly/exporter.py": {
       "path": "assembly/exporter.py",
-      "lines": 730,
+      "lines": 758,
       "summary": "assembly/exporter.py \u2014 Headless Story Builder Multi-Track DAW, Rough-Cut Audio & Script Exporter.",
       "exports": null,
       "classes": [],
@@ -1936,42 +1936,42 @@
           "name": "export_assembly_reaper_rpp",
           "sig": "export_assembly_reaper_rpp(project, output_path, *, base_dir, embed_clip_ids, include_notes, color_items, include_markers, marker_style, track_layout)",
           "start_line": 315,
-          "end_line": 448,
+          "end_line": 476,
           "doc": "Export a non-destructive REAPER `.rpp` using the shared `export.rpp_writer` emitter."
         },
         {
           "name": "export_assembly_edl",
           "sig": "export_assembly_edl(project, output_path, *, base_dir)",
-          "start_line": 454,
-          "end_line": 491,
+          "start_line": 482,
+          "end_line": 519,
           "doc": "Export a CMX 3600 `.edl` referencing full original source media."
         },
         {
           "name": "export_assembly_fcpxml",
           "sig": "export_assembly_fcpxml(project, output_path, *, base_dir)",
-          "start_line": 497,
-          "end_line": 574,
+          "start_line": 525,
+          "end_line": 602,
           "doc": "Export a non-destructive multi-track FCPXML 1.9 timeline grouped by Track Role."
         },
         {
           "name": "format_broadcast_script_lines",
           "sig": "format_broadcast_script_lines(project, base_dir)",
-          "start_line": 580,
-          "end_line": 603,
+          "start_line": 608,
+          "end_line": 631,
           "doc": "Build clean broadcast script lines for printable DOCX/PDF/TXT export."
         },
         {
           "name": "export_assembly_script_docx",
           "sig": "export_assembly_script_docx(project, output_path, *, base_dir)",
-          "start_line": 606,
-          "end_line": 681,
+          "start_line": 634,
+          "end_line": 709,
           "doc": "Export a formatted printable broadcast script `.docx` with emphasis formatting and native Word comments."
         },
         {
           "name": "export_assembly_script_pdf",
           "sig": "export_assembly_script_pdf(project, output_path, *, base_dir)",
-          "start_line": 684,
-          "end_line": 730,
+          "start_line": 712,
+          "end_line": 758,
           "doc": "Export a formatted printable broadcast script `.pdf` preserving emphasis formatting and producer notes."
         }
       ]
@@ -2578,23 +2578,23 @@
     },
     "assembly/reaper_sync.py": {
       "path": "assembly/reaper_sync.py",
-      "lines": 851,
+      "lines": 860,
       "summary": "assembly/reaper_sync.py \u2014 Headless Scoped Editorial Round-Trip Sync for REAPER.",
       "exports": null,
       "classes": [
         {
           "name": "DivergenceWarning",
           "bases": [],
-          "start_line": 56,
-          "end_line": 64,
+          "start_line": 58,
+          "end_line": 66,
           "doc": "Describes a REAPER dialogue item that diverged from raw source alignment.",
           "methods": []
         },
         {
           "name": "EditorialReconcileResult",
           "bases": [],
-          "start_line": 68,
-          "end_line": 80,
+          "start_line": 70,
+          "end_line": 82,
           "doc": "Structured outcome of reconciling a REAPER editorial pull into Story Builder.",
           "methods": []
         }
@@ -2603,106 +2603,106 @@
         {
           "name": "get_reaper_editorial_push_paths",
           "sig": "get_reaper_editorial_push_paths()",
-          "start_line": 83,
-          "end_line": 96,
+          "start_line": 85,
+          "end_line": 98,
           "doc": "Return primary AppData and temp fallback IPC paths for RTVS -> REAPER dialogue push."
         },
         {
           "name": "get_reaper_editorial_pull_paths",
           "sig": "get_reaper_editorial_pull_paths()",
-          "start_line": 99,
-          "end_line": 112,
+          "start_line": 101,
+          "end_line": 114,
           "doc": "Return primary AppData and temp fallback IPC paths for REAPER -> RTVS editorial pull."
         },
         {
           "name": "build_dialogue_push_payload",
           "sig": "build_dialogue_push_payload(project, *, base_dir, project_path)",
-          "start_line": 115,
-          "end_line": 174,
+          "start_line": 117,
+          "end_line": 176,
           "doc": "Build a scoped dialogue-only JSON push payload for REAPER Lua ReaScript sync."
         },
         {
           "name": "write_dialogue_push_payload",
           "sig": "write_dialogue_push_payload(project, *, base_dir, project_path, custom_paths)",
-          "start_line": 177,
-          "end_line": 202,
+          "start_line": 179,
+          "end_line": 204,
           "doc": "Atomically write the scoped dialogue push payload to the REAPER IPC folder."
         },
         {
           "name": "load_editorial_pull_payload",
           "sig": "load_editorial_pull_payload(custom_paths)",
-          "start_line": 205,
-          "end_line": 237,
+          "start_line": 207,
+          "end_line": 239,
           "doc": "Load the newest valid REAPER -> RTVS editorial pull JSON payload from disk."
         },
         {
           "name": "_detect_item_divergences",
           "sig": "_detect_item_divergences(raw_item, orig_clip, base_dir)",
-          "start_line": 240,
-          "end_line": 298,
+          "start_line": 242,
+          "end_line": 300,
           "doc": "Detect REAPER edits that break 1:1 raw source timestamp alignment."
         },
         {
           "name": "_recover_transcript_for_range",
           "sig": "_recover_transcript_for_range(orig_clip, source_project_path, new_start, new_end, *, project_cache)",
-          "start_line": 301,
-          "end_line": 356,
+          "start_line": 303,
+          "end_line": 358,
           "doc": "Re-sync spoken text and word timestamps to `[new_start, new_end]` in source time."
         },
         {
           "name": "_count_reordered_ids",
           "sig": "_count_reordered_ids(original_order, new_order)",
-          "start_line": 359,
-          "end_line": 372,
+          "start_line": 361,
+          "end_line": 374,
           "doc": "Count surviving clip IDs whose relative sequence changed vs. original_order."
         },
         {
           "name": "_format_divergence_note",
           "sig": "_format_divergence_note(reasons)",
-          "start_line": 375,
-          "end_line": 383,
+          "start_line": 377,
+          "end_line": 385,
           "doc": ""
         },
         {
           "name": "reconcile_reaper_editorial_pull",
           "sig": "reconcile_reaper_editorial_pull(project, pull_payload, *, base_dir, silence_gap_threshold_sec)",
-          "start_line": 386,
-          "end_line": 659,
+          "start_line": 388,
+          "end_line": 668,
           "doc": "Reconcile a scoped REAPER editorial pull into a new Story Builder clip list."
         },
         {
           "name": "get_reaper_live_playhead_paths",
           "sig": "get_reaper_live_playhead_paths()",
-          "start_line": 666,
-          "end_line": 679,
+          "start_line": 675,
+          "end_line": 688,
           "doc": "Return IPC paths for REAPER -> RTVS live playhead/selection snapshots."
         },
         {
           "name": "get_reaper_seek_command_paths",
           "sig": "get_reaper_seek_command_paths()",
-          "start_line": 682,
-          "end_line": 695,
+          "start_line": 691,
+          "end_line": 704,
           "doc": "Return IPC paths for RTVS -> REAPER edit-cursor seek commands."
         },
         {
           "name": "write_reaper_seek_command",
           "sig": "write_reaper_seek_command(timeline_pos, *, clip_id, source_sec, seq, custom_paths)",
-          "start_line": 698,
-          "end_line": 733,
+          "start_line": 707,
+          "end_line": 742,
           "doc": "Atomically emit a read-only cursor seek command from RTVS to REAPER."
         },
         {
           "name": "load_reaper_live_playhead",
           "sig": "load_reaper_live_playhead(custom_paths, *, max_age_sec, since_mtime)",
-          "start_line": 736,
-          "end_line": 772,
+          "start_line": 745,
+          "end_line": 781,
           "doc": "Load the newest REAPER live playhead snapshot, or None if unavailable/stale/unchanged."
         },
         {
           "name": "resolve_live_playhead_target",
           "sig": "resolve_live_playhead_target(project, playhead_payload, preview_offsets)",
-          "start_line": 775,
-          "end_line": 850,
+          "start_line": 784,
+          "end_line": 859,
           "doc": "Map a REAPER live playhead payload to `(clip_id, source_sec, timeline_sec)` without mutating state."
         }
       ]
@@ -5801,7 +5801,7 @@
     },
     "comment_widgets.py": {
       "path": "comment_widgets.py",
-      "lines": 365,
+      "lines": 368,
       "summary": "comment_widgets.py - Range-Anchored Comments Panel & Comment Editor Widgets",
       "exports": null,
       "classes": [
@@ -5896,7 +5896,7 @@
             "QWidget"
           ],
           "start_line": 224,
-          "end_line": 365,
+          "end_line": 368,
           "doc": "Collapsible docked Comments Sidebar / Pane sitting beside the transcript view.",
           "methods": [
             {
@@ -5931,7 +5931,7 @@
               "name": "highlight_segment",
               "sig": "highlight_segment(self, target_seg_idx)",
               "start_line": 354,
-              "end_line": 365,
+              "end_line": 368,
               "doc": "Visually flash/highlight a specific comment card."
             }
           ]
@@ -9056,7 +9056,7 @@
     },
     "export_dialogs.py": {
       "path": "export_dialogs.py",
-      "lines": 676,
+      "lines": 672,
       "summary": "Radio & TV Story Segmenter \u2014 Export Dialogs & Scope Selection Interface.",
       "exports": null,
       "classes": [
@@ -9064,7 +9064,7 @@
           "name": "ExportDialogsMixin",
           "bases": [],
           "start_line": 53,
-          "end_line": 676,
+          "end_line": 672,
           "doc": "Provides dialog launchers, format selectors, and destination routing for MainWindow.",
           "methods": [
             {
@@ -9106,14 +9106,14 @@
               "name": "_dispatch_unified_export_result",
               "sig": "_dispatch_unified_export_result(self, result)",
               "start_line": 358,
-              "end_line": 523,
+              "end_line": 519,
               "doc": "Execute the selected export operation after UnifiedExportDialog is accepted."
             },
             {
               "name": "_choose_export_formats",
               "sig": "_choose_export_formats(self, title, allow_media)",
-              "start_line": 525,
-              "end_line": 676,
+              "start_line": 521,
+              "end_line": 672,
               "doc": "Modal dialog to choose formats and transcript options for classic export flows."
             }
           ]
@@ -9131,7 +9131,7 @@
     },
     "export_documents.py": {
       "path": "export_documents.py",
-      "lines": 814,
+      "lines": 817,
       "summary": "Radio & TV Story Segmenter \u2014 Document, Transcript & Timeline Interchange Exporter.",
       "exports": null,
       "classes": [
@@ -9139,7 +9139,7 @@
           "name": "ExportDocumentsMixin",
           "bases": [],
           "start_line": 49,
-          "end_line": 814,
+          "end_line": 817,
           "doc": "Provides document formatting, subtitle generation, and DAW interchange exports.",
           "methods": [
             {
@@ -9272,7 +9272,7 @@
               "name": "export_timeline_interchange",
               "sig": "export_timeline_interchange(self, formats, base, options, directory, scope, is_custom_location)",
               "start_line": 612,
-              "end_line": 814,
+              "end_line": 817,
               "doc": "Export multi-platform timeline and DAW interchange project files."
             }
           ]
@@ -9282,7 +9282,7 @@
     },
     "export_media_clipper.py": {
       "path": "export_media_clipper.py",
-      "lines": 428,
+      "lines": 434,
       "summary": "Radio & TV Story Segmenter \u2014 Media Clipper & Audio Track Renderer.",
       "exports": null,
       "classes": [
@@ -9290,7 +9290,7 @@
           "name": "ExportMediaClipperMixin",
           "bases": [],
           "start_line": 26,
-          "end_line": 428,
+          "end_line": 434,
           "doc": "Provides audio/video track rendering, story clip extraction, and YouTube media handling.",
           "methods": [
             {
@@ -9309,30 +9309,30 @@
             },
             {
               "name": "extract_media",
-              "sig": "extract_media(self, start, end, output_file, fade_in, fade_out, cancel_check)",
+              "sig": "extract_media(self, start, end, output_file, fade_in, fade_out, fade_curve, apply_fades, cancel_check)",
               "start_line": 97,
-              "end_line": 124,
+              "end_line": 130,
               "doc": "Export a media range using the same container/format as the imported file,"
             },
             {
               "name": "extract_audio",
               "sig": "extract_audio(self, start, end, output_file)",
-              "start_line": 126,
-              "end_line": 132,
+              "start_line": 132,
+              "end_line": 138,
               "doc": "Backward-compatible helper for older project/export code."
             },
             {
               "name": "_generate_broadcast_slate_thumbnail",
               "sig": "_generate_broadcast_slate_thumbnail(self, title, output_path)",
-              "start_line": 134,
-              "end_line": 168,
+              "start_line": 140,
+              "end_line": 174,
               "doc": "Render a clean 1280x720 dark broadcast slate image for audio-only YouTube exports."
             },
             {
               "name": "_handle_youtube_export_result",
               "sig": "_handle_youtube_export_result(self, result)",
-              "start_line": 170,
-              "end_line": 428,
+              "start_line": 176,
+              "end_line": 434,
               "doc": ""
             }
           ]
@@ -9342,7 +9342,7 @@
     },
     "export_story_pipeline.py": {
       "path": "export_story_pipeline.py",
-      "lines": 1009,
+      "lines": 1018,
       "summary": "Radio & TV Story Segmenter \u2014 Story & Full Episode Export Pipeline.",
       "exports": null,
       "classes": [
@@ -9350,7 +9350,7 @@
           "name": "ExportStoryPipelineMixin",
           "bases": [],
           "start_line": 36,
-          "end_line": 1009,
+          "end_line": 1018,
           "doc": "Provides story batch export and full episode export orchestration.",
           "methods": [
             {
@@ -9364,56 +9364,56 @@
               "name": "_do_export_story_files",
               "sig": "_do_export_story_files(self, stories_with_indices, formats, base, options, directory, start_idx, total_batch, is_custom_location, export_daw)",
               "start_line": 73,
-              "end_line": 352,
+              "end_line": 361,
               "doc": ""
             },
             {
               "name": "_export_daw_interchange_files",
               "sig": "_export_daw_interchange_files(self, formats, stories, base, transcripts_out, audio_file, options, default_track, default_scope)",
-              "start_line": 354,
-              "end_line": 416,
+              "start_line": 363,
+              "end_line": 425,
               "doc": ""
             },
             {
               "name": "export_selected_stories",
               "sig": "export_selected_stories(self, custom_formats, custom_base, custom_options, directory, is_custom_location)",
-              "start_line": 418,
-              "end_line": 483,
+              "start_line": 427,
+              "end_line": 492,
               "doc": ""
             },
             {
               "name": "export_all_stories",
               "sig": "export_all_stories(self, custom_formats, custom_base, custom_options, directory, is_custom_location)",
-              "start_line": 485,
-              "end_line": 546,
+              "start_line": 494,
+              "end_line": 555,
               "doc": ""
             },
             {
               "name": "export_full_and_all_stories",
               "sig": "export_full_and_all_stories(self, custom_formats, custom_base, custom_options, directory, is_custom_location, story_indices)",
-              "start_line": 548,
-              "end_line": 641,
+              "start_line": 557,
+              "end_line": 650,
               "doc": ""
             },
             {
               "name": "export_full_episode",
               "sig": "export_full_episode(self, custom_formats, custom_base, custom_options, directory, show_completion, progress_dialog, progress_value, is_custom_location)",
-              "start_line": 643,
-              "end_line": 974,
+              "start_line": 652,
+              "end_line": 983,
               "doc": ""
             },
             {
               "name": "perform_stories_export",
               "sig": "perform_stories_export(self, target_stories, custom_formats, custom_base, custom_options, directory, show_completion, is_custom_location)",
-              "start_line": 976,
-              "end_line": 1003,
+              "start_line": 985,
+              "end_line": 1012,
               "doc": ""
             },
             {
               "name": "export_youtube_manual_package",
               "sig": "export_youtube_manual_package(self, export_data)",
-              "start_line": 1005,
-              "end_line": 1009,
+              "start_line": 1014,
+              "end_line": 1018,
               "doc": "Render and package zero-auth manual YouTube export (MP4, thumbnail, SRT, metadata .txt)."
             }
           ]
@@ -14080,7 +14080,7 @@
     },
     "plugins/wordpress/wp_publish_dialog.py": {
       "path": "plugins/wordpress/wp_publish_dialog.py",
-      "lines": 583,
+      "lines": 585,
       "summary": "WordPress single-story publish dialog with featured image and notice options.",
       "exports": [
         "WordPressPublishDialog"
@@ -14092,7 +14092,7 @@
             "QDialog"
           ],
           "start_line": 46,
-          "end_line": 577,
+          "end_line": 579,
           "doc": "Publish a story or project to WordPress with featured image selection.",
           "methods": [
             {
@@ -14183,28 +14183,28 @@
               "name": "on_publish_finished",
               "sig": "on_publish_finished(self, success, msg, post_data)",
               "start_line": 505,
-              "end_line": 538,
+              "end_line": 540,
               "doc": ""
             },
             {
               "name": "_cleanup_workers",
               "sig": "_cleanup_workers(self)",
-              "start_line": 540,
-              "end_line": 569,
+              "start_line": 542,
+              "end_line": 571,
               "doc": ""
             },
             {
               "name": "reject",
               "sig": "reject(self)",
-              "start_line": 571,
-              "end_line": 573,
+              "start_line": 573,
+              "end_line": 575,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 575,
-              "end_line": 577,
+              "start_line": 577,
+              "end_line": 579,
               "doc": ""
             }
           ]
@@ -14214,7 +14214,7 @@
     },
     "plugins/wordpress/wp_tab_widget.py": {
       "path": "plugins/wordpress/wp_tab_widget.py",
-      "lines": 1052,
+      "lines": 1060,
       "summary": "WordPress export tab configuration widget and preview controller.",
       "exports": null,
       "classes": [
@@ -14224,7 +14224,7 @@
             "QWidget"
           ],
           "start_line": 43,
-          "end_line": 1051,
+          "end_line": 1059,
           "doc": "Configuration and preview panel for WordPress Draft Posts.",
           "methods": [
             {
@@ -14441,245 +14441,245 @@
               "name": "save_all_posts_to_project",
               "sig": "save_all_posts_to_project(self)",
               "start_line": 484,
-              "end_line": 509,
+              "end_line": 517,
               "doc": "Persist all post metadata and export options back into stories and project_metadata."
             },
             {
               "name": "get_sidebar_decorations",
               "sig": "get_sidebar_decorations(self)",
-              "start_line": 511,
-              "end_line": 513,
+              "start_line": 519,
+              "end_line": 521,
               "doc": ""
             },
             {
               "name": "_notify_export_sidebar_decorations",
               "sig": "_notify_export_sidebar_decorations(self)",
-              "start_line": 515,
-              "end_line": 520,
+              "start_line": 523,
+              "end_line": 528,
               "doc": ""
             },
             {
               "name": "_update_post_list_item_label",
               "sig": "_update_post_list_item_label(self, idx)",
-              "start_line": 522,
-              "end_line": 532,
+              "start_line": 530,
+              "end_line": 540,
               "doc": ""
             },
             {
               "name": "_on_wp_post_selection_changed",
               "sig": "_on_wp_post_selection_changed(self, row)",
-              "start_line": 534,
-              "end_line": 537,
+              "start_line": 542,
+              "end_line": 545,
               "doc": ""
             },
             {
               "name": "_get_editor_checked_authors",
               "sig": "_get_editor_checked_authors(self)",
-              "start_line": 539,
-              "end_line": 547,
+              "start_line": 547,
+              "end_line": 555,
               "doc": ""
             },
             {
               "name": "_set_editor_checked_authors",
               "sig": "_set_editor_checked_authors(self, author_ids, author_term_ids)",
-              "start_line": 549,
-              "end_line": 556,
+              "start_line": 557,
+              "end_line": 564,
               "doc": ""
             },
             {
               "name": "_get_editor_checked_categories",
               "sig": "_get_editor_checked_categories(self)",
-              "start_line": 558,
-              "end_line": 566,
+              "start_line": 566,
+              "end_line": 574,
               "doc": ""
             },
             {
               "name": "_set_editor_checked_categories",
               "sig": "_set_editor_checked_categories(self, cat_ids)",
-              "start_line": 568,
-              "end_line": 576,
+              "start_line": 576,
+              "end_line": 584,
               "doc": ""
             },
             {
               "name": "_get_wp_post_bounds",
               "sig": "_get_wp_post_bounds(self, post_index)",
-              "start_line": 578,
-              "end_line": 587,
+              "start_line": 586,
+              "end_line": 595,
               "doc": ""
             },
             {
               "name": "_sync_wp_slider_to_pos",
               "sig": "_sync_wp_slider_to_pos(self, pos)",
-              "start_line": 589,
-              "end_line": 599,
+              "start_line": 597,
+              "end_line": 607,
               "doc": ""
             },
             {
               "name": "_on_wp_slider_value_changed",
               "sig": "_on_wp_slider_value_changed(self, val)",
-              "start_line": 601,
-              "end_line": 610,
+              "start_line": 609,
+              "end_line": 618,
               "doc": ""
             },
             {
               "name": "_on_wp_scrub_timer_timeout",
               "sig": "_on_wp_scrub_timer_timeout(self)",
-              "start_line": 612,
-              "end_line": 630,
+              "start_line": 620,
+              "end_line": 638,
               "doc": ""
             },
             {
               "name": "_on_wp_frame_captured_async",
               "sig": "_on_wp_frame_captured_async(self, gen, idx, pos, out_path, ok)",
-              "start_line": 632,
-              "end_line": 646,
+              "start_line": 640,
+              "end_line": 654,
               "doc": ""
             },
             {
               "name": "_on_wp_step",
               "sig": "_on_wp_step(self, delta_secs)",
-              "start_line": 648,
-              "end_line": 656,
+              "start_line": 656,
+              "end_line": 664,
               "doc": ""
             },
             {
               "name": "_on_wp_sync_playhead",
               "sig": "_on_wp_sync_playhead(self)",
-              "start_line": 658,
-              "end_line": 665,
+              "start_line": 666,
+              "end_line": 673,
               "doc": ""
             },
             {
               "name": "_load_post_editor_state",
               "sig": "_load_post_editor_state(self, index)",
-              "start_line": 667,
-              "end_line": 701,
+              "start_line": 675,
+              "end_line": 709,
               "doc": ""
             },
             {
               "name": "_on_wp_thumb_mode_changed",
               "sig": "_on_wp_thumb_mode_changed(self)",
-              "start_line": 703,
-              "end_line": 704,
+              "start_line": 711,
+              "end_line": 712,
               "doc": ""
             },
             {
               "name": "_on_wp_thumb_meta_changed",
               "sig": "_on_wp_thumb_meta_changed(self)",
-              "start_line": 706,
-              "end_line": 713,
+              "start_line": 714,
+              "end_line": 721,
               "doc": ""
             },
             {
               "name": "_capture_wp_frame",
               "sig": "_capture_wp_frame(self, pos, user_initiated)",
-              "start_line": 715,
-              "end_line": 754,
+              "start_line": 723,
+              "end_line": 762,
               "doc": ""
             },
             {
               "name": "_on_wp_browse_thumb",
               "sig": "_on_wp_browse_thumb(self)",
-              "start_line": 756,
-              "end_line": 778,
+              "start_line": 764,
+              "end_line": 786,
               "doc": ""
             },
             {
               "name": "_cleanup_temp_files",
               "sig": "_cleanup_temp_files(self)",
-              "start_line": 780,
-              "end_line": 789,
+              "start_line": 788,
+              "end_line": 797,
               "doc": "Purge temporary frame grabs and preview images."
             },
             {
               "name": "_detach_running_worker",
               "sig": "_detach_running_worker(self, worker)",
-              "start_line": 791,
-              "end_line": 808,
+              "start_line": 799,
+              "end_line": 816,
               "doc": "Keep a still-running QThread alive after widget teardown until OS exit."
             },
             {
               "name": "_stop_bg_worker",
               "sig": "_stop_bg_worker(self, attr, wait_ms)",
-              "start_line": 810,
-              "end_line": 832,
+              "start_line": 818,
+              "end_line": 840,
               "doc": ""
             },
             {
               "name": "cleanup",
               "sig": "cleanup(self)",
-              "start_line": 834,
-              "end_line": 865,
+              "start_line": 842,
+              "end_line": 873,
               "doc": "Stop timers, background thumbnail/metadata workers, and clean up temp files."
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 867,
-              "end_line": 869,
+              "start_line": 875,
+              "end_line": 877,
               "doc": ""
             },
             {
               "name": "select_full_episode",
               "sig": "select_full_episode(self)",
-              "start_line": 871,
-              "end_line": 880,
+              "start_line": 879,
+              "end_line": 888,
               "doc": ""
             },
             {
               "name": "select_story_index",
               "sig": "select_story_index(self, story_idx)",
-              "start_line": 882,
-              "end_line": 891,
+              "start_line": 890,
+              "end_line": 899,
               "doc": ""
             },
             {
               "name": "rebuild_post_items",
               "sig": "rebuild_post_items(self, scope)",
-              "start_line": 893,
-              "end_line": 965,
+              "start_line": 901,
+              "end_line": 973,
               "doc": ""
             },
             {
               "name": "_apply_wp_metadata_lists",
               "sig": "_apply_wp_metadata_lists(self, categories, authors, podcast_feeds)",
-              "start_line": 967,
-              "end_line": 969,
+              "start_line": 975,
+              "end_line": 977,
               "doc": ""
             },
             {
               "name": "_start_wp_metadata_fetch",
               "sig": "_start_wp_metadata_fetch(self, client, test_conn, feeds_only, notify)",
-              "start_line": 971,
-              "end_line": 1010,
+              "start_line": 979,
+              "end_line": 1018,
               "doc": ""
             },
             {
               "name": "_populate_wp_export_metadata",
               "sig": "_populate_wp_export_metadata(self, force_refresh)",
-              "start_line": 1012,
-              "end_line": 1032,
+              "start_line": 1020,
+              "end_line": 1040,
               "doc": ""
             },
             {
               "name": "_prompt_wp_credentials",
               "sig": "_prompt_wp_credentials(self, title, message)",
-              "start_line": 1034,
-              "end_line": 1037,
+              "start_line": 1042,
+              "end_line": 1045,
               "doc": ""
             },
             {
               "name": "_refresh_castos_feeds",
               "sig": "_refresh_castos_feeds(self)",
-              "start_line": 1039,
-              "end_line": 1044,
+              "start_line": 1047,
+              "end_line": 1052,
               "doc": ""
             },
             {
               "name": "_refresh_wp_metadata",
               "sig": "_refresh_wp_metadata(self)",
-              "start_line": 1046,
-              "end_line": 1051,
+              "start_line": 1054,
+              "end_line": 1059,
               "doc": ""
             }
           ]
@@ -16604,7 +16604,7 @@
     },
     "processing.py": {
       "path": "processing.py",
-      "lines": 1313,
+      "lines": 1315,
       "summary": "Radio & TV Segmenter v3.3.29 \u2014 processing responsibilities.",
       "exports": null,
       "classes": [
@@ -16648,7 +16648,7 @@
             "StoryDetectionProcessingMixin"
           ],
           "start_line": 92,
-          "end_line": 1312,
+          "end_line": 1314,
           "doc": "",
           "methods": [
             {
@@ -16690,168 +16690,168 @@
               "name": "apply_story_selection_indices",
               "sig": "apply_story_selection_indices(self, selected_rows, seek)",
               "start_line": 409,
-              "end_line": 498,
+              "end_line": 500,
               "doc": ""
             },
             {
               "name": "on_timeline_story_clicked",
               "sig": "on_timeline_story_clicked(self, index)",
-              "start_line": 500,
-              "end_line": 510,
+              "start_line": 502,
+              "end_line": 512,
               "doc": "Handle user clicking a story region directly on the timeline canvas."
             },
             {
               "name": "story_selection_changed",
               "sig": "story_selection_changed(self)",
-              "start_line": 512,
-              "end_line": 529,
+              "start_line": 514,
+              "end_line": 531,
               "doc": ""
             },
             {
               "name": "handle_timeline_multi_selection",
               "sig": "handle_timeline_multi_selection(self, selected_indices)",
-              "start_line": 531,
-              "end_line": 542,
+              "start_line": 533,
+              "end_line": 544,
               "doc": ""
             },
             {
               "name": "set_tools_actions_enabled",
               "sig": "set_tools_actions_enabled(self, enabled)",
-              "start_line": 544,
-              "end_line": 585,
+              "start_line": 546,
+              "end_line": 587,
               "doc": ""
             },
             {
               "name": "stop_story_detection_worker",
               "sig": "stop_story_detection_worker(self, timeout_ms)",
-              "start_line": 587,
-              "end_line": 610,
+              "start_line": 589,
+              "end_line": 612,
               "doc": "Cancel Story Detection and wait for its QThread to finish."
             },
             {
               "name": "stop_all_processing",
               "sig": "stop_all_processing(self, timeout_ms)",
-              "start_line": 612,
-              "end_line": 632,
+              "start_line": 614,
+              "end_line": 634,
               "doc": "Stop every local processing job before changing media/projects or exiting."
             },
             {
               "name": "confirm_stop_processing_for_media_change",
               "sig": "confirm_stop_processing_for_media_change(self)",
-              "start_line": 634,
-              "end_line": 662,
+              "start_line": 636,
+              "end_line": 664,
               "doc": ""
             },
             {
               "name": "worker_thread_finished",
               "sig": "worker_thread_finished(self)",
-              "start_line": 664,
-              "end_line": 666,
+              "start_line": 666,
+              "end_line": 668,
               "doc": ""
             },
             {
               "name": "_get_pipeline_stage_default",
               "sig": "_get_pipeline_stage_default(self, key, model_installed)",
-              "start_line": 668,
-              "end_line": 683,
+              "start_line": 670,
+              "end_line": 685,
               "doc": "Return remembered Run Processing checkbox state for a stage."
             },
             {
               "name": "_save_pipeline_stage_prefs",
               "sig": "_save_pipeline_stage_prefs(self, stage_states)",
-              "start_line": 685,
-              "end_line": 692,
+              "start_line": 687,
+              "end_line": 694,
               "doc": "Persist user-chosen Run Processing checkbox defaults without clobbering already-complete stages."
             },
             {
               "name": "start_full_auto_pipeline",
               "sig": "start_full_auto_pipeline(self)",
-              "start_line": 694,
-              "end_line": 883,
+              "start_line": 696,
+              "end_line": 885,
               "doc": "Open a chooser for the processing stages to run, then run them in order."
             },
             {
               "name": "_confirm_pipeline_rerun_if_needed",
               "sig": "_confirm_pipeline_rerun_if_needed(self, stages, parent)",
-              "start_line": 885,
-              "end_line": 954,
+              "start_line": 887,
+              "end_line": 956,
               "doc": "Look ahead at stages about to run in a pipeline. If any have already"
             },
             {
               "name": "_run_next_selected_processing",
               "sig": "_run_next_selected_processing(self)",
-              "start_line": 956,
-              "end_line": 1036,
+              "start_line": 958,
+              "end_line": 1038,
               "doc": ""
             },
             {
               "name": "start_transcribe_and_diarize",
               "sig": "start_transcribe_and_diarize(self)",
-              "start_line": 1038,
-              "end_line": 1057,
+              "start_line": 1040,
+              "end_line": 1059,
               "doc": ""
             },
             {
               "name": "_processing_choice",
               "sig": "_processing_choice(self, kind)",
-              "start_line": 1059,
-              "end_line": 1098,
+              "start_line": 1061,
+              "end_line": 1100,
               "doc": "Return: run, continue, start_over, or cancel based on current state."
             },
             {
               "name": "_worker_command",
               "sig": "_worker_command(self, args)",
-              "start_line": 1100,
-              "end_line": 1119,
+              "start_line": 1102,
+              "end_line": 1121,
               "doc": "Return (executable, args, env_overrides) for the local AI worker,"
             },
             {
               "name": "_resolve_worker_command",
               "sig": "_resolve_worker_command(self, args)",
-              "start_line": 1121,
-              "end_line": 1168,
+              "start_line": 1123,
+              "end_line": 1170,
               "doc": "Return (executable, args, env_overrides) for the local AI worker."
             },
             {
               "name": "_apply_worker_env_overrides",
               "sig": "_apply_worker_env_overrides(self, process, env_overrides)",
-              "start_line": 1171,
-              "end_line": 1207,
+              "start_line": 1173,
+              "end_line": 1209,
               "doc": "Applies extra environment variables (e.g. GPU device selection, SSL certs,"
             },
             {
               "name": "_download_model_and_continue_transcription",
               "sig": "_download_model_and_continue_transcription(self, model_name, label)",
-              "start_line": 1209,
-              "end_line": 1242,
+              "start_line": 1211,
+              "end_line": 1244,
               "doc": "Asynchronously download a missing model with responsive in-dialog progress and auto-resume."
             },
             {
               "name": "_on_transcription_dl_progress",
               "sig": "_on_transcription_dl_progress(self, pct, msg)",
-              "start_line": 1244,
-              "end_line": 1254,
+              "start_line": 1246,
+              "end_line": 1256,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_cancel",
               "sig": "_on_transcription_dl_cancel(self)",
-              "start_line": 1256,
-              "end_line": 1263,
+              "start_line": 1258,
+              "end_line": 1265,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_finished",
               "sig": "_on_transcription_dl_finished(self, err)",
-              "start_line": 1265,
-              "end_line": 1298,
+              "start_line": 1267,
+              "end_line": 1300,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_thread_cleanup",
               "sig": "_on_transcription_dl_thread_cleanup(self)",
-              "start_line": 1300,
-              "end_line": 1312,
+              "start_line": 1302,
+              "end_line": 1314,
               "doc": ""
             }
           ]
@@ -19447,7 +19447,7 @@
     },
     "reaper_bridge.py": {
       "path": "reaper_bridge.py",
-      "lines": 1024,
+      "lines": 1035,
       "summary": "reaper_bridge.py \u2014 REAPER DAW Companion Bridge & Inter-Process Cue Emitter.",
       "exports": null,
       "classes": [],
@@ -19558,38 +19558,45 @@
           "doc": "Find the bundled RTVS3 ReaScript Lua files across source and frozen bundles."
         },
         {
+          "name": "resolve_reaper_scripts_target_dir",
+          "sig": "resolve_reaper_scripts_target_dir(selected_dir)",
+          "start_line": 752,
+          "end_line": 760,
+          "doc": "Resolve a user-chosen REAPER resource or Scripts directory into the final RTVS3 script folder."
+        },
+        {
           "name": "install_reaper_scripts_to_resource_path",
           "sig": "install_reaper_scripts_to_resource_path(parent_widget, target_dir)",
-          "start_line": 752,
-          "end_line": 840,
+          "start_line": 763,
+          "end_line": 851,
           "doc": "Copy the RTVS3 ReaScript companion and dock scripts to the REAPER Scripts directory."
         },
         {
           "name": "render_temp_daw_wav_clip",
           "sig": "render_temp_daw_wav_clip(main_win, start_sec, end_sec, title)",
-          "start_line": 843,
-          "end_line": 887,
+          "start_line": 854,
+          "end_line": 898,
           "doc": "Render a temporary uncompressed WAV slice of the selected range for universal DAW clipboard paste."
         },
         {
           "name": "copy_selection_as_daw_wav_clip",
           "sig": "copy_selection_as_daw_wav_clip(main_win, start_sec, end_sec, plain_text, html_text, title, story_obj)",
-          "start_line": 890,
-          "end_line": 947,
+          "start_line": 901,
+          "end_line": 958,
           "doc": "Render a temp WAV audio slice and attach it to the OS file clipboard (CF_HDROP / URLs)"
         },
         {
           "name": "populate_unified_copy_mimedata",
           "sig": "populate_unified_copy_mimedata(main_win, mime_data, start_sec, end_sec, plain_text, title, clip_type, story_obj)",
-          "start_line": 950,
-          "end_line": 1010,
+          "start_line": 961,
+          "end_line": 1021,
           "doc": "Populates QMimeData with REAPER JSON cue payloads and optional WAV file attachments"
         }
       ]
     },
     "reaper_launcher.py": {
       "path": "reaper_launcher.py",
-      "lines": 595,
+      "lines": 614,
       "summary": "Radio & TV Story Segmenter \u2014 One-Click \"Open in REAPER\" Export & Launch.",
       "exports": null,
       "classes": [],
@@ -19668,42 +19675,42 @@
           "name": "build_versioned_rpp_path",
           "sig": "build_versioned_rpp_path(rpp_path, modifier)",
           "start_line": 251,
-          "end_line": 276,
+          "end_line": 284,
           "doc": "Return a non-colliding `.rpp` path with a suffix modifier (e.g. `_v2` or `_per_speaker`)."
         },
         {
           "name": "launch_reaper_with_project",
           "sig": "launch_reaper_with_project(rpp_path, custom_path, popen_fn, platform_name, env, which_fn, home_dir)",
-          "start_line": 279,
-          "end_line": 314,
+          "start_line": 287,
+          "end_line": 322,
           "doc": "Launch REAPER with ``rpp_path`` using auto-detection or custom executable override."
         },
         {
           "name": "_read_reaper_export_prefs",
           "sig": "_read_reaper_export_prefs(main_win)",
-          "start_line": 317,
-          "end_line": 357,
+          "start_line": 325,
+          "end_line": 365,
           "doc": "Read REAPER preferences safely from ``main_win.settings_store``."
         },
         {
           "name": "export_companion_rpp_for_window",
           "sig": "export_companion_rpp_for_window(main_win, output_path, export_options)",
-          "start_line": 360,
-          "end_line": 530,
+          "start_line": 368,
+          "end_line": 549,
           "doc": "Write a companion ``.rpp`` project for the active Standard View or Story Builder session."
         },
         {
           "name": "export_and_launch_in_reaper",
           "sig": "export_and_launch_in_reaper(main_win, custom_reaper_path, output_path, launch, popen_fn, platform_name, env, which_fn, home_dir, export_options)",
-          "start_line": 533,
-          "end_line": 595,
+          "start_line": 552,
+          "end_line": 614,
           "doc": "Generate the companion ``.rpp`` project and open it directly in REAPER."
         }
       ]
     },
     "reaper_send_dialog.py": {
       "path": "reaper_send_dialog.py",
-      "lines": 266,
+      "lines": 268,
       "summary": "reaper_send_dialog.py \u2014 Compact \"Send to REAPER\" Options Dialog.",
       "exports": null,
       "classes": [
@@ -19713,7 +19720,7 @@
             "QDialog"
           ],
           "start_line": 32,
-          "end_line": 266,
+          "end_line": 268,
           "doc": "Compact options picker shown before exporting & launching a REAPER companion project.",
           "methods": [
             {
@@ -19748,7 +19755,7 @@
               "name": "persist_defaults_if_requested",
               "sig": "persist_defaults_if_requested(self)",
               "start_line": 237,
-              "end_line": 266,
+              "end_line": 268,
               "doc": "Persist chosen options as defaults and/or disable future prompts as checked."
             }
           ]
@@ -20460,7 +20467,7 @@
     },
     "scripts/dev_check.py": {
       "path": "scripts/dev_check.py",
-      "lines": 885,
+      "lines": 893,
       "summary": "scripts/dev_check.py - Ultra-Fast Pre-Flight Development & AI Safety Gate",
       "exports": null,
       "classes": [],
@@ -20599,17 +20606,24 @@
           "doc": "Verify QThread/Worker/QDialog instantiations match their __init__ signatures."
         },
         {
+          "name": "check_reliability_invariants",
+          "sig": "check_reliability_invariants(root_dir)",
+          "start_line": 821,
+          "end_line": 825,
+          "doc": "Verify undefined common imports, invalid Qt APIs, shortcut IDs, trim metadata, and packaging parity."
+        },
+        {
           "name": "check_regression_tests",
           "sig": "check_regression_tests()",
-          "start_line": 821,
-          "end_line": 829,
+          "start_line": 828,
+          "end_line": 836,
           "doc": "Executes change-aware Tier 2 diagnostic test suite."
         },
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 832,
-          "end_line": 881,
+          "start_line": 839,
+          "end_line": 889,
           "doc": ""
         }
       ]
@@ -20993,7 +21007,7 @@
     },
     "scripts/static_wiring_audits.py": {
       "path": "scripts/static_wiring_audits.py",
-      "lines": 323,
+      "lines": 445,
       "summary": "scripts/static_wiring_audits.py - High-signal AST static wiring audits for Tier 1 pre-flight checks.",
       "exports": null,
       "classes": [],
@@ -21046,6 +21060,13 @@
           "start_line": 269,
           "end_line": 322,
           "doc": "Flag `getattr(main_win, '<literal>', ...)` calls referencing attributes never defined on MainWindow/mixins."
+        },
+        {
+          "name": "check_static_reliability_invariants",
+          "sig": "check_static_reliability_invariants(root_dir)",
+          "start_line": 342,
+          "end_line": 443,
+          "doc": "Deterministic checks for recurring reliability regressions:"
         }
       ]
     },
@@ -21329,7 +21350,7 @@
     },
     "shortcuts/manager.py": {
       "path": "shortcuts/manager.py",
-      "lines": 243,
+      "lines": 242,
       "summary": "shortcuts/manager.py \u2014 Core ShortcutsManager coordinator and QSettings integration.",
       "exports": null,
       "classes": [
@@ -21339,7 +21360,7 @@
             "QObject"
           ],
           "start_line": 19,
-          "end_line": 243,
+          "end_line": 242,
           "doc": "Central repository and coordinator for all configurable application shortcuts.",
           "methods": [
             {
@@ -21430,7 +21451,7 @@
               "name": "apply_to_window",
               "sig": "apply_to_window(self, window)",
               "start_line": 146,
-              "end_line": 243,
+              "end_line": 242,
               "doc": "Update shortcuts on all QAction and QShortcut objects on MainWindow,"
             }
           ]
@@ -24471,7 +24492,7 @@
     },
     "theme_preferences.py": {
       "path": "theme_preferences.py",
-      "lines": 606,
+      "lines": 607,
       "summary": "Radio & TV Story Segmenter \u2014 Theme Preferences & Styling Engine.",
       "exports": null,
       "classes": [
@@ -24479,14 +24500,14 @@
           "name": "ThemePreferencesMixin",
           "bases": [],
           "start_line": 19,
-          "end_line": 606,
+          "end_line": 607,
           "doc": "Provides application theme switching and styling methods.",
           "methods": [
             {
               "name": "set_theme",
               "sig": "set_theme(self, mode)",
               "start_line": 22,
-              "end_line": 606,
+              "end_line": 607,
               "doc": ""
             }
           ]
@@ -26658,7 +26679,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 934,
-      "summary": "Radio & TV Segmenter v3.12.58-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.59-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -27447,7 +27468,7 @@
     },
     "ui_layout.py": {
       "path": "ui_layout.py",
-      "lines": 1232,
+      "lines": 1238,
       "summary": "Radio & TV Segmenter \u2014 UI Layout & Menu Construction Mixin.",
       "exports": null,
       "classes": [
@@ -27458,7 +27479,7 @@
             "UiDialogLaunchersMixin"
           ],
           "start_line": 61,
-          "end_line": 1228,
+          "end_line": 1234,
           "doc": "Mixin class providing UI construction, menu assembly, and UI event binding.",
           "methods": [
             {
@@ -27563,35 +27584,35 @@
               "name": "_flush_story_excerpt_undo",
               "sig": "_flush_story_excerpt_undo(self)",
               "start_line": 1096,
-              "end_line": 1101,
+              "end_line": 1107,
               "doc": "Commit any pending debounced story-excerpt undo snapshot."
             },
             {
               "name": "_on_story_excerpt_text_changed",
               "sig": "_on_story_excerpt_text_changed(self)",
-              "start_line": 1103,
-              "end_line": 1139,
+              "start_line": 1109,
+              "end_line": 1145,
               "doc": "Synchronize excerpt edits from the inline editor into story metadata (debounced undo)."
             },
             {
               "name": "toggle_maximize_stories_panel",
               "sig": "toggle_maximize_stories_panel(self)",
-              "start_line": 1141,
-              "end_line": 1194,
+              "start_line": 1147,
+              "end_line": 1200,
               "doc": "Toggle maximize/restore of the stories panel across the full application window."
             },
             {
               "name": "setup_plugin_story_extensions",
               "sig": "setup_plugin_story_extensions(self)",
-              "start_line": 1196,
-              "end_line": 1218,
+              "start_line": 1202,
+              "end_line": 1224,
               "doc": "Populate plugin-provided widgets in the story panel."
             },
             {
               "name": "notify_story_selection_to_plugins",
               "sig": "notify_story_selection_to_plugins(self, selected_story)",
-              "start_line": 1220,
-              "end_line": 1228,
+              "start_line": 1226,
+              "end_line": 1234,
               "doc": "Notify all enabled plugins when the active story selection changes."
             }
           ]
@@ -27601,7 +27622,7 @@
     },
     "ui_menus.py": {
       "path": "ui_menus.py",
-      "lines": 1399,
+      "lines": 1407,
       "summary": "Main application menu bar and action assembly for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -27634,7 +27655,7 @@
           "name": "UiMenusMixin",
           "bases": [],
           "start_line": 79,
-          "end_line": 1398,
+          "end_line": 1406,
           "doc": "Mixin providing menu construction, action shortcut wiring, and menu synchronization.",
           "methods": [
             {
@@ -27697,126 +27718,126 @@
               "name": "_trigger_undo",
               "sig": "_trigger_undo(self)",
               "start_line": 283,
-              "end_line": 290,
+              "end_line": 294,
               "doc": ""
             },
             {
               "name": "_trigger_redo",
               "sig": "_trigger_redo(self)",
-              "start_line": 292,
-              "end_line": 299,
+              "start_line": 296,
+              "end_line": 307,
               "doc": ""
             },
             {
               "name": "_trigger_copy",
               "sig": "_trigger_copy(self)",
-              "start_line": 301,
-              "end_line": 307,
+              "start_line": 309,
+              "end_line": 315,
               "doc": ""
             },
             {
               "name": "_trigger_add_comment",
               "sig": "_trigger_add_comment(self)",
-              "start_line": 309,
-              "end_line": 313,
+              "start_line": 317,
+              "end_line": 321,
               "doc": ""
             },
             {
               "name": "_trigger_deselect_all",
               "sig": "_trigger_deselect_all(self)",
-              "start_line": 315,
-              "end_line": 319,
+              "start_line": 323,
+              "end_line": 327,
               "doc": ""
             },
             {
               "name": "_trigger_find",
               "sig": "_trigger_find(self)",
-              "start_line": 321,
-              "end_line": 322,
+              "start_line": 329,
+              "end_line": 330,
               "doc": ""
             },
             {
               "name": "_trigger_replace",
               "sig": "_trigger_replace(self)",
-              "start_line": 324,
-              "end_line": 325,
+              "start_line": 332,
+              "end_line": 333,
               "doc": ""
             },
             {
               "name": "_trigger_find_next",
               "sig": "_trigger_find_next(self)",
-              "start_line": 327,
-              "end_line": 335,
+              "start_line": 335,
+              "end_line": 343,
               "doc": ""
             },
             {
               "name": "_trigger_find_prev",
               "sig": "_trigger_find_prev(self)",
-              "start_line": 337,
-              "end_line": 345,
+              "start_line": 345,
+              "end_line": 353,
               "doc": ""
             },
             {
               "name": "build_menus",
               "sig": "build_menus(self)",
-              "start_line": 347,
-              "end_line": 1151,
+              "start_line": 355,
+              "end_line": 1159,
               "doc": "Construct the main application menu bar and associated keyboard shortcuts."
             },
             {
               "name": "apply_user_shortcuts",
               "sig": "apply_user_shortcuts(self)",
-              "start_line": 1153,
-              "end_line": 1158,
+              "start_line": 1161,
+              "end_line": 1166,
               "doc": "Rebind all menu actions and application shortcuts according to user preferences."
             },
             {
               "name": "_refresh_recent_projects_menu",
               "sig": "_refresh_recent_projects_menu(self)",
-              "start_line": 1160,
-              "end_line": 1188,
+              "start_line": 1168,
+              "end_line": 1196,
               "doc": "Update recent projects submenu items based on user settings store."
             },
             {
               "name": "_check_external_dependencies",
               "sig": "_check_external_dependencies(self)",
-              "start_line": 1190,
-              "end_line": 1204,
+              "start_line": 1198,
+              "end_line": 1212,
               "doc": "Check bundled media tools and record actionable diagnostics."
             },
             {
               "name": "_remember_directory",
               "sig": "_remember_directory(self, path)",
-              "start_line": 1206,
-              "end_line": 1216,
+              "start_line": 1214,
+              "end_line": 1224,
               "doc": "Persist directory of chosen file to improve user file dialog experience."
             },
             {
               "name": "update_processing_menu_status",
               "sig": "update_processing_menu_status(self)",
-              "start_line": 1219,
-              "end_line": 1235,
+              "start_line": 1227,
+              "end_line": 1243,
               "doc": "Update label annotations on Tools actions reflecting pipeline stage completion."
             },
             {
               "name": "refresh_plugin_menus",
               "sig": "refresh_plugin_menus(self)",
-              "start_line": 1238,
-              "end_line": 1358,
+              "start_line": 1246,
+              "end_line": 1366,
               "doc": "Dynamically populate plugin export actions, tools menu actions, and core UI controls."
             },
             {
               "name": "trigger_smart_copy",
               "sig": "trigger_smart_copy(self)",
-              "start_line": 1360,
-              "end_line": 1380,
+              "start_line": 1368,
+              "end_line": 1388,
               "doc": "Smart copy routing: active text cursor selection -> focused widget -> highlighted story transcript."
             },
             {
               "name": "trigger_deselect_all",
               "sig": "trigger_deselect_all(self)",
-              "start_line": 1382,
-              "end_line": 1398,
+              "start_line": 1390,
+              "end_line": 1406,
               "doc": "Clear all active selections across stories, timeline range, and transcript."
             }
           ]

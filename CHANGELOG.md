@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.59-beta
+- Fixed: Opening or closing the Export window on an unsaved project no longer pops up an unexpected "Save Project As" dialog. WordPress draft metadata now uses the background debounced save, which silently waits until the project has a file path.
+- Fixed: Publishing a single story to WordPress no longer prompts "Save Project As" on unsaved projects.
+- Dev: Added a static reliability invariants gate (`scripts/dev_check.py` step 14) and whole-class remediation rules to the audit playbook.
+
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
 ## v3.12.58-beta

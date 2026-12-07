@@ -14,7 +14,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 from core_utils import get_app_data_dir, safe_replace
 from reaper_launcher import extract_rtvs_clip_id_from_notes, format_rtvs_clip_id_tag
 from .exporter import _build_timeline_entries, _speaker_track_name
-from .model import CLIP_TYPE_AUDIO, CLIP_TYPE_NARRATION, CLIP_TYPE_SILENCE, AssemblyClip, AssemblyProject, _new_clip_id, _normalize_path_key
+from .model import CLIP_TYPE_AUDIO, CLIP_TYPE_NARRATION, CLIP_TYPE_SILENCE, MAX_SILENCE_DURATION, MIN_SILENCE_DURATION, AssemblyClip, AssemblyProject, _new_clip_id, _normalize_path_key
 from .trim_engine import ensure_clip_words
 
 @dataclass

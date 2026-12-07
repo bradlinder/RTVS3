@@ -515,7 +515,9 @@ class WordPressPublishDialog(QDialog):
                     self.story.metadata = {}
                 self.story.metadata["wp_post_id"] = post_id
                 self.story.metadata["wp_post_link"] = post_link
-                if hasattr(self.app, "save_project"):
+                if hasattr(self.app, "schedule_project_save"):
+                    self.app.schedule_project_save()
+                elif getattr(self.app, "project_file", None) and hasattr(self.app, "save_project"):
                     self.app.save_project(force=False)
 
             info = f"Story successfully published to WordPress!\n\nPost ID: {post_id}\nStatus: {post_data.get('status', 'draft')}"

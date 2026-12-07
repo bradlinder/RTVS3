@@ -502,9 +502,17 @@ class WordPressExportTabWidget(QWidget):
             wp_meta["full_episode_status"] = self.wp_full_status_combo.currentData() or "draft"
         if hasattr(self, "wp_story_status_combo") and self.wp_story_status_combo:
             wp_meta["story_status"] = self.wp_story_status_combo.currentData() or "draft"
-        if hasattr(self.main_window, "save_project"):
+        # Background persistence: never pop a "Save Project As" dialog when the
+        # export window opens/closes on an unsaved project. schedule_project_save()
+        # marks the project dirty and silently skips disk writes until it has a path.
+        if hasattr(self.main_window, "schedule_project_save"):
             try:
-                self.main_window.save_project()
+                self.main_window.schedule_project_save()
+            except Exception as e:
+                print(f"[WP METADATA] Error scheduling project save: {e}")
+        elif getattr(self.main_window, "project_file", None) and hasattr(self.main_window, "save_project"):
+            try:
+                self.main_window.save_project(force=False)
             except Exception as e:
                 print(f"[WP METADATA] Error auto-saving project: {e}")
 
