@@ -136,7 +136,8 @@ class ModelCleanupDialog(QDialog):
         loc_label.setWordWrap(True)
         loc_label.setToolTip(curr_dir_str)
         pref_link_btn = QPushButton("Change Storage Folder in Preferences…")
-        pref_link_btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        pref_link_btn.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
+        pref_link_btn.setMinimumWidth(pref_link_btn.fontMetrics().horizontalAdvance(pref_link_btn.text()) + 28)
         pref_link_btn.setToolTip("Open Preferences to change the download/storage directory for models")
 
         def _go_to_prefs():

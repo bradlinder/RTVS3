@@ -296,6 +296,8 @@ class DiagnosticExportWordPressMediaMixin:
 
             mw_notice = DummyMainWin()
             mw_notice.segments = [{"start": 0.0, "end": 4.0, "text": "Transcript body paragraph.", "speaker": "Host"}]
+            mw_notice.transcript_segments = list(mw_notice.segments)
+            mw_notice.transcript = {"segments": list(mw_notice.segments)}
             c_top = UploadMockClient(fail_meta=False)
             post_top = wp_client.execute_wordpress_upload(
                 mw_notice, c_top, post_title="Notice Top Post", include_audio=False,

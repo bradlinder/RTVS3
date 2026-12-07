@@ -107,6 +107,7 @@ from diagnostics.youtube_import_cache_tests import DiagnosticYouTubeImportCacheT
 from diagnostics.assembly_model_clipboard_tests import DiagnosticAssemblyModelClipboardTestsMixin
 from diagnostics.story_builder_ergonomics_tests import DiagnosticStoryBuilderErgonomicsTestsMixin
 from diagnostics.audit_coverage_tests import DiagnosticAuditCoverageTestsMixin
+from diagnostics.desktop_runtime_tests import DiagnosticDesktopRuntimeTestsMixin
 
 
 # ---------------------------------------------------------------------------
@@ -126,6 +127,7 @@ class DiagnosticEngine(
     DiagnosticAssemblyModelClipboardTestsMixin,
     DiagnosticStoryBuilderErgonomicsTestsMixin,
     DiagnosticAuditCoverageTestsMixin,
+    DiagnosticDesktopRuntimeTestsMixin,
 ):
     """Executes tests across Core File Formats, Subtitle Generators, AI Runtimes,
     and Download Pipelines with optional progress reporting.
@@ -650,6 +652,21 @@ class DiagnosticEngine(
                 "Core Logic & File I/O",
                 "Verifies instantiation contracts across Story Builder, WordPress, YouTube, and plugin installer QThread workers plus dialog launchers",
             ),
+            DiagnosticItem(
+                "Video Frame Capture (8-Bit and 10-Bit)",
+                "Subtitles & Export Formats",
+                "Verifies real FFmpeg 8-bit and 10-bit video frame extraction and background thumbnail capture workers",
+            ),
+            DiagnosticItem(
+                "Background Worker Threads and Signals",
+                "UI & Application Lifecycle",
+                "Verifies live background worker thread execution and signal delivery for Story Builder, WordPress, and YouTube tasks",
+            ),
+            DiagnosticItem(
+                "Desktop Dialogs and Playback Sync",
+                "UI & Application Lifecycle",
+                "Verifies desktop dialog rendering, waveform overview bar, and live transcript-to-timeline playback synchronization",
+            ),
         ]
 
     def run_all(self, stop_requested_fn: Optional[Callable[[], bool]] = None) -> List[DiagnosticItem]:
@@ -701,6 +718,9 @@ class DiagnosticEngine(
         "_test_speaker_detection_accuracy_and_labeling": "_test_diarization_zero_padding_vad_trimming_and_speaker_labels",
         "_test_story_builder_projects_and_clipboard": "_test_story_builder_model_dual_format_clipboard_and_rtvs_serialization",
         "_test_export_accuracy_mp3_tagging_and_packaging": "_test_export_accuracy_id3_utf_16_and_packaging_hygiene",
+        "_test_video_frame_capture_8_bit_and_10_bit": "_test_real_ffmpeg_video_frame_capture_8bit_and_10bit",
+        "_test_background_worker_threads_and_signals": "_test_real_qthread_worker_lifecycle_and_signals",
+        "_test_desktop_dialogs_and_playback_sync": "_test_real_pyside6_dialogs_and_playback_sync_smoke",
     }
 
     def _normalize_name(self, name: str) -> str:
