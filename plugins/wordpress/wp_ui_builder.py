@@ -153,8 +153,23 @@ def setup_wp_tab_ui(self: Any):
     # Custom Header / Footer Notice Section
     proj_meta = getattr(getattr(self, "main_window", None), "project_metadata", {}) or {}
     wp_proj_meta = proj_meta.get("wordpress", {}) if isinstance(proj_meta, dict) and isinstance(proj_meta.get("wordpress"), dict) else {}
-    saved_notice_text = str(wp_proj_meta.get("custom_notice") or self.settings.value("wp_custom_notice", "") or "")
-    saved_notice_pos = str(wp_proj_meta.get("notice_placement") or self.settings.value("wp_notice_placement", "top") or "top").lower()
+    def _has_setting(key: str) -> bool:
+        if hasattr(self.settings, "contains"):
+            return bool(self.settings.contains(key))
+        return self.settings.value(key, None) is not None
+
+    if "custom_notice" in wp_proj_meta:
+        saved_notice_text = str(wp_proj_meta.get("custom_notice") or "")
+    elif _has_setting("wp_custom_text"):
+        saved_notice_text = str(self.settings.value("wp_custom_text", "") or "")
+    else:
+        saved_notice_text = str(self.settings.value("wp_custom_notice", "") or "")
+    if "notice_placement" in wp_proj_meta and wp_proj_meta.get("notice_placement"):
+        saved_notice_pos = str(wp_proj_meta.get("notice_placement")).lower()
+    elif _has_setting("wp_custom_text_pos"):
+        saved_notice_pos = str(self.settings.value("wp_custom_text_pos", "top") or "top").lower()
+    else:
+        saved_notice_pos = str(self.settings.value("wp_notice_placement", "top") or "top").lower()
 
     self.wp_custom_section = CollapsibleSection("Custom Header / Footer Notice (Optional)", self, is_expanded=bool(saved_notice_text.strip()))
     self.wp_custom_text_edit = QTextEdit()
@@ -188,6 +203,8 @@ def setup_wp_tab_ui(self: Any):
     def _sync_custom_notice():
         txt = self.wp_custom_text_edit.toPlainText().strip()
         pos = "top" if self.wp_rad_pos_top.isChecked() else "bottom"
+        self.settings.setValue("wp_custom_text", txt)
+        self.settings.setValue("wp_custom_text_pos", pos)
         self.settings.setValue("wp_custom_notice", txt)
         self.settings.setValue("wp_notice_placement", pos)
         pm = getattr(getattr(self, "main_window", None), "project_metadata", None)

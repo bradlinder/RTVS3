@@ -257,6 +257,16 @@ class WordPressExportDestination(ExportDestination):
         settings.setValue("wp_apply_audio_fades", apply_audio_fades)
         acc_pos = export_data.get("accordion_pos", "top")
         settings.setValue("wp_accordion_pos", acc_pos)
+        custom_notice_val = export_data.get("custom_notice")
+        notice_placement_val = export_data.get("notice_placement")
+        if custom_notice_val is not None:
+            clean_notice = str(custom_notice_val).strip()
+            settings.setValue("wp_custom_text", clean_notice)
+            settings.setValue("wp_custom_notice", clean_notice)
+        if notice_placement_val is not None:
+            clean_notice_pos = str(notice_placement_val or "top").strip().lower()
+            settings.setValue("wp_custom_text_pos", clean_notice_pos)
+            settings.setValue("wp_notice_placement", clean_notice_pos)
 
         inc_en = export_data.get("include_english", True)
         inc_es = export_data.get("include_spanish", False)
@@ -574,6 +584,8 @@ class WordPressExportDestination(ExportDestination):
                         post_status=target_status,
                         publication_date=pub_date_raw,
                         post_slug=target_slug,
+                        custom_notice=custom_notice_val,
+                        notice_placement=notice_placement_val,
                     )
                     if post_data and isinstance(post_data, dict):
                         if hasattr(main_window, "update_processing_progress"):

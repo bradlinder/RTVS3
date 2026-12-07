@@ -249,6 +249,72 @@ class DiagnosticExportWordPressMediaMixin:
             finally:
                 QMessageBox.information = orig_info
 
+            # 6. Regression: WPVideoFrameCaptureWorker, YouTubeThumbnailFetchWorker(parent=...), & capture_video_frame fallback
+            import plugins.wordpress.wp_post_builder as wp_pb_mod
+            from plugins.wordpress.wp_workers import WPVideoFrameCaptureWorker, YouTubeThumbnailFetchWorker
+
+            yt_worker = YouTubeThumbnailFetchWorker("dQw4w9WgXcQ", thumbnail_url="https://example.invalid/t.jpg", parent=None)
+            assert yt_worker.video_id == "dQw4w9WgXcQ"
+
+            ff_cmds = []
+            orig_pb_sub = wp_pb_mod.subprocess.run
+            try:
+                def fake_ff_fallback(cmd, *a, **k):
+                    ff_cmds.append(list(cmd))
+                    # Fail first attempt to exercise fallback retry, write JPEG on second attempt
+                    if len(ff_cmds) == 1:
+                        return type("Res", (), {"returncode": 1, "stderr": b"pix_fmt err"})()
+                    Path(cmd[-1]).write_bytes(b"\xff\xd8\xff\xe0FAKEJPG")
+                    return type("Res", (), {"returncode": 0, "stderr": b""})()
+
+                wp_pb_mod.subprocess.run = fake_ff_fallback
+                frame_out = str(Path(tmp_img).with_name("rtvs_test_worker_frame.jpg"))
+                emitted_frames = []
+                frame_worker = WPVideoFrameCaptureWorker(7, 1, tmp_img, 12.5, frame_out, parent=None)
+                frame_worker.finished_signal.connect(lambda *vals: emitted_frames.append(vals))
+                frame_worker.run()
+                assert len(ff_cmds) == 2, f"Expected fallback retry on first FFmpeg failure, got {len(ff_cmds)} calls"
+                assert "format=yuvj420p" in ff_cmds[0], f"Expected JPEG pixel-format normalization in first FFmpeg cmd: {ff_cmds[0]}"
+                assert emitted_frames == [(7, 1, 12.5, frame_out, True)], f"WPVideoFrameCaptureWorker failed: {emitted_frames}"
+                Path(frame_out).unlink(missing_ok=True)
+            finally:
+                wp_pb_mod.subprocess.run = orig_pb_sub
+
+            # 7. Regression: Custom transcript disclaimer / notice sync & top/bottom post HTML injection
+            from plugins.wordpress.export_destination import WordPressExportDestination
+
+            tab.wp_custom_text_edit.setPlainText("Note: This transcript was machine-generated.")
+            tab.wp_rad_pos_bottom.setChecked(True)
+            assert tab.settings.value("wp_custom_text", "") == "Note: This transcript was machine-generated."
+            assert tab.settings.value("wp_custom_text_pos", "") == "bottom"
+
+            dest_probe = WordPressExportDestination(plugin=None)
+            dest_probe.tab_widget = tab
+            ed_payload = dest_probe.get_export_data()
+            assert ed_payload["custom_notice"] == "Note: This transcript was machine-generated."
+            assert ed_payload["notice_placement"] == "bottom"
+
+            mw_notice = DummyMainWin()
+            mw_notice.segments = [{"start": 0.0, "end": 4.0, "text": "Transcript body paragraph.", "speaker": "Host"}]
+            c_top = UploadMockClient(fail_meta=False)
+            post_top = wp_client.execute_wordpress_upload(
+                mw_notice, c_top, post_title="Notice Top Post", include_audio=False,
+                custom_notice="Machine-generated transcript disclaimer.", notice_placement="top",
+            )
+            top_html = post_top.get("_generated_content", "")
+            assert "Machine-generated transcript disclaimer." in top_html, f"Top notice missing from post content: {top_html}"
+            assert "<!-- wp:html -->" in top_html and 'class="rtvs-custom-notice"' in top_html
+            assert top_html.index("rtvs-custom-notice") < top_html.index("Transcript body paragraph.")
+
+            c_bot = UploadMockClient(fail_meta=False)
+            post_bot = wp_client.execute_wordpress_upload(
+                mw_notice, c_bot, post_title="Notice Bottom Post", include_audio=False,
+                custom_notice="Bottom transcript disclaimer.", notice_placement="bottom",
+            )
+            bot_html = post_bot.get("_generated_content", "")
+            assert "Bottom transcript disclaimer." in bot_html, f"Bottom notice missing from post content: {bot_html}"
+            assert bot_html.index("Transcript body paragraph.") < bot_html.index("rtvs-custom-notice")
+
             # 6. Click-to-enlarge Featured Image preview + Custom Selection sidebar parity & live export count (v3.10.27-beta)
             from plugins.wordpress.wp_thumb_ui import (
                 ClickableThumbnailLabel,

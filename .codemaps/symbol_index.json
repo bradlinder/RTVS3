@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-07 12:40:14",
+  "generated_at": "2026-12-07 17:52:29",
   "total_files": 245,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 770,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.45-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.46-beta",
       "exports": null,
       "classes": [
         {
@@ -6436,7 +6436,7 @@
     },
     "diagnostic_speaker_cleanup_tests.py": {
       "path": "diagnostic_speaker_cleanup_tests.py",
-      "lines": 1021,
+      "lines": 1048,
       "summary": "Diagnostic tests for Phase 2 features: minimum story length, guest-name cleanup, and Station Voices.",
       "exports": null,
       "classes": [
@@ -6444,7 +6444,7 @@
           "name": "DiagnosticSpeakerCleanupTestsMixin",
           "bases": [],
           "start_line": 13,
-          "end_line": 1021,
+          "end_line": 1048,
           "doc": "Mixin for Phase 2 regression diagnostics (story length, name cleanup, Station Voices).",
           "methods": [
             {
@@ -6486,14 +6486,14 @@
               "name": "_test_menu_bar_deduplication_and_escaping_integrity",
               "sig": "_test_menu_bar_deduplication_and_escaping_integrity(self, item)",
               "start_line": 645,
-              "end_line": 895,
+              "end_line": 922,
               "doc": "Validates main menu bar deduplication, Qt && escaping, checkable theme menu state, and shortcut metadata."
             },
             {
               "name": "_test_abbreviation_sentence_boundaries_and_parakeet_rescue",
               "sig": "_test_abbreviation_sentence_boundaries_and_parakeet_rescue(self, item)",
-              "start_line": 897,
-              "end_line": 1021,
+              "start_line": 924,
+              "end_line": 1048,
               "doc": "Validates EN/ES title abbreviations, Parakeet chunk grouping & uncovered-speech tail rescue, diarization gap fallback, and WordPress paragraphing."
             }
           ]
@@ -7048,7 +7048,7 @@
     },
     "diagnostics/export_wordpress_media.py": {
       "path": "diagnostics/export_wordpress_media.py",
-      "lines": 758,
+      "lines": 824,
       "summary": "WordPress featured image metadata and Castos podcast diagnostic tests.",
       "exports": null,
       "classes": [
@@ -7056,21 +7056,21 @@
           "name": "DiagnosticExportWordPressMediaMixin",
           "bases": [],
           "start_line": 10,
-          "end_line": 758,
+          "end_line": 824,
           "doc": "",
           "methods": [
             {
               "name": "_test_wordpress_featured_image_caption_and_alt_text",
               "sig": "_test_wordpress_featured_image_caption_and_alt_text(self, item)",
               "start_line": 11,
-              "end_line": 340,
+              "end_line": 406,
               "doc": "Verify Featured Image caption & alt_text across WordPressClient, post builder, tab UI, and PublishWorker."
             },
             {
               "name": "_test_wordpress_castos_podcast_integration",
               "sig": "_test_wordpress_castos_podcast_integration(self, item)",
-              "start_line": 342,
-              "end_line": 758,
+              "start_line": 408,
+              "end_line": 824,
               "doc": ""
             }
           ]
@@ -12471,7 +12471,7 @@
     },
     "plugins/wordpress/client.py": {
       "path": "plugins/wordpress/client.py",
-      "lines": 2169,
+      "lines": 2185,
       "summary": "WordPress Plugin \u2014 Client, Credential Storage, and Upload Engine.",
       "exports": null,
       "classes": [
@@ -12755,9 +12755,9 @@
         },
         {
           "name": "execute_wordpress_upload",
-          "sig": "execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text)",
+          "sig": "execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement)",
           "start_line": 1540,
-          "end_line": 2169,
+          "end_line": 2185,
           "doc": "Extract media clip, upload to WordPress media library, and create or update a post."
         }
       ]
@@ -13074,7 +13074,7 @@
     },
     "plugins/wordpress/export_destination.py": {
       "path": "plugins/wordpress/export_destination.py",
-      "lines": 897,
+      "lines": 909,
       "summary": "WordPress Export Destination for UnifiedExportDialog.",
       "exports": [
         "WordPressExportDestination",
@@ -13104,7 +13104,7 @@
             "ExportDestination"
           ],
           "start_line": 37,
-          "end_line": 759,
+          "end_line": 771,
           "doc": "Export destination handler for WordPress REST API Draft Posts.",
           "methods": [
             {
@@ -13188,7 +13188,7 @@
               "name": "execute_export",
               "sig": "execute_export(self, main_window, export_data, progress_dialog)",
               "start_line": 178,
-              "end_line": 759,
+              "end_line": 771,
               "doc": ""
             }
           ]
@@ -13198,50 +13198,50 @@
           "bases": [
             "QDialog"
           ],
-          "start_line": 762,
-          "end_line": 859,
+          "start_line": 774,
+          "end_line": 871,
           "doc": "Full-featured WordPress post & story metadata editor dialog.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent, main_window, target_story_index)",
-              "start_line": 765,
-              "end_line": 821,
+              "start_line": 777,
+              "end_line": 833,
               "doc": ""
             },
             {
               "name": "_on_save_clicked",
               "sig": "_on_save_clicked(self)",
-              "start_line": 823,
-              "end_line": 828,
+              "start_line": 835,
+              "end_line": 840,
               "doc": ""
             },
             {
               "name": "_on_close_clicked",
               "sig": "_on_close_clicked(self)",
-              "start_line": 830,
-              "end_line": 832,
+              "start_line": 842,
+              "end_line": 844,
               "doc": ""
             },
             {
               "name": "_on_save_and_close",
               "sig": "_on_save_and_close(self)",
-              "start_line": 834,
-              "end_line": 835,
+              "start_line": 846,
+              "end_line": 847,
               "doc": ""
             },
             {
               "name": "done",
               "sig": "done(self, r)",
-              "start_line": 837,
-              "end_line": 847,
+              "start_line": 849,
+              "end_line": 859,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 849,
-              "end_line": 859,
+              "start_line": 861,
+              "end_line": 871,
               "doc": ""
             }
           ]
@@ -13251,7 +13251,7 @@
     },
     "plugins/wordpress/plugin.py": {
       "path": "plugins/wordpress/plugin.py",
-      "lines": 112,
+      "lines": 105,
       "summary": "WordPress Publisher Plugin for Radio & TV Segmenter.",
       "exports": [
         "Plugin",
@@ -13266,7 +13266,7 @@
             "BasePlugin"
           ],
           "start_line": 17,
-          "end_line": 104,
+          "end_line": 97,
           "doc": "WordPress Plugin implementation hooking into RTVS.",
           "methods": [
             {
@@ -13322,56 +13322,56 @@
               "name": "get_export_actions",
               "sig": "get_export_actions(self)",
               "start_line": 58,
-              "end_line": 68,
+              "end_line": 61,
               "doc": ""
             },
             {
               "name": "open_load_existing_episode_dialog",
               "sig": "open_load_existing_episode_dialog(self)",
-              "start_line": 70,
-              "end_line": 72,
+              "start_line": 63,
+              "end_line": 65,
               "doc": ""
             },
             {
               "name": "get_story_actions",
               "sig": "get_story_actions(self, story)",
-              "start_line": 74,
-              "end_line": 78,
+              "start_line": 67,
+              "end_line": 71,
               "doc": ""
             },
             {
               "name": "create_story_metadata_widget",
               "sig": "create_story_metadata_widget(self, parent)",
-              "start_line": 80,
-              "end_line": 82,
+              "start_line": 73,
+              "end_line": 75,
               "doc": ""
             },
             {
               "name": "on_story_selected",
               "sig": "on_story_selected(self, story)",
-              "start_line": 84,
-              "end_line": 85,
+              "start_line": 77,
+              "end_line": 78,
               "doc": ""
             },
             {
               "name": "get_preferences_widget",
               "sig": "get_preferences_widget(self, parent)",
-              "start_line": 87,
-              "end_line": 89,
+              "start_line": 80,
+              "end_line": 82,
               "doc": ""
             },
             {
               "name": "open_publish_dialog",
               "sig": "open_publish_dialog(self, parent, story)",
-              "start_line": 91,
-              "end_line": 93,
+              "start_line": 84,
+              "end_line": 86,
               "doc": ""
             },
             {
               "name": "open_post_metadata_dialog",
               "sig": "open_post_metadata_dialog(self, parent, story)",
-              "start_line": 95,
-              "end_line": 104,
+              "start_line": 88,
+              "end_line": 97,
               "doc": ""
             }
           ]
@@ -13620,7 +13620,7 @@
     },
     "plugins/wordpress/wp_post_builder.py": {
       "path": "plugins/wordpress/wp_post_builder.py",
-      "lines": 456,
+      "lines": 477,
       "summary": "Post item builder, transcript slicing, and video frame extraction for WordPress export.",
       "exports": null,
       "classes": [],
@@ -13629,28 +13629,28 @@
           "name": "capture_video_frame",
           "sig": "capture_video_frame(video_path, timestamp, output_path, timeout)",
           "start_line": 19,
-          "end_line": 41,
+          "end_line": 62,
           "doc": "Capture a single frame from video at timestamp using ffmpeg."
         },
         {
           "name": "get_primary_text_slice",
           "sig": "get_primary_text_slice(main_window, primary_lang, st_start, st_end)",
-          "start_line": 44,
-          "end_line": 73,
+          "start_line": 65,
+          "end_line": 94,
           "doc": "Extract transcript or translated text for the specified time slice."
         },
         {
           "name": "build_wp_post_items",
           "sig": "build_wp_post_items(main_window, scope, primary_lang, existing_items, include_full_episode)",
-          "start_line": 76,
-          "end_line": 431,
+          "start_line": 97,
+          "end_line": 452,
           "doc": "Build the list of WordPress post definitions according to the export scope."
         },
         {
           "name": "sync_featured_image_meta",
           "sig": "sync_featured_image_meta(wp_meta, post, container_meta)",
-          "start_line": 434,
-          "end_line": 456,
+          "start_line": 455,
+          "end_line": 477,
           "doc": "Persist featured image path, mode, user-set flag, caption, alt text, and frame position."
         }
       ]
@@ -14516,7 +14516,7 @@
     },
     "plugins/wordpress/wp_ui_builder.py": {
       "path": "plugins/wordpress/wp_ui_builder.py",
-      "lines": 996,
+      "lines": 1008,
       "summary": "UI layout construction and widget setup for WordPressExportTabWidget.",
       "exports": null,
       "classes": [],
@@ -14525,42 +14525,42 @@
           "name": "setup_wp_tab_ui",
           "sig": "setup_wp_tab_ui(self)",
           "start_line": 39,
-          "end_line": 885,
+          "end_line": 897,
           "doc": "Construct all controls, forms, sliders, list widgets, and tabbed panels for the WordPress export tab."
         },
         {
           "name": "_format_excluded_role_label",
           "sig": "_format_excluded_role_label(tab_widget, role_value)",
-          "start_line": 888,
-          "end_line": 903,
+          "start_line": 900,
+          "end_line": 915,
           "doc": "Return a clean human-readable name for a sidebar role value (-1 or story index)."
         },
         {
           "name": "show_wp_excluded_placeholder",
           "sig": "show_wp_excluded_placeholder(tab_widget, role_value)",
-          "start_line": 906,
-          "end_line": 931,
+          "start_line": 918,
+          "end_line": 943,
           "doc": "Hide per-post metadata controls and explain that the focused item is unchecked for export."
         },
         {
           "name": "hide_wp_excluded_placeholder",
           "sig": "hide_wp_excluded_placeholder(tab_widget)",
-          "start_line": 934,
-          "end_line": 939,
+          "start_line": 946,
+          "end_line": 951,
           "doc": "Restore the active WordPress post metadata editor controls."
         },
         {
           "name": "include_excluded_item_in_export",
           "sig": "include_excluded_item_in_export(tab_widget)",
-          "start_line": 942,
-          "end_line": 961,
+          "start_line": 954,
+          "end_line": 973,
           "doc": "Check the currently focused excluded item in ExportStorySelectorSidebar and open its editor."
         },
         {
           "name": "sync_wp_excluded_state_for_sidebar",
           "sig": "sync_wp_excluded_state_for_sidebar(tab_widget, ext_sidebar, fallback_row)",
-          "start_line": 964,
-          "end_line": 996,
+          "start_line": 976,
+          "end_line": 1008,
           "doc": "Return the wp_post_items row to display, or None if the Not Included placeholder was shown."
         }
       ]
@@ -14613,7 +14613,7 @@
           "methods": [
             {
               "name": "__init__",
-              "sig": "__init__(self, video_id, thumbnail_url, timeout)",
+              "sig": "__init__(self, video_id, thumbnail_url, timeout, parent)",
               "start_line": 83,
               "end_line": 87,
               "doc": ""
@@ -14663,7 +14663,7 @@
           "methods": [
             {
               "name": "__init__",
-              "sig": "__init__(self, gen, post_index, media_file, pos, out_path)",
+              "sig": "__init__(self, gen, post_index, media_file, pos, out_path, parent)",
               "start_line": 147,
               "end_line": 153,
               "doc": ""
@@ -15118,7 +15118,7 @@
     },
     "plugins/youtube/plugin.py": {
       "path": "plugins/youtube/plugin.py",
-      "lines": 291,
+      "lines": 290,
       "summary": "YouTube Video Publisher Plugin for Radio & TV Segmenter.",
       "exports": null,
       "classes": [
@@ -15160,7 +15160,7 @@
             "BasePlugin"
           ],
           "start_line": 227,
-          "end_line": 291,
+          "end_line": 290,
           "doc": "YouTube Video Publisher plugin hooking into RTVS.",
           "methods": [
             {
@@ -15209,28 +15209,28 @@
               "name": "get_export_actions",
               "sig": "get_export_actions(self)",
               "start_line": 255,
-              "end_line": 258,
+              "end_line": 257,
               "doc": ""
             },
             {
               "name": "get_preferences_widget",
               "sig": "get_preferences_widget(self, parent)",
-              "start_line": 260,
-              "end_line": 283,
+              "start_line": 259,
+              "end_line": 282,
               "doc": ""
             },
             {
               "name": "open_load_youtube_video_dialog",
               "sig": "open_load_youtube_video_dialog(self)",
-              "start_line": 285,
-              "end_line": 287,
+              "start_line": 284,
+              "end_line": 286,
               "doc": ""
             },
             {
               "name": "open_publish_dialog",
               "sig": "open_publish_dialog(self)",
-              "start_line": 289,
-              "end_line": 291,
+              "start_line": 288,
+              "end_line": 290,
               "doc": ""
             }
           ]
@@ -15803,7 +15803,7 @@
     },
     "preferences_reset.py": {
       "path": "preferences_reset.py",
-      "lines": 752,
+      "lines": 751,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Reset & Factory Defaults Engine.",
       "exports": null,
       "classes": [
@@ -15850,21 +15850,21 @@
           "name": "PreferencesResetMixin",
           "bases": [],
           "start_line": 169,
-          "end_line": 752,
+          "end_line": 751,
           "doc": "Provides methods for resetting settings to defaults across all app categories.",
           "methods": [
             {
               "name": "apply_settings_reset",
               "sig": "apply_settings_reset(self, selected_ids, live_widgets)",
               "start_line": 172,
-              "end_line": 741,
+              "end_line": 740,
               "doc": "Apply factory default settings to the requested categories and update live widgets if present."
             },
             {
               "name": "open_restore_system_defaults_dialog",
               "sig": "open_restore_system_defaults_dialog(self)",
-              "start_line": 743,
-              "end_line": 752,
+              "start_line": 742,
+              "end_line": 751,
               "doc": "Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center."
             }
           ]
@@ -15874,7 +15874,7 @@
     },
     "preferences_reset_dialog.py": {
       "path": "preferences_reset_dialog.py",
-      "lines": 643,
+      "lines": 642,
       "summary": "Radio & TV Segmenter \u2014 Preferences reset and factory default restore engine.",
       "exports": null,
       "classes": [
@@ -15921,21 +15921,21 @@
           "name": "PreferencesResetMixin",
           "bases": [],
           "start_line": 166,
-          "end_line": 642,
+          "end_line": 641,
           "doc": "Mixin providing settings reset and restore dialog actions.",
           "methods": [
             {
               "name": "apply_settings_reset",
               "sig": "apply_settings_reset(self, selected_ids, live_widgets)",
               "start_line": 169,
-              "end_line": 631,
+              "end_line": 630,
               "doc": "Apply factory default settings to the requested categories and update live widgets if present."
             },
             {
               "name": "open_restore_system_defaults_dialog",
               "sig": "open_restore_system_defaults_dialog(self)",
-              "start_line": 633,
-              "end_line": 642,
+              "start_line": 632,
+              "end_line": 641,
               "doc": "Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center."
             }
           ]
@@ -19961,7 +19961,7 @@
     },
     "scripts/dev_check.py": {
       "path": "scripts/dev_check.py",
-      "lines": 794,
+      "lines": 869,
       "summary": "scripts/dev_check.py - Ultra-Fast Pre-Flight Development & AI Safety Gate",
       "exports": null,
       "classes": [],
@@ -20068,35 +20068,35 @@
           "name": "check_async_and_import_hygiene",
           "sig": "check_async_and_import_hygiene(root_dir)",
           "start_line": 524,
-          "end_line": 581,
+          "end_line": 656,
           "doc": "Static guard: missing stdlib imports (os/json/re/etc.) and callback-before-state-clear in finished handlers."
         },
         {
           "name": "check_live_shortcut_and_handoff_e2e",
           "sig": "check_live_shortcut_and_handoff_e2e(root_dir)",
-          "start_line": 584,
-          "end_line": 720,
+          "start_line": 659,
+          "end_line": 795,
           "doc": "Run an isolated offscreen Qt E2E probe verifying live shortcut dispatch and Story Builder handoff."
         },
         {
           "name": "check_responsive_layout_audit",
           "sig": "check_responsive_layout_audit(root_dir)",
-          "start_line": 723,
-          "end_line": 729,
+          "start_line": 798,
+          "end_line": 804,
           "doc": "Run static fixed-size AST check and (when PySide6 is available) live offscreen multi-resolution layout audit."
         },
         {
           "name": "check_regression_tests",
           "sig": "check_regression_tests()",
-          "start_line": 732,
-          "end_line": 740,
+          "start_line": 807,
+          "end_line": 815,
           "doc": "Executes change-aware Tier 2 diagnostic test suite."
         },
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 743,
-          "end_line": 790,
+          "start_line": 818,
+          "end_line": 865,
           "doc": ""
         }
       ]
@@ -26087,7 +26087,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 932,
-      "summary": "Radio & TV Segmenter v3.12.45-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.46-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -26744,7 +26744,7 @@
     },
     "ui_dialog_launchers.py": {
       "path": "ui_dialog_launchers.py",
-      "lines": 425,
+      "lines": 418,
       "summary": "Dialog launchers and external modal helpers for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -26752,7 +26752,7 @@
           "name": "UiDialogLaunchersMixin",
           "bases": [],
           "start_line": 25,
-          "end_line": 423,
+          "end_line": 416,
           "doc": "Mixin providing dialog launcher methods for shortcuts, benchmarks, diagnostics, and plugins.",
           "methods": [
             {
@@ -26815,21 +26815,21 @@
               "name": "open_youtube_publish_dialog",
               "sig": "open_youtube_publish_dialog(self, story)",
               "start_line": 371,
-              "end_line": 394,
+              "end_line": 387,
               "doc": "Open the YouTube video publishing dialog or export view from the YouTube plugin."
             },
             {
               "name": "open_wordpress_publish_dialog",
               "sig": "open_wordpress_publish_dialog(self, story)",
-              "start_line": 396,
-              "end_line": 412,
+              "start_line": 389,
+              "end_line": 405,
               "doc": "Open the WordPress direct publish dialog from the WordPress plugin."
             },
             {
               "name": "open_loudness_normalization_dialog",
               "sig": "open_loudness_normalization_dialog(self)",
-              "start_line": 414,
-              "end_line": 423,
+              "start_line": 407,
+              "end_line": 416,
               "doc": "Open the Audio Loudness Normalization & Telemetry modal dialog."
             }
           ]
@@ -26839,7 +26839,7 @@
     },
     "ui_i18n.py": {
       "path": "ui_i18n.py",
-      "lines": 523,
+      "lines": 526,
       "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
       "exports": null,
       "classes": [],
@@ -26847,29 +26847,29 @@
         {
           "name": "normalize_ui_language",
           "sig": "normalize_ui_language(lang)",
-          "start_line": 367,
-          "end_line": 370,
+          "start_line": 370,
+          "end_line": 373,
           "doc": "Normalize any UI language code to 'en' or 'es'."
         },
         {
           "name": "get_ui_language",
           "sig": "get_ui_language(obj)",
-          "start_line": 373,
-          "end_line": 390,
+          "start_line": 376,
+          "end_line": 393,
           "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
         },
         {
           "name": "tr_ui",
           "sig": "tr_ui(text, lang)",
-          "start_line": 393,
-          "end_line": 405,
+          "start_line": 396,
+          "end_line": 408,
           "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
         },
         {
           "name": "localize_widget_tree",
           "sig": "localize_widget_tree(root, lang)",
-          "start_line": 408,
-          "end_line": 523,
+          "start_line": 411,
+          "end_line": 526,
           "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
         }
       ]
@@ -27009,7 +27009,7 @@
     },
     "ui_menus.py": {
       "path": "ui_menus.py",
-      "lines": 1395,
+      "lines": 1399,
       "summary": "Main application menu bar and action assembly for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -27042,7 +27042,7 @@
           "name": "UiMenusMixin",
           "bases": [],
           "start_line": 79,
-          "end_line": 1394,
+          "end_line": 1398,
           "doc": "Mixin providing menu construction, action shortcut wiring, and menu synchronization.",
           "methods": [
             {
@@ -27168,63 +27168,63 @@
               "name": "build_menus",
               "sig": "build_menus(self)",
               "start_line": 347,
-              "end_line": 1147,
+              "end_line": 1151,
               "doc": "Construct the main application menu bar and associated keyboard shortcuts."
             },
             {
               "name": "apply_user_shortcuts",
               "sig": "apply_user_shortcuts(self)",
-              "start_line": 1149,
-              "end_line": 1154,
+              "start_line": 1153,
+              "end_line": 1158,
               "doc": "Rebind all menu actions and application shortcuts according to user preferences."
             },
             {
               "name": "_refresh_recent_projects_menu",
               "sig": "_refresh_recent_projects_menu(self)",
-              "start_line": 1156,
-              "end_line": 1184,
+              "start_line": 1160,
+              "end_line": 1188,
               "doc": "Update recent projects submenu items based on user settings store."
             },
             {
               "name": "_check_external_dependencies",
               "sig": "_check_external_dependencies(self)",
-              "start_line": 1186,
-              "end_line": 1200,
+              "start_line": 1190,
+              "end_line": 1204,
               "doc": "Check bundled media tools and record actionable diagnostics."
             },
             {
               "name": "_remember_directory",
               "sig": "_remember_directory(self, path)",
-              "start_line": 1202,
-              "end_line": 1212,
+              "start_line": 1206,
+              "end_line": 1216,
               "doc": "Persist directory of chosen file to improve user file dialog experience."
             },
             {
               "name": "update_processing_menu_status",
               "sig": "update_processing_menu_status(self)",
-              "start_line": 1215,
-              "end_line": 1231,
+              "start_line": 1219,
+              "end_line": 1235,
               "doc": "Update label annotations on Tools actions reflecting pipeline stage completion."
             },
             {
               "name": "refresh_plugin_menus",
               "sig": "refresh_plugin_menus(self)",
-              "start_line": 1234,
-              "end_line": 1354,
+              "start_line": 1238,
+              "end_line": 1358,
               "doc": "Dynamically populate plugin export actions, tools menu actions, and core UI controls."
             },
             {
               "name": "trigger_smart_copy",
               "sig": "trigger_smart_copy(self)",
-              "start_line": 1356,
-              "end_line": 1376,
+              "start_line": 1360,
+              "end_line": 1380,
               "doc": "Smart copy routing: active text cursor selection -> focused widget -> highlighted story transcript."
             },
             {
               "name": "trigger_deselect_all",
               "sig": "trigger_deselect_all(self)",
-              "start_line": 1378,
-              "end_line": 1394,
+              "start_line": 1382,
+              "end_line": 1398,
               "doc": "Clear all active selections across stories, timeline range, and transcript."
             }
           ]

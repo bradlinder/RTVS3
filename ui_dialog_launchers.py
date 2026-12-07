@@ -376,15 +376,8 @@ class UiDialogLaunchersMixin:
                 self.open_unified_export_dialog(initial_scope=initial_scope, initial_dest="youtube")
                 return
             plugin = self.plugin_manager.plugins.get("youtube")
-            if plugin:
-                from plugins.youtube.plugin import YouTubePublishDialog
-                # If no story was explicitly passed, check selected story in UI
-                if story is None and hasattr(self, "stories") and hasattr(self, "current_selected_story_indices"):
-                    sel = getattr(self, "current_selected_story_indices", [])
-                    if sel and 0 <= sel[0] < len(self.stories):
-                        story = self.stories[sel[0]]
-                dlg = YouTubePublishDialog(plugin, parent=self, story=story)
-                dlg.exec()
+            if plugin and hasattr(plugin, "open_publish_dialog"):
+                plugin.open_publish_dialog()
                 return
         QMessageBox.information(
             self,

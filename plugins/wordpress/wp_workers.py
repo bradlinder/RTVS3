@@ -80,8 +80,8 @@ class YouTubeThumbnailFetchWorker(QThread):
 
     finished_signal = Signal(str, str)
 
-    def __init__(self, video_id: str, thumbnail_url: str = "", timeout: float = 8.0):
-        super().__init__()
+    def __init__(self, video_id: str, thumbnail_url: str = "", timeout: float = 8.0, parent=None):
+        super().__init__(parent)
         self.video_id = str(video_id or "").strip()
         self.thumbnail_url = str(thumbnail_url or "").strip()
         self.timeout = float(timeout)
@@ -144,8 +144,8 @@ class WPVideoFrameCaptureWorker(QThread):
 
     finished_signal = Signal(int, int, float, str, bool)
 
-    def __init__(self, gen: int, post_index: int, media_file: str, pos: float, out_path: str):
-        super().__init__()
+    def __init__(self, gen: int, post_index: int, media_file: str, pos: float, out_path: str, parent=None):
+        super().__init__(parent)
         self.gen = int(gen)
         self.post_index = int(post_index)
         self.media_file = str(media_file)
@@ -156,8 +156,8 @@ class WPVideoFrameCaptureWorker(QThread):
         ok = False
         try:
             if not self.isInterruptionRequested():
-                from plugins.wordpress.wp_thumb_ui import capture_video_frame
-                ok = bool(capture_video_frame(self.media_file, self.pos, self.out_path, timeout=5.0))
+                from plugins.wordpress.wp_post_builder import capture_video_frame
+                ok = bool(capture_video_frame(self.media_file, self.pos, self.out_path, timeout=12.0))
         except Exception:
             ok = False
         if not self.isInterruptionRequested():

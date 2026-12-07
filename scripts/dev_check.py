@@ -576,9 +576,84 @@ def check_async_and_import_hygiene(root_dir: Path | None = None) -> Tuple[bool, 
                 if cb_ln is not None and clr_ln is not None and cb_ln < clr_ln:
                     violations.append(f"{rel}:{n.lineno} {n.name}() invokes callback@L{cb_ln} before clearing process/thread@L{clr_ln}")
 
+    # 2. Verify internal 'from <local_mod> import <name>' (including lazy imports inside workers/functions)
+    mod_exports: dict[str, set[str] | None] = {}
+    parsed_files: list[tuple[str, ast.AST]] = []
+    for p in _iter_prod_py_files(base):
+        rel = p.relative_to(base).as_posix()
+        try:
+            tree = ast.parse(p.read_text(encoding="utf-8", errors="ignore"))
+        except Exception:
+            continue
+        parsed_files.append((rel, tree))
+        parts = list(p.relative_to(base).with_suffix("").parts)
+        mod = ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
+        if not mod:
+            continue
+        names: set[str] = set()
+        has_dynamic = False
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                names.add(node.name)
+                if node.name == "__getattr__":
+                    has_dynamic = True
+            elif isinstance(node, ast.Assign):
+                for t in node.targets:
+                    if isinstance(t, ast.Name):
+                        names.add(t.id)
+                        if t.id == "__all__" and isinstance(node.value, (ast.List, ast.Tuple)):
+                            for el in node.value.elts:
+                                if isinstance(el, ast.Constant) and isinstance(el.value, str):
+                                    names.add(el.value)
+            elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                names.add(node.target.id)
+            elif isinstance(node, ast.ImportFrom):
+                for a in node.names:
+                    if a.name == "*":
+                        has_dynamic = True
+                    else:
+                        names.add(a.asname or a.name)
+            elif isinstance(node, ast.Import):
+                for a in node.names:
+                    names.add(a.asname or a.name.split(".")[0])
+            elif isinstance(node, (ast.If, ast.Try)):
+                for sub in ast.walk(node):
+                    if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                        names.add(sub.name)
+                    elif isinstance(sub, ast.Assign):
+                        for t in sub.targets:
+                            if isinstance(t, ast.Name):
+                                names.add(t.id)
+                    elif isinstance(sub, ast.ImportFrom):
+                        for a in sub.names:
+                            if a.name == "*":
+                                has_dynamic = True
+                            else:
+                                names.add(a.asname or a.name)
+                    elif isinstance(sub, ast.Import):
+                        for a in sub.names:
+                            names.add(a.asname or a.name.split(".")[0])
+        if p.name == "__init__.py":
+            for child in p.parent.iterdir():
+                if child.suffix == ".py" and child.stem != "__init__":
+                    names.add(child.stem)
+                elif child.is_dir() and (child / "__init__.py").is_file():
+                    names.add(child.name)
+        mod_exports[mod] = None if has_dynamic else names
+
+    for rel, tree in parsed_files:
+        for n in ast.walk(tree):
+            if isinstance(n, ast.ImportFrom) and n.level == 0 and n.module in mod_exports:
+                exports = mod_exports[n.module]
+                if exports is None:
+                    continue
+                for a in n.names:
+                    if a.name != "*" and a.name not in exports:
+                        violations.append(f"{rel}:{n.lineno} imports missing symbol '{a.name}' from '{n.module}'")
+
     if violations:
         return False, f"{len(violations)} async/import issue(s): " + "; ".join(violations[:4])
-    return True, "No missing stdlib imports or callback-before-state-clear hazards"
+    return True, f"No missing stdlib/internal imports ({len(mod_exports)} modules) or callback-before-state-clear hazards"
 
 
 def check_live_shortcut_and_handoff_e2e(root_dir: Path = ROOT_DIR) -> Tuple[bool, str]:
@@ -729,6 +804,20 @@ def check_responsive_layout_audit(root_dir: Path = ROOT_DIR) -> Tuple[bool, str]
     return (s_ok and l_ok), f"Static: {s_msg} | Live: {l_msg}"
 
 
+def check_qsettings_parity(root_dir: Path = ROOT_DIR) -> Tuple[bool, str]:
+    """Verify QSettings keys written in Preferences/UI match keys read across production code."""
+    from scripts.static_wiring_audits import check_qsettings_key_parity
+
+    return check_qsettings_key_parity(root_dir)
+
+
+def check_worker_dialog_signatures(root_dir: Path = ROOT_DIR) -> Tuple[bool, str]:
+    """Verify QThread/Worker/QDialog instantiations match their __init__ signatures."""
+    from scripts.static_wiring_audits import check_worker_and_dialog_call_signatures
+
+    return check_worker_and_dialog_call_signatures(root_dir)
+
+
 def check_regression_tests() -> Tuple[bool, str]:
     """Executes change-aware Tier 2 diagnostic test suite."""
     cmd = [sys.executable, str(ROOT_DIR / "test_runner.py"), "--quiet"]
@@ -758,9 +847,11 @@ def main() -> None:
         ("9. Archive & Pipe Deadlock Hygiene", check_security_and_pipe_hygiene),
         ("10. Shortcut & Class Hygiene", check_shortcut_and_class_hygiene),
         ("11. Async Cleanup & Import Hygiene", check_async_and_import_hygiene),
-        ("12. Live Qt E2E Shortcuts, Handoff & Models", check_live_shortcut_and_handoff_e2e),
-        ("13. Responsive Layout & Clipping Audit", check_responsive_layout_audit),
-        ("14. Change-Aware Regression Tests", check_regression_tests),
+        ("12. QSettings Key Parity Audit", check_qsettings_parity),
+        ("13. Worker & Dialog Call-Signature Audit", check_worker_dialog_signatures),
+        ("14. Live Qt E2E Shortcuts, Handoff & Models", check_live_shortcut_and_handoff_e2e),
+        ("15. Responsive Layout & Clipping Audit", check_responsive_layout_audit),
+        ("16. Change-Aware Regression Tests", check_regression_tests),
     ]
 
     all_passed = True

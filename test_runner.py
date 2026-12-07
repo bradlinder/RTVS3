@@ -39,7 +39,54 @@ if _ROOT_DIR not in sys.path:
 
 from qt_compat import _ensure_pyside6_fallback
 
-_ensure_pyside6_fallback()
+_HAS_REAL_PYSIDE6 = bool(_ensure_pyside6_fallback())
+
+# External third-party desktop packages that are expected in Antigravity / local desktop
+# builds, but absent in headless cloud containers (AI Studio). Missing internal project
+# imports are NEVER in this set and still fail loudly everywhere.
+DESKTOP_ONLY_THIRD_PARTY_MODULES = frozenset(
+    {
+        "PySide6",
+        "requests",
+        "numpy",
+        "torch",
+        "torchaudio",
+        "ctranslate2",
+        "onnxruntime",
+        "sherpa_onnx",
+        "wespeakerruntime",
+        "faster_whisper",
+        "docx",
+        "reportlab",
+        "mutagen",
+        "PIL",
+        "scipy",
+        "librosa",
+        "yt_dlp",
+    }
+)
+
+
+class DesktopRuntimeRequired(RuntimeError):
+    """Raised by desktop-only integration tests when run without real PySide6/FFmpeg."""
+
+
+def _maybe_skip_missing_desktop_dep(item: Any, exc: BaseException) -> bool:
+    """Convert missing third-party desktop deps into clean SKIP in headless sandboxes only."""
+    if isinstance(exc, DesktopRuntimeRequired):
+        item.status = "SKIP"
+        item.message = f"Desktop-only test skipped ({exc}; run in Antigravity/local desktop)"
+        return True
+    if not _HAS_REAL_PYSIDE6 and isinstance(exc, ModuleNotFoundError):
+        top_pkg = (getattr(exc, "name", "") or "").split(".")[0]
+        if top_pkg in DESKTOP_ONLY_THIRD_PARTY_MODULES:
+            item.status = "SKIP"
+            item.message = (
+                f"Desktop-only test skipped in headless sandbox "
+                f"(requires '{top_pkg}'; run in Antigravity/local desktop)"
+            )
+            return True
+    return False
 
 
 from diagnostic_helpers import (
@@ -59,6 +106,7 @@ from diagnostic_wordpress_tests import DiagnosticWordPressTestsMixin
 from diagnostics.youtube_import_cache_tests import DiagnosticYouTubeImportCacheTestsMixin
 from diagnostics.assembly_model_clipboard_tests import DiagnosticAssemblyModelClipboardTestsMixin
 from diagnostics.story_builder_ergonomics_tests import DiagnosticStoryBuilderErgonomicsTestsMixin
+from diagnostics.audit_coverage_tests import DiagnosticAuditCoverageTestsMixin
 
 
 # ---------------------------------------------------------------------------
@@ -77,6 +125,7 @@ class DiagnosticEngine(
     DiagnosticYouTubeImportCacheTestsMixin,
     DiagnosticAssemblyModelClipboardTestsMixin,
     DiagnosticStoryBuilderErgonomicsTestsMixin,
+    DiagnosticAuditCoverageTestsMixin,
 ):
     """Executes tests across Core File Formats, Subtitle Generators, AI Runtimes,
     and Download Pipelines with optional progress reporting.
@@ -586,6 +635,21 @@ class DiagnosticEngine(
                 "Core Logic & File I/O",
                 "Verifies English/Spanish user guide coverage, offline Spanish guides, UI language switching, and independence from transcription defaults",
             ),
+            DiagnosticItem(
+                "Preferences Reset and Static Wiring Contracts",
+                "Core Logic & File I/O",
+                "Verifies QSettings key parity, worker/dialog constructor call signatures, and scoped Preferences factory-reset behavior",
+            ),
+            DiagnosticItem(
+                "AI Benchmark Engine and Hardware Estimation Models",
+                "Timeline & Audio Performance",
+                "Verifies BenchmarkEngine pure-Python benchmark kernels, composite scoring, and hardware processing time estimates",
+            ),
+            DiagnosticItem(
+                "Worker Constructors and Dialog Launcher Contracts",
+                "Core Logic & File I/O",
+                "Verifies instantiation contracts across Story Builder, WordPress, YouTube, and plugin installer QThread workers plus dialog launchers",
+            ),
         ]
 
     def run_all(self, stop_requested_fn: Optional[Callable[[], bool]] = None) -> List[DiagnosticItem]:
@@ -607,9 +671,10 @@ class DiagnosticEngine(
             try:
                 self._dispatch_test(item)
             except Exception as exc:
-                item.status = "FAIL"
-                item.message = f"{type(exc).__name__}: {exc}"
-                item.details = str(exc)
+                if not _maybe_skip_missing_desktop_dep(item, exc):
+                    item.status = "FAIL"
+                    item.message = f"{type(exc).__name__}: {exc}"
+                    item.details = str(exc)
             finally:
                 item.duration_sec = time.perf_counter() - start_t
                 if self.on_update:
@@ -780,6 +845,7 @@ def run_cli_diagnostics(
     passed_count = 0
     failed_count = 0
     warn_count = 0
+    skipped_count = 0
     failed_items = []
 
     if not quiet:
@@ -793,8 +859,9 @@ def run_cli_diagnostics(
         try:
             engine._dispatch_test(item)
         except Exception as e:
-            item.status = "FAIL"
-            item.message = str(e)
+            if not _maybe_skip_missing_desktop_dep(item, e):
+                item.status = "FAIL"
+                item.message = str(e)
         finally:
             item.duration_sec = time.perf_counter() - start_t
 
@@ -806,6 +873,8 @@ def run_cli_diagnostics(
             failed_items.append((i, item))
         elif item.status == "WARNING":
             warn_count += 1
+        elif item.status == "SKIP":
+            skipped_count += 1
 
         if not quiet:
             print(f"{i:02d}/{total_tests:02d} {badge:<9} {item.name:<38} ({item.duration_sec:.2f}s)")
@@ -814,9 +883,10 @@ def run_cli_diagnostics(
 
     total_duration = time.perf_counter() - suite_start
 
+    skip_note = f", {skipped_count} desktop-only skipped" if skipped_count else ""
     if quiet:
         if failed_count == 0:
-            print(f"[PASS] {passed_count}/{total_tests} diagnostic tests passed in {total_duration:.2f}s ({warn_count} warnings).")
+            print(f"[PASS] {passed_count}/{total_tests} diagnostic tests passed in {total_duration:.2f}s ({warn_count} warnings{skip_note}).")
         else:
             print("=" * 65)
             print(f"[FAIL] Diagnostic Test Failures ({failed_count}/{total_tests} failed in {total_duration:.2f}s):")
@@ -828,7 +898,7 @@ def run_cli_diagnostics(
             print("=" * 65)
     else:
         print("=" * 65)
-        print(f"Diagnostic Summary: {passed_count} Passed, {failed_count} Failed, {warn_count} Warnings in {total_duration:.2f}s.")
+        print(f"Diagnostic Summary: {passed_count} Passed, {failed_count} Failed, {warn_count} Warnings, {skipped_count} Skipped in {total_duration:.2f}s.")
         print("=" * 65)
 
     if "--report" in sys.argv or "-r" in sys.argv or failed_count > 0:

@@ -1585,6 +1585,8 @@ def execute_wordpress_upload(
     post_slug: str | None = None,
     featured_image_caption: str = "",
     featured_image_alt_text: str = "",
+    custom_notice: str | None = None,
+    notice_placement: str | None = None,
 ) -> dict:
     """Extract media clip, upload to WordPress media library, and create or update a post."""
     def report_progress(step: int, description: str) -> None:
@@ -2015,8 +2017,22 @@ def execute_wordpress_upload(
 
     # Optional Custom Notice Text
     settings = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
-    custom_text = str(settings.value("wp_custom_text", "") or "").strip()
-    custom_pos = str(settings.value("wp_custom_text_pos", "top") or "top").lower()
+    if custom_notice is not None:
+        custom_text = str(custom_notice or "").strip()
+    else:
+        custom_text = str(
+            settings.value("wp_custom_text", "")
+            or settings.value("wp_custom_notice", "")
+            or ""
+        ).strip()
+    if notice_placement is not None:
+        custom_pos = str(notice_placement or "top").strip().lower()
+    else:
+        custom_pos = str(
+            settings.value("wp_custom_text_pos", "")
+            or settings.value("wp_notice_placement", "top")
+            or "top"
+        ).strip().lower()
     no_snippet = str(settings.value("wp_custom_text_no_snippet", "true")).lower() in ("true", "1", "yes")
 
     if custom_text:
@@ -2026,10 +2042,10 @@ def execute_wordpress_upload(
         google_wrap_start = "<!--googleoff: all-->\n" if no_snippet else ""
         google_wrap_end = "\n<!--googleon: all-->" if no_snippet else ""
         custom_html = (
-            f'<!-- wp:paragraph -->\n'
+            f'<!-- wp:html -->\n'
             f'<div{snippet_attr} class="rtvs-custom-notice" style="font-style: italic; opacity: 0.85; margin: 16px 0;">\n'
             f'{google_wrap_start}{inner_html}{google_wrap_end}\n'
-            f'</div>\n<!-- /wp:paragraph -->'
+            f'</div>\n<!-- /wp:html -->'
         )
         if custom_pos == "top":
             insert_idx = min(len(content_parts), top_media_offset)

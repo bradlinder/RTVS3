@@ -329,8 +329,7 @@ class PreferencesResetMixin:
         # 6. AI Models & Storage
         if "ai_models" in selected_set:
             try:
-                from prs_shared import get_app_data_dir
-                from processing import set_models_storage_dir
+                from prs_shared import get_app_data_dir, set_models_storage_dir
                 def_model_dir = str(get_app_data_dir() / "models")
                 set_models_storage_dir(def_model_dir)
             except Exception:

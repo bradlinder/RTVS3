@@ -737,7 +737,7 @@ class WordPressExportTabWidget(QWidget):
             post["featured_image_user_set"] = True
         out_dir = Path(tempfile.gettempdir())
         out_path = out_dir / f"rtvs_wp_frame_{self._current_post_index}_{os.getpid()}.jpg"
-        if capture_video_frame(str(media_file), float(pos), str(out_path), timeout=5.0):
+        if capture_video_frame(str(media_file), float(pos), str(out_path), timeout=12.0):
             post["featured_image"] = str(out_path)
             post["featured_image_mode"] = "grab"
             self._temp_preview_files.add(str(out_path))

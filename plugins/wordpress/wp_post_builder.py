@@ -16,29 +16,50 @@ from plugins.wordpress.wp_thumbnail_defaults import (
 )
 
 
-def capture_video_frame(video_path: str, timestamp: float, output_path: str, timeout: float = 10.0) -> bool:
+def capture_video_frame(video_path: str, timestamp: float, output_path: str, timeout: float = 12.0) -> bool:
     """Capture a single frame from video at timestamp using ffmpeg."""
     ff = ffmpeg_path() or "ffmpeg"
-    cmd = [
-        ff, "-hide_banner", "-loglevel", "error", "-y",
-        "-ss", f"{max(0.0, timestamp):.3f}",
-        "-i", str(video_path),
-        "-frames:v", "1",
-        "-q:v", "2",
-        str(output_path),
-    ]
+    ts = max(0.0, float(timestamp or 0.0))
     flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
-    try:
-        res = subprocess.run(
-            cmd,
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            timeout=timeout,
-            creationflags=flags,
-        )
-        return res.returncode == 0 and Path(output_path).exists() and Path(output_path).stat().st_size > 0
-    except (subprocess.TimeoutExpired, Exception):
-        return False
+    out_p = Path(output_path)
+
+    # First attempt: fast keyframe input seek with JPEG-safe 8-bit pixel format (handles 10-bit VP9/AV1 YouTube downloads).
+    # Fallback attempt: back off slightly if timestamp landed near EOF or omit filter if ffmpeg build lacks it.
+    attempts = [
+        [
+            ff, "-hide_banner", "-loglevel", "error", "-y",
+            "-ss", f"{ts:.3f}",
+            "-i", str(video_path),
+            "-an", "-sn", "-dn",
+            "-frames:v", "1",
+            "-vf", "format=yuvj420p",
+            "-q:v", "2",
+            str(output_path),
+        ],
+        [
+            ff, "-hide_banner", "-loglevel", "error", "-y",
+            "-ss", f"{max(0.0, ts - 0.5):.3f}",
+            "-i", str(video_path),
+            "-an", "-sn", "-dn",
+            "-frames:v", "1",
+            "-q:v", "2",
+            str(output_path),
+        ],
+    ]
+    for cmd in attempts:
+        try:
+            res = subprocess.run(
+                cmd,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                timeout=timeout,
+                creationflags=flags,
+            )
+            if res.returncode == 0 and out_p.exists() and out_p.stat().st_size > 0:
+                return True
+        except (subprocess.TimeoutExpired, Exception):
+            continue
+    return False
 
 
 def get_primary_text_slice(main_window: Any, primary_lang: str, st_start: Optional[float], st_end: Optional[float] = None) -> str:

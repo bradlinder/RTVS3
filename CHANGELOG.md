@@ -2,6 +2,11 @@
 
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
+## v3.12.46-beta
+- **Fixed — WordPress Transcript Disclaimer Not Written to Posts**: Fixed a settings disconnect where the **Custom Header / Footer Notice** text and top/bottom placement entered in the WordPress export window were not passed to published posts or synced with **Preferences → WordPress**, and wrapped the notice in a clean WordPress HTML block to avoid Gutenberg block-recovery prompts.
+- **Fixed — Video Frame Capture in WordPress Export Window**: Fixed a broken background frame-capture worker that caused scrubbing the **Grab frame from video** slider to fail on video projects, hardened JPEG frame extraction for 10-bit/VP9/AV1 YouTube downloads with automatic fallback retry, and fixed the background YouTube thumbnail fetcher when a preview isn't cached locally.
+- **Fixed — Settings Reset & YouTube Fallback Reliability**: Fixed AI Models storage folder reset in **Restore System Defaults** and expanded the automated diagnostic suite with settings key-parity checks, worker/dialog call-signature checks, clean desktop-only skips in headless runs, and new tests for **Restore System Defaults**, **AI Performance Benchmark**, and background worker contracts.
+
 ## v3.12.45-beta
 - **Improved — Streamlined File, Edit, Tools & Help Menus**: Renamed **File → Export...** to **File → Export & Publish...** and removed the redundant **Publish to WordPress...**, **Publish to YouTube...**, and duplicate **Load Existing WordPress Episode...** entries from **File → More Export & Share**; renamed **Edit → Find and Replace...** to **Edit → Find...** to pair cleanly with **Replace...**; grouped rebuild and cache cleanup utilities into **Tools → Media & Cache Maintenance**; and grouped diagnostic utilities into **Help → Diagnostics & Logs**.
 - **Improved — Updated English & Spanish User Guides**: Audited all built-in English and Spanish guides to match the latest **File**, **Edit**, **View**, **Tools**, and **Help** menu paths and keyboard shortcuts.
