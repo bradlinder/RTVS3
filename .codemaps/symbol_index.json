@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-07 16:10:15",
-  "total_files": 252,
+  "generated_at": "2026-12-07 16:35:00",
+  "total_files": 253,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 782,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.56-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.57-beta",
       "exports": null,
       "classes": [
         {
@@ -1871,7 +1871,7 @@
     },
     "assembly/exporter.py": {
       "path": "assembly/exporter.py",
-      "lines": 685,
+      "lines": 730,
       "summary": "assembly/exporter.py \u2014 Headless Story Builder Multi-Track DAW, Rough-Cut Audio & Script Exporter.",
       "exports": null,
       "classes": [],
@@ -1934,44 +1934,44 @@
         },
         {
           "name": "export_assembly_reaper_rpp",
-          "sig": "export_assembly_reaper_rpp(project, output_path, *, base_dir, embed_clip_ids, include_notes)",
+          "sig": "export_assembly_reaper_rpp(project, output_path, *, base_dir, embed_clip_ids, include_notes, color_items, include_markers, marker_style, track_layout)",
           "start_line": 315,
-          "end_line": 403,
-          "doc": "Export a non-destructive multi-track REAPER `.rpp` grouped by speaker (no empty tracks)."
+          "end_line": 448,
+          "doc": "Export a non-destructive REAPER `.rpp` using the shared `export.rpp_writer` emitter."
         },
         {
           "name": "export_assembly_edl",
           "sig": "export_assembly_edl(project, output_path, *, base_dir)",
-          "start_line": 409,
-          "end_line": 446,
+          "start_line": 454,
+          "end_line": 491,
           "doc": "Export a CMX 3600 `.edl` referencing full original source media."
         },
         {
           "name": "export_assembly_fcpxml",
           "sig": "export_assembly_fcpxml(project, output_path, *, base_dir)",
-          "start_line": 452,
-          "end_line": 529,
+          "start_line": 497,
+          "end_line": 574,
           "doc": "Export a non-destructive multi-track FCPXML 1.9 timeline grouped by Track Role."
         },
         {
           "name": "format_broadcast_script_lines",
           "sig": "format_broadcast_script_lines(project, base_dir)",
-          "start_line": 535,
-          "end_line": 558,
+          "start_line": 580,
+          "end_line": 603,
           "doc": "Build clean broadcast script lines for printable DOCX/PDF/TXT export."
         },
         {
           "name": "export_assembly_script_docx",
           "sig": "export_assembly_script_docx(project, output_path, *, base_dir)",
-          "start_line": 561,
-          "end_line": 636,
+          "start_line": 606,
+          "end_line": 681,
           "doc": "Export a formatted printable broadcast script `.docx` with emphasis formatting and native Word comments."
         },
         {
           "name": "export_assembly_script_pdf",
           "sig": "export_assembly_script_pdf(project, output_path, *, base_dir)",
-          "start_line": 639,
-          "end_line": 685,
+          "start_line": 684,
+          "end_line": 730,
           "doc": "Export a formatted printable broadcast script `.pdf` preserving emphasis formatting and producer notes."
         }
       ]
@@ -7436,7 +7436,7 @@
     },
     "diagnostics/reaper_sync_tests.py": {
       "path": "diagnostics/reaper_sync_tests.py",
-      "lines": 455,
+      "lines": 518,
       "summary": "diagnostics/reaper_sync_tests.py \u2014 Scoped REAPER Editorial Round-Trip Sync Tests.",
       "exports": null,
       "classes": [
@@ -7444,14 +7444,14 @@
           "name": "DiagnosticReaperSyncTestsMixin",
           "bases": [],
           "start_line": 11,
-          "end_line": 455,
+          "end_line": 518,
           "doc": "Tests for Story Builder <-> REAPER scoped dialogue-only round-trip sync.",
           "methods": [
             {
               "name": "_test_reaper_scoped_editorial_round_trip_sync",
               "sig": "_test_reaper_scoped_editorial_round_trip_sync(self, item)",
               "start_line": 14,
-              "end_line": 455,
+              "end_line": 518,
               "doc": ""
             }
           ]
@@ -8554,6 +8554,50 @@
         }
       ]
     },
+    "export/rpp_writer.py": {
+      "path": "export/rpp_writer.py",
+      "lines": 142,
+      "summary": "export/rpp_writer.py \u2014 Shared Headless Cockos REAPER (.rpp) Track & Item Writer.",
+      "exports": null,
+      "classes": [],
+      "functions": [
+        {
+          "name": "sanitize_rpp_token",
+          "sig": "sanitize_rpp_token(text)",
+          "start_line": 17,
+          "end_line": 21,
+          "doc": "Escape double quotes and collapse control characters for REAPER single-line tokens."
+        },
+        {
+          "name": "sanitize_rpp_note_line",
+          "sig": "sanitize_rpp_note_line(line)",
+          "start_line": 24,
+          "end_line": 26,
+          "doc": "Sanitize a single line inside a REAPER `<NOTES` block against control characters."
+        },
+        {
+          "name": "reaper_source_type",
+          "sig": "reaper_source_type(path_str)",
+          "start_line": 29,
+          "end_line": 40,
+          "doc": "Return the REAPER `<SOURCE ...>` type token for an audio/video file extension."
+        },
+        {
+          "name": "build_rpp_item_lines",
+          "sig": "build_rpp_item_lines(*, position, length, source_offset, title, source_file, source_type, fade_in, fade_out, fade_in_curve, fade_out_curve, is_muted, color_val, take_markers, clip_id, notes_text, include_notes)",
+          "start_line": 43,
+          "end_line": 127,
+          "doc": "Serialize a single REAPER `<ITEM ...>` block with unified metadata and safety guards."
+        },
+        {
+          "name": "build_rpp_track_lines",
+          "sig": "build_rpp_track_lines(track_name, item_line_blocks)",
+          "start_line": 130,
+          "end_line": 142,
+          "doc": "Wrap one or more serialized `<ITEM>` line blocks inside a REAPER `<TRACK>`."
+        }
+      ]
+    },
     "export/story_selector.py": {
       "path": "export/story_selector.py",
       "lines": 412,
@@ -8840,7 +8884,7 @@
     },
     "export/timeline.py": {
       "path": "export/timeline.py",
-      "lines": 987,
+      "lines": 992,
       "summary": "Multi-Platform Timeline and DAW Interchange Engine for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [],
@@ -8917,79 +8961,79 @@
         },
         {
           "name": "_build_reaper_track_block",
-          "sig": "_build_reaper_track_block(track_name, clips, source_type, media_name_only, main_win, reaper_include_notes, reaper_include_markers, reaper_marker_style, reaper_speaker_colors, precomputed_sentences, embed_clip_ids)",
+          "sig": "_build_reaper_track_block(track_name, clips, source_type, media_name_only, main_win, reaper_include_notes, reaper_include_markers, reaper_marker_style, reaper_speaker_colors, reaper_apply_story_colors, precomputed_sentences, embed_clip_ids)",
           "start_line": 270,
-          "end_line": 398,
+          "end_line": 399,
           "doc": "Generate a clean Cockos REAPER <TRACK block with media items, fades, colors, notes, markers, and source offsets."
         },
         {
           "name": "generate_reaper_project",
-          "sig": "generate_reaper_project(stories, media_filename, project_title, apply_fades, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories, main_win, reaper_include_notes, reaper_include_markers, reaper_marker_style, reaper_speaker_colors, use_absolute_media_path, embed_clip_ids, reaper_track_layout)",
-          "start_line": 401,
-          "end_line": 567,
+          "sig": "generate_reaper_project(stories, media_filename, project_title, apply_fades, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories, main_win, reaper_include_notes, reaper_include_markers, reaper_marker_style, reaper_speaker_colors, use_absolute_media_path, embed_clip_ids, reaper_track_layout, reaper_include_regions, reaper_apply_story_colors)",
+          "start_line": 402,
+          "end_line": 572,
           "doc": "Generate a clean, warning-free Cockos REAPER project file (.rpp) with scope-aware tracks, fades, and regions."
         },
         {
           "name": "generate_samplitude_edl",
           "sig": "generate_samplitude_edl(stories, media_filename, project_title, sample_rate, apply_fades, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 570,
-          "end_line": 621,
+          "start_line": 575,
+          "end_line": 626,
           "doc": "Generate a standard Magix Samplitude EDL (v1.5) broadcast edit decision list."
         },
         {
           "name": "generate_fcp7_xml",
           "sig": "generate_fcp7_xml(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 624,
-          "end_line": 716,
+          "start_line": 629,
+          "end_line": 721,
           "doc": "Generate Final Cut Pro 7 XML (xmeml v5) interchange format for Premiere Pro and Audition."
         },
         {
           "name": "generate_fcpxml",
           "sig": "generate_fcpxml(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 723,
-          "end_line": 779,
+          "start_line": 728,
+          "end_line": 784,
           "doc": "Generate Apple Final Cut Pro X XML (.fcpxml) format for FCPX, DaVinci Resolve, and Logic Pro."
         },
         {
           "name": "generate_aaf_interchange",
           "sig": "generate_aaf_interchange(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 782,
-          "end_line": 852,
+          "start_line": 787,
+          "end_line": 857,
           "doc": "Generate Universal AAF XML Interchange format (.aaf) for Avid Media Composer and Pro Tools."
         },
         {
           "name": "generate_hindenburg_session",
           "sig": "generate_hindenburg_session(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, apply_fades, scope, all_stories)",
-          "start_line": 855,
-          "end_line": 932,
+          "start_line": 860,
+          "end_line": 937,
           "doc": "Generate a Hindenburg Broadcast Session (.nhx) for Hindenburg Journalist and Broadcaster."
         },
         {
           "name": "generate_audacity_labels",
           "sig": "generate_audacity_labels(stories, total_duration, unselected_audio_mode, scope, all_stories)",
-          "start_line": 935,
-          "end_line": 948,
+          "start_line": 940,
+          "end_line": 953,
           "doc": "Generate an Audacity Label Track (.txt) import file."
         },
         {
           "name": "generate_cue_sheet",
           "sig": "generate_cue_sheet(stories, media_filename, project_title, total_duration)",
-          "start_line": 951,
-          "end_line": 962,
+          "start_line": 956,
+          "end_line": 967,
           "doc": "Generate a standard Red Book Audio CD CUE sheet (.cue)."
         },
         {
           "name": "generate_daw_marker_csv",
           "sig": "generate_daw_marker_csv(stories, total_duration, unselected_audio_mode, scope, all_stories)",
-          "start_line": 965,
-          "end_line": 987,
+          "start_line": 970,
+          "end_line": 992,
           "doc": "Generate a Universal DAW & NLE Marker List (.csv) format."
         }
       ]
     },
     "export_dialogs.py": {
       "path": "export_dialogs.py",
-      "lines": 666,
+      "lines": 676,
       "summary": "Radio & TV Story Segmenter \u2014 Export Dialogs & Scope Selection Interface.",
       "exports": null,
       "classes": [
@@ -8997,7 +9041,7 @@
           "name": "ExportDialogsMixin",
           "bases": [],
           "start_line": 53,
-          "end_line": 666,
+          "end_line": 676,
           "doc": "Provides dialog launchers, format selectors, and destination routing for MainWindow.",
           "methods": [
             {
@@ -9025,28 +9069,28 @@
               "name": "open_in_reaper",
               "sig": "open_in_reaper(self)",
               "start_line": 68,
-              "end_line": 243,
+              "end_line": 253,
               "doc": "Export a companion .rpp project and send it directly to Cockos REAPER."
             },
             {
               "name": "open_unified_export_dialog",
               "sig": "open_unified_export_dialog(self, initial_scope, initial_dest, modal)",
-              "start_line": 245,
-              "end_line": 346,
+              "start_line": 255,
+              "end_line": 356,
               "doc": "Unified Export Dialog entry point for local file exports, WordPress publishing,"
             },
             {
               "name": "_dispatch_unified_export_result",
               "sig": "_dispatch_unified_export_result(self, result)",
-              "start_line": 348,
-              "end_line": 513,
+              "start_line": 358,
+              "end_line": 523,
               "doc": "Execute the selected export operation after UnifiedExportDialog is accepted."
             },
             {
               "name": "_choose_export_formats",
               "sig": "_choose_export_formats(self, title, allow_media)",
-              "start_line": 515,
-              "end_line": 666,
+              "start_line": 525,
+              "end_line": 676,
               "doc": "Modal dialog to choose formats and transcript options for classic export flows."
             }
           ]
@@ -9973,7 +10017,7 @@
     },
     "installer/build_tools/config.py": {
       "path": "installer/build_tools/config.py",
-      "lines": 235,
+      "lines": 236,
       "summary": "Build configuration constants and CLI argument parser.",
       "exports": null,
       "classes": [],
@@ -9981,8 +10025,8 @@
         {
           "name": "parse_build_args",
           "sig": "parse_build_args()",
-          "start_line": 160,
-          "end_line": 235,
+          "start_line": 161,
+          "end_line": 236,
           "doc": "Parse build target, plugin selection, installer, and version CLI flags."
         }
       ]
@@ -16132,7 +16176,7 @@
     },
     "preferences_dialog.py": {
       "path": "preferences_dialog.py",
-      "lines": 1020,
+      "lines": 1044,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Modal Dialog.",
       "exports": null,
       "classes": [
@@ -16142,14 +16186,14 @@
             "PreferencesResetMixin"
           ],
           "start_line": 34,
-          "end_line": 1020,
+          "end_line": 1044,
           "doc": "Provides the main open_preferences_dialog method and settings persistence.",
           "methods": [
             {
               "name": "open_preferences_dialog",
               "sig": "open_preferences_dialog(self, initial_category, modal)",
               "start_line": 37,
-              "end_line": 1020,
+              "end_line": 1044,
               "doc": "Open the multi-category Preferences dialog as a non-modal floating inspector."
             }
           ]
@@ -16159,7 +16203,7 @@
     },
     "preferences_reset.py": {
       "path": "preferences_reset.py",
-      "lines": 769,
+      "lines": 783,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Reset & Factory Defaults Engine.",
       "exports": null,
       "classes": [
@@ -16206,21 +16250,21 @@
           "name": "PreferencesResetMixin",
           "bases": [],
           "start_line": 169,
-          "end_line": 769,
+          "end_line": 783,
           "doc": "Provides methods for resetting settings to defaults across all app categories.",
           "methods": [
             {
               "name": "apply_settings_reset",
               "sig": "apply_settings_reset(self, selected_ids, live_widgets)",
               "start_line": 172,
-              "end_line": 758,
+              "end_line": 772,
               "doc": "Apply factory default settings to the requested categories and update live widgets if present."
             },
             {
               "name": "open_restore_system_defaults_dialog",
               "sig": "open_restore_system_defaults_dialog(self)",
-              "start_line": 760,
-              "end_line": 769,
+              "start_line": 774,
+              "end_line": 783,
               "doc": "Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center."
             }
           ]
@@ -16301,7 +16345,7 @@
     },
     "preferences_tab_daw.py": {
       "path": "preferences_tab_daw.py",
-      "lines": 269,
+      "lines": 328,
       "summary": "preferences_tab_daw.py \u2014 External Audio & Video Editors Preferences Tab.",
       "exports": null,
       "classes": [],
@@ -16310,7 +16354,7 @@
           "name": "build_external_editors_tab",
           "sig": "build_external_editors_tab(win, dialog, live_widgets, add_custom_defaults_btn)",
           "start_line": 25,
-          "end_line": 269,
+          "end_line": 328,
           "doc": "Construct the External Audio & Video Editors preferences tab."
         }
       ]
@@ -19366,7 +19410,7 @@
     },
     "reaper_bridge.py": {
       "path": "reaper_bridge.py",
-      "lines": 1013,
+      "lines": 1024,
       "summary": "reaper_bridge.py \u2014 REAPER DAW Companion Bridge & Inter-Process Cue Emitter.",
       "exports": null,
       "classes": [],
@@ -19480,35 +19524,35 @@
           "name": "install_reaper_scripts_to_resource_path",
           "sig": "install_reaper_scripts_to_resource_path(parent_widget, target_dir)",
           "start_line": 752,
-          "end_line": 829,
+          "end_line": 840,
           "doc": "Copy the RTVS3 ReaScript companion and dock scripts to the REAPER Scripts directory."
         },
         {
           "name": "render_temp_daw_wav_clip",
           "sig": "render_temp_daw_wav_clip(main_win, start_sec, end_sec, title)",
-          "start_line": 832,
-          "end_line": 876,
+          "start_line": 843,
+          "end_line": 887,
           "doc": "Render a temporary uncompressed WAV slice of the selected range for universal DAW clipboard paste."
         },
         {
           "name": "copy_selection_as_daw_wav_clip",
           "sig": "copy_selection_as_daw_wav_clip(main_win, start_sec, end_sec, plain_text, html_text, title, story_obj)",
-          "start_line": 879,
-          "end_line": 936,
+          "start_line": 890,
+          "end_line": 947,
           "doc": "Render a temp WAV audio slice and attach it to the OS file clipboard (CF_HDROP / URLs)"
         },
         {
           "name": "populate_unified_copy_mimedata",
           "sig": "populate_unified_copy_mimedata(main_win, mime_data, start_sec, end_sec, plain_text, title, clip_type, story_obj)",
-          "start_line": 939,
-          "end_line": 999,
+          "start_line": 950,
+          "end_line": 1010,
           "doc": "Populates QMimeData with REAPER JSON cue payloads and optional WAV file attachments"
         }
       ]
     },
     "reaper_launcher.py": {
       "path": "reaper_launcher.py",
-      "lines": 550,
+      "lines": 595,
       "summary": "Radio & TV Story Segmenter \u2014 One-Click \"Open in REAPER\" Export & Launch.",
       "exports": null,
       "classes": [],
@@ -19578,51 +19622,51 @@
         },
         {
           "name": "resolve_companion_rpp_path",
-          "sig": "resolve_companion_rpp_path(project_file, media_file, project_title, fallback_dir)",
+          "sig": "resolve_companion_rpp_path(project_file, media_file, project_title, fallback_dir, location_mode, custom_dir)",
           "start_line": 213,
-          "end_line": 234,
-          "doc": "Resolve the companion ``.rpp`` destination path for One-Click Open in REAPER."
+          "end_line": 248,
+          "doc": "Resolve the companion ``.rpp`` destination path respecting user save-location preferences."
         },
         {
           "name": "build_versioned_rpp_path",
           "sig": "build_versioned_rpp_path(rpp_path, modifier)",
-          "start_line": 237,
-          "end_line": 262,
+          "start_line": 251,
+          "end_line": 276,
           "doc": "Return a non-colliding `.rpp` path with a suffix modifier (e.g. `_v2` or `_per_speaker`)."
         },
         {
           "name": "launch_reaper_with_project",
           "sig": "launch_reaper_with_project(rpp_path, custom_path, popen_fn, platform_name, env, which_fn, home_dir)",
-          "start_line": 265,
-          "end_line": 300,
+          "start_line": 279,
+          "end_line": 314,
           "doc": "Launch REAPER with ``rpp_path`` using auto-detection or custom executable override."
         },
         {
           "name": "_read_reaper_export_prefs",
           "sig": "_read_reaper_export_prefs(main_win)",
-          "start_line": 303,
-          "end_line": 334,
+          "start_line": 317,
+          "end_line": 357,
           "doc": "Read REAPER preferences safely from ``main_win.settings_store``."
         },
         {
           "name": "export_companion_rpp_for_window",
           "sig": "export_companion_rpp_for_window(main_win, output_path, export_options)",
-          "start_line": 337,
-          "end_line": 485,
+          "start_line": 360,
+          "end_line": 530,
           "doc": "Write a companion ``.rpp`` project for the active Standard View or Story Builder session."
         },
         {
           "name": "export_and_launch_in_reaper",
           "sig": "export_and_launch_in_reaper(main_win, custom_reaper_path, output_path, launch, popen_fn, platform_name, env, which_fn, home_dir, export_options)",
-          "start_line": 488,
-          "end_line": 550,
+          "start_line": 533,
+          "end_line": 595,
           "doc": "Generate the companion ``.rpp`` project and open it directly in REAPER."
         }
       ]
     },
     "reaper_send_dialog.py": {
       "path": "reaper_send_dialog.py",
-      "lines": 216,
+      "lines": 266,
       "summary": "reaper_send_dialog.py \u2014 Compact \"Send to REAPER\" Options Dialog.",
       "exports": null,
       "classes": [
@@ -19631,36 +19675,43 @@
           "bases": [
             "QDialog"
           ],
-          "start_line": 27,
-          "end_line": 216,
+          "start_line": 32,
+          "end_line": 266,
           "doc": "Compact options picker shown before exporting & launching a REAPER companion project.",
           "methods": [
             {
               "name": "__init__",
-              "sig": "__init__(self, main_win, parent)",
-              "start_line": 30,
-              "end_line": 164,
+              "sig": "__init__(self, main_win, parent, default_rpp_path)",
+              "start_line": 35,
+              "end_line": 194,
               "doc": ""
             },
             {
               "name": "_sync_unselected_enabled",
               "sig": "_sync_unselected_enabled(self)",
-              "start_line": 166,
-              "end_line": 170,
+              "start_line": 196,
+              "end_line": 200,
+              "doc": ""
+            },
+            {
+              "name": "_on_browse_output_path",
+              "sig": "_on_browse_output_path(self)",
+              "start_line": 202,
+              "end_line": 213,
               "doc": ""
             },
             {
               "name": "get_export_options",
               "sig": "get_export_options(self)",
-              "start_line": 172,
-              "end_line": 191,
+              "start_line": 215,
+              "end_line": 235,
               "doc": "Return the selected REAPER export options dict."
             },
             {
               "name": "persist_defaults_if_requested",
               "sig": "persist_defaults_if_requested(self)",
-              "start_line": 193,
-              "end_line": 216,
+              "start_line": 237,
+              "end_line": 266,
               "doc": "Persist chosen options as defaults and/or disable future prompts as checked."
             }
           ]
@@ -21241,7 +21292,7 @@
     },
     "shortcuts/manager.py": {
       "path": "shortcuts/manager.py",
-      "lines": 228,
+      "lines": 243,
       "summary": "shortcuts/manager.py \u2014 Core ShortcutsManager coordinator and QSettings integration.",
       "exports": null,
       "classes": [
@@ -21251,7 +21302,7 @@
             "QObject"
           ],
           "start_line": 19,
-          "end_line": 228,
+          "end_line": 243,
           "doc": "Central repository and coordinator for all configurable application shortcuts.",
           "methods": [
             {
@@ -21342,7 +21393,7 @@
               "name": "apply_to_window",
               "sig": "apply_to_window(self, window)",
               "start_line": 146,
-              "end_line": 228,
+              "end_line": 243,
               "doc": "Update shortcuts on all QAction and QShortcut objects on MainWindow,"
             }
           ]
@@ -26570,7 +26621,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 934,
-      "summary": "Radio & TV Segmenter v3.12.56-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.57-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

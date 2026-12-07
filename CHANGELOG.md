@@ -2,6 +2,10 @@
 
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
+## v3.12.57-beta
+- **Improved — Updated English & Spanish User Guides**: Updated the REAPER/DAW Integration and Story Builder guides (in both English and Spanish, plus embedded fallbacks) to document the unified **Send to REAPER** dialog, multi-track layouts, companion `.rpp` save locations, versioned re-sends, the 7 bundled REAPER Lua ReaScripts (including dialogue Push/Pull and Live Playhead Sync), the **Open Scripts Folder** button, and snap-friendly side-by-side layout support.
+- **Fixed — Shortcut Scope Collisions Across Dialogs & Story Builder**: Scoped main-window editing, formatting, Find/Replace, Comment, `F2`, and `Esc` shortcuts to `WindowShortcut` instead of `ApplicationShortcut` so they no longer hijack typing inside non-modal dialogs or collide ambiguously with Story Builder's `Esc` handler.
+
 ## v3.12.56-beta
 - **Improved — Unified "Send to REAPER" Dialog & Story Builder Feature Parity**: Unified **Send to REAPER** across Standard View and Story Builder so **Track layout** (*Single track* / *Separate track per speaker*), **Color items by speaker**, **Take markers**, and **Include transcript text in item notes** (including the `RTVS3_INCLUDE_NOTES 0` auto-sync guard) work identically in both workspaces, while showing **Export scope** and **Non-story audio** only in Standard View.
 - **Improved — Separate "Save as Defaults" & "Don't Ask Again" Controls**: Split **Save these choices as defaults** and **Don't ask again before sending to REAPER** into two independent checkboxes so you can save preferred export settings without hiding the prompt.

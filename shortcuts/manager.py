@@ -148,6 +148,20 @@ class ShortcutsManager(QObject):
         configuring ApplicationShortcut context so in-focus app shortcuts reliably override other apps."""
         from prs_shared import platform_seq
 
+        _WINDOW_SCOPED_ACTION_IDS = {
+            "deselect",
+            "toggle_edit_mode",
+            "find",
+            "replace",
+            "add_comment",
+            "fmt_bold",
+            "fmt_italic",
+            "fmt_underline",
+            "fmt_strikethrough",
+            "fmt_highlight",
+            "fmt_clear",
+            "split_speaker",
+        }
         for defn in SHORTCUT_DEFINITIONS:
             cur_seq = self.get_current_shortcut(defn.action_id)
             if not cur_seq or cur_seq == "None":
@@ -160,28 +174,29 @@ class ShortcutsManager(QObject):
                 target = getattr(window, defn.attr_name)
                 if target is not None:
                     try:
+                        target_ctx = (
+                            Qt.ShortcutContext.WidgetShortcut
+                            if getattr(defn, "is_custom_event", False)
+                            else (
+                                Qt.ShortcutContext.WindowShortcut
+                                if defn.action_id in _WINDOW_SCOPED_ACTION_IDS
+                                else Qt.ShortcutContext.ApplicationShortcut
+                            )
+                        )
                         if defn.is_qshortcut:
                             if defn.action_id == "transcript_font_up" and cur_seq == "Ctrl++" and hasattr(target, "setKeys"):
                                 target.setKeys([qt_seq, platform_seq("Ctrl+=")])
                             else:
                                 target.setKey(qt_seq)
                             if hasattr(target, "setContext"):
-                                target.setContext(
-                                    Qt.ShortcutContext.WidgetShortcut
-                                    if getattr(defn, "is_custom_event", False)
-                                    else Qt.ShortcutContext.ApplicationShortcut
-                                )
+                                target.setContext(target_ctx)
                         else:
                             if defn.action_id == "redo" and not qt_seq.isEmpty():
                                 target.setShortcuts([qt_seq, QKeySequence(QKeySequence.StandardKey.Redo)])
                             else:
                                 target.setShortcut(qt_seq)
                             if hasattr(target, "setShortcutContext"):
-                                target.setShortcutContext(
-                                    Qt.ShortcutContext.WidgetShortcut
-                                    if getattr(defn, "is_custom_event", False)
-                                    else Qt.ShortcutContext.ApplicationShortcut
-                                )
+                                target.setShortcutContext(target_ctx)
                             if hasattr(window, "addAction") and target not in window.actions():
                                 window.addAction(target)
                     except Exception as exc:

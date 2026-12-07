@@ -38,11 +38,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: REAPER Multi-Track Layouts (Per Story / Per Speaker), Item Notes Override Fix & Layout Audit Safeguards (`export/timeline.py`, `reaper_bridge.py`, `reaper_launcher.py`, `reaper_send_dialog.py`, `scripts/reaper/rtvs_reaper_companion.lua`, `export/dialog.py`, `export_story_pipeline.py`, `preferences_tab_daw.py`, `preferences_dialog.py`, `preferences_reset.py`, `scripts/layout_audit.py`) [x] [COMPLETED in v3.12.55-beta]
-   [x] 1.1 REAPER Multi-Track Layouts, `include_notes=False` Auto-Sync Guard & Dialog Layout Safeguards (Completed in v3.12.55-beta): Added `single` / `per_story` / `per_speaker` REAPER track layouts across Send to REAPER, Unified Export, and Preferences; prevented Lua auto-sync from backfilling item notes when unchecked (`RTVS3_INCLUDE_NOTES 0` + index flag) and forwarded REAPER options in `export_story_pipeline.py`; fixed `SendToReaperDialog` checkbox clipping & `Data && Metadata` title; and added permanent static + live safeguards to `scripts/layout_audit.py`.
+1. Immediate Predecessor Release: Unified Send to REAPER Dialog, Story Builder RPP Parity, Versioned Re-Send & Open Scripts Folder (`export/rpp_writer.py`, `assembly/exporter.py`, `reaper_send_dialog.py`, `reaper_launcher.py`, `reaper_bridge.py`, `export_dialogs.py`, `diagnostics/reaper_sync_tests.py`) [x] [COMPLETED in v3.12.56-beta]
+   [x] 1.1 Shared `.rpp` Writer, Unified Dialog, Versioned Re-Send & Scripts Folder Shortcut (Completed in v3.12.56-beta): Extracted `export/rpp_writer.py` for shared item/track serialization, brought Story Builder `.rpp` export to full parity (speaker colors, source-time take markers, single/per-speaker track layout, `RTVS3_INCLUDE_NOTES 0`), unified `SendToReaperDialog` with separate defaults/prompt checkboxes, added `build_versioned_rpp_path()` re-send prompt, and added an **Open Scripts Folder** button to the REAPER script installer dialog.
 
-2. Active Release: Unified Send to REAPER Dialog, Story Builder RPP Parity, Versioned Re-Send & Open Scripts Folder (`export/rpp_writer.py`, `assembly/exporter.py`, `reaper_send_dialog.py`, `reaper_launcher.py`, `reaper_bridge.py`, `export_dialogs.py`, `diagnostics/reaper_sync_tests.py`) [x] [COMPLETED in v3.12.56-beta]
-   [x] 2.1 Shared `.rpp` Writer, Unified Dialog, Versioned Re-Send & Scripts Folder Shortcut (Completed in v3.12.56-beta): Extracted `export/rpp_writer.py` for shared item/track serialization, brought Story Builder `.rpp` export to full parity (speaker colors, source-time take markers, single/per-speaker track layout, `RTVS3_INCLUDE_NOTES 0`), unified `SendToReaperDialog` with separate defaults/prompt checkboxes, added `build_versioned_rpp_path()` re-send prompt, and added an **Open Scripts Folder** button to the REAPER script installer dialog.
+2. Active Release: Bilingual EN/ES User Guide Refresh & Shortcut Scope Hardening (`docs/guides/reaper_and_daw_integration.md`, `docs/guides/es/reaper_and_daw_integration.md`, `docs/guides/story_builder_workflow.md`, `docs/guides/es/story_builder_workflow.md`, `embedded_guides.py`, `shortcuts/manager.py`) [x] [COMPLETED in v3.12.57-beta]
+   [x] 2.1 EN/ES Documentation Sync & `WindowShortcut` Scoping (Completed in v3.12.57-beta): Updated EN & ES REAPER and Story Builder guides (and synced `embedded_guides.py`) for all `v3.12.47`–`v3.12.56` features, and scoped main-window formatting/find/replace/comment/`F2`/`Esc` actions to `WindowShortcut` (`P1-10`).
 
 4. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
    [ ] 4.1 Social Reel Plugin Architecture & Manifest (`plugins/social_reel/plugin.py`, `plugins/social_reel/manifest.json`, `plugins/social_reel/export_destination.py`)
@@ -69,15 +69,15 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: REAPER MULTI-TRACK LAYOUTS (PER STORY / PER SPEAKER), ITEM NOTES OVERRIDE FIX & LAYOUT AUDIT SAFEGUARDS:
-- Purpose: Allow routing REAPER exports onto separate tracks per story or per speaker, prevent REAPER Lua auto-sync from backfilling item notes when unchecked, fix SendToReaperDialog text clipping, and enforce permanent unwrapped-checkbox and GroupBox-ampersand static safeguards in `scripts/layout_audit.py`.
-- Target Release: v3.12.55-beta (Completed)
-- Technical References: `export/timeline.py`, `reaper_bridge.py`, `reaper_launcher.py`, `reaper_send_dialog.py`, `scripts/reaper/rtvs_reaper_companion.lua`, `export/dialog.py`, `export_story_pipeline.py`, `preferences_tab_daw.py`, `preferences_dialog.py`, `preferences_reset.py`, `scripts/layout_audit.py`.
-
-2. ACTIVE RELEASE: UNIFIED SEND TO REAPER DIALOG, STORY BUILDER RPP PARITY, VERSIONED RE-SEND & OPEN SCRIPTS FOLDER:
+1. IMMEDIATE PREDECESSOR RELEASE: UNIFIED SEND TO REAPER DIALOG, STORY BUILDER RPP PARITY, VERSIONED RE-SEND & OPEN SCRIPTS FOLDER:
 - Purpose: Unify Send to REAPER across Standard View and Story Builder via shared `export/rpp_writer.py` (speaker colors, take markers, track layouts, notes guard), split defaults/prompt checkboxes, support versioned `.rpp` re-sends (`_per_speaker`, `_v2`), and add an Open Scripts Folder button on script install.
 - Target Release: v3.12.56-beta (Completed)
 - Technical References: `export/rpp_writer.py`, `assembly/exporter.py`, `reaper_send_dialog.py`, `reaper_launcher.py`, `reaper_bridge.py`, `export_dialogs.py`, `diagnostics/reaper_sync_tests.py`.
+
+2. ACTIVE RELEASE: BILINGUAL EN/ES USER GUIDE REFRESH & SHORTCUT SCOPE HARDENING:
+- Purpose: Bring EN & ES REAPER and Story Builder user guides (and embedded fallbacks) up to date with `v3.12.47`–`v3.12.56` features and fix main-window `ApplicationShortcut` scope collisions (`P1-10`).
+- Target Release: v3.12.57-beta (Completed)
+- Technical References: `docs/guides/reaper_and_daw_integration.md`, `docs/guides/es/reaper_and_daw_integration.md`, `docs/guides/story_builder_workflow.md`, `docs/guides/es/story_builder_workflow.md`, `embedded_guides.py`, `shortcuts/manager.py`.
 - Architectural & Safety Boundaries:
   * **Scoped Editorial Sync Only (No Mix Overwrites):** RTVS only owns and syncs the spoken dialogue editorial timeline (`source_file`, `source_in`, `source_out`, `timeline_pos`, `rtvs_clip_id`); REAPER retains full ownership of music beds, SFX tracks, FX chains, sends/busses, volume/pan envelopes, and custom crossfade shapes.
   * **Graceful Divergence Handling:** Items that are glued, rendered, time-stretched, or pitch-shifted inside REAPER are detected and flagged cleanly rather than silently corrupting word-level transcript alignment.

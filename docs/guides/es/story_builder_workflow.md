@@ -72,7 +72,9 @@ Escucha el montaje completo de tu reportaje en tiempo real sin esperar una rende
 
 Haz clic en **Exportar...** (`Ctrl+E`) dentro del Constructor de notas para generar:
 1. **Corte preliminar de audio (WAV / MP3)**: Mezcla continua con tus fundidos, **relleno de tono de sala** y **nivelación EBU R128 por clip** aplicados, con opción de **incrustar marcadores de capítulo MP3 (`CHAP`/`CTOC`)** alineados con los clips reproducibles.
-2. **Intercambio multipista para DAW / NLE**: Exporta sesiones **Cockos REAPER (`.rpp`)**, **EDL** o **FCPXML** conservando las referencias a los archivos originales y márgenes (handles) para mezcla final en estudio.
+2. **Intercambio multipista para DAW / NLE**: Exporta sesiones **Cockos REAPER (`.rpp`)** (agrupadas por locutor o en pista única, con colores de locutor, marcadores de toma, Item Notes y etiquetas `[RTVS_CLIP_ID:...]`), **EDL** o **FCPXML** conservando las referencias a los archivos originales y márgenes (handles) para mezcla final en estudio.
+   - Usa **Enviar a REAPER** (`Ctrl+Shift+R`) en el encabezado del Constructor de notas para elegir distribución de pistas, colores, marcadores y ruta del `.rpp`, o abre el menú **REAPER Sync** para **Push Dialogue Update to REAPER**, **Pull Editorial Cut from REAPER** (deshacible con `Ctrl+Z`) y **Live Playhead Sync (REAPER Companion)**.
+   - En ventanas estrechas (pantallas 720p/768p o 150% DPI en modo lado a lado), las barras se ajustan automáticamente y el panel de fuentes se contrae por debajo de `900 px` para mantener legible el guion.
 3. **Guiones listos para estudio (DOCX / PDF)**:
    - **Word (`.docx`)**: Conserva **negrita**, *cursiva*, subrayado, resaltados de color y **comentarios nativos de Word (OpenXML)**.
    - **PDF (`.pdf`)**: Incluye formato tipográfico completo y recuadros destacados de notas de producción en color ámbar.
