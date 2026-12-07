@@ -108,6 +108,7 @@ from diagnostics.assembly_model_clipboard_tests import DiagnosticAssemblyModelCl
 from diagnostics.story_builder_ergonomics_tests import DiagnosticStoryBuilderErgonomicsTestsMixin
 from diagnostics.audit_coverage_tests import DiagnosticAuditCoverageTestsMixin
 from diagnostics.desktop_runtime_tests import DiagnosticDesktopRuntimeTestsMixin
+from diagnostics.reaper_sync_tests import DiagnosticReaperSyncTestsMixin
 
 
 # ---------------------------------------------------------------------------
@@ -128,6 +129,7 @@ class DiagnosticEngine(
     DiagnosticStoryBuilderErgonomicsTestsMixin,
     DiagnosticAuditCoverageTestsMixin,
     DiagnosticDesktopRuntimeTestsMixin,
+    DiagnosticReaperSyncTestsMixin,
 ):
     """Executes tests across Core File Formats, Subtitle Generators, AI Runtimes,
     and Download Pipelines with optional progress reporting.
@@ -666,6 +668,11 @@ class DiagnosticEngine(
                 "Desktop Dialogs and Playback Sync",
                 "UI & Application Lifecycle",
                 "Verifies desktop dialog rendering, waveform overview bar, and live transcript-to-timeline playback synchronization",
+            ),
+            DiagnosticItem(
+                "REAPER Scoped Editorial Round-Trip Sync",
+                "Subtitles & Export Formats",
+                "Verifies bundled REAPER Lua round-trip scripts, scoped dialogue push/pull reconciliation, silence gaps, and divergence warnings",
             ),
         ]
 

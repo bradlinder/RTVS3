@@ -2,6 +2,9 @@
 
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
+## v3.12.49-beta
+- **Added — Scoped REAPER Dialogue Round-Trip Sync**: Added a **REAPER Sync** menu in the Story Builder header with **Push Dialogue Update to REAPER**, **Pull Editorial Cut from REAPER**, and **Install REAPER Lua Scripts...**, backed by two new bundled REAPER ReaScripts (`rtvs_reaper_sync_dialogue.lua` and `rtvs_reaper_pull_editorial.lua`). Push updates or appends only RTVS-managed dialogue clips without touching music beds, SFX tracks, FX chains, or envelopes; Pull imports dialogue trims, splits, reorders, deletions, and silence gaps back into Story Builder (undoable with `Ctrl+Z`), automatically re-syncing transcript text to source timestamps while flagging glued, time-stretched, pitch-shifted, or reversed items safely.
+
 ## v3.12.48-beta
 - **Improved — Compact Multi-Column Dialogs for Smaller Screens**: Redesigned **ID3 Tag Editor** (540 px tall), **Story Builder Export** (320 px tall), and **Publish Story to WordPress** (580 px tall) into 2-column layouts and lowered default heights on **WordPress Post Metadata** (600 px) and **Segment Settings & Metadata** (620 px) so every major dialog fits comfortably on 1280×720, 1366×768, and 150% DPI laptop displays.
 

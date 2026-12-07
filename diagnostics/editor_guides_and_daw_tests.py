@@ -627,7 +627,10 @@ class DiagnosticEditorGuidesAndDawTestsMixin:
                 content = lf.read()
                 assert "reaper" in content, f"{lua_name} missing reaper API references"
                 assert "@description" in content, f"{lua_name} missing ReaPack description header"
-                assert "sync_trimmed_or_split_items" in content, f"{lua_name} missing live trim/split sync handler"
+                if lua_name in ("rtvs_reaper_sync_dialogue.lua", "rtvs_reaper_pull_editorial.lua"):
+                    assert "RTVS_CLIP_ID" in content, f"{lua_name} missing RTVS_CLIP_ID tag handling"
+                else:
+                    assert "sync_trimmed_or_split_items" in content, f"{lua_name} missing live trim/split sync handler"
                 if lua_name == "rtvs_reaper_companion.lua":
                     for token in (
                         "P_EXT:RTVS3_INCLUDE_NOTES",
@@ -662,11 +665,15 @@ class DiagnosticEditorGuidesAndDawTestsMixin:
                 target_dir=mock_dest,
             )
             assert success is True, f"Script installer failed: {msg}"
-            assert len(installed) == 4, f"Expected 4 installed files, got {len(installed)}"
+            assert len(installed) == len(bundled_lua) and len(installed) >= 6, (
+                f"Expected {len(bundled_lua)} (>=6) installed files, got {len(installed)}"
+            )
             assert (mock_dest / "rtvs_reaper_companion.lua").is_file()
             assert (mock_dest / "rtvs_reaper_auto_sync.lua").is_file()
             assert (mock_dest / "rtvs_reaper_sync.lua").is_file()
             assert (mock_dest / "rtvs_reaper_dock.lua").is_file()
+            assert (mock_dest / "rtvs_reaper_sync_dialogue.lua").is_file()
+            assert (mock_dest / "rtvs_reaper_pull_editorial.lua").is_file()
 
         for ipc_p, raw_bytes in preserved_ipc.items():
             try:

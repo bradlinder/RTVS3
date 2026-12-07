@@ -1,0 +1,278 @@
+"""diagnostics/reaper_sync_tests.py — Scoped REAPER Editorial Round-Trip Sync Tests."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+from pathlib import Path
+from typing import Any
+
+
+class DiagnosticReaperSyncTestsMixin:
+    """Tests for Story Builder <-> REAPER scoped dialogue-only round-trip sync."""
+
+    def _test_reaper_scoped_editorial_round_trip_sync(self, item: Any) -> None:
+        from assembly.model import (
+            CLIP_TYPE_AUDIO,
+            CLIP_TYPE_NARRATION,
+            CLIP_TYPE_SILENCE,
+            AssemblyClip,
+            AssemblyProject,
+        )
+        from assembly.reaper_sync import (
+            EDITORIAL_SYNC_SCHEMA_VERSION,
+            load_editorial_pull_payload,
+            reconcile_reaper_editorial_pull,
+            write_dialogue_push_payload,
+        )
+        from reaper_bridge import (
+            get_bundled_lua_scripts,
+            install_reaper_scripts_to_resource_path,
+        )
+
+        # 1. Bundled Lua ReaScripts discovery & temp installation
+        bundled = get_bundled_lua_scripts()
+        for required_lua in (
+            "rtvs_reaper_sync_dialogue.lua",
+            "rtvs_reaper_pull_editorial.lua",
+        ):
+            if required_lua not in bundled:
+                raise AssertionError(f"Missing bundled Lua ReaScript: {required_lua}")
+            lua_src = bundled[required_lua].read_text(encoding="utf-8")
+            if "RTVS_CLIP_ID" not in lua_src:
+                raise AssertionError(f"{required_lua} does not reference RTVS_CLIP_ID")
+
+        with tempfile.TemporaryDirectory(prefix="rtvs_reaper_sync_") as tmp_str:
+            tmp_dir = Path(tmp_str)
+            scripts_dest = tmp_dir / "reaper_scripts"
+            ok_inst, _msg, installed = install_reaper_scripts_to_resource_path(
+                parent_widget=None,
+                target_dir=scripts_dest,
+            )
+            if not ok_inst or len(installed) < 6:
+                raise AssertionError(f"Expected >= 6 installed Lua scripts, got {len(installed)} (ok={ok_inst})")
+
+            audio_path = tmp_dir / "interview_a.wav"
+            audio_path.write_bytes(b"RIFF")
+
+            narration = AssemblyClip(
+                id="narr_intro",
+                clip_type=CLIP_TYPE_NARRATION,
+                speaker="Narrator",
+                text="Coming up next on the program.",
+            )
+            clip_a = AssemblyClip(
+                id="clip_a",
+                clip_type=CLIP_TYPE_AUDIO,
+                source_audio=str(audio_path),
+                source_audio_abs=str(audio_path),
+                start=10.0,
+                end=14.0,
+                speaker="Host",
+                text="one two three four",
+                words=[
+                    {"word": "one", "start": 10.0, "end": 10.9},
+                    {"word": "two", "start": 11.0, "end": 11.9},
+                    {"word": "three", "start": 12.0, "end": 12.9},
+                    {"word": "four", "start": 13.0, "end": 13.9},
+                ],
+            )
+            clip_b = AssemblyClip(
+                id="clip_b",
+                clip_type=CLIP_TYPE_AUDIO,
+                source_audio=str(audio_path),
+                source_audio_abs=str(audio_path),
+                start=20.0,
+                end=23.0,
+                speaker="Guest",
+                text="alpha beta gamma",
+                words=[
+                    {"word": "alpha", "start": 20.0, "end": 20.9},
+                    {"word": "beta", "start": 21.0, "end": 21.9},
+                    {"word": "gamma", "start": 22.0, "end": 22.9},
+                ],
+            )
+            clip_c = AssemblyClip(
+                id="clip_c",
+                clip_type=CLIP_TYPE_AUDIO,
+                source_audio=str(audio_path),
+                source_audio_abs=str(audio_path),
+                start=30.0,
+                end=32.0,
+                speaker="Host",
+                text="cut this clip",
+                words=[
+                    {"word": "cut", "start": 30.0, "end": 30.6},
+                    {"word": "this", "start": 30.7, "end": 31.3},
+                    {"word": "clip", "start": 31.4, "end": 31.9},
+                ],
+            )
+            clip_d = AssemblyClip(
+                id="clip_d",
+                clip_type=CLIP_TYPE_AUDIO,
+                source_audio=str(audio_path),
+                source_audio_abs=str(audio_path),
+                start=40.0,
+                end=42.0,
+                speaker="Guest",
+                text="stretched glued line",
+                words=[
+                    {"word": "stretched", "start": 40.0, "end": 40.6},
+                    {"word": "glued", "start": 40.7, "end": 41.3},
+                    {"word": "line", "start": 41.4, "end": 41.9},
+                ],
+            )
+
+            project = AssemblyProject(
+                title="REAPER Sync Test Story",
+                clips=[narration, clip_a, clip_b, clip_c, clip_d],
+            )
+
+            # 2. Push payload emission
+            push_file = tmp_dir / "rtvs_dialogue_push.json"
+            payload, written = write_dialogue_push_payload(
+                project,
+                base_dir=tmp_dir,
+                custom_paths=[push_file],
+            )
+            if not written or not push_file.is_file():
+                raise AssertionError("Failed to write dialogue push payload")
+            if payload.get("schema_version") != EDITORIAL_SYNC_SCHEMA_VERSION:
+                raise AssertionError(f"Unexpected schema_version: {payload.get('schema_version')}")
+            if len(payload.get("dialogue_items") or []) != 4:
+                raise AssertionError(f"Expected 4 dialogue items, got {len(payload.get('dialogue_items') or [])}")
+            if len(payload.get("narration_markers") or []) != 1:
+                raise AssertionError("Expected 1 narration marker in push payload")
+
+            # 3. Simulated REAPER pull:
+            # - Music bed item (untagged, unrelated file) -> MUST be ignored
+            # - clip_b moved BEFORE clip_a (reorder) and trimmed to [20.0, 22.0] ("alpha beta")
+            # - 0.75s silence gap between clip_b and clip_a
+            # - clip_a split into two pieces: [10.0, 12.0] ("one two") and [12.0, 14.0] ("three four")
+            # - clip_c deleted
+            # - clip_d time-stretched (playrate 1.25), pitch-shifted (+2.0), and glued -> flagged cleanly
+            pull_file = tmp_dir / "reaper_editorial_pull.json"
+            pull_data = {
+                "schema_version": 1,
+                "direction": "reaper_to_rtvs",
+                "dialogue_items": [
+                    {
+                        "rtvs_clip_id": "",
+                        "track_index": 0,
+                        "track_name": "Music Bed",
+                        "item_name": "intro_music.wav",
+                        "source_file": str(tmp_dir / "intro_music.wav"),
+                        "timeline_pos": 0.0,
+                        "duration": 30.0,
+                        "source_in": 0.0,
+                        "source_out": 30.0,
+                        "playrate": 1.0,
+                        "pitch_semitones": 0.0,
+                    },
+                    {
+                        "rtvs_clip_id": "clip_b",
+                        "track_index": 2,
+                        "track_name": "Guest",
+                        "item_name": "Guest: alpha beta",
+                        "source_file": str(audio_path),
+                        "timeline_pos": 0.0,
+                        "duration": 2.0,
+                        "source_in": 20.0,
+                        "source_out": 22.0,
+                        "playrate": 1.0,
+                        "pitch_semitones": 0.0,
+                    },
+                    {
+                        "rtvs_clip_id": "clip_a",
+                        "track_index": 1,
+                        "track_name": "Host",
+                        "item_name": "Host: one two",
+                        "source_file": str(audio_path),
+                        "timeline_pos": 2.75,
+                        "duration": 2.0,
+                        "source_in": 10.0,
+                        "source_out": 12.0,
+                        "playrate": 1.0,
+                        "pitch_semitones": 0.0,
+                    },
+                    {
+                        "rtvs_clip_id": "clip_a",
+                        "track_index": 1,
+                        "track_name": "Host",
+                        "item_name": "Host: three four",
+                        "source_file": str(audio_path),
+                        "timeline_pos": 4.75,
+                        "duration": 2.0,
+                        "source_in": 12.0,
+                        "source_out": 14.0,
+                        "playrate": 1.0,
+                        "pitch_semitones": 0.0,
+                    },
+                    {
+                        "rtvs_clip_id": "clip_d",
+                        "track_index": 2,
+                        "track_name": "Guest",
+                        "item_name": "Guest: stretched glued",
+                        "source_file": str(tmp_dir / "interview_a-glued.wav"),
+                        "timeline_pos": 6.75,
+                        "duration": 1.6,
+                        "source_in": 0.0,
+                        "source_out": 1.6,
+                        "playrate": 1.25,
+                        "pitch_semitones": 2.0,
+                        "stretch_marker_count": 2,
+                        "is_reversed": False,
+                        "is_glued": True,
+                    },
+                ],
+            }
+            pull_file.write_text(json.dumps(pull_data), encoding="utf-8")
+
+            loaded_pull, loaded_path, load_err = load_editorial_pull_payload(custom_paths=[pull_file])
+            if loaded_pull is None or loaded_path != pull_file:
+                raise AssertionError(f"load_editorial_pull_payload failed: {load_err}")
+
+            res = reconcile_reaper_editorial_pull(project, loaded_pull, base_dir=tmp_dir)
+
+            if res.matched_count != 3:
+                raise AssertionError(f"Expected matched_count=3, got {res.matched_count}")
+            if res.split_count != 1:
+                raise AssertionError(f"Expected split_count=1, got {res.split_count}")
+            if res.deleted_count != 1:
+                raise AssertionError(f"Expected deleted_count=1, got {res.deleted_count}")
+            if res.reordered_count < 2:
+                raise AssertionError(f"Expected reordered_count>=2, got {res.reordered_count}")
+            if res.silence_gaps_added != 1:
+                raise AssertionError(f"Expected silence_gaps_added=1, got {res.silence_gaps_added}")
+            if len(res.divergences) != 1:
+                raise AssertionError(f"Expected 1 divergence warning, got {len(res.divergences)}")
+
+            div_reasons = set(res.divergences[0].reasons)
+            for expected_reason in ("time_stretched", "pitch_shifted", "glued_or_rendered"):
+                if expected_reason not in div_reasons:
+                    raise AssertionError(f"Missing expected divergence reason '{expected_reason}': {div_reasons}")
+
+            # Verify narration card preserved, music bed excluded, and text re-synced
+            narration_clips = [c for c in res.clips if c.clip_type == CLIP_TYPE_NARRATION]
+            silence_clips = [c for c in res.clips if c.clip_type == CLIP_TYPE_SILENCE]
+            audio_clips = [c for c in res.clips if c.clip_type == CLIP_TYPE_AUDIO]
+            if len(narration_clips) != 1 or narration_clips[0].id != "narr_intro":
+                raise AssertionError("Narration placeholder card was not preserved")
+            if len(silence_clips) != 1 or abs(silence_clips[0].duration() - 0.75) > 0.05:
+                raise AssertionError(f"Expected one 0.75s silence gap, got {silence_clips}")
+            if len(audio_clips) != 4:
+                raise AssertionError(f"Expected 4 audio clips (music bed ignored), got {len(audio_clips)}")
+
+            if audio_clips[0].id != "clip_b" or audio_clips[0].text != "alpha beta":
+                raise AssertionError(f"Trimmed/reordered clip_b mismatch: {audio_clips[0].id} / {audio_clips[0].text!r}")
+            if audio_clips[1].text != "one two" or audio_clips[2].text != "three four":
+                raise AssertionError(f"Split clip_a text mismatch: {audio_clips[1].text!r} / {audio_clips[2].text!r}")
+            if audio_clips[1].id == audio_clips[2].id:
+                raise AssertionError("Split child clip must receive a distinct clip ID")
+            if audio_clips[3].id != "clip_d" or audio_clips[3].text != "stretched glued line":
+                raise AssertionError("Diverged clip_d should preserve original word-level text alignment")
+            if "REAPER sync note:" not in audio_clips[3].notes:
+                raise AssertionError("Diverged clip_d should record a REAPER sync note")
+
+        item.status = "PASS"
+        item.message = "REAPER scoped editorial push/pull sync, split/trim/gap reconciliation & divergence guards verified"

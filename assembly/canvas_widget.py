@@ -279,6 +279,17 @@ class StoryBuilderWorkspace(QWidget):
         self.open_reaper_btn.setToolTip("Export a companion REAPER project (.rpp) and open it directly in REAPER (Ctrl+Shift+R)")
         self.open_reaper_btn.clicked.connect(self.open_in_reaper)
 
+        self.reaper_sync_btn = QPushButton("REAPER Sync", self)
+        self.reaper_sync_btn.setToolTip(
+            "Non-destructive dialogue-only round-trip sync with REAPER (preserves music beds, SFX, FX chains, and envelopes)"
+        )
+        reaper_sync_menu = QMenu(self.reaper_sync_btn)
+        reaper_sync_menu.addAction("Push Dialogue Update to REAPER", self.push_dialogue_to_reaper)
+        reaper_sync_menu.addAction("Pull Editorial Cut from REAPER", self.pull_editorial_from_reaper)
+        reaper_sync_menu.addSeparator()
+        reaper_sync_menu.addAction("Install REAPER Lua Scripts...", self.install_reaper_lua_scripts)
+        self.reaper_sync_btn.setMenu(reaper_sync_menu)
+
         header_row.addWidget(title_lbl)
         header_row.addWidget(self.title_input)
         header_row.addWidget(self.runtime_label)
@@ -289,6 +300,7 @@ class StoryBuilderWorkspace(QWidget):
         header_row.addWidget(self.relink_btn)
         header_row.addWidget(self.export_btn)
         header_row.addWidget(self.open_reaper_btn)
+        header_row.addWidget(self.reaper_sync_btn)
         root_layout.addLayout(header_row)
 
         # 2. Compact Stitched Audio Preview Transport Bar
@@ -1652,6 +1664,91 @@ class StoryBuilderWorkspace(QWidget):
         res = export_and_launch_in_reaper(_StandaloneHost())
         if not res.get("ok"):
             QMessageBox.information(self, "Send to REAPER", str(res.get("message") or "Could not send project to REAPER."))
+
+    def push_dialogue_to_reaper(self) -> None:
+        """Write a scoped dialogue-only push payload for REAPER's Lua sync script."""
+        if not any(c.clip_type == "audio" for c in self._project.clips):
+            QMessageBox.information(
+                self,
+                "Push Dialogue Update to REAPER",
+                "Add at least one audio clip to the Story Builder before pushing a dialogue update.",
+            )
+            return
+        from .reaper_sync import write_dialogue_push_payload
+
+        win = self.window()
+        proj_file = getattr(win, "project_file", None) if win is not None else None
+        payload, written = write_dialogue_push_payload(
+            self._project,
+            base_dir=self._project_base_dir,
+            project_path=Path(proj_file) if proj_file else None,
+        )
+        if not written:
+            QMessageBox.warning(
+                self,
+                "Push Dialogue Update to REAPER",
+                "Could not write the REAPER dialogue sync file to the IPC folder.",
+            )
+            return
+        count = len(payload.get("dialogue_items") or [])
+        QMessageBox.information(
+            self,
+            "Push Dialogue Update to REAPER",
+            f"Prepared {count} dialogue clip(s) for non-destructive REAPER sync.\n\n"
+            "In REAPER, run the action:\n"
+            "  rtvs_reaper_sync_dialogue.lua\n\n"
+            "Only RTVS-managed dialogue items will be updated or added; music beds, SFX, FX chains, "
+            "and envelopes stay untouched.",
+        )
+
+    def pull_editorial_from_reaper(self) -> None:
+        """Import a scoped dialogue editorial cut from REAPER into Story Builder (undoable)."""
+        from .reaper_sync import load_editorial_pull_payload, reconcile_reaper_editorial_pull
+
+        pull_payload, _pull_path, err_msg = load_editorial_pull_payload()
+        if pull_payload is None:
+            QMessageBox.information(
+                self,
+                "Pull Editorial Cut from REAPER",
+                err_msg or "No REAPER editorial pull file was found.",
+            )
+            return
+
+        result = reconcile_reaper_editorial_pull(
+            self._project,
+            pull_payload,
+            base_dir=self._project_base_dir,
+        )
+        changed = self.commit_clips_edit(
+            result.clips,
+            "Pull editorial cut from REAPER",
+            reload_editor=True,
+            immediate_render=True,
+        )
+
+        lines = [result.summary]
+        if not changed:
+            lines.append("Story Builder was already up to date with the REAPER editorial cut.")
+        else:
+            lines.append("You can undo this import at any time with Ctrl+Z.")
+        if result.divergences:
+            lines.append("")
+            lines.append("Divergence warnings (original transcript alignment preserved):")
+            for warn in result.divergences[:8]:
+                lines.append(f"  - {warn.message}")
+            if len(result.divergences) > 8:
+                lines.append(f"  ... and {len(result.divergences) - 8} more.")
+
+        if result.divergences:
+            QMessageBox.warning(self, "Pull Editorial Cut from REAPER", "\n".join(lines))
+        else:
+            QMessageBox.information(self, "Pull Editorial Cut from REAPER", "\n".join(lines))
+
+    def install_reaper_lua_scripts(self) -> None:
+        """Install or refresh all bundled RTVS3 REAPER Lua ReaScripts."""
+        from reaper_bridge import install_reaper_scripts_to_resource_path
+
+        install_reaper_scripts_to_resource_path(parent_widget=self)
 
     # ------------------------------------------------------------------
     # Source Bin Operations
