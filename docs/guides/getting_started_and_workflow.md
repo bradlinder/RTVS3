@@ -8,9 +8,9 @@ This guide covers the core workflow of Radio & TV Segmenter: loading media, gene
 
 You can load media into RTVS3 in several ways:
 - **Drag-and-Drop**: Drag any supported audio or video file directly onto the timeline canvas or into the transcript area.
-- **File Menu**: Go to **File > Open Media...** (or press **Ctrl+O**).
-- **Import Existing Document**: Go to **File > Open Document...** (**Ctrl+Alt+O**) to bring `.txt`, `.docx`, `.pdf`, `.html`, or `.md` transcripts into the workspace for editing or segmenting.
-- **Open Remote Episode (YouTube or WordPress)**: Go to **File > Open Remote Episode** to import already-published back-catalog episodes:
+- **File Menu**: Go to **File > Open > Media File...** (or press **Ctrl+O**).
+- **Import Existing Document**: Go to **File > Open > Document...** (**Ctrl+Alt+O**) to bring `.txt`, `.docx`, `.pdf`, `.html`, or `.md` transcripts into the workspace for editing or segmenting.
+- **Open Remote Episode (YouTube or WordPress)**: Go to **File > Open** to import already-published back-catalog episodes:
   - **From YouTube Video...** (**Ctrl+Alt+Y**): Paste any YouTube URL to auto-install/use `yt-dlp`, download at selectable quality (defaulting to 1080p MP4 for crisp screenshots), optionally pre-seed YouTube chapters as stories, and auto-bind the YouTube URL for WordPress full-episode and per-story embeds.
   - **From Existing WordPress Post...**: Paste an older WordPress episode URL to fetch its original publication date, title, and show-notes excerpt and download its MP3 into the Managed Remote Media Cache (or pair with a local audio file).
   - **Re-download Archived Source Media...**: If a previously cached remote download was cleared to free disk space, reopening its `.rtvs` project keeps all transcripts, stories, and metadata editable and offers 1-click re-download.
@@ -81,13 +81,13 @@ Press **Ctrl+Shift+A** (**Tools > Detect Segments...**). A lightweight confirmat
 ### Adjusting Segment Boundaries & Fades:
 - **Move Boundaries**: Click and drag the left or right edge handle of any segment box on the timeline.
 - **Audio Fades**: Drag the fade handle at the top corners of a segment to set fade-in and fade-out durations (e.g., 1.5 seconds) with *Linear*, *S-Curve*, *Logarithmic*, or *Exponential* shapes.
-- **Segment Metadata & ID3 Tags**: Select a segment to edit its title, summary, author, and categories, or press **Ctrl+Shift+I** (**Tools > ID3 Tag Editor (MP3)...**) to embed broadcast MP3 metadata and artwork.
+- **Segment Metadata & ID3 Tags**: Select a segment to edit its title, summary, author, and categories, or press **Ctrl+Shift+I** (**Tools > ID3 Tag Editor...**) to embed broadcast MP3 metadata and artwork.
 
 ---
 
 ## 6. Unified Export, Batch Processing & Maintenance
 
 - **Unified Export Center**: Press **Ctrl+E** (**File > Export...**) to export split audio cuts, Word/PDF cue sheets, WordPress draft posts, or DAW timelines. Choose **Export Scope > Custom Selection** to reveal the checkable **Items to Export:** sidebar (**Full Episode** plus individual segments, with **Select All** and **Clear** controls) across every export destination.
-- **Copy YouTube Chapters**: Press **Ctrl+Shift+Y** (**File > Copy YouTube Chapters to Clipboard**) to copy formatted chapter markers instantly.
+- **Copy YouTube Chapters**: Press **Ctrl+Shift+Y** (**File > More Export & Share > Copy YouTube Chapters to Clipboard**) to copy formatted chapter markers instantly.
 - **Batch Processing Center**: Go to **Tools > Batch Processing...** (**Ctrl+Shift+B**) to queue and process multiple episodes or media files sequentially in the background.
-- **Settings, Shortcuts & Maintenance**: Customize hotkeys under **Settings > Customize Keyboard Shortcuts...** (**F8**), back up/restore settings via **Settings > Backup & Restore Settings...**, free cached waveforms and temporary files via **Tools > Clear Temporary Cache...**, inspect/cap/clear downloaded YouTube & WordPress episodes via **Tools > Manage Cached Remote Media...** (or **Settings > Preferences... > Cleanup Data**), or selectively reset open project data under **Edit > Clear / Purge Project Data...**.
+- **Settings, Shortcuts & Maintenance**: Customize hotkeys under **Settings > Customize Keyboard Shortcuts...** (**F8**), back up/restore settings via **Settings > Backup & Restore Settings...**, free cached waveforms and temporary files via **Tools > Media & Cache Maintenance > Clear Temporary Cache...**, inspect/cap/clear downloaded YouTube & WordPress episodes via **Tools > Media & Cache Maintenance > Manage Cached Remote Media...** (or **Settings > Preferences... > Cleanup Data**), open logs or run diagnostics/benchmarks under **Help > Diagnostics & Logs**, or selectively reset open project data under **Edit > Clear / Purge Project Data...**.

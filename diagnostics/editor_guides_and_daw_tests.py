@@ -685,5 +685,140 @@ class DiagnosticEditorGuidesAndDawTestsMixin:
         hind_xml = generate_hindenburg_session([{"start": 0.0, "end": 5.0, "title": "Seg"}], "a.wav", track_name="News & Sports")
         assert 'name="News &amp; Sports"' in hind_xml and "&amp;amp;" not in hind_xml, "Hindenburg double-escaped track_name"
 
+        # 6. Verify One-Click "Open in REAPER" detection, launch commands, rtvs_clip_id embedding & Story Builder/Standard launch
+        from reaper_launcher import (
+            build_reaper_launch_command,
+            detect_reaper_executable,
+            export_and_launch_in_reaper,
+            extract_rtvs_clip_id_from_notes,
+            resolve_companion_rpp_path,
+        )
+        from assembly.model import AssemblyClip, AssemblyProject
+
+        with tempfile.TemporaryDirectory() as tmp_launch_dir:
+            tmp_root = Path(tmp_launch_dir)
+            # 6a. Auto-detection & custom executable override across platforms
+            fake_win_exe = tmp_root / "Program Files" / "REAPER (x64)" / "reaper.exe"
+            fake_win_exe.parent.mkdir(parents=True, exist_ok=True)
+            fake_win_exe.write_text("exe", encoding="utf-8")
+            detected_win = detect_reaper_executable(
+                platform_name="windows",
+                env={"ProgramFiles": str(tmp_root / "Program Files")},
+                which_fn=lambda _name: None,
+            )
+            assert detected_win == fake_win_exe, f"Windows REAPER auto-detect failed: {detected_win}"
+
+            fake_mac_app = tmp_root / "Applications" / "REAPER.app"
+            fake_mac_app.mkdir(parents=True, exist_ok=True)
+            detected_mac = detect_reaper_executable(
+                platform_name="macos",
+                home_dir=tmp_root,
+                which_fn=lambda _name: None,
+            )
+            assert detected_mac == fake_mac_app, f"macOS REAPER auto-detect failed: {detected_mac}"
+
+            custom_linux_bin = tmp_root / "portable_reaper" / "reaper"
+            custom_linux_bin.parent.mkdir(parents=True, exist_ok=True)
+            custom_linux_bin.write_text("#!/bin/sh\n", encoding="utf-8")
+            detected_custom = detect_reaper_executable(
+                custom_path=str(custom_linux_bin),
+                platform_name="linux",
+                which_fn=lambda _name: None,
+            )
+            assert detected_custom == custom_linux_bin, f"Custom REAPER override failed: {detected_custom}"
+
+            # 6b. Launch command construction (macOS open -a vs Windows/Linux direct CLI)
+            sample_rpp = tmp_root / "episode_reaper.rpp"
+            assert build_reaper_launch_command(fake_mac_app, sample_rpp, platform_name="macos") == [
+                "open", "-a", str(fake_mac_app), str(sample_rpp)
+            ]
+            assert build_reaper_launch_command(
+                fake_mac_app / "Contents" / "MacOS" / "REAPER", sample_rpp, platform_name="macos"
+            ) == ["open", "-a", str(fake_mac_app), str(sample_rpp)]
+            assert build_reaper_launch_command(fake_win_exe, sample_rpp, platform_name="windows") == [
+                str(fake_win_exe), str(sample_rpp)
+            ]
+            assert build_reaper_launch_command(custom_linux_bin, sample_rpp, platform_name="linux") == [
+                str(custom_linux_bin), str(sample_rpp)
+            ]
+
+            # 6c. Standard View one-click export + launch with embedded rtvs_clip_id and absolute media path
+            std_audio = tmp_root / "broadcast_interview.wav"
+            std_audio.write_bytes(b"RIFF0000WAVE")
+            win.audio_file = str(std_audio)
+            win.project_file = str(tmp_root / "broadcast_interview.rtvs")
+            win.audio_duration = 150.0
+            win.project_type = "standard"
+
+            captured_cmds = []
+            std_res = export_and_launch_in_reaper(
+                win,
+                custom_reaper_path=str(custom_linux_bin),
+                popen_fn=lambda cmd, **kw: captured_cmds.append((cmd, kw)),
+                platform_name="linux",
+            )
+            assert std_res["ok"] is True, f"Standard View Open in REAPER failed: {std_res}"
+            std_rpp_path = std_res["rpp_path"]
+            assert std_rpp_path == resolve_companion_rpp_path(project_file=win.project_file)
+            assert std_rpp_path.is_file(), "Standard View companion .rpp was not written"
+            std_rpp_txt = std_rpp_path.read_text(encoding="utf-8")
+            assert "[RTVS_CLIP_ID:story_1]" in std_rpp_txt, "Standard View .rpp missing rtvs_clip_id for story 1"
+            assert "[RTVS_CLIP_ID:story_2]" in std_rpp_txt, "Standard View .rpp missing rtvs_clip_id for story 2"
+            assert extract_rtvs_clip_id_from_notes("|[RTVS_CLIP_ID:story_1]\nMayor Bradley:") == "story_1"
+            assert str(std_audio.resolve()).replace("\\", "/") in std_rpp_txt, "Standard View companion .rpp missing absolute media path"
+            assert len(captured_cmds) == 1 and captured_cmds[0][0] == [str(custom_linux_bin), str(std_rpp_path)]
+
+            # 6d. Story Builder one-click export + launch with embedded rtvs_clip_id per AssemblyClip
+            sb_proj = AssemblyProject(title="Morning Feature")
+            clip_a = AssemblyClip(
+                clip_type="audio",
+                source_audio=str(std_audio),
+                source_audio_abs=str(std_audio),
+                start=10.0,
+                end=25.0,
+                speaker="Mayor Bradley",
+                text="Transit funding expands light rail.",
+            )
+            sb_proj.clips.append(clip_a)
+
+            class _MockSBWorkspace:
+                project = sb_proj
+                _project = sb_proj
+                _project_base_dir = tmp_root
+
+            class _MockSBMainWindow:
+                project_type = "assembly"
+                project_file = str(tmp_root / "morning_feature.rtvs")
+                settings_store = None
+                story_builder_workspace = _MockSBWorkspace()
+
+            sb_res = export_and_launch_in_reaper(
+                _MockSBMainWindow(),
+                custom_reaper_path=str(custom_linux_bin),
+                popen_fn=lambda cmd, **kw: captured_cmds.append((cmd, kw)),
+                platform_name="linux",
+            )
+            assert sb_res["ok"] is True, f"Story Builder Open in REAPER failed: {sb_res}"
+            sb_rpp_txt = sb_res["rpp_path"].read_text(encoding="utf-8")
+            assert f"[RTVS_CLIP_ID:{clip_a.id}]" in sb_rpp_txt, "Story Builder .rpp missing clip rtvs_clip_id"
+            assert "RTVS_PROJECT: Morning Feature" in sb_rpp_txt
+            assert "Mayor Bradley: Transit funding expands light rail." in sb_rpp_txt
+            assert len(captured_cmds) == 2
+
+            # 6e. Graceful error when REAPER is not installed
+            missing_res = export_and_launch_in_reaper(
+                _MockSBMainWindow(),
+                custom_reaper_path="",
+                popen_fn=lambda cmd, **kw: None,
+                platform_name="linux",
+                env={},
+                which_fn=lambda _name: None,
+                home_dir=tmp_root / "empty_home",
+            )
+            # Only assert reaper_not_found if no system /usr/bin/reaper exists on host
+            if not any(Path(p).is_file() for p in ("/usr/local/bin/reaper", "/usr/bin/reaper", "/opt/REAPER/reaper")):
+                assert missing_res["ok"] is False and missing_res["error"] == "reaper_not_found"
+                assert missing_res["rpp_path"] is not None and missing_res["rpp_path"].is_file()
+
         item.status = "PASS"
-        item.message = "REAPER DAW cue schema, JSON sidecars, Lua companion scripts, and script installer verified"
+        item.message = "REAPER companion cues, one-click Open in REAPER export/launch, clip IDs, and script installer verified"

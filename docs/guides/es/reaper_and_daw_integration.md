@@ -14,6 +14,21 @@ RTVS3 se encarga de la transcripción, el etiquetado de locutores, la búsqueda 
 3. **Marcadores de toma (Take Markers)**: Marcadores visuales opcionales directamente sobre la toma multimedia indican los cambios de locutor o breves pistas de oración.
 4. **Sincronización automática en vivo al recortar, extender o dividir**: Arrastrar el borde izquierdo o derecho de un clip en REAPER para ampliar o ajustar el contexto —o dividir un clip con `S`— actualiza automáticamente la transcripción de Item Notes, los códigos de tiempo del nombre de toma y los marcadores de toma para coincidir con los nuevos límites.
 5. **Portapapeles universal de audio (`Ctrl+Shift+C`)**: Para Adobe Audition, DaVinci Resolve, Premiere Pro y Pro Tools, activa **Habilitar renderizado de clips WAV (Ctrl+Shift+C) para DAWs distintos de REAPER** en **Configuración > Preferencias... > Editores externos de audio y video**, y luego presiona **Ctrl+Shift+C** para pegar fragmentos WAV sin pérdida directamente con **Ctrl+V**.
+6. **Enviar a REAPER con un clic (`Ctrl+Shift+R`)**: Envía un episodio completo de la **Vista estándar** o un montaje preliminar del **Constructor de notas** directamente a Cockos REAPER en un solo clic, creando un proyecto complementario `.rpp` y abriéndolo en una nueva pestaña si REAPER ya está en ejecución.
+
+---
+
+## 1a. Enviar a REAPER con un clic (Vista estándar y Constructor de notas)
+
+Cuando estés listo para mezclar, pulir o añadir música y transiciones a un episodio completo o montaje del Constructor de notas:
+
+1. Ve a **Archivo > Enviar a REAPER** (o presiona **Ctrl+Shift+R** / **Cmd+Shift+R** en macOS), o haz clic en **Enviar a REAPER** en la barra superior del Constructor de notas.
+2. RTVS3 crea un proyecto complementario `.rpp` junto a tu proyecto o archivo multimedia —conservando tus clips, pistas por locutor, regiones de notas, Item Notes e identificadores de clip— e inicia REAPER automáticamente.
+3. Si REAPER ya está abierto, el proyecto se abre directamente en una nueva pestaña de proyecto.
+
+### Ruta personalizada de REAPER (instalaciones portátiles o personalizadas)
+RTVS3 detecta automáticamente las instalaciones estándar de REAPER en Windows, macOS y Linux. Si utilizas una instalación portátil o en una carpeta personalizada:
+- Abre **Configuración > Preferencias... > Editores externos de audio y video** y configura **Ruta del ejecutable de REAPER (opcional)** mediante **Examinar...**, o haz clic en **Ubicar REAPER...** si se solicita al abrirlo por primera vez. Deja el campo vacío (o haz clic en **Detectar automáticamente**) para volver a la detección automática.
 
 ---
 

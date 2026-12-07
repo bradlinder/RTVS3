@@ -771,6 +771,9 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                 self.settings_store.setValue("reaper_include_word_markers", "true" if style_val == "sentences" else "false")
             if daw_wav_clipboard_chk:
                 self.settings_store.setValue("daw_wav_clipboard", "true" if daw_wav_clipboard_chk.isChecked() else "false")
+            reaper_exe_edit = live_widgets.get("reaper_executable_path_edit")
+            if reaper_exe_edit:
+                self.settings_store.setValue("reaper_executable_path", reaper_exe_edit.text().strip())
 
             # Save Story Builder preferences
             if "sb_enable_split_delete_chk" in live_widgets:

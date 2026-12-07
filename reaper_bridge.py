@@ -977,3 +977,16 @@ def populate_unified_copy_mimedata(
         except Exception as exc:
             logger.warning(f"[REAPER BRIDGE] Error attaching unified REAPER cue: {exc}")
 
+
+from reaper_launcher import (  # noqa: E402,F401
+    build_reaper_launch_command,
+    detect_reaper_executable,
+    export_and_launch_in_reaper,
+    export_companion_rpp_for_window,
+    extract_rtvs_clip_id_from_notes,
+    format_rtvs_clip_id_tag,
+    launch_reaper_with_project,
+    resolve_companion_rpp_path,
+)
+
+

@@ -142,6 +142,7 @@ HIDDEN_IMPORTS = [
     "speaker_profiles_dialog",
     "user_guide_dialog",
     "embedded_guides",
+    "reaper_launcher",
     "ui_i18n",
     "plugins.manager",
     "requests",

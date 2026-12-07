@@ -516,6 +516,7 @@ class PreferencesResetMixin:
             self.settings_store.setValue("reaper_marker_style", "speakers")
             self.settings_store.setValue("reaper_include_word_markers", "false")
             self.settings_store.setValue("daw_wav_clipboard", "false")
+            self.settings_store.setValue("reaper_executable_path", "")
             if "reaper_auto_sidecar_chk" in lw and lw["reaper_auto_sidecar_chk"]:
                 lw["reaper_auto_sidecar_chk"].setChecked(True)
             if "reaper_include_notes_chk" in lw and lw["reaper_include_notes_chk"]:
@@ -530,6 +531,8 @@ class PreferencesResetMixin:
                     lw["reaper_marker_style_combo"].setCurrentIndex(idx_rms)
             if "daw_wav_clipboard_chk" in lw and lw["daw_wav_clipboard_chk"]:
                 lw["daw_wav_clipboard_chk"].setChecked(False)
+            if "reaper_executable_path_edit" in lw and lw["reaper_executable_path_edit"]:
+                lw["reaper_executable_path_edit"].clear()
 
         # 8d. Story Builder Editing & Preview
         if "story_builder" in selected_set:

@@ -7,15 +7,15 @@
 ## 1. Carga de archivos multimedia o proyectos
 
 Puedes comenzar una sesión de cuatro maneras:
-1. **Abrir archivo multimedia (`Ctrl+O`)**: Selecciona **Archivo > Abrir medio...** (o arrastra y suelta un archivo `.mp3`, `.wav`, `.mp4`, `.mkv`, `.mov` o `.m4a` directamente sobre la ventana principal).
-2. **Abrir documento (`Ctrl+Shift+O`)**: Selecciona **Archivo > Abrir documento...** para importar un guion o transcripción `.docx` o `.txt` existente sin archivo multimedia adjunto.
-3. **Abrir episodio remoto (`Archivo > Abrir episodio remoto >`)**:
-   - **Importar episodio de YouTube...** (`Ctrl+Shift+Y`): Pega la URL de cualquier video público o no listado de YouTube para descargarlo y almacenarlo localmente con su miniatura, título y metadatos de descripción, e inicia el proyecto listo para transcribir.
-   - **Abrir episodio existente de WordPress...** (`Ctrl+Shift+W`): Con el complemento de WordPress configurado, busca y abre un episodio de pódcast o video ya publicado (incluidos programas con enlaces de YouTube incrustados o adjuntos MP3 de Castos/RSS) para añadir transcripciones o crear notas individuales.
-   - Usa **Herramientas > Administrar medios remotos en caché...** para inspeccionar, abrir o eliminar archivos remotos descargados y liberar espacio en disco.
-4. **Abrir proyecto guardado (`Ctrl+Alt+O`)**: Selecciona **Archivo > Abrir proyecto...** para cargar cualquier archivo de proyecto `.rtvs` o archivo empaquetado `.zip` con sus transcripciones, locutores y límites de segmentos intactos.
+1. **Abrir archivo multimedia (`Ctrl+O`)**: Selecciona **Archivo > Abrir > Archivo multimedia...** (o arrastra y suelta un archivo `.mp3`, `.wav`, `.mp4`, `.mkv`, `.mov` o `.m4a` directamente sobre la ventana principal).
+2. **Abrir documento (`Ctrl+Alt+O`)**: Selecciona **Archivo > Abrir > Documento...** para importar un guion o transcripción `.docx` o `.txt` existente sin archivo multimedia adjunto.
+3. **Abrir episodio remoto (`Archivo > Abrir >`)**:
+   - **Importar episodio de YouTube...** (`Ctrl+Alt+Y`): Pega la URL de cualquier video público o no listado de YouTube para descargarlo y almacenarlo localmente con su miniatura, título y metadatos de descripción, e inicia el proyecto listo para transcribir.
+   - **Abrir episodio existente de WordPress...**: Con el complemento de WordPress configurado, busca y abre un episodio de pódcast o video ya publicado (incluidos programas con enlaces de YouTube incrustados o adjuntos MP3 de Castos/RSS) para añadir transcripciones o crear notas individuales.
+   - Usa **Herramientas > Mantenimiento de medios y caché > Administrar medios remotos en caché...** para inspeccionar, abrir o eliminar archivos remotos descargados y liberar espacio en disco.
+4. **Abrir proyecto guardado (`Ctrl+Shift+O`)**: Selecciona **Archivo > Abrir > Proyecto...** para cargar cualquier archivo de proyecto `.rtvs` o archivo empaquetado `.zip` con sus transcripciones, locutores y límites de segmentos intactos.
 
-> **Almacenamiento en caché de medios remotos y recuperación:** Los archivos importados desde YouTube o WordPress se guardan automáticamente en la carpeta de caché local de medios remotos (configurable en **Configuración > Preferencias... > Rutas de almacenamiento**). Si eliminas un archivo en caché más adelante para liberar espacio, el proyecto conserva la URL original para volver a descargarlo mediante **Archivo > Volver a descargar medio de origen archivado...**.
+> **Almacenamiento en caché de medios remotos y recuperación:** Los archivos importados desde YouTube o WordPress se guardan automáticamente en la carpeta de caché local de medios remotos (configurable en **Configuración > Preferencias... > Rutas de almacenamiento**). Si eliminas un archivo en caché más adelante para liberar espacio, el proyecto conserva la URL original para volver a descargarlo mediante **Archivo > Abrir > Volver a descargar medio de origen archivado...**.
 
 ---
 
@@ -76,6 +76,7 @@ La línea de tiempo interactiva superior sincroniza tu forma de onda de audio, m
 ## 6. Guardado, procesamiento por lotes y exportación
 
 - **Guardar proyecto (`Ctrl+S`)**: Guarda el archivo `.rtvs` de forma atómica y segura, con copias de respaldo periódicas configurables.
-- **Procesamiento por lotes (`Ctrl+B`)**: Selecciona **Herramientas > Procesamiento por lotes...** para poner en cola múltiples programas completos y procesarlos automáticamente durante la noche.
+- **Procesamiento por lotes (`Ctrl+Shift+B`)**: Selecciona **Herramientas > Procesamiento por lotes...** para poner en cola múltiples programas completos y procesarlos automáticamente durante la noche.
 - **Centro de exportación unificado (`Ctrl+E`)**: Abre **Archivo > Exportar...** para exportar cortes de audio individuales, documentos Word/PDF, subtítulos `.srt`/`.vtt`, capítulos de YouTube, borradores de WordPress o líneas de tiempo para DAWs (REAPER, Premiere Pro, Audition, DaVinci Resolve).
 - **Constructor de notas (Story Builder)**: Selecciona **Archivo > Nuevo proyecto > Constructor de notas...** para combinar fragmentos de múltiples proyectos fuente en una nueva pieza informativa o reportaje editado desde el texto.
+- **Mantenimiento y diagnóstico**: Libera formas de onda y archivos temporales en **Herramientas > Mantenimiento de medios y caché > Limpiar caché temporal...**, gestiona descargas remotas en **Herramientas > Mantenimiento de medios y caché > Administrar medios remotos en caché...**, o abre registros y herramientas de diagnóstico en **Ayuda > Diagnóstico y registros**.

@@ -2,6 +2,18 @@
 
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
+## v3.12.45-beta
+- **Improved — Streamlined Tools & Help Menus**: Grouped occasional rebuild and cache cleanup utilities (**Regenerate Waveform**, **Regenerate Video Thumbnails**, **Clear Temporary Cache...**, and **Manage Cached Remote Media...**) into a **Tools → Media & Cache Maintenance** submenu, and grouped diagnostic utilities (**Open Diagnostic Log Folder**, **Run Diagnostic Test Bench...**, and **Run Feature & Performance Benchmark...**) into a **Help → Diagnostics & Logs** submenu while keeping everyday actions one click away.
+- **Improved — Updated English & Spanish User Guides**: Audited all built-in English and Spanish guides to match the latest **File**, **View**, **Tools**, and **Help** menu paths and keyboard shortcuts.
+
+## v3.12.44-beta
+- **Improved — Streamlined File Menu**: Grouped media, project, document, and remote episode openers (YouTube, WordPress, and archived source re-download) into a single **File → Open** submenu and moved secondary archive, chapter-copy, and plugin export actions into **File → More Export & Share**, making the File menu shorter and easier to scan.
+- **Improved — Clearer "Send to REAPER" Naming**: Renamed **Open in REAPER** to **Send to REAPER** in the File menu, Story Builder header, Keyboard Shortcuts, Preferences, and English/Spanish user guides so outbound handoffs to REAPER are distinct from actions that open files into the app.
+
+## v3.12.43-beta
+- **Added — One-Click "Send to REAPER" (`Ctrl+Shift+R`)**: Send any Standard View episode or Story Builder rough cut directly into Cockos REAPER from **File → Send to REAPER** or the **Send to REAPER** button in the Story Builder header. A companion `.rpp` project is created automatically with full media links, item notes, and clip identifiers, and opens cleanly in a new project tab if REAPER is already running.
+- **Added — REAPER Auto-Detection & Custom Path Override**: Automatically finds REAPER on Windows, macOS, and Linux, with an optional **REAPER Executable Path** override under **Preferences → External Audio & Video Editors** (plus a one-click **Locate REAPER...** prompt for portable or custom installations) and updated English and Spanish user guides.
+
 ## v3.12.42-beta
 - **Improved — Built-In Plugins Enabled Out of the Box**: Language Translation, WordPress Publisher, and YouTube Video Publisher now come pre-installed and enabled by default on fresh installations so new users can translate transcripts and publish to WordPress or YouTube right away. Heavy translation models still download only on demand, and any plugin can still be turned off at any time in **Manage Plugins**.
 

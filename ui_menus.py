@@ -358,36 +358,12 @@ class UiMenusMixin:
         file_menu = menubar.addMenu("&File")
         self.file_menu = file_menu
         self.plugin_file_open_actions = []
+        self.plugin_export_actions = []
+        self._open_remote_sep = None
+        self._open_redownload_sep = None
+        self._more_export_plugin_sep = None
 
-        # 1. Media Input
-        open_media_act = QAction("&Open Media...", self)
-        open_media_act.setShortcut(QKeySequence.Open)
-        open_media_act.setToolTip("Open an audio or video file (WAV, MP3, MP4, MOV, MKV, FLAC, AIFF, etc.).")
-        open_media_act.setStatusTip("Open an audio or video file (WAV, MP3, MP4, MOV, MKV, FLAC, AIFF, etc.).")
-        open_media_act.triggered.connect(self.open_media)
-        self.open_media_action = open_media_act
-        file_menu.addAction(open_media_act)
-
-        open_doc_act = QAction("Open &Document...", self)
-        open_doc_act.setShortcut(platform_seq("Ctrl+Alt+O"))
-        open_doc_act.setToolTip("Import an external text document (.txt, .docx, .pdf, .html, .md) directly into the transcript workspace.")
-        open_doc_act.setStatusTip("Import an external text document (.txt, .docx, .pdf, .html, .md) directly into the transcript workspace.")
-        open_doc_act.triggered.connect(self.open_document)
-        self.open_doc_action = open_doc_act
-        file_menu.addAction(open_doc_act)
-
-        self.open_remote_episode_menu = file_menu.addMenu("Open &Remote Episode")
-        self.open_remote_episode_menu.menuAction().setVisible(False)
-        self.open_remote_youtube_action = None
-        self.open_remote_wordpress_action = None
-        self.redownload_remote_media_action = QAction("Re-download Archived Source Media...", self)
-        self.redownload_remote_media_action.setToolTip("Re-download the cleared YouTube or WordPress source media for the current project.")
-        self.redownload_remote_media_action.setEnabled(False)
-        self.redownload_remote_media_action.triggered.connect(self.redownload_current_project_remote_media)
-
-        self.file_media_separator = file_menu.addSeparator()
-
-        # 2. Project Creation & Loading
+        # 1. Project Creation & Opening
         from assembly.model import STORY_BUILDER_NAME
 
         new_proj_menu = file_menu.addMenu("&New Project")
@@ -461,11 +437,38 @@ class UiMenusMixin:
         self.new_window_side_by_side_action = new_window_sbs_act
         new_window_menu.addAction(new_window_sbs_act)
 
-        open_proj_act = QAction("Open &Project...", self)
+        open_menu = file_menu.addMenu("&Open")
+        self.open_menu = open_menu
+        self.open_remote_episode_menu = open_menu
+
+        open_media_act = QAction("&Media File...", self)
+        open_media_act.setShortcut(QKeySequence.Open)
+        open_media_act.setToolTip("Open an audio or video file (WAV, MP3, MP4, MOV, MKV, FLAC, AIFF, etc.).")
+        open_media_act.setStatusTip("Open an audio or video file (WAV, MP3, MP4, MOV, MKV, FLAC, AIFF, etc.).")
+        open_media_act.triggered.connect(self.open_media)
+        self.open_media_action = open_media_act
+        open_menu.addAction(open_media_act)
+
+        open_proj_act = QAction("&Project...", self)
         open_proj_act.setShortcut(platform_seq("Ctrl+Shift+O"))
         open_proj_act.triggered.connect(self.open_project_dialog)
         self.open_proj_action = open_proj_act
-        file_menu.addAction(open_proj_act)
+        open_menu.addAction(open_proj_act)
+
+        open_doc_act = QAction("&Document...", self)
+        open_doc_act.setShortcut(platform_seq("Ctrl+Alt+O"))
+        open_doc_act.setToolTip("Import an external text document (.txt, .docx, .pdf, .html, .md) directly into the transcript workspace.")
+        open_doc_act.setStatusTip("Import an external text document (.txt, .docx, .pdf, .html, .md) directly into the transcript workspace.")
+        open_doc_act.triggered.connect(self.open_document)
+        self.open_doc_action = open_doc_act
+        open_menu.addAction(open_doc_act)
+
+        self.open_remote_youtube_action = None
+        self.open_remote_wordpress_action = None
+        self.redownload_remote_media_action = QAction("Re-download Archived Source Media...", self)
+        self.redownload_remote_media_action.setToolTip("Re-download the cleared YouTube or WordPress source media for the current project.")
+        self.redownload_remote_media_action.setEnabled(False)
+        self.redownload_remote_media_action.triggered.connect(self.redownload_current_project_remote_media)
 
         self.recent_menu = file_menu.addMenu("Recent Projects")
         self._refresh_recent_projects_menu()
@@ -478,7 +481,7 @@ class UiMenusMixin:
 
         file_menu.addSeparator()
 
-        # 3. Project Persistence
+        # 2. Project Persistence
         self.save_action = QAction("&Save Project", self)
         self.save_action.setShortcut(QKeySequence.Save)
         self.save_action.triggered.connect(lambda _checked=False: self.save_project(force=True))
@@ -489,14 +492,9 @@ class UiMenusMixin:
         self.save_as_action.triggered.connect(self.save_project_as)
         file_menu.addAction(self.save_as_action)
 
-        self.export_zip_action = QAction("Export &Project Archive (.zip)...", self)
-        self.export_zip_action.setShortcut(platform_seq("Ctrl+Shift+E"))
-        self.export_zip_action.triggered.connect(self.export_project_archive)
-        file_menu.addAction(self.export_zip_action)
-
         file_menu.addSeparator()
 
-        # 4. Export & Publishing
+        # 3. Export & Publishing
         export_act = QAction("&Export...", self)
         export_act.setShortcut(platform_seq("Ctrl+E"))
         export_act.triggered.connect(
@@ -510,17 +508,32 @@ class UiMenusMixin:
         self.export_action = export_act
         file_menu.addAction(export_act)
 
+        send_reaper_act = QAction("Send to &REAPER", self)
+        send_reaper_act.setShortcut(platform_seq("Ctrl+Shift+R"))
+        send_reaper_act.setToolTip("Export a companion REAPER project (.rpp) and open it directly in REAPER")
+        send_reaper_act.triggered.connect(lambda: self.open_in_reaper() if hasattr(self, "open_in_reaper") else None)
+        self.open_in_reaper_action = send_reaper_act
+        self.send_to_reaper_action = send_reaper_act
+        file_menu.addAction(send_reaper_act)
+
+        more_export_menu = file_menu.addMenu("More Export && Share")
+        self.more_export_menu = more_export_menu
+        self.plugins_export_menu = more_export_menu
+
+        self.export_zip_action = QAction("Export &Project Archive (.zip)...", self)
+        self.export_zip_action.setShortcut(platform_seq("Ctrl+Shift+E"))
+        self.export_zip_action.triggered.connect(self.export_project_archive)
+        more_export_menu.addAction(self.export_zip_action)
+
         copy_yt_act = QAction("Copy &YouTube Chapters to Clipboard", self)
         copy_yt_act.setShortcut(platform_seq("Ctrl+Shift+Y"))
         copy_yt_act.triggered.connect(lambda: self.copy_youtube_chapters_to_clipboard() if hasattr(self, "copy_youtube_chapters_to_clipboard") else None)
         self.copy_yt_chapters_action = copy_yt_act
-        file_menu.addAction(copy_yt_act)
-
-        self.plugins_export_menu = file_menu.addMenu("Publishing && Plugins")
+        more_export_menu.addAction(copy_yt_act)
 
         file_menu.addSeparator()
 
-        # 5. Application Exit
+        # 4. Application Exit
         exit_act = QAction("E&xit", self)
         exit_act.setShortcut(QKeySequence.Quit)
         exit_act.triggered.connect(self.close)
@@ -901,8 +914,6 @@ class UiMenusMixin:
         self.translate_action.setVisible(False)
         tools_menu.addAction(self.translate_action)
 
-        tools_menu.addSeparator()
-
         # Retained as an instance attribute so set_tools_actions_enabled() calls do not fail
         self.transcribe_diarize_action = QAction("Transcribe && Detect &Speakers...", self)
         self.transcribe_diarize_action.setEnabled(False)
@@ -953,7 +964,7 @@ class UiMenusMixin:
         self.manage_voice_profiles_action.triggered.connect(lambda: getattr(self, "open_manage_voice_profiles_dialog", lambda: None)())
         self.voice_tools_menu.addAction(self.manage_voice_profiles_action)
 
-        tools_menu.addSeparator()
+        tools_menu.addAction(self.edit_full_transcript_sb_action)
 
         batch_act = QAction("&Batch Processing...", self)
         batch_act.setShortcut(platform_seq("Ctrl+Shift+B"))
@@ -965,28 +976,6 @@ class UiMenusMixin:
 
         tools_menu.addSeparator()
 
-        self.regen_waveform_action = QAction("&Regenerate Waveform", self)
-        self.regen_waveform_action.setShortcut(platform_seq("Ctrl+Shift+W"))
-        self.regen_waveform_action.setEnabled(False)
-        self.regen_waveform_action.triggered.connect(self.regenerate_waveform)
-        tools_menu.addAction(self.regen_waveform_action)
-
-        self.regen_thumbnails_action = QAction("Regenerate Video &Thumbnails", self)
-        self.regen_thumbnails_action.setShortcut(platform_seq("Ctrl+Shift+T"))
-        self.regen_thumbnails_action.setEnabled(False)
-        self.regen_thumbnails_action.triggered.connect(self.regenerate_video_thumbnails)
-        tools_menu.addAction(self.regen_thumbnails_action)
-
-        self.clear_cache_action = QAction("&Clear Temporary Cache...", self)
-        self.clear_cache_action.triggered.connect(self.open_clear_cache_dialog)
-        tools_menu.addAction(self.clear_cache_action)
-
-        self.manage_cached_media_action = QAction("Manage Cached Remote &Media...", self)
-        self.manage_cached_media_action.setToolTip("Inspect, cap, and clear cached YouTube and WordPress remote downloads.")
-        self.manage_cached_media_action.setStatusTip("Inspect, cap, and clear cached YouTube and WordPress remote downloads.")
-        self.manage_cached_media_action.triggered.connect(self.open_manage_cached_media_dialog)
-        tools_menu.addAction(self.manage_cached_media_action)
-
         self.normalize_loudness_action = QAction("&Normalize Audio Loudness...", self)
         self.normalize_loudness_action.setShortcut(platform_seq("Ctrl+Alt+N"))
         self.normalize_loudness_action.setToolTip("Inspect and normalize audio loudness metrics (LUFS, LRA, True Peak) with live gain preview.")
@@ -995,18 +984,44 @@ class UiMenusMixin:
         self.normalize_loudness_action.triggered.connect(self.open_loudness_normalization_dialog)
         tools_menu.addAction(self.normalize_loudness_action)
 
+        self.id3_editor_action = QAction("ID3 &Tag Editor...", self)
+        self.id3_editor_action.setShortcut(platform_seq("Ctrl+Shift+I"))
+        self.id3_editor_action.triggered.connect(lambda: self.open_id3_tag_editor())
+        tools_menu.addAction(self.id3_editor_action)
+
+        maintenance_menu = tools_menu.addMenu("Media && Cache Maintenance")
+        self.media_maintenance_menu = maintenance_menu
+
+        self.regen_waveform_action = QAction("&Regenerate Waveform", self)
+        self.regen_waveform_action.setShortcut(platform_seq("Ctrl+Shift+W"))
+        self.regen_waveform_action.setEnabled(False)
+        self.regen_waveform_action.triggered.connect(self.regenerate_waveform)
+        maintenance_menu.addAction(self.regen_waveform_action)
+
+        self.regen_thumbnails_action = QAction("Regenerate Video &Thumbnails", self)
+        self.regen_thumbnails_action.setShortcut(platform_seq("Ctrl+Shift+T"))
+        self.regen_thumbnails_action.setEnabled(False)
+        self.regen_thumbnails_action.triggered.connect(self.regenerate_video_thumbnails)
+        maintenance_menu.addAction(self.regen_thumbnails_action)
+
+        maintenance_menu.addSeparator()
+
+        self.clear_cache_action = QAction("&Clear Temporary Cache...", self)
+        self.clear_cache_action.triggered.connect(self.open_clear_cache_dialog)
+        maintenance_menu.addAction(self.clear_cache_action)
+
+        self.manage_cached_media_action = QAction("Manage Cached Remote &Media...", self)
+        self.manage_cached_media_action.setToolTip("Inspect, cap, and clear cached YouTube and WordPress remote downloads.")
+        self.manage_cached_media_action.setStatusTip("Inspect, cap, and clear cached YouTube and WordPress remote downloads.")
+        self.manage_cached_media_action.triggered.connect(self.open_manage_cached_media_dialog)
+        maintenance_menu.addAction(self.manage_cached_media_action)
+
         tools_menu.addSeparator()
 
         self.manage_plugins_action = QAction("&Manage Plugins && Add-ons...", self)
         self.manage_plugins_action.setShortcut(platform_seq("Ctrl+Shift+X"))
         self.manage_plugins_action.triggered.connect(self.open_plugins_manager)
         tools_menu.addAction(self.manage_plugins_action)
-
-        self.id3_editor_action = QAction("ID3 &Tag Editor...", self)
-        self.id3_editor_action.setShortcut(platform_seq("Ctrl+Shift+I"))
-        self.id3_editor_action.triggered.connect(lambda: self.open_id3_tag_editor())
-        tools_menu.addAction(self.id3_editor_action)
-        tools_menu.addAction(self.edit_full_transcript_sb_action)
 
         # ==========================================
         # Settings Menu
@@ -1092,41 +1107,45 @@ class UiMenusMixin:
 
         help_menu.addSeparator()
 
+        self.diagnostics_menu = help_menu.addMenu("&Diagnostics && Logs")
+
+        log_act = QAction("Open &Diagnostic Log Folder", self)
+        log_act.setShortcut(platform_seq("Ctrl+Shift+K"))
+        log_act.triggered.connect(self.open_diagnostic_log_folder)
+        self.log_action = log_act
+        self.diagnostics_menu.addAction(log_act)
+
+        test_bench_act = QAction("&Run Diagnostic Test Bench...", self)
+        test_bench_act.setShortcut(platform_seq("Ctrl+Shift+D"))
+        test_bench_act.triggered.connect(self.show_diagnostic_test_bench)
+        self.test_bench_action = test_bench_act
+        self.diagnostics_menu.addAction(test_bench_act)
+
+        benchmark_act = QAction("Run &Feature && Performance Benchmark...", self)
+        benchmark_act.setShortcut(platform_seq("Ctrl+Alt+B"))
+        benchmark_act.triggered.connect(self.show_performance_benchmark)
+        self.benchmark_action = benchmark_act
+        self.diagnostics_menu.addAction(benchmark_act)
+
+        help_menu.addSeparator()
+
         update_act = QAction("Check for &Updates...", self)
         update_act.setShortcut(platform_seq("Ctrl+Alt+U"))
         update_act.triggered.connect(lambda _checked=False: self.check_for_updates(interactive=True))
         self.update_action = update_act
         help_menu.addAction(update_act)
 
-        about_act = QAction("&About Radio && TV Segmenter", self)
-        about_act.setShortcut(platform_seq("Shift+F1"))
-        about_act.triggered.connect(self.show_about_dialog)
-        self.about_action = about_act
-        help_menu.addAction(about_act)
-
-        log_act = QAction("Open &Diagnostic Log Folder", self)
-        log_act.setShortcut(platform_seq("Ctrl+Shift+K"))
-        log_act.triggered.connect(self.open_diagnostic_log_folder)
-        self.log_action = log_act
-        help_menu.addAction(log_act)
-
-        test_bench_act = QAction("&Run Diagnostic Test Bench...", self)
-        test_bench_act.setShortcut(platform_seq("Ctrl+Shift+D"))
-        test_bench_act.triggered.connect(self.show_diagnostic_test_bench)
-        self.test_bench_action = test_bench_act
-        help_menu.addAction(test_bench_act)
-
-        benchmark_act = QAction("Run &Feature && Performance Benchmark...", self)
-        benchmark_act.setShortcut(platform_seq("Ctrl+Alt+B"))
-        benchmark_act.triggered.connect(self.show_performance_benchmark)
-        self.benchmark_action = benchmark_act
-        help_menu.addAction(benchmark_act)
-
         licenses_act = QAction("&Third-Party Licenses", self)
         licenses_act.setShortcut(platform_seq("Ctrl+Shift+F1"))
         licenses_act.triggered.connect(self.show_licenses_dialog)
         self.licenses_action = licenses_act
         help_menu.addAction(licenses_act)
+
+        about_act = QAction("&About Radio && TV Segmenter", self)
+        about_act.setShortcut(platform_seq("Shift+F1"))
+        about_act.triggered.connect(self.show_about_dialog)
+        self.about_action = about_act
+        help_menu.addAction(about_act)
 
         # Apply any saved user custom keyboard shortcut mappings
         self.apply_user_shortcuts()
@@ -1221,12 +1240,24 @@ class UiMenusMixin:
         if not hasattr(self, "plugin_manager"):
             return
 
-        # 0. Refresh File -> Open Remote Episode submenu (YouTube, WordPress, etc.)
-        if hasattr(self, "open_remote_episode_menu"):
-            self.open_remote_episode_menu.clear()
+        # 0. Refresh File -> Open remote source actions (YouTube, WordPress, etc.)
+        open_target = getattr(self, "open_menu", None) or getattr(self, "open_remote_episode_menu", None)
+        if open_target is not None:
+            for old_act in list(getattr(self, "plugin_file_open_actions", []) or []):
+                open_target.removeAction(old_act)
+            if getattr(self, "_open_remote_sep", None) is not None:
+                open_target.removeAction(self._open_remote_sep)
+                self._open_remote_sep = None
+            if getattr(self, "_open_redownload_sep", None) is not None:
+                open_target.removeAction(self._open_redownload_sep)
+                self._open_redownload_sep = None
+            if hasattr(self, "redownload_remote_media_action") and self.redownload_remote_media_action is not None:
+                open_target.removeAction(self.redownload_remote_media_action)
+
             self.plugin_file_open_actions = []
             self.open_remote_youtube_action = None
             self.open_remote_wordpress_action = None
+            collected = []
             for p in self.plugin_manager.plugins.values():
                 is_p_enabled = getattr(p, "is_enabled", True)
                 if callable(is_p_enabled):
@@ -1238,46 +1269,60 @@ class UiMenusMixin:
                         get_open = getattr(p, "get_file_open_actions", None)
                         entries = get_open() if callable(get_open) else []
                     for label, callback in entries:
-                        act = QAction(label, self)
-                        act.triggered.connect(callback)
-                        self.open_remote_episode_menu.addAction(act)
-                        self.plugin_file_open_actions.append(act)
-                        if p.id == "youtube" and self.open_remote_youtube_action is None:
-                            self.open_remote_youtube_action = act
-                        elif p.id == "wordpress" and self.open_remote_wordpress_action is None:
-                            self.open_remote_wordpress_action = act
+                        collected.append((p.id, label, callback))
 
-            if self.plugin_file_open_actions and hasattr(self, "redownload_remote_media_action"):
-                self.open_remote_episode_menu.addSeparator()
-                self.open_remote_episode_menu.addAction(self.redownload_remote_media_action)
+            if collected:
+                self._open_remote_sep = open_target.addSeparator()
+                for pid, label, callback in collected:
+                    act = QAction(label, self)
+                    act.triggered.connect(callback)
+                    open_target.addAction(act)
+                    self.plugin_file_open_actions.append(act)
+                    if pid == "youtube" and self.open_remote_youtube_action is None:
+                        self.open_remote_youtube_action = act
+                    elif pid == "wordpress" and self.open_remote_wordpress_action is None:
+                        self.open_remote_wordpress_action = act
+
+                if hasattr(self, "redownload_remote_media_action") and self.redownload_remote_media_action is not None:
+                    self._open_redownload_sep = open_target.addSeparator()
+                    open_target.addAction(self.redownload_remote_media_action)
 
             has_remote_src = bool(
                 isinstance(getattr(self, "project_metadata", None), dict)
                 and self.project_metadata.get("remote_media_source")
             )
-            if hasattr(self, "redownload_remote_media_action"):
+            if hasattr(self, "redownload_remote_media_action") and self.redownload_remote_media_action is not None:
                 self.redownload_remote_media_action.setEnabled(has_remote_src)
-            self.open_remote_episode_menu.menuAction().setVisible(bool(self.plugin_file_open_actions))
             if hasattr(self, "apply_user_shortcuts"):
                 try:
                     self.apply_user_shortcuts()
                 except Exception:
                     pass
 
-        # 1. Refresh Export & Publishing menu
-        if hasattr(self, "plugins_export_menu"):
-            self.plugins_export_menu.clear()
-            has_export_actions = False
+        # 1. Refresh File -> More Export & Share dynamic plugin actions
+        export_target = getattr(self, "more_export_menu", None) or getattr(self, "plugins_export_menu", None)
+        if export_target is not None:
+            for old_act in list(getattr(self, "plugin_export_actions", []) or []):
+                export_target.removeAction(old_act)
+            if getattr(self, "_more_export_plugin_sep", None) is not None:
+                export_target.removeAction(self._more_export_plugin_sep)
+                self._more_export_plugin_sep = None
+            self.plugin_export_actions = []
+
+            plugin_exp_entries = []
             for p in self.plugin_manager.plugins.values():
                 is_p_enabled = getattr(p, "is_enabled", True)
                 if callable(is_p_enabled):
                     is_p_enabled = is_p_enabled()
                 if is_p_enabled and self.plugin_manager.is_plugin_enabled(p.id):
                     for label, callback in p.get_export_actions():
-                        act = self.plugins_export_menu.addAction(label)
-                        act.triggered.connect(callback)
-                        has_export_actions = True
-            self.plugins_export_menu.menuAction().setVisible(has_export_actions)
+                        plugin_exp_entries.append((label, callback))
+            if plugin_exp_entries:
+                self._more_export_plugin_sep = export_target.addSeparator()
+                for label, callback in plugin_exp_entries:
+                    act = export_target.addAction(label)
+                    act.triggered.connect(callback)
+                    self.plugin_export_actions.append(act)
 
         # 2. Refresh Tools menu dynamic actions
         if hasattr(self, "plugin_tools_actions") and hasattr(self, "tools_menu"):

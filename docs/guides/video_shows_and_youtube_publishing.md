@@ -17,12 +17,12 @@ Uploading multi-gigabyte video files directly to a WordPress server can quickly 
 ## 2. Step-by-Step Workflow
 
 ### Step 1: Open Your Video Media (Local File or Existing YouTube URL)
-- **Local Video**: Drag and drop your video file directly onto the timeline or press **Ctrl+O** (**File > Open Media...**).
-- **Existing YouTube Video (Back-Catalog Workflow)**: Go to **File > Open Remote Episode > From YouTube Video...** (**Ctrl+Alt+Y**), paste any YouTube URL, click **Fetch Info**, pick a resolution (default **1080p MP4** for sharp screenshots), and click **Download & Open**.
+- **Local Video**: Drag and drop your video file directly onto the timeline or press **Ctrl+O** (**File > Open > Media File...**).
+- **Existing YouTube Video (Back-Catalog Workflow)**: Go to **File > Open > From YouTube Video...** (**Ctrl+Alt+Y**), paste any YouTube URL, click **Fetch Info**, pick a resolution (default **1080p MP4** for sharp screenshots), and click **Download & Open**.
   - `yt-dlp` installs and updates automatically on demand and uses RTVS3's bundled FFmpeg to merge streams into MP4.
   - For unlisted, scheduled, or bot-checked videos, expand **Advanced (Browser Cookies & yt-dlp)** to read cookies from Chrome, Edge, Firefox, or Brave.
   - If the video already has YouTube chapters, check **Import YouTube chapters as initial story markers** to pre-seed your segments.
-  - Downloaded files are stored in the **Managed Remote Media Cache** (default 10 GB automatic size limit, adjustable under **Tools > Manage Cached Remote Media...**). Your YouTube URL is pre-filled automatically for WordPress export (inherited across the Full Episode and all individual segments, with Featured Images defaulting to **YouTube default thumbnail** for the Full Episode and an in-bounds video frame for each segment).
+  - Downloaded files are stored in the **Managed Remote Media Cache** (default 10 GB automatic size limit, adjustable under **Tools > Media & Cache Maintenance > Manage Cached Remote Media...**). Your YouTube URL is pre-filled automatically for WordPress export (inherited across the Full Episode and all individual segments, with Featured Images defaulting to **YouTube default thumbnail** for the Full Episode and an in-bounds video frame for each segment).
 - RTVS3 automatically generates a timeline waveform and a video thumbnail filmstrip. Adjust **Thumbnail Density** (**Standard (2 per min)**, **Detailed (4 per min)**, **High (8 per min)**, or **Extra High (16 per min)**) in **Settings > Preferences... > Playback & Timeline**, or right-click anywhere on the timeline to choose **Regenerate Video Thumbnails** or **Regenerate Waveform**.
 - Press **Ctrl+Shift+V** (**View > Timeline > Video Preview Window**) to open the resizable floating video preview window.
 

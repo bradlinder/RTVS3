@@ -65,6 +65,84 @@ class ExportDialogsMixin:
         """Standard trigger for the main toolbar Export button."""
         self.open_unified_export_dialog()
 
+    def open_in_reaper(self):
+        """Export a companion .rpp project and send it directly to Cockos REAPER."""
+        import sys as _sys
+        from reaper_launcher import export_and_launch_in_reaper, launch_reaper_with_project
+
+        if hasattr(self, "flush_pending_transcript_undo"):
+            try:
+                self.flush_pending_transcript_undo()
+            except Exception:
+                pass
+
+        res = export_and_launch_in_reaper(self)
+        if res.get("ok"):
+            rpp_p = res.get("rpp_path")
+            msg = f"Sent {rpp_p.name} to REAPER" if rpp_p else "Sent project to REAPER"
+            if hasattr(self, "statusBar") and self.statusBar():
+                self.statusBar().showMessage(msg, 6000)
+            if hasattr(self, "log"):
+                try:
+                    self.log(msg)
+                except Exception:
+                    pass
+            return res
+
+        err = res.get("error", "")
+        if err == "no_media":
+            QMessageBox.information(
+                self,
+                "Send to REAPER",
+                "Open an audio or video file before sending the project to REAPER.",
+            )
+            return res
+        if err == "no_audio_clips":
+            QMessageBox.information(
+                self,
+                "Send to REAPER",
+                "Add at least one audio clip to the Story Builder before sending to REAPER.",
+            )
+            return res
+        if err == "reaper_not_found":
+            rpp_p = res.get("rpp_path")
+            box = QMessageBox(self)
+            box.setWindowTitle("REAPER Not Found")
+            box.setIcon(QMessageBox.Icon.Information)
+            box.setText(
+                f"Saved companion REAPER project ({rpp_p.name}), but REAPER could not be found automatically.\n\n"
+                "Choose Locate REAPER... to point to your REAPER installation (saved for future launches), "
+                "or open the folder containing the exported .rpp file."
+            )
+            locate_btn = box.addButton("Locate REAPER...", QMessageBox.ButtonRole.ActionRole)
+            folder_btn = box.addButton("Open Folder", QMessageBox.ButtonRole.ActionRole)
+            close_btn = box.addButton("Close", QMessageBox.ButtonRole.AcceptRole)
+            box.setDefaultButton(locate_btn)
+            box.exec()
+            if box.clickedButton() == locate_btn and rpp_p:
+                if _sys.platform == "win32":
+                    f_filter = "REAPER Executable (reaper.exe);;Executables (*.exe);;All Files (*)"
+                elif _sys.platform == "darwin":
+                    f_filter = "REAPER Application (*.app);;All Files (*)"
+                else:
+                    f_filter = "All Files (*)"
+                chosen, _ = QFileDialog.getOpenFileName(self, "Select REAPER Executable", "", f_filter)
+                if chosen:
+                    settings = getattr(self, "settings_store", None) or QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
+                    settings.setValue("reaper_executable_path", chosen)
+                    launched, l_msg, _exe = launch_reaper_with_project(rpp_p, custom_path=chosen)
+                    if launched:
+                        if hasattr(self, "statusBar") and self.statusBar():
+                            self.statusBar().showMessage(f"Sent {rpp_p.name} to REAPER", 6000)
+                        return {"ok": True, "error": "", "message": l_msg, "rpp_path": rpp_p, "reaper_path": _exe}
+                    QMessageBox.warning(self, "Send to REAPER", l_msg)
+            elif box.clickedButton() == folder_btn and rpp_p:
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(Path(rpp_p).parent)))
+            return res
+
+        QMessageBox.warning(self, "Send to REAPER", str(res.get("message") or "Could not send project to REAPER."))
+        return res
+
     def open_unified_export_dialog(self, initial_scope: Optional[str] = None, initial_dest: Optional[str] = None, modal: bool = False):
         """Unified Export Dialog entry point for local file exports, WordPress publishing,
         and YouTube Studio assisted exports. Opens as a non-modal floating window by default

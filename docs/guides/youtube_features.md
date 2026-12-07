@@ -19,7 +19,7 @@ RTVS3 guarantees all three rules are satisfied automatically.
 
 #### Method A: Instant Clipboard Copy (Recommended)
 1. Open your episode in RTVS3 and ensure segments have been detected or created.
-2. Press **Ctrl+Shift+Y** (or go to **File > Copy YouTube Chapters to Clipboard**).
+2. Press **Ctrl+Shift+Y** (or go to **File > More Export & Share > Copy YouTube Chapters to Clipboard**).
 3. The chapter list is copied to your clipboard immediately:
    ```text
    00:00 - Introduction & Cold Open
@@ -63,7 +63,7 @@ When publishing articles about individual segments of a show, you can embed the 
 
 The **YouTube Video Publisher** plugin uses a **Zero-Auth Assisted Upload** workflow that requires no Google OAuth client secrets or cloud API tokens:
 1. Optional: Configure default privacy, category, and embed preferences under **Settings > Preferences... > YouTube** (**Ctrl+P**).
-2. Go to **File > Export...** (**Ctrl+E**) and select **YouTube Video Publisher** in the **Export Destination** bar (or launch from **File > Publishing & Plugins**). Use **Export Scope > Custom Selection** to pick **Full Episode** and/or specific segments directly from the checkable **Items to Export:** sidebar.
+2. Go to **File > Export...** (**Ctrl+E**) and select **YouTube Video Publisher** in the **Export Destination** bar (or launch from **File > More Export & Share**). Use **Export Scope > Custom Selection** to pick **Full Episode** and/or specific segments directly from the checkable **Items to Export:** sidebar.
 3. Set your video title, description (auto-populated with YouTube chapter markers), tags, privacy status (*Public*, *Unlisted*, or *Private*), and thumbnail.
 4. Click export to package your local MP4/thumbnail/`.srt` deliverables, copy the formatted video metadata and chapter markers to the clipboard, and open YouTube Studio in your browser for quick drag-and-drop upload.
 
@@ -73,9 +73,9 @@ The **YouTube Video Publisher** plugin uses a **Zero-Auth Assisted Upload** work
 
 To transcribe, segment, translate, and publish WordPress posts from videos that are already uploaded to YouTube:
 1. Ensure the **YouTube Video Publisher** plugin is enabled under **Tools > Manage Plugins & Add-ons...** (**Ctrl+Shift+X**).
-2. Go to **File > Open Remote Episode > From YouTube Video...** (**Ctrl+Alt+Y**).
+2. Go to **File > Open > From YouTube Video...** (**Ctrl+Alt+Y**).
 3. Paste any YouTube URL (or 11-character video ID) and click **Fetch Info** to preview title, duration, upload date, estimated size, and any existing YouTube chapters.
 4. Select your preferred download quality (default **1080p Full HD MP4** for crisp frame screenshots, or 720p / 480p / Best Available / Audio Only). If the same video and quality are already in your local cache, RTVS3 opens it immediately without re-downloading.
 5. Optional: Link an existing WordPress post URL right in the import dialog to start in **Update Existing Post** mode, or check **Import YouTube chapters as initial story markers** when chapters are present.
 6. Click **Download & Open**. RTVS3 automatically installs `yt-dlp` on first use (with SHA-256 verification), merges streams via bundled FFmpeg, stores the video in the **Managed Remote Media Cache**, pre-fills the WordPress **YouTube Video Embed** across the full episode and all segments (including segments detected later), and defaults Featured Images to **YouTube default thumbnail** (Full Episode) and an in-bounds video frame (individual segments).
-7. Manage cache size limits, update `yt-dlp`, or manually free exported videos anytime under **Tools > Manage Cached Remote Media...**. Clearing cached media keeps your `.rtvs` transcript, stories, and embed links intact and allows 1-click re-download if you reopen the project later.
+7. Manage cache size limits, update `yt-dlp`, or manually free exported videos anytime under **Tools > Media & Cache Maintenance > Manage Cached Remote Media...**. Clearing cached media keeps your `.rtvs` transcript, stories, and embed links intact and allows 1-click re-download if you reopen the project later.

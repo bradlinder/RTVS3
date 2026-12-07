@@ -212,6 +212,9 @@ class StoryBuilderWorkspace(QWidget):
     def open_export_dialog(self) -> None:
         ...
 
+    def open_in_reaper(self) -> None:
+        ...
+
     def _refresh_source_list(self) -> None:
         ...
 

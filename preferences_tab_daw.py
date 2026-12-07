@@ -5,6 +5,7 @@ Builds the dedicated settings panel for configuring integrations with external
 DAWs and NLEs (Cockos REAPER, Adobe Audition, Premiere Pro, DaVinci Resolve, etc.).
 """
 
+import sys
 from typing import Any, Callable, Dict
 from PySide6.QtWidgets import (
     QWidget,
@@ -13,8 +14,10 @@ from PySide6.QtWidgets import (
     QGroupBox,
     QCheckBox,
     QLabel,
+    QLineEdit,
     QComboBox,
     QPushButton,
+    QFileDialog,
     QMessageBox,
 )
 
@@ -100,6 +103,52 @@ def build_external_editors_tab(
 
     reaper_auto_chk.toggled.connect(_sync_reaper_dependent_enabled)
     _sync_reaper_dependent_enabled(reaper_auto_chk.isChecked())
+
+    # Optional REAPER executable path override for One-Click "Send to REAPER"
+    exe_row = QHBoxLayout()
+    exe_lbl = QLabel("REAPER Executable Path (Optional):")
+    exe_edit = QLineEdit()
+    saved_exe = str(win.settings_store.value("reaper_executable_path", "") or "").strip()
+    exe_edit.setText(saved_exe)
+    try:
+        from reaper_launcher import detect_reaper_executable
+        detected_exe = detect_reaper_executable()
+    except Exception:
+        detected_exe = None
+    exe_edit.setPlaceholderText(
+        f"Auto-detected: {detected_exe}" if detected_exe else "Leave blank to auto-detect REAPER"
+    )
+    exe_edit.setToolTip(
+        "Optional custom path to REAPER (reaper.exe, REAPER.app, or reaper binary) used by "
+        "'Send to REAPER'. Leave blank to detect REAPER automatically."
+    )
+
+    browse_exe_btn = QPushButton("Browse...")
+
+    def _on_browse_reaper_exe():
+        start_dir = saved_exe or (str(detected_exe.parent) if detected_exe else "")
+        if sys.platform == "win32":
+            file_filter = "REAPER Executable (reaper.exe);;Executables (*.exe);;All Files (*)"
+        elif sys.platform == "darwin":
+            file_filter = "REAPER Application (*.app);;All Files (*)"
+        else:
+            file_filter = "All Files (*)"
+        chosen, _ = QFileDialog.getOpenFileName(dialog, "Select REAPER Executable", start_dir, file_filter)
+        if chosen:
+            exe_edit.setText(chosen)
+
+    browse_exe_btn.clicked.connect(_on_browse_reaper_exe)
+
+    clear_exe_btn = QPushButton("Auto-Detect")
+    clear_exe_btn.setToolTip("Clear custom path and detect REAPER automatically")
+    clear_exe_btn.clicked.connect(exe_edit.clear)
+
+    exe_row.addWidget(exe_lbl)
+    exe_row.addWidget(exe_edit, 1)
+    exe_row.addWidget(browse_exe_btn)
+    exe_row.addWidget(clear_exe_btn)
+    reaper_layout.addLayout(exe_row)
+    live_widgets["reaper_executable_path_edit"] = exe_edit
 
     install_btn_row = QHBoxLayout()
     install_reaper_btn = QPushButton("Install REAPER Companion Scripts...")

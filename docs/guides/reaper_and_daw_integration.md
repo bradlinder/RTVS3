@@ -14,6 +14,21 @@ RTVS3 handles transcription, speaker labeling, quote finding, and segment loggin
 3. **Take Markers**: Optional visual markers placed directly on the media take indicate speaker turns or short sentence cues.
 4. **Live Trim, Extend & Split Auto-Sync**: Dragging a clip's left or right edge in REAPER to expand or tighten context—or splitting a clip with `S`—automatically updates the Item Notes transcript, Take Name timecodes, and Take Markers to match the new boundaries.
 5. **Universal Audio Clipboard (`Ctrl+Shift+C`)**: For Adobe Audition, DaVinci Resolve, Premiere Pro, and Pro Tools, enable **Enable WAV audio clip rendering (Ctrl+Shift+C) for non-REAPER DAWs** under **Settings > Preferences... > External Audio & Video Editors**, then press **Ctrl+Shift+C** to paste lossless WAV slices directly with **Ctrl+V**.
+6. **One-Click "Send to REAPER" (`Ctrl+Shift+R`)**: Send an entire **Standard View** episode or **Story Builder** rough cut straight into Cockos REAPER in one click—automatically writing a companion `.rpp` project and opening it in a new project tab if REAPER is already running.
+
+---
+
+## 1a. One-Click "Send to REAPER" (Standard View & Story Builder)
+
+When you are ready to mix, polish, or add music and transitions to a full episode or Story Builder rough cut:
+
+1. Choose **File > Send to REAPER** (or press **Ctrl+Shift+R** / **Cmd+Shift+R** on macOS), or click **Send to REAPER** in the Story Builder header bar.
+2. RTVS3 creates a companion `.rpp` project alongside your project or media file—preserving your clips, speaker tracks, story regions, item notes, and clip identifiers—and launches REAPER automatically.
+3. If REAPER is already open, the project opens cleanly in a new project tab.
+
+### Custom REAPER Installation Path (Portable or Non-Standard Installs)
+RTVS3 automatically detects standard REAPER installations on Windows, macOS, and Linux. If you use a portable or custom REAPER folder:
+- Open **Settings > Preferences... > External Audio & Video Editors** and set **REAPER Executable Path (Optional)** using **Browse...**, or click **Locate REAPER...** if prompted on first launch. Leave the field blank (or click **Auto-Detect**) to return to automatic detection.
 
 ---
 

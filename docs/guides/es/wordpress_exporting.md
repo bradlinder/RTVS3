@@ -42,7 +42,7 @@ Abre el Centro de exportación unificado (**Archivo > Exportar...** o `Ctrl+E`) 
 1. **Crear nuevo episodio y notas** (predeterminado):
    - Publica nuevas entradas para el **Episodio completo** y/o cada segmento seleccionado.
    - Si incluyes el Episodio completo junto con notas individuales, RTVS3 genera automáticamente una **Tabla de contenidos (índice)** con enlaces limpios `{site_url}/{slug}/` que apuntan directamente a cada nota publicada.
-2. **Actualizar episodio existente y completar notas** (al abrir un episodio existente mediante **Archivo > Abrir episodio remoto > Abrir episodio existente de WordPress...**):
+2. **Actualizar episodio existente y completar notas** (al abrir un episodio existente mediante **Archivo > Abrir > Abrir episodio existente de WordPress...**):
    - Conserva el enlace permanente, el MP3 de **Castos / Seriously Simple Podcasting** y los metadatos RSS del episodio original, mientras añade la transcripción estructurada, actualiza los enlaces del índice y crea las notas individuales faltantes.
    - Usa la **Fecha de publicación** compartida y los selectores de estado independientes por entrada (**Borrador**, **Pendiente**, **Programado**, **Publicado**) para coordinar lanzamientos simultáneos.
 

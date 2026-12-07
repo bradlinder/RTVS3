@@ -9,7 +9,7 @@ Radio & TV Segmenter (RTVS3) incluye un flujo de trabajo completo para **YouTube
 YouTube requiere que la lista de capítulos comience en `00:00` y tenga al menos tres marcas de tiempo en orden ascendente. RTVS3 los formatea automáticamente a partir de tus segmentos detectados o editados:
 
 1. Carga y segmenta tu programa en notas (o ajusta manualmente los límites de segmentos en la línea de tiempo).
-2. Presiona **Ctrl+Shift+Y** (o selecciona **Herramientas > Copiar capítulos de YouTube al portapapeles** — también disponible en el Centro de exportación unificado mediante **Copiar capítulos**).
+2. Presiona **Ctrl+Shift+Y** (o selecciona **Archivo > Más opciones de exportación y envío > Copiar capítulos de YouTube al portapapeles** — también disponible en el Centro de exportación unificado mediante **Copiar capítulos**).
 3. RTVS3 ajusta automáticamente el formato (`MM:SS` para videos menores de 1 hora, `H:MM:SS` para programas más largos), garantiza un punto de inicio en `00:00` si falta y copia la lista limpia al portapapeles.
 4. Pega la lista directamente en el cuadro de descripción de tu video en **YouTube Studio**.
 
@@ -26,7 +26,7 @@ Ejemplo de salida:
 ## 2. Importación directa de videos de YouTube para transcripción
 
 Si tu programa ya está subido a YouTube (público o no listado):
-1. Selecciona **Archivo > Abrir episodio remoto > Importar episodio de YouTube...**.
+1. Selecciona **Archivo > Abrir > Importar episodio de YouTube...**.
 2. Pega cualquier formato de enlace de YouTube (`youtube.com/watch?v=...`, `youtu.be/...`, `/live/...`, `/shorts/...`, `/embed/...` o el ID de 11 caracteres).
 3. RTVS3 descarga el archivo multimedia a tu caché local de medios remotos, guarda automáticamente la URL del video, el título, la descripción y la miniatura en el proyecto y deja el episodio listo para transcribir y segmentar.
 4. Cuando exportes después a WordPress, la URL de YouTube ya estará vinculada automáticamente con los códigos de tiempo exactos de cada segmento.

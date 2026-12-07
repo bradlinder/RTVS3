@@ -317,11 +317,14 @@ def export_assembly_reaper_rpp(
     output_path: str | Path,
     *,
     base_dir: Optional[Path] = None,
+    embed_clip_ids: bool = True,
+    include_notes: bool = True,
 ) -> Path:
     """Export a non-destructive multi-track REAPER `.rpp` grouped by speaker (no empty tracks)."""
     out_path = Path(output_path).expanduser().resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     entries = _build_timeline_entries(project, base_dir=base_dir)
+    proj_title = _rpp_escape(project.title or f"{STORY_BUILDER_NAME} Sequence")
 
     lines: List[str] = [
         '<REAPER_PROJECT 0.1 "7.0" 1700000000',
@@ -329,6 +332,9 @@ def export_assembly_reaper_rpp(
         "  GROUPOVERRIDE 0 0 0",
         "  AUTOXFADE 1",
         "  SAMPLERATE 44100 0 0",
+        "  <NOTES",
+        f"    |RTVS_PROJECT: {proj_title}",
+        "  >",
     ]
 
     marker_id = 1
@@ -360,21 +366,36 @@ def export_assembly_reaper_rpp(
             item_name = _rpp_escape(
                 f"{clip.speaker}: {clip.text[:45]}" if clip.speaker else clip.text[:50] or src_path.name
             )
-            lines.extend(
-                [
-                    "    <ITEM",
-                    f'      POSITION {entry["timeline_start"]:.4f}',
-                    f'      LENGTH {entry["duration"]:.4f}',
-                    f'      SOFFS {entry["source_in"]:.4f}',
-                    f'      NAME "{item_name}"',
-                    "      FADEIN 1 0.015 0 1 0 0 0",
-                    "      FADEOUT 1 0.015 0 1 0 0 0",
-                    f"      <SOURCE {src_type}",
-                    f'        FILE "{src_str}"',
-                    "      >",
-                    "    >",
-                ]
-            )
+            item_lines: List[str] = [
+                "    <ITEM",
+                f'      POSITION {entry["timeline_start"]:.4f}',
+                f'      LENGTH {entry["duration"]:.4f}',
+                f'      SOFFS {entry["source_in"]:.4f}',
+                f'      NAME "{item_name}"',
+                "      FADEIN 1 0.015 0 1 0 0 0",
+                "      FADEOUT 1 0.015 0 1 0 0 0",
+                f"      <SOURCE {src_type}",
+                f'        FILE "{src_str}"',
+                "      >",
+            ]
+            note_lines: List[str] = []
+            if embed_clip_ids and clip.id:
+                clean_id = str(clip.id).replace("\r", " ").replace("\n", " ").replace("]", "").strip()
+                if clean_id:
+                    note_lines.append(f"[RTVS_CLIP_ID:{clean_id}]")
+            if include_notes and clip.text:
+                prefix = f"{clip.speaker}: " if clip.speaker else ""
+                for idx_l, raw_line in enumerate(str(clip.text).splitlines()):
+                    clean_line = raw_line.replace("\r", "").strip()
+                    if clean_line:
+                        note_lines.append(f"{prefix}{clean_line}" if idx_l == 0 else clean_line)
+            if note_lines:
+                item_lines.append("      <NOTES")
+                for n_line in note_lines:
+                    item_lines.append(f"        |{n_line}")
+                item_lines.append("      >")
+            item_lines.append("    >")
+            lines.extend(item_lines)
         lines.append("  >")
 
     lines.append(">")

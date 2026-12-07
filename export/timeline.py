@@ -171,6 +171,7 @@ def build_timeline_clips(
             idx = story_to_idx.get(id(s), 0)
             c_hex = RTVS_STORY_PALETTE[idx % len(RTVS_STORY_PALETTE)]
             c_val = reaper_color_from_hex(c_hex)
+            raw_cid = (s.get("rtvs_clip_id") or s.get("id")) if isinstance(s, dict) else (getattr(s, "rtvs_clip_id", None) or getattr(s, "id", None))
             clips.append({
                 "start": start,
                 "end": end,
@@ -185,6 +186,7 @@ def build_timeline_clips(
                 "color_hex": c_hex,
                 "color_val": c_val,
                 "story_index": idx + 1,
+                "rtvs_clip_id": str(raw_cid).strip() if raw_cid else f"story_{idx + 1}",
             })
         return clips
 
@@ -223,6 +225,7 @@ def build_timeline_clips(
         c_val = reaper_color_from_hex(c_hex)
         is_unselected_story = (id(s) not in selected_ids) and (not is_full_episode_scope)
         story_is_muted = is_muted if is_unselected_story else False
+        raw_cid = (s.get("rtvs_clip_id") or s.get("id")) if isinstance(s, dict) else (getattr(s, "rtvs_clip_id", None) or getattr(s, "id", None))
 
         clips.append({
             "start": start,
@@ -238,6 +241,7 @@ def build_timeline_clips(
             "color_hex": c_hex,
             "color_val": c_val,
             "story_index": idx + 1,
+            "rtvs_clip_id": str(raw_cid).strip() if raw_cid else f"story_{idx + 1}",
         })
         current_time = max(current_time, end)
 
@@ -274,6 +278,7 @@ def _build_reaper_track_block(
     reaper_marker_style: str = "speakers",
     reaper_speaker_colors: bool = False,
     precomputed_sentences: Optional[List[Dict[str, Any]]] = None,
+    embed_clip_ids: bool = False,
 ) -> List[str]:
     """Generate a clean Cockos REAPER <TRACK block with media items, fades, colors, notes, markers, and source offsets."""
     track_guid = f"{{{str(uuid.uuid4()).upper()}}}"
@@ -295,7 +300,7 @@ def _build_reaper_track_block(
         and (main_win is not None or precomputed_sentences is not None)
     )
 
-    for clip in clips:
+    for clip_idx, clip in enumerate(clips, 1):
         start = clip["start"]
         end = clip["end"]
         length = max(0.001, end - start)
@@ -363,10 +368,20 @@ def _build_reaper_track_block(
         ])
 
         notes_text = str(clip_data.get("notes", "") or "").strip()
+        note_lines_out: List[str] = []
+        if embed_clip_ids:
+            cid = str(
+                clip.get("rtvs_clip_id")
+                or (f"story_{clip.get('story_index')}" if clip.get("story_index") else f"clip_{clip_idx}")
+            ).strip()
+            if cid:
+                note_lines_out.append(f"[RTVS_CLIP_ID:{_sanitize_rpp_note_line(cid)}]")
         if reaper_include_notes and notes_text:
+            note_lines_out.extend(_sanitize_rpp_note_line(n_line) for n_line in notes_text.splitlines())
+        if note_lines_out:
             item_lines.append('      <NOTES')
-            for n_line in notes_text.splitlines():
-                item_lines.append(f'        |{_sanitize_rpp_note_line(n_line)}')
+            for n_line in note_lines_out:
+                item_lines.append(f'        |{n_line}')
             item_lines.append('      >')
 
         item_lines.append('    >')
@@ -392,12 +407,21 @@ def generate_reaper_project(
     reaper_include_markers: bool = False,
     reaper_marker_style: str = "speakers",
     reaper_speaker_colors: bool = False,
+    use_absolute_media_path: bool = False,
+    embed_clip_ids: bool = False,
 ) -> str:
     """Generate a clean, warning-free Cockos REAPER project file (.rpp) with scope-aware tracks, fades, and regions."""
     norm_scope = str(scope or "all_stories").lower().strip()
     clean_proj_title = _sanitize_line_token(project_title or "Segmented Project") or "Segmented Project"
     media_path_str = str(media_filename or "audio.wav")
-    media_name_only = _sanitize_line_token(Path(media_path_str).name) or "audio.wav"
+    if use_absolute_media_path and media_filename:
+        try:
+            abs_media = str(Path(media_path_str).expanduser().resolve()).replace("\\", "/")
+        except Exception:
+            abs_media = media_path_str.replace("\\", "/")
+        media_name_only = _sanitize_line_token(abs_media) or "audio.wav"
+    else:
+        media_name_only = _sanitize_line_token(Path(media_path_str).name) or "audio.wav"
     ext = Path(media_path_str).suffix.lower()
 
     if ext == ".mp3":
@@ -442,6 +466,7 @@ def generate_reaper_project(
         "reaper_marker_style": reaper_marker_style,
         "reaper_speaker_colors": reaper_speaker_colors,
         "precomputed_sentences": precomputed_sentences,
+        "embed_clip_ids": embed_clip_ids,
     }
 
     if norm_scope == "full_and_all_stories":

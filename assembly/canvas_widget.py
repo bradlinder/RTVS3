@@ -274,6 +274,10 @@ class StoryBuilderWorkspace(QWidget):
         self.export_btn.setToolTip("Export rough-cut WAV/MP3, multi-track DAW timeline, or printable script (Ctrl+E)")
         self.export_btn.clicked.connect(self.open_export_dialog)
 
+        self.open_reaper_btn = QPushButton("Send to REAPER", self)
+        self.open_reaper_btn.setToolTip("Export a companion REAPER project (.rpp) and open it directly in REAPER (Ctrl+Shift+R)")
+        self.open_reaper_btn.clicked.connect(self.open_in_reaper)
+
         header_row.addWidget(title_lbl)
         header_row.addWidget(self.title_input, 1)
         header_row.addWidget(self.runtime_label)
@@ -283,6 +287,7 @@ class StoryBuilderWorkspace(QWidget):
         header_row.addWidget(self.source_bin_toggle_btn)
         header_row.addWidget(self.relink_btn)
         header_row.addWidget(self.export_btn)
+        header_row.addWidget(self.open_reaper_btn)
         root_layout.addLayout(header_row)
 
         # 2. Compact Stitched Audio Preview Transport Bar
@@ -1635,6 +1640,30 @@ class StoryBuilderWorkspace(QWidget):
             return
         dlg = StoryBuilderExportDialog(self._project, base_dir=self._project_base_dir, parent=self)
         dlg.exec()
+
+    def open_in_reaper(self) -> None:
+        win = self.window()
+        if win is not None and win is not self and hasattr(win, "open_in_reaper"):
+            win.open_in_reaper()
+            return
+        if not any(c.clip_type == "audio" for c in self._project.clips):
+            QMessageBox.information(
+                self,
+                "Send to REAPER",
+                "Add at least one audio clip to the Story Builder before sending to REAPER.",
+            )
+            return
+        from reaper_launcher import export_and_launch_in_reaper
+
+        class _StandaloneHost:
+            project_type = "assembly"
+            project_file = None
+            settings_store = None
+            story_builder_workspace = self
+
+        res = export_and_launch_in_reaper(_StandaloneHost())
+        if not res.get("ok"):
+            QMessageBox.information(self, "Send to REAPER", str(res.get("message") or "Could not send project to REAPER."))
 
     # ------------------------------------------------------------------
     # Source Bin Operations

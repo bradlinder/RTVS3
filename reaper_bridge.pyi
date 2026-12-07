@@ -68,3 +68,4 @@ def copy_selection_as_daw_wav_clip(main_win: Any, start_sec: float, end_sec: flo
 
 def populate_unified_copy_mimedata(main_win: Any, mime_data: Any, start_sec: Optional[float]=..., end_sec: Optional[float]=..., plain_text: str=..., title: str=..., clip_type: str=..., story_obj: Any=...) -> None:
     ...
+from reaper_launcher import build_reaper_launch_command, detect_reaper_executable, export_and_launch_in_reaper, export_companion_rpp_for_window, extract_rtvs_clip_id_from_notes, format_rtvs_clip_id_tag, launch_reaper_with_project, resolve_companion_rpp_path

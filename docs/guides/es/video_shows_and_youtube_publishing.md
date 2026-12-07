@@ -6,11 +6,11 @@ Esta guía recorre de principio a fin el flujo de trabajo recomendado para emiso
 
 ## 1. Preparación e ingesta del programa de video
 
-1. **Carga tu archivo de video**: Arrastra un archivo `.mp4`, `.mov`, `.mkv` o `.webm` a RTVS3 (o usa **Archivo > Abrir medio...** / `Ctrl+O`), o importa un video ya subido mediante **Archivo > Abrir episodio remoto > Importar episodio de YouTube...**.
+1. **Carga tu archivo de video**: Arrastra un archivo `.mp4`, `.mov`, `.mkv` o `.webm` a RTVS3 (o usa **Archivo > Abrir > Archivo multimedia...** / `Ctrl+O`), o importa un video ya subido mediante **Archivo > Abrir > Importar episodio de YouTube...**.
 2. **Ventana de vista previa de video y miniaturas en línea de tiempo**:
-   - Activa **Ver > Ventana de vista previa de video** para ver el fotograma exacto mientras navegas por el texto o la forma de onda.
-   - Activa **Ver > Mostrar miniaturas de video** para ver una tira visual de fotogramas sobre la línea de tiempo (puedes ajustar su densidad haciendo clic derecho sobre la línea de tiempo y eligiendo **Regenerar miniaturas de video**).
-3. **Ejecuta el procesamiento con IA (`Ctrl+Alt+M`)**: Transcribe el programa, identifica a los locutores y detecta automáticamente los bloques de noticias o entrevistas.
+   - Activa **Ver > Línea de tiempo > Ventana de vista previa de video** para ver el fotograma exacto mientras navegas por el texto o la forma de onda.
+   - Activa **Ver > Línea de tiempo > Mostrar miniaturas de video** para ver una tira visual de fotogramas sobre la línea de tiempo (puedes ajustar su densidad haciendo clic derecho sobre la línea de tiempo y eligiendo **Regenerar miniaturas de video**).
+3. **Ejecuta el procesamiento con IA (`Ctrl+R`, Herramientas > Procesamiento multietapa...)**: Transcribe el programa, identifica a los locutores y detecta automáticamente los bloques de noticias o entrevistas.
 4. **Revisa los límites y títulos**: Ajusta los bordes de cada nota en la línea de tiempo para asegurar cortes limpios y escribe titulares claros (estos títulos se reutilizarán automáticamente como capítulos de YouTube y titulares de entradas de WordPress).
 
 ---

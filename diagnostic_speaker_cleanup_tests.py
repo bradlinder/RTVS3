@@ -707,7 +707,8 @@ class DiagnosticSpeakerCleanupTestsMixin:
                         continue
                     sub = act.menu()
                     if sub is not None:
-                        _walk_menu(sub, f"{path} -> {sub.title().replace('&', '')}")
+                        sub_clean = sub.title().replace("&&", "\x00").replace("&", "").replace("\x00", "&")
+                        _walk_menu(sub, f"{path} -> {sub_clean}")
                         continue
                     txt = act.text()
                     if unescaped_re.search(txt):
@@ -722,16 +723,29 @@ class DiagnosticSpeakerCleanupTestsMixin:
             for bar_act in win.menuBar().actions():
                 m = bar_act.menu()
                 if m is not None:
-                    top_name = m.title().replace("&&", "&").replace("&", "")
+                    top_name = m.title().replace("&&", "\x00").replace("&", "").replace("\x00", "&")
                     top_menus[top_name] = m
                     _walk_menu(m, top_name)
 
             file_items = submenus_by_path.get("File", [])
+            file_open_items = submenus_by_path.get("File -> Open", [])
+            file_more_export_items = submenus_by_path.get("File -> More Export & Share", [])
             view_items = submenus_by_path.get("View", [])
             transcript_items = submenus_by_path.get("View -> Transcript", [])
             tools_items = submenus_by_path.get("Tools", [])
+            tools_maint_items = submenus_by_path.get("Tools -> Media & Cache Maintenance", [])
             settings_items = submenus_by_path.get("Settings", [])
             help_items = submenus_by_path.get("Help", [])
+            help_diag_items = submenus_by_path.get("Help -> Diagnostics & Logs", [])
+
+            for req_open in ("Media File...", "Project...", "Document..."):
+                if req_open not in file_open_items:
+                    raise AssertionError(f"{req_open!r} missing from File -> Open submenu: {file_open_items}")
+            if "Send to REAPER" not in file_items:
+                raise AssertionError(f"'Send to REAPER' missing from File menu: {file_items}")
+            for req_exp in ("Export Project Archive (.zip)...", "Copy YouTube Chapters to Clipboard"):
+                if req_exp not in file_more_export_items:
+                    raise AssertionError(f"{req_exp!r} missing from File -> More Export & Share: {file_more_export_items}")
 
             if "Backup & Restore..." in file_items or "Backup & Restore Settings..." in file_items:
                 raise AssertionError(f"Backup & Restore should not appear in File menu: {file_items}")
@@ -741,14 +755,26 @@ class DiagnosticSpeakerCleanupTestsMixin:
             if "Batch Processing..." in file_items or "Batch Processing..." not in tools_items:
                 raise AssertionError(f"Batch Processing... must appear only in Tools (File={file_items}, Tools={tools_items})")
 
-            if "Clear Temporary Cache..." in settings_items or "Clear Temporary Cache..." not in tools_items:
-                raise AssertionError(f"Clear Temporary Cache... must appear only in Tools (Tools={tools_items}, Settings={settings_items})")
+            if "Clear Temporary Cache..." in settings_items or "Clear Temporary Cache..." not in tools_maint_items:
+                raise AssertionError(f"Clear Temporary Cache... must appear in Tools -> Media & Cache Maintenance (Maint={tools_maint_items}, Settings={settings_items})")
+            for req_maint in ("Regenerate Waveform", "Regenerate Video Thumbnails", "Manage Cached Remote Media..."):
+                if req_maint not in tools_maint_items:
+                    raise AssertionError(f"{req_maint!r} missing from Tools -> Media & Cache Maintenance: {tools_maint_items}")
 
             if "Manage AI Models..." in tools_items or "Manage AI Models..." not in settings_items:
                 raise AssertionError(f"Manage AI Models... must appear only in Settings (Tools={tools_items}, Settings={settings_items})")
 
             if "Check for Updates..." in settings_items or "Check for Updates..." not in help_items:
                 raise AssertionError(f"Check for Updates... must appear only in Help (Settings={settings_items}, Help={help_items})")
+            for req_diag in (
+                "Open Diagnostic Log Folder",
+                "Run Diagnostic Test Bench...",
+                "Run Feature & Performance Benchmark...",
+            ):
+                if req_diag in help_items or req_diag not in help_diag_items:
+                    raise AssertionError(
+                        f"{req_diag!r} must appear in Help -> Diagnostics & Logs (Help={help_items}, Diag={help_diag_items})"
+                    )
 
             if "Comments Sidebar Panel" not in view_items or "Comments Sidebar Panel" in transcript_items:
                 raise AssertionError(f"Comments Sidebar Panel must appear only in top-level View (View={view_items}, Transcript={transcript_items})")
@@ -859,7 +885,15 @@ class DiagnosticSpeakerCleanupTestsMixin:
                 "reaper_bridge": "docs/guides/reaper_and_daw_integration.md",
                 "export_formats": "docs/guides/export_formats.md",
             }
-            stale_tokens = ("Ctrl+,", "File > Batch Processing", "View > Video Preview Window", "Settings > Manage Plugins", "Google Docs & Sheets")
+            stale_tokens = (
+                "Ctrl+,",
+                "File > Batch Processing",
+                "File > Publishing & Plugins",
+                "File > Copy YouTube Chapters to Clipboard",
+                "View > Video Preview Window",
+                "Settings > Manage Plugins",
+                "Google Docs & Sheets",
+            )
             _cands = [_Path(__file__).resolve().parent] + ([_Path(sys._MEIPASS)] if getattr(sys, "_MEIPASS", None) else []) + ([_Path(sys.executable).resolve().parent, _Path(sys.executable).resolve().parent.parent / "Resources"] if getattr(sys, "frozen", False) else [])
             root_dir = next((r for r in _cands if (r / "docs" / "guides").is_dir()), None)
             for gid, rel in guide_files.items():

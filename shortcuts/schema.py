@@ -85,6 +85,7 @@ ACTION_ALIASES = {
     "glossary": "manage_terminology",
     "id3_tags": "edit_id3_tags",
     "fades": "configure_fades",
+    "send_to_reaper": "open_in_reaper",
 }
 
 # Comprehensive registry of all application functions that have keyboard shortcuts assigned.
@@ -199,6 +200,15 @@ SHORTCUT_DEFINITIONS: List[ShortcutDef] = [
         default_mac="Meta+E",
         description="Open the Unified Export Center for audio, text, transcripts, and plugins",
         attr_name="export_action",
+    ),
+    ShortcutDef(
+        action_id="open_in_reaper",
+        name="Send to REAPER",
+        category="File & Project",
+        default_seq="Ctrl+Shift+R",
+        default_mac="Meta+Shift+R",
+        description="Export a companion REAPER project (.rpp) and open it directly in REAPER",
+        attr_name="open_in_reaper_action",
     ),
     ShortcutDef(
         action_id="copy_yt_chapters",
