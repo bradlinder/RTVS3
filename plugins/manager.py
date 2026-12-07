@@ -699,7 +699,7 @@ class PluginManager:
             if dest.exists():
                 shutil.rmtree(dest, ignore_errors=True)
 
-            shutil.copytree(source_folder, dest)
+            shutil.copytree(source_folder, dest, dirs_exist_ok=True)
 
             # Clear uninstalled flag if previously uninstalled and persist enabled setting
             self.settings.remove(f"plugins/{manifest.id}/uninstalled")

@@ -386,7 +386,15 @@ def normalize_audio_sidecar(
             creationflags=creationflags,
         )
         register_process(proc)
-        _, _ = proc.communicate(timeout=timeout)
+        try:
+            _, _ = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            try:
+                proc.kill()
+                proc.communicate(timeout=5)
+            except Exception:
+                pass
+            return path_obj
         if proc.returncode == 0 and tmp_path.is_file() and tmp_path.stat().st_size > 1024:
             tmp_path.replace(sidecar_path)
             return sidecar_path

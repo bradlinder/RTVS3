@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter v3.12.52-beta — transcript story responsibilities.
+"""Radio & TV Segmenter v3.12.53-beta — transcript story responsibilities.
 
 Methods intentionally retain the MainWindow-facing API so behavior remains
 maintaining the established MainWindow-facing API while responsibilities are isolated.
@@ -452,6 +452,8 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
                 self.transcript_view.horizontalScrollBar().setValue(h_scroll)
 
             def _restore_scroll(vs=v_scroll, hs=h_scroll):
+                if getattr(self, "_is_closing", False):
+                    return
                 if hasattr(self, "transcript_view") and self.transcript_view:
                     self.transcript_view.verticalScrollBar().setValue(vs)
                     self.transcript_view.horizontalScrollBar().setValue(hs)

@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-07 15:33:47",
+  "generated_at": "2026-12-07 15:36:07",
   "total_files": 251,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 782,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.52-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.53-beta",
       "exports": null,
       "classes": [
         {
@@ -4443,7 +4443,7 @@
     },
     "audio_normalization.py": {
       "path": "audio_normalization.py",
-      "lines": 492,
+      "lines": 500,
       "summary": "Radio & TV Story Segmenter \u2014 Audio Loudness Probing & Normalization Engine.",
       "exports": null,
       "classes": [
@@ -4497,21 +4497,21 @@
           "name": "normalize_audio_sidecar",
           "sig": "normalize_audio_sidecar(media_path, report, target_lufs, max_true_peak, quiet_threshold_lufs, quiet_threshold_dbfs, timeout, cache_dir_override)",
           "start_line": 287,
-          "end_line": 403,
+          "end_line": 411,
           "doc": "Non-destructively generate a normalized 16 kHz mono WAV sidecar."
         },
         {
           "name": "get_effective_audio_for_processing",
           "sig": "get_effective_audio_for_processing(media_path, settings_store, project_metadata, cache_dir_override)",
-          "start_line": 406,
-          "end_line": 485,
+          "start_line": 414,
+          "end_line": 493,
           "doc": "Return the audio path to feed into ASR or diarization."
         },
         {
           "name": "__getattr__",
           "sig": "__getattr__(name)",
-          "start_line": 488,
-          "end_line": 492,
+          "start_line": 496,
+          "end_line": 500,
           "doc": ""
         }
       ]
@@ -10085,7 +10085,7 @@
     },
     "media_batch.py": {
       "path": "media_batch.py",
-      "lines": 1889,
+      "lines": 1899,
       "summary": "Radio & TV Segmenter v1.1.1 \u2014 media batch responsibilities.",
       "exports": null,
       "classes": [
@@ -10093,7 +10093,7 @@
           "name": "MediaBatchMixin",
           "bases": [],
           "start_line": 25,
-          "end_line": 1889,
+          "end_line": 1899,
           "doc": "",
           "methods": [
             {
@@ -10128,385 +10128,385 @@
               "name": "start_video_thumbnail_generation",
               "sig": "start_video_thumbnail_generation(self, force_regenerate, density)",
               "start_line": 98,
-              "end_line": 244,
+              "end_line": 254,
               "doc": ""
             },
             {
               "name": "_video_thumbnail_progress",
               "sig": "_video_thumbnail_progress(self, pct)",
-              "start_line": 246,
-              "end_line": 254,
-              "doc": ""
-            },
-            {
-              "name": "_video_thumbnail_thread_finished",
-              "sig": "_video_thumbnail_thread_finished(self)",
               "start_line": 256,
               "end_line": 264,
               "doc": ""
             },
             {
+              "name": "_video_thumbnail_thread_finished",
+              "sig": "_video_thumbnail_thread_finished(self)",
+              "start_line": 266,
+              "end_line": 274,
+              "doc": ""
+            },
+            {
               "name": "_cached_thumbnails_loaded",
               "sig": "_cached_thumbnails_loaded(self, items, req_key, eff_density, expected_count)",
-              "start_line": 266,
-              "end_line": 284,
+              "start_line": 276,
+              "end_line": 294,
               "doc": ""
             },
             {
               "name": "_video_thumbnails_finished",
               "sig": "_video_thumbnails_finished(self, items, req_key)",
-              "start_line": 286,
-              "end_line": 301,
+              "start_line": 296,
+              "end_line": 311,
               "doc": ""
             },
             {
               "name": "stop_video_thumbnail_worker",
               "sig": "stop_video_thumbnail_worker(self, timeout_ms)",
-              "start_line": 303,
-              "end_line": 335,
+              "start_line": 313,
+              "end_line": 345,
               "doc": ""
             },
             {
               "name": "regenerate_waveform",
               "sig": "regenerate_waveform(self)",
-              "start_line": 337,
-              "end_line": 358,
+              "start_line": 347,
+              "end_line": 368,
               "doc": "Force recalculation of waveform peaks by clearing disk cache and restarting generation."
             },
             {
               "name": "regenerate_video_thumbnails",
               "sig": "regenerate_video_thumbnails(self, density)",
-              "start_line": 360,
-              "end_line": 397,
+              "start_line": 370,
+              "end_line": 407,
               "doc": "Force regeneration of video filmstrip thumbnails (optionally updating density preset)."
             },
             {
               "name": "load_waveform_async",
               "sig": "load_waveform_async(self, force_regenerate)",
-              "start_line": 399,
-              "end_line": 456,
+              "start_line": 409,
+              "end_line": 466,
               "doc": ""
             },
             {
               "name": "_waveform_progress",
               "sig": "_waveform_progress(self, partial_peaks, pps, pct)",
-              "start_line": 458,
-              "end_line": 466,
+              "start_line": 468,
+              "end_line": 476,
               "doc": ""
             },
             {
               "name": "_waveform_finished",
               "sig": "_waveform_finished(self, peaks, cancelled)",
-              "start_line": 468,
-              "end_line": 488,
+              "start_line": 478,
+              "end_line": 498,
               "doc": ""
             },
             {
               "name": "_waveform_thread_finished",
               "sig": "_waveform_thread_finished(self)",
-              "start_line": 490,
-              "end_line": 494,
+              "start_line": 500,
+              "end_line": 504,
               "doc": ""
             },
             {
               "name": "open_batch_processing_dialog",
               "sig": "open_batch_processing_dialog(self)",
-              "start_line": 496,
-              "end_line": 599,
+              "start_line": 506,
+              "end_line": 609,
               "doc": ""
             },
             {
               "name": "_batch_next_media",
               "sig": "_batch_next_media(self)",
-              "start_line": 601,
-              "end_line": 723,
+              "start_line": 611,
+              "end_line": 733,
               "doc": ""
             },
             {
               "name": "_load_user_preferences",
               "sig": "_load_user_preferences(self)",
-              "start_line": 725,
-              "end_line": 808,
+              "start_line": 735,
+              "end_line": 818,
               "doc": ""
             },
             {
               "name": "set_thumbnail_position",
               "sig": "set_thumbnail_position(self, position)",
-              "start_line": 810,
-              "end_line": 814,
+              "start_line": 820,
+              "end_line": 824,
               "doc": ""
             },
             {
               "name": "_remember_saved_project",
               "sig": "_remember_saved_project(self, path)",
-              "start_line": 816,
-              "end_line": 847,
+              "start_line": 826,
+              "end_line": 857,
               "doc": "Remember only projects that have actually been saved."
             },
             {
               "name": "_dialog_directory",
               "sig": "_dialog_directory(self, fallback)",
-              "start_line": 849,
-              "end_line": 861,
+              "start_line": 859,
+              "end_line": 871,
               "doc": ""
             },
             {
               "name": "_remember_open_directory",
               "sig": "_remember_open_directory(self, path)",
-              "start_line": 863,
-              "end_line": 870,
+              "start_line": 873,
+              "end_line": 880,
               "doc": ""
             },
             {
               "name": "_sync_startup_project_actions",
               "sig": "_sync_startup_project_actions(self)",
-              "start_line": 872,
-              "end_line": 878,
+              "start_line": 882,
+              "end_line": 888,
               "doc": "Synchronize the Project Settings startup radio/check actions."
             },
             {
               "name": "set_startup_project_mode",
               "sig": "set_startup_project_mode(self, mode)",
-              "start_line": 880,
-              "end_line": 886,
+              "start_line": 890,
+              "end_line": 896,
               "doc": "Set the startup project policy."
             },
             {
               "name": "restore_last_opened",
               "sig": "restore_last_opened(self)",
-              "start_line": 888,
-              "end_line": 1028,
+              "start_line": 898,
+              "end_line": 1038,
               "doc": "Apply startup policy and offer recovery from a newer autosave snapshot."
             },
             {
               "name": "toggle_speaker_labels",
               "sig": "toggle_speaker_labels(self, checked)",
-              "start_line": 1030,
-              "end_line": 1035,
+              "start_line": 1040,
+              "end_line": 1045,
               "doc": ""
             },
             {
               "name": "toggle_colorize_speaker_labels",
               "sig": "toggle_colorize_speaker_labels(self, checked)",
-              "start_line": 1037,
-              "end_line": 1044,
+              "start_line": 1047,
+              "end_line": 1054,
               "doc": ""
             },
             {
               "name": "toggle_timestamps",
               "sig": "toggle_timestamps(self, checked)",
-              "start_line": 1046,
-              "end_line": 1053,
+              "start_line": 1056,
+              "end_line": 1063,
               "doc": ""
             },
             {
               "name": "toggle_milliseconds",
               "sig": "toggle_milliseconds(self, checked)",
-              "start_line": 1055,
-              "end_line": 1062,
+              "start_line": 1065,
+              "end_line": 1072,
               "doc": ""
             },
             {
               "name": "toggle_waveform_view",
               "sig": "toggle_waveform_view(self, checked)",
-              "start_line": 1064,
-              "end_line": 1073,
+              "start_line": 1074,
+              "end_line": 1083,
               "doc": ""
             },
             {
               "name": "toggle_thumbnail_view",
               "sig": "toggle_thumbnail_view(self, checked)",
-              "start_line": 1075,
-              "end_line": 1079,
+              "start_line": 1085,
+              "end_line": 1089,
               "doc": ""
             },
             {
               "name": "choose_default_project_directory",
               "sig": "choose_default_project_directory(self)",
-              "start_line": 1081,
-              "end_line": 1096,
+              "start_line": 1091,
+              "end_line": 1106,
               "doc": ""
             },
             {
               "name": "open_document_path",
               "sig": "open_document_path(self, path)",
-              "start_line": 1098,
-              "end_line": 1187,
+              "start_line": 1108,
+              "end_line": 1197,
               "doc": ""
             },
             {
               "name": "open_clear_cache_dialog",
               "sig": "open_clear_cache_dialog(self)",
-              "start_line": 1189,
-              "end_line": 1202,
+              "start_line": 1199,
+              "end_line": 1212,
               "doc": ""
             },
             {
               "name": "open_manage_cached_media_dialog",
               "sig": "open_manage_cached_media_dialog(self)",
-              "start_line": 1204,
-              "end_line": 1207,
+              "start_line": 1214,
+              "end_line": 1217,
               "doc": ""
             },
             {
               "name": "redownload_current_project_remote_media",
               "sig": "redownload_current_project_remote_media(self)",
-              "start_line": 1209,
-              "end_line": 1220,
+              "start_line": 1219,
+              "end_line": 1230,
               "doc": ""
             },
             {
               "name": "open_glossary_dialog",
               "sig": "open_glossary_dialog(self)",
-              "start_line": 1222,
-              "end_line": 1226,
+              "start_line": 1232,
+              "end_line": 1236,
               "doc": "Edit persistent terminology used by every ASR and translation backend."
             },
             {
               "name": "_save_glossary",
               "sig": "_save_glossary(self)",
-              "start_line": 1228,
-              "end_line": 1235,
+              "start_line": 1238,
+              "end_line": 1245,
               "doc": ""
             },
             {
               "name": "apply_glossary_to_current_transcript",
               "sig": "apply_glossary_to_current_transcript(self, entries)",
-              "start_line": 1237,
-              "end_line": 1269,
+              "start_line": 1247,
+              "end_line": 1279,
               "doc": "Apply glossary rules and contextual name resolution to the active transcript with Undo support."
             },
             {
               "name": "add_to_glossary",
               "sig": "add_to_glossary(self, text)",
-              "start_line": 1271,
-              "end_line": 1291,
+              "start_line": 1281,
+              "end_line": 1301,
               "doc": ""
             },
             {
               "name": "prompt_add_alternate_spelling",
               "sig": "prompt_add_alternate_spelling(self, alternate_text)",
-              "start_line": 1293,
-              "end_line": 1336,
+              "start_line": 1303,
+              "end_line": 1346,
               "doc": "Prompt user for the preferred glossary spelling that `alternate_text` should map to."
             },
             {
               "name": "apply_glossary_to_whisper_context",
               "sig": "apply_glossary_to_whisper_context(self)",
-              "start_line": 1338,
-              "end_line": 1349,
+              "start_line": 1348,
+              "end_line": 1359,
               "doc": ""
             },
             {
               "name": "add_custom_speaker_to_glossary",
               "sig": "add_custom_speaker_to_glossary(self, name)",
-              "start_line": 1351,
-              "end_line": 1353,
+              "start_line": 1361,
+              "end_line": 1363,
               "doc": ""
             },
             {
               "name": "set_language",
               "sig": "set_language(self, language, persist)",
-              "start_line": 1355,
-              "end_line": 1376,
+              "start_line": 1365,
+              "end_line": 1386,
               "doc": ""
             },
             {
               "name": "_apply_localization",
               "sig": "_apply_localization(self)",
-              "start_line": 1378,
-              "end_line": 1400,
+              "start_line": 1388,
+              "end_line": 1410,
               "doc": ""
             },
             {
               "name": "update_story_segment_terminology",
               "sig": "update_story_segment_terminology(self)",
-              "start_line": 1402,
-              "end_line": 1489,
+              "start_line": 1412,
+              "end_line": 1499,
               "doc": "Update all user-facing labels and tooltips using active vocabulary settings."
             },
             {
               "name": "open_document",
               "sig": "open_document(self)",
-              "start_line": 1491,
-              "end_line": 1516,
+              "start_line": 1501,
+              "end_line": 1526,
               "doc": ""
             },
             {
               "name": "export_text_file",
               "sig": "export_text_file(self)",
-              "start_line": 1518,
-              "end_line": 1526,
+              "start_line": 1528,
+              "end_line": 1536,
               "doc": ""
             },
             {
               "name": "open_media",
               "sig": "open_media(self)",
-              "start_line": 1528,
-              "end_line": 1537,
+              "start_line": 1538,
+              "end_line": 1547,
               "doc": ""
             },
             {
               "name": "prepare_for_new_media",
               "sig": "prepare_for_new_media(self)",
-              "start_line": 1539,
-              "end_line": 1572,
+              "start_line": 1549,
+              "end_line": 1582,
               "doc": "Checks for unsaved changes before loading new media."
             },
             {
               "name": "_batch_media_error",
               "sig": "_batch_media_error(self, message)",
-              "start_line": 1574,
-              "end_line": 1596,
+              "start_line": 1584,
+              "end_line": 1606,
               "doc": ""
             },
             {
               "name": "_get_batch_project_target_path",
               "sig": "_get_batch_project_target_path(self, base_name)",
-              "start_line": 1598,
-              "end_line": 1619,
+              "start_line": 1608,
+              "end_line": 1629,
               "doc": "Determines consistent target .rtvs project file path during batch processing."
             },
             {
               "name": "_batch_save_project_file",
               "sig": "_batch_save_project_file(self)",
-              "start_line": 1621,
-              "end_line": 1636,
+              "start_line": 1631,
+              "end_line": 1646,
               "doc": "Saves project .rtvs to dedicated directory structure during batch processing."
             },
             {
               "name": "_batch_export_current",
               "sig": "_batch_export_current(self)",
-              "start_line": 1638,
-              "end_line": 1725,
+              "start_line": 1648,
+              "end_line": 1735,
               "doc": "Handles automatic export or project saving during batch processing."
             },
             {
               "name": "load_media_file",
               "sig": "load_media_file(self, filename, source, restore_adjacent_project)",
-              "start_line": 1727,
-              "end_line": 1848,
+              "start_line": 1737,
+              "end_line": 1858,
               "doc": ""
             },
             {
               "name": "update_active_media_source",
               "sig": "update_active_media_source(self)",
-              "start_line": 1850,
-              "end_line": 1883,
+              "start_line": 1860,
+              "end_line": 1893,
               "doc": "Update media player source and refresh waveform when normalization state changes."
             },
             {
               "name": "open_audio",
               "sig": "open_audio(self)",
-              "start_line": 1885,
-              "end_line": 1886,
+              "start_line": 1895,
+              "end_line": 1896,
               "doc": ""
             },
             {
               "name": "handle_media_drop",
               "sig": "handle_media_drop(self, filename)",
-              "start_line": 1888,
-              "end_line": 1889,
+              "start_line": 1898,
+              "end_line": 1899,
               "doc": ""
             }
           ]
@@ -10998,7 +10998,7 @@
     },
     "playback_controller.py": {
       "path": "playback_controller.py",
-      "lines": 737,
+      "lines": 745,
       "summary": "Radio & TV Story Segmenter \u2014 Media Player Transport & Playback Controller.",
       "exports": null,
       "classes": [
@@ -11006,7 +11006,7 @@
           "name": "PlaybackControllerMixin",
           "bases": [],
           "start_line": 25,
-          "end_line": 737,
+          "end_line": 745,
           "doc": "Provides audio/video media player transport, scrubbing, and fade controls.",
           "methods": [
             {
@@ -11055,140 +11055,140 @@
               "name": "eventFilter",
               "sig": "eventFilter(self, watched, event)",
               "start_line": 121,
-              "end_line": 400,
+              "end_line": 408,
               "doc": ""
             },
             {
               "name": "_is_text_entry_focused",
               "sig": "_is_text_entry_focused(self)",
-              "start_line": 402,
-              "end_line": 417,
+              "start_line": 410,
+              "end_line": 425,
               "doc": "Return True if a text entry widget or editable transcript currently has focus."
             },
             {
               "name": "_matches_shortcut",
               "sig": "_matches_shortcut(self, event, action_id, default_seq)",
-              "start_line": 419,
-              "end_line": 463,
+              "start_line": 427,
+              "end_line": 471,
               "doc": "Return True if key event matches user configured shortcut for action_id."
             },
             {
               "name": "_toggle_follow_playhead",
               "sig": "_toggle_follow_playhead(self)",
-              "start_line": 465,
-              "end_line": 483,
+              "start_line": 473,
+              "end_line": 491,
               "doc": "Toggle automatic timeline/script scrolling following the audio playhead."
             },
             {
               "name": "mark_story_start_point",
               "sig": "mark_story_start_point(self)",
-              "start_line": 485,
-              "end_line": 499,
+              "start_line": 493,
+              "end_line": 507,
               "doc": "Mark start point at current playhead position."
             },
             {
               "name": "mark_story_end_point",
               "sig": "mark_story_end_point(self)",
-              "start_line": 501,
-              "end_line": 518,
+              "start_line": 509,
+              "end_line": 526,
               "doc": "Mark end point at current playhead position and create story if valid range."
             },
             {
               "name": "get_segment_index_at_time",
               "sig": "get_segment_index_at_time(self, target_time)",
-              "start_line": 520,
-              "end_line": 528,
+              "start_line": 528,
+              "end_line": 536,
               "doc": "Find transcript segment index active at target_time."
             },
             {
               "name": "split_current_segment_at_playhead",
               "sig": "split_current_segment_at_playhead(self)",
-              "start_line": 530,
-              "end_line": 535,
+              "start_line": 538,
+              "end_line": 543,
               "doc": "Split the transcript segment active at current playhead position."
             },
             {
               "name": "merge_current_segment_with_next",
               "sig": "merge_current_segment_with_next(self)",
-              "start_line": 537,
-              "end_line": 544,
+              "start_line": 545,
+              "end_line": 552,
               "doc": "Merge the transcript segment active at current playhead with following segment."
             },
             {
               "name": "set_skip_seconds_from_ui",
               "sig": "set_skip_seconds_from_ui(self, value)",
-              "start_line": 546,
-              "end_line": 556,
+              "start_line": 554,
+              "end_line": 564,
               "doc": ""
             },
             {
               "name": "set_playback_rate",
               "sig": "set_playback_rate(self, rate)",
-              "start_line": 558,
-              "end_line": 570,
+              "start_line": 566,
+              "end_line": 578,
               "doc": ""
             },
             {
               "name": "toggle_play",
               "sig": "toggle_play(self)",
-              "start_line": 572,
-              "end_line": 596,
+              "start_line": 580,
+              "end_line": 604,
               "doc": ""
             },
             {
               "name": "stop_audio",
               "sig": "stop_audio(self)",
-              "start_line": 598,
-              "end_line": 608,
+              "start_line": 606,
+              "end_line": 616,
               "doc": ""
             },
             {
               "name": "seek_to",
               "sig": "seek_to(self, seconds)",
-              "start_line": 610,
-              "end_line": 624,
+              "start_line": 618,
+              "end_line": 632,
               "doc": ""
             },
             {
               "name": "seek_relative",
               "sig": "seek_relative(self, delta_seconds)",
-              "start_line": 626,
-              "end_line": 632,
+              "start_line": 634,
+              "end_line": 640,
               "doc": ""
             },
             {
               "name": "audio_position_changed",
               "sig": "audio_position_changed(self, position)",
-              "start_line": 634,
-              "end_line": 641,
+              "start_line": 642,
+              "end_line": 649,
               "doc": ""
             },
             {
               "name": "get_fade_volume_factor_at_time",
               "sig": "get_fade_volume_factor_at_time(self, t)",
-              "start_line": 643,
-              "end_line": 686,
+              "start_line": 651,
+              "end_line": 694,
               "doc": "Calculate the real-time audio volume fade factor [0.0, 1.0] for position `t`."
             },
             {
               "name": "update_realtime_fade_volume",
               "sig": "update_realtime_fade_volume(self)",
-              "start_line": 688,
-              "end_line": 727,
+              "start_line": 696,
+              "end_line": 735,
               "doc": "Modulate QAudioOutput volume in real-time according to story fade envelopes."
             },
             {
               "name": "_on_fade_timer_tick",
               "sig": "_on_fade_timer_tick(self)",
-              "start_line": 729,
-              "end_line": 731,
+              "start_line": 737,
+              "end_line": 739,
               "doc": ""
             },
             {
               "name": "audio_duration_changed",
               "sig": "audio_duration_changed(self, duration)",
-              "start_line": 733,
-              "end_line": 737,
+              "start_line": 741,
+              "end_line": 745,
               "doc": ""
             }
           ]
@@ -16835,7 +16835,7 @@
     },
     "project_export.py": {
       "path": "project_export.py",
-      "lines": 473,
+      "lines": 475,
       "summary": "Radio & TV Story Segmenter \u2014 Unified Project & Media Export Facade.",
       "exports": null,
       "classes": [
@@ -16849,7 +16849,7 @@
             "ProjectLifecycleMixin"
           ],
           "start_line": 87,
-          "end_line": 473,
+          "end_line": 475,
           "doc": "Unified application export mixin composed of focused export sub-mixins.",
           "methods": [
             {
@@ -16877,7 +16877,7 @@
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
               "start_line": 265,
-              "end_line": 473,
+              "end_line": 475,
               "doc": "MainWindow close event handling shutdown, worker cancellation, and QSettings sync."
             }
           ]
@@ -19615,7 +19615,7 @@
     },
     "remote_media_cache.py": {
       "path": "remote_media_cache.py",
-      "lines": 629,
+      "lines": 635,
       "summary": "Headless Managed Remote Media Cache for YouTube and WordPress episode downloads.",
       "exports": [
         "DEFAULT_CACHE_CAP_GB",
@@ -19633,7 +19633,7 @@
           "name": "RemoteMediaCacheManager",
           "bases": [],
           "start_line": 152,
-          "end_line": 616,
+          "end_line": 622,
           "doc": "Manages cached YouTube and WordPress remote downloads with LRU size limits.",
           "methods": [
             {
@@ -19689,84 +19689,84 @@
               "name": "get_existing_cached_file",
               "sig": "get_existing_cached_file(self, cache_key, touch)",
               "start_line": 279,
-              "end_line": 291,
+              "end_line": 292,
               "doc": "Return the existing cached Path for ``cache_key`` (instant cache-hit reuse)."
             },
             {
               "name": "register_download",
               "sig": "register_download(self, cache_key, file_path, provider, source_url, source_id, quality_preset, title, upload_date, project_path)",
-              "start_line": 293,
-              "end_line": 340,
+              "start_line": 294,
+              "end_line": 342,
               "doc": "Register (or update) a downloaded remote file inside the managed cache."
             },
             {
               "name": "mark_accessed",
               "sig": "mark_accessed(self, file_path_or_key)",
-              "start_line": 342,
-              "end_line": 355,
+              "start_line": 344,
+              "end_line": 358,
               "doc": "Refresh ``last_accessed_at`` for an entry matched by key or path."
             },
             {
               "name": "mark_exported",
               "sig": "mark_exported(self, file_path_or_key, export_target)",
-              "start_line": 357,
-              "end_line": 376,
+              "start_line": 360,
+              "end_line": 380,
               "doc": "Mark a cached media entry as exported so LRU eviction prefers it first."
             },
             {
               "name": "link_project",
               "sig": "link_project(self, file_path_or_key, project_path)",
-              "start_line": 378,
-              "end_line": 397,
+              "start_line": 382,
+              "end_line": 402,
               "doc": "Associate a saved `.rtvs` project path with a cached media entry."
             },
             {
               "name": "list_entries",
               "sig": "list_entries(self)",
-              "start_line": 399,
-              "end_line": 404,
+              "start_line": 404,
+              "end_line": 410,
               "doc": "Return all cached entries sorted newest-accessed first."
             },
             {
               "name": "get_total_size_bytes",
               "sig": "get_total_size_bytes(self)",
-              "start_line": 406,
-              "end_line": 408,
+              "start_line": 412,
+              "end_line": 414,
               "doc": ""
             },
             {
               "name": "get_stats",
               "sig": "get_stats(self, cap_gb)",
-              "start_line": 410,
-              "end_line": 429,
+              "start_line": 416,
+              "end_line": 435,
               "doc": ""
             },
             {
               "name": "check_disk_space",
               "sig": "check_disk_space(self, estimated_bytes, cap_gb)",
-              "start_line": 431,
-              "end_line": 464,
+              "start_line": 437,
+              "end_line": 470,
               "doc": "Check free disk space and cache cap before starting a large download."
             },
             {
               "name": "delete_entry",
               "sig": "delete_entry(self, cache_key, protected_paths)",
-              "start_line": 466,
-              "end_line": 497,
+              "start_line": 472,
+              "end_line": 503,
               "doc": "Safely delete a single cached file by key, respecting path-jail and active-file guards."
             },
             {
               "name": "enforce_size_cap",
               "sig": "enforce_size_cap(self, cap_gb, protected_paths)",
-              "start_line": 499,
-              "end_line": 573,
+              "start_line": 505,
+              "end_line": 579,
               "doc": "Evict cached files when total size exceeds ``cap_gb`` (0 or negative = Unlimited)."
             },
             {
               "name": "clear_cache",
               "sig": "clear_cache(self, exported_only, protected_paths)",
-              "start_line": 575,
-              "end_line": 616,
+              "start_line": 581,
+              "end_line": 622,
               "doc": "Manually clear exported-only or all non-open cached remote media files."
             }
           ]
@@ -21868,7 +21868,7 @@
     },
     "speaker_editing_mixin.py": {
       "path": "speaker_editing_mixin.py",
-      "lines": 640,
+      "lines": 646,
       "summary": "Radio & TV Story Segmenter \u2014 Speaker Label, Renaming & Segment Editing Mixin.",
       "exports": null,
       "classes": [
@@ -21878,7 +21878,7 @@
             "SpeakerDialogRefinementMixin"
           ],
           "start_line": 54,
-          "end_line": 640,
+          "end_line": 646,
           "doc": "Mixin for speaker labeling, splitting, renaming, and dialog turn refinement.",
           "methods": [
             {
@@ -21899,63 +21899,63 @@
               "name": "split_segment_at_time",
               "sig": "split_segment_at_time(self, seg_idx, split_time, new_speaker_name)",
               "start_line": 182,
-              "end_line": 287,
+              "end_line": 293,
               "doc": ""
             },
             {
               "name": "prompt_rename_custom_speaker",
               "sig": "prompt_rename_custom_speaker(self, old_name)",
-              "start_line": 289,
-              "end_line": 310,
+              "start_line": 295,
+              "end_line": 316,
               "doc": ""
             },
             {
               "name": "display_speaker",
               "sig": "display_speaker(self, speaker)",
-              "start_line": 312,
-              "end_line": 328,
+              "start_line": 318,
+              "end_line": 334,
               "doc": ""
             },
             {
               "name": "get_all_known_speakers",
               "sig": "get_all_known_speakers(self)",
-              "start_line": 330,
-              "end_line": 360,
+              "start_line": 336,
+              "end_line": 366,
               "doc": ""
             },
             {
               "name": "execute_speaker_rename",
               "sig": "execute_speaker_rename(self, seg_idx, raw_speaker, target_name)",
-              "start_line": 362,
-              "end_line": 519,
+              "start_line": 368,
+              "end_line": 525,
               "doc": ""
             },
             {
               "name": "prompt_rename_speaker",
               "sig": "prompt_rename_speaker(self, seg_idx, speaker)",
-              "start_line": 521,
-              "end_line": 522,
+              "start_line": 527,
+              "end_line": 528,
               "doc": ""
             },
             {
               "name": "remove_speaker_label_at_segment",
               "sig": "remove_speaker_label_at_segment(self, seg_idx)",
-              "start_line": 524,
-              "end_line": 607,
+              "start_line": 530,
+              "end_line": 613,
               "doc": ""
             },
             {
               "name": "register_confirmed_speaker_turn",
               "sig": "register_confirmed_speaker_turn(self, seg_idx, speaker_name)",
-              "start_line": 609,
-              "end_line": 637,
+              "start_line": 615,
+              "end_line": 643,
               "doc": ""
             },
             {
               "name": "register_confirmed_speaker_sample",
               "sig": "register_confirmed_speaker_sample(self, seg_idx, speaker_name)",
-              "start_line": 639,
-              "end_line": 640,
+              "start_line": 645,
+              "end_line": 646,
               "doc": ""
             }
           ]
@@ -26500,8 +26500,8 @@
     },
     "transcript_story.py": {
       "path": "transcript_story.py",
-      "lines": 932,
-      "summary": "Radio & TV Segmenter v3.12.52-beta \u2014 transcript story responsibilities.",
+      "lines": 934,
+      "summary": "Radio & TV Segmenter v3.12.53-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -26527,77 +26527,77 @@
             "VoiceProfileOpsMixin"
           ],
           "start_line": 63,
-          "end_line": 931,
+          "end_line": 933,
           "doc": "",
           "methods": [
             {
               "name": "render_transcript",
               "sig": "render_transcript(self)",
               "start_line": 64,
-              "end_line": 491,
+              "end_line": 493,
               "doc": ""
             },
             {
               "name": "on_transcript_selection_changed",
               "sig": "on_transcript_selection_changed(self)",
-              "start_line": 493,
-              "end_line": 537,
+              "start_line": 495,
+              "end_line": 539,
               "doc": ""
             },
             {
               "name": "on_transcript_text_changed",
               "sig": "on_transcript_text_changed(self)",
-              "start_line": 539,
-              "end_line": 740,
+              "start_line": 541,
+              "end_line": 742,
               "doc": ""
             },
             {
               "name": "transcript_clicked",
               "sig": "transcript_clicked(self, url)",
-              "start_line": 742,
-              "end_line": 758,
+              "start_line": 744,
+              "end_line": 760,
               "doc": ""
             },
             {
               "name": "edit_segment_comment_dialog",
               "sig": "edit_segment_comment_dialog(self, seg_idx, sel_text, start_char, end_char, t_range, covered_indices)",
-              "start_line": 760,
-              "end_line": 841,
+              "start_line": 762,
+              "end_line": 843,
               "doc": ""
             },
             {
               "name": "add_comment_from_selection",
               "sig": "add_comment_from_selection(self)",
-              "start_line": 845,
-              "end_line": 888,
+              "start_line": 847,
+              "end_line": 890,
               "doc": ""
             },
             {
               "name": "delete_segment_comment",
               "sig": "delete_segment_comment(self, seg_idx)",
-              "start_line": 890,
-              "end_line": 910,
+              "start_line": 892,
+              "end_line": 912,
               "doc": ""
             },
             {
               "name": "toggle_comments_panel",
               "sig": "toggle_comments_panel(self)",
-              "start_line": 912,
-              "end_line": 915,
+              "start_line": 914,
+              "end_line": 917,
               "doc": ""
             },
             {
               "name": "toggle_show_comments",
               "sig": "toggle_show_comments(self, checked)",
-              "start_line": 917,
-              "end_line": 923,
+              "start_line": 919,
+              "end_line": 925,
               "doc": ""
             },
             {
               "name": "toggle_comment_highlights",
               "sig": "toggle_comment_highlights(self, checked)",
-              "start_line": 927,
-              "end_line": 931,
+              "start_line": 929,
+              "end_line": 933,
               "doc": ""
             }
           ]

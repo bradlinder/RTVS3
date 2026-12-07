@@ -2,6 +2,12 @@
 
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
+## v3.12.53-beta
+- **Fixed — Media Normalization, Cache Locking & Playback Polish (Audit Wave 3)**:
+  - Terminated timed-out FFmpeg audio-normalization processes cleanly so failed normalizations never leave orphaned background processes or locked temporary `.wav` files on Windows.
+  - Added full thread-lock protection around remote media cache reads and updates so concurrent downloads, project links, and cache lookups never overwrite each other.
+  - Fixed media-key Pause (`Key_MediaPause`) leaving fade-audition timers running or output volume stuck mid-fade, prevented splitting a transcript segment from duplicating comments/notes onto the second half, fixed REAPER launch activity logging, cleared stuck thumbnail-generation indicators on decode failure, hardened Windows plugin updates against locked files, and ensured all transcript scroll/selection timers stop cleanly on exit.
+
 ## v3.12.52-beta
 - **Improved — Faster Editing & Smoother Project Saves (Audit Wave 2)**:
   - Debounced undo snapshots while typing in the inline Story Excerpt box so long episodes no longer lag on every keystroke or burn through undo history one character at a time.

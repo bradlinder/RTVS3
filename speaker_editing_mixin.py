@@ -212,6 +212,9 @@ class SpeakerEditingMixin(SpeakerDialogRefinementMixin):
             seg2["start"] = right_words[0].get("start", split_time)
             seg2["words"] = right_words
             seg2["text"] = " ".join(w.get("word", "") for w in right_words)
+            seg2.pop("comments", None)
+            seg2.pop("notes", None)
+            seg2.pop("embedding", None)
         else:
             seg_text = target_seg.get("text", "").split()
             if len(seg_text) < 2:
@@ -230,6 +233,9 @@ class SpeakerEditingMixin(SpeakerDialogRefinementMixin):
             seg2 = dict(target_seg)
             seg2["start"] = float(split_time)
             seg2["text"] = " ".join(seg_text[split_word:])
+            seg2.pop("comments", None)
+            seg2.pop("notes", None)
+            seg2.pop("embedding", None)
 
         if hasattr(self, "flush_pending_transcript_undo"):
             self.flush_pending_transcript_undo()

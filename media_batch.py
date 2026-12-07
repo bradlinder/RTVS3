@@ -178,7 +178,12 @@ class MediaBatchMixin:
                         lambda items, k=req_key, d=eff_density, n=len(cached_thumbs): self._cached_thumbnails_loaded(items, k, d, n)
                     )
                     loader.finished.connect(thread.quit)
-                    loader.error.connect(lambda msg: self.log_activity(f"[MEDIA] Cached thumbnail decode failed: {msg}", mark_dirty=False))
+                    loader.error.connect(
+                        lambda msg: (
+                            self.log_activity(f"[MEDIA] Cached thumbnail decode failed: {msg}", mark_dirty=False),
+                            self.timeline.set_background_generation_active("thumbnails", False) if hasattr(self, "timeline") else None,
+                        )
+                    )
                     loader.error.connect(thread.quit)
                     thread.finished.connect(self._video_thumbnail_thread_finished)
                     thread.start()
@@ -228,7 +233,12 @@ class MediaBatchMixin:
             worker.progress.connect(self._video_thumbnail_progress)
             worker.finished.connect(lambda items, k=req_key: self._video_thumbnails_finished(items, req_key=k))
             worker.finished.connect(thread.quit)
-            worker.error.connect(lambda msg: self.log_activity(f"[MEDIA] Video thumbnail generation failed: {msg}", mark_dirty=False))
+            worker.error.connect(
+                lambda msg: (
+                    self.log_activity(f"[MEDIA] Video thumbnail generation failed: {msg}", mark_dirty=False),
+                    self.timeline.set_background_generation_active("thumbnails", False) if hasattr(self, "timeline") else None,
+                )
+            )
             worker.error.connect(thread.quit)
             thread.finished.connect(self._video_thumbnail_thread_finished)
             if hasattr(self, "timeline"):

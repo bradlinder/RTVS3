@@ -411,6 +411,8 @@ class ProjectExportMixin(
                 "scrub_timer",
                 "fade_preview_timer",
                 "_transcript_undo_timer",
+                "_excerpt_undo_timer",
+                "_extra_selections_timer",
                 "_progress_tick_timer",
                 "_debounced_save_timer",
             ):

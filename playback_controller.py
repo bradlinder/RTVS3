@@ -194,6 +194,14 @@ class PlaybackControllerMixin:
                 if key in (Qt.Key.Key_MediaPlay, Qt.Key.Key_MediaTogglePlayPause):
                     self.toggle_play()
                 elif key == Qt.Key.Key_MediaPause:
+                    if hasattr(self, "fade_preview_timer") and self.fade_preview_timer.isActive():
+                        self.fade_preview_timer.stop()
+                    self._audition_story_index = None
+                    if hasattr(self, "audio_output") and hasattr(self, "master_volume"):
+                        try:
+                            self.audio_output.setVolume(self.master_volume)
+                        except Exception:
+                            pass
                     self.player.pause()
                     self.timeline.set_playing_state(False)
                     self.play_button.setText("▶ Play")

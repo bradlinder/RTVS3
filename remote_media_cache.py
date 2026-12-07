@@ -278,17 +278,18 @@ class RemoteMediaCacheManager:
 
     def get_existing_cached_file(self, cache_key: str, touch: bool = True) -> Optional[Path]:
         """Return the existing cached Path for ``cache_key`` (instant cache-hit reuse)."""
-        self.load_index()
-        item = self._entries.get(str(cache_key or ""))
-        if not item:
-            return None
-        fp = Path(item["file_path"])
-        if not fp.exists() or not fp.is_file() or not is_path_inside_cache(fp, self.cache_dir):
-            return None
-        if touch:
-            item["last_accessed_at"] = _utc_now_iso()
-            self.save_index()
-        return fp
+        with self._lock:
+            self.load_index()
+            item = self._entries.get(str(cache_key or ""))
+            if not item:
+                return None
+            fp = Path(item["file_path"])
+            if not fp.exists() or not fp.is_file() or not is_path_inside_cache(fp, self.cache_dir):
+                return None
+            if touch:
+                item["last_accessed_at"] = _utc_now_iso()
+                self.save_index()
+            return fp
 
     def register_download(
         self,
@@ -311,97 +312,102 @@ class RemoteMediaCacheManager:
         if not resolved.exists() or not resolved.is_file():
             raise FileNotFoundError(f"Cached media file not found: {resolved}")
 
-        self.load_index()
-        now = _utc_now_iso()
-        existing = self._entries.get(str(cache_key), {})
-        linked = list(existing.get("linked_project_paths") or [])
-        if project_path and project_path not in linked:
-            linked.append(str(project_path))
+        with self._lock:
+            self.load_index()
+            now = _utc_now_iso()
+            existing = self._entries.get(str(cache_key), {})
+            linked = list(existing.get("linked_project_paths") or [])
+            if project_path and project_path not in linked:
+                linked.append(str(project_path))
 
-        entry: Dict[str, Any] = {
-            "cache_key": str(cache_key),
-            "file_path": str(resolved),
-            "filename": resolved.name,
-            "provider": str(provider or "").strip().lower(),
-            "source_url": str(source_url or "").strip(),
-            "source_id": str(source_id or "").strip(),
-            "quality_preset": str(quality_preset or "").strip(),
-            "title": str(title or existing.get("title") or resolved.stem).strip(),
-            "upload_date": str(upload_date or existing.get("upload_date") or "").strip(),
-            "size_bytes": int(resolved.stat().st_size),
-            "created_at": existing.get("created_at") or now,
-            "last_accessed_at": now,
-            "last_exported_at": existing.get("last_exported_at") or "",
-            "export_targets": list(existing.get("export_targets") or []),
-            "linked_project_paths": linked,
-        }
-        self._entries[str(cache_key)] = entry
-        self.save_index()
-        return dict(entry)
+            entry: Dict[str, Any] = {
+                "cache_key": str(cache_key),
+                "file_path": str(resolved),
+                "filename": resolved.name,
+                "provider": str(provider or "").strip().lower(),
+                "source_url": str(source_url or "").strip(),
+                "source_id": str(source_id or "").strip(),
+                "quality_preset": str(quality_preset or "").strip(),
+                "title": str(title or existing.get("title") or resolved.stem).strip(),
+                "upload_date": str(upload_date or existing.get("upload_date") or "").strip(),
+                "size_bytes": int(resolved.stat().st_size),
+                "created_at": existing.get("created_at") or now,
+                "last_accessed_at": now,
+                "last_exported_at": existing.get("last_exported_at") or "",
+                "export_targets": list(existing.get("export_targets") or []),
+                "linked_project_paths": linked,
+            }
+            self._entries[str(cache_key)] = entry
+            self.save_index()
+            return dict(entry)
 
     def mark_accessed(self, file_path_or_key: Path | str) -> bool:
         """Refresh ``last_accessed_at`` for an entry matched by key or path."""
-        self.load_index()
-        key = str(file_path_or_key or "")
-        entry = self._entries.get(key)
-        if entry is None:
-            found = self.find_entry_by_path(file_path_or_key)
-            if found:
-                entry = self._entries.get(found["cache_key"])
-        if entry is None:
-            return False
-        entry["last_accessed_at"] = _utc_now_iso()
-        self.save_index()
-        return True
+        with self._lock:
+            self.load_index()
+            key = str(file_path_or_key or "")
+            entry = self._entries.get(key)
+            if entry is None:
+                found = self.find_entry_by_path(file_path_or_key)
+                if found:
+                    entry = self._entries.get(found["cache_key"])
+            if entry is None:
+                return False
+            entry["last_accessed_at"] = _utc_now_iso()
+            self.save_index()
+            return True
 
     def mark_exported(self, file_path_or_key: Path | str, export_target: str = "wordpress") -> bool:
         """Mark a cached media entry as exported so LRU eviction prefers it first."""
-        self.load_index()
-        key = str(file_path_or_key or "")
-        entry = self._entries.get(key)
-        if entry is None:
-            found = self.find_entry_by_path(file_path_or_key)
-            if found:
-                entry = self._entries.get(found["cache_key"])
-        if entry is None:
-            return False
-        now = _utc_now_iso()
-        entry["last_exported_at"] = now
-        entry["last_accessed_at"] = now
-        targets = list(entry.get("export_targets") or [])
-        if export_target and export_target not in targets:
-            targets.append(str(export_target))
-        entry["export_targets"] = targets
-        self.save_index()
-        return True
+        with self._lock:
+            self.load_index()
+            key = str(file_path_or_key or "")
+            entry = self._entries.get(key)
+            if entry is None:
+                found = self.find_entry_by_path(file_path_or_key)
+                if found:
+                    entry = self._entries.get(found["cache_key"])
+            if entry is None:
+                return False
+            now = _utc_now_iso()
+            entry["last_exported_at"] = now
+            entry["last_accessed_at"] = now
+            targets = list(entry.get("export_targets") or [])
+            if export_target and export_target not in targets:
+                targets.append(str(export_target))
+            entry["export_targets"] = targets
+            self.save_index()
+            return True
 
     def link_project(self, file_path_or_key: Path | str, project_path: Path | str) -> bool:
         """Associate a saved `.rtvs` project path with a cached media entry."""
         if not project_path:
             return False
-        self.load_index()
-        key = str(file_path_or_key or "")
-        entry = self._entries.get(key)
-        if entry is None:
-            found = self.find_entry_by_path(file_path_or_key)
-            if found:
-                entry = self._entries.get(found["cache_key"])
-        if entry is None:
-            return False
-        p_str = str(Path(project_path).expanduser().resolve())
-        linked = list(entry.get("linked_project_paths") or [])
-        if p_str not in linked:
-            linked.append(p_str)
-            entry["linked_project_paths"] = linked
-            self.save_index()
-        return True
+        with self._lock:
+            self.load_index()
+            key = str(file_path_or_key or "")
+            entry = self._entries.get(key)
+            if entry is None:
+                found = self.find_entry_by_path(file_path_or_key)
+                if found:
+                    entry = self._entries.get(found["cache_key"])
+            if entry is None:
+                return False
+            p_str = str(Path(project_path).expanduser().resolve())
+            linked = list(entry.get("linked_project_paths") or [])
+            if p_str not in linked:
+                linked.append(p_str)
+                entry["linked_project_paths"] = linked
+                self.save_index()
+            return True
 
     def list_entries(self) -> List[Dict[str, Any]]:
         """Return all cached entries sorted newest-accessed first."""
-        self.load_index()
-        items = [dict(v) for v in self._entries.values()]
-        items.sort(key=lambda e: _parse_iso_ts(e.get("last_accessed_at")), reverse=True)
-        return items
+        with self._lock:
+            self.load_index()
+            items = [dict(v) for v in self._entries.values()]
+            items.sort(key=lambda e: _parse_iso_ts(e.get("last_accessed_at")), reverse=True)
+            return items
 
     def get_total_size_bytes(self) -> int:
         self.load_index()

@@ -82,9 +82,9 @@ class ExportDialogsMixin:
             msg = f"Sent {rpp_p.name} to REAPER" if rpp_p else "Sent project to REAPER"
             if hasattr(self, "statusBar") and self.statusBar():
                 self.statusBar().showMessage(msg, 6000)
-            if hasattr(self, "log"):
+            if hasattr(self, "log_activity"):
                 try:
-                    self.log(msg)
+                    self.log_activity(f"[REAPER] {msg}", mark_dirty=False)
                 except Exception:
                     pass
             return res
