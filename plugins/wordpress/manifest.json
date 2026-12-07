@@ -1,12 +1,12 @@
 {
   "id": "wordpress",
   "name": "WordPress Publisher",
-  "version": "3.12.36-beta",
+  "version": "3.12.42-beta",
   "description": "Publishes segmented audio/video stories, transcripts, excerpts, and custom featured images directly to WordPress posts via the WP REST API.",
   "author": "Radio & TV Segmenter Team",
   "website": "https://github.com/bradlinder/RTVS3",
   "min_app_version": "2.8",
   "category": "export",
   "entry_point": "plugin:Plugin",
-  "enabled_by_default": false
+  "enabled_by_default": true
 }

@@ -38,11 +38,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: User-Facing System Bench, Changelog & Copy Hygiene (`test_runner.py`, `diagnostics/*.py`, `diagnostic_*_tests.py`, `CHANGELOG.md`, `AGENTS.md`) [x] [COMPLETED in v3.12.40-beta]
-   [x] 1.1 Plain-Language System Bench Diagnostics & Changelog Copy Policy: Rewrote System Bench titles/descriptions/summaries and `CHANGELOG.md` in plain user-facing language, hid dev-only source-tree checks from end-user runs, and added Section 18 to `AGENTS.md`.
+1. Immediate Predecessor Release: Consistent Batch Save-Directory Resolution & Live Save-Path Preview (`batch_dialog.py`, `media_batch.py`, `diagnostics/batch_export_tests.py`) [x] [COMPLETED in v3.12.41-beta]
+   [x] 1.1 Shared Batch Path Resolver, Live Dialog Preview & Clean Defaults: Unified batch project saving, transcript/media export, Skip Existing checks, and live save-path preview onto `resolve_batch_save_paths()`, converted `BatchProcessingDialog` to a compact 2-column layout, and synced default folder persistence/reset.
 
-2. Active Release: Consistent Batch Save-Directory Resolution & Live Save-Path Preview (`batch_dialog.py`, `media_batch.py`, `diagnostics/batch_export_tests.py`) [x] [COMPLETED in v3.12.41-beta]
-   [x] 2.1 Shared Batch Path Resolver, Live Dialog Preview & Clean Defaults: Added `resolve_batch_save_paths()` in `batch_dialog.py` shared across project saving, transcript/media export, Skip Existing checks, and a live save-path preview in `BatchProcessingDialog`, fixed `.parent` climbing on custom folders, added inline clear buttons and symmetric `batch_opt_output` persistence/reset, and added regression tests in `diagnostics/batch_export_tests.py`.
+2. Active Release: Pre-Installed Bundled Plugins Enabled by Default (`plugins/translation/manifest.json`, `plugins/wordpress/manifest.json`, `plugins/youtube/manifest.json`, `diagnostics/cloud_storage_tests.py`) [x] [COMPLETED in v3.12.42-beta]
+   [x] 2.1 Zero-Friction New-User Plugin Defaults: Switched bundled `translation`, `wordpress`, and `youtube` manifests to `"enabled_by_default": true`, synchronized their versions and `.rtvs-addon` archives, preserved explicit user disable/uninstall opt-outs in `PluginManager`, and added default-enabled + opt-out regression assertions to `_test_plugin_interface_sandbox_testing`.
 
 3. Planned Next: Tight REAPER Workflow Integration & Scoped Round-Trip Sync (`reaper_bridge.py`, `assembly/exporter.py`, `export/timeline.py`, `assembly/canvas_widget.py`, `ui_menus.py`, `preferences_dialog.py`) [PLANNED] [NOT STARTED]
    [ ] 3.1 One-Click "Open in REAPER" Export & Launch (`reaper_bridge.py`, `assembly/exporter.py`, `export/timeline.py`, `assembly/canvas_widget.py`, `ui_menus.py`, `preferences_dialog.py`): Add an **Open in REAPER** action (available in both Story Builder and Standard View) that writes a companion `.rpp` project (embedding each clip's `rtvs_clip_id` in item notes/metadata) and launches REAPER directly—opening cleanly in a new project tab if REAPER is already running—with automatic OS REAPER path detection and an optional executable path override in Preferences.
@@ -79,15 +79,15 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: USER-FACING SYSTEM BENCH, CHANGELOG & COPY HYGIENE:
-- Purpose: Keep all user-visible text (`CHANGELOG.md`, System Bench labels/descriptions/messages, and future release copy) free of internal development jargon while preserving full technical traceability in developer docs.
-- Target Release: v3.12.40-beta (Completed)
-- Technical References: `test_runner.py`, `diagnostics/*.py`, `CHANGELOG.md`, `AGENTS.md`.
-
-2. ACTIVE RELEASE: CONSISTENT BATCH SAVE-DIRECTORY RESOLUTION & LIVE SAVE-PATH PREVIEW:
+1. IMMEDIATE PREDECESSOR RELEASE: CONSISTENT BATCH SAVE-DIRECTORY RESOLUTION & LIVE SAVE-PATH PREVIEW:
 - Purpose: Unify batch project saving, transcript/media export, Skip Existing checks, and a live save-path preview in `BatchProcessingDialog` onto one shared resolver (`resolve_batch_save_paths`), eliminating `.parent` climbing on custom folders and asymmetric folder persistence.
 - Target Release: v3.12.41-beta (Completed)
 - Technical References: `batch_dialog.py`, `media_batch.py`, `diagnostics/batch_export_tests.py`.
+
+2. ACTIVE RELEASE: PRE-INSTALLED BUNDLED PLUGINS ENABLED BY DEFAULT:
+- Purpose: Eliminate first-run friction for new users by enabling bundled Language Translation, WordPress Publisher, and YouTube Video Publisher plugins by default on fresh installs while keeping heavy translation model downloads on demand and preserving user opt-out in Manage Plugins.
+- Target Release: v3.12.42-beta (Completed)
+- Technical References: `plugins/translation/manifest.json`, `plugins/wordpress/manifest.json`, `plugins/youtube/manifest.json`, `plugins/manager.py`, `diagnostics/cloud_storage_tests.py`.
 
 3. PLANNED NEXT: TIGHT REAPER WORKFLOW INTEGRATION & SCOPED ROUND-TRIP SYNC:
 - Purpose: Make moving between RTVS (Story Builder and Standard View) and REAPER feel seamless without building a native C++ REAPER plugin or risking mix-state conflicts.

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Optional, List, Dict, Any
 from PySide6.QtCore import Qt, Signal, QSettings, QUrl, QEvent
 from PySide6.QtGui import QPainter, QColor, QPen
-from PySide6.QtWidgets import QAbstractItemView, QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QMessageBox, QPushButton, QRadioButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QAbstractItemView, QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QMessageBox, QPushButton, QRadioButton, QScrollArea, QSplitter, QVBoxLayout, QWidget
 from core_utils import make_dialog_maximizable, extract_dropped_file_paths
 from theme_tokens import ThemeTokens
 BATCH_SUPPORTED_MEDIA_EXTENSIONS: frozenset[str] = ...
@@ -54,7 +54,7 @@ class BatchProcessingDialog(QDialog):
     def _load_saved_options(self):
         ...
 
-    def save_options_to_settings(self, as_default=...):
+    def save_options_to_settings(self, as_default=..., *, save_paths=...):
         ...
 
     def reset_options_to_defaults(self):

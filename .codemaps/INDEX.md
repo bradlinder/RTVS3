@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-06 14:48:01 | Total Files: 244
+> Generated: 2026-12-07 11:43:21 | Total Files: 244
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 770 | Radio & TV Segmenter — v3.12.41-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 770 | Radio & TV Segmenter — v3.12.42-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -35,7 +35,7 @@
 | `audio_normalization_worker.py` | 89 | Background QThread worker for non-blocking EBU R128 loudn... | `AudioLoudnessProbeWorker` |
 | `background_workers.py` | 947 | Radio & TV Story Segmenter — Background Worker Threads & ... | `StoryAutoDetectWorker`, `WaveformWorker`, `get_waveform_peak_cache_path()`, `read_waveform_peak_cache()` *(+2 more)* |
 | `backup_manager.py` | 661 | Unified State Serialization & Local Backup & Restore Engine. | `compute_data_checksum()`, `serialize_preferences()`, `serialize_keyboard_shortcuts()`, `serialize_glossary()` *(+7 more)* |
-| `batch_dialog.py` | 840 | Radio & TV Story Segmenter — Batch Processing Dialog & Dr... | `BatchFileListWidget`, `BatchProcessingDialog`, `is_supported_batch_media()`, `collect_batch_media_paths()` *(+1 more)* |
+| `batch_dialog.py` | 877 | Radio & TV Story Segmenter — Batch Processing Dialog & Dr... | `BatchFileListWidget`, `BatchProcessingDialog`, `is_supported_batch_media()`, `collect_batch_media_paths()` *(+1 more)* |
 | `benchmark.py` | 216 | Radio & TV Story Segmenter — Performance & Speed Benchmar... | `run_cli_benchmark()`, `main()` |
 | `benchmark_dialog.py` | 708 | benchmark_dialog.py - PySide6 Graphical Benchmark Dialog ... | `create_benchmark_dialog()` |
 | `benchmark_engine.py` | 903 | benchmark_engine.py - Core High-Precision Performance Ben... | `BenchmarkEngine` |
@@ -61,7 +61,7 @@
 | `diagnostics/__init__.py` | 28 | Modular diagnostic test mixin components for the RTVS Tes... | - |
 | `diagnostics/assembly_model_clipboard_tests.py` | 1533 | Diagnostic tests for Milestone 4.1: Story Builder Model, ... | `_MockMimeData`, `_MockClipboard`, `_StubStatusBar`, `DiagnosticAssemblyModelClipboardTestsMixin` |
 | `diagnostics/batch_export_tests.py` | 558 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
-| `diagnostics/cloud_storage_tests.py` | 700 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
+| `diagnostics/cloud_storage_tests.py` | 735 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
 | `diagnostics/editing_workflow_tests.py` | 590 | Fades, translation routing, speaker dialog flow, story bo... | `DiagnosticEditingWorkflowTestsMixin` |
 | `diagnostics/editor_guides_and_daw_tests.py` | 689 | Find-replace, user guides viewer, and REAPER DAW companio... | `DiagnosticEditorGuidesAndDawTestsMixin` |
 | `diagnostics/editor_story_ui_tests.py` | 909 | Story transcript highlighting, smart copy, duration & hea... | `DiagnosticEditorStoryUiTestsMixin` |
@@ -224,7 +224,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 932 | Radio & TV Segmenter v3.12.41-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 932 | Radio & TV Segmenter v3.12.42-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 596 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -255,7 +255,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (770 lines)
-*Radio & TV Segmenter — v3.12.41-beta*
+*Radio & TV Segmenter — v3.12.42-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 160–637):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L178-L390]
@@ -980,35 +980,35 @@
   - `export_local_backup(target_path, settings_store, shortcuts_mgr, main_window)` [L384-L414] — *Writes a verified state backup archive to a local file atomically.*
   - `restore_local_backup(source_path, main_window, settings_store, shortcuts_mgr)` [L417-L442] — *Restores settings and configurations from a local backup file.*
 
-### `batch_dialog.py` (840 lines)
+### `batch_dialog.py` (877 lines)
 *Radio & TV Story Segmenter — Batch Processing Dialog & Droppable File List.*
-- **class `BatchFileListWidget(QListWidget)`** (lines 135–241):
-  - `__init__(self, parent)` [L138-L145]
-  - `dragEnterEvent(self, event)` [L147-L156]
-  - `dragMoveEvent(self, event)` [L158-L166]
-  - `dragLeaveEvent(self, event)` [L168-L171]
-  - `dropEvent(self, event)` [L173-L183]
-  - `paintEvent(self, event)` [L185-L241]
-- **class `BatchProcessingDialog(QDialog)`** (lines 243–828):
-  - `__init__(self, parent)` [L244-L540]
-  - `eventFilter(self, watched, event)` [L542-L558]
-  - `_load_saved_options(self)` [L560-L622]
-  - `save_options_to_settings(self, as_default)` [L624-L659]
-  - `reset_options_to_defaults(self)` [L661-L703]
-  - `_on_start_clicked(self)` [L705-L707]
-  - `dragEnterEvent(self, event)` [L709-L716]
-  - `dragMoveEvent(self, event)` [L718-L725]
-  - `dropEvent(self, event)` [L727-L735]
-  - `add_paths(self, paths)` [L737-L749]
-  - `_update_resolved_paths_preview(self, *_args)` [L751-L785] — *Show a live preview of where projects (.rtvs) and exports/transcripts will be saved.*
-  - `add_files(self)` [L787-L800]
-  - `choose_output(self)` [L802-L807]
-  - `choose_transcripts_output(self)` [L809-L819]
-  - `auto_detect_options(self)` [L821-L828] — *Ensure media batch export options remain enabled for supported media queues.*
+- **class `BatchFileListWidget(QListWidget)`** (lines 137–243):
+  - `__init__(self, parent)` [L140-L147]
+  - `dragEnterEvent(self, event)` [L149-L158]
+  - `dragMoveEvent(self, event)` [L160-L168]
+  - `dragLeaveEvent(self, event)` [L170-L173]
+  - `dropEvent(self, event)` [L175-L185]
+  - `paintEvent(self, event)` [L187-L243]
+- **class `BatchProcessingDialog(QDialog)`** (lines 245–865):
+  - `__init__(self, parent)` [L246-L575]
+  - `eventFilter(self, watched, event)` [L577-L593]
+  - `_load_saved_options(self)` [L595-L657]
+  - `save_options_to_settings(self, as_default, *, save_paths)` [L659-L696]
+  - `reset_options_to_defaults(self)` [L698-L740]
+  - `_on_start_clicked(self)` [L742-L744]
+  - `dragEnterEvent(self, event)` [L746-L753]
+  - `dragMoveEvent(self, event)` [L755-L762]
+  - `dropEvent(self, event)` [L764-L772]
+  - `add_paths(self, paths)` [L774-L786]
+  - `_update_resolved_paths_preview(self, *_args)` [L788-L822] — *Show a live preview of where projects (.rtvs) and exports/transcripts will be saved.*
+  - `add_files(self)` [L824-L837]
+  - `choose_output(self)` [L839-L844]
+  - `choose_transcripts_output(self)` [L846-L856]
+  - `auto_detect_options(self)` [L858-L865] — *Ensure media batch export options remain enabled for supported media queues.*
 - **Functions**:
-  - `is_supported_batch_media(path)` [L51-L53] — *Return True if *path* has a supported audio/video media extension.*
-  - `collect_batch_media_paths(paths, existing_paths)` [L56-L88] — *Expand files/folders into deduplicated media paths and count skipped non-media files.*
-  - `resolve_batch_save_paths(output_dir, *, unified_transcripts, transcripts_output, media_file, default_save_dir)` [L91-L132] — *Resolve ``(base_dir, projects_dir, exports_dir)`` consistently for batch processing.*
+  - `is_supported_batch_media(path)` [L53-L55] — *Return True if *path* has a supported audio/video media extension.*
+  - `collect_batch_media_paths(paths, existing_paths)` [L58-L90] — *Expand files/folders into deduplicated media paths and count skipped non-media files.*
+  - `resolve_batch_save_paths(output_dir, *, unified_transcripts, transcripts_output, media_file, default_save_dir)` [L93-L134] — *Resolve ``(base_dir, projects_dir, exports_dir)`` consistently for batch processing.*
 
 ### `benchmark.py` (216 lines)
 *Radio & TV Story Segmenter — Performance & Speed Benchmark Engine.*
@@ -1348,14 +1348,14 @@
   - `_test_pdf_transcript_export_and_bold_speaker_labels(self, item)` [L460-L515]
   - `_test_exporter_structure_invariant_tests(self, item)` [L517-L558]
 
-### `diagnostics/cloud_storage_tests.py` (700 lines)
+### `diagnostics/cloud_storage_tests.py` (735 lines)
 *Plugin interface, project persistence, cache management, YouTube & backup diagnostic tests.*
-- **class `DiagnosticCloudStorageTestsMixin`** (lines 15–700):
-  - `_test_plugin_interface_sandbox_testing(self, item)` [L16-L199]
-  - `_test_project_file_integrity_and_portable_path_resolution(self, item)` [L201-L305]
-  - `_test_temporary_cache_management_and_storage_inspection(self, item)` [L307-L510] — *Validates cache usage stats calculation, preview categorization, and cache purging.*
-  - `_test_youtube_data_api_and_direct_video_upload_engine(self, item)` [L512-L587] — *Validates YouTube Zero-Auth manual export packaging (MP4, thumbnail, SRT, metadata .txt with chapters & speakers).*
-  - `_test_comprehensive_local_and_cloud_backup_and_restore_engine(self, item)` [L589-L700] — *Validates state serialization, SHA-256 verification, local backup roundtrip, and cloud payload integrity.*
+- **class `DiagnosticCloudStorageTestsMixin`** (lines 15–735):
+  - `_test_plugin_interface_sandbox_testing(self, item)` [L16-L234]
+  - `_test_project_file_integrity_and_portable_path_resolution(self, item)` [L236-L340]
+  - `_test_temporary_cache_management_and_storage_inspection(self, item)` [L342-L545] — *Validates cache usage stats calculation, preview categorization, and cache purging.*
+  - `_test_youtube_data_api_and_direct_video_upload_engine(self, item)` [L547-L622] — *Validates YouTube Zero-Auth manual export packaging (MP4, thumbnail, SRT, metadata .txt with chapters & speakers).*
+  - `_test_comprehensive_local_and_cloud_backup_and_restore_engine(self, item)` [L624-L735] — *Validates state serialization, SHA-256 verification, local backup roundtrip, and cloud payload integrity.*
 
 ### `diagnostics/editing_workflow_tests.py` (590 lines)
 *Fades, translation routing, speaker dialog flow, story bounds, sync, and split/join tests.*
@@ -4483,7 +4483,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (932 lines)
-*Radio & TV Segmenter v3.12.41-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.42-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–931):
   - `render_transcript(self)` [L64-L491]

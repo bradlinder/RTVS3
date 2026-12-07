@@ -76,18 +76,53 @@ class DiagnosticCloudStorageTestsMixin:
             if c["startIndex"] < 0 or c["endIndex"] > len(full_text) or c["startIndex"] >= c["endIndex"]:
                 raise AssertionError(f"Invalid comment anchoring range: [{c['startIndex']}, {c['endIndex']}] for text len {len(full_text)}")
 
-        # 4. Validate live plugins/youtube and plugins/wordpress manifests
+        # 4. Validate live bundled plugin manifests (youtube, wordpress, translation) default-enabled
         yt_manifest_file = Path("plugins/youtube/manifest.json")
         if yt_manifest_file.exists():
             real_m = PluginManifest.from_file(yt_manifest_file)
-            if real_m.id != "youtube" or real_m.category != "export":
-                raise AssertionError(f"Invalid youtube manifest attributes: id={real_m.id}, cat={real_m.category}")
+            if real_m.id != "youtube" or real_m.category != "export" or not real_m.enabled_by_default:
+                raise AssertionError(
+                    f"Invalid youtube manifest attributes: id={real_m.id}, cat={real_m.category}, enabled_by_default={real_m.enabled_by_default}"
+                )
 
         wp_manifest_file = Path("plugins/wordpress/manifest.json")
         if wp_manifest_file.exists():
             real_wp = PluginManifest.from_file(wp_manifest_file)
-            if real_wp.id != "wordpress" or real_wp.category != "export":
-                raise AssertionError(f"Invalid wordpress manifest attributes: id={real_wp.id}, cat={real_wp.category}")
+            if real_wp.id != "wordpress" or real_wp.category != "export" or not real_wp.enabled_by_default:
+                raise AssertionError(
+                    f"Invalid wordpress manifest attributes: id={real_wp.id}, cat={real_wp.category}, enabled_by_default={real_wp.enabled_by_default}"
+                )
+
+        tr_manifest_file = Path("plugins/translation/manifest.json")
+        if tr_manifest_file.exists():
+            real_tr = PluginManifest.from_file(tr_manifest_file)
+            if real_tr.id != "translation" or real_tr.category != "ai" or not real_tr.enabled_by_default:
+                raise AssertionError(
+                    f"Invalid translation manifest attributes: id={real_tr.id}, cat={real_tr.category}, enabled_by_default={real_tr.enabled_by_default}"
+                )
+
+        from plugins.manager import PluginManager
+
+        class _MemSettings:
+            def __init__(self):
+                self._data = {}
+            def value(self, key, default=None):
+                return self._data.get(key, default)
+            def setValue(self, key, val):
+                self._data[key] = val
+            def sync(self):
+                pass
+
+        pm_check = PluginManager(app=None)
+        pm_check.settings = _MemSettings()
+        pm_check.discover_plugins()
+        for bundled_id in ("translation", "wordpress", "youtube"):
+            if bundled_id in pm_check.manifests:
+                if not pm_check.is_plugin_enabled(bundled_id):
+                    raise AssertionError(f"Bundled plugin '{bundled_id}' must be enabled by default on fresh install")
+                pm_check.settings.setValue(f"plugins/{bundled_id}/enabled", False)
+                if pm_check.is_plugin_enabled(bundled_id):
+                    raise AssertionError(f"Bundled plugin '{bundled_id}' must respect explicit user opt-out")
 
         # 5. CI Workflow Plugin Bundling Guard (.github/workflows/build.yml) & Google Docs UI cleanup
         build_yml = Path(".github/workflows/build.yml")
