@@ -38,33 +38,28 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: WordPress Notice & Video Frame Capture Fixes + Expanded Audit Coverage (`plugins/wordpress/client.py`, `plugins/wordpress/export_destination.py`, `plugins/wordpress/wp_ui_builder.py`, `plugins/wordpress/wp_workers.py`, `plugins/wordpress/wp_post_builder.py`, `scripts/dev_check.py`, `scripts/static_wiring_audits.py`, `test_runner.py`, `diagnostics/audit_coverage_tests.py`, `diagnostics/desktop_runtime_tests.py`, `diagnostics/export_wordpress_media.py`) [x] [COMPLETED in v3.12.46-beta]
-   [x] 1.1 WordPress Custom Notice Sync, Video Frame Scrubbing, Static Audits & Desktop-Runtime Diagnostic Suite: Unified WordPress custom notice sync and fixed 8-bit/10-bit video frame capture workers; added QSettings key-parity and worker/dialog call-signature AST checks; added capability-aware headless skips and 6 new diagnostic tests covering Preferences Reset, AI Benchmark Engine, worker contracts, real FFmpeg 8-bit/10-bit frame capture, live QThread workers, and desktop dialogs/playback sync.
+1. Immediate Predecessor Release: Snap-Friendly Low-Res & Side-by-Side Window Responsiveness — Stage 1 (`ui_responsive.py`, `ui_layout.py`, `assembly/canvas_widget.py`, `user_guide_dialog.py`, `scripts/layout_audit.py`, `installer/build_tools/config.py`) [x] [COMPLETED in v3.12.47-beta]
+   [x] 1.1 Wrapping FlowLayout Toolbars, Auto-Stacking/Collapsing Side Panels & 680×720 Audit Gate: Added `ui_responsive.FlowLayout` to Standard View and Story Builder toolbars (dropping `MainWindow` minimum width from `1,556px` to `444px`), added `<900px` narrow-window auto-stacking for `center_splitter` and auto-collapse/restore for Story Builder's Source Bin, and added `(680, 720)` + snap-width enforcement to `scripts/layout_audit.py`.
 
-2. Active Release: Snap-Friendly Low-Res & Side-by-Side Window Responsiveness — Stage 1 (`ui_responsive.py`, `ui_layout.py`, `assembly/canvas_widget.py`, `user_guide_dialog.py`, `scripts/layout_audit.py`, `installer/build_tools/config.py`) [x] [COMPLETED in v3.12.47-beta]
-   [x] 2.1 Wrapping FlowLayout Toolbars, Auto-Stacking/Collapsing Side Panels & 680×720 Audit Gate: Added `ui_responsive.FlowLayout` to Standard View (`controls_row`, `search_bar`) and Story Builder (`header_row`, `preview_row`, `context_bar`, `script_search_row`), dropping `MainWindow` minimum width from `1,556px` to `444px`; added `<900px` narrow-window auto-stacking for `center_splitter` and auto-collapse/restore for Story Builder's Source Bin; and added `(680, 720)` + snap-width enforcement to `scripts/layout_audit.py`.
+2. Active Release: Snap-Friendly Low-Res & Side-by-Side Window Responsiveness — Stage 2: Compact Multi-Column Dialogs (`id3_editor.py`, `assembly/export_dialog.py`, `plugins/wordpress/wp_publish_dialog.py`, `plugins/wordpress/export_destination.py`, `story_metadata_dialog.py`) [x] [COMPLETED in v3.12.48-beta]
+   [x] 2.1 Multi-Column Compact Dialog Layouts (`<= 620px` default height): Refactored `ID3TagEditorDialog` (`920×540`), `StoryBuilderExportDialog` (`720×320`), and `WordPressPublishDialog` (`940×580`, scrollable 2-column body) into 2-column layouts and lowered default/minimum heights on `WordPressPostMetadataDialog` (`920×600`) and `StoryMetadataDialog` (`960×620`), completing all of the Low-Res & Side-by-Side Responsiveness milestone.
 
-3. Planned Next: Snap-Friendly Low-Res & Side-by-Side Window Responsiveness (`ui_layout.py`, `assembly/canvas_widget.py`, `scripts/layout_audit.py`) [-] [IN-PROGRESS]
-   [x] 3.1 Snap-Friendly Narrow-Window Layout (~640–680px Minimum Width) (Completed in v3.12.47-beta)
-   [x] 3.2 Auto-Collapsing & Stacked Side Panels on Narrow Windows (Completed in v3.12.47-beta)
-   [ ] 3.3 Multi-Column Compact Dialog Layouts (`id3_editor.py`, `assembly/export_dialog.py`, `plugins/wordpress/wp_publish_dialog.py`, `plugins/wordpress/export_destination.py`, `story_metadata_dialog.py`): Convert tall single-column dialogs (ID3 Tag Editor, Story Builder Export, WordPress Publish/Metadata, and Story Settings) to compact 2-column layouts (`<= 620px` default height) so they fit cleanly on 720p/768p and 150% DPI screens.
+3. Planned Next: Tight REAPER Workflow Integration & Scoped Round-Trip Sync (`reaper_bridge.py`, `reaper_launcher.py`, `assembly/exporter.py`, `export/timeline.py`, `assembly/canvas_widget.py`, `ui_menus.py`, `preferences_dialog.py`) [-] [IN-PROGRESS]
+   [x] 3.1 One-Click "Send to REAPER" Export & Launch (`reaper_launcher.py`, `reaper_bridge.py`, `assembly/exporter.py`, `export/timeline.py`, `assembly/canvas_widget.py`, `ui_menus.py`, `preferences_tab_daw.py`) (Completed in v3.12.43-beta; refined in v3.12.44-beta)
+   [ ] 3.2 Scoped Editorial Round-Trip Sync via Bundled Lua ReaScripts (`reaper_bridge.py`, `assembly/model.py`, `assembly/trim_engine.py`, `assembly/canvas_widget.py`): Add bundled Lua ReaScripts (installed via RTVS's existing REAPER script installer) for **non-destructive dialogue-only sync** over the sidecar JSON IPC folder: (a) **Sync Dialogue from RTVS** to update or append RTVS-managed dialogue items in REAPER without disturbing music beds, SFX tracks, FX chains, envelopes, or routing; and (b) **Pull Editorial Cut Back from REAPER** to import dialogue trims, splits, reorders, deletions, and silence gaps back into Story Builder and automatically re-sync transcript text to original source timestamps (flagging glued, time-stretched, or pitch-shifted items gracefully).
+   [ ] 3.3 Live Playhead & Script Companion Sync (`reaper_bridge.py`, `assembly/canvas_widget.py`, `assembly/script_editor.py`): Optional lightweight deferred Lua ReaScript that mirrors REAPER's edit/playhead cursor and selected dialogue item with RTVS so clicking a word in RTVS jumps REAPER's cursor and playing in REAPER highlights the matching word in RTVS without mutating project state.
 
-4. Planned Milestone: Tight REAPER Workflow Integration & Scoped Round-Trip Sync (`reaper_bridge.py`, `reaper_launcher.py`, `assembly/exporter.py`, `export/timeline.py`, `assembly/canvas_widget.py`, `ui_menus.py`, `preferences_dialog.py`) [-] [IN-PROGRESS]
-   [x] 4.1 One-Click "Send to REAPER" Export & Launch (`reaper_launcher.py`, `reaper_bridge.py`, `assembly/exporter.py`, `export/timeline.py`, `assembly/canvas_widget.py`, `ui_menus.py`, `preferences_tab_daw.py`) (Completed in v3.12.43-beta; refined in v3.12.44-beta)
-   [ ] 4.2 Scoped Editorial Round-Trip Sync via Bundled Lua ReaScripts (`reaper_bridge.py`, `assembly/model.py`, `assembly/trim_engine.py`, `assembly/canvas_widget.py`): Add bundled Lua ReaScripts (installed via RTVS's existing REAPER script installer) for **non-destructive dialogue-only sync** over the sidecar JSON IPC folder: (a) **Sync Dialogue from RTVS** to update or append RTVS-managed dialogue items in REAPER without disturbing music beds, SFX tracks, FX chains, envelopes, or routing; and (b) **Pull Editorial Cut Back from REAPER** to import dialogue trims, splits, reorders, deletions, and silence gaps back into Story Builder and automatically re-sync transcript text to original source timestamps (flagging glued, time-stretched, or pitch-shifted items gracefully).
-   [ ] 4.3 Live Playhead & Script Companion Sync (`reaper_bridge.py`, `assembly/canvas_widget.py`, `assembly/script_editor.py`): Optional lightweight deferred Lua ReaScript that mirrors REAPER's edit/playhead cursor and selected dialogue item with RTVS so clicking a word in RTVS jumps REAPER's cursor and playing in REAPER highlights the matching word in RTVS without mutating project state.
+4. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
+   [ ] 4.1 Social Reel Plugin Architecture & Manifest (`plugins/social_reel/plugin.py`, `plugins/social_reel/manifest.json`, `plugins/social_reel/export_destination.py`)
+   [ ] 4.2 Multi-Source Input & Template Image Configuration (`plugins/social_reel/reel_config.py`, `plugins/social_reel/reel_dialog.py`)
+   [ ] 4.3 9:16 Vertical Video Compositor & Audiogram Pipeline (`plugins/social_reel/reel_renderer.py`, `export_media_clipper.py`)
+   [ ] 4.4 Burned-in Subtitles & Platform Safe Zone Enforcement (`plugins/social_reel/reel_subtitles.py`)
+   [ ] 4.5 Unified Export Integration & Social Reel Diagnostic Tests (`export/dialog.py`, `test_runner.py`)
 
-5. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
-   [ ] 5.1 Social Reel Plugin Architecture & Manifest (`plugins/social_reel/plugin.py`, `plugins/social_reel/manifest.json`, `plugins/social_reel/export_destination.py`)
-   [ ] 5.2 Multi-Source Input & Template Image Configuration (`plugins/social_reel/reel_config.py`, `plugins/social_reel/reel_dialog.py`)
-   [ ] 5.3 9:16 Vertical Video Compositor & Audiogram Pipeline (`plugins/social_reel/reel_renderer.py`, `export_media_clipper.py`)
-   [ ] 5.4 Burned-in Subtitles & Platform Safe Zone Enforcement (`plugins/social_reel/reel_subtitles.py`)
-   [ ] 5.5 Unified Export Integration & Social Reel Diagnostic Tests (`export/dialog.py`, `test_runner.py`)
+5. Optional Future Milestone: Drupal Publishing & Export Plugin (`plugins/drupal/`, `export_destination.py`) [PLANNED / ON HOLD] [NOT STARTED]
+   [ ] 5.1 Drupal JSON:API Integration & Content Modeling: Direct publishing of segmented stories, transcripts, formatted HTML bodies, and audio/media file uploads to Drupal sites via the core JSON:API module (`/jsonapi/node/{bundle}`) with configurable authentication (Basic Auth / API Key / OAuth2) and bundle/field mapping. Detailed architectural planning deferred pending target site specifications.
 
-6. Optional Future Milestone: Drupal Publishing & Export Plugin (`plugins/drupal/`, `export_destination.py`) [PLANNED / ON HOLD] [NOT STARTED]
-   [ ] 6.1 Drupal JSON:API Integration & Content Modeling: Direct publishing of segmented stories, transcripts, formatted HTML bodies, and audio/media file uploads to Drupal sites via the core JSON:API module (`/jsonapi/node/{bundle}`) with configurable authentication (Basic Auth / API Key / OAuth2) and bundle/field mapping. Detailed architectural planning deferred pending target site specifications.
-
-7. Deferred / Opportunistic Maintenance: Domain Separation & Legacy Monolith Modularization (`scripts/modular_audit.py`) [DEFERRED]
+6. Deferred / Opportunistic Maintenance: Domain Separation & Legacy Monolith Modularization (`scripts/modular_audit.py`) [DEFERRED]
    - *Purpose*: Optional internal refactoring of grandfathered legacy monoliths (>800–1,000 lines), deferred until those modules are actively touched for features or bug fixes. (Opportunistic dead-code & duplicate-helper pruning is enforced as a standing rule in `AGENTS.md` Section 10.)
    [-] 6.1 Priority 1 — Safest High-Payoff Splits (Low Blast Radius):
      * `plugins/wordpress/client.py` (~2,169 lines): Separate REST API client/credentials, HTML/Gutenberg formatting, `execute_wordpress_upload()`, and Qt settings UI behind a `client.py` facade.
@@ -79,37 +74,31 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: STREAMLINED MENU CONSOLIDATION & BILINGUAL GUIDE SYNC:
-- Purpose: Eliminate redundant plugin export entries (`Publish to WordPress...`, `Publish to YouTube...`, duplicate `Load Existing WordPress Episode...`) in favor of `File > Export & Publish...`, pair `Edit > Find...` cleanly with `Replace...`, shorten Tools (15 → 11) via `Tools > Media & Cache Maintenance` and Help (8 → 6) via `Help > Diagnostics & Logs`, and synchronize all 14 English and Spanish user guides.
-- Target Release: v3.12.45-beta (Completed)
-- Technical References: `ui_menus.py`, `plugins/wordpress/plugin.py`, `plugins/youtube/plugin.py`, `ui_i18n.py`, `diagnostic_speaker_cleanup_tests.py`, `docs/guides/`, `embedded_guides.py`.
+1. IMMEDIATE PREDECESSOR RELEASE: SNAP-FRIENDLY LOW-RES & SIDE-BY-SIDE WINDOW RESPONSIVENESS (STAGE 1):
+- Purpose: Make two-window side-by-side paper-editing comfortable on 1280×720, 1366×768, and 150% DPI screens (~640–680px half-screen width) via wrapping FlowLayout toolbars, auto-stacking/collapsing side panels below 900px, and a 680×720 layout audit gate.
+- Target Release: v3.12.47-beta (Completed)
+- Technical References: `ui_responsive.py`, `ui_layout.py`, `assembly/canvas_widget.py`, `scripts/layout_audit.py`.
 
-2. ACTIVE RELEASE: WORDPRESS NOTICE & VIDEO FRAME CAPTURE FIXES + INTERNAL IMPORT GUARD:
-- Purpose: Fix WordPress custom notice / transcript disclaimer not being written during Unified Export, fix `WPVideoFrameCaptureWorker` and `YouTubeThumbnailFetchWorker` failures on YouTube video projects, harden FFmpeg JPEG frame extraction for 10-bit/VP9/AV1 videos, and add an AST internal lazy-import check to `scripts/dev_check.py`.
-- Target Release: v3.12.46-beta (Completed)
-- Technical References: `plugins/wordpress/client.py`, `plugins/wordpress/export_destination.py`, `plugins/wordpress/wp_ui_builder.py`, `plugins/wordpress/wp_workers.py`, `plugins/wordpress/wp_post_builder.py`, `scripts/dev_check.py`, `diagnostics/export_wordpress_media.py`.
+2. ACTIVE RELEASE: SNAP-FRIENDLY LOW-RES & SIDE-BY-SIDE WINDOW RESPONSIVENESS (STAGE 2 — COMPACT MULTI-COLUMN DIALOGS):
+- Purpose: Convert tall single-column dialogs (`ID3TagEditorDialog`, `StoryBuilderExportDialog`, `WordPressPublishDialog`) to compact 2-column layouts and lower default heights on `WordPressPostMetadataDialog` and `StoryMetadataDialog` (`<= 620px`) so all dialogs fit comfortably on 720p/768p screens.
+- Target Release: v3.12.48-beta (Completed)
+- Technical References: `id3_editor.py`, `assembly/export_dialog.py`, `plugins/wordpress/wp_publish_dialog.py`, `plugins/wordpress/export_destination.py`, `story_metadata_dialog.py`.
 
-3. PLANNED NEXT: SNAP-FRIENDLY LOW-RES & SIDE-BY-SIDE WINDOW RESPONSIVENESS:
-- Purpose: Make two-window side-by-side paper-editing comfortable on 1280×720, 1366×768, and 150% DPI screens (~640–680px half-screen width) via snap-friendly toolbars, auto-collapsing/vertically stacked side panels below ~900px width, and compact 2-column dialog layouts.
-- Target Release: Planned
-- Technical References: `ui_layout.py`, `assembly/canvas_widget.py`, `scripts/layout_audit.py`, `id3_editor.py`, `assembly/export_dialog.py`, `story_metadata_dialog.py`.
-
-4. PLANNED MILESTONE: TIGHT REAPER WORKFLOW INTEGRATION & SCOPED ROUND-TRIP SYNC:
+3. PLANNED NEXT: TIGHT REAPER WORKFLOW INTEGRATION & SCOPED ROUND-TRIP SYNC:
 - Purpose: Make moving between RTVS (Story Builder and Standard View) and REAPER feel seamless without building a native C++ REAPER plugin or risking mix-state conflicts.
-- Target Release: In Progress (4.1 completed in v3.12.43-beta; 4.2 → 4.3 planned next)
+- Target Release: In Progress (3.1 completed in v3.12.43-beta; 3.2 → 3.3 planned next)
 - Technical References: `reaper_launcher.py`, `reaper_bridge.py`, `assembly/exporter.py`, `export/timeline.py`, `assembly/canvas_widget.py`, `preferences_dialog.py`.
 - Architectural & Safety Boundaries:
   * **Scoped Editorial Sync Only (No Mix Overwrites):** RTVS only owns and syncs the spoken dialogue editorial timeline (`source_file`, `source_in`, `source_out`, `timeline_pos`, `rtvs_clip_id`); REAPER retains full ownership of music beds, SFX tracks, FX chains, sends/busses, volume/pan envelopes, and custom crossfade shapes.
   * **Graceful Divergence Handling:** Items that are glued, rendered, time-stretched, or pitch-shifted inside REAPER are detected and flagged cleanly rather than silently corrupting word-level transcript alignment.
   * **Zero Native Extension Lock-In:** Relies strictly on standard REAPER CLI invocation (`.rpp` launch / new tab), bundled Lua ReaScripts, and RTVS's existing sidecar JSON IPC folder.
-- Technical References: `ui_layout.py`, `assembly/canvas_widget.py`, `scripts/layout_audit.py`.
 
-5. OPTIONAL FUTURE MILESTONE: SOCIAL REEL & SHORT VIDEO EXPORT PLUGIN:
+4. OPTIONAL FUTURE MILESTONE: SOCIAL REEL & SHORT VIDEO EXPORT PLUGIN:
 - Purpose: Vertical 9:16 video renderer with animated audiograms, platform safe-zone margin enforcement, and burned-in subtitles for social platforms.
 - Target Release: Optional / Planned
 - Technical References: Subsystem architecture, plugin manifest, and FFmpeg filtergraph pipeline specifications in `ARCHITECTURE.md` (Section 6).
 
-6. OPTIONAL FUTURE MILESTONE: DRUPAL PUBLISHING & EXPORT PLUGIN:
+5. OPTIONAL FUTURE MILESTONE: DRUPAL PUBLISHING & EXPORT PLUGIN:
 - Purpose: Direct publishing of segmented stories, transcripts, HTML notes, and audio media to Drupal installations via Drupal's core JSON:API module.
 - Target Release: Optional / On Hold (pending target site specifications)
 - Technical References: `plugins/drupal/`, modeled on `plugins/wordpress/` export destination architecture.
@@ -118,7 +107,7 @@ DETAILED MILESTONE SPECIFICATIONS
   * [ ] Authentication Adapters: Support HTTP Basic Authentication (`basic_auth`), API Key (`key_auth`), and OAuth2 Bearer tokens.
   * [ ] Content Type & Field Mapping: Dynamic bundle discovery (`GET /jsonapi/`) with flexible field mapping (Body, Summary, Tags, Media/Audio).
 
-7. DEFERRED / OPPORTUNISTIC MAINTENANCE: DOMAIN SEPARATION & LEGACY MONOLITH MODULARIZATION:
+6. DEFERRED / OPPORTUNISTIC MAINTENANCE: DOMAIN SEPARATION & LEGACY MONOLITH MODULARIZATION:
 - Purpose: Keep grandfathered legacy monoliths cataloged by blast-radius tier so splits happen safely and opportunistically rather than blocking user-facing feature work.
 - Target Release: Deferred / Ongoing (opportunistic when touched)
 - Technical References: `scripts/modular_audit.py`, `AGENTS.md` (Section 10).

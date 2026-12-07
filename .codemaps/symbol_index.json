@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-07 13:46:31",
+  "generated_at": "2026-12-07 14:22:05",
   "total_files": 249,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 770,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.47-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.48-beta",
       "exports": null,
       "classes": [
         {
@@ -1739,7 +1739,7 @@
     },
     "assembly/export_dialog.py": {
       "path": "assembly/export_dialog.py",
-      "lines": 238,
+      "lines": 256,
       "summary": "assembly/export_dialog.py \u2014 Story Builder Export Dialog.",
       "exports": null,
       "classes": [
@@ -1749,77 +1749,77 @@
             "QDialog"
           ],
           "start_line": 44,
-          "end_line": 238,
+          "end_line": 256,
           "doc": "Clean modal dialog for exporting a Story Builder project.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, project, *, base_dir, parent)",
               "start_line": 47,
-              "end_line": 61,
+              "end_line": 62,
               "doc": ""
             },
             {
               "name": "_build_ui",
               "sig": "_build_ui(self)",
-              "start_line": 63,
-              "end_line": 137,
+              "start_line": 64,
+              "end_line": 155,
               "doc": ""
             },
             {
               "name": "_on_format_changed",
               "sig": "_on_format_changed(self, idx)",
-              "start_line": 139,
-              "end_line": 145,
+              "start_line": 157,
+              "end_line": 163,
               "doc": ""
             },
             {
               "name": "_open_id3_editor",
               "sig": "_open_id3_editor(self)",
-              "start_line": 147,
-              "end_line": 161,
+              "start_line": 165,
+              "end_line": 179,
               "doc": ""
             },
             {
               "name": "_set_busy",
               "sig": "_set_busy(self, busy, message)",
-              "start_line": 163,
-              "end_line": 171,
+              "start_line": 181,
+              "end_line": 189,
               "doc": ""
             },
             {
               "name": "_run_export",
               "sig": "_run_export(self)",
-              "start_line": 173,
-              "end_line": 214,
+              "start_line": 191,
+              "end_line": 232,
               "doc": ""
             },
             {
               "name": "_on_export_finished",
               "sig": "_on_export_finished(self, out_path_str)",
-              "start_line": 216,
-              "end_line": 220,
+              "start_line": 234,
+              "end_line": 238,
               "doc": ""
             },
             {
               "name": "_on_export_failed",
               "sig": "_on_export_failed(self, error_msg)",
-              "start_line": 222,
-              "end_line": 226,
+              "start_line": 240,
+              "end_line": 244,
               "doc": ""
             },
             {
               "name": "reject",
               "sig": "reject(self)",
-              "start_line": 228,
-              "end_line": 231,
+              "start_line": 246,
+              "end_line": 249,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 233,
-              "end_line": 238,
+              "start_line": 251,
+              "end_line": 256,
               "doc": ""
             }
           ]
@@ -9410,7 +9410,7 @@
     },
     "id3_editor.py": {
       "path": "id3_editor.py",
-      "lines": 667,
+      "lines": 679,
       "summary": "ID3 Tag Editor module for Radio & TV Segmenter.",
       "exports": null,
       "classes": [
@@ -9420,7 +9420,7 @@
             "QDialog"
           ],
           "start_line": 59,
-          "end_line": 667,
+          "end_line": 679,
           "doc": "PySide6 GUI Dialog for viewing, editing, auto-filling, and saving ID3 tags for MP3 files and WAV/project exports.",
           "methods": [
             {
@@ -9434,126 +9434,126 @@
               "name": "_build_ui",
               "sig": "_build_ui(self)",
               "start_line": 107,
-              "end_line": 300,
+              "end_line": 312,
               "doc": ""
             },
             {
               "name": "_sync_mode_ui",
               "sig": "_sync_mode_ui(self)",
-              "start_line": 302,
-              "end_line": 308,
+              "start_line": 314,
+              "end_line": 320,
               "doc": ""
             },
             {
               "name": "_apply_tags_to_form",
               "sig": "_apply_tags_to_form(self, tags)",
-              "start_line": 310,
-              "end_line": 331,
+              "start_line": 322,
+              "end_line": 343,
               "doc": ""
             },
             {
               "name": "_collect_tags_from_form",
               "sig": "_collect_tags_from_form(self)",
-              "start_line": 333,
-              "end_line": 346,
+              "start_line": 345,
+              "end_line": 358,
               "doc": ""
             },
             {
               "name": "_enter_project_export_mode",
               "sig": "_enter_project_export_mode(self)",
-              "start_line": 348,
-              "end_line": 380,
+              "start_line": 360,
+              "end_line": 392,
               "doc": "Load project-level ID3 tags for non-MP3 sources (e.g. WAV) or Story Builder exports."
             },
             {
               "name": "_browse_mp3",
               "sig": "_browse_mp3(self)",
-              "start_line": 382,
-              "end_line": 394,
+              "start_line": 394,
+              "end_line": 406,
               "doc": ""
             },
             {
               "name": "_load_active_audio",
               "sig": "_load_active_audio(self)",
-              "start_line": 396,
-              "end_line": 409,
+              "start_line": 408,
+              "end_line": 421,
               "doc": ""
             },
             {
               "name": "_refresh_presets_combo",
               "sig": "_refresh_presets_combo(self, select_name)",
-              "start_line": 411,
-              "end_line": 423,
+              "start_line": 423,
+              "end_line": 435,
               "doc": ""
             },
             {
               "name": "_sync_preset_buttons",
               "sig": "_sync_preset_buttons(self)",
-              "start_line": 425,
-              "end_line": 428,
+              "start_line": 437,
+              "end_line": 440,
               "doc": ""
             },
             {
               "name": "_apply_selected_preset",
               "sig": "_apply_selected_preset(self)",
-              "start_line": 430,
-              "end_line": 441,
+              "start_line": 442,
+              "end_line": 453,
               "doc": ""
             },
             {
               "name": "_save_current_as_preset",
               "sig": "_save_current_as_preset(self)",
-              "start_line": 443,
-              "end_line": 467,
+              "start_line": 455,
+              "end_line": 479,
               "doc": ""
             },
             {
               "name": "_delete_selected_preset",
               "sig": "_delete_selected_preset(self)",
-              "start_line": 469,
-              "end_line": 484,
+              "start_line": 481,
+              "end_line": 496,
               "doc": ""
             },
             {
               "name": "load_tags_from_file",
               "sig": "load_tags_from_file(self)",
-              "start_line": 486,
-              "end_line": 496,
+              "start_line": 498,
+              "end_line": 508,
               "doc": ""
             },
             {
               "name": "_update_art_preview",
               "sig": "_update_art_preview(self)",
-              "start_line": 498,
-              "end_line": 511,
+              "start_line": 510,
+              "end_line": 523,
               "doc": ""
             },
             {
               "name": "_browse_cover_art",
               "sig": "_browse_cover_art(self)",
-              "start_line": 513,
-              "end_line": 544,
+              "start_line": 525,
+              "end_line": 556,
               "doc": ""
             },
             {
               "name": "_clear_cover_art",
               "sig": "_clear_cover_art(self)",
-              "start_line": 546,
-              "end_line": 549,
+              "start_line": 558,
+              "end_line": 561,
               "doc": ""
             },
             {
               "name": "_autofill_from_project",
               "sig": "_autofill_from_project(self, silent)",
-              "start_line": 551,
-              "end_line": 627,
+              "start_line": 563,
+              "end_line": 639,
               "doc": ""
             },
             {
               "name": "save_tags",
               "sig": "save_tags(self)",
-              "start_line": 629,
-              "end_line": 667,
+              "start_line": 641,
+              "end_line": 679,
               "doc": ""
             }
           ]
@@ -13801,7 +13801,7 @@
     },
     "plugins/wordpress/wp_publish_dialog.py": {
       "path": "plugins/wordpress/wp_publish_dialog.py",
-      "lines": 560,
+      "lines": 583,
       "summary": "WordPress single-story publish dialog with featured image and notice options.",
       "exports": [
         "WordPressPublishDialog"
@@ -13813,119 +13813,119 @@
             "QDialog"
           ],
           "start_line": 46,
-          "end_line": 554,
+          "end_line": 577,
           "doc": "Publish a story or project to WordPress with featured image selection.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, plugin, parent, story)",
               "start_line": 49,
-              "end_line": 63,
+              "end_line": 64,
               "doc": ""
             },
             {
               "name": "_resolve_spellcheck_context",
               "sig": "_resolve_spellcheck_context(self)",
-              "start_line": 65,
-              "end_line": 68,
+              "start_line": 66,
+              "end_line": 69,
               "doc": ""
             },
             {
               "name": "setup_ui",
               "sig": "setup_ui(self)",
-              "start_line": 70,
-              "end_line": 263,
+              "start_line": 71,
+              "end_line": 286,
               "doc": ""
             },
             {
               "name": "load_custom_text_settings",
               "sig": "load_custom_text_settings(self)",
-              "start_line": 265,
-              "end_line": 278,
+              "start_line": 288,
+              "end_line": 301,
               "doc": "Load persistent custom text defaults from application settings."
             },
             {
               "name": "save_custom_text_defaults",
               "sig": "save_custom_text_defaults(self)",
-              "start_line": 280,
-              "end_line": 286,
+              "start_line": 303,
+              "end_line": 309,
               "doc": "Save active custom text, placement, and exclusion settings as persistent defaults."
             },
             {
               "name": "load_metadata",
               "sig": "load_metadata(self)",
-              "start_line": 288,
-              "end_line": 325,
+              "start_line": 311,
+              "end_line": 348,
               "doc": ""
             },
             {
               "name": "_set_preview_image",
               "sig": "_set_preview_image(self, image_path)",
-              "start_line": 327,
-              "end_line": 335,
+              "start_line": 350,
+              "end_line": 358,
               "doc": ""
             },
             {
               "name": "do_capture_frame",
               "sig": "do_capture_frame(self)",
-              "start_line": 337,
-              "end_line": 346,
+              "start_line": 360,
+              "end_line": 369,
               "doc": ""
             },
             {
               "name": "on_image_mode_changed",
               "sig": "on_image_mode_changed(self)",
-              "start_line": 348,
-              "end_line": 364,
+              "start_line": 371,
+              "end_line": 387,
               "doc": ""
             },
             {
               "name": "on_browse_image",
               "sig": "on_browse_image(self)",
-              "start_line": 366,
-              "end_line": 376,
+              "start_line": 389,
+              "end_line": 399,
               "doc": ""
             },
             {
               "name": "on_configure_credentials",
               "sig": "on_configure_credentials(self)",
-              "start_line": 378,
-              "end_line": 383,
+              "start_line": 401,
+              "end_line": 406,
               "doc": ""
             },
             {
               "name": "on_publish",
               "sig": "on_publish(self)",
-              "start_line": 385,
-              "end_line": 480,
+              "start_line": 408,
+              "end_line": 503,
               "doc": ""
             },
             {
               "name": "on_publish_finished",
               "sig": "on_publish_finished(self, success, msg, post_data)",
-              "start_line": 482,
-              "end_line": 515,
+              "start_line": 505,
+              "end_line": 538,
               "doc": ""
             },
             {
               "name": "_cleanup_workers",
               "sig": "_cleanup_workers(self)",
-              "start_line": 517,
-              "end_line": 546,
+              "start_line": 540,
+              "end_line": 569,
               "doc": ""
             },
             {
               "name": "reject",
               "sig": "reject(self)",
-              "start_line": 548,
-              "end_line": 550,
+              "start_line": 571,
+              "end_line": 573,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 552,
-              "end_line": 554,
+              "start_line": 575,
+              "end_line": 577,
               "doc": ""
             }
           ]
@@ -26289,7 +26289,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 932,
-      "summary": "Radio & TV Segmenter v3.12.47-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.48-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

@@ -57,31 +57,53 @@ class StoryBuilderExportDialog(QDialog):
         self._export_worker: Optional[StoryBuilderExportWorker] = None
         self._active_export_label: str = ""
         self.setWindowTitle(f"Export {STORY_BUILDER_NAME}")
-        self.setMinimumWidth(420)
+        self.setMinimumSize(580, 260)
+        self.resize(720, 320)
         self._build_ui()
 
     def _build_ui(self) -> None:
+        from PySide6.QtWidgets import QGroupBox
+
         layout = QVBoxLayout(self)
         layout.setSpacing(10)
 
-        form = QFormLayout()
-        self.format_combo = QComboBox(self)
+        columns = QHBoxLayout()
+        columns.setSpacing(12)
+
+        # Left column: Format selection & DAW note
+        fmt_box = QGroupBox("Export Format", self)
+        fmt_vbox = QVBoxLayout(fmt_box)
+        fmt_form = QFormLayout()
+        self.format_combo = QComboBox(fmt_box)
         for label, _ext, _filt in _EXPORT_TARGETS:
             self.format_combo.addItem(label)
         self.format_combo.currentIndexChanged.connect(self._on_format_changed)
-        form.addRow("Export Format:", self.format_combo)
+        fmt_form.addRow("Format:", self.format_combo)
+        fmt_vbox.addLayout(fmt_form)
 
-        self.loudnorm_check = QCheckBox("Normalize loudness (EBU R128 / LUFS)", self)
+        self.note_label = QLabel(
+            "DAW/NLE exports reference your full original source media with non-destructive handles, grouped by Track Role.",
+            fmt_box,
+        )
+        self.note_label.setWordWrap(True)
+        fmt_vbox.addWidget(self.note_label)
+        fmt_vbox.addStretch(1)
+        columns.addWidget(fmt_box, 1)
+
+        # Right column: Audio polish & MP3 metadata options
+        opt_box = QGroupBox("Audio Polish & MP3 Options", self)
+        opt_form = QFormLayout(opt_box)
+        self.loudnorm_check = QCheckBox("Normalize loudness (EBU R128 / LUFS)", opt_box)
         self.loudnorm_check.setChecked(bool(getattr(self._project, "preview_normalize_loudness", False)))
-        form.addRow("", self.loudnorm_check)
+        opt_form.addRow(self.loudnorm_check)
 
-        self.lufs_spin = QDoubleSpinBox(self)
+        self.lufs_spin = QDoubleSpinBox(opt_box)
         self.lufs_spin.setRange(-30.0, -8.0)
         self.lufs_spin.setDecimals(1)
         self.lufs_spin.setSingleStep(0.5)
         self.lufs_spin.setValue(float(getattr(self._project, "target_lufs", -16.0) or -16.0))
         self.lufs_spin.setSuffix(" LUFS")
-        form.addRow("Target Loudness:", self.lufs_spin)
+        opt_form.addRow("Target Loudness:", self.lufs_spin)
 
         from .audio_polish import resolve_room_tone_spec
 
@@ -91,11 +113,12 @@ class StoryBuilderExportDialog(QDialog):
             f"Room tone fill active ({rt_spec['duration']:.2f}s sample will fill silence pauses)."
             if rt_spec is not None
             else "",
-            self,
+            opt_box,
         )
-        form.addRow("", self.room_tone_note)
+        self.room_tone_note.setWordWrap(True)
+        opt_form.addRow(self.room_tone_note)
 
-        self.embed_chapters_check = QCheckBox("Embed MP3 chapter markers (CHAP/CTOC)", self)
+        self.embed_chapters_check = QCheckBox("Embed MP3 chapter markers (CHAP/CTOC)", opt_box)
         self.embed_chapters_check.setToolTip(
             "Write ID3v2.3 chapter markers for each playable clip into the exported MP3 file"
         )
@@ -105,15 +128,10 @@ class StoryBuilderExportDialog(QDialog):
         except Exception:
             saved_chap = True
         self.embed_chapters_check.setChecked(saved_chap)
-        form.addRow("", self.embed_chapters_check)
-        layout.addLayout(form)
+        opt_form.addRow(self.embed_chapters_check)
+        columns.addWidget(opt_box, 1)
 
-        self.note_label = QLabel(
-            "DAW/NLE exports reference your full original source media with non-destructive handles, grouped by Track Role.",
-            self,
-        )
-        self.note_label.setWordWrap(True)
-        layout.addWidget(self.note_label)
+        layout.addLayout(columns, 1)
 
         self.status_label = QLabel("", self)
         self.status_label.setWordWrap(True)

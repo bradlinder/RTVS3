@@ -57,7 +57,8 @@ class WordPressPublishDialog(QDialog):
         self.custom_image_path: Optional[str] = None
 
         self.setWindowTitle("Publish Story to WordPress")
-        self.setMinimumSize(660, 680)
+        self.setMinimumSize(760, 480)
+        self.resize(940, 580)
         self.setWindowFlags(self.windowFlags() | Qt.WindowType.WindowMaximizeButtonHint)
         self.setup_ui()
         self.load_metadata()
@@ -77,10 +78,30 @@ class WordPressPublishDialog(QDialog):
         username = str(self.settings.value("wp_username", "") or "")
         header_text = f"<b>WordPress Site:</b> {site_url or '<i>Not configured</i>'} ({username or 'No user'})"
         self.conn_label = QLabel(header_text)
+        self.conn_label.setWordWrap(True)
         layout.addWidget(self.conn_label)
 
+        # Two-column scrollable body: Left = Post Details + Custom Notice, Right = Featured Image
+        from PySide6.QtWidgets import QScrollArea
+
+        body_scroll = QScrollArea(self)
+        body_scroll.setWidgetResizable(True)
+        body_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        body_widget = QWidget(body_scroll)
+        columns = QHBoxLayout(body_widget)
+        columns.setContentsMargins(0, 0, 4, 0)
+        columns.setSpacing(12)
+        left_col = QVBoxLayout()
+        left_col.setSpacing(10)
+        right_col = QVBoxLayout()
+        right_col.setSpacing(10)
+        columns.addLayout(left_col, 3)
+        columns.addLayout(right_col, 2)
+        body_scroll.setWidget(body_widget)
+        layout.addWidget(body_scroll, 1)
+
         # Post fields
-        post_group = QGroupBox("Post Details")
+        post_group = QGroupBox("Post Details", body_widget)
         form = QFormLayout(post_group)
 
         self.title_edit = QLineEdit()
@@ -95,10 +116,10 @@ class WordPressPublishDialog(QDialog):
         self.status_combo.setEnabled(False)
         form.addRow("Status:", self.status_combo)
 
-        layout.addWidget(post_group)
+        left_col.addWidget(post_group)
 
         # Custom Text / Notice Group
-        custom_group = QGroupBox("Custom Header / Footer Text (Optional)")
+        custom_group = QGroupBox("Custom Header / Footer Text (Optional)", body_widget)
         custom_layout = QVBoxLayout(custom_group)
 
         self.custom_text_edit = QTextEdit()
@@ -157,11 +178,12 @@ class WordPressPublishDialog(QDialog):
         save_def_row.addStretch()
         custom_layout.addLayout(save_def_row)
 
-        layout.addWidget(custom_group)
+        left_col.addWidget(custom_group)
+        left_col.addStretch(1)
         self.load_custom_text_settings()
 
         # Featured Image Group
-        img_group = QGroupBox("Featured Image (Thumbnail)")
+        img_group = QGroupBox("Featured Image (Thumbnail)", body_widget)
         img_layout = QVBoxLayout(img_group)
 
         self.img_button_group = QButtonGroup(self)
@@ -198,7 +220,7 @@ class WordPressPublishDialog(QDialog):
         src_meta = getattr(self.story, "metadata", None) if self.story else getattr(self.app, "project_metadata", None)
         wp_img_meta = src_meta.get("wordpress", {}) if isinstance(src_meta, dict) and isinstance(src_meta.get("wordpress"), dict) else {}
 
-        self.img_meta_widget = QWidget()
+        self.img_meta_widget = QWidget(img_group)
         img_meta_form = QFormLayout(self.img_meta_widget)
         img_meta_form.setContentsMargins(0, 4, 0, 0)
         img_meta_form.setSpacing(6)
@@ -236,7 +258,8 @@ class WordPressPublishDialog(QDialog):
         self.rad_frame_grab.toggled.connect(self.on_image_mode_changed)
         self.rad_file_img.toggled.connect(self.on_image_mode_changed)
 
-        layout.addWidget(img_group)
+        right_col.addWidget(img_group)
+        right_col.addStretch(1)
 
         # Progress bar
         self.progress_bar = QProgressBar()

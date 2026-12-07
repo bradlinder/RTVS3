@@ -2,6 +2,9 @@
 
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
+## v3.12.48-beta
+- **Improved — Compact Multi-Column Dialogs for Smaller Screens**: Redesigned **ID3 Tag Editor** (540 px tall), **Story Builder Export** (320 px tall), and **Publish Story to WordPress** (580 px tall) into 2-column layouts and lowered default heights on **WordPress Post Metadata** (600 px) and **Segment Settings & Metadata** (620 px) so every major dialog fits comfortably on 1280×720, 1366×768, and 150% DPI laptop displays.
+
 ## v3.12.47-beta
 - **Improved — Snap-Friendly Side-by-Side Window Support (Low-Res & High-DPI Displays)**: Replaced fixed horizontal toolbar rows in both Standard View and Story Builder with responsive wrapping toolbars, reducing the main window's minimum width from 1,556 px down to 444 px so two windows can snap cleanly side-by-side (`Win+Left` / `Win+Right`) on 1280×720, 1366×768, and 150% DPI screens without clipping controls.
 - **Improved — Auto-Stacking & Auto-Collapsing Side Panels on Narrow Windows**: When the main window is narrowed below 900 px, Standard View automatically stacks the Stories/Activity panel beneath the transcript so the transcript keeps full readable width, and Story Builder automatically collapses the Source Bin (restoring both layouts when widened again).

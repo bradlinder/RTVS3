@@ -76,8 +76,8 @@ class ID3TagEditorDialog(QDialog):
         self.cover_mime: str = "image/jpeg"
 
         self.setWindowTitle("ID3 Tag Editor — Radio & TV Segmenter")
-        self.setMinimumSize(700, 520)
-        self.resize(820, 660)
+        self.setMinimumSize(740, 440)
+        self.resize(920, 540)
         make_dialog_maximizable(self)
 
         self._build_ui()
@@ -236,12 +236,22 @@ class ID3TagEditorDialog(QDialog):
         self.composer_edit.setPlaceholderText("Producer / Segment Editor (TCOM)")
         form_layout.addRow("Composer / Editor:", self.composer_edit)
 
+        # Two-column layout: Metadata fields on left, Comments & Cover Artwork on right
+        columns_row = QHBoxLayout()
+        columns_row.setSpacing(12)
+        columns_row.addWidget(form_box, 3)
+
+        right_col = QVBoxLayout()
+        right_col.setSpacing(10)
+
+        comment_box = QGroupBox("Comments (COMM)")
+        comment_layout = QVBoxLayout(comment_box)
+        comment_layout.setContentsMargins(10, 10, 10, 10)
         self.comment_edit = QTextEdit()
         self.comment_edit.setPlaceholderText("Description, story summary, or segment comments (COMM)...")
-        self.comment_edit.setMaximumHeight(75)
-        form_layout.addRow("Comments:", self.comment_edit)
-
-        body_layout.addWidget(form_box)
+        self.comment_edit.setMinimumHeight(80)
+        comment_layout.addWidget(self.comment_edit)
+        right_col.addWidget(comment_box, 1)
 
         # Cover Art Section
         art_box = QGroupBox("Cover Artwork (APIC)")
@@ -269,7 +279,9 @@ class ID3TagEditorDialog(QDialog):
         art_btn_vbox.addStretch()
         art_layout.addLayout(art_btn_vbox, 1)
 
-        body_layout.addWidget(art_box)
+        right_col.addWidget(art_box)
+        columns_row.addLayout(right_col, 2)
+        body_layout.addLayout(columns_row)
 
         # Status & Action Buttons
         self.status_lbl = QLabel("")

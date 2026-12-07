@@ -780,8 +780,8 @@ class WordPressPostMetadataDialog(QDialog):
         self.target_story_index = target_story_index
         self.setObjectName("wordpress_post_metadata_dialog")
         self.setWindowTitle("WordPress Post Metadata & Story Settings")
-        self.resize(920, 720)
-        self.setMinimumSize(720, 540)
+        self.resize(920, 600)
+        self.setMinimumSize(720, 480)
         from PySide6.QtCore import Qt
         self.setWindowFlags(self.windowFlags() | Qt.WindowType.WindowMaximizeButtonHint)
 

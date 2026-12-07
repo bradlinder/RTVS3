@@ -89,8 +89,8 @@ class StoryMetadataDialog(QDialog):
             | Qt.WindowType.WindowMaximizeButtonHint
             | Qt.WindowType.WindowCloseButtonHint
         )
-        self.resize(980, 740)
-        self.setMinimumSize(800, 580)
+        self.resize(960, 620)
+        self.setMinimumSize(760, 480)
         make_dialog_maximizable(self)
         apply_window_titlebar_theme(self)
         self.setObjectName("story_metadata_dialog")
