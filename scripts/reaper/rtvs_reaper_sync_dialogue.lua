@@ -90,8 +90,11 @@ local function find_or_create_track(track_name)
     return new_tr
 end
 
-local function build_item_notes(entry)
+local function build_item_notes(entry, include_notes)
     local tag = entry.notes_tag or ("[RTVS_CLIP_ID:" .. tostring(entry.rtvs_clip_id or "") .. "]")
+    if include_notes == false then
+        return tag
+    end
     local text = tostring(entry.text or "")
     if text ~= "" then
         local prefix = (entry.speaker and entry.speaker ~= "") and (tostring(entry.speaker) .. ": ") or ""
@@ -126,6 +129,7 @@ local function main()
     local updated = 0
     local added = 0
     local skipped = 0
+    local payload_include_notes = (payload.include_notes ~= false)
 
     for _, entry in ipairs(payload.dialogue_items or {}) do
         local cid = tostring(entry.rtvs_clip_id or "")
@@ -146,7 +150,16 @@ local function main()
                     reaper.GetSetMediaItemTakeInfo_String(take, "P_NAME", tostring(entry.item_name), true)
                 end
             end
-            reaper.GetSetMediaItemInfo_String(existing, "P_NOTES", build_item_notes(entry), true)
+            local _, include_notes_str = reaper.GetSetMediaItemInfo_String(existing, "P_EXT:RTVS3_INCLUDE_NOTES", "", false)
+            local allow_notes = payload_include_notes
+            if include_notes_str == "0" then
+                allow_notes = false
+            elseif include_notes_str == "1" then
+                allow_notes = true
+            end
+            if allow_notes then
+                reaper.GetSetMediaItemInfo_String(existing, "P_NOTES", build_item_notes(entry, true), true)
+            end
             updated = updated + 1
         elseif src_file ~= "" then
             local tr = find_or_create_track(entry.track_name or entry.speaker or "Dialogue")
@@ -165,7 +178,10 @@ local function main()
                         reaper.GetSetMediaItemTakeInfo_String(take, "P_NAME", tostring(entry.item_name), true)
                     end
                 end
-                reaper.GetSetMediaItemInfo_String(new_item, "P_NOTES", build_item_notes(entry), true)
+                reaper.GetSetMediaItemInfo_String(new_item, "P_NOTES", build_item_notes(entry, payload_include_notes), true)
+                if not payload_include_notes then
+                    reaper.GetSetMediaItemInfo_String(new_item, "P_EXT:RTVS3_INCLUDE_NOTES", "0", true)
+                end
                 added = added + 1
             else
                 skipped = skipped + 1

@@ -749,6 +749,17 @@ def get_bundled_lua_scripts() -> Dict[str, Path]:
     return scripts
 
 
+def resolve_reaper_scripts_target_dir(selected_dir: Path) -> Path:
+    """Resolve a user-chosen REAPER resource or Scripts directory into the final RTVS3 script folder."""
+    chosen = Path(selected_dir)
+    name_lower = chosen.name.strip().lower()
+    if name_lower == "rtvs3":
+        return chosen
+    if name_lower == "scripts":
+        return chosen / "RTVS3"
+    return chosen / "Scripts" / "RTVS3"
+
+
 def install_reaper_scripts_to_resource_path(
     parent_widget: Any = None,
     target_dir: Optional[Path] = None,
@@ -774,17 +785,17 @@ def install_reaper_scripts_to_resource_path(
                     parent_widget,
                     "REAPER Scripts Directory Not Found",
                     f"Default REAPER Scripts directory was not detected at:\n{dest_dir.parent}\n\n"
-                    "Would you like to locate your REAPER resource directory manually?",
+                    "Would you like to locate your REAPER resource directory (or Scripts folder) manually?",
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
                 )
                 if choice == QMessageBox.StandardButton.Yes:
                     selected = QFileDialog.getExistingDirectory(
                         parent_widget,
-                        "Select REAPER Scripts Directory",
+                        "Select REAPER Resource or Scripts Directory",
                         str(Path.home()),
                     )
                     if selected:
-                        dest_dir = Path(selected) / "RTVS3"
+                        dest_dir = resolve_reaper_scripts_target_dir(Path(selected))
                     else:
                         return False, "Installation cancelled by user.", []
                 else:

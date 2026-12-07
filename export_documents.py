@@ -673,6 +673,9 @@ class ExportDocumentsMixin:
                 reaper_include_markers=bool(options.get("reaper_include_markers", False)),
                 reaper_marker_style=str(options.get("reaper_marker_style", "speakers")),
                 reaper_speaker_colors=bool(options.get("reaper_speaker_colors", False)),
+                reaper_track_layout=str(options.get("reaper_track_layout", "single") or "single"),
+                reaper_include_regions=bool(options.get("reaper_include_regions", True)),
+                reaper_apply_story_colors=bool(options.get("reaper_apply_story_colors", True)),
             )
             with open(rpp_file, "w", encoding="utf-8") as f:
                 f.write(content)

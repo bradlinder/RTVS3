@@ -407,6 +407,8 @@ class ProcessingMixin(
             self.log_activity(f"[STORY] {description} ({len(new_stories)} story/stories total)")
 
     def apply_story_selection_indices(self, selected_rows, seek=True):
+        if hasattr(self, "_flush_story_excerpt_undo") and not getattr(self, "is_restoring_undo", False):
+            self._flush_story_excerpt_undo()
         self.is_updating_selection = True
         self.current_selected_story_indices = list(selected_rows)
 

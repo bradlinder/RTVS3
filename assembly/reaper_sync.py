@@ -35,6 +35,8 @@ from .model import (
     CLIP_TYPE_AUDIO,
     CLIP_TYPE_NARRATION,
     CLIP_TYPE_SILENCE,
+    MAX_SILENCE_DURATION,
+    MIN_SILENCE_DURATION,
     AssemblyClip,
     AssemblyProject,
     _new_clip_id,
@@ -500,12 +502,19 @@ def reconcile_reaper_editorial_pull(
             reconciled.extend(narration_before_anchor[clip_id])
             emitted_narrations.add(clip_id)
 
-        # Insert silence gap when REAPER editorial cut leaves intentional space
+        # Insert silence gap(s) when REAPER editorial cut leaves intentional space.
+        # Split gaps longer than MAX_SILENCE_DURATION into consecutive chunks so
+        # downstream timeline alignment never drifts from clamping.
         if prev_timeline_end is not None:
             gap = timeline_pos - prev_timeline_end
-            if gap >= max(0.05, float(silence_gap_threshold_sec)):
-                reconciled.append(AssemblyClip.make_silence(round(gap, 3)))
-                silence_gaps_added += 1
+            min_gap = max(MIN_SILENCE_DURATION, float(silence_gap_threshold_sec))
+            if gap >= min_gap:
+                remaining_gap = round(gap, 3)
+                while remaining_gap >= MIN_SILENCE_DURATION:
+                    chunk = min(float(MAX_SILENCE_DURATION), remaining_gap)
+                    reconciled.append(AssemblyClip.make_silence(round(chunk, 3)))
+                    silence_gaps_added += 1
+                    remaining_gap = round(remaining_gap - chunk, 3)
 
         occurrence = seen_clip_ids.get(clip_id, 0) if clip_id else 0
         if clip_id:
@@ -542,8 +551,8 @@ def reconcile_reaper_editorial_pull(
                 flag_tag = f"[REAPER sync note: {reason_text}]"
                 if flag_tag not in preserved_notes:
                     preserved_notes = f"{preserved_notes}\n{flag_tag}".strip()
-                keep_start = round(source_in, 4) if is_split_child else orig_clip.effective_start
-                keep_end = round(source_out, 4) if is_split_child else orig_clip.effective_end
+                keep_start = orig_clip.effective_start
+                keep_end = orig_clip.effective_end
                 reconciled.append(
                     AssemblyClip(
                         id=_new_clip_id() if is_split_child else orig_clip.id,

@@ -492,11 +492,7 @@ class ExportDialogsMixin:
 
             tl_scope = (
                 "full"
-                if (
-                    scope == "selected_stories"
-                    and bool(result.get("include_full_episode", False))
-                    and not getattr(self, "current_selected_story_indices", [])
-                )
+                if bool(result.get("include_full_episode", False))
                 else scope
             )
             self.export_timeline_interchange(

@@ -287,6 +287,10 @@ class UiMenusMixin:
             self.story_builder_workspace.undo()
             self._sync_undo_redo_actions()
         elif getattr(self, "undo_stack", None) is not None:
+            if hasattr(self, "flush_pending_transcript_undo"):
+                self.flush_pending_transcript_undo()
+            if hasattr(self, "_flush_story_excerpt_undo"):
+                self._flush_story_excerpt_undo()
             self.undo_stack.undo()
 
     def _trigger_redo(self) -> None:
@@ -296,6 +300,10 @@ class UiMenusMixin:
             self.story_builder_workspace.redo()
             self._sync_undo_redo_actions()
         elif getattr(self, "undo_stack", None) is not None:
+            if hasattr(self, "flush_pending_transcript_undo"):
+                self.flush_pending_transcript_undo()
+            if hasattr(self, "_flush_story_excerpt_undo"):
+                self._flush_story_excerpt_undo()
             self.undo_stack.redo()
 
     def _trigger_copy(self) -> None:

@@ -258,6 +258,14 @@ def build_versioned_rpp_path(rpp_path: Path, modifier: str = "") -> Path:
     raw_mod = str(modifier or "").strip()
     clean_mod = safe_filename(raw_mod).strip(" _-") if raw_mod else ""
     if clean_mod:
+        ver_match = re.fullmatch(r"v(\d+)", clean_mod, flags=re.IGNORECASE)
+        if ver_match:
+            idx = max(2, int(ver_match.group(1)))
+            while True:
+                cand = parent / f"{stem}_v{idx}{suffix}"
+                if not cand.exists():
+                    return cand
+                idx += 1
         cand = parent / f"{stem}_{clean_mod}{suffix}"
         if not cand.exists():
             return cand
@@ -398,7 +406,10 @@ def export_companion_rpp_for_window(
             location_mode=str(prefs.get("rpp_location_mode", "project_dir")),
             custom_dir=prefs.get("rpp_custom_dir", ""),
         )
-        rpp_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            rpp_path.parent.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            return False, f"Failed to prepare REAPER export folder ({rpp_path.parent}): {exc}", None
         from assembly.exporter import export_assembly_reaper_rpp
 
         try:
@@ -509,16 +520,24 @@ def export_companion_rpp_for_window(
         location_mode=str(prefs.get("rpp_location_mode", "project_dir")),
         custom_dir=prefs.get("rpp_custom_dir", ""),
     )
-    rpp_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = rpp_path.with_suffix(".rpp.tmp")
-    with open(tmp_path, "w", encoding="utf-8") as fh:
-        fh.write(rpp_content)
-        fh.flush()
+    try:
+        rpp_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(tmp_path, "w", encoding="utf-8") as fh:
+            fh.write(rpp_content)
+            fh.flush()
+            try:
+                os.fsync(fh.fileno())
+            except Exception:
+                pass
+        safe_replace(str(tmp_path), str(rpp_path))
+    except OSError as exc:
         try:
-            os.fsync(fh.fileno())
-        except Exception:
+            if tmp_path.exists():
+                tmp_path.unlink()
+        except OSError:
             pass
-    safe_replace(str(tmp_path), str(rpp_path))
+        return False, f"Failed to write REAPER project ({rpp_path.name}): {exc}", None
 
     # Best-effort transcript index sync so REAPER companion Lua scripts stay in sync
     try:

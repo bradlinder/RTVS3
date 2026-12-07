@@ -249,8 +249,10 @@ class SendToReaperDialog(QDialog):
                 settings.setValue("reaper_include_notes", "true" if opts["include_notes"] else "false")
                 settings.setValue("reaper_color_items", "true" if opts["color_items"] else "false")
                 settings.setValue("reaper_marker_style", opts["marker_style"])
-                settings.setValue("reaper_default_scope", opts["scope"])
-                settings.setValue("reaper_unselected_audio_mode", opts["unselected_audio_mode"])
+                if self.scope_combo is not None:
+                    settings.setValue("reaper_default_scope", opts["scope"])
+                if self.unselected_combo is not None:
+                    settings.setValue("reaper_unselected_audio_mode", opts["unselected_audio_mode"])
                 settings.setValue("reaper_track_layout", opts["track_layout"])
                 chosen_out = str(opts.get("output_path") or "").strip()
                 if chosen_out:

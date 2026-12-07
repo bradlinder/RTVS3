@@ -101,6 +101,8 @@ class ExportMediaClipperMixin:
         output_file: Any,
         fade_in: float = 0.0,
         fade_out: float = 0.0,
+        fade_curve: str = "linear",
+        apply_fades: Optional[bool] = None,
         cancel_check: Optional[Callable[[], bool]] = None,
     ):
         """Export a media range using the same container/format as the imported file,
@@ -109,7 +111,10 @@ class ExportMediaClipperMixin:
         audio_file = getattr(self, "audio_file", None)
         if not audio_file:
             raise RuntimeError("No source media is loaded.")
-        fades_enabled = getattr(self, "enable_audio_fades", False)
+        if apply_fades is not None:
+            fades_enabled = bool(apply_fades)
+        else:
+            fades_enabled = bool(float(fade_in or 0.0) > 0.0 or float(fade_out or 0.0) > 0.0 or getattr(self, "enable_audio_fades", False))
         cancel_chk = cancel_check or (lambda: bool(getattr(self, "export_cancelled", False)))
         return render_audio_track(
             source_file=audio_file,
@@ -118,6 +123,7 @@ class ExportMediaClipperMixin:
             output_file=output_file,
             fade_in=fade_in,
             fade_out=fade_out,
+            fade_curve=str(fade_curve or "linear"),
             has_video=bool(getattr(self, "current_media_is_video", False)),
             fades_enabled=fades_enabled,
             cancel_check=cancel_chk,

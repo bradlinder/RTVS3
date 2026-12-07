@@ -391,25 +391,53 @@ def export_assembly_reaper_rpp(
                         "color": spk_color_val,
                     })
                 elif norm_mstyle == "sentences":
-                    clip_words = list(clip.words or [])
+                    src_in = float(entry["source_in"])
+                    src_out = float(entry.get("source_out", src_in + float(entry["duration"])))
+                    clip_words = [
+                        w
+                        for w in (clip.words or [])
+                        if isinstance(w, dict)
+                        and str(w.get("word", "")).strip()
+                        and float(w.get("end", w.get("start", src_in)) or src_in) > src_in
+                        and float(w.get("start", src_in) or src_in) < src_out
+                    ]
                     if clip_words:
-                        src_in = float(entry["source_in"])
-                        need_marker = True
+                        sent_start: Optional[float] = None
+                        sent_tokens: List[str] = []
+
+                        def _flush_sent_marker() -> None:
+                            nonlocal sent_start, sent_tokens
+                            if sent_start is None or not sent_tokens:
+                                sent_start = None
+                                sent_tokens = []
+                                return
+                            snippet = " ".join(sent_tokens[:6])
+                            if len(snippet) > 42:
+                                snippet = snippet[:39].rstrip() + "..."
+                            elif len(sent_tokens) > 6:
+                                snippet += "..."
+                            rel_off = max(0.0, min(float(entry["duration"]), sent_start - src_in))
+                            lbl = (
+                                f"{clip.speaker}: {snippet}"
+                                if (clip.speaker and not take_markers)
+                                else snippet
+                            )
+                            take_markers.append({
+                                "rel_offset_sec": round(rel_off, 4),
+                                "name": lbl,
+                                "color": spk_color_val,
+                            })
+                            sent_start = None
+                            sent_tokens = []
+
                         for w in clip_words:
                             w_txt = str(w.get("word", "")).strip()
-                            if not w_txt:
-                                continue
-                            if need_marker:
-                                w_start = float(w.get("start", src_in) or src_in)
-                                rel_off = max(0.0, w_start - src_in)
-                                take_markers.append({
-                                    "rel_offset_sec": round(rel_off, 4),
-                                    "name": f"{clip.speaker}: {w_txt}" if clip.speaker else w_txt,
-                                    "color": spk_color_val,
-                                })
-                                need_marker = False
+                            if sent_start is None:
+                                sent_start = max(src_in, float(w.get("start", src_in) or src_in))
+                            sent_tokens.append(w_txt)
                             if w_txt.endswith((".", "!", "?")):
-                                need_marker = True
+                                _flush_sent_marker()
+                        _flush_sent_marker()
                     else:
                         take_markers.append({
                             "rel_offset_sec": 0.0,

@@ -1095,6 +1095,12 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
 
     def _flush_story_excerpt_undo(self):
         """Commit any pending debounced story-excerpt undo snapshot."""
+        timer = getattr(self, "_excerpt_undo_timer", None)
+        if timer is not None:
+            try:
+                timer.stop()
+            except Exception:
+                pass
         before_state = getattr(self, "_excerpt_undo_before_state", None)
         self._excerpt_undo_before_state = None
         if before_state is not None and hasattr(self, "_commit_project_state_change") and not getattr(self, "is_restoring_undo", False):

@@ -320,8 +320,17 @@ class ExportStoryPipelineMixin:
                     apply_fades = bool(options.get("apply_audio_fades", True))
                     f_in = getattr(story, "fade_in", 0.0) if apply_fades else 0.0
                     f_out = getattr(story, "fade_out", 0.0) if apply_fades else 0.0
+                    f_curve = str(getattr(story, "fade_curve", "linear") or "linear")
                     try:
-                        self.extract_media(story.start, story.end, media_file, fade_in=f_in, fade_out=f_out)
+                        self.extract_media(
+                            story.start,
+                            story.end,
+                            media_file,
+                            fade_in=f_in,
+                            fade_out=f_out,
+                            fade_curve=f_curve,
+                            apply_fades=apply_fades,
+                        )
                     except RuntimeError as exc:
                         if "Export cancelled by user" in str(exc) or getattr(self, "export_cancelled", False):
                             if hasattr(self, "log_activity"):

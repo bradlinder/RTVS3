@@ -960,7 +960,7 @@ function RTVS3.sync_trimmed_or_split_items(index_data, force_all)
                 if playrate <= 0 then playrate = 1.0 end
 
                 local new_start = math.max(0.0, start_offs)
-                local new_end = new_start + (item_len / playrate)
+                local new_end = new_start + (item_len * playrate)
 
                 local _, last_range = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_RANGE", "", false)
                 local old_start, old_end = RTVS3.parse_range_pair(last_range)

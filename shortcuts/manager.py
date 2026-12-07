@@ -151,8 +151,8 @@ class ShortcutsManager(QObject):
         _WINDOW_SCOPED_ACTION_IDS = {
             "deselect",
             "toggle_edit_mode",
-            "find",
-            "replace",
+            "find_text",
+            "find_replace",
             "add_comment",
             "fmt_bold",
             "fmt_italic",

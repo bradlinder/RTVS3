@@ -23,6 +23,7 @@ class ThemePreferencesMixin:
         app = QApplication.instance()
         if mode not in ("light", "dark", "high_contrast"):
             mode = "dark"
+        self.theme_mode = mode
         self.settings_store.setValue("theme_mode", mode)
         for act_name, key in (
             ("theme_dark_action", "dark"),

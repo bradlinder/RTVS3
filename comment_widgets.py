@@ -354,7 +354,10 @@ class CommentsPanel(QWidget):
     def highlight_segment(self, target_seg_idx):
         """Visually flash/highlight a specific comment card."""
         main_win = self.window()
-        theme = getattr(main_win, "current_theme", "dark")
+        theme = getattr(main_win, "theme_mode", None)
+        if not theme:
+            from core_utils import get_active_theme_mode
+            theme = get_active_theme_mode("dark")
         for i in range(self.cards_layout.count() - 1):
             item = self.cards_layout.itemAt(i)
             if item and item.widget() and isinstance(item.widget(), CommentCardWidget):
