@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.12.50-beta
+"""Radio & TV Segmenter — v3.12.51-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -691,11 +691,23 @@ def main():
     if not icon.isNull():
         window.setWindowIcon(icon)
 
-    ipc_server = QLocalServer()
-    window.ipc_server = ipc_server
+    window.ipc_server = None
     window._pending_ipc_sockets = set()
-    QLocalServer.removeServer(server_name)
-    if ipc_server.listen(server_name):
+    is_secondary_window = force_new_window or ("--story-builder-handoff" in sys.argv[1:])
+    if not is_secondary_window:
+        # Only claim the single-instance IPC socket if no live primary instance owns it
+        probe_sock = QLocalSocket()
+        probe_sock.connectToServer(server_name)
+        existing_live_server = probe_sock.waitForConnected(200)
+        if existing_live_server:
+            probe_sock.disconnectFromServer()
+        else:
+            ipc_server = QLocalServer()
+            QLocalServer.removeServer(server_name)
+            if ipc_server.listen(server_name):
+                window.ipc_server = ipc_server
+    if window.ipc_server is not None:
+        ipc_server = window.ipc_server
         def _handle_ipc_connection():
             if getattr(window, "_is_closing", False):
                 return

@@ -20,17 +20,14 @@ def configure_ssl_certificates():
 
     def _cross_platform_ssl_context(purpose=ssl.Purpose.SERVER_AUTH, *, cafile=None, capath=None, cadata=None):
         eff_cafile = cafile or target_cafile
-        try:
-            if eff_cafile and os.path.exists(eff_cafile):
-                return ssl.create_default_context(purpose=purpose, cafile=eff_cafile, capath=capath, cadata=cadata)
-            ctx = ssl.create_default_context(purpose=purpose, capath=capath, cadata=cadata)
-            ctx.load_default_certs()
-            return ctx
-        except Exception:
+        if eff_cafile and os.path.exists(eff_cafile):
             try:
-                return ssl._create_unverified_context(purpose=purpose, cafile=eff_cafile, capath=capath, cadata=cadata)
+                return ssl.create_default_context(purpose=purpose, cafile=eff_cafile, capath=capath, cadata=cadata)
             except Exception:
-                return ssl._create_unverified_context()
+                pass
+        ctx = ssl.create_default_context(purpose=purpose, capath=capath, cadata=cadata)
+        ctx.load_default_certs()
+        return ctx
 
     try:
         ssl._create_default_https_context = _cross_platform_ssl_context

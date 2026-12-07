@@ -24,7 +24,7 @@ except ImportError:
         from prs_shared import INTERNAL_APP_ID, make_dialog_maximizable, PROJECT_VERSION
     except Exception:
         INTERNAL_APP_ID = "RadioTVStorySegmenter"
-        PROJECT_VERSION = "3.12.50-beta"
+        PROJECT_VERSION = "3.12.51-beta"
         def make_dialog_maximizable(dlg): pass
 
 logger = logging.getLogger(__name__)
@@ -58,10 +58,9 @@ def serialize_preferences(settings_store=None) -> Dict[str, Any]:
             if isinstance(val, (str, int, float, bool, list, dict)) or val is None:
                 prefs[k] = val
             else:
-                try:
-                    prefs[k] = str(val)
-                except Exception:
-                    pass
+                # Skip opaque Qt binary/geometry objects (QByteArray, QRect, QSize)
+                # so backup restore never overwrites them with Python repr strings.
+                continue
     except Exception as exc:
         logger.warning(f"Error enumerating preferences: {exc}")
     return prefs
@@ -267,33 +266,41 @@ def apply_backup_payload(
 
     # 1. Preferences
     prefs = data.get("preferences", {})
-    if prefs and settings_store is not None:
+    if isinstance(prefs, dict) and prefs and settings_store is not None:
+        restored_pref_count = 0
         for k, v in prefs.items():
+            # Guard against legacy backups that serialized Qt binary objects as repr strings
+            if isinstance(v, str) and (v.startswith("PySide6.QtCore.QByteArray(") or v.startswith("PySide6.QtCore.QRect(") or v.startswith("PySide6.QtCore.QSize(")):
+                continue
             try:
                 settings_store.setValue(k, v)
-            except Exception:
-                pass
+                restored_pref_count += 1
+            except Exception as exc:
+                logger.warning(f"Failed restoring preference '{k}': {exc}")
         if hasattr(settings_store, "sync"):
             settings_store.sync()
-        restored_items.append(f"Preferences ({len(prefs)} keys restored)")
+        restored_items.append(f"Preferences ({restored_pref_count} keys restored)")
 
     # 2. Keyboard Shortcuts
-    shortcuts = data.get("keyboard_shortcuts", {})
-    if shortcuts is not None:
+    shortcuts = data.get("keyboard_shortcuts")
+    if isinstance(shortcuts, dict):
         if settings_store is not None:
             try:
                 settings_store.beginGroup("keyboard_shortcuts")
                 try:
-                    for k in settings_store.allKeys():
-                        settings_store.remove(k)
-                    for k, v in shortcuts.items():
+                    existing_keys = list(settings_store.allKeys())
+                    validated = {str(k): str(v) for k, v in shortcuts.items() if k is not None and v is not None}
+                    for k, v in validated.items():
                         settings_store.setValue(k, v)
+                    for k in existing_keys:
+                        if k not in validated:
+                            settings_store.remove(k)
                 finally:
                     settings_store.endGroup()
                 if hasattr(settings_store, "sync"):
                     settings_store.sync()
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning(f"Failed restoring keyboard shortcuts: {exc}")
         if shortcuts_mgr is not None and hasattr(shortcuts_mgr, "reload_shortcuts"):
             try:
                 shortcuts_mgr.reload_shortcuts()

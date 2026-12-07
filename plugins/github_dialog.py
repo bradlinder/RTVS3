@@ -381,7 +381,9 @@ class GitHubPluginsDialog(QDialog):
         bundled_addons = self.manager.get_bundled_addons()
         fallback_addon = bundled_addons.get(plugin_id)
 
-        dest_file = Path(tempfile.gettempdir()) / f"rtvs_download_{plugin_id}_{asset_name}"
+        safe_pid = Path(str(plugin_id)).name.replace("..", "_")
+        safe_asset = Path(str(asset_name)).name.replace("..", "_") or f"{safe_pid}.rtvs-addon"
+        dest_file = Path(tempfile.gettempdir()) / f"rtvs_download_{safe_pid}_{safe_asset}"
 
         self.progress_bar.setValue(0)
         self.progress_bar.setVisible(True)

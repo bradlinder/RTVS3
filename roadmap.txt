@@ -38,11 +38,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: Tight REAPER Workflow Integration & Scoped Round-Trip Sync — Pass 1 (`assembly/reaper_sync.py`, `scripts/reaper/rtvs_reaper_sync_dialogue.lua`, `scripts/reaper/rtvs_reaper_pull_editorial.lua`, `reaper_bridge.py`, `assembly/canvas_widget.py`, `diagnostics/reaper_sync_tests.py`) [x] [COMPLETED in v3.12.49-beta]
-   [x] 1.1 Scoped Editorial Round-Trip Sync via Bundled Lua ReaScripts (`assembly/reaper_sync.py`, `scripts/reaper/rtvs_reaper_sync_dialogue.lua`, `scripts/reaper/rtvs_reaper_pull_editorial.lua`, `reaper_bridge.py`, `assembly/canvas_widget.py`): Added non-destructive dialogue-only push/pull sync over the sidecar JSON IPC folder, Story Builder reconciliation for trims/splits/reorders/deletions/silence gaps with undoable `Ctrl+Z` import and transcript re-sync, graceful divergence flagging for glued/time-stretched/pitch-shifted/reversed items, and Story Builder **REAPER Sync** toolbar menu.
+1. Immediate Predecessor Release: Tight REAPER Workflow Integration & Scoped Round-Trip Sync — Pass 2: Live Playhead & Script Companion Sync (`assembly/reaper_sync.py`, `scripts/reaper/rtvs_reaper_live_playhead.lua`, `reaper_bridge.py`, `assembly/canvas_widget.py`, `diagnostics/reaper_sync_tests.py`) [x] [COMPLETED in v3.12.50-beta]
+   [x] 1.1 Live Playhead & Script Companion Sync (`assembly/reaper_sync.py`, `scripts/reaper/rtvs_reaper_live_playhead.lua`, `reaper_bridge.py`, `assembly/canvas_widget.py`): Added an optional deferred Lua ReaScript and **Live Playhead Sync (REAPER Companion)** toggle in Story Builder's **REAPER Sync** menu so clicking a word in Story Builder jumps REAPER's edit cursor and playing/scrubbing in REAPER highlights the matching word in Story Builder without mutating project state, completing all of the Tight REAPER Workflow Integration milestone.
 
-2. Active Release: Tight REAPER Workflow Integration & Scoped Round-Trip Sync — Pass 2: Live Playhead & Script Companion Sync (`assembly/reaper_sync.py`, `scripts/reaper/rtvs_reaper_live_playhead.lua`, `reaper_bridge.py`, `assembly/canvas_widget.py`, `diagnostics/reaper_sync_tests.py`) [x] [COMPLETED in v3.12.50-beta]
-   [x] 2.1 Live Playhead & Script Companion Sync (`assembly/reaper_sync.py`, `scripts/reaper/rtvs_reaper_live_playhead.lua`, `reaper_bridge.py`, `assembly/canvas_widget.py`): Added an optional deferred Lua ReaScript and **Live Playhead Sync (REAPER Companion)** toggle in Story Builder's **REAPER Sync** menu so clicking a word in Story Builder jumps REAPER's edit cursor and playing/scrubbing in REAPER highlights the matching word in Story Builder without mutating project state, completing all of the Tight REAPER Workflow Integration milestone.
+2. Active Release: Deep Codebase Audit — Wave 1 P0 Reliability, Data-Safety & Security Hardening (`voice_profile_ops_mixin.py`, `id3_tags.py`, `assembly/export_dialog.py`, `assembly/canvas_widget.py`, `RadioTVSegmenter.py`, `translation.py`, `diarization_processing.py`, `backup_manager.py`, `build_installer.py`, `plugins/wordpress/wp_tab_widget.py`, `plugins/youtube/export_destination.py`, `plugins/translation/support.py`, `plugins/translation/worker.py`, `plugins/installer_workers.py`, `plugins/github_dialog.py`) [x] [COMPLETED in v3.12.51-beta]
+   [x] 2.1 Wave 1 P0 Fixes (10/10 Completed in v3.12.51-beta): Resolved `QApplication` `NameError` in composite voice profiles, fixed ID3 `mark_project_dirty` wiring, hardened `QThread` teardown in Story Builder/WordPress/YouTube, prevented secondary-window `QLocalServer` hijacking, removed unverified SSL fallback, added download path-traversal & cancellation guards, fixed batch process-handle ordering & error recovery, hardened backup preference/shortcut restore, and fixed frozen build `terminology.py` & `prs_worker` packaging.
 
 4. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
    [ ] 4.1 Social Reel Plugin Architecture & Manifest (`plugins/social_reel/plugin.py`, `plugins/social_reel/manifest.json`, `plugins/social_reel/export_destination.py`)
@@ -69,15 +69,15 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: TIGHT REAPER WORKFLOW INTEGRATION & SCOPED ROUND-TRIP SYNC (PASS 1):
-- Purpose: Provide non-destructive dialogue-only push/pull round-trip sync between Story Builder and REAPER via bundled Lua ReaScripts (`rtvs_reaper_sync_dialogue.lua`, `rtvs_reaper_pull_editorial.lua`) with divergence detection and undoable Story Builder reconciliation.
-- Target Release: v3.12.49-beta (Completed)
-- Technical References: `assembly/reaper_sync.py`, `scripts/reaper/rtvs_reaper_sync_dialogue.lua`, `scripts/reaper/rtvs_reaper_pull_editorial.lua`, `reaper_bridge.py`, `assembly/canvas_widget.py`.
-
-2. ACTIVE RELEASE: TIGHT REAPER WORKFLOW INTEGRATION & SCOPED ROUND-TRIP SYNC (PASS 2 — LIVE PLAYHEAD & SCRIPT COMPANION SYNC):
+1. IMMEDIATE PREDECESSOR RELEASE: TIGHT REAPER WORKFLOW INTEGRATION & SCOPED ROUND-TRIP SYNC (PASS 2 — LIVE PLAYHEAD & SCRIPT COMPANION SYNC):
 - Purpose: Mirror REAPER's playhead/edit cursor and RTVS word-click navigation in real time via an optional deferred Lua ReaScript (`rtvs_reaper_live_playhead.lua`) without mutating project state in either app.
 - Target Release: v3.12.50-beta (Completed)
 - Technical References: `assembly/reaper_sync.py`, `scripts/reaper/rtvs_reaper_live_playhead.lua`, `reaper_launcher.py`, `reaper_bridge.py`, `assembly/canvas_widget.py`, `diagnostics/reaper_sync_tests.py`.
+
+2. ACTIVE RELEASE: DEEP CODEBASE AUDIT — WAVE 1 P0 RELIABILITY, DATA-SAFETY & SECURITY HARDENING:
+- Purpose: Resolve all 10 P0 crash, data-loss, QThread teardown, batch-pipeline, security, and frozen-packaging findings identified in the 4-stage deep audit.
+- Target Release: v3.12.51-beta (Completed)
+- Technical References: `voice_profile_ops_mixin.py`, `id3_tags.py`, `assembly/export_dialog.py`, `assembly/canvas_widget.py`, `RadioTVSegmenter.py`, `translation.py`, `diarization_processing.py`, `backup_manager.py`, `build_installer.py`, `plugins/wordpress/wp_tab_widget.py`, `plugins/youtube/export_destination.py`, `plugins/translation/support.py`, `plugins/translation/worker.py`, `plugins/installer_workers.py`, `plugins/github_dialog.py`.
 - Architectural & Safety Boundaries:
   * **Scoped Editorial Sync Only (No Mix Overwrites):** RTVS only owns and syncs the spoken dialogue editorial timeline (`source_file`, `source_in`, `source_out`, `timeline_pos`, `rtvs_clip_id`); REAPER retains full ownership of music beds, SFX tracks, FX chains, sends/busses, volume/pan envelopes, and custom crossfade shapes.
   * **Graceful Divergence Handling:** Items that are glued, rendered, time-stretched, or pitch-shifted inside REAPER are detected and flagged cleanly rather than silently corrupting word-level transcript alignment.

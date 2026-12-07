@@ -503,13 +503,40 @@ class YouTubeExportTabWidget(QWidget):
                     logger.debug(f"Failed to remove temp file {temp_f}: {exc}")
             self._temp_preview_files.clear()
 
+    def _detach_running_yt_worker(self, worker: Any) -> None:
+        """Keep a still-running QThread alive after widget teardown until OS exit."""
+        try:
+            worker.setParent(None)
+        except Exception:
+            pass
+        pool = getattr(YouTubeExportTabWidget, "_detached_yt_workers", None)
+        if pool is None:
+            pool = []
+            YouTubeExportTabWidget._detached_yt_workers = pool
+        if worker not in pool:
+            pool.append(worker)
+        try:
+            worker.finished.connect(
+                lambda w=worker, p=pool: (p.remove(w) if w in p else None, w.deleteLater())
+            )
+        except Exception:
+            pass
+
     def cleanup(self) -> None:
         """Stop scrub timer, background frame worker, and purge temporary thumbnail frame grabs."""
         timer = getattr(self, "_yt_scrub_timer", None)
         if timer is not None and timer.isActive():
             timer.stop()
-        worker = getattr(self, "_yt_frame_worker", None)
-        if worker is not None:
+        workers_to_stop = []
+        active_w = getattr(self, "_yt_frame_worker", None)
+        if active_w is not None:
+            workers_to_stop.append(active_w)
+            self._yt_frame_worker = None
+        retired = getattr(self, "_retired_yt_workers", None)
+        if retired:
+            workers_to_stop.extend(list(retired))
+            retired.clear()
+        for worker in workers_to_stop:
             try:
                 worker.finished_signal.disconnect()
             except Exception:
@@ -518,9 +545,12 @@ class YouTubeExportTabWidget(QWidget):
                 if worker.isRunning():
                     worker.requestInterruption()
                     worker.wait(500)
+                    if worker.isRunning():
+                        self._detach_running_yt_worker(worker)
+                    else:
+                        worker.deleteLater()
             except RuntimeError:
                 pass
-            self._yt_frame_worker = None
         self._cleanup_temp_files()
 
     def closeEvent(self, event: Any) -> None:

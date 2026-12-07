@@ -409,9 +409,12 @@ class DiarizationProcessingMixin:
                 self.diarization_finished(result)
 
             elif kind == "error":
+                self._diarization_error_emitted = True
+                self.cleanup_diarization_process()
                 self.diarization_error(
                     str(message.get("message", "Speaker Detection failed."))
                 )
+                return
 
     def on_diarization_stderr(self):
         """Route the worker's stderr straight to the log, separate from the

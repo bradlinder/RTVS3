@@ -176,6 +176,9 @@ class WordPressExportTabWidget(QWidget):
     def _cleanup_temp_files(self) -> None:
         ...
 
+    def _detach_running_worker(self, worker: Any) -> None:
+        ...
+
     def _stop_bg_worker(self, attr: str, wait_ms: int=...) -> None:
         ...
 

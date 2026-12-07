@@ -211,9 +211,19 @@ def set_project_id3_tags(
                 proj_meta["id3_tags"] = dict(serialized)
             else:
                 proj_meta.pop("id3_tags", None)
-        if hasattr(main_window, "mark_dirty"):
+        if hasattr(main_window, "mark_project_dirty"):
+            try:
+                main_window.mark_project_dirty("ID3 tags updated")
+            except Exception:
+                pass
+        elif hasattr(main_window, "mark_dirty"):
             try:
                 main_window.mark_dirty()
+            except Exception:
+                pass
+        elif hasattr(main_window, "project_dirty"):
+            try:
+                main_window.project_dirty = True
             except Exception:
                 pass
         elif hasattr(main_window, "is_dirty"):

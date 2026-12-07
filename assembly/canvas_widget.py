@@ -2598,11 +2598,24 @@ class StoryBuilderWorkspace(QWidget):
         self._loudness_probe_worker = None
         if w is not None:
             try:
+                try:
+                    w.probe_finished.disconnect()
+                except Exception:
+                    pass
                 w.cancel()
                 if w.isRunning():
                     w.quit()
                     w.wait(500)
-                w.deleteLater()
+                if w.isRunning():
+                    w.setParent(None)
+                    detached = getattr(AssemblyWorkspaceWidget, "_detached_bg_workers", None)
+                    if detached is None:
+                        detached = []
+                        AssemblyWorkspaceWidget._detached_bg_workers = detached
+                    detached.append(w)
+                    w.finished.connect(lambda wk=w, pool=detached: (pool.remove(wk) if wk in pool else None, wk.deleteLater()))
+                else:
+                    w.deleteLater()
             except Exception:
                 pass
 

@@ -709,29 +709,45 @@ class TranslationMixin:
                         if is_media_stale:
                             self.log_activity("[TRANSLATION] Ignored stale translation result after media switch.", mark_dirty=False)
                             continue
+                        if proc is self.translation_process:
+                            self.translation_process = None
+                            self.translation_thread = None
+                            self.translation_worker = None
+                        proc._rtvs_terminal_handled = True
                         try:
                             self._on_translation_finished(msg.get("result", []), msg.get("key", ""))
                         except Exception as exc:
                             self.log_activity(f"[TRANSLATION] Error during processing finished payload: {exc}", mark_dirty=False)
                 elif kind == "cancelled":
                     if not is_media_stale:
+                        if proc is self.translation_process:
+                            self.translation_process = None
+                            self.translation_thread = None
+                            self.translation_worker = None
+                        proc._rtvs_terminal_handled = True
                         self._on_translation_cancelled(msg.get("result", []), msg.get("key", ""))
                 elif kind == "error":
                     proc._rtvs_error_emitted = True
+                    proc._rtvs_terminal_handled = True
                     if not is_media_stale:
+                        if proc is self.translation_process:
+                            self.translation_process = None
+                            self.translation_thread = None
+                            self.translation_worker = None
                         self._on_translation_error(msg.get("message", "Unknown translation error"))
 
         def finished(exit_code, exit_status):
             read_stderr()
-            is_current = (proc is self.translation_process)
-            if is_current:
+            is_current = (proc is self.translation_process) or bool(getattr(proc, "_rtvs_terminal_handled", False))
+            if proc is self.translation_process:
                 read_output(force_flush=True)
             unregister_process(proc)
             stderr = "".join(proc._rtvs_stderr_chunks).strip()
-            if is_current:
+            if proc is self.translation_process:
                 self.translation_process = None
                 self.translation_thread = None
                 self.translation_worker = None
+            if is_current:
                 if proc._rtvs_callback:
                     try:
                         proc._rtvs_callback(exit_code, stderr, proc._rtvs_output)
@@ -953,6 +969,14 @@ class TranslationMixin:
         if self._is_stale_translation_sender():
             return
         self.log_activity(f"[TRANSLATION ERROR] {error_message}")
+        if getattr(self, "batch_active", False):
+            self.pipeline_active = False
+            self.pipeline_queue = []
+            self.pipeline_rerun_confirmed = False
+            self.log_activity(f"[BATCH ERROR] Translation error: {error_message}")
+            if hasattr(self, "_batch_media_error"):
+                self._batch_media_error(error_message)
+            return
         self.set_processing_stage(None)
         self.set_tools_actions_enabled(True)
         if hasattr(self, "cancel_button") and self.cancel_button is not None:

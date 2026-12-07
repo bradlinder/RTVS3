@@ -44,7 +44,7 @@ try:
 except ImportError as e:
     print(f"[BUILD] Warning: Could not import prs_shared ({e}), using fallback values")
     APP_DISPLAY_NAME = "Radio & TV Segmenter"
-    PROJECT_VERSION = "3.12.50-beta"
+    PROJECT_VERSION = "3.12.51-beta"
 except Exception as e:
     print(f"[BUILD] Unexpected error importing prs_shared: {type(e).__name__}: {e}")
     raise
@@ -362,6 +362,21 @@ def main() -> None:
         "--exclude-module", "PySide6.QtMultimediaWidgets",
     ]
 
+    worker_collect_flags = [
+        arg
+        for idx, arg in enumerate(collect_flags)
+        if not (
+            (arg == "--hidden-import" and idx + 1 < len(collect_flags) and any(
+                gui_tok in collect_flags[idx + 1]
+                for gui_tok in ("dialog", "ui_", "editor", "widget", "timeline_painter")
+            ))
+            or (idx > 0 and collect_flags[idx - 1] == "--hidden-import" and any(
+                gui_tok in arg
+                for gui_tok in ("dialog", "ui_", "editor", "widget", "timeline_painter")
+            ))
+        )
+    ]
+
     run([
         "pyinstaller", "--noconfirm", "--onedir", "--console", "--noupx",
         "--log-level", "INFO",
@@ -370,6 +385,7 @@ def main() -> None:
         "--workpath", str(worker_build),
         "--runtime-hook", str(runtime_hook),
         *icon_flags,
+        *worker_collect_flags,
         *worker_exclude_flags,
         str(ROOT / "radio_tv_story_segmenter_worker.py"),
     ])
@@ -392,11 +408,17 @@ def main() -> None:
                 except Exception:
                     pass
 
-    # Ensure worker python source is available for isolated virtual environments (e.g. GPU acceleration)
+    # Ensure worker & terminology python sources are available for isolated virtual environments
     worker_py_src = ROOT / "radio_tv_story_segmenter_worker.py"
     if worker_py_src.exists():
         shutil.copy2(worker_py_src, workers_dir / "radio_tv_story_segmenter_worker.py")
         shutil.copy2(worker_py_src, app_root / "radio_tv_story_segmenter_worker.py")
+    terminology_py_src = ROOT / "terminology.py"
+    if terminology_py_src.exists():
+        shutil.copy2(terminology_py_src, app_root / "terminology.py")
+        bundled_tr_dir = app_root / "plugins" / "translation"
+        if bundled_tr_dir.is_dir():
+            shutil.copy2(terminology_py_src, bundled_tr_dir / "terminology.py")
     shutil.rmtree(worker_dist, ignore_errors=True)
 
     print("\n" + "=" * 70, flush=True)

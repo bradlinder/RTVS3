@@ -224,7 +224,9 @@ class GitHubBatchDownloadWorker(QThread):
             download_url = item.get("download_url") or item.get("fallback_url")
             fallback_addon = bundled_addons.get(plugin_id)
 
-            dest_file = Path(tempfile.gettempdir()) / f"rtvs_download_{plugin_id}_{asset_name}"
+            safe_pid = Path(str(plugin_id)).name.replace("..", "_")
+            safe_asset = Path(str(asset_name)).name.replace("..", "_") or f"{safe_pid}.rtvs-addon"
+            dest_file = Path(tempfile.gettempdir()) / f"rtvs_download_{safe_pid}_{safe_asset}"
             success = False
             last_error = ""
 

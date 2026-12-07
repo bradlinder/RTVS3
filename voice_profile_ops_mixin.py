@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 try:
     from PySide6.QtCore import Qt, QSettings
     from PySide6.QtWidgets import (
+        QApplication,
         QDialog,
         QMessageBox,
         QProgressDialog,
@@ -25,6 +26,7 @@ except ImportError:
     _ensure_pyside6_fallback()
     from PySide6.QtCore import Qt, QSettings
     from PySide6.QtWidgets import (
+        QApplication,
         QDialog,
         QMessageBox,
         QProgressDialog,

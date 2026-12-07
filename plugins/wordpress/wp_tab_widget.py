@@ -788,12 +788,36 @@ class WordPressExportTabWidget(QWidget):
                     pass
             self._temp_preview_files.clear()
 
+    def _detach_running_worker(self, worker: Any) -> None:
+        """Keep a still-running QThread alive after widget teardown until OS exit."""
+        try:
+            worker.setParent(None)
+        except Exception:
+            pass
+        pool = getattr(WordPressExportTabWidget, "_detached_bg_workers", None)
+        if pool is None:
+            pool = []
+            WordPressExportTabWidget._detached_bg_workers = pool
+        if worker not in pool:
+            pool.append(worker)
+        try:
+            worker.finished.connect(
+                lambda w=worker, p=pool: (p.remove(w) if w in p else None, w.deleteLater())
+            )
+        except Exception:
+            pass
+
     def _stop_bg_worker(self, attr: str, wait_ms: int = 500) -> None:
         worker = getattr(self, attr, None)
         if worker is None:
             return
-        try: worker.finished_signal.disconnect()
-        except Exception: pass
+        for sig_name in ("finished_signal", "done_signal"):
+            sig = getattr(worker, sig_name, None)
+            if sig is not None:
+                try:
+                    sig.disconnect()
+                except Exception:
+                    pass
         still_running = False
         try:
             if worker.isRunning():
@@ -801,15 +825,11 @@ class WordPressExportTabWidget(QWidget):
                 if wait_ms > 0:
                     worker.wait(wait_ms)
                 still_running = worker.isRunning()
-        except RuntimeError: pass
+        except RuntimeError:
+            pass
         setattr(self, attr, None)
         if still_running:
-            retired = getattr(self, "_retired_bg_workers", None)
-            if retired is None:
-                retired = []
-                self._retired_bg_workers = retired
-            retired.append(worker)
-            worker.finished.connect(lambda w=worker: retired.remove(w) if w in retired else None)
+            self._detach_running_worker(worker)
 
     def cleanup(self) -> None:
         """Stop timers, background thumbnail/metadata workers, and clean up temp files."""
@@ -818,6 +838,27 @@ class WordPressExportTabWidget(QWidget):
             timer.stop()
         for attr in ("_yt_thumb_worker", "_wp_meta_worker", "_wp_frame_worker"):
             self._stop_bg_worker(attr, wait_ms=500)
+        ep_workers = list(getattr(self, "_wp_ep_workers", []) or [])
+        if hasattr(self, "_wp_ep_workers"):
+            self._wp_ep_workers.clear()
+        for worker in ep_workers:
+            for sig_name in ("finished_signal", "done_signal"):
+                sig = getattr(worker, sig_name, None)
+                if sig is not None:
+                    try:
+                        sig.disconnect()
+                    except Exception:
+                        pass
+            try:
+                if worker.isRunning():
+                    worker.requestInterruption()
+                    worker.wait(250)
+                    if worker.isRunning():
+                        self._detach_running_worker(worker)
+                    else:
+                        worker.deleteLater()
+            except RuntimeError:
+                pass
         try:
             if hasattr(self, "save_all_posts_to_project"): self.save_all_posts_to_project()
         except Exception: pass

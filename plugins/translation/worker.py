@@ -297,7 +297,7 @@ class TranslationWorker(QObject):
                 api_url = f"https://huggingface.co/api/models/{repo}"
                 req = urllib.request.Request(api_url, headers={"User-Agent": "Radio-TV-Story-Segmenter/60-opus-mt"})
                 with urllib.request.urlopen(req, timeout=15) as resp:
-                    api_data = json.loads(resp.read().decode("utf-8"))
+                    api_data = json.loads(resp.read(4 * 1024 * 1024).decode("utf-8"))
                     siblings = [s.get("rfilename", "") for s in api_data.get("siblings", []) if s.get("rfilename")]
                     # Include required configs, tokenizers, and weights while skipping unneeded formats
                     skip_exts = (".tflite", ".msgpack", ".h5", ".npz", ".yml", ".md", ".gitattributes")
@@ -326,27 +326,42 @@ class TranslationWorker(QObject):
 
             total_files = len(target_files)
             downloaded_count = 0
+            staging_root = staging_dir.resolve()
+            optional_files = {
+                "pytorch_model.bin",
+                "model.safetensors",
+                "generation_config.json",
+                "special_tokens_map.json",
+                "added_tokens.json",
+                "vocab.spm",
+                "vocab.json",
+            }
             for idx, fname in enumerate(target_files):
                 if self._cancelled:
                     raise InterruptedError("Model download canceled.")
+                dest_path = (staging_root / fname).resolve()
+                try:
+                    dest_path.relative_to(staging_root)
+                except ValueError:
+                    continue
                 p_start = 5 + int(80 * (idx / total_files))
                 p_end = 5 + int(80 * ((idx + 1) / total_files))
                 try:
                     self._download_file(
                         repo,
                         fname,
-                        staging_dir / fname,
+                        dest_path,
                         p_start,
                         p_end,
                         f"Downloading {fname}",
                     )
                     downloaded_count += 1
-                except Exception as dl_err:
-                    # Optional weights or auxiliary files can be skipped if another weight file exists
-                    if fname in ("pytorch_model.bin", "model.safetensors", "generation_config.json", "special_tokens_map.json", "added_tokens.json", "vocab.spm", "vocab.json"):
+                except InterruptedError:
+                    raise
+                except Exception:
+                    if fname in optional_files:
                         continue
-                    # For critical files, if download fails, log and let verification catch if required
-                    continue
+                    raise
 
             if self._cancelled: raise InterruptedError("Model download canceled.")
             marker = staging_dir / ".complete"

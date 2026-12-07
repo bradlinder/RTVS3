@@ -2,6 +2,16 @@
 
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
+## v3.12.51-beta
+- **Fixed — Crash, Data-Loss & Thread-Teardown Reliability (Audit Wave 1)**:
+  - Fixed a missing import crash during multi-segment voice profile synthesis and fixed project-level ID3 tag edits in Standard View and Story Builder not marking projects as having unsaved changes.
+  - Hardened background worker shutdown in Story Builder loudness probing, WordPress export tabs, and YouTube thumbnail capture so closing windows mid-task never aborts active threads.
+  - Prevented secondary windows (`New Window` / Story Builder handoff) from hijacking the primary window's single-instance file-open listener.
+  - Fixed batch processing state cleanup for speaker detection and translation so completed or failed batch items no longer trigger spurious stop-processing prompts, modal popups, or skipped queue items.
+  - Hardened backup restore so restoring preferences and keyboard shortcuts never wipes shortcuts on errors or overwrites saved window geometry with invalid text.
+- **Fixed — Security & Packaged Build Integrity**:
+  - Removed the insecure TLS fallback in the translation runtime, added path-traversal and cancellation guards for model and plugin downloads, and ensured glossary term protection (`terminology.py`) and AI worker dependencies are bundled cleanly in packaged builds.
+
 ## v3.12.50-beta
 - **Added — Live REAPER Playhead & Script Companion Sync**: Added an optional **Live Playhead Sync (REAPER Companion)** toggle to the Story Builder **REAPER Sync** menu alongside a new bundled deferred ReaScript (`rtvs_reaper_live_playhead.lua`). When enabled, clicking any word in Story Builder jumps REAPER's edit cursor directly to that exact spoken word, and playing or scrubbing in REAPER highlights the matching word and moves the playhead in Story Builder in real time without modifying either project.
 

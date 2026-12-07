@@ -173,8 +173,11 @@ class StoryBuilderExportDialog(QDialog):
             if after != before:
                 p = self.parent()
                 top_win = p.window() if (p is not None and hasattr(p, "window")) else p
-                if top_win is not None and hasattr(top_win, "mark_dirty"):
-                    top_win.mark_dirty()
+                if top_win is not None:
+                    if hasattr(top_win, "mark_project_dirty"):
+                        top_win.mark_project_dirty("Story Builder ID3 tags updated")
+                    elif hasattr(top_win, "mark_dirty"):
+                        top_win.mark_dirty()
         except Exception as exc:
             QMessageBox.critical(self, "ID3 Tag Editor Error", f"Failed to open ID3 Tag Editor:\n\n{exc}")
 
