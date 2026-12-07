@@ -792,6 +792,36 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                     "reaper_unselected_audio_mode",
                     str(reaper_unsel_combo.currentData() or "split"),
                 )
+            reaper_layout_combo = live_widgets.get("reaper_track_layout_combo")
+            if reaper_layout_combo:
+                self.settings_store.setValue(
+                    "reaper_track_layout",
+                    str(reaper_layout_combo.currentData() or "single"),
+                )
+            reaper_rpp_mode_combo = live_widgets.get("reaper_rpp_location_mode_combo")
+            if reaper_rpp_mode_combo:
+                self.settings_store.setValue(
+                    "reaper_rpp_location_mode",
+                    str(reaper_rpp_mode_combo.currentData() or "project_dir"),
+                )
+            reaper_rpp_custom_edit = live_widgets.get("reaper_rpp_custom_dir_edit")
+            if reaper_rpp_custom_edit:
+                self.settings_store.setValue(
+                    "reaper_rpp_custom_dir",
+                    reaper_rpp_custom_edit.text().strip(),
+                )
+            reaper_regions_chk = live_widgets.get("reaper_include_regions_chk")
+            if reaper_regions_chk:
+                self.settings_store.setValue(
+                    "reaper_include_regions",
+                    "true" if reaper_regions_chk.isChecked() else "false",
+                )
+            reaper_story_colors_chk = live_widgets.get("reaper_apply_story_colors_chk")
+            if reaper_story_colors_chk:
+                self.settings_store.setValue(
+                    "reaper_apply_story_colors",
+                    "true" if reaper_story_colors_chk.isChecked() else "false",
+                )
 
             # Save Story Builder preferences
             if "sb_enable_split_delete_chk" in live_widgets:

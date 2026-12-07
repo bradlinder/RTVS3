@@ -70,8 +70,10 @@ class ExportDialogsMixin:
         import sys as _sys
         from reaper_launcher import (
             _read_reaper_export_prefs,
+            build_versioned_rpp_path,
             export_and_launch_in_reaper,
             launch_reaper_with_project,
+            resolve_companion_rpp_path,
         )
 
         if hasattr(self, "flush_pending_transcript_undo"):
@@ -79,6 +81,10 @@ class ExportDialogsMixin:
                 self.flush_pending_transcript_undo()
             except Exception:
                 pass
+
+        prefs = _read_reaper_export_prefs(self)
+        loc_mode = str(prefs.get("rpp_location_mode", "project_dir"))
+        loc_custom = prefs.get("rpp_custom_dir", "")
 
         # Pre-check media availability before showing options dialog
         project_type = str(getattr(self, "project_type", "standard") or "standard").strip().lower()
@@ -93,6 +99,12 @@ class ExportDialogsMixin:
                     "Add at least one audio clip to the Story Builder before sending to REAPER.",
                 )
                 return {"ok": False, "error": "no_audio_clips"}
+            default_rpp = resolve_companion_rpp_path(
+                project_file=getattr(self, "project_file", None),
+                project_title=getattr(proj, "title", "") or "Story_Builder",
+                location_mode=loc_mode,
+                custom_dir=loc_custom,
+            )
         else:
             audio_file = getattr(self, "audio_file", None)
             if not audio_file or not str(audio_file).strip():
@@ -102,19 +114,78 @@ class ExportDialogsMixin:
                     "Open an audio or video file before sending the project to REAPER.",
                 )
                 return {"ok": False, "error": "no_media"}
+            default_rpp = resolve_companion_rpp_path(
+                project_file=getattr(self, "project_file", None),
+                media_file=audio_file,
+                project_title=Path(str(audio_file)).stem,
+                location_mode=loc_mode,
+                custom_dir=loc_custom,
+            )
 
         export_options = None
-        prefs = _read_reaper_export_prefs(self)
         if prefs.get("prompt_before_send", True):
             from reaper_send_dialog import SendToReaperDialog
 
-            dlg = SendToReaperDialog(self, parent=self)
+            dlg = SendToReaperDialog(self, parent=self, default_rpp_path=default_rpp)
             if dlg.exec() != QDialog.DialogCode.Accepted:
                 return {"ok": False, "error": "cancelled"}
             dlg.persist_defaults_if_requested()
             export_options = dlg.get_export_options()
+            chosen_out = str(export_options.get("output_path") or "").strip()
+            if chosen_out:
+                default_rpp = Path(chosen_out)
 
-        res = export_and_launch_in_reaper(self, export_options=export_options)
+        target_output_path = default_rpp
+        if default_rpp.exists():
+            eff_opts = export_options or prefs
+            suggested_mod = ""
+            if str(eff_opts.get("track_layout", "single")) == "per_speaker":
+                suggested_mod = "per_speaker"
+            elif str(eff_opts.get("track_layout", "single")) == "per_story":
+                suggested_mod = "per_story"
+            elif str(eff_opts.get("scope", "full")) == "selected_stories":
+                suggested_mod = "selected"
+            elif str(eff_opts.get("scope", "full")) == "all_stories":
+                suggested_mod = "stories"
+            preview_ver = build_versioned_rpp_path(default_rpp, suggested_mod)
+
+            exist_box = QMessageBox(self)
+            exist_box.setWindowTitle("REAPER Project Already Exists")
+            exist_box.setIcon(QMessageBox.Icon.Question)
+            exist_box.setText(
+                f"'{default_rpp.name}' already exists (and may already be open in REAPER).\n\n"
+                "If it is already open, REAPER keeps the existing tab instead of reloading the same filename.\n"
+                f"Create a new versioned file (such as '{preview_ver.name}') so REAPER opens it in a new tab?"
+            )
+            new_ver_btn = exist_box.addButton("Create New Version...", QMessageBox.ButtonRole.AcceptRole)
+            overwrite_btn = exist_box.addButton("Overwrite Existing", QMessageBox.ButtonRole.DestructiveRole)
+            exist_box.addButton(QMessageBox.StandardButton.Cancel)
+            exist_box.setDefaultButton(new_ver_btn)
+            exist_box.exec()
+            clicked = exist_box.clickedButton()
+            if clicked == new_ver_btn:
+                from PySide6.QtWidgets import QInputDialog
+
+                default_suffix = suggested_mod or preview_ver.stem[len(default_rpp.stem) + 1:]
+                mod_text, ok_mod = QInputDialog.getText(
+                    self,
+                    "New REAPER Project Version",
+                    f"Suffix to append to '{default_rpp.stem}' (leave blank for automatic _v2, _v3...):",
+                    text=default_suffix,
+                )
+                if not ok_mod:
+                    return {"ok": False, "error": "cancelled"}
+                target_output_path = build_versioned_rpp_path(default_rpp, mod_text)
+            elif clicked == overwrite_btn:
+                target_output_path = default_rpp
+            else:
+                return {"ok": False, "error": "cancelled"}
+
+        res = export_and_launch_in_reaper(
+            self,
+            output_path=target_output_path,
+            export_options=export_options,
+        )
         if res.get("ok"):
             rpp_p = res.get("rpp_path")
             msg = f"Sent {rpp_p.name} to REAPER" if rpp_p else "Sent project to REAPER"

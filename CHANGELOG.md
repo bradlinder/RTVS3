@@ -2,6 +2,18 @@
 
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
+## v3.12.56-beta
+- **Improved — Unified "Send to REAPER" Dialog & Story Builder Feature Parity**: Unified **Send to REAPER** across Standard View and Story Builder so **Track layout** (*Single track* / *Separate track per speaker*), **Color items by speaker**, **Take markers**, and **Include transcript text in item notes** (including the `RTVS3_INCLUDE_NOTES 0` auto-sync guard) work identically in both workspaces, while showing **Export scope** and **Non-story audio** only in Standard View.
+- **Improved — Separate "Save as Defaults" & "Don't Ask Again" Controls**: Split **Save these choices as defaults** and **Don't ask again before sending to REAPER** into two independent checkboxes so you can save preferred export settings without hiding the prompt.
+- **Added — Versioned REAPER Project Re-Send Prompt**: When sending a project whose companion `.rpp` file already exists (for example, when it is already open in REAPER and you want to resend with different options), RTVS now offers **Create New Version...** (with an editable suffix pre-filled with a smart modifier like `per_speaker`, `per_story`, `selected`, or `v2`) alongside **Overwrite Existing** so REAPER opens the new version cleanly in a fresh tab.
+- **Added — Companion `.rpp` Save Location Bar & Preferences**: Added a **Save `.rpp` to:** path bar with **Browse...** directly in the **Send to REAPER** dialog plus **Default `.rpp` Save Location** (*Same folder as project / media*, *REAPER subfolder inside project folder*, or *Custom folder...*), **Include story region markers on REAPER ruler**, and **Apply story palette colors when speaker colors are off** toggles in **Preferences → External Audio & Video Editors**.
+- **Improved — Open Scripts Folder Button on REAPER Script Install**: Added an **Open Scripts Folder** button to the REAPER ReaScript installation confirmation dialog so you can open the hidden `REAPER/Scripts/RTVS3` directory directly in your file manager.
+
+## v3.12.55-beta
+- **Added — REAPER Multi-Track Layout Options (Per Story / Per Speaker)**: Added a **Track layout** selector (**Single track**, **Separate track per story / segment**, or **Separate track per speaker**) to **Send to REAPER**, **File → Export & Publish → DAW & Timeline**, and **Preferences → External Audio & Video Editors** so each story or each speaker can be placed on its own named REAPER track for independent mixing.
+- **Fixed — REAPER Item Notes Unchecked Override**: Embedded `RTVS3_INCLUDE_NOTES 0` in exported `.rpp` items and `include_notes` in `latest_transcript_index.json` (honored by `rtvs_reaper_companion.lua`) and forwarded REAPER options from **Export & Publish** so unchecking **Include transcript text in item notes** prevents REAPER auto-sync scripts from backfilling transcript notes.
+- **Fixed — Send to REAPER Dialog Clipping & Permanent Layout Safeguards**: Fixed the cut-off checkbox text and missing `&` in **Data & Metadata** inside **Send to REAPER**, registered `SendToReaperDialog` in the live responsive layout audit at its real default width, and added static AST checks for overly long unwrapped checkboxes and unescaped `QGroupBox` ampersands.
+
 ## v3.12.54-beta
 - **Fixed — Missing Take Markers on Stories 2+ in REAPER Exports**: Fixed `.rpp` take marker (`TKM`) timestamps to use source-media time (`SOFFS + offset`) instead of item-relative time so speaker and sentence take markers appear on every story, not just the first.
 - **Fixed — Missing Post-Story Audio in Full Episode REAPER Exports**: Fixed `Send to REAPER` reading the loaded media duration (`duration`) so non-segment audio after the final story is preserved alongside pre-story and between-story audio.

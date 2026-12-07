@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-07 15:49:26",
+  "generated_at": "2026-12-07 16:10:15",
   "total_files": 252,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 782,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.54-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.56-beta",
       "exports": null,
       "classes": [
         {
@@ -7436,7 +7436,7 @@
     },
     "diagnostics/reaper_sync_tests.py": {
       "path": "diagnostics/reaper_sync_tests.py",
-      "lines": 395,
+      "lines": 455,
       "summary": "diagnostics/reaper_sync_tests.py \u2014 Scoped REAPER Editorial Round-Trip Sync Tests.",
       "exports": null,
       "classes": [
@@ -7444,14 +7444,14 @@
           "name": "DiagnosticReaperSyncTestsMixin",
           "bases": [],
           "start_line": 11,
-          "end_line": 395,
+          "end_line": 455,
           "doc": "Tests for Story Builder <-> REAPER scoped dialogue-only round-trip sync.",
           "methods": [
             {
               "name": "_test_reaper_scoped_editorial_round_trip_sync",
               "sig": "_test_reaper_scoped_editorial_round_trip_sync(self, item)",
               "start_line": 14,
-              "end_line": 395,
+              "end_line": 455,
               "doc": ""
             }
           ]
@@ -8047,7 +8047,7 @@
     },
     "export/dialog.py": {
       "path": "export/dialog.py",
-      "lines": 1793,
+      "lines": 1809,
       "summary": "Unified Export Dialog for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -8057,7 +8057,7 @@
             "QDialog"
           ],
           "start_line": 65,
-          "end_line": 1793,
+          "end_line": 1809,
           "doc": "Unified Export Center supporting Local Files and dynamic plugin destinations.",
           "methods": [
             {
@@ -8113,210 +8113,210 @@
               "name": "_create_timeline_page",
               "sig": "_create_timeline_page(self)",
               "start_line": 870,
-              "end_line": 1081,
+              "end_line": 1091,
               "doc": ""
             },
             {
               "name": "_on_timeline_location_radio_toggled",
               "sig": "_on_timeline_location_radio_toggled(self)",
-              "start_line": 1083,
-              "end_line": 1086,
+              "start_line": 1093,
+              "end_line": 1096,
               "doc": ""
             },
             {
               "name": "_browse_custom_timeline_location",
               "sig": "_browse_custom_timeline_location(self)",
-              "start_line": 1088,
-              "end_line": 1093,
+              "start_line": 1098,
+              "end_line": 1103,
               "doc": ""
             },
             {
               "name": "_toggle_all_sections",
               "sig": "_toggle_all_sections(self)",
-              "start_line": 1095,
-              "end_line": 1109,
+              "start_line": 1105,
+              "end_line": 1119,
               "doc": ""
             },
             {
               "name": "_update_export_button_label",
               "sig": "_update_export_button_label(self)",
-              "start_line": 1111,
-              "end_line": 1136,
+              "start_line": 1121,
+              "end_line": 1146,
               "doc": ""
             },
             {
               "name": "_sync_sidebar_decorations",
               "sig": "_sync_sidebar_decorations(self)",
-              "start_line": 1138,
-              "end_line": 1160,
+              "start_line": 1148,
+              "end_line": 1170,
               "doc": "Mirror destination-specific badges/tooltips (e.g. WordPress) onto checked sidebar rows."
             },
             {
               "name": "_on_dest_changed",
               "sig": "_on_dest_changed(self)",
-              "start_line": 1162,
-              "end_line": 1171,
+              "start_line": 1172,
+              "end_line": 1181,
               "doc": ""
             },
             {
               "name": "is_story_selector_visible",
               "sig": "is_story_selector_visible(self)",
-              "start_line": 1173,
-              "end_line": 1180,
+              "start_line": 1183,
+              "end_line": 1190,
               "doc": "Return True when the Export Dialog's left selected-stories sidebar is active."
             },
             {
               "name": "get_selected_story_indices",
               "sig": "get_selected_story_indices(self)",
-              "start_line": 1182,
-              "end_line": 1186,
+              "start_line": 1192,
+              "end_line": 1196,
               "doc": "Return the currently checked 0-based story indices."
             },
             {
               "name": "is_full_episode_selected",
               "sig": "is_full_episode_selected(self)",
-              "start_line": 1188,
-              "end_line": 1192,
+              "start_line": 1198,
+              "end_line": 1202,
               "doc": "Return True when Full Episode is checked in the Custom Selection sidebar."
             },
             {
               "name": "_sync_story_selector_visibility",
               "sig": "_sync_story_selector_visibility(self)",
-              "start_line": 1194,
-              "end_line": 1202,
+              "start_line": 1204,
+              "end_line": 1212,
               "doc": ""
             },
             {
               "name": "_on_export_full_episode_toggled",
               "sig": "_on_export_full_episode_toggled(self, include_full)",
-              "start_line": 1204,
-              "end_line": 1213,
+              "start_line": 1214,
+              "end_line": 1223,
               "doc": ""
             },
             {
               "name": "_on_export_story_selection_changed",
               "sig": "_on_export_story_selection_changed(self, indices)",
-              "start_line": 1215,
-              "end_line": 1235,
+              "start_line": 1225,
+              "end_line": 1245,
               "doc": ""
             },
             {
               "name": "_on_export_story_activated",
               "sig": "_on_export_story_activated(self, story_idx)",
-              "start_line": 1237,
-              "end_line": 1252,
+              "start_line": 1247,
+              "end_line": 1262,
               "doc": ""
             },
             {
               "name": "_on_scope_changed",
               "sig": "_on_scope_changed(self)",
-              "start_line": 1254,
-              "end_line": 1267,
+              "start_line": 1264,
+              "end_line": 1277,
               "doc": ""
             },
             {
               "name": "_open_id3_editor",
               "sig": "_open_id3_editor(self)",
-              "start_line": 1269,
-              "end_line": 1279,
+              "start_line": 1279,
+              "end_line": 1289,
               "doc": "Open the ID3 Tag Editor for MP3 files."
             },
             {
               "name": "_copy_youtube_chapters",
               "sig": "_copy_youtube_chapters(self)",
-              "start_line": 1281,
-              "end_line": 1297,
+              "start_line": 1291,
+              "end_line": 1307,
               "doc": ""
             },
             {
               "name": "_load_saved_options",
               "sig": "_load_saved_options(self)",
-              "start_line": 1299,
-              "end_line": 1396,
+              "start_line": 1309,
+              "end_line": 1410,
               "doc": ""
             },
             {
               "name": "save_options_to_settings",
               "sig": "save_options_to_settings(self, as_default)",
-              "start_line": 1398,
-              "end_line": 1474,
+              "start_line": 1412,
+              "end_line": 1489,
               "doc": ""
             },
             {
               "name": "_handle_accept",
               "sig": "_handle_accept(self)",
-              "start_line": 1476,
-              "end_line": 1554,
+              "start_line": 1491,
+              "end_line": 1569,
               "doc": ""
             },
             {
               "name": "get_result",
               "sig": "get_result(self)",
-              "start_line": 1556,
-              "end_line": 1674,
+              "start_line": 1571,
+              "end_line": 1690,
               "doc": ""
             },
             {
               "name": "_persist_plugin_draft_states",
               "sig": "_persist_plugin_draft_states(self)",
-              "start_line": 1676,
-              "end_line": 1684,
+              "start_line": 1692,
+              "end_line": 1700,
               "doc": "Persist any unsaved plugin destination edits (such as WordPress post drafts) back to the project."
             },
             {
               "name": "toggle_float_mode",
               "sig": "toggle_float_mode(self, pinned)",
-              "start_line": 1686,
-              "end_line": 1702,
+              "start_line": 1702,
+              "end_line": 1718,
               "doc": "Toggle whether the non-modal floating window stays pinned on top of other windows."
             },
             {
               "name": "set_scope_and_destination",
               "sig": "set_scope_and_destination(self, scope, dest_id)",
-              "start_line": 1704,
-              "end_line": 1715,
+              "start_line": 1720,
+              "end_line": 1731,
               "doc": "Update export scope and active destination tab on an open modeless export window."
             },
             {
               "name": "refresh_from_main_window",
               "sig": "refresh_from_main_window(self)",
-              "start_line": 1717,
-              "end_line": 1740,
+              "start_line": 1733,
+              "end_line": 1756,
               "doc": "Synchronize post items, excerpts, and story lists from the main window without losing draft edits."
             },
             {
               "name": "_toggle_maximize",
               "sig": "_toggle_maximize(self)",
-              "start_line": 1742,
-              "end_line": 1750,
+              "start_line": 1758,
+              "end_line": 1766,
               "doc": ""
             },
             {
               "name": "changeEvent",
               "sig": "changeEvent(self, event)",
-              "start_line": 1752,
-              "end_line": 1763,
+              "start_line": 1768,
+              "end_line": 1779,
               "doc": ""
             },
             {
               "name": "_cleanup_embedded_plugin_tabs",
               "sig": "_cleanup_embedded_plugin_tabs(self)",
-              "start_line": 1765,
-              "end_line": 1783,
+              "start_line": 1781,
+              "end_line": 1799,
               "doc": "Persist draft edits and clean up embedded plugin tabs (timers/workers/temp files)."
             },
             {
               "name": "done",
               "sig": "done(self, r)",
-              "start_line": 1785,
-              "end_line": 1788,
+              "start_line": 1801,
+              "end_line": 1804,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 1790,
-              "end_line": 1793,
+              "start_line": 1806,
+              "end_line": 1809,
               "doc": "Persist draft edits and propagate close to embedded plugin tabs so workers/temp files clean up."
             }
           ]
@@ -8840,7 +8840,7 @@
     },
     "export/timeline.py": {
       "path": "export/timeline.py",
-      "lines": 934,
+      "lines": 987,
       "summary": "Multi-Platform Timeline and DAW Interchange Engine for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [],
@@ -8919,77 +8919,77 @@
           "name": "_build_reaper_track_block",
           "sig": "_build_reaper_track_block(track_name, clips, source_type, media_name_only, main_win, reaper_include_notes, reaper_include_markers, reaper_marker_style, reaper_speaker_colors, precomputed_sentences, embed_clip_ids)",
           "start_line": 270,
-          "end_line": 392,
+          "end_line": 398,
           "doc": "Generate a clean Cockos REAPER <TRACK block with media items, fades, colors, notes, markers, and source offsets."
         },
         {
           "name": "generate_reaper_project",
-          "sig": "generate_reaper_project(stories, media_filename, project_title, apply_fades, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories, main_win, reaper_include_notes, reaper_include_markers, reaper_marker_style, reaper_speaker_colors, use_absolute_media_path, embed_clip_ids)",
-          "start_line": 395,
-          "end_line": 514,
+          "sig": "generate_reaper_project(stories, media_filename, project_title, apply_fades, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories, main_win, reaper_include_notes, reaper_include_markers, reaper_marker_style, reaper_speaker_colors, use_absolute_media_path, embed_clip_ids, reaper_track_layout)",
+          "start_line": 401,
+          "end_line": 567,
           "doc": "Generate a clean, warning-free Cockos REAPER project file (.rpp) with scope-aware tracks, fades, and regions."
         },
         {
           "name": "generate_samplitude_edl",
           "sig": "generate_samplitude_edl(stories, media_filename, project_title, sample_rate, apply_fades, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 517,
-          "end_line": 568,
+          "start_line": 570,
+          "end_line": 621,
           "doc": "Generate a standard Magix Samplitude EDL (v1.5) broadcast edit decision list."
         },
         {
           "name": "generate_fcp7_xml",
           "sig": "generate_fcp7_xml(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 571,
-          "end_line": 663,
+          "start_line": 624,
+          "end_line": 716,
           "doc": "Generate Final Cut Pro 7 XML (xmeml v5) interchange format for Premiere Pro and Audition."
         },
         {
           "name": "generate_fcpxml",
           "sig": "generate_fcpxml(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 670,
-          "end_line": 726,
+          "start_line": 723,
+          "end_line": 779,
           "doc": "Generate Apple Final Cut Pro X XML (.fcpxml) format for FCPX, DaVinci Resolve, and Logic Pro."
         },
         {
           "name": "generate_aaf_interchange",
           "sig": "generate_aaf_interchange(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 729,
-          "end_line": 799,
+          "start_line": 782,
+          "end_line": 852,
           "doc": "Generate Universal AAF XML Interchange format (.aaf) for Avid Media Composer and Pro Tools."
         },
         {
           "name": "generate_hindenburg_session",
           "sig": "generate_hindenburg_session(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, apply_fades, scope, all_stories)",
-          "start_line": 802,
-          "end_line": 879,
+          "start_line": 855,
+          "end_line": 932,
           "doc": "Generate a Hindenburg Broadcast Session (.nhx) for Hindenburg Journalist and Broadcaster."
         },
         {
           "name": "generate_audacity_labels",
           "sig": "generate_audacity_labels(stories, total_duration, unselected_audio_mode, scope, all_stories)",
-          "start_line": 882,
-          "end_line": 895,
+          "start_line": 935,
+          "end_line": 948,
           "doc": "Generate an Audacity Label Track (.txt) import file."
         },
         {
           "name": "generate_cue_sheet",
           "sig": "generate_cue_sheet(stories, media_filename, project_title, total_duration)",
-          "start_line": 898,
-          "end_line": 909,
+          "start_line": 951,
+          "end_line": 962,
           "doc": "Generate a standard Red Book Audio CD CUE sheet (.cue)."
         },
         {
           "name": "generate_daw_marker_csv",
           "sig": "generate_daw_marker_csv(stories, total_duration, unselected_audio_mode, scope, all_stories)",
-          "start_line": 912,
-          "end_line": 934,
+          "start_line": 965,
+          "end_line": 987,
           "doc": "Generate a Universal DAW & NLE Marker List (.csv) format."
         }
       ]
     },
     "export_dialogs.py": {
       "path": "export_dialogs.py",
-      "lines": 605,
+      "lines": 666,
       "summary": "Radio & TV Story Segmenter \u2014 Export Dialogs & Scope Selection Interface.",
       "exports": null,
       "classes": [
@@ -8997,7 +8997,7 @@
           "name": "ExportDialogsMixin",
           "bases": [],
           "start_line": 53,
-          "end_line": 605,
+          "end_line": 666,
           "doc": "Provides dialog launchers, format selectors, and destination routing for MainWindow.",
           "methods": [
             {
@@ -9025,28 +9025,28 @@
               "name": "open_in_reaper",
               "sig": "open_in_reaper(self)",
               "start_line": 68,
-              "end_line": 182,
+              "end_line": 243,
               "doc": "Export a companion .rpp project and send it directly to Cockos REAPER."
             },
             {
               "name": "open_unified_export_dialog",
               "sig": "open_unified_export_dialog(self, initial_scope, initial_dest, modal)",
-              "start_line": 184,
-              "end_line": 285,
+              "start_line": 245,
+              "end_line": 346,
               "doc": "Unified Export Dialog entry point for local file exports, WordPress publishing,"
             },
             {
               "name": "_dispatch_unified_export_result",
               "sig": "_dispatch_unified_export_result(self, result)",
-              "start_line": 287,
-              "end_line": 452,
+              "start_line": 348,
+              "end_line": 513,
               "doc": "Execute the selected export operation after UnifiedExportDialog is accepted."
             },
             {
               "name": "_choose_export_formats",
               "sig": "_choose_export_formats(self, title, allow_media)",
-              "start_line": 454,
-              "end_line": 605,
+              "start_line": 515,
+              "end_line": 666,
               "doc": "Modal dialog to choose formats and transcript options for classic export flows."
             }
           ]
@@ -9275,7 +9275,7 @@
     },
     "export_story_pipeline.py": {
       "path": "export_story_pipeline.py",
-      "lines": 997,
+      "lines": 1003,
       "summary": "Radio & TV Story Segmenter \u2014 Story & Full Episode Export Pipeline.",
       "exports": null,
       "classes": [
@@ -9283,7 +9283,7 @@
           "name": "ExportStoryPipelineMixin",
           "bases": [],
           "start_line": 36,
-          "end_line": 997,
+          "end_line": 1003,
           "doc": "Provides story batch export and full episode export orchestration.",
           "methods": [
             {
@@ -9304,49 +9304,49 @@
               "name": "_export_daw_interchange_files",
               "sig": "_export_daw_interchange_files(self, formats, stories, base, transcripts_out, audio_file, options, default_track, default_scope)",
               "start_line": 354,
-              "end_line": 410,
+              "end_line": 416,
               "doc": ""
             },
             {
               "name": "export_selected_stories",
               "sig": "export_selected_stories(self, custom_formats, custom_base, custom_options, directory, is_custom_location)",
-              "start_line": 412,
-              "end_line": 477,
+              "start_line": 418,
+              "end_line": 483,
               "doc": ""
             },
             {
               "name": "export_all_stories",
               "sig": "export_all_stories(self, custom_formats, custom_base, custom_options, directory, is_custom_location)",
-              "start_line": 479,
-              "end_line": 540,
+              "start_line": 485,
+              "end_line": 546,
               "doc": ""
             },
             {
               "name": "export_full_and_all_stories",
               "sig": "export_full_and_all_stories(self, custom_formats, custom_base, custom_options, directory, is_custom_location, story_indices)",
-              "start_line": 542,
-              "end_line": 635,
+              "start_line": 548,
+              "end_line": 641,
               "doc": ""
             },
             {
               "name": "export_full_episode",
               "sig": "export_full_episode(self, custom_formats, custom_base, custom_options, directory, show_completion, progress_dialog, progress_value, is_custom_location)",
-              "start_line": 637,
-              "end_line": 962,
+              "start_line": 643,
+              "end_line": 968,
               "doc": ""
             },
             {
               "name": "perform_stories_export",
               "sig": "perform_stories_export(self, target_stories, custom_formats, custom_base, custom_options, directory, show_completion, is_custom_location)",
-              "start_line": 964,
-              "end_line": 991,
+              "start_line": 970,
+              "end_line": 997,
               "doc": ""
             },
             {
               "name": "export_youtube_manual_package",
               "sig": "export_youtube_manual_package(self, export_data)",
-              "start_line": 993,
-              "end_line": 997,
+              "start_line": 999,
+              "end_line": 1003,
               "doc": "Render and package zero-auth manual YouTube export (MP4, thumbnail, SRT, metadata .txt)."
             }
           ]
@@ -16132,7 +16132,7 @@
     },
     "preferences_dialog.py": {
       "path": "preferences_dialog.py",
-      "lines": 1014,
+      "lines": 1020,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Modal Dialog.",
       "exports": null,
       "classes": [
@@ -16142,14 +16142,14 @@
             "PreferencesResetMixin"
           ],
           "start_line": 34,
-          "end_line": 1014,
+          "end_line": 1020,
           "doc": "Provides the main open_preferences_dialog method and settings persistence.",
           "methods": [
             {
               "name": "open_preferences_dialog",
               "sig": "open_preferences_dialog(self, initial_category, modal)",
               "start_line": 37,
-              "end_line": 1014,
+              "end_line": 1020,
               "doc": "Open the multi-category Preferences dialog as a non-modal floating inspector."
             }
           ]
@@ -16159,7 +16159,7 @@
     },
     "preferences_reset.py": {
       "path": "preferences_reset.py",
-      "lines": 764,
+      "lines": 769,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Reset & Factory Defaults Engine.",
       "exports": null,
       "classes": [
@@ -16206,21 +16206,21 @@
           "name": "PreferencesResetMixin",
           "bases": [],
           "start_line": 169,
-          "end_line": 764,
+          "end_line": 769,
           "doc": "Provides methods for resetting settings to defaults across all app categories.",
           "methods": [
             {
               "name": "apply_settings_reset",
               "sig": "apply_settings_reset(self, selected_ids, live_widgets)",
               "start_line": 172,
-              "end_line": 753,
+              "end_line": 758,
               "doc": "Apply factory default settings to the requested categories and update live widgets if present."
             },
             {
               "name": "open_restore_system_defaults_dialog",
               "sig": "open_restore_system_defaults_dialog(self)",
-              "start_line": 755,
-              "end_line": 764,
+              "start_line": 760,
+              "end_line": 769,
               "doc": "Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center."
             }
           ]
@@ -16301,7 +16301,7 @@
     },
     "preferences_tab_daw.py": {
       "path": "preferences_tab_daw.py",
-      "lines": 253,
+      "lines": 269,
       "summary": "preferences_tab_daw.py \u2014 External Audio & Video Editors Preferences Tab.",
       "exports": null,
       "classes": [],
@@ -16310,7 +16310,7 @@
           "name": "build_external_editors_tab",
           "sig": "build_external_editors_tab(win, dialog, live_widgets, add_custom_defaults_btn)",
           "start_line": 25,
-          "end_line": 253,
+          "end_line": 269,
           "doc": "Construct the External Audio & Video Editors preferences tab."
         }
       ]
@@ -19366,7 +19366,7 @@
     },
     "reaper_bridge.py": {
       "path": "reaper_bridge.py",
-      "lines": 997,
+      "lines": 1013,
       "summary": "reaper_bridge.py \u2014 REAPER DAW Companion Bridge & Inter-Process Cue Emitter.",
       "exports": null,
       "classes": [],
@@ -19443,72 +19443,72 @@
         },
         {
           "name": "write_reaper_transcript_index",
-          "sig": "write_reaper_transcript_index(main_win, precomputed_sentences)",
+          "sig": "write_reaper_transcript_index(main_win, precomputed_sentences, include_notes)",
           "start_line": 591,
-          "end_line": 648,
+          "end_line": 664,
           "doc": "Emit the formatted project stories and sentence-level transcript index for REAPER companion scripts."
         },
         {
           "name": "write_reaper_sidecar_cue",
           "sig": "write_reaper_sidecar_cue(payload)",
-          "start_line": 651,
-          "end_line": 670,
+          "start_line": 667,
+          "end_line": 686,
           "doc": "Atomically write the cue payload JSON to all IPC sidecar locations."
         },
         {
           "name": "attach_reaper_cue_to_mimedata",
           "sig": "attach_reaper_cue_to_mimedata(mime_data, payload)",
-          "start_line": 673,
-          "end_line": 684,
+          "start_line": 689,
+          "end_line": 700,
           "doc": "Encode cue payload as UTF-8 JSON into QMimeData and write atomic IPC sidecar."
         },
         {
           "name": "get_default_reaper_scripts_dir",
           "sig": "get_default_reaper_scripts_dir()",
-          "start_line": 687,
-          "end_line": 701,
+          "start_line": 703,
+          "end_line": 717,
           "doc": "Return the standard platform-specific default REAPER Scripts/RTVS3 directory."
         },
         {
           "name": "get_bundled_lua_scripts",
           "sig": "get_bundled_lua_scripts()",
-          "start_line": 704,
-          "end_line": 733,
+          "start_line": 720,
+          "end_line": 749,
           "doc": "Find the bundled RTVS3 ReaScript Lua files across source and frozen bundles."
         },
         {
           "name": "install_reaper_scripts_to_resource_path",
           "sig": "install_reaper_scripts_to_resource_path(parent_widget, target_dir)",
-          "start_line": 736,
-          "end_line": 813,
+          "start_line": 752,
+          "end_line": 829,
           "doc": "Copy the RTVS3 ReaScript companion and dock scripts to the REAPER Scripts directory."
         },
         {
           "name": "render_temp_daw_wav_clip",
           "sig": "render_temp_daw_wav_clip(main_win, start_sec, end_sec, title)",
-          "start_line": 816,
-          "end_line": 860,
+          "start_line": 832,
+          "end_line": 876,
           "doc": "Render a temporary uncompressed WAV slice of the selected range for universal DAW clipboard paste."
         },
         {
           "name": "copy_selection_as_daw_wav_clip",
           "sig": "copy_selection_as_daw_wav_clip(main_win, start_sec, end_sec, plain_text, html_text, title, story_obj)",
-          "start_line": 863,
-          "end_line": 920,
+          "start_line": 879,
+          "end_line": 936,
           "doc": "Render a temp WAV audio slice and attach it to the OS file clipboard (CF_HDROP / URLs)"
         },
         {
           "name": "populate_unified_copy_mimedata",
           "sig": "populate_unified_copy_mimedata(main_win, mime_data, start_sec, end_sec, plain_text, title, clip_type, story_obj)",
-          "start_line": 923,
-          "end_line": 983,
+          "start_line": 939,
+          "end_line": 999,
           "doc": "Populates QMimeData with REAPER JSON cue payloads and optional WAV file attachments"
         }
       ]
     },
     "reaper_launcher.py": {
       "path": "reaper_launcher.py",
-      "lines": 518,
+      "lines": 550,
       "summary": "Radio & TV Story Segmenter \u2014 One-Click \"Open in REAPER\" Export & Launch.",
       "exports": null,
       "classes": [],
@@ -19584,38 +19584,45 @@
           "doc": "Resolve the companion ``.rpp`` destination path for One-Click Open in REAPER."
         },
         {
+          "name": "build_versioned_rpp_path",
+          "sig": "build_versioned_rpp_path(rpp_path, modifier)",
+          "start_line": 237,
+          "end_line": 262,
+          "doc": "Return a non-colliding `.rpp` path with a suffix modifier (e.g. `_v2` or `_per_speaker`)."
+        },
+        {
           "name": "launch_reaper_with_project",
           "sig": "launch_reaper_with_project(rpp_path, custom_path, popen_fn, platform_name, env, which_fn, home_dir)",
-          "start_line": 237,
-          "end_line": 272,
+          "start_line": 265,
+          "end_line": 300,
           "doc": "Launch REAPER with ``rpp_path`` using auto-detection or custom executable override."
         },
         {
           "name": "_read_reaper_export_prefs",
           "sig": "_read_reaper_export_prefs(main_win)",
-          "start_line": 275,
-          "end_line": 303,
+          "start_line": 303,
+          "end_line": 334,
           "doc": "Read REAPER preferences safely from ``main_win.settings_store``."
         },
         {
           "name": "export_companion_rpp_for_window",
           "sig": "export_companion_rpp_for_window(main_win, output_path, export_options)",
-          "start_line": 306,
-          "end_line": 453,
+          "start_line": 337,
+          "end_line": 485,
           "doc": "Write a companion ``.rpp`` project for the active Standard View or Story Builder session."
         },
         {
           "name": "export_and_launch_in_reaper",
           "sig": "export_and_launch_in_reaper(main_win, custom_reaper_path, output_path, launch, popen_fn, platform_name, env, which_fn, home_dir, export_options)",
-          "start_line": 456,
-          "end_line": 518,
+          "start_line": 488,
+          "end_line": 550,
           "doc": "Generate the companion ``.rpp`` project and open it directly in REAPER."
         }
       ]
     },
     "reaper_send_dialog.py": {
       "path": "reaper_send_dialog.py",
-      "lines": 177,
+      "lines": 216,
       "summary": "reaper_send_dialog.py \u2014 Compact \"Send to REAPER\" Options Dialog.",
       "exports": null,
       "classes": [
@@ -19624,37 +19631,37 @@
           "bases": [
             "QDialog"
           ],
-          "start_line": 26,
-          "end_line": 177,
+          "start_line": 27,
+          "end_line": 216,
           "doc": "Compact options picker shown before exporting & launching a REAPER companion project.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, main_win, parent)",
-              "start_line": 29,
-              "end_line": 136,
+              "start_line": 30,
+              "end_line": 164,
               "doc": ""
             },
             {
               "name": "_sync_unselected_enabled",
               "sig": "_sync_unselected_enabled(self)",
-              "start_line": 138,
-              "end_line": 142,
+              "start_line": 166,
+              "end_line": 170,
               "doc": ""
             },
             {
               "name": "get_export_options",
               "sig": "get_export_options(self)",
-              "start_line": 144,
-              "end_line": 157,
+              "start_line": 172,
+              "end_line": 191,
               "doc": "Return the selected REAPER export options dict."
             },
             {
               "name": "persist_defaults_if_requested",
               "sig": "persist_defaults_if_requested(self)",
-              "start_line": 159,
-              "end_line": 177,
-              "doc": "Persist chosen options as defaults and disable future prompts if checked."
+              "start_line": 193,
+              "end_line": 216,
+              "doc": "Persist chosen options as defaults and/or disable future prompts as checked."
             }
           ]
         }
@@ -20656,7 +20663,7 @@
     },
     "scripts/layout_audit.py": {
       "path": "scripts/layout_audit.py",
-      "lines": 537,
+      "lines": 562,
       "summary": "Responsive Layout, DPI Scaling & Text-Clipping Audit Engine for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [],
@@ -20707,28 +20714,28 @@
           "name": "_scan_file_static",
           "sig": "_scan_file_static(path, root_dir)",
           "start_line": 99,
-          "end_line": 214,
+          "end_line": 238,
           "doc": ""
         },
         {
           "name": "check_responsive_layout_static",
           "sig": "check_responsive_layout_static(root_dir, strict)",
-          "start_line": 217,
-          "end_line": 234,
+          "start_line": 241,
+          "end_line": 258,
           "doc": "Run static AST scan for brittle fixed-size patterns on dialogs and text-bearing widgets."
         },
         {
           "name": "check_live_responsive_layout_e2e",
           "sig": "check_live_responsive_layout_e2e(root_dir, viewports, scale_factor, lang, strict)",
-          "start_line": 440,
-          "end_line": 488,
+          "start_line": 465,
+          "end_line": 513,
           "doc": "Run an offscreen Qt multi-resolution responsive layout & text-clipping probe."
         },
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 491,
-          "end_line": 533,
+          "start_line": 516,
+          "end_line": 558,
           "doc": ""
         }
       ]
@@ -20898,7 +20905,7 @@
     },
     "scripts/static_wiring_audits.py": {
       "path": "scripts/static_wiring_audits.py",
-      "lines": 229,
+      "lines": 323,
       "summary": "scripts/static_wiring_audits.py - High-signal AST static wiring audits for Tier 1 pre-flight checks.",
       "exports": null,
       "classes": [],
@@ -20937,6 +20944,20 @@
           "start_line": 152,
           "end_line": 229,
           "doc": "Verify every QThread/Worker/QDialog/QMainWindow instantiation matches its __init__ signature."
+        },
+        {
+          "name": "_is_mainwin_expr",
+          "sig": "_is_mainwin_expr(node)",
+          "start_line": 256,
+          "end_line": 266,
+          "doc": ""
+        },
+        {
+          "name": "check_mainwindow_getattr_contracts",
+          "sig": "check_mainwindow_getattr_contracts(root_dir)",
+          "start_line": 269,
+          "end_line": 322,
+          "doc": "Flag `getattr(main_win, '<literal>', ...)` calls referencing attributes never defined on MainWindow/mixins."
         }
       ]
     },
@@ -26549,7 +26570,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 934,
-      "summary": "Radio & TV Segmenter v3.12.54-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.56-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

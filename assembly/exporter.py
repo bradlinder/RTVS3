@@ -319,12 +319,26 @@ def export_assembly_reaper_rpp(
     base_dir: Optional[Path] = None,
     embed_clip_ids: bool = True,
     include_notes: bool = True,
+    color_items: bool = False,
+    include_markers: bool = False,
+    marker_style: str = "speakers",
+    track_layout: str = "per_speaker",
 ) -> Path:
-    """Export a non-destructive multi-track REAPER `.rpp` grouped by speaker (no empty tracks)."""
+    """Export a non-destructive REAPER `.rpp` using the shared `export.rpp_writer` emitter."""
+    from export.rpp_writer import build_rpp_item_lines, build_rpp_track_lines
+    from reaper_bridge import reaper_color_from_hex
+    from speaker_palette import SpeakerColorAssigner
+
+    color_assigner = SpeakerColorAssigner()
+
     out_path = Path(output_path).expanduser().resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     entries = _build_timeline_entries(project, base_dir=base_dir)
     proj_title = _rpp_escape(project.title or f"{STORY_BUILDER_NAME} Sequence")
+    norm_layout = str(track_layout or "per_speaker").strip().lower()
+    if norm_layout not in ("single", "per_speaker"):
+        norm_layout = "per_speaker"
+    norm_mstyle = str(marker_style or "speakers").strip().lower()
 
     lines: List[str] = [
         '<REAPER_PROJECT 0.1 "7.0" 1700000000',
@@ -345,58 +359,89 @@ def export_assembly_reaper_rpp(
             lines.append(f'  MARKER {marker_id} {entry["timeline_start"]:.4f} "{label}" 0 0 1 R')
             marker_id += 1
 
-    # Group audio clips by speaker/track name in first-appearance order (no empty tracks)
+    # Group audio clips either onto one track or per speaker in first-appearance order
     track_groups: Dict[str, List[Dict[str, Any]]] = {}
     for entry in entries:
         clip = entry["clip"]
         if not clip.is_audio:
             continue
-        t_name = _speaker_track_name(clip)
+        t_name = proj_title if norm_layout == "single" else _speaker_track_name(clip)
         track_groups.setdefault(t_name, []).append(entry)
 
     for track_name, group_entries in track_groups.items():
-        lines.append("  <TRACK")
-        lines.append(f'    NAME "{_rpp_escape(track_name)}"')
-        lines.append("    VOLPAN 1 0 -1 -1 1")
+        item_blocks: List[List[str]] = []
         for entry in group_entries:
             clip = entry["clip"]
             src_path = entry["resolved_audio"] or Path(clip.source_audio_abs or clip.source_audio)
             src_str = str(src_path).replace("\\", "/")
-            src_type = _reaper_source_type(src_path)
-            item_name = _rpp_escape(
+            item_name = (
                 f"{clip.speaker}: {clip.text[:45]}" if clip.speaker else clip.text[:50] or src_path.name
             )
-            item_lines: List[str] = [
-                "    <ITEM",
-                f'      POSITION {entry["timeline_start"]:.4f}',
-                f'      LENGTH {entry["duration"]:.4f}',
-                f'      SOFFS {entry["source_in"]:.4f}',
-                f'      NAME "{item_name}"',
-                "      FADEIN 1 0.015 0 1 0 0 0",
-                "      FADEOUT 1 0.015 0 1 0 0 0",
-                f"      <SOURCE {src_type}",
-                f'        FILE "{src_str}"',
-                "      >",
-            ]
-            note_lines: List[str] = []
-            if embed_clip_ids and clip.id:
-                clean_id = str(clip.id).replace("\r", " ").replace("\n", " ").replace("]", "").strip()
-                if clean_id:
-                    note_lines.append(f"[RTVS_CLIP_ID:{clean_id}]")
+            spk_color_val = 0
+            if color_items and clip.speaker:
+                spk_hex = color_assigner.get_hex(clip.speaker)
+                spk_color_val = reaper_color_from_hex(spk_hex)
+
+            take_markers: List[Dict[str, Any]] = []
+            if include_markers and norm_mstyle != "none":
+                if norm_mstyle == "speakers":
+                    take_markers.append({
+                        "rel_offset_sec": 0.0,
+                        "name": clip.speaker or "Speaker",
+                        "color": spk_color_val,
+                    })
+                elif norm_mstyle == "sentences":
+                    clip_words = list(clip.words or [])
+                    if clip_words:
+                        src_in = float(entry["source_in"])
+                        need_marker = True
+                        for w in clip_words:
+                            w_txt = str(w.get("word", "")).strip()
+                            if not w_txt:
+                                continue
+                            if need_marker:
+                                w_start = float(w.get("start", src_in) or src_in)
+                                rel_off = max(0.0, w_start - src_in)
+                                take_markers.append({
+                                    "rel_offset_sec": round(rel_off, 4),
+                                    "name": f"{clip.speaker}: {w_txt}" if clip.speaker else w_txt,
+                                    "color": spk_color_val,
+                                })
+                                need_marker = False
+                            if w_txt.endswith((".", "!", "?")):
+                                need_marker = True
+                    else:
+                        take_markers.append({
+                            "rel_offset_sec": 0.0,
+                            "name": (f"{clip.speaker}: {clip.text[:32]}" if clip.speaker else clip.text[:32]) or "Clip",
+                            "color": spk_color_val,
+                        })
+
+            notes_body = ""
             if include_notes and clip.text:
                 prefix = f"{clip.speaker}: " if clip.speaker else ""
-                for idx_l, raw_line in enumerate(str(clip.text).splitlines()):
-                    clean_line = raw_line.replace("\r", "").strip()
-                    if clean_line:
-                        note_lines.append(f"{prefix}{clean_line}" if idx_l == 0 else clean_line)
-            if note_lines:
-                item_lines.append("      <NOTES")
-                for n_line in note_lines:
-                    item_lines.append(f"        |{n_line}")
-                item_lines.append("      >")
-            item_lines.append("    >")
-            lines.extend(item_lines)
-        lines.append("  >")
+                notes_body = f"{prefix}{clip.text}"
+
+            item_blocks.append(
+                build_rpp_item_lines(
+                    position=float(entry["timeline_start"]),
+                    length=float(entry["duration"]),
+                    source_offset=float(entry["source_in"]),
+                    title=item_name,
+                    source_file=src_str,
+                    source_type=_reaper_source_type(src_path),
+                    fade_in=0.015,
+                    fade_out=0.015,
+                    fade_in_curve=1,
+                    fade_out_curve=1,
+                    color_val=spk_color_val,
+                    take_markers=take_markers,
+                    clip_id=clip.id if embed_clip_ids else "",
+                    notes_text=notes_body,
+                    include_notes=bool(include_notes),
+                )
+            )
+        lines.extend(build_rpp_track_lines(track_name, item_blocks))
 
     lines.append(">")
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")

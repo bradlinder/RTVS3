@@ -519,6 +519,11 @@ class PreferencesResetMixin:
             self.settings_store.setValue("reaper_prompt_before_send", "true")
             self.settings_store.setValue("reaper_default_scope", "full")
             self.settings_store.setValue("reaper_unselected_audio_mode", "split")
+            self.settings_store.setValue("reaper_track_layout", "single")
+            self.settings_store.setValue("reaper_rpp_location_mode", "project_dir")
+            self.settings_store.setValue("reaper_rpp_custom_dir", "")
+            self.settings_store.setValue("reaper_include_regions", "true")
+            self.settings_store.setValue("reaper_apply_story_colors", "true")
             if "reaper_auto_sidecar_chk" in lw and lw["reaper_auto_sidecar_chk"]:
                 lw["reaper_auto_sidecar_chk"].setChecked(True)
             if "reaper_include_notes_chk" in lw and lw["reaper_include_notes_chk"]:
@@ -545,6 +550,20 @@ class PreferencesResetMixin:
                 idx_un = lw["reaper_unselected_audio_mode_combo"].findData("split")
                 if idx_un >= 0:
                     lw["reaper_unselected_audio_mode_combo"].setCurrentIndex(idx_un)
+            if "reaper_track_layout_combo" in lw and lw["reaper_track_layout_combo"]:
+                idx_ly = lw["reaper_track_layout_combo"].findData("single")
+                if idx_ly >= 0:
+                    lw["reaper_track_layout_combo"].setCurrentIndex(idx_ly)
+            if "reaper_rpp_location_mode_combo" in lw and lw["reaper_rpp_location_mode_combo"]:
+                idx_rm = lw["reaper_rpp_location_mode_combo"].findData("project_dir")
+                if idx_rm >= 0:
+                    lw["reaper_rpp_location_mode_combo"].setCurrentIndex(idx_rm)
+            if "reaper_rpp_custom_dir_edit" in lw and lw["reaper_rpp_custom_dir_edit"]:
+                lw["reaper_rpp_custom_dir_edit"].clear()
+            if "reaper_include_regions_chk" in lw and lw["reaper_include_regions_chk"]:
+                lw["reaper_include_regions_chk"].setChecked(True)
+            if "reaper_apply_story_colors_chk" in lw and lw["reaper_apply_story_colors_chk"]:
+                lw["reaper_apply_story_colors_chk"].setChecked(True)
 
         # 8d. Story Builder Editing & Preview
         if "story_builder" in selected_set:

@@ -277,6 +277,7 @@ def _build_reaper_track_block(
     reaper_include_markers: bool = False,
     reaper_marker_style: str = "speakers",
     reaper_speaker_colors: bool = False,
+    reaper_apply_story_colors: bool = True,
     precomputed_sentences: Optional[List[Dict[str, Any]]] = None,
     embed_clip_ids: bool = False,
 ) -> List[str]:
@@ -311,7 +312,7 @@ def _build_reaper_track_block(
         f_out = clip.get("fade_out", 0.0)
         c_in = _reaper_fade_curve_index(clip.get("fade_curve", "linear"))
         c_out = _reaper_fade_curve_index(clip.get("fade_curve", "linear"))
-        color_val = clip.get("color_val", 0)
+        color_val = clip.get("color_val", 0) if reaper_apply_story_colors else 0
 
         clip_data: Dict[str, Any] = {}
         if has_extra_reaper_features and clip.get("is_story", True):
@@ -384,6 +385,12 @@ def _build_reaper_track_block(
             for n_line in note_lines_out:
                 item_lines.append(f'        |{n_line}')
             item_lines.append('      >')
+        if not reaper_include_notes:
+            item_lines.extend([
+                '      <EXT',
+                '        RTVS3_INCLUDE_NOTES 0',
+                '      >',
+            ])
 
         item_lines.append('    >')
         lines.extend(item_lines)
@@ -410,9 +417,15 @@ def generate_reaper_project(
     reaper_speaker_colors: bool = False,
     use_absolute_media_path: bool = False,
     embed_clip_ids: bool = False,
+    reaper_track_layout: str = "single",
+    reaper_include_regions: bool = True,
+    reaper_apply_story_colors: bool = True,
 ) -> str:
     """Generate a clean, warning-free Cockos REAPER project file (.rpp) with scope-aware tracks, fades, and regions."""
     norm_scope = str(scope or "all_stories").lower().strip()
+    norm_layout = str(reaper_track_layout or "single").lower().strip()
+    if norm_layout not in ("single", "per_story", "per_speaker"):
+        norm_layout = "single"
     clean_proj_title = _sanitize_line_token(project_title or "Segmented Project") or "Segmented Project"
     media_path_str = str(media_filename or "audio.wav")
     if use_absolute_media_path and media_filename:
@@ -441,7 +454,7 @@ def generate_reaper_project(
         source_type = "WAVE"
 
     precomputed_sentences = None
-    if (reaper_include_notes or reaper_include_markers or reaper_speaker_colors) and main_win is not None:
+    if (reaper_include_notes or reaper_include_markers or reaper_speaker_colors or norm_layout == "per_speaker") and main_win is not None:
         try:
             from reaper_bridge import _extract_formatted_transcript_sentences
             precomputed_sentences = _extract_formatted_transcript_sentences(main_win)
@@ -466,49 +479,94 @@ def generate_reaper_project(
         "reaper_include_markers": reaper_include_markers,
         "reaper_marker_style": reaper_marker_style,
         "reaper_speaker_colors": reaper_speaker_colors,
+        "reaper_apply_story_colors": reaper_apply_story_colors,
         "precomputed_sentences": precomputed_sentences,
         "embed_clip_ids": embed_clip_ids,
     }
 
+    def _emit_tracks_for_clips(default_track_label: str, clip_list: List[Dict[str, Any]]) -> None:
+        if norm_layout == "per_story":
+            groups: Dict[str, List[Dict[str, Any]]] = {}
+            for c in clip_list:
+                t_lbl = c["title"] if c.get("is_story", True) else "Non-Story Audio"
+                groups.setdefault(t_lbl, []).append(c)
+            for t_lbl, grp in groups.items():
+                lines.extend(_build_reaper_track_block(t_lbl, grp, source_type, media_name_only, **track_extra_kwargs))
+            return
+        if norm_layout == "per_speaker" and precomputed_sentences:
+            spk_groups: Dict[str, List[Dict[str, Any]]] = {}
+            for c in clip_list:
+                if not c.get("is_story", True):
+                    spk_groups.setdefault("Non-Story Audio", []).append(c)
+                    continue
+                cs, ce = float(c["start"]), float(c["end"])
+                in_rng = [s for s in precomputed_sentences if float(s.get("end_sec", 0.0)) > cs and float(s.get("start_sec", 0.0)) < ce]
+                if not in_rng:
+                    spk_groups.setdefault(default_track_label, []).append(c)
+                    continue
+                merged: List[Tuple[str, float, float]] = []
+                for s in in_rng:
+                    spk = str(s.get("speaker") or "Speaker").strip() or "Speaker"
+                    st = max(cs, float(s.get("start_sec", cs)))
+                    en = min(ce, float(s.get("end_sec", ce)))
+                    if en <= st + 0.01:
+                        continue
+                    if merged and merged[-1][0] == spk and st <= merged[-1][2] + 0.75:
+                        merged[-1] = (spk, merged[-1][1], max(merged[-1][2], en))
+                    else:
+                        merged.append((spk, st, en))
+                if not merged:
+                    spk_groups.setdefault(default_track_label, []).append(c)
+                    continue
+                for idx_m, (spk, st, en) in enumerate(merged):
+                    sub = dict(c)
+                    sub["start"], sub["end"], sub["duration"] = st, en, max(0.001, en - st)
+                    sub["title"] = f"{spk} - {c['title']}" if c.get("title") else spk
+                    base_cid = str(c.get("rtvs_clip_id") or f"story_{c.get('story_index', 1)}")
+                    sub["rtvs_clip_id"] = base_cid if idx_m == 0 else f"{base_cid}_spk{idx_m + 1}"
+                    spk_groups.setdefault(spk, []).append(sub)
+            for spk_lbl, grp in spk_groups.items():
+                lines.extend(_build_reaper_track_block(spk_lbl, grp, source_type, media_name_only, **track_extra_kwargs))
+            return
+        lines.extend(_build_reaper_track_block(default_track_label, clip_list, source_type, media_name_only, **track_extra_kwargs))
+
     if norm_scope == "full_and_all_stories":
-        # Two tracks: Track 1 = Full Episode with story splits; Track 2 = Story Cuts
         full_clips = build_timeline_clips(
             stories, total_duration, unselected_audio_mode, apply_fades, scope="full", all_stories=all_stories
         )
-        lines.extend(_build_reaper_track_block("Full Episode (Splits)", full_clips, source_type, media_name_only, **track_extra_kwargs))
+        _emit_tracks_for_clips("Full Episode (Splits)", full_clips)
 
         story_clips = build_timeline_clips(
             stories, total_duration, unselected_audio_mode="exclude", apply_fades=apply_fades, scope="all_stories", all_stories=all_stories
         )
-        lines.extend(_build_reaper_track_block("Story Cuts", story_clips, source_type, media_name_only, **track_extra_kwargs))
+        _emit_tracks_for_clips("Story Cuts", story_clips)
 
     elif norm_scope == "full":
-        # One track: Full Episode with story splits spanning 0:00 to total_duration
         full_clips = build_timeline_clips(
             stories, total_duration, unselected_audio_mode, apply_fades, scope="full", all_stories=all_stories
         )
-        lines.extend(_build_reaper_track_block("Full Episode (Splits)", full_clips, source_type, media_name_only, **track_extra_kwargs))
+        _emit_tracks_for_clips("Full Episode (Splits)", full_clips)
 
     else:
-        # One track: Isolated story clips
         story_clips = build_timeline_clips(
             stories, total_duration, unselected_audio_mode, apply_fades, scope="all_stories", all_stories=all_stories
         )
         t_name = track_name or "Segmented Stories"
-        lines.extend(_build_reaper_track_block(t_name, story_clips, source_type, media_name_only, **track_extra_kwargs))
+        _emit_tracks_for_clips(t_name, story_clips)
 
     # Generate paired color-coded REAPER Regions for each story across the timeline matching RTVS story selection colors
-    stories_for_regions = all_stories if (norm_scope in ("full", "full_and_all_stories") and all_stories) else (stories or [])
-    for i, s in enumerate(stories_for_regions, 1):
-        s_start = _get_story_start(s)
-        s_end = _get_story_end(s, s_start)
-        s_title = str(getattr(s, "title", "") if not isinstance(s, dict) else s.get("title", "")).strip() or f"Story {i}"
-        clean_s_title = _sanitize_line_token(s_title)
-        c_hex = RTVS_STORY_PALETTE[(i - 1) % len(RTVS_STORY_PALETTE)]
-        c_val = reaper_color_from_hex(c_hex)
-        region_guid = f"{{{str(uuid.uuid4()).upper()}}}"
-        lines.append(f'  MARKER {i} {s_start:.6f} "{clean_s_title}" 1 {c_val} 1 B {region_guid} 0')
-        lines.append(f'  MARKER {i} {s_end:.6f} "" 1')
+    if reaper_include_regions:
+        stories_for_regions = all_stories if (norm_scope in ("full", "full_and_all_stories") and all_stories) else (stories or [])
+        for i, s in enumerate(stories_for_regions, 1):
+            s_start = _get_story_start(s)
+            s_end = _get_story_end(s, s_start)
+            s_title = str(getattr(s, "title", "") if not isinstance(s, dict) else s.get("title", "")).strip() or f"Story {i}"
+            clean_s_title = _sanitize_line_token(s_title)
+            c_hex = RTVS_STORY_PALETTE[(i - 1) % len(RTVS_STORY_PALETTE)]
+            c_val = reaper_color_from_hex(c_hex) if reaper_apply_story_colors else 0
+            region_guid = f"{{{str(uuid.uuid4()).upper()}}}"
+            lines.append(f'  MARKER {i} {s_start:.6f} "{clean_s_title}" 1 {c_val} 1 B {region_guid} 0')
+            lines.append(f'  MARKER {i} {s_end:.6f} "" 1')
 
     lines.append('>')  # Close REAPER_PROJECT
     return "\n".join(lines) + "\n"

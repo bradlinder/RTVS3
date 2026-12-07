@@ -1032,10 +1032,20 @@ class UnifiedExportDialog(QDialog):
         self.tl_cb_reaper_speaker_colors.setToolTip("Tint REAPER timeline items and take markers using voice profile colors instead of story track colors.")
         self.tl_cb_reaper_speaker_colors.setChecked(False)
 
+        lay_row = QHBoxLayout()
+        lay_row.addWidget(QLabel("Track Layout:"))
+        self.tl_reaper_track_layout_combo = QComboBox()
+        self.tl_reaper_track_layout_combo.addItem("Single Track", "single")
+        self.tl_reaper_track_layout_combo.addItem("Separate Track per Story / Segment", "per_story")
+        self.tl_reaper_track_layout_combo.addItem("Separate Track per Speaker", "per_speaker")
+        lay_row.addWidget(self.tl_reaper_track_layout_combo)
+        lay_row.addStretch()
+
         self.tl_reaper_section.add_widget(self.tl_cb_reaper_notes)
         self.tl_reaper_section.add_widget(self.tl_cb_reaper_markers)
         self.tl_reaper_section.add_layout(mk_row)
         self.tl_reaper_section.add_widget(self.tl_cb_reaper_speaker_colors)
+        self.tl_reaper_section.add_layout(lay_row)
 
         self.tl_cb_rpp.toggled.connect(self.tl_reaper_section.setEnabled)
         self.tl_reaper_section.setEnabled(self.tl_cb_rpp.isChecked())
@@ -1385,6 +1395,10 @@ class UnifiedExportDialog(QDialog):
             self.tl_reaper_marker_style_combo.setCurrentIndex(idx_mk_style)
         self.tl_reaper_marker_style_combo.setEnabled(self.tl_cb_reaper_markers.isChecked())
         self.tl_cb_reaper_speaker_colors.setChecked(str(settings.value("export_opt_tl_reaper_speaker_colors", "false")).lower() in {"1", "true", "yes"})
+        tl_lay = str(settings.value("export_opt_tl_reaper_track_layout", "single") or "single").lower().strip()
+        idx_lay = self.tl_reaper_track_layout_combo.findData(tl_lay)
+        if idx_lay >= 0:
+            self.tl_reaper_track_layout_combo.setCurrentIndex(idx_lay)
         self.tl_reaper_section.setEnabled(self.tl_cb_rpp.isChecked())
 
         use_tl_custom = str(settings.value("export_opt_tl_custom_loc_enabled", "false")).lower() in {"1", "true", "yes"}
@@ -1447,6 +1461,7 @@ class UnifiedExportDialog(QDialog):
         settings.setValue("export_opt_tl_reaper_include_markers", self.tl_cb_reaper_markers.isChecked())
         settings.setValue("export_opt_tl_reaper_marker_style", self.tl_reaper_marker_style_combo.currentData())
         settings.setValue("export_opt_tl_reaper_speaker_colors", self.tl_cb_reaper_speaker_colors.isChecked())
+        settings.setValue("export_opt_tl_reaper_track_layout", self.tl_reaper_track_layout_combo.currentData())
         settings.setValue("export_opt_tl_custom_loc_enabled", self.tl_loc_radio_custom.isChecked())
         tl_custom_dir = self.tl_custom_path_edit.text().strip()
         if tl_custom_dir:
@@ -1642,6 +1657,7 @@ class UnifiedExportDialog(QDialog):
                 "reaper_include_markers": self.tl_cb_reaper_markers.isChecked(),
                 "reaper_marker_style": self.tl_reaper_marker_style_combo.currentData() or "speakers",
                 "reaper_speaker_colors": self.tl_cb_reaper_speaker_colors.isChecked(),
+                "reaper_track_layout": self.tl_reaper_track_layout_combo.currentData() or "single",
             }
             base = safe_filename(self.tl_filename_edit.text().strip() or "timeline_export")
             export_dir = None

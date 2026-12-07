@@ -388,6 +388,12 @@ class ExportStoryPipelineMixin:
                     effective_stories, media_name, base,
                     apply_fades=apply_fades, sample_rate=s_rate, total_duration=tot_dur,
                     unselected_audio_mode=unselected_mode, track_name=trk_name, scope=scp, all_stories=all_st,
+                    main_win=self,
+                    reaper_include_notes=bool(options.get("reaper_include_notes", False)),
+                    reaper_include_markers=bool(options.get("reaper_include_markers", False)),
+                    reaper_marker_style=str(options.get("reaper_marker_style", "speakers") or "speakers"),
+                    reaper_speaker_colors=bool(options.get("reaper_speaker_colors", False)),
+                    reaper_track_layout=str(options.get("reaper_track_layout", "single") or "single"),
                 ))
         if formats.get("edl"):
             with open(transcripts_out / f"{base}.edl", "w", encoding="utf-8") as f:

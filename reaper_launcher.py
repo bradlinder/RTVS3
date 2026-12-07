@@ -215,23 +215,65 @@ def resolve_companion_rpp_path(
     media_file: Any = None,
     project_title: str = "",
     fallback_dir: Optional[Path] = None,
+    location_mode: str = "project_dir",
+    custom_dir: Optional[Any] = None,
 ) -> Path:
-    """Resolve the companion ``.rpp`` destination path for One-Click Open in REAPER."""
+    """Resolve the companion ``.rpp`` destination path respecting user save-location preferences."""
+    mode = str(location_mode or "project_dir").strip().lower()
+    if mode not in ("project_dir", "reaper_subfolder", "custom_dir"):
+        mode = "project_dir"
+
     proj_p = _clean_user_path(project_file)
+    media_p = _clean_user_path(media_file)
+
     if proj_p is not None and str(proj_p).strip():
         stem = safe_filename(proj_p.stem) or "project"
-        return proj_p.parent / f"{stem}_reaper.rpp"
-
-    media_p = _clean_user_path(media_file)
-    if media_p is not None and str(media_p).strip():
+        base_dir = proj_p.parent
+    elif media_p is not None and str(media_p).strip() and media_p.parent.exists():
         stem = safe_filename(media_p.stem) or "episode"
-        if media_p.parent.exists():
-            return media_p.parent / f"{stem}_reaper.rpp"
+        base_dir = media_p.parent
+    else:
+        base_dir = Path(fallback_dir) if fallback_dir is not None else (Path(tempfile.gettempdir()) / "RTVS3_REAPER")
+        stem = safe_filename(project_title or "story_project") or "story_project"
 
-    base_dir = Path(fallback_dir) if fallback_dir is not None else (Path(tempfile.gettempdir()) / "RTVS3_REAPER")
-    base_dir.mkdir(parents=True, exist_ok=True)
-    stem = safe_filename(project_title or "story_project") or "story_project"
+    if mode == "custom_dir":
+        c_dir = _clean_user_path(custom_dir)
+        if c_dir is not None and str(c_dir).strip():
+            return c_dir / f"{stem}_reaper.rpp"
+    elif mode == "reaper_subfolder":
+        return base_dir / "REAPER" / f"{stem}_reaper.rpp"
+
+    if proj_p is None and (media_p is None or not media_p.parent.exists()):
+        base_dir.mkdir(parents=True, exist_ok=True)
     return base_dir / f"{stem}_reaper.rpp"
+
+
+def build_versioned_rpp_path(rpp_path: Path, modifier: str = "") -> Path:
+    """Return a non-colliding `.rpp` path with a suffix modifier (e.g. `_v2` or `_per_speaker`)."""
+    base = Path(rpp_path)
+    parent = base.parent
+    stem = base.stem
+    suffix = base.suffix or ".rpp"
+
+    raw_mod = str(modifier or "").strip()
+    clean_mod = safe_filename(raw_mod).strip(" _-") if raw_mod else ""
+    if clean_mod:
+        cand = parent / f"{stem}_{clean_mod}{suffix}"
+        if not cand.exists():
+            return cand
+        idx = 2
+        while True:
+            cand_n = parent / f"{stem}_{clean_mod}_{idx}{suffix}"
+            if not cand_n.exists():
+                return cand_n
+            idx += 1
+
+    idx = 2
+    while True:
+        cand = parent / f"{stem}_v{idx}{suffix}"
+        if not cand.exists():
+            return cand
+        idx += 1
 
 
 def launch_reaper_with_project(
@@ -282,6 +324,11 @@ def _read_reaper_export_prefs(main_win: Any) -> Dict[str, Any]:
         "prompt_before_send": True,
         "scope": "full",
         "unselected_audio_mode": "split",
+        "track_layout": "single",
+        "rpp_location_mode": "project_dir",
+        "rpp_custom_dir": "",
+        "include_regions": True,
+        "apply_story_colors": True,
     }
     settings = getattr(main_win, "settings_store", None)
     if settings is None or not hasattr(settings, "value"):
@@ -298,6 +345,13 @@ def _read_reaper_export_prefs(main_win: Any) -> Dict[str, Any]:
         prefs["scope"] = raw_scope if raw_scope in ("full", "all_stories", "selected_stories") else "full"
         raw_unselected = str(settings.value("reaper_unselected_audio_mode", "split") or "split").strip().lower()
         prefs["unselected_audio_mode"] = raw_unselected if raw_unselected in ("split", "muted") else "split"
+        raw_layout = str(settings.value("reaper_track_layout", "single") or "single").strip().lower()
+        prefs["track_layout"] = raw_layout if raw_layout in ("single", "per_story", "per_speaker") else "single"
+        raw_loc_mode = str(settings.value("reaper_rpp_location_mode", "project_dir") or "project_dir").strip().lower()
+        prefs["rpp_location_mode"] = raw_loc_mode if raw_loc_mode in ("project_dir", "reaper_subfolder", "custom_dir") else "project_dir"
+        prefs["rpp_custom_dir"] = str(settings.value("reaper_rpp_custom_dir", "") or "").strip()
+        prefs["include_regions"] = str(settings.value("reaper_include_regions", "true")).strip().lower() == "true"
+        prefs["apply_story_colors"] = str(settings.value("reaper_apply_story_colors", "true")).strip().lower() == "true"
     except Exception:
         pass
     return prefs
@@ -315,7 +369,16 @@ def export_companion_rpp_for_window(
     """
     prefs = _read_reaper_export_prefs(main_win)
     if isinstance(export_options, Mapping):
-        for key in ("include_notes", "color_items", "marker_style", "scope", "unselected_audio_mode"):
+        for key in (
+            "include_notes",
+            "color_items",
+            "marker_style",
+            "scope",
+            "unselected_audio_mode",
+            "track_layout",
+            "include_regions",
+            "apply_story_colors",
+        ):
             if key in export_options and export_options[key] is not None:
                 prefs[key] = export_options[key]
     project_type = str(getattr(main_win, "project_type", "standard") or "standard").strip().lower()
@@ -332,17 +395,26 @@ def export_companion_rpp_for_window(
         rpp_path = Path(output_path) if output_path is not None else resolve_companion_rpp_path(
             project_file=getattr(main_win, "project_file", None),
             project_title=getattr(project, "title", "") or "Story_Builder",
+            location_mode=str(prefs.get("rpp_location_mode", "project_dir")),
+            custom_dir=prefs.get("rpp_custom_dir", ""),
         )
         rpp_path.parent.mkdir(parents=True, exist_ok=True)
         from assembly.exporter import export_assembly_reaper_rpp
 
         try:
+            marker_style_sb = str(prefs.get("marker_style", "speakers") or "speakers").strip().lower()
+            raw_sb_layout = str(prefs.get("track_layout", "per_speaker") or "per_speaker").strip().lower()
+            sb_layout = "single" if raw_sb_layout == "single" else "per_speaker"
             written_path = export_assembly_reaper_rpp(
                 project,
                 rpp_path,
                 base_dir=getattr(ws, "_project_base_dir", None),
                 embed_clip_ids=True,
                 include_notes=bool(prefs["include_notes"]),
+                color_items=bool(prefs.get("color_items", True)),
+                include_markers=(marker_style_sb != "none"),
+                marker_style=marker_style_sb,
+                track_layout=sb_layout,
             )
         except Exception as exc:
             return False, f"Failed to generate REAPER project: {exc}", None
@@ -425,12 +497,17 @@ def export_companion_rpp_for_window(
         reaper_speaker_colors=bool(prefs["color_items"]),
         use_absolute_media_path=True,
         embed_clip_ids=True,
+        reaper_track_layout=str(prefs.get("track_layout", "single") or "single"),
+        reaper_include_regions=bool(prefs.get("include_regions", True)),
+        reaper_apply_story_colors=bool(prefs.get("apply_story_colors", True)),
     )
 
     rpp_path = Path(output_path) if output_path is not None else resolve_companion_rpp_path(
         project_file=getattr(main_win, "project_file", None),
         media_file=audio_file,
         project_title=Path(str(audio_file)).stem,
+        location_mode=str(prefs.get("rpp_location_mode", "project_dir")),
+        custom_dir=prefs.get("rpp_custom_dir", ""),
     )
     rpp_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = rpp_path.with_suffix(".rpp.tmp")
@@ -446,7 +523,7 @@ def export_companion_rpp_for_window(
     # Best-effort transcript index sync so REAPER companion Lua scripts stay in sync
     try:
         from reaper_bridge import write_reaper_transcript_index
-        write_reaper_transcript_index(main_win)
+        write_reaper_transcript_index(main_win, include_notes=bool(prefs["include_notes"]))
     except Exception:
         pass
 

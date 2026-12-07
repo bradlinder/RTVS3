@@ -588,7 +588,11 @@ def get_reaper_index_paths() -> List[Path]:
     return paths
 
 
-def write_reaper_transcript_index(main_win: Any, precomputed_sentences: Optional[List[Dict[str, Any]]] = None) -> List[Path]:
+def write_reaper_transcript_index(
+    main_win: Any,
+    precomputed_sentences: Optional[List[Dict[str, Any]]] = None,
+    include_notes: Optional[bool] = None,
+) -> List[Path]:
     """Emit the formatted project stories and sentence-level transcript index for REAPER companion scripts."""
     if main_win is None:
         return []
@@ -621,11 +625,23 @@ def write_reaper_transcript_index(main_win: Any, precomputed_sentences: Optional
         else _extract_formatted_transcript_sentences(main_win)
     )
 
+    eff_include_notes = include_notes
+    if eff_include_notes is None:
+        settings = getattr(main_win, "settings_store", None)
+        if settings is not None and hasattr(settings, "value"):
+            try:
+                eff_include_notes = str(settings.value("reaper_include_notes", "true")).strip().lower() == "true"
+            except Exception:
+                eff_include_notes = True
+        else:
+            eff_include_notes = True
+
     index_payload = {
         "schema_version": "1.0",
         "timestamp_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "source_media_path": source_media,
         "project_path": project_path,
+        "include_notes": bool(eff_include_notes),
         "stories": stories_out,
         "segments": formatted_sentences,
         "sentences": formatted_sentences,
@@ -805,8 +821,19 @@ def install_reaper_scripts_to_resource_path(
     )
     if parent_widget is not None:
         try:
+            from PySide6.QtCore import QUrl
+            from PySide6.QtGui import QDesktopServices
             from PySide6.QtWidgets import QMessageBox
-            QMessageBox.information(parent_widget, "REAPER Scripts Installed", summary)
+
+            box = QMessageBox(parent_widget)
+            box.setWindowTitle("REAPER Scripts Installed")
+            box.setIcon(QMessageBox.Icon.Information)
+            box.setText(summary)
+            open_btn = box.addButton("Open Scripts Folder", QMessageBox.ButtonRole.ActionRole)
+            box.addButton(QMessageBox.StandardButton.Ok)
+            box.exec()
+            if box.clickedButton() == open_btn:
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(dest_dir)))
         except Exception:
             pass
 

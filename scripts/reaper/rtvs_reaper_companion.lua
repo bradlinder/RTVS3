@@ -1050,9 +1050,16 @@ function RTVS3.sync_trimmed_or_split_items(index_data, force_all)
                         end
                     end
 
-                    -- 3. Item Notes: respect include_notes flag AND preserve user manual note edits
+                    -- 3. Item Notes: respect include_notes flag (item P_EXT or index default) AND preserve user manual note edits
                     local _, include_notes_str = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_INCLUDE_NOTES", "", false)
-                    local item_include_notes = (include_notes_str ~= "0")
+                    local item_include_notes
+                    if include_notes_str == "0" then
+                        item_include_notes = false
+                    elseif include_notes_str == "1" then
+                        item_include_notes = true
+                    else
+                        item_include_notes = (index_data.include_notes ~= false)
+                    end
                     if item_include_notes then
                         local _, cur_notes = reaper.GetSetMediaItemInfo_String(item, "P_NOTES", "", false)
                         local _, last_notes_fp = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_LAST_NOTES", "", false)

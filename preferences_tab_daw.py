@@ -188,6 +188,81 @@ def build_external_editors_tab(
     reaper_layout.addLayout(send_defaults_row)
     live_widgets["reaper_unselected_audio_mode_combo"] = unsel_combo
 
+    layout_row = QHBoxLayout()
+    layout_lbl = QLabel("Default Track Layout:")
+    layout_combo = QComboBox()
+    layout_combo.addItem("Single Track", "single")
+    layout_combo.addItem("Separate Track per Story / Segment", "per_story")
+    layout_combo.addItem("Separate Track per Speaker", "per_speaker")
+    cur_lay = str(win.settings_store.value("reaper_track_layout", "single") or "single").strip().lower()
+    idx_ly = layout_combo.findData(cur_lay)
+    if idx_ly >= 0:
+        layout_combo.setCurrentIndex(idx_ly)
+    layout_row.addWidget(layout_lbl)
+    layout_row.addWidget(layout_combo)
+    layout_row.addStretch()
+    reaper_layout.addLayout(layout_row)
+    live_widgets["reaper_track_layout_combo"] = layout_combo
+
+    rpp_loc_row = QHBoxLayout()
+    rpp_loc_lbl = QLabel("Default .rpp Save Location:")
+    rpp_loc_combo = QComboBox()
+    rpp_loc_combo.addItem("Same folder as project / media", "project_dir")
+    rpp_loc_combo.addItem("REAPER subfolder inside project folder", "reaper_subfolder")
+    rpp_loc_combo.addItem("Custom folder...", "custom_dir")
+    cur_rpp_mode = str(win.settings_store.value("reaper_rpp_location_mode", "project_dir") or "project_dir").strip().lower()
+    idx_rm = rpp_loc_combo.findData(cur_rpp_mode)
+    if idx_rm >= 0:
+        rpp_loc_combo.setCurrentIndex(idx_rm)
+    rpp_loc_row.addWidget(rpp_loc_lbl)
+    rpp_loc_row.addWidget(rpp_loc_combo)
+    rpp_loc_row.addStretch()
+    reaper_layout.addLayout(rpp_loc_row)
+    live_widgets["reaper_rpp_location_mode_combo"] = rpp_loc_combo
+
+    rpp_custom_row = QHBoxLayout()
+    rpp_custom_lbl = QLabel("Custom .rpp Folder:")
+    rpp_custom_edit = QLineEdit()
+    rpp_custom_edit.setPlaceholderText("Select a folder when using 'Custom folder...' above")
+    rpp_custom_edit.setText(str(win.settings_store.value("reaper_rpp_custom_dir", "") or "").strip())
+    browse_rpp_dir_btn = QPushButton("Browse...")
+
+    def _on_browse_rpp_custom_dir():
+        start_dir = rpp_custom_edit.text().strip() or str(Path.home())
+        chosen = QFileDialog.getExistingDirectory(dialog, "Select Default REAPER .rpp Folder", start_dir)
+        if chosen:
+            rpp_custom_edit.setText(chosen)
+
+    browse_rpp_dir_btn.clicked.connect(_on_browse_rpp_custom_dir)
+
+    def _sync_rpp_custom_enabled():
+        is_custom = str(rpp_loc_combo.currentData() or "project_dir") == "custom_dir"
+        rpp_custom_edit.setEnabled(is_custom)
+        browse_rpp_dir_btn.setEnabled(is_custom)
+
+    rpp_loc_combo.currentIndexChanged.connect(_sync_rpp_custom_enabled)
+    _sync_rpp_custom_enabled()
+
+    rpp_custom_row.addWidget(rpp_custom_lbl)
+    rpp_custom_row.addWidget(rpp_custom_edit, 1)
+    rpp_custom_row.addWidget(browse_rpp_dir_btn)
+    reaper_layout.addLayout(rpp_custom_row)
+    live_widgets["reaper_rpp_custom_dir_edit"] = rpp_custom_edit
+
+    rpp_regions_chk = QCheckBox("Include story region markers on REAPER ruler")
+    rpp_regions_val = win.settings_store.value("reaper_include_regions", "true")
+    rpp_regions_chk.setChecked(str(rpp_regions_val).strip().lower() in ("1", "true", "yes"))
+    rpp_regions_chk.setToolTip("Add color-coded story title regions along the top timeline ruler in exported .rpp projects.")
+    reaper_layout.addWidget(rpp_regions_chk)
+    live_widgets["reaper_include_regions_chk"] = rpp_regions_chk
+
+    rpp_story_colors_chk = QCheckBox("Apply story palette colors when speaker colors are off")
+    rpp_story_colors_val = win.settings_store.value("reaper_apply_story_colors", "true")
+    rpp_story_colors_chk.setChecked(str(rpp_story_colors_val).strip().lower() in ("1", "true", "yes"))
+    rpp_story_colors_chk.setToolTip("Tint story items and regions using RTVS story colors when 'Color items by speaker' is unchecked.")
+    reaper_layout.addWidget(rpp_story_colors_chk)
+    live_widgets["reaper_apply_story_colors_chk"] = rpp_story_colors_chk
+
     install_btn_row = QHBoxLayout()
     install_reaper_btn = QPushButton("Install REAPER Companion Scripts...")
     install_reaper_btn.setToolTip("Copy rtvs_reaper_companion.lua, rtvs_reaper_auto_sync.lua, and dock scripts into your REAPER Scripts directory.")

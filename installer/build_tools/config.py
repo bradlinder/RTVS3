@@ -144,6 +144,7 @@ HIDDEN_IMPORTS = [
     "embedded_guides",
     "reaper_launcher",
     "reaper_send_dialog",
+    "export.rpp_writer",
     "assembly.reaper_sync",
     "ui_i18n",
     "ui_responsive",

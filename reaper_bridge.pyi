@@ -42,7 +42,7 @@ def build_reaper_cue_payload(main_win: Any, start_sec: float, end_sec: float, pl
 def get_reaper_index_paths() -> List[Path]:
     ...
 
-def write_reaper_transcript_index(main_win: Any, precomputed_sentences: Optional[List[Dict[str, Any]]]=...) -> List[Path]:
+def write_reaper_transcript_index(main_win: Any, precomputed_sentences: Optional[List[Dict[str, Any]]]=..., include_notes: Optional[bool]=...) -> List[Path]:
     ...
 
 def write_reaper_sidecar_cue(payload: Dict[str, Any]) -> List[Path]:

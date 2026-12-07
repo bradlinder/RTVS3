@@ -211,6 +211,30 @@ def _scan_file_static(path: Path, root_dir: Path) -> List[Dict[str, Any]]:
                                 "detail": f"{owner}.setMaximumWidth({int(first_num)}) on {w_cls}({w_txt!r}) may squash text at 125–150% DPI",
                             })
 
+            # 3. Long unwrapped QCheckBox/QRadioButton labels & unescaped single '&' in QGroupBox titles
+            if isinstance(sub, ast.Call):
+                call_cls = _call_class_name(sub)
+                if call_cls in ("QCheckBox", "QRadioButton") and sub.args:
+                    lbl_txt = _const_str(sub.args[0])
+                    if lbl_txt and len(lbl_txt) > 88:
+                        findings.append({
+                            "file": rel,
+                            "line": getattr(sub, "lineno", 0),
+                            "kind": "long_unwrapped_checkbox",
+                            "severity": "P1",
+                            "detail": f"{call_cls} label is {len(lbl_txt)} chars (Qt checkboxes do not wrap); shorten label and use a word-wrapped QLabel hint",
+                        })
+                elif call_cls == "QGroupBox" and sub.args:
+                    gb_txt = _const_str(sub.args[0])
+                    if gb_txt and " & " in gb_txt:
+                        findings.append({
+                            "file": rel,
+                            "line": getattr(sub, "lineno", 0),
+                            "kind": "unescaped_groupbox_ampersand",
+                            "severity": "P1",
+                            "detail": f"QGroupBox({gb_txt!r}) has unescaped ' & ' (renders as blank space in Qt; use ' && ')",
+                        })
+
     return findings
 
 
@@ -405,6 +429,7 @@ dialog_specs = [
     ("ModelCleanupDialog", "model_cleanup_dialog", "ModelCleanupDialog"),
     ("UnifiedExportDialog", "export.dialog", "UnifiedExportDialog"),
     ("UserGuideDialog", "user_guide_dialog", "UserGuideDialog"),
+    ("SendToReaperDialog", "reaper_send_dialog", "SendToReaperDialog"),
 ]
 for label, mod_name, cls_name in dialog_specs:
     try:
@@ -423,7 +448,7 @@ for label, mod_name, cls_name in dialog_specs:
                 "widget": label,
                 "detail": f"Dialog sizeHint height {sh.height()}px > 680px without a QScrollArea",
             })
-        dlg.resize(min(max(dlg.width(), 640), 1200), min(max(dlg.height(), 480), 680))
+        dlg.resize(min(dlg.width(), 1200), min(dlg.height(), 680))
         app.processEvents()
         _audit_widget_tree(dlg, label, f"1280x720@{SCALE_LABEL}x")
         dlg.close()

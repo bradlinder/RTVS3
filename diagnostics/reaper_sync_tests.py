@@ -391,5 +391,128 @@ class DiagnosticReaperSyncTestsMixin:
             if "Story 2" not in sel_txt or "Story 1" in sel_txt:
                 raise AssertionError("selected_stories scope should include only Story 2")
 
+            # Verify include_notes=False omits transcript text and writes RTVS3_INCLUDE_NOTES 0
+            rpp_nonotes = tmp_dir / "no_notes.rpp"
+            ok_nn, _m, _p = export_companion_rpp_for_window(
+                _MockReaperWin(),
+                output_path=rpp_nonotes,
+                export_options={"include_notes": False, "scope": "all_stories"},
+            )
+            if not ok_nn:
+                raise AssertionError("include_notes=False export failed")
+            nn_txt = rpp_nonotes.read_text(encoding="utf-8")
+            if "Opening segment." in nn_txt or "Second story intro." in nn_txt:
+                raise AssertionError("Transcript text leaked into .rpp when include_notes=False")
+            if "RTVS3_INCLUDE_NOTES 0" not in nn_txt:
+                raise AssertionError("Missing RTVS3_INCLUDE_NOTES 0 marker when include_notes=False")
+
+            # Verify per_story and per_speaker track layouts emit separate named tracks
+            rpp_per_story = tmp_dir / "per_story.rpp"
+            ok_ps, _m, _p = export_companion_rpp_for_window(
+                _MockReaperWin(),
+                output_path=rpp_per_story,
+                export_options={"scope": "all_stories", "track_layout": "per_story"},
+            )
+            if not ok_ps:
+                raise AssertionError("per_story track_layout export failed")
+            ps_txt = rpp_per_story.read_text(encoding="utf-8")
+            if 'NAME "Story 1"' not in ps_txt or 'NAME "Story 2"' not in ps_txt:
+                raise AssertionError("per_story track_layout did not create separate Story 1 / Story 2 tracks")
+
+            rpp_per_spk = tmp_dir / "per_speaker.rpp"
+            ok_pk, _m, _p = export_companion_rpp_for_window(
+                _MockReaperWin(),
+                output_path=rpp_per_spk,
+                export_options={"scope": "all_stories", "track_layout": "per_speaker"},
+            )
+            if not ok_pk:
+                raise AssertionError("per_speaker track_layout export failed")
+            pk_txt = rpp_per_spk.read_text(encoding="utf-8")
+            if 'NAME "Host"' not in pk_txt or 'NAME "Guest"' not in pk_txt:
+                raise AssertionError("per_speaker track_layout did not create separate Host / Guest tracks")
+
+            # Verify build_versioned_rpp_path handles modifiers and auto-incrementing cleanly
+            from reaper_launcher import build_versioned_rpp_path
+
+            base_rpp = tmp_dir / "ep_reaper.rpp"
+            base_rpp.write_text("<REAPER_PROJECT>\n", encoding="utf-8")
+            v2_p = build_versioned_rpp_path(base_rpp)
+            if v2_p.name != "ep_reaper_v2.rpp":
+                raise AssertionError(f"Expected ep_reaper_v2.rpp, got {v2_p.name}")
+            v2_p.write_text("<REAPER_PROJECT>\n", encoding="utf-8")
+            v3_p = build_versioned_rpp_path(base_rpp)
+            if v3_p.name != "ep_reaper_v3.rpp":
+                raise AssertionError(f"Expected ep_reaper_v3.rpp, got {v3_p.name}")
+            mod_p = build_versioned_rpp_path(base_rpp, "per_speaker")
+            if mod_p.name != "ep_reaper_per_speaker.rpp":
+                raise AssertionError(f"Expected ep_reaper_per_speaker.rpp, got {mod_p.name}")
+            mod_p.write_text("<REAPER_PROJECT>\n", encoding="utf-8")
+            mod2_p = build_versioned_rpp_path(base_rpp, "per_speaker")
+            if mod2_p.name != "ep_reaper_per_speaker_2.rpp":
+                raise AssertionError(f"Expected ep_reaper_per_speaker_2.rpp, got {mod2_p.name}")
+
+            # Verify Story Builder REAPER export parity (colors, TKM source offsets, single/per_speaker, include_notes=False)
+            from assembly.exporter import export_assembly_reaper_rpp
+
+            sb_rpp_out = tmp_dir / "sb_parity.rpp"
+            export_assembly_reaper_rpp(
+                project,
+                sb_rpp_out,
+                base_dir=tmp_dir,
+                embed_clip_ids=True,
+                include_notes=False,
+                color_items=True,
+                include_markers=True,
+                marker_style="speakers",
+                track_layout="single",
+            )
+            sb_txt = sb_rpp_out.read_text(encoding="utf-8")
+            if "COLOR " not in sb_txt:
+                raise AssertionError("Story Builder .rpp missing speaker COLOR when color_items=True")
+            if "TKM 20.000000" not in sb_txt:
+                raise AssertionError("Story Builder .rpp missing source-time TKM marker for clip_b (start=20.0s)")
+            if "RTVS3_INCLUDE_NOTES 0" not in sb_txt:
+                raise AssertionError("Story Builder .rpp missing RTVS3_INCLUDE_NOTES 0 when include_notes=False")
+            if sb_txt.count("<TRACK ") != 1:
+                raise AssertionError(f"Expected 1 track for track_layout='single', got {sb_txt.count('<TRACK ')}")
+
+            # Verify resolve_companion_rpp_path supports reaper_subfolder and custom_dir modes
+            from reaper_launcher import resolve_companion_rpp_path
+
+            sub_p = resolve_companion_rpp_path(
+                project_file=tmp_dir / "ep.rtvs",
+                location_mode="reaper_subfolder",
+            )
+            if sub_p.parent.name != "REAPER" or sub_p.name != "ep_reaper.rpp":
+                raise AssertionError(f"Unexpected reaper_subfolder path: {sub_p}")
+            custom_dir = tmp_dir / "custom_reaper"
+            cust_p = resolve_companion_rpp_path(
+                project_file=tmp_dir / "ep.rtvs",
+                location_mode="custom_dir",
+                custom_dir=custom_dir,
+            )
+            if cust_p.parent != custom_dir or cust_p.name != "ep_reaper.rpp":
+                raise AssertionError(f"Unexpected custom_dir path: {cust_p}")
+
+            # Verify include_regions=False and apply_story_colors=False suppress regions and item COLOR
+            rpp_min = tmp_dir / "minimal.rpp"
+            ok_min, _m, _p = export_companion_rpp_for_window(
+                _MockReaperWin(),
+                output_path=rpp_min,
+                export_options={
+                    "scope": "all_stories",
+                    "color_items": False,
+                    "include_regions": False,
+                    "apply_story_colors": False,
+                },
+            )
+            if not ok_min:
+                raise AssertionError("minimal REAPER export failed")
+            min_txt = rpp_min.read_text(encoding="utf-8")
+            if "MARKER " in min_txt:
+                raise AssertionError("Ruler region markers leaked when include_regions=False")
+            if "COLOR " in min_txt:
+                raise AssertionError("Item COLOR leaked when color_items=False and apply_story_colors=False")
+
         item.status = "PASS"
         item.message = "REAPER scoped editorial round-trip sync, TKM source offsets, tail audio & live playhead mirroring verified"

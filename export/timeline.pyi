@@ -42,7 +42,7 @@ def build_timeline_clips(stories: list, total_duration: float=..., unselected_au
 def _build_reaper_track_block(track_name: str, clips: List[Dict[str, Any]], source_type: str, media_name_only: str, main_win: Any=..., reaper_include_notes: bool=..., reaper_include_markers: bool=..., reaper_marker_style: str=..., reaper_speaker_colors: bool=..., precomputed_sentences: Optional[List[Dict[str, Any]]]=..., embed_clip_ids: bool=...) -> List[str]:
     ...
 
-def generate_reaper_project(stories: list, media_filename: str=..., project_title: str=..., apply_fades: bool=..., sample_rate: int=..., total_duration: float=..., unselected_audio_mode: str=..., track_name: str=..., scope: str=..., all_stories: Optional[list]=..., main_win: Any=..., reaper_include_notes: bool=..., reaper_include_markers: bool=..., reaper_marker_style: str=..., reaper_speaker_colors: bool=..., use_absolute_media_path: bool=..., embed_clip_ids: bool=...) -> str:
+def generate_reaper_project(stories: list, media_filename: str=..., project_title: str=..., apply_fades: bool=..., sample_rate: int=..., total_duration: float=..., unselected_audio_mode: str=..., track_name: str=..., scope: str=..., all_stories: Optional[list]=..., main_win: Any=..., reaper_include_notes: bool=..., reaper_include_markers: bool=..., reaper_marker_style: str=..., reaper_speaker_colors: bool=..., use_absolute_media_path: bool=..., embed_clip_ids: bool=..., reaper_track_layout: str=...) -> str:
     ...
 
 def generate_samplitude_edl(stories: list, media_filename: str=..., project_title: str=..., sample_rate: int=..., apply_fades: bool=..., total_duration: float=..., unselected_audio_mode: str=..., track_name: str=..., scope: str=..., all_stories: Optional[list]=...) -> str:
