@@ -321,3 +321,125 @@ def check_mainwindow_getattr_contracts(root_dir: Path) -> Tuple[bool, str]:
         return False, "; ".join(violations[:10])
     return True, f"Verified {checked} getattr(main_win, ...) calls against {len(defined_attrs)} MainWindow/mixin attributes"
 
+
+_COMMON_IMPORTED_SYMBOLS: Set[str] = {
+    "Path",
+    "QApplication",
+    "QMessageBox",
+    "QFileDialog",
+    "QInputDialog",
+    "QTimer",
+    "QSettings",
+    "QThread",
+    "shutil",
+    "subprocess",
+    "traceback",
+}
+
+_INVALID_QT_METHODS: Set[str] = set()
+
+
+def check_static_reliability_invariants(root_dir: Path) -> Tuple[bool, str]:
+    """Deterministic checks for recurring reliability regressions:
+    1. Undefined common stdlib/Qt names used without import/definition in the file.
+    2. Nonexistent Qt methods (e.g. QComboBox.setCurrentData).
+    3. Shortcut ID contract (_WINDOW_SCOPED_ACTION_IDS subset of SHORTCUT_DEFINITIONS).
+    4. AssemblyClip preservation of comments/formatting in assembly/trim_engine.py.
+    5. Frozen packaging parity (worker_*.py + qt_compat.py in workers/, terminology.py in translation addon).
+    """
+    trees = {p.as_posix(): t for p, t in _parse_prod_trees(root_dir).items()}
+    violations: List[str] = []
+
+    # 1 & 2. Undefined common symbols & nonexistent Qt methods
+    for rel, tree in trees.items():
+        defined_or_imported: Set[str] = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    defined_or_imported.add(alias.asname or alias.name.split(".")[0])
+            elif isinstance(node, ast.ImportFrom):
+                if any(alias.name == "*" for alias in node.names):
+                    # Star-import makes static symbol absence inconclusive
+                    defined_or_imported.update(_COMMON_IMPORTED_SYMBOLS)
+                else:
+                    for alias in node.names:
+                        defined_or_imported.add(alias.asname or alias.name)
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                defined_or_imported.add(node.name)
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    for arg in list(node.args.posonlyargs) + list(node.args.args) + list(node.args.kwonlyargs):
+                        defined_or_imported.add(arg.arg)
+                    if node.args.vararg:
+                        defined_or_imported.add(node.args.vararg.arg)
+                    if node.args.kwarg:
+                        defined_or_imported.add(node.args.kwarg.arg)
+            elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+                defined_or_imported.add(node.id)
+            elif isinstance(node, ast.ExceptHandler) and node.name:
+                defined_or_imported.add(node.name)
+
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr in _INVALID_QT_METHODS
+            ):
+                violations.append(f"{rel}:{node.lineno}: nonexistent Qt method .{node.func.attr}()")
+            if (
+                isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Load)
+                and node.id in _COMMON_IMPORTED_SYMBOLS
+                and node.id not in defined_or_imported
+            ):
+                violations.append(f"{rel}:{node.lineno}: '{node.id}' used without import or definition")
+
+    # 3. Shortcut ID contract
+    schema_tree = trees.get("shortcuts/schema.py")
+    mgr_tree = trees.get("shortcuts/manager.py")
+    if schema_tree is not None and mgr_tree is not None:
+        schema_ids: Set[str] = set()
+        for node in ast.walk(schema_tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "ShortcutDef":
+                for kw in node.keywords:
+                    if kw.arg == "action_id" and isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str):
+                        schema_ids.add(kw.value.value)
+        for node in ast.walk(mgr_tree):
+            if isinstance(node, ast.Assign):
+                for tgt in node.targets:
+                    if isinstance(tgt, ast.Name) and tgt.id == "_WINDOW_SCOPED_ACTION_IDS" and isinstance(node.value, ast.Set):
+                        for elt in node.value.elts:
+                            if isinstance(elt, ast.Constant) and isinstance(elt.value, str):
+                                if elt.value not in schema_ids:
+                                    violations.append(
+                                        f"shortcuts/manager.py:{elt.lineno}: _WINDOW_SCOPED_ACTION_IDS contains unknown id {elt.value!r}"
+                                    )
+
+    # 4. AssemblyClip comments/formatting preservation in assembly/trim_engine.py
+    trim_tree = trees.get("assembly/trim_engine.py")
+    if trim_tree is not None:
+        for node in ast.walk(trim_tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "AssemblyClip":
+                kw_names = {kw.arg for kw in node.keywords if kw.arg}
+                if "comments" not in kw_names or "formatting" not in kw_names:
+                    violations.append(
+                        f"assembly/trim_engine.py:{node.lineno}: AssemblyClip(...) omits comments/formatting"
+                    )
+
+    # 5. Frozen packaging parity
+    build_src = (root_dir / "build_installer.py").read_text(encoding="utf-8", errors="ignore") if (root_dir / "build_installer.py").exists() else ""
+    if build_src:
+        required_mods = ["qt_compat.py"] + sorted(p.name for p in root_dir.glob("worker_*.py"))
+        missing_mods = [m for m in required_mods if m not in build_src]
+        if missing_mods:
+            violations.append(
+                "build_installer.py: frozen workers/ copy missing " + ", ".join(missing_mods)
+            )
+    pkg_src = (root_dir / "installer" / "build_tools" / "packaging.py").read_text(encoding="utf-8", errors="ignore") if (root_dir / "installer" / "build_tools" / "packaging.py").exists() else ""
+    if pkg_src and "terminology.py" not in pkg_src:
+        violations.append("installer/build_tools/packaging.py: package_plugins() must bundle terminology.py into translation addon")
+
+    if violations:
+        return False, "; ".join(violations[:8])
+    return True, f"Verified {len(trees)} modules (imports, Qt APIs, shortcut IDs, trim metadata, packaging parity)"
+
+

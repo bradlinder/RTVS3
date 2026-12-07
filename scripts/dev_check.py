@@ -818,6 +818,13 @@ def check_worker_dialog_signatures(root_dir: Path = ROOT_DIR) -> Tuple[bool, str
     return check_worker_and_dialog_call_signatures(root_dir)
 
 
+def check_reliability_invariants(root_dir: Path = ROOT_DIR) -> Tuple[bool, str]:
+    """Verify undefined common imports, invalid Qt APIs, shortcut IDs, trim metadata, and packaging parity."""
+    from scripts.static_wiring_audits import check_static_reliability_invariants
+
+    return check_static_reliability_invariants(root_dir)
+
+
 def check_regression_tests() -> Tuple[bool, str]:
     """Executes change-aware Tier 2 diagnostic test suite."""
     cmd = [sys.executable, str(ROOT_DIR / "test_runner.py"), "--quiet"]
@@ -849,9 +856,10 @@ def main() -> None:
         ("11. Async Cleanup & Import Hygiene", check_async_and_import_hygiene),
         ("12. QSettings Key Parity Audit", check_qsettings_parity),
         ("13. Worker & Dialog Call-Signature Audit", check_worker_dialog_signatures),
-        ("14. Live Qt E2E Shortcuts, Handoff & Models", check_live_shortcut_and_handoff_e2e),
-        ("15. Responsive Layout & Clipping Audit", check_responsive_layout_audit),
-        ("16. Change-Aware Regression Tests", check_regression_tests),
+        ("14. Static Reliability Invariants", check_reliability_invariants),
+        ("15. Live Qt E2E Shortcuts, Handoff & Models", check_live_shortcut_and_handoff_e2e),
+        ("16. Responsive Layout & Clipping Audit", check_responsive_layout_audit),
+        ("17. Change-Aware Regression Tests", check_regression_tests),
     ]
 
     all_passed = True

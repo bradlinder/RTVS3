@@ -190,4 +190,16 @@ Launch all 6 `research` subagents **in parallel in a single turn** (`invoke_suba
 ## Stage 4 — Report & Approval Gate
 
 1. Present a concise, prioritized report (or save a full audit report artifact if >15 findings) with clickable `file:///d:/rtvs3/...#L...` links, concrete user impact, and a proposed remediation plan.
-2. **Stop and wait for user approval** before editing any files.
+2. **One bug per row:** Never bundle multiple distinct defects into a single table row so no sub-item can be silently dropped during remediation.
+3. **Stop and wait for user approval** before editing any files.
+
+---
+
+## Stage 5 — Whole-Class Remediation & Closure Gate (After Approval)
+
+When implementing approved fixes, enforce these rules so fixes are complete rather than partial:
+
+1. **Whole-Class Sibling Sweep:** Before closing any finding, grep/inspect the entire file and sibling entrypoints for every occurrence of the same bug class (e.g., *every* `self._entries` access in `remote_media_cache.py`, *every* `AssemblyClip(...)` constructor in `assembly/trim_engine.py`, *both* `build_installer.py` and `installer/build_tools/packaging.py` for bundled files) and fix all of them together.
+2. **No Silent `except Exception: pass` on New Guards:** Never wrap newly added post-download, contract, or rollback verification logic in a silent `except Exception: pass` that can mask typos or signature mismatches.
+3. **Targeted Regression Test Per Fix:** Every P0/P1 fix must include a focused unit/offscreen test exercising the exact failing code path (not just compiling the file).
+4. **Promote Recurring Bug Classes to `scripts/static_wiring_audits.py`:** If a defect class can be caught deterministically via AST (missing imports, nonexistent Qt methods, shortcut ID mismatches, packaging parity, `getattr(main_win, ...)` contracts), add it to `check_static_reliability_invariants()` in `scripts/static_wiring_audits.py` so `scripts/dev_check.py` blocks regressions in <1s.
