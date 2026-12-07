@@ -144,6 +144,7 @@ HIDDEN_IMPORTS = [
     "embedded_guides",
     "reaper_launcher",
     "ui_i18n",
+    "ui_responsive",
     "plugins.manager",
     "requests",
     "cryptography",

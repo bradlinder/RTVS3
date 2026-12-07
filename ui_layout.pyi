@@ -11,6 +11,7 @@ from PySide6.QtCore import Qt, QUrl, QTimer, QSize
 from PySide6.QtGui import QAction, QActionGroup, QIcon, QKeySequence, QTextCursor, QShortcut
 from PySide6.QtWidgets import QApplication, QComboBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QMenu, QMenuBar, QMessageBox, QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStackedWidget, QStatusBar, QTextEdit, QToolButton, QVBoxLayout, QWidget
 from prs_shared import CommentsPanel, FindReplaceDialog, InteractiveTranscriptEdit, StoryListWidget, TimelineWidget, ffmpeg_path, ffprobe_path, format_time, platform_seq, safe_filename
+from ui_responsive import FlowLayout, NARROW_WINDOW_BREAKPOINT_PX
 from core_utils import make_dialog_maximizable
 from ui_menus import PersistentMenu, UiMenusMixin
 from ui_dialog_launchers import UiDialogLaunchersMixin
@@ -18,6 +19,12 @@ from ui_dialog_launchers import UiDialogLaunchersMixin
 class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
 
     def build_ui(self):
+        ...
+
+    def _apply_responsive_window_layout(self, width: Optional[int]=...) -> None:
+        ...
+
+    def resizeEvent(self, event) -> None:
         ...
 
     def filter_transcript_search(self, target: str):

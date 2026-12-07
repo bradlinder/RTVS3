@@ -108,6 +108,7 @@ from .streaming_player import (
     compute_play_around_edit_window,
 )
 from comment_widgets import CommentEditorDialog, CommentsPanel
+from ui_responsive import FlowLayout
 from .script_formatting import (
     HIGHLIGHT_PALETTE,
     VALID_HIGHLIGHT_COLORS,
@@ -234,11 +235,11 @@ class StoryBuilderWorkspace(QWidget):
         root_layout.setSpacing(6)
 
         # 1. Top Document Header Bar
-        header_row = QHBoxLayout()
-        header_row.setSpacing(6)
+        header_row = FlowLayout(margin=0, h_spacing=6, v_spacing=4)
 
         title_lbl = QLabel(f"{STORY_BUILDER_NAME}:", self)
         self.title_input = QLineEdit(self)
+        self.title_input.setMinimumWidth(140)
         self.title_input.setPlaceholderText("Untitled Story")
         self.title_input.textEdited.connect(self._on_title_edited)
         try:
@@ -279,7 +280,7 @@ class StoryBuilderWorkspace(QWidget):
         self.open_reaper_btn.clicked.connect(self.open_in_reaper)
 
         header_row.addWidget(title_lbl)
-        header_row.addWidget(self.title_input, 1)
+        header_row.addWidget(self.title_input)
         header_row.addWidget(self.runtime_label)
         header_row.addWidget(self.undo_btn)
         header_row.addWidget(self.redo_btn)
@@ -297,9 +298,7 @@ class StoryBuilderWorkspace(QWidget):
         preview_vbox = QVBoxLayout(preview_frame)
         preview_vbox.setContentsMargins(8, 4, 8, 4)
         preview_vbox.setSpacing(3)
-        preview_row = QHBoxLayout()
-        preview_row.setContentsMargins(0, 0, 0, 0)
-        preview_row.setSpacing(6)
+        preview_row = FlowLayout(margin=0, h_spacing=6, v_spacing=4)
 
         self.preview_play_btn = QPushButton("Play Preview", preview_frame)
         self.preview_play_btn.setEnabled(False)
@@ -355,19 +354,16 @@ class StoryBuilderWorkspace(QWidget):
         preview_row.addWidget(self.audition_edit_btn)
         preview_row.addWidget(QLabel("Speed:", preview_frame))
         preview_row.addWidget(self.speed_combo)
-        preview_row.addStretch(1)
         preview_row.addWidget(self.preview_time_label)
         preview_vbox.addLayout(preview_row)
 
-        preview_status_row = QHBoxLayout()
-        preview_status_row.setContentsMargins(0, 0, 0, 0)
-        preview_status_row.setSpacing(6)
+        preview_status_row = FlowLayout(margin=0, h_spacing=6, v_spacing=4)
         preview_status_row.addWidget(self.split_clip_btn)
         preview_status_row.addWidget(self.delete_clip_btn)
         preview_status_row.addWidget(self.cut_selection_btn)
         preview_status_row.addWidget(self.audio_polish_btn)
         preview_status_row.addWidget(self.preview_loading_bar)
-        preview_status_row.addWidget(self.preview_status_label, 1)
+        preview_status_row.addWidget(self.preview_status_label)
         preview_vbox.addLayout(preview_status_row)
         root_layout.addWidget(preview_frame)
 
@@ -389,9 +385,7 @@ class StoryBuilderWorkspace(QWidget):
         ctx_vbox = QVBoxLayout(self.context_bar)
         ctx_vbox.setContentsMargins(8, 4, 8, 4)
         ctx_vbox.setSpacing(3)
-        ctx_row = QHBoxLayout()
-        ctx_row.setContentsMargins(0, 0, 0, 0)
-        ctx_row.setSpacing(6)
+        ctx_row = FlowLayout(margin=0, h_spacing=6, v_spacing=4)
 
         self.ctx_status_label = QLabel("Narration / Script (Plain Text)", self.context_bar)
         self.ctx_status_label.setWordWrap(True)
@@ -438,7 +432,7 @@ class StoryBuilderWorkspace(QWidget):
         self.ctx_open_source_btn.setEnabled(False)
         self.ctx_open_source_btn.clicked.connect(self._on_ctx_open_source)
 
-        ctx_row.addWidget(self.ctx_status_label, 1)
+        ctx_row.addWidget(self.ctx_status_label)
         ctx_row.addWidget(QLabel("Role:", self.context_bar))
         ctx_row.addWidget(self.ctx_role_combo)
         ctx_row.addWidget(QLabel("Speaker:", self.context_bar))
@@ -450,14 +444,11 @@ class StoryBuilderWorkspace(QWidget):
         ctx_row.addWidget(self.ctx_rename_spk_btn)
         ctx_vbox.addLayout(ctx_row)
 
-        ctx_row2 = QHBoxLayout()
-        ctx_row2.setContentsMargins(0, 0, 0, 0)
-        ctx_row2.setSpacing(6)
+        ctx_row2 = FlowLayout(margin=0, h_spacing=6, v_spacing=4)
         ctx_row2.addWidget(QLabel("In:", self.context_bar))
         ctx_row2.addWidget(self.ctx_pad_in_spin)
         ctx_row2.addWidget(QLabel("Out:", self.context_bar))
         ctx_row2.addWidget(self.ctx_pad_out_spin)
-        ctx_row2.addStretch(1)
         ctx_row2.addWidget(self.ctx_play_clip_btn)
         ctx_row2.addWidget(self.ctx_trim_btn)
         ctx_row2.addWidget(self.ctx_open_source_btn)
@@ -498,9 +489,7 @@ class StoryBuilderWorkspace(QWidget):
         script_pane_layout.setContentsMargins(0, 0, 0, 0)
         script_pane_layout.setSpacing(4)
 
-        script_search_row = QHBoxLayout()
-        script_search_row.setContentsMargins(0, 0, 0, 0)
-        script_search_row.setSpacing(6)
+        script_search_row = FlowLayout(margin=0, h_spacing=6, v_spacing=4)
 
         self.find_input = QLineEdit(self.script_pane)
         self.find_input.setPlaceholderText("Search script... (Ctrl+F)")
@@ -633,7 +622,6 @@ class StoryBuilderWorkspace(QWidget):
         script_search_row.addWidget(self.find_prev_btn)
         script_search_row.addWidget(self.find_next_btn)
         script_search_row.addWidget(self.find_count_label)
-        script_search_row.addStretch(1)
         script_search_row.addWidget(self.fmt_bold_btn)
         script_search_row.addWidget(self.fmt_italic_btn)
         script_search_row.addWidget(self.fmt_underline_btn)

@@ -51,6 +51,7 @@ from prs_shared import (
     platform_seq,
     safe_filename,
 )
+from ui_responsive import FlowLayout, NARROW_WINDOW_BREAKPOINT_PX
 
 
 from core_utils import make_dialog_maximizable
@@ -101,8 +102,7 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         controls_panel_layout.setContentsMargins(0, 0, 0, 0)
         controls_panel_layout.setSpacing(4)
 
-        controls_row = QHBoxLayout()
-        controls_row.setSpacing(8)
+        controls_row = FlowLayout(margin=0, h_spacing=8, v_spacing=4)
 
         self.play_button = QPushButton("Play", self)
         self.play_button.setObjectName("play_button")
@@ -132,16 +132,14 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
 
         self.time_label = QLabel("00:00:00 / 00:00:00", self)
         self.time_label.setObjectName("time_label")
-        self.time_label.setMinimumWidth(260)
+        self.time_label.setMinimumWidth(200)
         self.time_label.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Preferred)
         controls_row.addWidget(self.time_label)
 
         self.speaker_status = QLabel("Speaker detection has not been run.", self)
         self.speaker_status.setWordWrap(True)
         self.speaker_status.setStyleSheet("color: #888888; font-size: 11px;")
-        controls_row.addWidget(self.speaker_status, 1)
-
-        controls_row.addStretch()
+        controls_row.addWidget(self.speaker_status)
 
         self.save_state_label = QLabel("", self)
         self.save_state_label.setStyleSheet("color: #888888; font-size: 11px;")
@@ -233,11 +231,11 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         left_layout.setContentsMargins(0, 0, 0, 0)
         left_layout.setSpacing(6)
 
-        search_bar = QHBoxLayout()
-        search_bar.setSpacing(6)
+        search_bar = FlowLayout(margin=0, h_spacing=6, v_spacing=4)
 
         self.transcript_search_input = QLineEdit(self)
         self.transcript_search_input.setObjectName("transcript_search_input")
+        self.transcript_search_input.setMinimumWidth(140)
         self.transcript_search_input.setPlaceholderText("Search transcript...")
         self.transcript_search_input.setToolTip("Search transcript text (Enter / Ctrl+G: Find Next, Shift+Enter / Ctrl+Shift+G: Find Previous)")
 
@@ -254,7 +252,7 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         self.transcript_search_input.keyPressEvent = _search_key_press
         self.transcript_search_input.textChanged.connect(lambda text: getattr(self, "_on_transcript_search_text_changed", lambda t: None)(text))
 
-        search_bar.addWidget(self.transcript_search_input, 1)
+        search_bar.addWidget(self.transcript_search_input)
 
         self.transcript_search_count_lbl = QLabel("", self)
         self.transcript_search_count_lbl.setObjectName("transcript_search_count_lbl")
@@ -835,6 +833,48 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         # Update terminology (Story vs. Segment) based on initial detection mode
         if hasattr(self, "update_story_segment_terminology"):
             self.update_story_segment_terminology()
+
+        self._is_narrow_layout_mode = False
+        self._sb_source_bin_auto_collapsed = False
+
+    def _apply_responsive_window_layout(self, width: Optional[int] = None) -> None:
+        """Auto-stack/collapse secondary side panels when snapped to narrow (<900px) widths."""
+        w = int(width if width is not None else self.width())
+        if w <= 0:
+            return
+        narrow = w < NARROW_WINDOW_BREAKPOINT_PX
+        if narrow == getattr(self, "_is_narrow_layout_mode", False):
+            return
+        self._is_narrow_layout_mode = narrow
+
+        # Standard View: stack Stories/Activity below Transcript when narrow so Transcript keeps full width
+        splitter = getattr(self, "center_splitter", None)
+        if splitter is not None:
+            target_orient = Qt.Orientation.Vertical if narrow else Qt.Orientation.Horizontal
+            if splitter.orientation() != target_orient:
+                splitter.setOrientation(target_orient)
+                if narrow:
+                    splitter.setSizes([max(300, int(self.height() * 0.65)), max(140, int(self.height() * 0.35))])
+                else:
+                    splitter.setSizes([max(500, int(w * 0.68)), max(260, int(w * 0.32))])
+
+        # Story Builder: auto-collapse Source Bin on narrow windows and restore when widened
+        sb = getattr(self, "story_builder_workspace", None)
+        if sb is not None and hasattr(sb, "source_bin_panel") and hasattr(sb, "set_view_panel_visible"):
+            if narrow:
+                if not sb.source_bin_panel.isHidden():
+                    self._sb_source_bin_auto_collapsed = True
+                    sb.set_view_panel_visible("source_bin", False, persist=False)
+            elif getattr(self, "_sb_source_bin_auto_collapsed", False):
+                self._sb_source_bin_auto_collapsed = False
+                sb.set_view_panel_visible("source_bin", True, persist=False)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        try:
+            self._apply_responsive_window_layout(event.size().width())
+        except Exception:
+            pass
 
     def filter_transcript_search(self, target: str):
         """Highlight and focus next occurrence of search term in transcript text view."""

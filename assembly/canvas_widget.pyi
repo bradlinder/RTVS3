@@ -29,6 +29,7 @@ from .speaker_relabel import prompt_relabel_story_speaker
 from .cut_pause_ops import permanently_remove_soft_cut_clip, restore_soft_cut_clip, shorten_all_long_pauses_in_clips, soft_cut_clip_by_id, trim_single_pause_in_clips
 from .streaming_player import StoryBuilderStreamPlayer, compute_play_around_edit_window
 from comment_widgets import CommentEditorDialog, CommentsPanel
+from ui_responsive import FlowLayout
 from .script_formatting import HIGHLIGHT_PALETTE, VALID_HIGHLIGHT_COLORS, build_comments_panel_items, new_comment_id, normalize_clip_comments
 from .audio_polish import LUFS_PRESETS, build_per_file_gain_map, decode_room_tone_sample_pcm16, resolve_room_tone_spec
 from .background_worker import ClipWaveformPeaksWorker, LoudnessProbeWorker, RoomToneDecodeWorker

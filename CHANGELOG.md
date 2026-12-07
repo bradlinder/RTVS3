@@ -2,6 +2,10 @@
 
 All notable user-facing changes to Radio & TV Story Segmenter are documented here.
 
+## v3.12.47-beta
+- **Improved — Snap-Friendly Side-by-Side Window Support (Low-Res & High-DPI Displays)**: Replaced fixed horizontal toolbar rows in both Standard View and Story Builder with responsive wrapping toolbars, reducing the main window's minimum width from 1,556 px down to 444 px so two windows can snap cleanly side-by-side (`Win+Left` / `Win+Right`) on 1280×720, 1366×768, and 150% DPI screens without clipping controls.
+- **Improved — Auto-Stacking & Auto-Collapsing Side Panels on Narrow Windows**: When the main window is narrowed below 900 px, Standard View automatically stacks the Stories/Activity panel beneath the transcript so the transcript keeps full readable width, and Story Builder automatically collapses the Source Bin (restoring both layouts when widened again).
+
 ## v3.12.46-beta
 - **Fixed — WordPress Transcript Disclaimer Not Written to Posts**: Fixed a settings disconnect where the **Custom Header / Footer Notice** text and top/bottom placement entered in the WordPress export window were not passed to published posts or synced with **Preferences → WordPress**, and wrapped the notice in a clean WordPress HTML block to avoid Gutenberg block-recovery prompts.
 - **Fixed — Video Frame Capture in WordPress Export Window**: Fixed a broken background frame-capture worker that caused scrubbing the **Grab frame from video** slider to fail on video projects, hardened JPEG frame extraction for 10-bit/VP9/AV1 YouTube downloads with automatic fallback retry, and fixed the background YouTube thumbnail fetcher when a preview isn't cached locally.

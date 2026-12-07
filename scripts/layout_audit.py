@@ -373,11 +373,27 @@ for vw, vh in VIEWPORTS:
     if hasattr(win, "workspace_stack"):
         win.workspace_stack.setCurrentIndex(0)
         app.processEvents()
+    if win.width() > vw + 12:
+        issues.append({
+            "context": "MainWindow/StandardView",
+            "viewport": vp_lbl,
+            "kind": "window_min_width_exceeded",
+            "widget": "MainWindow",
+            "detail": f"Window refused to shrink to {vw}px (actual width {win.width()}px)",
+        })
     _audit_widget_tree(win, "MainWindow/StandardView", vp_lbl)
 
     if hasattr(win, "workspace_stack") and win.workspace_stack.count() > 1:
         win.workspace_stack.setCurrentIndex(1)
         app.processEvents()
+        if win.width() > vw + 12:
+            issues.append({
+                "context": "MainWindow/StoryBuilder",
+                "viewport": vp_lbl,
+                "kind": "window_min_width_exceeded",
+                "widget": "MainWindow",
+                "detail": f"Window refused to shrink to {vw}px (actual width {win.width()}px)",
+            })
         _audit_widget_tree(win, "MainWindow/StoryBuilder", vp_lbl)
         win.workspace_stack.setCurrentIndex(0)
         app.processEvents()
@@ -432,7 +448,7 @@ def check_live_responsive_layout_e2e(
     if importlib.util.find_spec("PySide6") is None:
         return True, "Skipped live Qt layout probe (PySide6 not installed in this environment)", []
 
-    vp = viewports or [(1280, 720), (1366, 768)]
+    vp = viewports or [(680, 720), (1280, 720), (1366, 768)]
     env = dict(os.environ)
     env["QT_QPA_PLATFORM"] = "offscreen"
     env["RTVS_TEST_MODE"] = "1"
