@@ -843,11 +843,17 @@ class DiagnosticAuditCoverageTestsMixin:
                     _os_m31.environ["RTVS_FORCE_WP_ASYNC"] = _prev_force
 
         # v3.12.68: load_project_file() must sync transcript_language_selector with loaded translation_display_mode
+        import importlib.util as _ilu_68
         import json as _json_68
         import tempfile as _tf_68
         from PySide6.QtWidgets import QComboBox as _QCB_68
         from project_lifecycle import ProjectLifecycleMixin as _PLM_68
-        from translation import TranslationMixin as _TM_68
+        _tr_mod_68 = sys.modules.get("translation")
+        if _tr_mod_68 is None or not hasattr(_tr_mod_68, "TranslationMixin"):
+            _spec_68 = _ilu_68.spec_from_file_location("_rtvs_root_translation", root_dir / "translation.py")
+            _tr_mod_68 = _ilu_68.module_from_spec(_spec_68)
+            _spec_68.loader.exec_module(_tr_mod_68)
+        _TM_68 = _tr_mod_68.TranslationMixin
 
         if _app_m31 is not None:
             with _tf_68.TemporaryDirectory(prefix="rtvs_lang_sync_") as _td68:
