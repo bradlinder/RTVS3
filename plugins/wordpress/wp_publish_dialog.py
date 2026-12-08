@@ -570,6 +570,10 @@ class WordPressPublishDialog(QDialog):
             except Exception:
                 pass
 
+    def accept(self):
+        self._cleanup_workers()
+        super().accept()
+
     def reject(self):
         self._cleanup_workers()
         super().reject()

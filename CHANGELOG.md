@@ -1,5 +1,19 @@
 # Changelog
 
+## v3.12.66-beta
+- **Fixed — Post-Audit Regression Pass & Static Wiring Safeguards**:
+  - **YouTube Import Dialog `QThread` Teardown**: Added `_ytdlp_ver_worker` to `_cancel_active_workers(detach=True)`, disconnected `version_ready` in `_detach_or_wait_yt_worker()`, and overrode `accept()` in `plugins/youtube/yt_import_dialog.py` so closing or accepting the dialog while `yt-dlp --version` is still running never aborts with `QThread: Destroyed while thread is still running`.
+  - **Story Builder Streaming `Play Clip` Fix**: Fixed `_on_active_clip_changed()` in `assembly/canvas_widget.py` to check `self._use_streaming and self._stream_player.is_available()` instead of the nonexistent `_use_streaming_preview` attribute, keeping **Play Clip** enabled when selecting clips in streaming preview mode.
+  - **Story Builder `.rpp` REAPER Preferences Forwarding**: Wired `StoryBuilderExportDialog._load_reaper_export_prefs()` (`assembly/export_dialog.py`) to read REAPER preferences (`reaper_include_notes`, `reaper_color_items`, `reaper_marker_style`, `reaper_track_layout`) from `QSettings` and forward `reaper_prefs` to `StoryBuilderExportWorker`.
+  - **Unified `QDialog.accept()` Worker Cleanup**: Overrode `accept()` across worker-owning dialogs (`plugins/manager_dialog.py`, `plugins/github_dialog.py`, `plugins/wordpress/wp_publish_dialog.py`, `model_cleanup_dialog.py`, `updater_dialog.py`, and `assembly/export_dialog.py`) so clicking **Close** / accepting a dialog never bypasses worker detachment or temporary directory cleanup.
+  - **Media Ingest Mode Consistency**: Introduced shared `MEDIA_INGEST_MODE_*` constants (`utils/constants.py`), ensured `media_ingest_mode == "reference"` / `"ask"` overrides stale legacy `copy_media_to_project_folder=true` settings in `project_lifecycle.py`, skipped `"ask"` prompts when media already resides in the project folder, and passed `prompt_ingest=False` from `flush_pending_project_save()`.
+  - **Static Reliability Safeguards & Regression Tests**: Added `check_class_self_getattr_contracts()` and `check_dialog_qthread_teardown()` AST gates to `scripts/static_wiring_audits.py` (wired into `check_static_reliability_invariants()`), plus caller-to-callee regression tests in `diagnostics/audit_coverage_tests.py`.
+
+## v3.12.65-beta
+- **Fixed — Windows Automatic Updater Restricted Job Object Fallback**:
+  - Added a `CREATE_BREAKAWAY_FROM_JOB` permission fallback helper (`_spawn_detached_windows_helper()`) in `updater_core.py` so launching the Python, PowerShell, or CMD update supervisor inside a restricted Windows Job Object (where `CREATE_BREAKAWAY_FROM_JOB` raises `WinError 5` / `PermissionError`) retries cleanly with `CREATE_NEW_PROCESS_GROUP` instead of failing all three detached helpers and falling through to an immediate `ShellExecuteW` launch before `app.quit()`.
+  - Added a regression test in `diagnostics/audit_coverage_tests.py` covering `PermissionError` retry behavior and non-permission error propagation.
+
 ## v3.12.64-beta
 - **Fixed — Quick-Wins Reliability Pass & Honest GPU Acceleration UI**:
   - **Honest GPU Acceleration UI**: Updated the Preferences GPU Acceleration tab (`preferences_tabs_core.py`) and fallback dialog (`gpu_acceleration.py`) to clearly indicate that NVIDIA CUDA acceleration currently applies to Whisper transcription, while Machine Translation (CTranslate2 INT8) and Speaker Detection (WeSpeaker ONNX) run on CPU.

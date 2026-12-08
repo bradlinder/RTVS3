@@ -639,7 +639,12 @@ class LoadYouTubeEpisodeDialog(QDialog):
             self._start_download()
 
     def _cancel_active_workers(self, detach: bool = False) -> None:
-        for attr in ("_probe_worker", "_download_worker", "_update_worker"):
+        attrs = (
+            ("_probe_worker", "_download_worker", "_update_worker", "_ytdlp_ver_worker")
+            if detach
+            else ("_probe_worker", "_download_worker", "_update_worker")
+        )
+        for attr in attrs:
             w = getattr(self, attr, None)
             if w is None:
                 continue
@@ -661,6 +666,10 @@ class LoadYouTubeEpisodeDialog(QDialog):
         else:
             self.reject()
 
+    def accept(self) -> None:
+        self._cancel_active_workers(detach=True)
+        super().accept()
+
     def reject(self) -> None:
         self._cancel_active_workers(detach=True)
         super().reject()
@@ -677,7 +686,7 @@ def _detach_or_wait_yt_worker(worker: Any, wait_ms: int = 300) -> None:
     """Cancel a YouTube/yt-dlp QThread and detach it if still winding down so Qt never aborts on dialog teardown."""
     if worker is None:
         return
-    for sig_name in ("progress", "finished", "failed", "metadata_ready"):
+    for sig_name in ("progress", "finished", "failed", "metadata_ready", "version_ready"):
         sig = getattr(worker, sig_name, None)
         if sig is not None:
             try:

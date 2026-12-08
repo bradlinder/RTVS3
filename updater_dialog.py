@@ -789,6 +789,10 @@ class CheckUpdateDialog(QDialog):
         self._cleanup_workers()
         self.reject()
 
+    def accept(self):
+        self._cleanup_workers()
+        super().accept()
+
     def reject(self):
         self._cleanup_workers()
         super().reject()

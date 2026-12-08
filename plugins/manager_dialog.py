@@ -599,6 +599,10 @@ class PluginManagerDialog(QDialog):
             except RuntimeError:
                 pass
 
+    def accept(self):
+        self._cleanup_workers()
+        super().accept()
+
     def reject(self):
         self._cleanup_workers()
         super().reject()

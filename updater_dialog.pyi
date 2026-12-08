@@ -76,6 +76,9 @@ class CheckUpdateDialog(QDialog):
     def _handle_close(self):
         ...
 
+    def accept(self):
+        ...
+
     def reject(self):
         ...
 

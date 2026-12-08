@@ -68,6 +68,9 @@ class LoadYouTubeEpisodeDialog(QDialog):
     def _on_cancel_clicked(self) -> None:
         ...
 
+    def accept(self) -> None:
+        ...
+
     def reject(self) -> None:
         ...
 

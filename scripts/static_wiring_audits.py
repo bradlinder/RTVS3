@@ -443,8 +443,235 @@ def check_static_reliability_invariants(root_dir: Path) -> Tuple[bool, str]:
     if not mw_ok:
         violations.append(mw_msg)
 
+    # 7. Concrete class self-getattr contract hygiene (catch silent typos like _use_streaming_preview)
+    self_ok, self_msg = check_class_self_getattr_contracts(root_dir)
+    if not self_ok:
+        violations.append(self_msg)
+
+    # 8. QDialog QThread teardown coverage (accept/reject/closeEvent + all worker attrs cleaned)
+    dlg_ok, dlg_msg = check_dialog_qthread_teardown(root_dir)
+    if not dlg_ok:
+        violations.append(dlg_msg)
+
     if violations:
         return False, "; ".join(violations[:8])
-    return True, f"Verified {len(trees)} modules (imports, Qt APIs, shortcut IDs, trim metadata, packaging parity, MainWindow contracts)"
+    return True, f"Verified {len(trees)} modules (imports, Qt APIs, shortcut IDs, trim metadata, packaging parity, MainWindow/self getattr contracts, QDialog teardown)"
+
+
+def check_class_self_getattr_contracts(root_dir: Path) -> Tuple[bool, str]:
+    """Flag `getattr(self, '_attr', ...)` on concrete non-mixin classes when `_attr` is never assigned."""
+    trees = _parse_prod_trees(root_dir)
+    class_attrs: Dict[str, Set[str]] = {}
+    class_bases: Dict[str, List[str]] = {}
+    package_assigned_attrs: Dict[str, Set[str]] = {}
+
+    for path, tree in trees.items():
+        rel = path.relative_to(root_dir)
+        pkg_key = rel.parts[0] if len(rel.parts) > 1 else ""
+        pkg_set = package_assigned_attrs.setdefault(pkg_key, set())
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
+                pkg_set.add(node.attr)
+            elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Attribute):
+                pkg_set.add(node.target.attr)
+            elif (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id == "setattr"
+                and len(node.args) >= 2
+                and isinstance(node.args[1], ast.Constant)
+                and isinstance(node.args[1].value, str)
+            ):
+                pkg_set.add(node.args[1].value)
+            if isinstance(node, ast.ClassDef):
+                attrs: Set[str] = set()
+                for item in ast.walk(node):
+                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        attrs.add(item.name)
+                    elif isinstance(item, ast.Attribute) and isinstance(item.value, ast.Name) and item.value.id == "self":
+                        if isinstance(item.ctx, ast.Store):
+                            attrs.add(item.attr)
+                    elif (
+                        isinstance(item, ast.AnnAssign)
+                        and isinstance(item.target, ast.Attribute)
+                        and isinstance(item.target.value, ast.Name)
+                        and item.target.value.id == "self"
+                    ):
+                        attrs.add(item.target.attr)
+                    elif isinstance(item, ast.Assign):
+                        for tgt in item.targets:
+                            if isinstance(tgt, ast.Name):
+                                attrs.add(tgt.id)
+                    elif (
+                        isinstance(item, ast.Call)
+                        and isinstance(item.func, ast.Name)
+                        and item.func.id == "setattr"
+                        and len(item.args) >= 2
+                        and isinstance(item.args[0], ast.Name)
+                        and item.args[0].id == "self"
+                        and isinstance(item.args[1], ast.Constant)
+                        and isinstance(item.args[1].value, str)
+                    ):
+                        attrs.add(item.args[1].value)
+                class_attrs.setdefault(node.name, set()).update(attrs)
+                class_bases[node.name] = [ast.unparse(b).split(".")[-1] for b in node.bases]
+
+    def _inherited(cname: str, seen: Set[str] | None = None) -> Set[str]:
+        if seen is None:
+            seen = set()
+        if cname in seen:
+            return set()
+        seen.add(cname)
+        out = set(class_attrs.get(cname, set()))
+        for base in class_bases.get(cname, []):
+            out |= _inherited(base, seen)
+        return out
+
+    violations: List[str] = []
+    checked = 0
+    for path, tree in trees.items():
+        rel_path = path.relative_to(root_dir)
+        rel = rel_path.as_posix()
+        if rel == "qt_compat.py":
+            continue
+        pkg_key = rel_path.parts[0] if len(rel_path.parts) > 1 else ""
+        pkg_assigned = package_assigned_attrs.get(pkg_key, set())
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ClassDef):
+                continue
+            if node.name == "MainWindow" or node.name.endswith("Mixin"):
+                continue
+            if any(b.endswith("Mixin") for b in class_bases.get(node.name, [])):
+                continue
+            known = _inherited(node.name) | pkg_assigned
+            for item in ast.walk(node):
+                if (
+                    isinstance(item, ast.Call)
+                    and isinstance(item.func, ast.Name)
+                    and item.func.id == "getattr"
+                    and len(item.args) >= 2
+                    and isinstance(item.args[0], ast.Name)
+                    and item.args[0].id == "self"
+                    and isinstance(item.args[1], ast.Constant)
+                    and isinstance(item.args[1].value, str)
+                ):
+                    attr = item.args[1].value
+                    if not attr.startswith("_") or attr.startswith("__"):
+                        continue
+                    checked += 1
+                    if attr not in known:
+                        violations.append(
+                            f"{rel}:{item.lineno}: {node.name} getattr(self, {attr!r}) never assigned in class or package"
+                        )
+
+    if violations:
+        return False, "; ".join(violations[:10])
+    return True, f"Verified {checked} concrete-class getattr(self, '_*') calls (0 dead attribute typos)"
+
+
+def check_dialog_qthread_teardown(root_dir: Path) -> Tuple[bool, str]:
+    """Verify every QDialog that owns QThread worker attributes cleans up all of them across close/reject/accept."""
+    trees = _parse_prod_trees(root_dir)
+    qthread_classes: Set[str] = {"QThread"}
+    for _path, tree in trees.items():
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef):
+                if any("QThread" in ast.unparse(b) for b in node.bases):
+                    qthread_classes.add(node.name)
+
+    violations: List[str] = []
+    checked_dialogs = 0
+
+    for path, tree in trees.items():
+        rel = path.relative_to(root_dir).as_posix()
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ClassDef):
+                continue
+            if not any("QDialog" in ast.unparse(b) for b in node.bases):
+                continue
+            methods = {n.name: n for n in node.body if isinstance(n, ast.FunctionDef)}
+            worker_attrs: Set[str] = set()
+            for item in ast.walk(node):
+                if isinstance(item, ast.Assign) and isinstance(item.value, ast.Call):
+                    cname = (
+                        item.value.func.id
+                        if isinstance(item.value.func, ast.Name)
+                        else (item.value.func.attr if isinstance(item.value.func, ast.Attribute) else "")
+                    )
+                    if cname in qthread_classes:
+                        for tgt in item.targets:
+                            if isinstance(tgt, ast.Attribute) and isinstance(tgt.value, ast.Name) and tgt.value.id == "self":
+                                worker_attrs.add(tgt.attr)
+            for fn in methods.values():
+                local_workers: Set[str] = set()
+                for st in ast.walk(fn):
+                    if isinstance(st, ast.Assign) and isinstance(st.value, ast.Call):
+                        cname = (
+                            st.value.func.id
+                            if isinstance(st.value.func, ast.Name)
+                            else (st.value.func.attr if isinstance(st.value.func, ast.Attribute) else "")
+                        )
+                        if cname in qthread_classes:
+                            for tgt in st.targets:
+                                if isinstance(tgt, ast.Name):
+                                    local_workers.add(tgt.id)
+                    if isinstance(st, ast.Assign) and isinstance(st.value, ast.Name) and st.value.id in local_workers:
+                        for tgt in st.targets:
+                            if isinstance(tgt, ast.Attribute) and isinstance(tgt.value, ast.Name) and tgt.value.id == "self":
+                                worker_attrs.add(tgt.attr)
+            if not worker_attrs:
+                continue
+
+            checked_dialogs += 1
+            has_done = "done" in methods
+            has_accept = "accept" in methods
+            has_reject = "reject" in methods
+            has_close = "closeEvent" in methods
+            uses_accept = any(
+                isinstance(it, ast.Attribute)
+                and isinstance(it.value, ast.Name)
+                and it.value.id == "self"
+                and it.attr == "accept"
+                for it in ast.walk(node)
+            )
+            teardown_names: Set[str] = set()
+            for mname in ("done", "accept", "reject", "closeEvent"):
+                if mname in methods:
+                    teardown_names.add(mname)
+                    for it in ast.walk(methods[mname]):
+                        if (
+                            isinstance(it, ast.Call)
+                            and isinstance(it.func, ast.Attribute)
+                            and isinstance(it.func.value, ast.Name)
+                            and it.func.value.id == "self"
+                            and it.func.attr in methods
+                        ):
+                            teardown_names.add(it.func.attr)
+            referenced: Set[str] = set()
+            for mname in teardown_names:
+                for it in ast.walk(methods[mname]):
+                    if isinstance(it, ast.Attribute) and isinstance(it.value, ast.Name) and it.value.id == "self":
+                        referenced.add(it.attr)
+                    elif isinstance(it, ast.Constant) and isinstance(it.value, str):
+                        referenced.add(it.value)
+
+            issues: List[str] = []
+            if not has_done:
+                if not has_close:
+                    issues.append("missing closeEvent()")
+                if not has_reject:
+                    issues.append("missing reject()")
+                if uses_accept and not has_accept:
+                    issues.append("uses self.accept without accept() override")
+            missing_workers = sorted(worker_attrs - referenced)
+            if missing_workers:
+                issues.append(f"worker attr(s) not referenced in teardown: {missing_workers}")
+            if issues:
+                violations.append(f"{rel} {node.name}: {', '.join(issues)}")
+
+    if violations:
+        return False, "; ".join(violations[:10])
+    return True, f"Verified QThread teardown across {checked_dialogs} QDialog classes (all accept/reject/closeEvent paths clean)"
+
 
 

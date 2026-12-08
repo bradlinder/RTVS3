@@ -1266,7 +1266,7 @@ class StoryBuilderWorkspace(QWidget):
             self.ctx_pad_in_spin.setEnabled(is_audio)
             self.ctx_pad_out_spin.setEnabled(is_audio)
             self.ctx_play_clip_btn.setEnabled(
-                is_audio and (bool(self._preview_wav_path) or bool(getattr(self, "_use_streaming_preview", False)))
+                is_audio and (bool(self._preview_wav_path) or bool(self._use_streaming and self._stream_player.is_available()))
             )
             self.ctx_trim_btn.setEnabled(is_audio)
             self.ctx_open_source_btn.setEnabled(is_audio)

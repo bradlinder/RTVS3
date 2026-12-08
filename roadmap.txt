@@ -38,11 +38,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.12.63-beta — `Ctrl+W` WindowShortcut Scoping & Speaker Glossary Sync (`shortcuts/manager.py`, `RadioTVSegmenter.py`, `spellcheck_helper.py`, `transcript_editor_dialogs.py`) [x] [COMPLETED in v3.12.63-beta]
-   [x] 1.1 Scoped `close_project` (`Ctrl+W`) to `WindowShortcut` so sub-dialogs cannot accidentally close the main project; initialized `MainWindow.custom_speakers_glossary` and restored Find & Replace / Spellcheck synchronization (Completed in v3.12.63-beta).
+1. Immediate Predecessor Release: v3.12.65-beta — Windows Updater Job Object Breakaway Fallback (`updater_core.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.65-beta]
+   [x] 1.1 Added `_spawn_detached_windows_helper()` in `updater_core.py` to retry without `CREATE_BREAKAWAY_FROM_JOB` (adding `CREATE_NEW_PROCESS_GROUP`) on `PermissionError` / `WinError 5` inside restricted Windows Job Objects, plus a regression test in `diagnostics/audit_coverage_tests.py` (Completed in v3.12.65-beta).
 
-2. Active Release: v3.12.64-beta — Audit Quick-Wins Pass & Honest GPU UI (`preferences_tabs_core.py`, `gpu_acceleration.py`, `project_lifecycle.py`, `plugins/youtube/yt_import_workers.py`, `plugins/youtube/yt_import_dialog.py`, `model_management.py`, `plugins/manager.py`, `assembly/canvas_widget.py`, `assembly/background_worker.py`) [x] [COMPLETED in v3.12.64-beta]
-   [x] 2.1 Honest GPU UI labels (CUDA for Whisper transcription; CPU-only noted for Translation/Diarization), `media_ingest_mode == "ask"` explicit-save prompt, async `YtDlpVersionWorker` probe, pure-disk ONNX model availability check, consistent `.rtvs-addon` plugin discovery, and Story Builder streaming Play Clip / relink undo / REAPER prefs forwarding (Completed in v3.12.64-beta).
+2. Active Release: v3.12.66-beta — Post-Audit Regression Fixes & Static AST Safeguards (`plugins/youtube/yt_import_dialog.py`, `assembly/canvas_widget.py`, `assembly/export_dialog.py`, `plugins/manager_dialog.py`, `plugins/github_dialog.py`, `plugins/wordpress/wp_publish_dialog.py`, `model_cleanup_dialog.py`, `updater_dialog.py`, `project_lifecycle.py`, `utils/constants.py`, `scripts/static_wiring_audits.py`) [x] [COMPLETED in v3.12.66-beta]
+   [x] 2.1 Fixed `YtDlpVersionWorker` dialog teardown, Story Builder streaming `Play Clip` attribute typo, Story Builder `.rpp` `reaper_prefs` forwarding, `QDialog.accept()` worker/temp cleanup across 7 dialogs, and `media_ingest_mode` `"reference"`/`"ask"` edge cases; added `check_class_self_getattr_contracts()` and `check_dialog_qthread_teardown()` static AST gates plus caller-to-callee regression tests (Completed in v3.12.66-beta).
 
 3. Planned Performance & Async Milestones: WordPress Async UI/Uploads & Multi-Hour Audio Streaming [PLANNED] [NOT STARTED]
    [ ] 3.1 WordPress Async UI & Upload Refactor (`plugins/wordpress/wp_tab_widget.py`, `plugins/wordpress/wp_publish_dialog.py`, `plugins/wordpress/client.py`, `plugins/wordpress/export_destination.py`):
@@ -80,15 +80,15 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: `Ctrl+W` WINDOWSHORTCUT SCOPING & SPEAKER GLOSSARY SYNC:
-- Purpose: Prevent `Ctrl+W` inside sub-dialogs from closing the main window's active project and restore `custom_speakers_glossary` Find & Replace / Offline Spellcheck synchronization.
-- Target Release: v3.12.63-beta (Completed)
-- Technical References: `shortcuts/manager.py`, `RadioTVSegmenter.py`, `spellcheck_helper.py`, `transcript_editor_dialogs.py`.
+1. IMMEDIATE PREDECESSOR RELEASE: WINDOWS UPDATER JOB OBJECT BREAKAWAY FALLBACK:
+- Purpose: Prevent restricted Windows Job Objects (`WinError 5` on `CREATE_BREAKAWAY_FROM_JOB`) from failing all three detached updater supervisor helpers and falling through to immediate `ShellExecuteW` before `app.quit()`.
+- Target Release: v3.12.65-beta (Completed)
+- Technical References: `updater_core.py`, `diagnostics/audit_coverage_tests.py`.
 
-2. ACTIVE RELEASE: AUDIT QUICK-WINS PASS & HONEST GPU UI:
-- Purpose: Deliver low-risk, high-ROI responsiveness and UX improvements from the v3.12.57 audit (honest GPU labels, `media_ingest_mode == "ask"`, async `yt-dlp` version probe, pure-disk ONNX check, consistent `.rtvs-addon` discovery, Story Builder polish).
-- Target Release: v3.12.64-beta (Completed)
-- Technical References: `preferences_tabs_core.py`, `gpu_acceleration.py`, `project_lifecycle.py`, `plugins/youtube/yt_import_workers.py`, `plugins/youtube/yt_import_dialog.py`, `model_management.py`, `plugins/manager.py`, `assembly/canvas_widget.py`, `assembly/background_worker.py`.
+2. ACTIVE RELEASE: POST-AUDIT REGRESSION FIXES & STATIC AST SAFEGUARDS:
+- Purpose: Resolve the 5 regressions found during the v3.12.58–v3.12.65 audit (YouTube `YtDlpVersionWorker` teardown, Story Builder streaming `Play Clip` typo and `.rpp` `reaper_prefs` forwarding, `QDialog.accept()` worker/temp cleanup, and `media_ingest_mode` `"reference"`/`"ask"` consistency) and add permanent AST gates preventing class self-`getattr` typos and incomplete `QDialog` `QThread` teardown.
+- Target Release: v3.12.66-beta (Completed)
+- Technical References: `plugins/youtube/yt_import_dialog.py`, `assembly/canvas_widget.py`, `assembly/export_dialog.py`, `plugins/manager_dialog.py`, `plugins/github_dialog.py`, `plugins/wordpress/wp_publish_dialog.py`, `model_cleanup_dialog.py`, `updater_dialog.py`, `project_lifecycle.py`, `utils/constants.py`, `scripts/static_wiring_audits.py`, `diagnostics/audit_coverage_tests.py`.
 
 3. PLANNED PERFORMANCE & ASYNC MILESTONES (WORDPRESS ASYNC & MULTI-HOUR AUDIO STREAMING):
 - Purpose: Offload heavy WordPress HTTP/FFmpeg UI operations to cancellable background workers and bound RAM/CPU usage on 3–5+ hour broadcast recordings.

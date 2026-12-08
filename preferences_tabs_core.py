@@ -88,14 +88,20 @@ def build_general_tab(win, dialog, live_widgets, add_custom_defaults_btn) -> QWi
     gen_form.addRow("", bundle_folder_chk)
     live_widgets["bundle_folder_chk"] = bundle_folder_chk
 
+    from utils.constants import (
+        MEDIA_INGEST_MODE_ASK,
+        MEDIA_INGEST_MODE_COPY,
+        MEDIA_INGEST_MODE_REFERENCE,
+    )
+
     ingest_mode_combo = QComboBox()
-    ingest_mode_combo.addItem("Reference in place (Save disk space / default)", "reference")
-    ingest_mode_combo.addItem("Copy source media to project bundle (Portable)", "copy")
-    ingest_mode_combo.addItem("Prompt every time when saving project", "ask")
+    ingest_mode_combo.addItem("Reference in place (Save disk space / default)", MEDIA_INGEST_MODE_REFERENCE)
+    ingest_mode_combo.addItem("Copy source media to project bundle (Portable)", MEDIA_INGEST_MODE_COPY)
+    ingest_mode_combo.addItem("Prompt every time when saving project", MEDIA_INGEST_MODE_ASK)
     current_ingest_mode = str(win.settings_store.value("media_ingest_mode", "")).strip().lower()
     if not current_ingest_mode:
         was_copy = str(win.settings_store.value("copy_media_to_project_folder", "false")).lower() in {"1", "true", "yes"}
-        current_ingest_mode = "copy" if was_copy else "reference"
+        current_ingest_mode = MEDIA_INGEST_MODE_COPY if was_copy else MEDIA_INGEST_MODE_REFERENCE
     idx = ingest_mode_combo.findData(current_ingest_mode)
     ingest_mode_combo.setCurrentIndex(idx if idx >= 0 else 0)
     gen_form.addRow("Media Ingest Mode:", ingest_mode_combo)

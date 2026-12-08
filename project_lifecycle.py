@@ -14,6 +14,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from core_utils import safe_replace
+from utils.constants import (
+    MEDIA_INGEST_MODE_ASK,
+    MEDIA_INGEST_MODE_COPY,
+    MEDIA_INGEST_MODE_REFERENCE,
+)
 
 from PySide6.QtCore import QDir, QTime, QTimer, QUrl, Qt
 from PySide6.QtWidgets import (
@@ -684,13 +689,16 @@ class ProjectLifecycleMixin:
         destination.parent.mkdir(parents=True, exist_ok=True)
         prev_project_file = getattr(self, "project_file", None)
 
-        media_mode = str(self.settings_store.value("media_ingest_mode", "reference")).strip().lower()
-        copy_media = (
-            str(self.settings_store.value("copy_media_to_project_folder", "false")).lower() in {"1", "true", "yes"}
-            or media_mode == "copy"
-        )
+        media_mode = str(self.settings_store.value("media_ingest_mode", "") or "").strip().lower()
+        legacy_copy = str(self.settings_store.value("copy_media_to_project_folder", "false")).lower() in {"1", "true", "yes"}
+        if media_mode == MEDIA_INGEST_MODE_COPY:
+            copy_media = True
+        elif media_mode in (MEDIA_INGEST_MODE_REFERENCE, "link", MEDIA_INGEST_MODE_ASK):
+            copy_media = False
+        else:
+            copy_media = legacy_copy
 
-        if media_mode == "ask" and self.audio_file and Path(self.audio_file).exists():
+        if media_mode == MEDIA_INGEST_MODE_ASK and self.audio_file and Path(self.audio_file).exists():
             src_media = Path(self.audio_file).resolve()
             if src_media.parent != destination.parent and src_media.parent != (destination.parent / "Media"):
                 if getattr(self, "batch_active", False):
@@ -1012,10 +1020,10 @@ class ProjectLifecycleMixin:
         if getattr(self, "_debounced_save_pending", False):
             self._debounced_save_pending = False
             if getattr(self, "project_file", None):
-                return bool(self.save_project(force=True))
+                return bool(self.save_project(force=True, prompt_ingest=False))
         return True
 
-    def save_project(self, force=True):
+    def save_project(self, force=True, *, prompt_ingest=None):
         if getattr(self, "save_in_progress", False):
             return False
         self.cancel_pending_project_save()
@@ -1040,11 +1048,14 @@ class ProjectLifecycleMixin:
 
             ingest_mode = str(self.settings_store.value("media_ingest_mode", "") or "").strip().lower()
             copy_media = str(self.settings_store.value("copy_media_to_project_folder", "false")).lower() in {"1", "true", "yes"}
-            if ingest_mode == "copy":
+            if ingest_mode == MEDIA_INGEST_MODE_COPY:
                 copy_media = True
-            elif ingest_mode == "link":
+            elif ingest_mode in (MEDIA_INGEST_MODE_REFERENCE, "link", MEDIA_INGEST_MODE_ASK):
                 copy_media = False
-            if self.audio_file and Path(self.audio_file).exists() and (copy_media or (ingest_mode == "ask" and force and not getattr(self, "batch_active", False))):
+            should_prompt_ingest = bool(force) if prompt_ingest is None else bool(prompt_ingest)
+            if self.audio_file and Path(self.audio_file).exists() and (
+                copy_media or (ingest_mode == MEDIA_INGEST_MODE_ASK and should_prompt_ingest and not getattr(self, "batch_active", False))
+            ):
                 src_media = Path(self.audio_file).resolve()
                 media_subfolder = self.project_file.parent / "Media"
                 if media_subfolder.is_dir() or str(self.settings_store.value("create_project_subfolders", "true")).lower() in {"1", "true", "yes"}:
@@ -1054,9 +1065,13 @@ class ProjectLifecycleMixin:
                     target_media = self.project_file.parent / src_media.name
                     needs_subfolder = False
 
+                already_in_project = (
+                    src_media.parent == self.project_file.parent.resolve()
+                    or src_media.parent == media_subfolder.resolve()
+                )
                 if target_media.resolve() != src_media:
                     should_copy = copy_media
-                    if not should_copy and ingest_mode == "ask":
+                    if not should_copy and ingest_mode == MEDIA_INGEST_MODE_ASK and not already_in_project:
                         prompt_key = (str(self.project_file.resolve()), str(src_media))
                         prompted = getattr(self, "_media_ingest_prompted_keys", None)
                         if prompted is None:

@@ -211,11 +211,13 @@ class StoryBuilderExportDialog(QDialog):
             out_path = out_path.with_suffix(f".{ext}")
 
         embed_chapters = bool(idx == 1 and self.embed_chapters_check.isChecked())
+        settings = None
         try:
             settings = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
             settings.setValue("story_builder_embed_mp3_chapters", self.embed_chapters_check.isChecked())
         except Exception:
             pass
+        reaper_prefs = self._load_reaper_export_prefs(settings) if ext == "rpp" else None
         self._active_export_label = label
         self._set_busy(True, f"Exporting {label}...")
         worker = StoryBuilderExportWorker(
@@ -227,12 +229,39 @@ class StoryBuilderExportDialog(QDialog):
             normalize_loudness=self.loudnorm_check.isChecked(),
             target_lufs=self.lufs_spin.value(),
             embed_chapters=embed_chapters,
+            reaper_prefs=reaper_prefs,
             parent=self,
         )
         worker.export_finished.connect(self._on_export_finished)
         worker.export_failed.connect(self._on_export_failed)
         self._export_worker = worker
         worker.start()
+
+    @staticmethod
+    def _load_reaper_export_prefs(settings: Optional[QSettings] = None) -> dict:
+        """Read REAPER export preferences from QSettings for Story Builder .rpp exports."""
+        prefs = {
+            "include_notes": True,
+            "color_items": True,
+            "include_markers": True,
+            "marker_style": "speakers",
+            "track_layout": "per_speaker",
+        }
+        try:
+            store = settings if settings is not None else QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
+            if store is None or not hasattr(store, "value"):
+                return prefs
+            prefs["include_notes"] = str(store.value("reaper_include_notes", "true")).strip().lower() in ("1", "true", "yes")
+            prefs["color_items"] = str(store.value("reaper_color_items", "true")).strip().lower() in ("1", "true", "yes")
+            raw_style = str(store.value("reaper_marker_style", "speakers") or "speakers").strip().lower()
+            marker_style = raw_style if raw_style in ("speakers", "sentences", "none") else "speakers"
+            prefs["marker_style"] = marker_style
+            prefs["include_markers"] = marker_style != "none"
+            raw_layout = str(store.value("reaper_track_layout", "per_speaker") or "per_speaker").strip().lower()
+            prefs["track_layout"] = "single" if raw_layout == "single" else "per_speaker"
+        except Exception:
+            pass
+        return prefs
 
     def _on_export_finished(self, out_path_str: str) -> None:
         self._export_worker = None
@@ -245,6 +274,11 @@ class StoryBuilderExportDialog(QDialog):
         self._set_busy(False, "")
         label = self._active_export_label or "project"
         QMessageBox.critical(self, "Export Failed", f"Could not export {label}:\n\n{error_msg}")
+
+    def accept(self) -> None:
+        if self._export_worker is not None and self._export_worker.isRunning():
+            return
+        super().accept()
 
     def reject(self) -> None:
         if self._export_worker is not None and self._export_worker.isRunning():

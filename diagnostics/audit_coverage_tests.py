@@ -575,3 +575,211 @@ class DiagnosticAuditCoverageTestsMixin:
         finally:
             _mm_mod._translation_worker_class = orig_tw_fn
 
+        # P2-Updater: _spawn_detached_windows_helper retries without CREATE_BREAKAWAY_FROM_JOB on PermissionError
+        import subprocess as _sp_mod
+        import updater_core as _uc_mod
+
+        breakaway = int(getattr(_sp_mod, "CREATE_BREAKAWAY_FROM_JOB", 0x01000000))
+        new_grp = int(getattr(_sp_mod, "CREATE_NEW_PROCESS_GROUP", 0x00000200))
+        seen_flags = []
+        orig_popen = _uc_mod.subprocess.Popen
+        try:
+            def _fake_popen(cmd, **kwargs):
+                flags = int(kwargs.get("creationflags", 0))
+                seen_flags.append(flags)
+                if flags & breakaway:
+                    raise PermissionError(13, "Access is denied")
+                return type("Proc", (), {"pid": 12345})()
+
+            _uc_mod.subprocess.Popen = _fake_popen
+            proc = _uc_mod._spawn_detached_windows_helper(
+                ["python.exe", "helper.py"],
+                cwd=".",
+                creationflags=0x08000000 | 0x00000008 | breakaway,
+                label="Test helper",
+            )
+            assert getattr(proc, "pid", None) == 12345, "P2-Updater: fallback Popen did not return process"
+            assert len(seen_flags) == 2, f"P2-Updater: expected 2 Popen attempts, got {len(seen_flags)}"
+            assert (seen_flags[0] & breakaway) != 0 and (seen_flags[1] & breakaway) == 0, "P2-Updater: retry did not strip CREATE_BREAKAWAY_FROM_JOB"
+            assert (seen_flags[1] & new_grp) != 0, "P2-Updater: retry did not set CREATE_NEW_PROCESS_GROUP"
+
+            def _missing_popen(cmd, **kwargs):
+                raise FileNotFoundError("no such exe")
+
+            _uc_mod.subprocess.Popen = _missing_popen
+            try:
+                _uc_mod._spawn_detached_windows_helper(["missing.exe"], cwd=".", creationflags=breakaway)
+                raise AssertionError("P2-Updater: FileNotFoundError should not be swallowed")
+            except FileNotFoundError:
+                pass
+        finally:
+            _uc_mod.subprocess.Popen = orig_popen
+
+        # v3.12.66 regression suite: caller-to-callee verification for the 5 audit fixes
+        # 1. YouTube Import dialog detaches _ytdlp_ver_worker & disconnects version_ready on accept()
+        from plugins.youtube import yt_import_dialog as _ytd_mod
+        ver_disconnected = []
+        ver_detached = []
+
+        class _FakeSig:
+            def __init__(self, name):
+                self._name = name
+            def disconnect(self):
+                ver_disconnected.append(self._name)
+            def connect(self, *_a):
+                pass
+
+        class _FakeVerWorker:
+            def __init__(self):
+                self.version_ready = _FakeSig("version_ready")
+                self.finished = _FakeSig("finished")
+            def isRunning(self):
+                return True
+            def requestInterruption(self):
+                ver_detached.append("interrupt")
+            def wait(self, _ms):
+                return False
+            def setParent(self, p):
+                if p is None:
+                    ver_detached.append("detached")
+            def deleteLater(self):
+                pass
+
+        fake_ver_worker = _FakeVerWorker()
+        fake_yt_dlg = type("_FakeYtDlg", (), {
+            "_probe_worker": None,
+            "_download_worker": None,
+            "_update_worker": None,
+            "_ytdlp_ver_worker": fake_ver_worker,
+        })()
+        try:
+            _ytd_mod.LoadYouTubeEpisodeDialog._cancel_active_workers(fake_yt_dlg, detach=True)
+            assert fake_yt_dlg._ytdlp_ver_worker is None, "v3.12.66: _ytdlp_ver_worker was not cleared on detach"
+            assert "version_ready" in ver_disconnected, "v3.12.66: version_ready signal was not disconnected"
+            assert "detached" in ver_detached, "v3.12.66: running _ytdlp_ver_worker was not detached"
+        finally:
+            _ytd_mod._DETACHED_YT_WORKERS.discard(fake_ver_worker)
+
+        # 2. Story Builder _on_active_clip_changed enables ctx_play_clip_btn in streaming preview mode
+        from assembly.canvas_widget import StoryBuilderWorkspace as _SBW
+        btn_states = []
+
+        class _FlagBtn:
+            def setEnabled(self, v):
+                btn_states.append(bool(v))
+
+        class _NoopCtrl:
+            def setEnabled(self, _v): pass
+            def setText(self, _v): pass
+            def clear(self): pass
+            def setValue(self, _v): pass
+            def findText(self, _v): return -1
+            def setCurrentIndex(self, _v): pass
+            def hasFocus(self): return False
+            def text(self): return ""
+
+        sb_host = type("_SBHost", (), {
+            "_syncing": False,
+            "_active_clip_id": None,
+            "_active_word_start": 0.0,
+            "_preview_wav_path": "",
+            "_use_streaming": True,
+            "_stream_player": type("_SP", (), {"is_available": lambda self: True})(),
+            "ctx_role_combo": _NoopCtrl(),
+            "ctx_speaker_input": _NoopCtrl(),
+            "ctx_rename_spk_btn": _NoopCtrl(),
+            "ctx_pad_in_spin": _NoopCtrl(),
+            "ctx_pad_out_spin": _NoopCtrl(),
+            "ctx_play_clip_btn": _FlagBtn(),
+            "ctx_trim_btn": _NoopCtrl(),
+            "ctx_open_source_btn": _NoopCtrl(),
+            "ctx_status_label": _NoopCtrl(),
+        })()
+        _SBW._on_active_clip_changed(sb_host, {"is_audio": True, "clip_id": "c1", "word_start": 1.0, "source_audio": "a.wav"})
+        assert btn_states == [True], f"v3.12.66: ctx_play_clip_btn should be enabled in streaming mode, got {btn_states}"
+        sb_host._use_streaming = False
+        _SBW._on_active_clip_changed(sb_host, {"is_audio": True, "clip_id": "c1", "word_start": 1.0, "source_audio": "a.wav"})
+        assert btn_states[-1] is False, f"v3.12.66: ctx_play_clip_btn should be disabled without wav or streaming, got {btn_states}"
+
+        # 3. StoryBuilderExportDialog reads REAPER prefs and forwards them cleanly to StoryBuilderExportWorker
+        from assembly.export_dialog import StoryBuilderExportDialog as _SBED
+        fake_qsettings = type("_FakeQS", (), {
+            "value": lambda self, k, d=None: {
+                "reaper_include_notes": "false",
+                "reaper_color_items": "false",
+                "reaper_marker_style": "none",
+                "reaper_track_layout": "single",
+            }.get(k, d)
+        })()
+        loaded_rp = _SBED._load_reaper_export_prefs(fake_qsettings)
+        assert loaded_rp == {
+            "include_notes": False,
+            "color_items": False,
+            "include_markers": False,
+            "marker_style": "none",
+            "track_layout": "single",
+        }, f"v3.12.66: unexpected StoryBuilder REAPER prefs: {loaded_rp}"
+
+        # 4. project_lifecycle: media_ingest_mode='reference' overrides stale copy_media_to_project_folder,
+        #    and flush_pending_project_save() forwards prompt_ingest=False
+        from project_lifecycle import ProjectLifecycleMixin as _PLM
+        flush_calls = []
+        flush_host = type("_FlushHost", (), {
+            "_debounced_save_timer": None,
+            "_debounced_save_pending": True,
+            "project_file": Path("/tmp/demo.rtvs"),
+            "save_project": lambda self, force=True, *, prompt_ingest=None: (flush_calls.append((force, prompt_ingest)) or True),
+        })()
+        _PLM.flush_pending_project_save(flush_host)
+        assert flush_calls == [(True, False)], f"v3.12.66: flush_pending_project_save must pass prompt_ingest=False, got {flush_calls}"
+
+        with tempfile.TemporaryDirectory() as _td:
+            _td_p = Path(_td)
+            _media_in_root = _td_p / "episode.wav"
+            _media_in_root.write_bytes(b"RIFF")
+            _proj_p = _td_p / "episode.rtvs"
+            _prompt_hits = []
+            import project_lifecycle as _pl_mod
+            _orig_qmb_q = _pl_mod.QMessageBox.question
+            try:
+                _pl_mod.QMessageBox.question = staticmethod(lambda *a, **k: (_prompt_hits.append(a) or _pl_mod.QMessageBox.StandardButton.No))
+
+                class _SaveHost(_PLM):
+                    def __init__(self, ingest_mode, legacy_copy):
+                        self.settings_store = type("_SS", (), {
+                            "value": lambda _s, k, d=None: {
+                                "media_ingest_mode": ingest_mode,
+                                "copy_media_to_project_folder": legacy_copy,
+                                "create_project_subfolders": "true",
+                            }.get(k, d)
+                        })()
+                        self.project_file = _proj_p
+                        self.audio_file = _media_in_root
+                        self.transcript = {"segments": []}
+                        self.project_type = "standard"
+                        self.project_dirty = True
+                        self.save_in_progress = False
+                        self.batch_active = False
+                    def project_data(self):
+                        return {"version": "3.12", "audio_file": str(self.audio_file), "transcript": self.transcript, "stories": []}
+                    def validate_project_data(self, _d):
+                        return []
+                    def _remember_saved_project(self, _p):
+                        pass
+                    def statusBar(self):
+                        return type("_SB", (), {"showMessage": lambda *_a: None})()
+
+                # Case A: media_ingest_mode='reference' overrides stale legacy copy_media_to_project_folder='true'
+                h_ref = _SaveHost("reference", "true")
+                assert h_ref.save_project(force=True) is True
+                assert not (_td_p / "Media" / "episode.wav").exists(), "v3.12.66: reference mode copied media due to stale legacy flag"
+
+                # Case B: media_ingest_mode='ask' skips prompt when media already lives in project_file.parent
+                h_ask = _SaveHost("ask", "false")
+                assert h_ask.save_project(force=True) is True
+                assert _prompt_hits == [], f"v3.12.66: ask mode prompted for media already in project root: {_prompt_hits}"
+            finally:
+                _pl_mod.QMessageBox.question = _orig_qmb_q
+
+
+

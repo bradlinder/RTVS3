@@ -382,6 +382,48 @@ def _find_usable_python_executable() -> str | None:
     return None
 
 
+def _spawn_detached_windows_helper(
+    cmd: list[str],
+    cwd: str,
+    creationflags: int,
+    label: str = "helper",
+) -> subprocess.Popen:
+    """Spawn a detached Windows update supervisor, retrying without CREATE_BREAKAWAY_FROM_JOB if denied.
+
+    When RTVS runs inside a restricted Windows Job Object (e.g., certain launchers,
+    enterprise sandboxes, or IDE wrappers that omit JOB_OBJECT_LIMIT_BREAKAWAY_OK),
+    CreateProcess with CREATE_BREAKAWAY_FROM_JOB fails with WinError 5 (Access is denied).
+    Retrying without the breakaway flag lets the PID-waiting supervisor launch cleanly
+    instead of falling straight through to immediate ShellExecuteW before app.quit().
+    """
+    breakaway_flag = int(getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0x01000000))
+    new_group_flag = int(getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200))
+    try:
+        return subprocess.Popen(
+            cmd,
+            cwd=cwd,
+            creationflags=creationflags,
+            close_fds=True,
+            shell=False,
+        )
+    except OSError as exc:
+        win_err = getattr(exc, "winerror", None)
+        is_access_denied = isinstance(exc, PermissionError) or win_err == 5
+        if is_access_denied and (creationflags & breakaway_flag):
+            fallback_flags = (creationflags & ~breakaway_flag) | new_group_flag
+            _write_update_log(
+                f"{label} spawn hit restricted Job Object ({exc}); retrying without CREATE_BREAKAWAY_FROM_JOB."
+            )
+            return subprocess.Popen(
+                cmd,
+                cwd=cwd,
+                creationflags=fallback_flags,
+                close_fds=True,
+                shell=False,
+            )
+        raise
+
+
 def launch_and_install(file_path: str, parent: Any = None) -> bool:
     path = Path(file_path).resolve()
     if not path.is_file():
@@ -515,12 +557,11 @@ def launch_and_install(file_path: str, parent: Any = None) -> bool:
             # Determine python executable (skipping Windows Store stubs) or fallback to powershell/cmd
             py_exe = _find_usable_python_executable()
             if py_exe:
-                subprocess.Popen(
+                _spawn_detached_windows_helper(
                     [str(py_exe), str(temp_helper_py)],
                     cwd=str(path.parent),
                     creationflags=creationflags,
-                    close_fds=True,
-                    shell=False,
+                    label="Python helper",
                 )
                 launched = True
                 _write_update_log("Launched python detached update helper process.")
@@ -563,7 +604,7 @@ def launch_and_install(file_path: str, parent: Any = None) -> bool:
                 temp_helper_ps = get_app_data_dir() / "rtvs_update_supervisor.ps1"
                 temp_helper_ps.write_text(supervisor_ps, encoding="utf-8")
 
-                subprocess.Popen(
+                _spawn_detached_windows_helper(
                     [
                         "powershell.exe",
                         "-NoProfile",
@@ -575,8 +616,7 @@ def launch_and_install(file_path: str, parent: Any = None) -> bool:
                     ],
                     cwd=str(path.parent),
                     creationflags=creationflags,
-                    close_fds=True,
-                    shell=False,
+                    label="PowerShell helper",
                 )
                 launched = True
                 _write_update_log("Launched PowerShell detached supervisor.")
@@ -607,12 +647,11 @@ def launch_and_install(file_path: str, parent: Any = None) -> bool:
                 temp_helper_cmd = get_app_data_dir() / "rtvs_update_supervisor.cmd"
                 temp_helper_cmd.write_text(supervisor_cmd, encoding="utf-8")
 
-                subprocess.Popen(
+                _spawn_detached_windows_helper(
                     ["cmd.exe", "/c", str(temp_helper_cmd)],
                     cwd=str(path.parent),
                     creationflags=creationflags,
-                    close_fds=True,
-                    shell=False,
+                    label="CMD helper",
                 )
                 launched = True
                 _write_update_log("Launched CMD batch detached supervisor.")

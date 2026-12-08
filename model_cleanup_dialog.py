@@ -447,6 +447,10 @@ class ModelCleanupDialog(QDialog):
         self._cleanup_remove_thread()
         super().closeEvent(event)
 
+    def accept(self) -> None:
+        self._cleanup_remove_thread()
+        super().accept()
+
     def reject(self) -> None:
         self._cleanup_remove_thread()
         super().reject()
