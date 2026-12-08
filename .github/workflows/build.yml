@@ -609,30 +609,46 @@ jobs:
           files: |
             release_assets/SHA256SUMS
             release_assets/*.rtvs-addon
-            release_assets/*.zip
+            release_assets/rtvs-plugin-*.zip
             release_assets/*.sha256
           overwrite_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Upload Large Installer Binaries Sequentially with Retry
+      - name: Upload Large Installer Binaries in Parallel with Retry
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.vars.outputs.tag }}
         run: |
-          set -e
+          set -euo pipefail
+          installers=()
           for installer in release_assets/RadioTVSegmenter-*; do
             [ -f "$installer" ] || continue
             case "$installer" in
               *.sha256) continue ;;
             esac
-            echo "Uploading $installer to release $TAG..."
+            installers+=("$installer")
+          done
+
+          if [ "${#installers[@]}" -eq 0 ]; then
+            echo "No large installer binaries found to upload."
+            exit 0
+          fi
+
+          upload_one() {
+            local file="$1"
+            echo "Uploading $file to release $TAG..."
             for attempt in 1 2 3; do
-              if gh release upload "$TAG" "$installer" --clobber; then
-                echo "Successfully uploaded $installer"
-                break
+              if gh release upload "$TAG" "$file" --clobber; then
+                echo "Successfully uploaded $file"
+                return 0
               fi
-              echo "Attempt $attempt failed for $installer; retrying in 5s..."
+              echo "Attempt $attempt failed for $file; retrying in 5s..."
               sleep 5
             done
-          done
+            echo "ERROR: Failed to upload $file after 3 attempts." >&2
+            return 1
+          }
+          export -f upload_one
+
+          printf '%s\0' "${installers[@]}" | xargs -0 -n 1 -P 3 bash -c 'upload_one "$1"' _
