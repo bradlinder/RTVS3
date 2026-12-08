@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-08 14:11:05",
+  "generated_at": "2026-12-08 14:14:00",
   "total_files": 254,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 790,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.74-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.75-beta",
       "exports": null,
       "classes": [
         {
@@ -27065,7 +27065,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 950,
-      "summary": "Radio & TV Segmenter v3.12.74-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.75-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -29550,7 +29550,7 @@
     },
     "worker_asr_engines.py": {
       "path": "worker_asr_engines.py",
-      "lines": 992,
+      "lines": 993,
       "summary": "worker_asr_engines.py - Faster-Whisper, CTranslate2 & Sherpa-ONNX ASR Engines.",
       "exports": null,
       "classes": [],
@@ -29629,21 +29629,21 @@
           "name": "transcribe_parakeet_onnx",
           "sig": "transcribe_parakeet_onnx(audio_file, model_name, detected_lang, detected_confidence, initial_prompt, beam_size)",
           "start_line": 373,
-          "end_line": 658,
+          "end_line": 659,
           "doc": "Run installed ONNX models (Parakeet TDT, Spanish FastConformer, Multilingual FastConformer) through sherpa-onnx."
         },
         {
           "name": "probe_audio_language",
           "sig": "probe_audio_language(audio_file, sample_duration, preferred_model)",
-          "start_line": 661,
-          "end_line": 762,
+          "start_line": 662,
+          "end_line": 763,
           "doc": "Run a fast language detection probe using faster-whisper's mel feature extractor."
         },
         {
           "name": "transcribe",
           "sig": "transcribe(audio_file, model_name, initial_prompt, beam_size)",
-          "start_line": 765,
-          "end_line": 992,
+          "start_line": 766,
+          "end_line": 993,
           "doc": "Transcribe media file using either Sherpa-ONNX or Faster-Whisper."
         }
       ]

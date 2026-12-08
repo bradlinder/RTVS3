@@ -460,7 +460,25 @@ def transcribe_parakeet_onnx(audio_file, model_name="parakeet-onnx", detected_la
                     f"Normalized audio has unexpected format: {framerate} Hz, {channels} channel(s), {width * 8}-bit."
                 )
             duration_sec = max(0.1, nframes / float(framerate))
-            data_offset = wf.getfp().tell() if hasattr(wf, "getfp") else None
+
+        wav_file_str = str(norm_wav)
+        data_offset = None
+        try:
+            with open(wav_file_str, "rb") as _rf:
+                if _rf.read(4) == b"RIFF":
+                    _rf.seek(12)
+                    while True:
+                        _hdr = _rf.read(8)
+                        if len(_hdr) < 8:
+                            break
+                        _cid = _hdr[:4]
+                        _csz = int.from_bytes(_hdr[4:8], "little")
+                        if _cid == b"data":
+                            data_offset = _rf.tell()
+                            break
+                        _rf.seek(_csz + (_csz & 1), 1)
+        except Exception:
+            data_offset = None
 
         class _LazyFloat32AudioView:
             """Zero-copy memory-mapped PCM16->float32 slice view to keep multi-hour WAV RAM bounded."""
@@ -477,14 +495,14 @@ def transcribe_parakeet_onnx(audio_file, model_name="parakeet-onnx", detected_la
         _wav_memmap = None
         if data_offset is not None and nframes > 0:
             try:
-                file_sz = os.path.getsize(wav_path)
+                file_sz = os.path.getsize(wav_file_str)
                 if data_offset + (nframes * 2) <= file_sz:
-                    _wav_memmap = np.memmap(wav_path, dtype="<i2", mode="r", offset=data_offset, shape=(nframes,))
+                    _wav_memmap = np.memmap(wav_file_str, dtype="<i2", mode="r", offset=data_offset, shape=(nframes,))
                     samples = _LazyFloat32AudioView(_wav_memmap)
             except Exception:
                 samples = None
         if samples is None:
-            with wave.open(wav_path, "rb") as wf_fb:
+            with wave.open(wav_file_str, "rb") as wf_fb:
                 audio_bytes = wf_fb.readframes(nframes)
             samples = np.frombuffer(audio_bytes, dtype=np.int16).astype(np.float32) / 32768.0
 

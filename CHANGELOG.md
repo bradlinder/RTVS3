@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.12.75-beta
+- **Fixed — Parakeet / FastConformer ONNX `NameError: name 'wav_path' is not defined` (`worker_asr_engines.py`)**: Fixed the variable reference in `transcribe_parakeet_onnx()`'s memory-mapped WAV reader (`str(norm_wav)` instead of `wav_path`), which caused ONNX transcription to fail immediately after audio normalization.
+
 ## v3.12.74-beta
 - **Added — Story Builder → Standard Project Bridge ("Open as Standard Project...") (`assembly/standard_flatten.py`, `assembly/background_worker.py`, `assembly/export_dialog.py`, `assembly/canvas_widget.py`, `assembly/preview_renderer.py`, `assembly/exporter.py`)**:
   - Added a direct **Open as Standard Project...** toolbar button in Story Builder plus **Standard Project (.rtvs + Lossless WAV)** and **Standard Project (.rtvs + MP3)** targets inside **Story Builder Export** (with an **Open in Standard View after export** option enabled by default).
