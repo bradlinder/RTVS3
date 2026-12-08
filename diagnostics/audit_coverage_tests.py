@@ -842,6 +842,61 @@ class DiagnosticAuditCoverageTestsMixin:
                 else:
                     _os_m31.environ["RTVS_FORCE_WP_ASYNC"] = _prev_force
 
+        # v3.12.68: load_project_file() must sync transcript_language_selector with loaded translation_display_mode
+        import json as _json_68
+        import tempfile as _tf_68
+        from PySide6.QtWidgets import QComboBox as _QCB_68
+        from project_lifecycle import ProjectLifecycleMixin as _PLM_68
+        from translation import TranslationMixin as _TM_68
+
+        if _app_m31 is not None:
+            with _tf_68.TemporaryDirectory(prefix="rtvs_lang_sync_") as _td68:
+                _proj68 = Path(_td68) / "bilingual.rtvs"
+                _proj68.write_text(
+                    _json_68.dumps({
+                        "version": "3.12",
+                        "project_type": "standard",
+                        "audio_file": "",
+                        "duration": 10.0,
+                        "transcript": {"language": "en", "segments": [{"start": 0.0, "end": 2.0, "text": "Hello"}]},
+                        "translations": {"en-es": {"segments": [{"start": 0.0, "end": 2.0, "text": "Hola"}], "status": "current"}},
+                        "translation_display_mode": "split",
+                        "stories": [],
+                    }),
+                    encoding="utf-8",
+                )
+
+                class _LoadSyncHost(_PLM_68, _TM_68):
+                    def __init__(self):
+                        self.project_file = None
+                        self.audio_file = None
+                        self.duration = 0.0
+                        self.current_position = 0.0
+                        self.transcript = None
+                        self.translations = {}
+                        self.translation_display_mode = "en"
+                        self.stories = []
+                        self.project_dirty = False
+                        self.transcript_language_selector = _QCB_68()
+                        self.transcript_language_selector.addItem("English (Original)", "en")
+                        self.timeline = type("_TL", (), {
+                            "set_duration": lambda s, d: None,
+                            "set_stories": lambda s, st: None,
+                            "set_position": lambda s, p: None,
+                        })()
+                    def close_project(self, prompt=False): return True
+                    def refresh_story_list(self): pass
+                    def render_transcript(self): pass
+                    def _remember_saved_project(self, _p): pass
+                    def statusBar(self): return type("_SB", (), {"showMessage": lambda *_a: None})()
+
+                _host68 = _LoadSyncHost()
+                assert _host68.load_project_file(_proj68, preserve_media=True) is True
+                assert _host68.transcript_language_selector.currentData() == "split", (
+                    f"v3.12.68: language selector stayed at {_host68.transcript_language_selector.currentData()!r} instead of 'split'"
+                )
+
+
 
 
 

@@ -119,17 +119,27 @@ class TranscriptFormattingMixin:
 
             if hasattr(self, "char_timestamp_map") and self.char_timestamp_map:
                 for item in self.char_timestamp_map:
-                    if len(item) >= 4:
-                        a, b, s_idx, w_idx = item[0], item[1], item[2], item[3]
-                        if b > sel_start and a < sel_end:
-                            fi = seg_word_to_fi.get((s_idx, w_idx))
-                            if fi is not None:
-                                targeted_indices.add(fi)
+                    if len(item) >= 6:
+                        a, b, s_idx, w_idx = item[0], item[1], int(item[4]), int(item[5])
+                    elif len(item) >= 4:
+                        a, b, s_idx, w_idx = item[0], item[1], int(item[2]), int(item[3])
+                    else:
+                        continue
+                    if b > sel_start and a < sel_end:
+                        fi = seg_word_to_fi.get((s_idx, w_idx))
+                        if fi is not None:
+                            targeted_indices.add(fi)
 
             if not targeted_indices and hasattr(self, "anchor_ranges") and self.anchor_ranges:
                 for anchor_name, (a_start, a_end) in self.anchor_ranges.items():
                     if a_end > sel_start and a_start < sel_end:
-                        if anchor_name.startswith("w_"):
+                        if anchor_name.startswith("word:"):
+                            parts = anchor_name.split(":")
+                            if len(parts) >= 4 and parts[2].isdigit() and parts[3].isdigit():
+                                fi = seg_word_to_fi.get((int(parts[2]), int(parts[3])))
+                                if fi is not None:
+                                    targeted_indices.add(fi)
+                        elif anchor_name.startswith("w_"):
                             parts = anchor_name.split("_")
                             if len(parts) >= 3 and parts[1].isdigit() and parts[2].isdigit():
                                 fi = seg_word_to_fi.get((int(parts[1]), int(parts[2])))
@@ -147,23 +157,35 @@ class TranscriptFormattingMixin:
             pos = cursor.position()
             if hasattr(self, "char_timestamp_map") and self.char_timestamp_map:
                 for item in self.char_timestamp_map:
-                    if len(item) >= 4:
-                        a, b, s_idx, w_idx = item[0], item[1], item[2], item[3]
-                        if a <= pos <= b:
-                            fi = seg_word_to_fi.get((s_idx, w_idx))
-                            if fi is not None:
-                                targeted_indices.add(fi)
-                                break
+                    if len(item) >= 6:
+                        a, b, s_idx, w_idx = item[0], item[1], int(item[4]), int(item[5])
+                    elif len(item) >= 4:
+                        a, b, s_idx, w_idx = item[0], item[1], int(item[2]), int(item[3])
+                    else:
+                        continue
+                    if a <= pos <= b:
+                        fi = seg_word_to_fi.get((s_idx, w_idx))
+                        if fi is not None:
+                            targeted_indices.add(fi)
+                            break
 
             if not targeted_indices and hasattr(self, "anchor_ranges") and self.anchor_ranges:
                 for anchor_name, (a_start, a_end) in self.anchor_ranges.items():
-                    if a_start <= pos <= a_end and anchor_name.startswith("w_"):
-                        parts = anchor_name.split("_")
-                        if len(parts) >= 3 and parts[1].isdigit() and parts[2].isdigit():
-                            fi = seg_word_to_fi.get((int(parts[1]), int(parts[2])))
-                            if fi is not None:
-                                targeted_indices.add(fi)
-                                break
+                    if a_start <= pos <= a_end:
+                        if anchor_name.startswith("word:"):
+                            parts = anchor_name.split(":")
+                            if len(parts) >= 4 and parts[2].isdigit() and parts[3].isdigit():
+                                fi = seg_word_to_fi.get((int(parts[2]), int(parts[3])))
+                                if fi is not None:
+                                    targeted_indices.add(fi)
+                                    break
+                        elif anchor_name.startswith("w_"):
+                            parts = anchor_name.split("_")
+                            if len(parts) >= 3 and parts[1].isdigit() and parts[2].isdigit():
+                                fi = seg_word_to_fi.get((int(parts[1]), int(parts[2])))
+                                if fi is not None:
+                                    targeted_indices.add(fi)
+                                    break
 
             if not targeted_indices:
                 doc = self.document()
@@ -176,11 +198,38 @@ class TranscriptFormattingMixin:
 
     def toggle_highlight(self, color_name="#fef08a", force_apply=False):
         cursor = self.textCursor()
-        fmt = QTextCharFormat()
-        current_bg = self.currentCharFormat().background().color()
-        has_color = current_bg.isValid() and current_bg.alpha() > 0 and self.currentCharFormat().background().style() != Qt.BrushStyle.NoBrush
-        should_apply = force_apply or not has_color
+        main_win = self.window()
+        t_data = getattr(self, "transcript_data", None)
+        if not t_data and hasattr(main_win, "transcript"):
+            t_data = main_win.transcript
 
+        flat_words = []
+        targeted = set()
+        if t_data and isinstance(t_data, dict) and "segments" in t_data:
+            for s_i, seg in enumerate(t_data["segments"]):
+                words = seg.get("words", [])
+                if words:
+                    for w_i, w in enumerate(words):
+                        flat_words.append({"seg_idx": s_i, "word_idx": w_i, "word_dict": w})
+                else:
+                    flat_words.append({"seg_idx": s_i, "word_idx": -1, "word_dict": seg})
+            targeted = self._get_target_word_indices_for_selection_or_cursor(flat_words)
+
+        if force_apply:
+            should_apply = True
+        elif targeted:
+            # Toggle off if targeted words are already highlighted in this color; otherwise apply/recolor
+            norm_target = str(color_name or "#fef08a").strip().lower()
+            existing_colors = [str(flat_words[f_i]["word_dict"].get("highlight") or "").strip().lower() for f_i in targeted]
+            all_highlighted = all(bool(c) for c in existing_colors)
+            all_same_color = all_highlighted and all(c == norm_target for c in existing_colors)
+            should_apply = not all_same_color
+        else:
+            current_bg = self.currentCharFormat().background().color()
+            has_color = current_bg.isValid() and current_bg.alpha() > 0 and self.currentCharFormat().background().style() != Qt.BrushStyle.NoBrush
+            should_apply = not has_color
+
+        fmt = QTextCharFormat()
         if should_apply:
             c = QColor(color_name)
             c.setAlpha(220)
@@ -189,11 +238,6 @@ class TranscriptFormattingMixin:
         else:
             fmt.setBackground(QBrush(Qt.BrushStyle.NoBrush))
             fmt.setForeground(QBrush(Qt.BrushStyle.NoBrush))
-
-        main_win = self.window()
-        t_data = getattr(self, "transcript_data", None)
-        if not t_data and hasattr(main_win, "transcript"):
-            t_data = main_win.transcript
 
         before_state = main_win._capture_project_state() if hasattr(main_win, "_capture_project_state") else None
 
@@ -211,30 +255,25 @@ class TranscriptFormattingMixin:
             else:
                 self.mergeCurrentCharFormat(fmt)
 
-            if t_data and isinstance(t_data, dict) and "segments" in t_data:
-                segments = t_data["segments"]
-                flat_words = []
-                for s_i, seg in enumerate(segments):
-                    words = seg.get("words", [])
-                    if words:
-                        for w_i, w in enumerate(words):
-                            flat_words.append({"seg_idx": s_i, "word_idx": w_i, "word_dict": w})
-                    else:
-                        flat_words.append({"seg_idx": s_i, "word_idx": -1, "word_dict": seg})
-
-                targeted = self._get_target_word_indices_for_selection_or_cursor(flat_words)
-                for f_i in targeted:
-                    w_dict = flat_words[f_i]["word_dict"]
-                    if should_apply:
-                        w_dict["highlight"] = color_name
-                    else:
-                        w_dict.pop("highlight", None)
+            for f_i in targeted:
+                w_dict = flat_words[f_i]["word_dict"]
+                if should_apply:
+                    w_dict["highlight"] = color_name
+                else:
+                    w_dict.pop("highlight", None)
         finally:
             if hasattr(main_win, "is_updating_transcript_view"):
                 main_win.is_updating_transcript_view = False
 
         if before_state and hasattr(main_win, "_commit_project_state_change"):
             main_win._commit_project_state_change(before_state, "Apply Highlight" if should_apply else "Remove Highlight")
+
+        if self.isReadOnly() and hasattr(main_win, "render_transcript"):
+            sb = self.verticalScrollBar()
+            prev_scroll = sb.value() if sb is not None else 0
+            main_win.render_transcript()
+            if sb is not None:
+                sb.setValue(prev_scroll)
 
         self.setFocus()
         if hasattr(self, "formatChanged"):
@@ -290,9 +329,18 @@ class TranscriptFormattingMixin:
         if before_state and hasattr(main_win, "_commit_project_state_change"):
             main_win._commit_project_state_change(before_state, "Remove Highlight")
 
+        if self.isReadOnly() and hasattr(main_win, "render_transcript"):
+            sb = self.verticalScrollBar()
+            prev_scroll = sb.value() if sb is not None else 0
+            main_win.render_transcript()
+            if sb is not None:
+                sb.setValue(prev_scroll)
+
         self.setFocus()
         if hasattr(self, "formatChanged"):
             self.formatChanged.emit()
+        if hasattr(self, "update_extra_selections"):
+            self.update_extra_selections()
         if hasattr(self, "update_extra_selections"):
             self.update_extra_selections()
 
