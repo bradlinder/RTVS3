@@ -157,12 +157,6 @@ def is_story_builder_active(main_window: Any) -> bool:
     """Return True if `main_window` is currently in Story Builder (assembly) mode."""
     if main_window is None:
         return False
-    checker = getattr(main_window, "is_story_builder_mode", None)
-    if callable(checker):
-        try:
-            return bool(checker())
-        except Exception:
-            pass
     return str(getattr(main_window, "project_type", "standard") or "standard").lower() == "assembly"
 
 

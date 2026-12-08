@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.12.62-beta
+- **Fixed — Audit Wave 3 (MainWindow Contract Hygiene, Plugin Dialog Cancellation/Re-entrancy, Updater & Model Cleanup Hardening)**:
+  - **Zero Dead `MainWindow` Attribute Contracts**: Cleaned up all remaining mismatched `getattr(main_win, ...)` references across `export/dialog.py`, `id3_tags.py`, `plugins/wordpress/wp_tab_widget.py`, `plugins/youtube/export_destination.py`, `spellcheck_helper.py`, `transcript_context_menu_mixin.py`, and `transcript_editor_dialogs.py`, and promoted `check_mainwindow_getattr_contracts()` into `scripts/dev_check.py` (step 14).
+  - **Plugin Manager Cancellation & Re-entrancy**: Wired `QProgressDialog.canceled` in `PluginManagerDialog` update checks and batch updates to suppress stale popups and request worker cancellation; added active-worker re-entrancy guards in `GitHubPluginsDialog` across fetch, download, and batch update actions.
+  - **Model Cleanup & Purge Dialog Safety**: Guarded `purge_all_data_action` completion callbacks against closed parent dialogs (`RuntimeError` prevention) and updated `ModelCleanupDialog` to validate translation runtime health via `RuntimeManager.is_env_up_to_date("translate")`.
+  - **Accurate Updater Error Reporting**: `UpdaterDialog._on_download_error()` now distinguishes missing GitHub release assets (404) from SHA-256 verification failures and network errors instead of always reporting "Installer Binary Not Found" and opening a browser tab.
+
 ## v3.12.61-beta
 - **Fixed — Audit Wave 2 (Persistence, Cache Locking, Backups, Runtimes & GPU Uninstall)**:
   - **Project Lifecycle Safety**: `load_project_file()` now verifies `close_project(prompt=False)` before tearing down active Story Builder state; `save_project_as()` rolls back `self.project_file` if the write fails.

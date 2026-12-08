@@ -437,7 +437,7 @@ class YouTubeExportTabWidget(QWidget):
     def _on_yt_scrub_timer_timeout(self):
         if not self._is_video_project or not self.yt_rad_frame_grab.isChecked():
             return
-        video_path = getattr(self.main_window, "audio_file", None) or getattr(self.main_window, "current_media_path", None)
+        video_path = getattr(self.main_window, "audio_file", None)
         if not video_path or not Path(video_path).exists():
             return
         import tempfile
@@ -588,7 +588,7 @@ class YouTubeExportTabWidget(QWidget):
         # Extract unique speaker credits from transcript segments if available
         speakers: List[str] = []
         transcript = getattr(self.main_window, "transcript", None)
-        segments = transcript.get("segments", []) if isinstance(transcript, dict) else getattr(self.main_window, "transcript_segments", [])
+        segments = transcript.get("segments", []) if isinstance(transcript, dict) else (transcript if isinstance(transcript, list) else [])
         if segments:
             seen_spk = set()
             for seg in segments:

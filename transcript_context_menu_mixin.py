@@ -389,9 +389,9 @@ class TranscriptContextMenuMixin:
             edit_comment_act.triggered.connect(
                 lambda _, s=target_seg: getattr(
                     main_win, "add_comment_from_selection",
-                    lambda: getattr(main_win, "edit_segment_comment_dialog", getattr(main_win, "edit_segment_note_dialog", lambda x: None))(s)
+                    lambda: getattr(main_win, "edit_segment_comment_dialog", lambda x: None)(s)
                 )() if self.has_active_selection() else getattr(
-                    main_win, "edit_segment_comment_dialog", getattr(main_win, "edit_segment_note_dialog", lambda x: None)
+                    main_win, "edit_segment_comment_dialog", lambda x: None
                 )(s)
             )
             menu.addAction(edit_comment_act)
@@ -499,9 +499,9 @@ class TranscriptContextMenuMixin:
             edit_comment_act.triggered.connect(
                 lambda _, s=target_seg: getattr(
                     main_win, "add_comment_from_selection",
-                    lambda: getattr(main_win, "edit_segment_comment_dialog", getattr(main_win, "edit_segment_note_dialog", lambda x: None))(s)
+                    lambda: getattr(main_win, "edit_segment_comment_dialog", lambda x: None)(s)
                 )() if self.textCursor().hasSelection() else getattr(
-                    main_win, "edit_segment_comment_dialog", getattr(main_win, "edit_segment_note_dialog", lambda x: None)
+                    main_win, "edit_segment_comment_dialog", lambda x: None
                 )(s)
             )
             menu.addAction(edit_comment_act)

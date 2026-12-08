@@ -428,9 +428,29 @@ class PluginManagerDialog(QDialog):
         repo = get_github_repo()
         worker = GitHubPluginsWorker(repo, self)
         self._update_check_worker = worker
+        cancelled = {"value": False}
+
+        def _on_check_canceled():
+            cancelled["value"] = True
+            if hasattr(worker, "cancel"):
+                try:
+                    worker.cancel()
+                except Exception:
+                    pass
+            try:
+                worker.requestInterruption()
+            except Exception:
+                pass
+
+        progress.canceled.connect(_on_check_canceled)
 
         def on_check_finished(success: bool, catalog: list, note: str):
-            progress.close()
+            try:
+                progress.close()
+            except Exception:
+                pass
+            if cancelled["value"]:
+                return
             if not success and not catalog:
                 QMessageBox.warning(
                     self,
@@ -493,14 +513,36 @@ class PluginManagerDialog(QDialog):
 
         batch_worker = GitHubBatchDownloadWorker(update_items, self.manager, enable_after=True, parent=self)
         self._batch_update_worker = batch_worker
+        batch_cancelled = {"value": False}
+
+        def _on_batch_canceled():
+            batch_cancelled["value"] = True
+            if hasattr(batch_worker, "cancel"):
+                try:
+                    batch_worker.cancel()
+                except Exception:
+                    pass
+            try:
+                batch_worker.requestInterruption()
+            except Exception:
+                pass
+
+        progress.canceled.connect(_on_batch_canceled)
 
         def on_progress(pct, msg):
+            if batch_cancelled["value"]:
+                return
             progress.setValue(pct)
             progress.setLabelText(msg)
 
         def on_batch_finished(succeeded, failed, errors):
-            progress.close()
+            try:
+                progress.close()
+            except Exception:
+                pass
             self.refresh_list()
+            if batch_cancelled["value"]:
+                return
             if failed == 0:
                 QMessageBox.information(
                     self,

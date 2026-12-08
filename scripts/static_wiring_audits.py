@@ -438,8 +438,13 @@ def check_static_reliability_invariants(root_dir: Path) -> Tuple[bool, str]:
     if pkg_src and "terminology.py" not in pkg_src:
         violations.append("installer/build_tools/packaging.py: package_plugins() must bundle terminology.py into translation addon")
 
+    # 6. MainWindow getattr contract hygiene (zero dead attribute references)
+    mw_ok, mw_msg = check_mainwindow_getattr_contracts(root_dir)
+    if not mw_ok:
+        violations.append(mw_msg)
+
     if violations:
         return False, "; ".join(violations[:8])
-    return True, f"Verified {len(trees)} modules (imports, Qt APIs, shortcut IDs, trim metadata, packaging parity)"
+    return True, f"Verified {len(trees)} modules (imports, Qt APIs, shortcut IDs, trim metadata, packaging parity, MainWindow contracts)"
 
 

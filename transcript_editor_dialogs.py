@@ -871,21 +871,6 @@ class FindReplaceDialog(QDialog):
                         spk_count += n
             count += spk_count
 
-            # Update custom_speakers_glossary
-            glossary = getattr(main_win, "custom_speakers_glossary", None)
-            if isinstance(glossary, (list, set)):
-                new_glossary = []
-                for g in glossary:
-                    if isinstance(g, str) and regex.search(g):
-                        new_g, _ = regex.subn(
-                            lambda m: self._format_replacement(m.group(0), replacement),
-                            g,
-                        )
-                        new_glossary.append(new_g)
-                    else:
-                        new_glossary.append(g)
-                main_win.custom_speakers_glossary = type(glossary)(new_glossary)
-
         if count > 0:
             if before_state is not None and hasattr(main_win, "_commit_project_state_change"):
                 main_win._commit_project_state_change(

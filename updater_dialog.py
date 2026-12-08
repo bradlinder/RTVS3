@@ -561,24 +561,44 @@ class CheckUpdateDialog(QDialog):
 
     def _on_download_error(self, message: str):
         self.progress_bar.hide()
-        self.status_label.setText(
-            f"Download Error:\n{message}\n\n"
-            "The direct installer binary for this release is not yet attached on GitHub.\n"
-            "Opening the GitHub Releases page in your web browser..."
-        )
+        msg_lower = str(message or "").lower()
+        is_missing_asset = any(tok in msg_lower for tok in ("404", "not found", "no asset", "missing asset"))
+        is_checksum_err = any(tok in msg_lower for tok in ("sha256", "sha-256", "checksum", "digest", "integrity"))
+        if is_missing_asset:
+            title = "Installer Binary Not Found"
+            detail = (
+                f"Could not download installer directly:\n{message}\n\n"
+                "The release tag exists on GitHub, but the installer asset is not yet attached.\n\n"
+                "Opening the GitHub Releases page in your browser now."
+            )
+            self.status_label.setText(
+                f"Download Error:\n{message}\n\n"
+                "The direct installer binary for this release is not yet attached on GitHub.\n"
+                "Opening the GitHub Releases page in your web browser..."
+            )
+        elif is_checksum_err:
+            title = "Installer Integrity Check Failed"
+            detail = (
+                f"The downloaded installer failed SHA-256 verification and was discarded:\n{message}\n\n"
+                "Please try again later or download manually from the GitHub Releases page."
+            )
+            self.status_label.setText(f"Verification Error:\n{message}")
+        else:
+            title = "Update Download Failed"
+            detail = (
+                f"Could not download the update:\n{message}\n\n"
+                "Check your internet connection and try again, or click 'Open Download Page' to download manually."
+            )
+            self.status_label.setText(f"Download Error:\n{message}")
+
         self.status_label.setStyleSheet("font-size: 13px; color: #d32f2f;")
         self.action_btn.setText("Open Download Page")
         self.action_btn.setEnabled(True)
         self.close_btn.setText("Close")
 
-        QMessageBox.warning(
-            self,
-            "Installer Binary Not Found",
-            f"Could not download installer directly:\n{message}\n\n"
-            "The release tag exists on GitHub, but the Windows Setup .exe has not yet been uploaded as a release asset.\n\n"
-            "Opening https://github.com/bradlinder/RTVS3/releases in your browser now.",
-        )
-        self._open_github_release()
+        QMessageBox.warning(self, title, detail)
+        if is_missing_asset:
+            self._open_github_release()
 
     def _install_and_restart(self):
         if not self.downloaded_path:

@@ -164,7 +164,20 @@ class GitHubPluginsDialog(QDialog):
 
         layout.addLayout(btn_layout)
 
+    def _has_active_worker(self) -> bool:
+        for attr in ("fetch_worker", "download_worker", "batch_worker"):
+            w = getattr(self, attr, None)
+            if w is not None:
+                try:
+                    if w.isRunning():
+                        return True
+                except RuntimeError:
+                    pass
+        return False
+
     def fetch_plugins(self):
+        if self._has_active_worker():
+            return
         self.repo_label.setText(f"Checking GitHub releases for <b>{self.repo}</b>...")
         self.refresh_btn.setEnabled(False)
 
@@ -283,6 +296,8 @@ class GitHubPluginsDialog(QDialog):
 
     def update_all_available_plugins(self):
         """Finds all installed plugins with available updates and updates them in batch."""
+        if self._has_active_worker():
+            return
         updates_to_run = []
         for item in self.catalog:
             pid = item["id"]
@@ -373,6 +388,8 @@ class GitHubPluginsDialog(QDialog):
             self.desc_text.setHtml(desc)
 
     def download_and_install_plugin(self, item: Dict[str, Any]):
+        if self._has_active_worker():
+            return
         plugin_id = item["id"]
         plugin_name = item["name"]
         asset_name = item.get("asset_name", f"{plugin_id}.rtvs-addon")
@@ -396,6 +413,8 @@ class GitHubPluginsDialog(QDialog):
         self.download_worker.start()
 
     def download_selected_plugins(self):
+        if self._has_active_worker():
+            return
         items = self.get_selected_items()
         uninstalled = [it for it in items if not self.manager.is_plugin_installed(it["id"])]
         if not uninstalled:

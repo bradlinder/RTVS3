@@ -380,6 +380,13 @@ class ModelManagementMixin:
         self._purge_all_thread = thread
         self._purge_all_worker = worker
 
+        parent_closed = {"value": False}
+        if parent is not None and hasattr(parent, "finished"):
+            try:
+                parent.finished.connect(lambda _res=0: parent_closed.__setitem__("value", True))
+            except Exception:
+                pass
+
         def _on_purge_done(results):
             try:
                 prog.close()
@@ -391,11 +398,15 @@ class ModelManagementMixin:
             self._purge_all_thread = None
             self._purge_all_worker = None
             self.log_activity("[MODELS] Purged all downloaded models, log files, and runtime caches.", mark_dirty=False)
-            QMessageBox.information(parent, "Purge Complete", "All downloaded AI models, log files, and runtime caches have been removed.")
+            msg_parent = self if parent_closed["value"] else parent
+            try:
+                QMessageBox.information(msg_parent, "Purge Complete", "All downloaded AI models, log files, and runtime caches have been removed.")
+            except RuntimeError:
+                pass
             self.refresh_whisper_model_chooser()
             if _translation_plugin_installed(self):
                 self.refresh_translation_model_chooser()
-            if callable(on_complete):
+            if callable(on_complete) and not parent_closed["value"]:
                 try:
                     on_complete()
                 except Exception:

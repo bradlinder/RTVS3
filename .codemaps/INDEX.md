@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-07 19:57:30 | Total Files: 253
+> Generated: 2026-12-07 19:59:45 | Total Files: 253
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 782 | Radio & TV Segmenter — v3.12.61-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 782 | Radio & TV Segmenter — v3.12.62-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -98,25 +98,25 @@
 | `glossary_dialog.py` | 490 | Custom Vocabulary & Glossary Dialog. | `GlossaryDialog` |
 | `gpu_acceleration.py` | 335 | Radio & TV Segmenter v1.1.1 — optional GPU acceleration r... | `GpuAccelerationInstallWorker`, `GpuAccelerationMixin` |
 | `id3_editor.py` | 679 | ID3 Tag Editor module for Radio & TV Segmenter. | `ID3TagEditorDialog` |
-| `id3_tags.py` | 969 | Headless ID3v2 tag reader, writer, and project-metadata h... | `empty_id3_tags()`, `has_any_id3_tags()`, `serialize_id3_tags_for_project()`, `deserialize_id3_tags_from_project()` *(+15 more)* |
+| `id3_tags.py` | 963 | Headless ID3v2 tag reader, writer, and project-metadata h... | `empty_id3_tags()`, `has_any_id3_tags()`, `serialize_id3_tags_for_project()`, `deserialize_id3_tags_from_project()` *(+15 more)* |
 | `installer/build_tools/__init__.py` | 50 | Modular build utilities for Radio & TV Segmenter PyInstal... | - |
 | `installer/build_tools/config.py` | 236 | Build configuration constants and CLI argument parser. | `parse_build_args()` |
 | `installer/build_tools/env_checks.py` | 188 | Environment validation, external tool resolution, and sub... | `exe_name()`, `find_tool()`, `check_cpu_only_torch()`, `torch_windows_binary_flags()` *(+1 more)* |
 | `installer/build_tools/packaging.py` | 387 | Bundle pruning, plugin archive packaging, runtime tools, ... | `provision_optional_runtime_tools()`, `prune_unneeded_bundled_files()`, `sync_installer_scripts()`, `compile_windows_installer()` *(+1 more)* |
 | `installer/pyinstaller/torch_dll_hook.py` | 70 | PyInstaller runtime hook for Windows ML/native DLL resolu... | - |
 | `media_batch.py` | 1899 | Radio & TV Segmenter v1.1.1 — media batch responsibilities. | `MediaBatchMixin` |
-| `model_cleanup_dialog.py` | 583 | Manage Models dialog and shared runtime cleanup helpers f... | `ModelCleanupDialog`, `format_directory_size()` |
+| `model_cleanup_dialog.py` | 586 | Manage Models dialog and shared runtime cleanup helpers f... | `ModelCleanupDialog`, `format_directory_size()` |
 | `model_install_workers.py` | 286 | Radio & TV Segmenter — Model Download and Installation Ba... | `WhisperModelInstallWorker`, `DiarizationModelInstallWorker`, `PathRemovalWorker`, `get_diarization_model_dir()` *(+1 more)* |
-| `model_management.py` | 693 | Radio & TV Segmenter v1.1.1 — model management responsibi... | `_DummyTranslationWorker`, `ModelManagementMixin` |
+| `model_management.py` | 704 | Radio & TV Segmenter v1.1.1 — model management responsibi... | `_DummyTranslationWorker`, `ModelManagementMixin` |
 | `playback_controller.py` | 745 | Radio & TV Story Segmenter — Media Player Transport & Pla... | `PlaybackControllerMixin` |
 | `playback_preferences.py` | 828 | Radio & TV Story Segmenter — Playback Preferences & Appli... | `PlaybackPreferencesMixin` |
 | `plugin_base.py` | 225 | Radio & TV Segmenter — Plugin Base Interfaces and Manifest. | `PluginManifest`, `BasePlugin`, `ExportDestination` |
 | `plugins/__init__.py` | 6 | Radio & TV Segmenter — Plugin Architecture Package. | - |
 | `plugins/base.py` | 6 | Radio & TV Segmenter — Plugin Base Interfaces and Manifes... | - |
-| `plugins/github_dialog.py` | 618 | GitHub plugins browser and installer dialog with multi-se... | `GitHubPluginsDialog` |
+| `plugins/github_dialog.py` | 637 | GitHub plugins browser and installer dialog with multi-se... | `GitHubPluginsDialog` |
 | `plugins/installer_workers.py` | 326 | Background QThread workers for querying, downloading, and... | `GitHubPluginsWorker`, `GitHubDownloadWorker`, `GitHubBatchDownloadWorker`, `get_official_plugins_catalog()` |
 | `plugins/manager.py` | 765 | Radio & TV Segmenter — Plugin Manager and Discovery Engine. | `PluginManager`, `is_valid_plugin_id()`, `parse_plugin_version_tuple()`, `is_newer_plugin_version()` |
-| `plugins/manager_dialog.py` | 569 | Plugin and Add-On Manager Dialog for inspecting, enabling... | `PluginManagerDialog` |
+| `plugins/manager_dialog.py` | 611 | Plugin and Add-On Manager Dialog for inspecting, enabling... | `PluginManagerDialog` |
 | `plugins/translation/__init__.py` | 9 | Language Translation Plugin for Radio & TV Segmenter. | - |
 | `plugins/translation/plugin.py` | 58 | Language Translation Plugin for Radio & TV Segmenter. | `Plugin` |
 | `plugins/translation/runtime_entry.py` | 49 | CLI entry point for the isolated translation runtime. | `emit()`, `main()` |
@@ -183,7 +183,7 @@
 | `scripts/layout_audit.py` | 562 | Responsive Layout, DPI Scaling & Text-Clipping Audit Engi... | `check_responsive_layout_static()`, `check_live_responsive_layout_e2e()`, `main()` |
 | `scripts/log_summary.py` | 150 | log_summary.py — Compact Error & Exception Extraction Engine | `is_project_frame()`, `extract_log_summary()`, `main()` |
 | `scripts/modular_audit.py` | 771 | scripts/modular_audit.py — AST Decomposition Suggester & ... | `ModuleStructure`, `DecompositionPlan`, `scan_repository()`, `print_audit_report()` *(+4 more)* |
-| `scripts/static_wiring_audits.py` | 445 | scripts/static_wiring_audits.py - High-signal AST static ... | `check_qsettings_key_parity()`, `check_worker_and_dialog_call_signatures()`, `check_mainwindow_getattr_contracts()`, `check_static_reliability_invariants()` |
+| `scripts/static_wiring_audits.py` | 450 | scripts/static_wiring_audits.py - High-signal AST static ... | `check_qsettings_key_parity()`, `check_worker_and_dialog_call_signatures()`, `check_mainwindow_getattr_contracts()`, `check_static_reliability_invariants()` |
 | `scripts/sync_embedded_guides.py` | 102 | Synchronize embedded_guides.py from docs/guides/*.md (Eng... | `build_embedded_guides_source()`, `main()` |
 | `sentence_boundaries.py` | 140 | Context-aware sentence-boundary and abbreviation detectio... | `is_ambiguous_abbreviation()`, `is_non_terminal_abbreviation()`, `is_sentence_end()` |
 | `shortcuts/__init__.py` | 26 | shortcuts package — Modular Keyboard Shortcuts Management... | - |
@@ -203,7 +203,7 @@
 | `speaker_palette.py` | 148 | Accessible adaptive speaker color palette for Radio & TV ... | `SpeakerColor`, `SpeakerColorAssigner`, `get_speaker_index()`, `get_speaker_color()` *(+3 more)* |
 | `speaker_profiles.py` | 249 | speaker_profiles.py — Persistent Station Voice Profile Ma... | `StationVoiceProfile`, `StationVoiceProfileStore` |
 | `speaker_profiles_dialog.py` | 531 | speaker_profiles_dialog.py — UI management dialog for per... | `ManageVoiceProfilesDialog` |
-| `spellcheck_helper.py` | 779 | spellcheck_helper.py — Headless Tier 1 Offline Spellcheck... | `SpellIssue`, `OfflineSpellChecker`, `is_pyspellchecker_available()`, `match_case()` *(+5 more)* |
+| `spellcheck_helper.py` | 776 | spellcheck_helper.py — Headless Tier 1 Offline Spellcheck... | `SpellIssue`, `OfflineSpellChecker`, `is_pyspellchecker_available()`, `match_case()` *(+5 more)* |
 | `spellcheck_widgets.py` | 733 | spellcheck_widgets.py — Inline Qt Spellcheck Highlighting... | `SpellCheckHighlighter`, `_LineEditSpellOverlay`, `SpellCheckController`, `add_word_to_glossary()` *(+3 more)* |
 | `story_crud_mixin.py` | 936 | Radio & TV Story Segmenter — Story CRUD & Timeline Select... | `StoryCrudMixin` |
 | `story_detect_dialog.py` | 333 | Lightweight two-step confirmation and threshold-override ... | `DetectStoriesSettingsDialog`, `StandaloneDetectStoriesDialog` |
@@ -227,12 +227,12 @@
 | `transcript_cleaner.py` | 216 | Radio & TV Segmenter — Transcript cleaning, loop collapsi... | `collapse_repeating_ngrams()`, `strip_hallucination_phrases()`, `trim_trailing_degenerate_tail()`, `scrub_transcript_segments()` *(+1 more)* |
 | `transcript_context_menu_mixin.py` | 785 | Radio & TV Story Segmenter — Interactive Transcript Conte... | `TranscriptContextMenuMixin` |
 | `transcript_editor.py` | 971 | transcript_editor.py - Interactive Transcript Editor & Vi... | `InteractiveTranscriptEdit` |
-| `transcript_editor_dialogs.py` | 1028 | transcript_editor_dialogs.py - Dialog and floating toolba... | `FindReplaceDialog`, `TranscriptSelectionBubble` |
+| `transcript_editor_dialogs.py` | 1013 | transcript_editor_dialogs.py - Dialog and floating toolba... | `FindReplaceDialog`, `TranscriptSelectionBubble` |
 | `transcript_formatting_mixin.py` | 363 | Radio & TV Story Segmenter — Interactive Transcript Forma... | `TranscriptFormattingMixin` |
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 934 | Radio & TV Segmenter v3.12.61-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 934 | Radio & TV Segmenter v3.12.62-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 599 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -245,7 +245,7 @@
 | `ui_window_helpers.py` | 232 | ui_window_helpers.py — Reusable Qt UI cursor and screen-s... | `clear_adaptive_cursor_cache()`, `get_adaptive_ibeam_cursor()`, `compute_inner_geometry_for_outer_rect()`, `measure_window_frame_margins()` *(+1 more)* |
 | `updater.py` | 80 | Update manager and GitHub release installer facade for Ra... | - |
 | `updater_core.py` | 782 | Headless GitHub release metadata, semantic versioning, ch... | `parse_version_tuple()`, `is_version_newer()`, `is_version_older()`, `format_byte_size()` *(+5 more)* |
-| `updater_dialog.py` | 824 | Qt UI dialog and main-window mixin for checking, download... | `CheckUpdateDialog`, `UpdaterMixin` |
+| `updater_dialog.py` | 844 | Qt UI dialog and main-window mixin for checking, download... | `CheckUpdateDialog`, `UpdaterMixin` |
 | `updater_workers.py` | 194 | Background QThread workers for GitHub release checking an... | `CheckUpdateWorker`, `DownloadUpdateWorker` |
 | `user_guide_dialog.py` | 970 | Radio & TV Story Segmenter — In-App User Guide & Document... | `ResponsiveTextBrowser`, `UserGuideDialog` |
 | `utils/__init__.py` | 36 | Utility modules for Radio & TV Story Segmenter. | - |
@@ -264,7 +264,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (782 lines)
-*Radio & TV Segmenter — v3.12.61-beta*
+*Radio & TV Segmenter — v3.12.62-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 160–637):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L178-L390]
@@ -1879,7 +1879,7 @@
   - `_autofill_from_project(self, silent)` [L563-L639]
   - `save_tags(self)` [L641-L679]
 
-### `id3_tags.py` (969 lines)
+### `id3_tags.py` (963 lines)
 *Headless ID3v2 tag reader, writer, and project-metadata helpers.*
 - **Functions**:
   - `_encode_synchsafe(size)` [L71-L77] — *Encode an integer as a 4-byte ID3v2 synchsafe integer (7 bits per byte).*
@@ -1888,25 +1888,25 @@
   - `has_any_id3_tags(tags)` [L104-L113] — *Return True if any text field or cover art is populated in `tags`.*
   - `serialize_id3_tags_for_project(tags)` [L116-L132] — *Convert an ID3 tag dict (with optional `cover_bytes`) to JSON-safe `.rtvs` metadata.*
   - `deserialize_id3_tags_from_project(raw)` [L135-L153] — *Restore an ID3 tag dict (decoding `cover_b64` -> `cover_bytes`) from `.rtvs` metadata.*
-  - `is_story_builder_active(main_window)` [L156-L166] — *Return True if `main_window` is currently in Story Builder (assembly) mode.*
-  - `get_project_id3_tags(main_window)` [L169-L185] — *Read stored project-level ID3 tags from the active workspace (Standard or Story Builder).*
-  - `set_project_id3_tags(main_window, tags, *, assembly_project)` [L188-L234] — *Persist JSON-safe ID3 tags onto the active project (Standard and/or Story Builder).*
-  - `build_mp3_export_id3_tags(project_tags, *, fallback_title, fallback_artist, fallback_album, fallback_track, fallback_year, fallback_composer, is_story_clip)` [L237-L278] — *Merge saved project ID3 tags with export fallbacks for MP3 tagging.*
-  - `get_id3_presets_path()` [L284-L291] — *Return the canonical path to the user's `id3_presets.json` file.*
-  - `_read_raw_presets_file(path)` [L294-L308]
-  - `_write_raw_presets_file(path, data)` [L311-L330]
-  - `load_id3_presets(presets_path)` [L333-L340] — *Load saved ID3 Show Presets as `{preset_name: deserialized_tags}` sorted by name.*
-  - `save_id3_preset(name, tags, presets_path, *, include_episode_fields)` [L343-L373] — *Save recurring show-level ID3 metadata + cover artwork as a named Show Preset.*
-  - `delete_id3_preset(name, presets_path)` [L376-L387] — *Delete a saved ID3 Show Preset by name. Returns True if removed.*
-  - `apply_id3_preset_to_tags(current_tags, preset_tags)` [L390-L405] — *Apply a Show Preset onto `current_tags` while preserving episode-specific title/year/track.*
-  - `normalize_id3_chapters(chapters, total_duration_sec)` [L411-L460] — *Normalize chapter descriptors to sorted `[{title, start_ms, end_ms}]` dicts.*
-  - `build_chapters_from_stories(stories, total_duration_sec)` [L463-L487] — *Build normalized MP3 chapter markers from Standard View `stories`.*
-  - `build_chapters_from_assembly_project(project)` [L490-L526] — *Build normalized MP3 chapter markers aligned to a Story Builder rough-cut export.*
-  - `_decode_id3_text_payload(frame_payload)` [L529-L540]
-  - `_parse_pure_python_chap_frame(frame_payload, version_major)` [L543-L572]
-  - `read_id3_tags(file_path)` [L575-L746] — *Reads ID3 tag metadata from an MP3 file.*
-  - `write_id3_tags(file_path, tags, *, chapters)` [L749-L921] — *Writes or updates ID3v2.3 tags (and optional CHAP/CTOC chapter markers) in an MP3 file.*
-  - `apply_mp3_export_id3_tags(media_file, project_or_tags, *, fallback_title, fallback_artist, fallback_album, fallback_track, fallback_composer, is_story_clip, default_empty_title, chapters, log_cb)` [L924-L968] — *Merge project ID3 tags with export fallbacks (and optional MP3 chapters) when ``media_file`` is an MP3.*
+  - `is_story_builder_active(main_window)` [L156-L160] — *Return True if `main_window` is currently in Story Builder (assembly) mode.*
+  - `get_project_id3_tags(main_window)` [L163-L179] — *Read stored project-level ID3 tags from the active workspace (Standard or Story Builder).*
+  - `set_project_id3_tags(main_window, tags, *, assembly_project)` [L182-L228] — *Persist JSON-safe ID3 tags onto the active project (Standard and/or Story Builder).*
+  - `build_mp3_export_id3_tags(project_tags, *, fallback_title, fallback_artist, fallback_album, fallback_track, fallback_year, fallback_composer, is_story_clip)` [L231-L272] — *Merge saved project ID3 tags with export fallbacks for MP3 tagging.*
+  - `get_id3_presets_path()` [L278-L285] — *Return the canonical path to the user's `id3_presets.json` file.*
+  - `_read_raw_presets_file(path)` [L288-L302]
+  - `_write_raw_presets_file(path, data)` [L305-L324]
+  - `load_id3_presets(presets_path)` [L327-L334] — *Load saved ID3 Show Presets as `{preset_name: deserialized_tags}` sorted by name.*
+  - `save_id3_preset(name, tags, presets_path, *, include_episode_fields)` [L337-L367] — *Save recurring show-level ID3 metadata + cover artwork as a named Show Preset.*
+  - `delete_id3_preset(name, presets_path)` [L370-L381] — *Delete a saved ID3 Show Preset by name. Returns True if removed.*
+  - `apply_id3_preset_to_tags(current_tags, preset_tags)` [L384-L399] — *Apply a Show Preset onto `current_tags` while preserving episode-specific title/year/track.*
+  - `normalize_id3_chapters(chapters, total_duration_sec)` [L405-L454] — *Normalize chapter descriptors to sorted `[{title, start_ms, end_ms}]` dicts.*
+  - `build_chapters_from_stories(stories, total_duration_sec)` [L457-L481] — *Build normalized MP3 chapter markers from Standard View `stories`.*
+  - `build_chapters_from_assembly_project(project)` [L484-L520] — *Build normalized MP3 chapter markers aligned to a Story Builder rough-cut export.*
+  - `_decode_id3_text_payload(frame_payload)` [L523-L534]
+  - `_parse_pure_python_chap_frame(frame_payload, version_major)` [L537-L566]
+  - `read_id3_tags(file_path)` [L569-L740] — *Reads ID3 tag metadata from an MP3 file.*
+  - `write_id3_tags(file_path, tags, *, chapters)` [L743-L915] — *Writes or updates ID3v2.3 tags (and optional CHAP/CTOC chapter markers) in an MP3 file.*
+  - `apply_mp3_export_id3_tags(media_file, project_or_tags, *, fallback_title, fallback_artist, fallback_album, fallback_track, fallback_composer, is_story_clip, default_empty_title, chapters, log_cb)` [L918-L962] — *Merge project ID3 tags with export fallbacks (and optional MP3 chapters) when ``media_file`` is an MP3.*
 
 ### `installer/build_tools/__init__.py` (50 lines)
 *Modular build utilities for Radio & TV Segmenter PyInstaller & installer packaging.*
@@ -2001,22 +2001,22 @@
   - `open_audio(self)` [L1895-L1896]
   - `handle_media_drop(self, filename)` [L1898-L1899]
 
-### `model_cleanup_dialog.py` (583 lines)
+### `model_cleanup_dialog.py` (586 lines)
 *Manage Models dialog and shared runtime cleanup helpers for Radio & TV Segmenter.*
 - **Public Exports (`__all__`)**: WHISPER_MODEL_CATALOG, ModelCleanupDialog, format_directory_size, _stop_and_remove_runtime_env
-- **class `ModelCleanupDialog(QDialog)`** (lines 86–575):
+- **class `ModelCleanupDialog(QDialog)`** (lines 86–578):
   *Unified local model manager dialog for ASR, diarization, translation, and cache.*
   - `__init__(self, owner, translation_worker_cls_fn, translation_plugin_installed_fn)` [L89-L106]
   - `_get_translation_worker_cls(self)` [L108-L111]
   - `_is_translation_active(self)` [L113-L116]
-  - `_build_ui(self)` [L118-L358]
-  - `update_install_progress(self, pct, msg)` [L360-L363]
-  - `hide_install_progress(self)` [L365-L366]
-  - `refresh_models(self)` [L368-L410]
-  - `_cleanup_remove_thread(self)` [L412-L441]
-  - `closeEvent(self, event)` [L443-L445]
-  - `reject(self)` [L447-L449]
-  - `remove_selected(self)` [L451-L575]
+  - `_build_ui(self)` [L118-L361]
+  - `update_install_progress(self, pct, msg)` [L363-L366]
+  - `hide_install_progress(self)` [L368-L369]
+  - `refresh_models(self)` [L371-L413]
+  - `_cleanup_remove_thread(self)` [L415-L444]
+  - `closeEvent(self, event)` [L446-L448]
+  - `reject(self)` [L450-L452]
+  - `remove_selected(self)` [L454-L578]
 - **Functions**:
   - `_scandir_dir_size(path)` [L41-L55]
   - `format_directory_size(path)` [L58-L67] — *Return total size in MB for files under path, or a fallback string.*
@@ -2042,13 +2042,13 @@
   - `get_diarization_model_dir()` [L36-L44] — *Return canonical directory for WeSpeaker ONNX diarization models.*
   - `is_diarization_model_available()` [L47-L61] — *Check if a valid WeSpeaker ONNX model is present in candidate directories.*
 
-### `model_management.py` (693 lines)
+### `model_management.py` (704 lines)
 *Radio & TV Segmenter v1.1.1 — model management responsibilities.*
 - **class `_DummyTranslationWorker`** (lines 27–40):
   - `model_root(cls, variant)` [L29-L31]
   - `model_dir(cls, from_code, to_code, variant)` [L34-L35]
   - `model_is_installed(cls, from_code, to_code, variant)` [L38-L40]
-- **class `ModelManagementMixin`** (lines 77–693):
+- **class `ModelManagementMixin`** (lines 77–704):
   - `model_cache_candidates(self, model_name)` [L78-L165] — *Return all potential candidate directories where model weights might be stored.*
   - `model_cache_path(self, model_name)` [L167-L179]
   - `is_whisper_model_available(self, model_name)` [L181-L210]
@@ -2062,19 +2062,19 @@
   - `set_translation_model_from_ui(self, index)` [L278-L287]
   - `prompt_translation_model(self)` [L289-L297]
   - `open_model_cleanup_dialog(self)` [L299-L311] — *Unified local model manager for Whisper and OPUS-MT models.*
-  - `purge_all_data_action(self, parent_widget, on_complete)` [L313-L409] — *Purge all downloaded AI models, log files, updater cache, and translation runtimes.*
-  - `open_translation_model_manager(self)` [L411-L413]
-  - `install_whisper_model_for_manager(self, model_name, dialog)` [L415-L443]
-  - `cancel_model_installation(self)` [L445-L459]
-  - `_on_model_install_progress(self, percent, message)` [L461-L471]
-  - `_install_whisper_model_background(self, model_name)` [L473-L511]
-  - `_model_install_finished(self, error)` [L513-L514]
-  - `_model_install_thread_finished(self)` [L516-L570]
-  - `_poll_model_install(self, dialog)` [L572-L574]
-  - `install_diarization_model_for_manager(self, dialog)` [L576-L604] — *Install or repair the WeSpeaker ResNet34 ONNX diarization voice embedding model.*
-  - `install_translation_models_for_manager(self, from_code, to_code, variant, dialog)` [L606-L667] — *Install an OPUS-MT model through the translation plugin's isolated runtime.*
-  - `_translation_manager_install_finished(self, from_code, to_code, variant, dialog)` [L670-L683]
-  - `_translation_manager_install_error(self, message, dialog)` [L685-L693]
+  - `purge_all_data_action(self, parent_widget, on_complete)` [L313-L420] — *Purge all downloaded AI models, log files, updater cache, and translation runtimes.*
+  - `open_translation_model_manager(self)` [L422-L424]
+  - `install_whisper_model_for_manager(self, model_name, dialog)` [L426-L454]
+  - `cancel_model_installation(self)` [L456-L470]
+  - `_on_model_install_progress(self, percent, message)` [L472-L482]
+  - `_install_whisper_model_background(self, model_name)` [L484-L522]
+  - `_model_install_finished(self, error)` [L524-L525]
+  - `_model_install_thread_finished(self)` [L527-L581]
+  - `_poll_model_install(self, dialog)` [L583-L585]
+  - `install_diarization_model_for_manager(self, dialog)` [L587-L615] — *Install or repair the WeSpeaker ResNet34 ONNX diarization voice embedding model.*
+  - `install_translation_models_for_manager(self, from_code, to_code, variant, dialog)` [L617-L678] — *Install an OPUS-MT model through the translation plugin's isolated runtime.*
+  - `_translation_manager_install_finished(self, from_code, to_code, variant, dialog)` [L681-L694]
+  - `_translation_manager_install_error(self, message, dialog)` [L696-L704]
 - **Functions**:
   - `_translation_worker_class()` [L43-L53] — *Load translation implementation dynamically without hard-importing from plugins.*
   - `_translation_plugin_installed(self)` [L55-L61]
@@ -2193,33 +2193,34 @@
 *Radio & TV Segmenter — Plugin Base Interfaces and Manifest (Facade).*
 - **Public Exports (`__all__`)**: PluginManifest, BasePlugin, ExportDestination
 
-### `plugins/github_dialog.py` (618 lines)
+### `plugins/github_dialog.py` (637 lines)
 *GitHub plugins browser and installer dialog with multi-selection.*
-- **class `GitHubPluginsDialog(QDialog)`** (lines 41–615):
+- **class `GitHubPluginsDialog(QDialog)`** (lines 41–634):
   *Browses, downloads, installs, and manages add-ons directly from GitHub releases with multi-selection.*
   - `__init__(self, manager, parent)` [L44-L60]
   - `setup_ui(self)` [L62-L165]
-  - `fetch_plugins(self)` [L167-L173]
-  - `on_plugins_fetched(self, success, catalog, note)` [L175-L182]
-  - `render_table(self)` [L184-L282]
-  - `update_all_available_plugins(self)` [L284-L317] — *Finds all installed plugins with available updates and updates them in batch.*
-  - `select_all_plugins(self)` [L319-L322]
-  - `deselect_all_plugins(self)` [L324-L327]
-  - `get_selected_items(self)` [L329-L347] — *Returns list of plugin items that are either checked or part of extended row selection.*
-  - `on_selection_changed(self)` [L349-L373]
-  - `download_and_install_plugin(self, item)` [L375-L396]
-  - `download_selected_plugins(self)` [L398-L428]
-  - `on_batch_download_finished(self, succeeded, failed, errors)` [L430-L457]
-  - `enable_selected_plugins(self)` [L459-L476]
-  - `disable_selected_plugins(self)` [L478-L495]
-  - `uninstall_selected_plugins(self)` [L497-L517]
-  - `on_download_progress(self, percent, msg)` [L519-L521]
-  - `on_download_finished(self, success, file_path, error_msg, plugin_name, plugin_id)` [L523-L557]
-  - `toggle_plugin(self, plugin_id, enable)` [L559-L567]
-  - `uninstall_plugin(self, plugin_id, plugin_name)` [L569-L581]
-  - `_cleanup_workers(self)` [L583-L607]
-  - `reject(self)` [L609-L611]
-  - `closeEvent(self, event)` [L613-L615]
+  - `_has_active_worker(self)` [L167-L176]
+  - `fetch_plugins(self)` [L178-L186]
+  - `on_plugins_fetched(self, success, catalog, note)` [L188-L195]
+  - `render_table(self)` [L197-L295]
+  - `update_all_available_plugins(self)` [L297-L332] — *Finds all installed plugins with available updates and updates them in batch.*
+  - `select_all_plugins(self)` [L334-L337]
+  - `deselect_all_plugins(self)` [L339-L342]
+  - `get_selected_items(self)` [L344-L362] — *Returns list of plugin items that are either checked or part of extended row selection.*
+  - `on_selection_changed(self)` [L364-L388]
+  - `download_and_install_plugin(self, item)` [L390-L413]
+  - `download_selected_plugins(self)` [L415-L447]
+  - `on_batch_download_finished(self, succeeded, failed, errors)` [L449-L476]
+  - `enable_selected_plugins(self)` [L478-L495]
+  - `disable_selected_plugins(self)` [L497-L514]
+  - `uninstall_selected_plugins(self)` [L516-L536]
+  - `on_download_progress(self, percent, msg)` [L538-L540]
+  - `on_download_finished(self, success, file_path, error_msg, plugin_name, plugin_id)` [L542-L576]
+  - `toggle_plugin(self, plugin_id, enable)` [L578-L586]
+  - `uninstall_plugin(self, plugin_id, plugin_name)` [L588-L600]
+  - `_cleanup_workers(self)` [L602-L626]
+  - `reject(self)` [L628-L630]
+  - `closeEvent(self, event)` [L632-L634]
 
 ### `plugins/installer_workers.py` (326 lines)
 *Background QThread workers for querying, downloading, and batch installing official plugins.*
@@ -2272,9 +2273,9 @@
   - `parse_plugin_version_tuple(version_str)` [L47-L62] — *Parse plugin version string into comparable numerical components and a stability weight.*
   - `is_newer_plugin_version(new_version, current_version)` [L65-L69] — *Returns True if new_version is strictly newer than current_version.*
 
-### `plugins/manager_dialog.py` (569 lines)
+### `plugins/manager_dialog.py` (611 lines)
 *Plugin and Add-On Manager Dialog for inspecting, enabling, and installing add-ons.*
-- **class `PluginManagerDialog(QDialog)`** (lines 41–566):
+- **class `PluginManagerDialog(QDialog)`** (lines 41–608):
   *GUI Dialog for viewing, managing, enabling, installing, and removing plugins with multi-selection.*
   - `__init__(self, manager, parent)` [L44-L52]
   - `setup_ui(self)` [L54-L164]
@@ -2290,12 +2291,12 @@
   - `disable_selected_plugins(self)` [L323-L336]
   - `uninstall_selected_plugins(self)` [L338-L362]
   - `on_install_addon(self)` [L364-L401]
-  - `check_for_plugin_updates(self)` [L403-L483] — *Checks GitHub for newer versions of installed plugins without updating the core app.*
-  - `run_batch_plugin_updates(self, update_items)` [L485-L520] — *Downloads and installs a batch of plugin updates.*
-  - `on_open_folder(self)` [L522-L532]
-  - `_cleanup_workers(self)` [L534-L558]
-  - `reject(self)` [L560-L562]
-  - `closeEvent(self, event)` [L564-L566]
+  - `check_for_plugin_updates(self)` [L403-L503] — *Checks GitHub for newer versions of installed plugins without updating the core app.*
+  - `run_batch_plugin_updates(self, update_items)` [L505-L562] — *Downloads and installs a batch of plugin updates.*
+  - `on_open_folder(self)` [L564-L574]
+  - `_cleanup_workers(self)` [L576-L600]
+  - `reject(self)` [L602-L604]
+  - `closeEvent(self, event)` [L606-L608]
 
 ### `plugins/translation/__init__.py` (9 lines)
 *Language Translation Plugin for Radio & TV Segmenter.*
@@ -3680,7 +3681,7 @@
   - `print_srp_report(results, strict)` [L611-L655] — *Prints a structured terminal report for Single Responsibility & Domain Separation.*
   - `main()` [L658-L767]
 
-### `scripts/static_wiring_audits.py` (445 lines)
+### `scripts/static_wiring_audits.py` (450 lines)
 *scripts/static_wiring_audits.py - High-signal AST static wiring audits for Tier 1 pre-flight checks.*
 - **Functions**:
   - `_iter_prod_files(root_dir)` [L32-L56] — *Return all production Python source files (excluding tests, scripts, caches, builds).*
@@ -3690,7 +3691,7 @@
   - `check_worker_and_dialog_call_signatures(root_dir)` [L152-L229] — *Verify every QThread/Worker/QDialog/QMainWindow instantiation matches its __init__ signature.*
   - `_is_mainwin_expr(node)` [L256-L266]
   - `check_mainwindow_getattr_contracts(root_dir)` [L269-L322] — *Flag `getattr(main_win, '<literal>', ...)` calls referencing attributes never defined on MainWindow/mixins.*
-  - `check_static_reliability_invariants(root_dir)` [L342-L443] — *Deterministic checks for recurring reliability regressions:*
+  - `check_static_reliability_invariants(root_dir)` [L342-L448] — *Deterministic checks for recurring reliability regressions:*
 
 ### `scripts/sync_embedded_guides.py` (102 lines)
 *Synchronize embedded_guides.py from docs/guides/*.md (English) and docs/guides/es/*.md (Spanish).*
@@ -3978,21 +3979,21 @@
   - `_on_export(self)` [L473-L501]
   - `_on_import(self)` [L503-L531]
 
-### `spellcheck_helper.py` (779 lines)
+### `spellcheck_helper.py` (776 lines)
 *spellcheck_helper.py — Headless Tier 1 Offline Spellcheck Engine.*
 - **Public Exports (`__all__`)**: SpellIssue, OfflineSpellChecker, is_pyspellchecker_available, collect_allowlist_words, iter_checkable_words, match_case, ignore_word_for_session, get_session_ignored_words, clear_session_ignored_words
 - **class `SpellIssue`** (lines 35–40):
   *Represents a single misspelled word span in a text string.*
-- **class `OfflineSpellChecker`** (lines 581–766):
+- **class `OfflineSpellChecker`** (lines 578–763):
   *Lightweight offline spellchecker seeded with Glossary + Speaker allowlists.*
-  - `__init__(self, custom_words, main_window, use_pyspellchecker)` [L584-L602]
-  - `backend_name(self)` [L605-L607] — *Return active backend name: `'pyspellchecker'` or `'fallback'`.*
-  - `refresh_from_window(self, main_window)` [L609-L616] — *Reload Glossary terms and confirmed speaker names from `main_window`.*
-  - `add_words(self, words)` [L618-L623] — *Add one or more words/phrases to this instance's explicit allowlist.*
-  - `is_word_known(self, word)` [L625-L660] — *Return True if `word` is valid English or present in allowlist / session ignores.*
-  - `find_misspelled_spans(self, text)` [L662-L680] — *Return all misspelled word spans in `text` in left-to-right order.*
-  - `find_issue_at(self, text, char_index)` [L682-L689] — *Return the `SpellIssue` covering `char_index` (inclusive of boundaries), if any.*
-  - `get_suggestions(self, word, max_suggestions)` [L691-L766] — *Return up to `max_suggestions` spelling suggestions preserving input case.*
+  - `__init__(self, custom_words, main_window, use_pyspellchecker)` [L581-L599]
+  - `backend_name(self)` [L602-L604] — *Return active backend name: `'pyspellchecker'` or `'fallback'`.*
+  - `refresh_from_window(self, main_window)` [L606-L613] — *Reload Glossary terms and confirmed speaker names from `main_window`.*
+  - `add_words(self, words)` [L615-L620] — *Add one or more words/phrases to this instance's explicit allowlist.*
+  - `is_word_known(self, word)` [L622-L657] — *Return True if `word` is valid English or present in allowlist / session ignores.*
+  - `find_misspelled_spans(self, text)` [L659-L677] — *Return all misspelled word spans in `text` in left-to-right order.*
+  - `find_issue_at(self, text, char_index)` [L679-L686] — *Return the `SpellIssue` covering `char_index` (inclusive of boundaries), if any.*
+  - `get_suggestions(self, word, max_suggestions)` [L688-L763] — *Return up to `max_suggestions` spelling suggestions preserving input case.*
 - **Functions**:
   - `is_pyspellchecker_available()` [L315-L317] — *Return True if the `pyspellchecker` library is importable.*
   - `_get_base_pyspellchecker()` [L320-L331] — *Return a cached read-only `pyspellchecker.SpellChecker` instance if available.*
@@ -4002,11 +4003,11 @@
   - `ignore_word_for_session(word)` [L368-L374] — *Add `word` to the process-wide session ignore list.*
   - `get_session_ignored_words()` [L377-L380] — *Return a copy of the session-ignored lowercase words.*
   - `clear_session_ignored_words()` [L383-L386] — *Clear the process-wide session ignore list (primarily for tests).*
-  - `collect_allowlist_words(main_window, glossary, speaker_names, extra_words)` [L389-L483] — *Build a lowercase word allowlist from custom Glossary preferred terms*
-  - `_edits1(word)` [L486-L494] — *All strings one Levenshtein edit away from `word`.*
-  - `_fallback_stem_matches(word, vocab)` [L497-L528] — *Check regular English inflections against the fallback vocabulary.*
-  - `_is_camel_or_mixed_brand(token)` [L531-L537] — *Skip internal-capital identifiers like WordPress, YouTube, iPhone, PySide.*
-  - `iter_checkable_words(text)` [L540-L578] — *Yield `(word, start, end)` spans in `text` that should be spellchecked.*
+  - `collect_allowlist_words(main_window, glossary, speaker_names, extra_words)` [L389-L480] — *Build a lowercase word allowlist from custom Glossary preferred terms*
+  - `_edits1(word)` [L483-L491] — *All strings one Levenshtein edit away from `word`.*
+  - `_fallback_stem_matches(word, vocab)` [L494-L525] — *Check regular English inflections against the fallback vocabulary.*
+  - `_is_camel_or_mixed_brand(token)` [L528-L534] — *Skip internal-capital identifiers like WordPress, YouTube, iPhone, PySide.*
+  - `iter_checkable_words(text)` [L537-L575] — *Yield `(word, start, end)` spans in `text` that should be spellchecked.*
 
 ### `spellcheck_widgets.py` (733 lines)
 *spellcheck_widgets.py — Inline Qt Spellcheck Highlighting & Context Menu UI.*
@@ -4514,9 +4515,9 @@
   - `mouseReleaseEvent(self, event)` [L608-L694]
   - `keyPressEvent(self, event)` [L696-L971]
 
-### `transcript_editor_dialogs.py` (1028 lines)
+### `transcript_editor_dialogs.py` (1013 lines)
 *transcript_editor_dialogs.py - Dialog and floating toolbar components for transcript editing.*
-- **class `FindReplaceDialog(QDialog)`** (lines 53–944):
+- **class `FindReplaceDialog(QDialog)`** (lines 53–929):
   *Modeless find-and-replace dialog for QTextEdit / InteractiveTranscriptEdit.*
   - `__init__(self, text_edit, parent)` [L56-L193]
   - `keyPressEvent(self, event)` [L195-L221]
@@ -4538,13 +4539,13 @@
   - `find_next(self)` [L386-L451]
   - `find_prev(self)` [L453-L523]
   - `replace(self)` [L525-L751]
-  - `replace_all(self)` [L753-L914]
-  - `_fallback_widget_replace(self, replacement)` [L916-L920]
-  - `_fallback_widget_replace_all(self, target, replacement)` [L922-L944]
-- **class `TranscriptSelectionBubble(QFrame)`** (lines 947–1028):
+  - `replace_all(self)` [L753-L899]
+  - `_fallback_widget_replace(self, replacement)` [L901-L905]
+  - `_fallback_widget_replace_all(self, target, replacement)` [L907-L929]
+- **class `TranscriptSelectionBubble(QFrame)`** (lines 932–1013):
   *Floating quick-action toolbar on transcript selection (Milestone 3.12).*
-  - `__init__(self, parent)` [L956-L1023]
-  - `_emit_comment(self)` [L1025-L1028]
+  - `__init__(self, parent)` [L941-L1008]
+  - `_emit_comment(self)` [L1010-L1013]
 
 ### `transcript_formatting_mixin.py` (363 lines)
 *Radio & TV Story Segmenter — Interactive Transcript Formatting Mixin.*
@@ -4617,7 +4618,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (934 lines)
-*Radio & TV Segmenter v3.12.61-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.62-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–933):
   - `render_transcript(self)` [L64-L493]
@@ -4858,10 +4859,10 @@
   - `launch_and_install(file_path, parent)` [L385-L697]
   - `cleanup_old_installers(max_to_keep, force_all)` [L700-L759] — *Clean up old downloaded application update installers from AppData/updates directory.*
 
-### `updater_dialog.py` (824 lines)
+### `updater_dialog.py` (844 lines)
 *Qt UI dialog and main-window mixin for checking, downloading, and installing updates.*
 - **Public Exports (`__all__`)**: get_app_icon, CheckUpdateDialog, UpdaterMixin
-- **class `CheckUpdateDialog(QDialog)`** (lines 78–778):
+- **class `CheckUpdateDialog(QDialog)`** (lines 78–798):
   - `__init__(self, parent, auto_start)` [L79-L109]
   - `_build_ui(self)` [L111-L246]
   - `_on_channel_changed(self, index)` [L248-L255]
@@ -4878,16 +4879,16 @@
   - `start_download(self)` [L515-L545]
   - `_on_download_progress(self, percent, downloaded, total, speed_str)` [L547-L551]
   - `_on_download_finished(self, file_path)` [L553-L560]
-  - `_on_download_error(self, message)` [L562-L581]
-  - `_install_and_restart(self)` [L583-L698]
-  - `_open_github_release(self)` [L700-L702]
-  - `_cleanup_workers(self)` [L704-L766]
-  - `_handle_close(self)` [L768-L770]
-  - `reject(self)` [L772-L774]
-  - `closeEvent(self, event)` [L776-L778]
-- **class `UpdaterMixin`** (lines 784–817):
-  - `check_for_updates(self, interactive)` [L785-L791]
-  - `trigger_silent_update_check(self)` [L793-L817]
+  - `_on_download_error(self, message)` [L562-L601]
+  - `_install_and_restart(self)` [L603-L718]
+  - `_open_github_release(self)` [L720-L722]
+  - `_cleanup_workers(self)` [L724-L786]
+  - `_handle_close(self)` [L788-L790]
+  - `reject(self)` [L792-L794]
+  - `closeEvent(self, event)` [L796-L798]
+- **class `UpdaterMixin`** (lines 804–837):
+  - `check_for_updates(self, interactive)` [L805-L811]
+  - `trigger_silent_update_check(self)` [L813-L837]
 
 ### `updater_workers.py` (194 lines)
 *Background QThread workers for GitHub release checking and installer downloads.*

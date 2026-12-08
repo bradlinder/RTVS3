@@ -1613,8 +1613,8 @@ class UnifiedExportDialog(QDialog):
                 "media_export_format": media_export_fmt,
                 "embed_mp3_chapters": embed_mp3_chapters,
                 "unselected_audio_mode": unselected_mode,
-                "sample_rate": int(getattr(self.main_window, "audio_sample_rate", 44100) or 44100),
-                "track_name": getattr(self.main_window, "story_track_name", "Segmented Stories") or "Segmented Stories",
+                "sample_rate": 44100,
+                "track_name": "Segmented Stories",
             }
             base = safe_filename(self.filename_edit.text().strip() or "export")
             export_dir = None

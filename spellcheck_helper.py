@@ -443,11 +443,8 @@ def collect_allowlist_words(
         spk_map = getattr(main_window, "speaker_names", None)
         if isinstance(spk_map, dict):
             candidate_speakers.extend(str(v) for v in spk_map.values() if v)
-        custom_spk = getattr(main_window, "custom_speakers_glossary", None)
-        if isinstance(custom_spk, (list, set, tuple)):
-            candidate_speakers.extend(str(v) for v in custom_spk if v)
-
-        diar_segs = getattr(main_window, "diarization_segments", None)
+        diar_data = getattr(main_window, "diarization", None)
+        diar_segs = diar_data.get("segments", []) if isinstance(diar_data, dict) else []
         if isinstance(diar_segs, list):
             for seg in diar_segs:
                 if isinstance(seg, dict) and seg.get("speaker"):

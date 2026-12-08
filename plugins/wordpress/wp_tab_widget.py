@@ -470,7 +470,7 @@ class WordPressExportTabWidget(QWidget):
                 # If this target story is currently active in the main window, update its UI fields
                 selected_indices = getattr(self.main_window, "current_selected_story_indices", []) or []
                 is_selected = (target_story in stories and stories.index(target_story) in selected_indices)
-                if is_selected or getattr(self.main_window, "current_story", None) == target_story:
+                if is_selected:
                     if hasattr(self.main_window, "title_input") and self.main_window.title_input:
                         self.main_window.title_input.setText(target_story.title or "")
                     if hasattr(self.main_window, "excerpt_edit") and self.main_window.excerpt_edit:

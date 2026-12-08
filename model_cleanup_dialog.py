@@ -249,7 +249,10 @@ class ModelCleanupDialog(QDialog):
 
             _rm = RuntimeManager()
             _tr_env_dir = _rm.get_env_dir("translate")
-            _tr_env_installed = _tr_env_dir.exists() and _rm._get_raw_executable("translate").exists()
+            if hasattr(_rm, "is_env_up_to_date"):
+                _tr_env_installed = _tr_env_dir.exists() and bool(_rm.is_env_up_to_date("translate"))
+            else:
+                _tr_env_installed = _tr_env_dir.exists() and _rm._get_raw_executable("translate").exists()
             if _tr_env_installed and hasattr(_rm, "prune_cuda_artifacts"):
                 _rm.prune_cuda_artifacts(_tr_env_dir)
             tr_runtime_tuple = (
