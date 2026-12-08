@@ -903,6 +903,28 @@ class DiagnosticAuditCoverageTestsMixin:
                     f"v3.12.68: language selector stayed at {_host68.transcript_language_selector.currentData()!r} instead of 'split'"
                 )
 
+        # v3.12.71: Contiguous highlight span expansion on recolor/remove
+        from transcript_formatting_mixin import TranscriptFormattingMixin as _TFM_71
+        _fw71 = [
+            {"seg_idx": 0, "word_idx": 0, "word_dict": {"word": "plain0"}},
+            {"seg_idx": 0, "word_idx": 1, "word_dict": {"word": "y1", "highlight": "#fef08a"}},
+            {"seg_idx": 0, "word_idx": 2, "word_dict": {"word": "y2", "highlight": "#fef08a"}},
+            {"seg_idx": 0, "word_idx": 3, "word_dict": {"word": "y3", "highlight": "#fef08a"}},
+            {"seg_idx": 0, "word_idx": 4, "word_dict": {"word": "g1", "highlight": "#bbf7d0"}},
+            {"seg_idx": 0, "word_idx": 5, "word_dict": {"word": "plain1"}},
+            {"seg_idx": 1, "word_idx": 0, "word_dict": {"word": "other_y", "highlight": "#fef08a"}},
+        ]
+        # Clicking/selecting only y2 (index 2) expands to contiguous yellow span {1, 2, 3},
+        # stopping at plain0, adjacent green g1, and separate highlight other_y
+        _exp71 = _TFM_71._expand_contiguous_highlight_span(_fw71, {2}, match_same_color=True)
+        assert _exp71 == {1, 2, 3}, f"Expected contiguous yellow span {{1, 2, 3}}, got {_exp71}"
+        # Selecting plain0 (unhighlighted) does not expand into yellow span
+        _exp71_plain = _TFM_71._expand_contiguous_highlight_span(_fw71, {0}, match_same_color=True)
+        assert _exp71_plain == {0}, f"Expected unhighlighted seed {{0}}, got {_exp71_plain}"
+        # Selecting across y3 and g1 expands both contiguous spans while leaving other_y untouched
+        _exp71_both = _TFM_71._expand_contiguous_highlight_span(_fw71, {3, 4}, match_same_color=True)
+        assert _exp71_both == {1, 2, 3, 4}, f"Expected {{1, 2, 3, 4}}, got {_exp71_both}"
+
 
 
 

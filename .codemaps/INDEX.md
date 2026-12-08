@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-08 11:06:10 | Total Files: 253
+> Generated: 2026-12-08 11:13:04 | Total Files: 253
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 790 | Radio & TV Segmenter — v3.12.70-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 790 | Radio & TV Segmenter — v3.12.71-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -61,7 +61,7 @@
 | `diagnostic_wordpress_tests.py` | 109 | Diagnostic tests for WordPress PublishPress Author mappin... | `DiagnosticWordPressTestsMixin` |
 | `diagnostics/__init__.py` | 28 | Modular diagnostic test mixin components for the RTVS Tes... | - |
 | `diagnostics/assembly_model_clipboard_tests.py` | 1533 | Diagnostic tests for Milestone 4.1: Story Builder Model, ... | `_MockMimeData`, `_MockClipboard`, `_StubStatusBar`, `DiagnosticAssemblyModelClipboardTestsMixin` |
-| `diagnostics/audit_coverage_tests.py` | 909 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
+| `diagnostics/audit_coverage_tests.py` | 931 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
 | `diagnostics/batch_export_tests.py` | 558 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
 | `diagnostics/cloud_storage_tests.py` | 736 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
 | `diagnostics/desktop_runtime_tests.py` | 443 | Desktop-runtime diagnostic tests requiring real PySide6, ... | `DiagnosticDesktopRuntimeTestsMixin` |
@@ -228,11 +228,11 @@
 | `transcript_context_menu_mixin.py` | 785 | Radio & TV Story Segmenter — Interactive Transcript Conte... | `TranscriptContextMenuMixin` |
 | `transcript_editor.py` | 971 | transcript_editor.py - Interactive Transcript Editor & Vi... | `InteractiveTranscriptEdit` |
 | `transcript_editor_dialogs.py` | 1028 | transcript_editor_dialogs.py - Dialog and floating toolba... | `FindReplaceDialog`, `TranscriptSelectionBubble` |
-| `transcript_formatting_mixin.py` | 420 | Radio & TV Story Segmenter — Interactive Transcript Forma... | `TranscriptFormattingMixin` |
+| `transcript_formatting_mixin.py` | 554 | Radio & TV Story Segmenter — Interactive Transcript Forma... | `TranscriptFormattingMixin` |
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 934 | Radio & TV Segmenter v3.12.70-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 934 | Radio & TV Segmenter v3.12.71-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 599 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -245,7 +245,7 @@
 | `ui_window_helpers.py` | 232 | ui_window_helpers.py — Reusable Qt UI cursor and screen-s... | `clear_adaptive_cursor_cache()`, `get_adaptive_ibeam_cursor()`, `compute_inner_geometry_for_outer_rect()`, `measure_window_frame_margins()` *(+1 more)* |
 | `updater.py` | 80 | Update manager and GitHub release installer facade for Ra... | - |
 | `updater_core.py` | 821 | Headless GitHub release metadata, semantic versioning, ch... | `parse_version_tuple()`, `is_version_newer()`, `is_version_older()`, `format_byte_size()` *(+5 more)* |
-| `updater_dialog.py` | 849 | Qt UI dialog and main-window mixin for checking, download... | `CheckUpdateDialog`, `UpdaterMixin` |
+| `updater_dialog.py` | 848 | Qt UI dialog and main-window mixin for checking, download... | `CheckUpdateDialog`, `UpdaterMixin` |
 | `updater_workers.py` | 194 | Background QThread workers for GitHub release checking an... | `CheckUpdateWorker`, `DownloadUpdateWorker` |
 | `user_guide_dialog.py` | 970 | Radio & TV Story Segmenter — In-App User Guide & Document... | `ResponsiveTextBrowser`, `UserGuideDialog` |
 | `utils/__init__.py` | 36 | Utility modules for Radio & TV Story Segmenter. | - |
@@ -264,7 +264,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (790 lines)
-*Radio & TV Segmenter — v3.12.70-beta*
+*Radio & TV Segmenter — v3.12.71-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 167–645):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L185-L398]
@@ -1384,7 +1384,7 @@
   *Validates Milestone 4.1 headless model, clipboard, and .rtvs serialization.*
   - `_test_story_builder_model_dual_format_clipboard_and_rtvs_serialization(self, item)` [L56-L1533]
 
-### `diagnostics/audit_coverage_tests.py` (909 lines)
+### `diagnostics/audit_coverage_tests.py` (931 lines)
 *Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.*
 - **class `_InMemorySettingsStore`** (lines 12–38):
   *Minimal QSettings-compatible in-memory store for headless Preferences reset verification.*
@@ -1393,12 +1393,12 @@
   - `setValue(self, key, val)` [L31-L32]
   - `contains(self, key)` [L34-L35]
   - `remove(self, key)` [L37-L38]
-- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–904):
+- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–926):
   *Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.*
   - `_test_preferences_reset_and_static_wiring_contracts(self, item)` [L44-L116] — *Verify Tier 1 QSettings/worker static audits and PreferencesResetMixin scoped category resets.*
   - `_test_ai_benchmark_engine_and_hardware_estimation_models(self, item)` [L118-L164] — *Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models.*
   - `_test_worker_constructors_and_dialog_launcher_contracts(self, item)` [L166-L247] — *Verify previously-untested QThread worker constructors and dialog launcher module imports cleanly.*
-  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L904] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
+  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L926] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
 
 ### `diagnostics/batch_export_tests.py` (558 lines)
 *Batch processing, drag-and-drop ingestion, PDF, and DAW export structure tests.*
@@ -4589,9 +4589,9 @@
   - `__init__(self, parent)` [L956-L1023]
   - `_emit_comment(self)` [L1025-L1028]
 
-### `transcript_formatting_mixin.py` (420 lines)
+### `transcript_formatting_mixin.py` (554 lines)
 *Radio & TV Story Segmenter — Interactive Transcript Formatting Mixin.*
-- **class `TranscriptFormattingMixin`** (lines 33–420):
+- **class `TranscriptFormattingMixin`** (lines 33–554):
   *Mixin for text formatting actions (bold, italic, underline, highlight, clear).*
   - `_apply_style_toggle(self, fmt, word_key, enabled, undo_label)` [L36-L79]
   - `toggle_bold(self)` [L81-L85]
@@ -4599,10 +4599,13 @@
   - `toggle_underline(self)` [L93-L97]
   - `toggle_strikethrough(self)` [L99-L103]
   - `_get_target_word_indices_for_selection_or_cursor(self, flat_words)` [L105-L201]
-  - `toggle_highlight(self, color_name, force_apply)` [L203-L286]
-  - `remove_highlight(self)` [L288-L347]
-  - `clear_formatting(self)` [L349-L408]
-  - `get_current_formatting(self)` [L410-L420]
+  - `_norm_highlight_color(word_dict)` [L204-L210]
+  - `_expand_contiguous_highlight_span(cls, flat_words, seed_indices, match_same_color)` [L213-L244] — *Expand seed word indices to cover the full contiguous highlighted span(s) they touch.*
+  - `_apply_format_to_word_indices(self, fmt, flat_words, targeted)` [L246-L323] — *Apply char format directly across the document ranges of targeted words (preserving cursor).*
+  - `toggle_highlight(self, color_name, force_apply)` [L325-L415]
+  - `remove_highlight(self)` [L417-L481]
+  - `clear_formatting(self)` [L483-L542]
+  - `get_current_formatting(self)` [L544-L554]
 
 ### `transcript_navigation_mixin.py` (300 lines)
 *transcript_navigation_mixin.py - Timestamp discovery, caret positioning, anchor indexing, and playback highlighting.*
@@ -4660,7 +4663,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (934 lines)
-*Radio & TV Segmenter v3.12.70-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.71-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–933):
   - `render_transcript(self)` [L64-L493]
@@ -4902,10 +4905,10 @@
   - `launch_and_install(file_path, parent)` [L427-L736]
   - `cleanup_old_installers(max_to_keep, force_all)` [L739-L798] — *Clean up old downloaded application update installers from AppData/updates directory.*
 
-### `updater_dialog.py` (849 lines)
+### `updater_dialog.py` (848 lines)
 *Qt UI dialog and main-window mixin for checking, downloading, and installing updates.*
 - **Public Exports (`__all__`)**: get_app_icon, CheckUpdateDialog, UpdaterMixin
-- **class `CheckUpdateDialog(QDialog)`** (lines 78–803):
+- **class `CheckUpdateDialog(QDialog)`** (lines 78–802):
   - `__init__(self, parent, auto_start)` [L79-L109]
   - `_build_ui(self)` [L111-L246]
   - `_on_channel_changed(self, index)` [L248-L255]
@@ -4925,14 +4928,14 @@
   - `_on_download_error(self, message)` [L562-L601]
   - `_install_and_restart(self)` [L603-L718]
   - `_open_github_release(self)` [L720-L722]
-  - `_cleanup_workers(self)` [L724-L787]
-  - `_handle_close(self)` [L789-L791]
-  - `accept(self)` [L793-L795]
-  - `reject(self)` [L797-L799]
-  - `closeEvent(self, event)` [L801-L803]
-- **class `UpdaterMixin`** (lines 809–842):
-  - `check_for_updates(self, interactive)` [L810-L816]
-  - `trigger_silent_update_check(self)` [L818-L842]
+  - `_cleanup_workers(self)` [L724-L786]
+  - `_handle_close(self)` [L788-L790]
+  - `accept(self)` [L792-L794]
+  - `reject(self)` [L796-L798]
+  - `closeEvent(self, event)` [L800-L802]
+- **class `UpdaterMixin`** (lines 808–841):
+  - `check_for_updates(self, interactive)` [L809-L815]
+  - `trigger_silent_update_check(self)` [L817-L841]
 
 ### `updater_workers.py` (194 lines)
 *Background QThread workers for GitHub release checking and installer downloads.*

@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.12.71-beta
+- **Fixed — Contiguous Highlight Span Recolor & Removal (`transcript_formatting_mixin.py`)**: Clicking, right-clicking, or partially selecting any word inside an existing highlighted section now automatically expands **Change Highlight Color**, **Remove Highlight**, and highlight toggling to the entire contiguous same-color highlighted span (in both View and Edit modes), while leaving separate highlights elsewhere in the project and adjacent different-color highlights untouched.
+
 ## v3.12.70-beta
 - **Fixed — Deep Audit Wave 1 (All 13 P0 Crash, Thread-Safety, Signal-Shadow & Data-Integrity Fixes)**:
   - **Frozen Diagnostic Subprocess Dispatch (`RadioTVSegmenter.py`)**: Wired `--stream-json` inside the `--run-diagnostics` frozen entrypoint so packaged builds stream live NDJSON updates to `Tools → Diagnostic Test Bench` instead of launching the legacy summary mode.

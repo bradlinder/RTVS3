@@ -200,6 +200,128 @@ class TranscriptFormattingMixin:
 
         return targeted_indices
 
+    @staticmethod
+    def _norm_highlight_color(word_dict: Dict[str, Any]) -> str:
+        val = word_dict.get("highlight")
+        if not val or val in (False, "false", "False", 0, None):
+            return ""
+        if isinstance(val, bool):
+            return "#fef08a"
+        return str(val).strip().lower()
+
+    @classmethod
+    def _expand_contiguous_highlight_span(
+        cls,
+        flat_words: list,
+        seed_indices: Set[int],
+        match_same_color: bool = True,
+    ) -> Set[int]:
+        """Expand seed word indices to cover the full contiguous highlighted span(s) they touch."""
+        if not flat_words or not seed_indices:
+            return set(seed_indices)
+        total = len(flat_words)
+        expanded = set(seed_indices)
+        for idx in list(seed_indices):
+            if not (0 <= idx < total):
+                continue
+            seed_color = cls._norm_highlight_color(flat_words[idx]["word_dict"])
+            if not seed_color:
+                continue
+            j = idx - 1
+            while j >= 0:
+                c = cls._norm_highlight_color(flat_words[j]["word_dict"])
+                if not c or (match_same_color and c != seed_color):
+                    break
+                expanded.add(j)
+                j -= 1
+            j = idx + 1
+            while j < total:
+                c = cls._norm_highlight_color(flat_words[j]["word_dict"])
+                if not c or (match_same_color and c != seed_color):
+                    break
+                expanded.add(j)
+                j += 1
+        return expanded
+
+    def _apply_format_to_word_indices(self, fmt: QTextCharFormat, flat_words: list, targeted: Set[int]) -> bool:
+        """Apply char format directly across the document ranges of targeted words (preserving cursor)."""
+        if not targeted or not flat_words:
+            return False
+        target_keys = {
+            (flat_words[f_i]["seg_idx"], flat_words[f_i]["word_idx"])
+            for f_i in targeted
+            if 0 <= f_i < len(flat_words)
+        }
+        ranges = []
+        if hasattr(self, "char_timestamp_map") and self.char_timestamp_map:
+            for item in self.char_timestamp_map:
+                if len(item) >= 6:
+                    a, b, s_idx = int(item[0]), int(item[1]), int(item[4])
+                    w_idx = int(item[5]) if item[5] is not None else -1
+                elif len(item) >= 4:
+                    a, b, s_idx = int(item[0]), int(item[1]), int(item[2])
+                    w_idx = int(item[3]) if item[3] is not None else -1
+                else:
+                    continue
+                if (s_idx, w_idx) in target_keys and b > a:
+                    ranges.append((a, b))
+
+        if not ranges and hasattr(self, "anchor_ranges") and self.anchor_ranges:
+            for anchor_name, (a_start, a_end) in self.anchor_ranges.items():
+                if a_end <= a_start:
+                    continue
+                key = None
+                if anchor_name.startswith("word:"):
+                    parts = anchor_name.split(":")
+                    if len(parts) >= 4 and parts[2].isdigit() and parts[3].isdigit():
+                        key = (int(parts[2]), int(parts[3]))
+                elif anchor_name.startswith("w_"):
+                    parts = anchor_name.split("_")
+                    if len(parts) >= 3 and parts[1].isdigit() and parts[2].isdigit():
+                        key = (int(parts[1]), int(parts[2]))
+                if key in target_keys:
+                    ranges.append((int(a_start), int(a_end)))
+
+        if not ranges:
+            return False
+
+        doc = self.document()
+        doc_len = max(0, doc.characterCount() - 1) if doc is not None else 0
+        if doc_len <= 0:
+            return False
+
+        ranges.sort()
+        merged = [ranges[0]]
+        for a, b in ranges[1:]:
+            prev_a, prev_b = merged[-1]
+            # Merge adjacent word ranges separated only by short whitespace so highlights are visually continuous
+            if a <= prev_b:
+                merged[-1] = (prev_a, max(prev_b, b))
+            elif a - prev_b <= 3:
+                gap_cur = QTextCursor(doc)
+                gap_cur.setPosition(min(prev_b, doc_len))
+                gap_cur.setPosition(min(a, doc_len), QTextCursor.MoveMode.KeepAnchor)
+                if not gap_cur.selectedText().strip():
+                    merged[-1] = (prev_a, max(prev_b, b))
+                else:
+                    merged.append((a, b))
+            else:
+                merged.append((a, b))
+
+        edit_cur = QTextCursor(doc)
+        edit_cur.beginEditBlock()
+        try:
+            for a, b in merged:
+                ca = max(0, min(a, doc_len))
+                cb = max(0, min(b, doc_len))
+                if cb > ca:
+                    edit_cur.setPosition(ca)
+                    edit_cur.setPosition(cb, QTextCursor.MoveMode.KeepAnchor)
+                    edit_cur.mergeCharFormat(fmt)
+        finally:
+            edit_cur.endEditBlock()
+        return True
+
     def toggle_highlight(self, color_name="#fef08a", force_apply=False):
         cursor = self.textCursor()
         main_win = self.window()
@@ -219,13 +341,19 @@ class TranscriptFormattingMixin:
                     flat_words.append({"seg_idx": s_i, "word_idx": -1, "word_dict": seg})
             targeted = self._get_target_word_indices_for_selection_or_cursor(flat_words)
 
+        existing_colors = [self._norm_highlight_color(flat_words[f_i]["word_dict"]) for f_i in targeted] if targeted else []
+        all_highlighted = bool(targeted) and all(bool(c) for c in existing_colors)
+
+        # When editing/recoloring/toggling off an existing highlight, apply to the whole contiguous highlighted section
+        if all_highlighted:
+            targeted = self._expand_contiguous_highlight_span(flat_words, targeted, match_same_color=True)
+            existing_colors = [self._norm_highlight_color(flat_words[f_i]["word_dict"]) for f_i in targeted]
+
         if force_apply:
             should_apply = True
         elif targeted:
             # Toggle off if targeted words are already highlighted in this color; otherwise apply/recolor
             norm_target = str(color_name or "#fef08a").strip().lower()
-            existing_colors = [str(flat_words[f_i]["word_dict"].get("highlight") or "").strip().lower() for f_i in targeted]
-            all_highlighted = all(bool(c) for c in existing_colors)
             all_same_color = all_highlighted and all(c == norm_target for c in existing_colors)
             should_apply = not all_same_color
         else:
@@ -249,6 +377,7 @@ class TranscriptFormattingMixin:
             main_win.is_updating_transcript_view = True
 
         try:
+            applied_ranges = self._apply_format_to_word_indices(fmt, flat_words, targeted)
             if cursor.hasSelection():
                 sel_start = cursor.selectionStart()
                 sel_end = cursor.selectionEnd()
@@ -256,7 +385,7 @@ class TranscriptFormattingMixin:
                 cursor.setPosition(sel_start)
                 cursor.setPosition(sel_end, QTextCursor.MoveMode.KeepAnchor)
                 self.setTextCursor(cursor)
-            else:
+            elif not applied_ranges:
                 self.mergeCurrentCharFormat(fmt)
 
             for f_i in targeted:
@@ -302,19 +431,10 @@ class TranscriptFormattingMixin:
             main_win.is_updating_transcript_view = True
 
         try:
-            if cursor.hasSelection():
-                sel_start = cursor.selectionStart()
-                sel_end = cursor.selectionEnd()
-                cursor.mergeCharFormat(fmt)
-                cursor.setPosition(sel_start)
-                cursor.setPosition(sel_end, QTextCursor.MoveMode.KeepAnchor)
-                self.setTextCursor(cursor)
-            else:
-                self.mergeCurrentCharFormat(fmt)
-
+            flat_words = []
+            targeted = set()
             if t_data and isinstance(t_data, dict) and "segments" in t_data:
                 segments = t_data["segments"]
-                flat_words = []
                 for s_i, seg in enumerate(segments):
                     words = seg.get("words", [])
                     if words:
@@ -324,8 +444,22 @@ class TranscriptFormattingMixin:
                         flat_words.append({"seg_idx": s_i, "word_idx": -1, "word_dict": seg})
 
                 targeted = self._get_target_word_indices_for_selection_or_cursor(flat_words)
-                for f_i in targeted:
-                    flat_words[f_i]["word_dict"].pop("highlight", None)
+                # Expand to the full contiguous highlighted section(s) touched by the cursor/selection
+                targeted = self._expand_contiguous_highlight_span(flat_words, targeted, match_same_color=True)
+
+            applied_ranges = self._apply_format_to_word_indices(fmt, flat_words, targeted)
+            if cursor.hasSelection():
+                sel_start = cursor.selectionStart()
+                sel_end = cursor.selectionEnd()
+                cursor.mergeCharFormat(fmt)
+                cursor.setPosition(sel_start)
+                cursor.setPosition(sel_end, QTextCursor.MoveMode.KeepAnchor)
+                self.setTextCursor(cursor)
+            elif not applied_ranges:
+                self.mergeCurrentCharFormat(fmt)
+
+            for f_i in targeted:
+                flat_words[f_i]["word_dict"].pop("highlight", None)
         finally:
             if hasattr(main_win, "is_updating_transcript_view"):
                 main_win.is_updating_transcript_view = False

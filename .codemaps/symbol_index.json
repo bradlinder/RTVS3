@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-08 11:06:10",
+  "generated_at": "2026-12-08 11:13:04",
   "total_files": 253,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 790,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.70-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.71-beta",
       "exports": null,
       "classes": [
         {
@@ -6901,7 +6901,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 909,
+      "lines": 931,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -6953,7 +6953,7 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 904,
+          "end_line": 926,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
@@ -6981,7 +6981,7 @@
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
               "start_line": 249,
-              "end_line": 904,
+              "end_line": 926,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -26546,7 +26546,7 @@
     },
     "transcript_formatting_mixin.py": {
       "path": "transcript_formatting_mixin.py",
-      "lines": 420,
+      "lines": 554,
       "summary": "Radio & TV Story Segmenter \u2014 Interactive Transcript Formatting Mixin.",
       "exports": null,
       "classes": [
@@ -26554,7 +26554,7 @@
           "name": "TranscriptFormattingMixin",
           "bases": [],
           "start_line": 33,
-          "end_line": 420,
+          "end_line": 554,
           "doc": "Mixin for text formatting actions (bold, italic, underline, highlight, clear).",
           "methods": [
             {
@@ -26600,31 +26600,52 @@
               "doc": ""
             },
             {
+              "name": "_norm_highlight_color",
+              "sig": "_norm_highlight_color(word_dict)",
+              "start_line": 204,
+              "end_line": 210,
+              "doc": ""
+            },
+            {
+              "name": "_expand_contiguous_highlight_span",
+              "sig": "_expand_contiguous_highlight_span(cls, flat_words, seed_indices, match_same_color)",
+              "start_line": 213,
+              "end_line": 244,
+              "doc": "Expand seed word indices to cover the full contiguous highlighted span(s) they touch."
+            },
+            {
+              "name": "_apply_format_to_word_indices",
+              "sig": "_apply_format_to_word_indices(self, fmt, flat_words, targeted)",
+              "start_line": 246,
+              "end_line": 323,
+              "doc": "Apply char format directly across the document ranges of targeted words (preserving cursor)."
+            },
+            {
               "name": "toggle_highlight",
               "sig": "toggle_highlight(self, color_name, force_apply)",
-              "start_line": 203,
-              "end_line": 286,
+              "start_line": 325,
+              "end_line": 415,
               "doc": ""
             },
             {
               "name": "remove_highlight",
               "sig": "remove_highlight(self)",
-              "start_line": 288,
-              "end_line": 347,
+              "start_line": 417,
+              "end_line": 481,
               "doc": ""
             },
             {
               "name": "clear_formatting",
               "sig": "clear_formatting(self)",
-              "start_line": 349,
-              "end_line": 408,
+              "start_line": 483,
+              "end_line": 542,
               "doc": ""
             },
             {
               "name": "get_current_formatting",
               "sig": "get_current_formatting(self)",
-              "start_line": 410,
-              "end_line": 420,
+              "start_line": 544,
+              "end_line": 554,
               "doc": ""
             }
           ]
@@ -26969,7 +26990,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 934,
-      "summary": "Radio & TV Segmenter v3.12.70-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.71-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -28494,7 +28515,7 @@
     },
     "updater_dialog.py": {
       "path": "updater_dialog.py",
-      "lines": 849,
+      "lines": 848,
       "summary": "Qt UI dialog and main-window mixin for checking, downloading, and installing updates.",
       "exports": [
         "get_app_icon",
@@ -28508,7 +28529,7 @@
             "QDialog"
           ],
           "start_line": 78,
-          "end_line": 803,
+          "end_line": 802,
           "doc": "",
           "methods": [
             {
@@ -28648,35 +28669,35 @@
               "name": "_cleanup_workers",
               "sig": "_cleanup_workers(self)",
               "start_line": 724,
-              "end_line": 787,
+              "end_line": 786,
               "doc": ""
             },
             {
               "name": "_handle_close",
               "sig": "_handle_close(self)",
-              "start_line": 789,
-              "end_line": 791,
+              "start_line": 788,
+              "end_line": 790,
               "doc": ""
             },
             {
               "name": "accept",
               "sig": "accept(self)",
-              "start_line": 793,
-              "end_line": 795,
+              "start_line": 792,
+              "end_line": 794,
               "doc": ""
             },
             {
               "name": "reject",
               "sig": "reject(self)",
-              "start_line": 797,
-              "end_line": 799,
+              "start_line": 796,
+              "end_line": 798,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 801,
-              "end_line": 803,
+              "start_line": 800,
+              "end_line": 802,
               "doc": ""
             }
           ]
@@ -28684,22 +28705,22 @@
         {
           "name": "UpdaterMixin",
           "bases": [],
-          "start_line": 809,
-          "end_line": 842,
+          "start_line": 808,
+          "end_line": 841,
           "doc": "",
           "methods": [
             {
               "name": "check_for_updates",
               "sig": "check_for_updates(self, interactive)",
-              "start_line": 810,
-              "end_line": 816,
+              "start_line": 809,
+              "end_line": 815,
               "doc": ""
             },
             {
               "name": "trigger_silent_update_check",
               "sig": "trigger_silent_update_check(self)",
-              "start_line": 818,
-              "end_line": 842,
+              "start_line": 817,
+              "end_line": 841,
               "doc": ""
             }
           ]
