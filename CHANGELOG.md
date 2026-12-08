@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.12.63-beta
+- **Fixed — `Ctrl+W` Sub-Dialog Scoping**: Scoped `close_project` (`Ctrl+W`) to `WindowShortcut` in `shortcuts/manager.py` so pressing `Ctrl+W` inside a sub-dialog (Export, Preferences, etc.) no longer closes the main window's project behind it.
+- **Fixed — `custom_speakers_glossary` Find & Replace / Spellcheck Sync**: Initialized `self.custom_speakers_glossary = []` on `MainWindow` and restored its synchronization in `transcript_editor_dialogs.py` and `spellcheck_helper.py`, resolving both the Find & Replace and Offline Spellcheck diagnostic failures while keeping `check_mainwindow_getattr_contracts()` at 0 violations.
+
 ## v3.12.62-beta
 - **Fixed — Audit Wave 3 (MainWindow Contract Hygiene, Plugin Dialog Cancellation/Re-entrancy, Updater & Model Cleanup Hardening)**:
   - **Zero Dead `MainWindow` Attribute Contracts**: Cleaned up all remaining mismatched `getattr(main_win, ...)` references across `export/dialog.py`, `id3_tags.py`, `plugins/wordpress/wp_tab_widget.py`, `plugins/youtube/export_destination.py`, `spellcheck_helper.py`, `transcript_context_menu_mixin.py`, and `transcript_editor_dialogs.py`, and promoted `check_mainwindow_getattr_contracts()` into `scripts/dev_check.py` (step 14).

@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.12.62-beta
+"""Radio & TV Segmenter — v3.12.63-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -208,6 +208,7 @@ class MainWindow(
         self.pipeline_queue = []
         self.pipeline_rerun_confirmed = False
         self.speaker_names = {}
+        self.custom_speakers_glossary = []
         self.segment_speaker_overrides = {}
         self.translations = {}
         self.translation_display_mode = "en"

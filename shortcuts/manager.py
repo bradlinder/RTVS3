@@ -149,6 +149,7 @@ class ShortcutsManager(QObject):
         from prs_shared import platform_seq
 
         _WINDOW_SCOPED_ACTION_IDS = {
+            "close_project",
             "toggle_edit_mode",
             "find_text",
             "find_replace",

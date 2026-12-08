@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-07 19:59:45",
+  "generated_at": "2026-12-07 20:50:21",
   "total_files": 253,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
-      "lines": 782,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.62-beta",
+      "lines": 783,
+      "summary": "Radio & TV Segmenter \u2014 v3.12.63-beta",
       "exports": null,
       "classes": [
         {
@@ -23,70 +23,70 @@
             "QMainWindow"
           ],
           "start_line": 160,
-          "end_line": 637,
+          "end_line": 638,
           "doc": "Main application window for Radio & TV Segmenter.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self)",
               "start_line": 178,
-              "end_line": 390,
+              "end_line": 391,
               "doc": ""
             },
             {
               "name": "_setup_shortcuts_and_actions",
               "sig": "_setup_shortcuts_and_actions(self)",
-              "start_line": 392,
-              "end_line": 458,
+              "start_line": 393,
+              "end_line": 459,
               "doc": "Register customizable QShortcut and QAction objects on MainWindow."
             },
             {
               "name": "handle_external_open_request",
               "sig": "handle_external_open_request(self, file_path)",
-              "start_line": 460,
-              "end_line": 485,
+              "start_line": 461,
+              "end_line": 486,
               "doc": "Called when another instance attempts to open a project file in single-instance mode."
             },
             {
               "name": "load_persistent_settings",
               "sig": "load_persistent_settings(self)",
-              "start_line": 487,
-              "end_line": 582,
+              "start_line": 488,
+              "end_line": 583,
               "doc": "Loads all persistent user preferences from QSettings into MainWindow attributes."
             },
             {
               "name": "toggle_transcript_auto_scroll",
               "sig": "toggle_transcript_auto_scroll(self, checked)",
-              "start_line": 584,
-              "end_line": 594,
+              "start_line": 585,
+              "end_line": 595,
               "doc": "Toggle transcript auto-scrolling during playback and persist setting."
             },
             {
               "name": "changeEvent",
               "sig": "changeEvent(self, event)",
-              "start_line": 596,
-              "end_line": 603,
+              "start_line": 597,
+              "end_line": 604,
               "doc": "Handle window state changes (e.g. maximize, restore, minimize) safely."
             },
             {
               "name": "dragEnterEvent",
               "sig": "dragEnterEvent(self, event)",
-              "start_line": 605,
-              "end_line": 612,
+              "start_line": 606,
+              "end_line": 613,
               "doc": ""
             },
             {
               "name": "dragMoveEvent",
               "sig": "dragMoveEvent(self, event)",
-              "start_line": 614,
-              "end_line": 621,
+              "start_line": 615,
+              "end_line": 622,
               "doc": ""
             },
             {
               "name": "dropEvent",
               "sig": "dropEvent(self, event)",
-              "start_line": 623,
-              "end_line": 637,
+              "start_line": 624,
+              "end_line": 638,
               "doc": ""
             }
           ]
@@ -96,8 +96,8 @@
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 640,
-          "end_line": 778,
+          "start_line": 641,
+          "end_line": 779,
           "doc": ""
         }
       ]
@@ -21357,7 +21357,7 @@
     },
     "shortcuts/manager.py": {
       "path": "shortcuts/manager.py",
-      "lines": 242,
+      "lines": 243,
       "summary": "shortcuts/manager.py \u2014 Core ShortcutsManager coordinator and QSettings integration.",
       "exports": null,
       "classes": [
@@ -21367,7 +21367,7 @@
             "QObject"
           ],
           "start_line": 19,
-          "end_line": 242,
+          "end_line": 243,
           "doc": "Central repository and coordinator for all configurable application shortcuts.",
           "methods": [
             {
@@ -21458,7 +21458,7 @@
               "name": "apply_to_window",
               "sig": "apply_to_window(self, window)",
               "start_line": 146,
-              "end_line": 242,
+              "end_line": 243,
               "doc": "Update shortcuts on all QAction and QShortcut objects on MainWindow,"
             }
           ]
@@ -22756,7 +22756,7 @@
     },
     "spellcheck_helper.py": {
       "path": "spellcheck_helper.py",
-      "lines": 776,
+      "lines": 780,
       "summary": "spellcheck_helper.py \u2014 Headless Tier 1 Offline Spellcheck Engine.",
       "exports": [
         "SpellIssue",
@@ -22781,64 +22781,64 @@
         {
           "name": "OfflineSpellChecker",
           "bases": [],
-          "start_line": 578,
-          "end_line": 763,
+          "start_line": 582,
+          "end_line": 767,
           "doc": "Lightweight offline spellchecker seeded with Glossary + Speaker allowlists.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, custom_words, main_window, use_pyspellchecker)",
-              "start_line": 581,
-              "end_line": 599,
+              "start_line": 585,
+              "end_line": 603,
               "doc": ""
             },
             {
               "name": "backend_name",
               "sig": "backend_name(self)",
-              "start_line": 602,
-              "end_line": 604,
+              "start_line": 606,
+              "end_line": 608,
               "doc": "Return active backend name: `'pyspellchecker'` or `'fallback'`."
             },
             {
               "name": "refresh_from_window",
               "sig": "refresh_from_window(self, main_window)",
-              "start_line": 606,
-              "end_line": 613,
+              "start_line": 610,
+              "end_line": 617,
               "doc": "Reload Glossary terms and confirmed speaker names from `main_window`."
             },
             {
               "name": "add_words",
               "sig": "add_words(self, words)",
-              "start_line": 615,
-              "end_line": 620,
+              "start_line": 619,
+              "end_line": 624,
               "doc": "Add one or more words/phrases to this instance's explicit allowlist."
             },
             {
               "name": "is_word_known",
               "sig": "is_word_known(self, word)",
-              "start_line": 622,
-              "end_line": 657,
+              "start_line": 626,
+              "end_line": 661,
               "doc": "Return True if `word` is valid English or present in allowlist / session ignores."
             },
             {
               "name": "find_misspelled_spans",
               "sig": "find_misspelled_spans(self, text)",
-              "start_line": 659,
-              "end_line": 677,
+              "start_line": 663,
+              "end_line": 681,
               "doc": "Return all misspelled word spans in `text` in left-to-right order."
             },
             {
               "name": "find_issue_at",
               "sig": "find_issue_at(self, text, char_index)",
-              "start_line": 679,
-              "end_line": 686,
+              "start_line": 683,
+              "end_line": 690,
               "doc": "Return the `SpellIssue` covering `char_index` (inclusive of boundaries), if any."
             },
             {
               "name": "get_suggestions",
               "sig": "get_suggestions(self, word, max_suggestions)",
-              "start_line": 688,
-              "end_line": 763,
+              "start_line": 692,
+              "end_line": 767,
               "doc": "Return up to `max_suggestions` spelling suggestions preserving input case."
             }
           ]
@@ -22905,35 +22905,35 @@
           "name": "collect_allowlist_words",
           "sig": "collect_allowlist_words(main_window, glossary, speaker_names, extra_words)",
           "start_line": 389,
-          "end_line": 480,
+          "end_line": 484,
           "doc": "Build a lowercase word allowlist from custom Glossary preferred terms"
         },
         {
           "name": "_edits1",
           "sig": "_edits1(word)",
-          "start_line": 483,
-          "end_line": 491,
+          "start_line": 487,
+          "end_line": 495,
           "doc": "All strings one Levenshtein edit away from `word`."
         },
         {
           "name": "_fallback_stem_matches",
           "sig": "_fallback_stem_matches(word, vocab)",
-          "start_line": 494,
-          "end_line": 525,
+          "start_line": 498,
+          "end_line": 529,
           "doc": "Check regular English inflections against the fallback vocabulary."
         },
         {
           "name": "_is_camel_or_mixed_brand",
           "sig": "_is_camel_or_mixed_brand(token)",
-          "start_line": 528,
-          "end_line": 534,
+          "start_line": 532,
+          "end_line": 538,
           "doc": "Skip internal-capital identifiers like WordPress, YouTube, iPhone, PySide."
         },
         {
           "name": "iter_checkable_words",
           "sig": "iter_checkable_words(text)",
-          "start_line": 537,
-          "end_line": 575,
+          "start_line": 541,
+          "end_line": 579,
           "doc": "Yield `(word, start, end)` spans in `text` that should be spellchecked."
         }
       ]
@@ -26057,7 +26057,7 @@
     },
     "transcript_editor_dialogs.py": {
       "path": "transcript_editor_dialogs.py",
-      "lines": 1013,
+      "lines": 1028,
       "summary": "transcript_editor_dialogs.py - Dialog and floating toolbar components for transcript editing.",
       "exports": null,
       "classes": [
@@ -26067,7 +26067,7 @@
             "QDialog"
           ],
           "start_line": 53,
-          "end_line": 929,
+          "end_line": 944,
           "doc": "Modeless find-and-replace dialog for QTextEdit / InteractiveTranscriptEdit.",
           "methods": [
             {
@@ -26214,21 +26214,21 @@
               "name": "replace_all",
               "sig": "replace_all(self)",
               "start_line": 753,
-              "end_line": 899,
+              "end_line": 914,
               "doc": ""
             },
             {
               "name": "_fallback_widget_replace",
               "sig": "_fallback_widget_replace(self, replacement)",
-              "start_line": 901,
-              "end_line": 905,
+              "start_line": 916,
+              "end_line": 920,
               "doc": ""
             },
             {
               "name": "_fallback_widget_replace_all",
               "sig": "_fallback_widget_replace_all(self, target, replacement)",
-              "start_line": 907,
-              "end_line": 929,
+              "start_line": 922,
+              "end_line": 944,
               "doc": ""
             }
           ]
@@ -26238,22 +26238,22 @@
           "bases": [
             "QFrame"
           ],
-          "start_line": 932,
-          "end_line": 1013,
+          "start_line": 947,
+          "end_line": 1028,
           "doc": "Floating quick-action toolbar on transcript selection (Milestone 3.12).",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent)",
-              "start_line": 941,
-              "end_line": 1008,
+              "start_line": 956,
+              "end_line": 1023,
               "doc": ""
             },
             {
               "name": "_emit_comment",
               "sig": "_emit_comment(self)",
-              "start_line": 1010,
-              "end_line": 1013,
+              "start_line": 1025,
+              "end_line": 1028,
               "doc": ""
             }
           ]
@@ -26686,7 +26686,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 934,
-      "summary": "Radio & TV Segmenter v3.12.62-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.63-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-07 19:59:45 | Total Files: 253
+> Generated: 2026-12-07 20:50:21 | Total Files: 253
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 782 | Radio & TV Segmenter — v3.12.62-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 783 | Radio & TV Segmenter — v3.12.63-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -189,7 +189,7 @@
 | `shortcuts/__init__.py` | 26 | shortcuts package — Modular Keyboard Shortcuts Management... | - |
 | `shortcuts/definitions.py` | 22 | shortcuts/definitions.py — Shortcut definitions and schem... | - |
 | `shortcuts/dialogs.py` | 623 | shortcuts/dialogs.py — Preferences page for keyboard shor... | `KeyboardShortcutsPage` |
-| `shortcuts/manager.py` | 242 | shortcuts/manager.py — Core ShortcutsManager coordinator ... | `ShortcutsManager` |
+| `shortcuts/manager.py` | 243 | shortcuts/manager.py — Core ShortcutsManager coordinator ... | `ShortcutsManager` |
 | `shortcuts/schema.py` | 1108 | shortcuts/schema.py — Shortcut definitions, dataclass mod... | `ShortcutDef`, `get_platform_default()`, `format_sequence_display()`, `normalize_sequence_string()` |
 | `shortcuts/widgets.py` | 151 | shortcuts/widgets.py — Interactive Key Sequence Recorder ... | `KeySequenceRecorderEdit` |
 | `shortcuts_manager.py` | 30 | Shortcuts Manager for Radio & TV Story Segmenter (Compati... | - |
@@ -203,7 +203,7 @@
 | `speaker_palette.py` | 148 | Accessible adaptive speaker color palette for Radio & TV ... | `SpeakerColor`, `SpeakerColorAssigner`, `get_speaker_index()`, `get_speaker_color()` *(+3 more)* |
 | `speaker_profiles.py` | 249 | speaker_profiles.py — Persistent Station Voice Profile Ma... | `StationVoiceProfile`, `StationVoiceProfileStore` |
 | `speaker_profiles_dialog.py` | 531 | speaker_profiles_dialog.py — UI management dialog for per... | `ManageVoiceProfilesDialog` |
-| `spellcheck_helper.py` | 776 | spellcheck_helper.py — Headless Tier 1 Offline Spellcheck... | `SpellIssue`, `OfflineSpellChecker`, `is_pyspellchecker_available()`, `match_case()` *(+5 more)* |
+| `spellcheck_helper.py` | 780 | spellcheck_helper.py — Headless Tier 1 Offline Spellcheck... | `SpellIssue`, `OfflineSpellChecker`, `is_pyspellchecker_available()`, `match_case()` *(+5 more)* |
 | `spellcheck_widgets.py` | 733 | spellcheck_widgets.py — Inline Qt Spellcheck Highlighting... | `SpellCheckHighlighter`, `_LineEditSpellOverlay`, `SpellCheckController`, `add_word_to_glossary()` *(+3 more)* |
 | `story_crud_mixin.py` | 936 | Radio & TV Story Segmenter — Story CRUD & Timeline Select... | `StoryCrudMixin` |
 | `story_detect_dialog.py` | 333 | Lightweight two-step confirmation and threshold-override ... | `DetectStoriesSettingsDialog`, `StandaloneDetectStoriesDialog` |
@@ -227,12 +227,12 @@
 | `transcript_cleaner.py` | 216 | Radio & TV Segmenter — Transcript cleaning, loop collapsi... | `collapse_repeating_ngrams()`, `strip_hallucination_phrases()`, `trim_trailing_degenerate_tail()`, `scrub_transcript_segments()` *(+1 more)* |
 | `transcript_context_menu_mixin.py` | 785 | Radio & TV Story Segmenter — Interactive Transcript Conte... | `TranscriptContextMenuMixin` |
 | `transcript_editor.py` | 971 | transcript_editor.py - Interactive Transcript Editor & Vi... | `InteractiveTranscriptEdit` |
-| `transcript_editor_dialogs.py` | 1013 | transcript_editor_dialogs.py - Dialog and floating toolba... | `FindReplaceDialog`, `TranscriptSelectionBubble` |
+| `transcript_editor_dialogs.py` | 1028 | transcript_editor_dialogs.py - Dialog and floating toolba... | `FindReplaceDialog`, `TranscriptSelectionBubble` |
 | `transcript_formatting_mixin.py` | 363 | Radio & TV Story Segmenter — Interactive Transcript Forma... | `TranscriptFormattingMixin` |
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 934 | Radio & TV Segmenter v3.12.62-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 934 | Radio & TV Segmenter v3.12.63-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 599 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -263,21 +263,21 @@
 
 ## Detailed Symbol Catalog
 
-### `RadioTVSegmenter.py` (782 lines)
-*Radio & TV Segmenter — v3.12.62-beta*
-- **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 160–637):
+### `RadioTVSegmenter.py` (783 lines)
+*Radio & TV Segmenter — v3.12.63-beta*
+- **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 160–638):
   *Main application window for Radio & TV Segmenter.*
-  - `__init__(self)` [L178-L390]
-  - `_setup_shortcuts_and_actions(self)` [L392-L458] — *Register customizable QShortcut and QAction objects on MainWindow.*
-  - `handle_external_open_request(self, file_path)` [L460-L485] — *Called when another instance attempts to open a project file in single-instance mode.*
-  - `load_persistent_settings(self)` [L487-L582] — *Loads all persistent user preferences from QSettings into MainWindow attributes.*
-  - `toggle_transcript_auto_scroll(self, checked)` [L584-L594] — *Toggle transcript auto-scrolling during playback and persist setting.*
-  - `changeEvent(self, event)` [L596-L603] — *Handle window state changes (e.g. maximize, restore, minimize) safely.*
-  - `dragEnterEvent(self, event)` [L605-L612]
-  - `dragMoveEvent(self, event)` [L614-L621]
-  - `dropEvent(self, event)` [L623-L637]
+  - `__init__(self)` [L178-L391]
+  - `_setup_shortcuts_and_actions(self)` [L393-L459] — *Register customizable QShortcut and QAction objects on MainWindow.*
+  - `handle_external_open_request(self, file_path)` [L461-L486] — *Called when another instance attempts to open a project file in single-instance mode.*
+  - `load_persistent_settings(self)` [L488-L583] — *Loads all persistent user preferences from QSettings into MainWindow attributes.*
+  - `toggle_transcript_auto_scroll(self, checked)` [L585-L595] — *Toggle transcript auto-scrolling during playback and persist setting.*
+  - `changeEvent(self, event)` [L597-L604] — *Handle window state changes (e.g. maximize, restore, minimize) safely.*
+  - `dragEnterEvent(self, event)` [L606-L613]
+  - `dragMoveEvent(self, event)` [L615-L622]
+  - `dropEvent(self, event)` [L624-L638]
 - **Functions**:
-  - `main()` [L640-L778]
+  - `main()` [L641-L779]
 
 ### `ai_job_guard.py` (122 lines)
 *ai_job_guard.py — Cross-process active AI job registry and contention warning.*
@@ -3743,9 +3743,9 @@
   - `_on_save_clicked(self)` [L608-L615]
   - `save_shortcuts(self)` [L617-L623] — *Commit all pending shortcut changes to QSettings and apply to the MainWindow.*
 
-### `shortcuts/manager.py` (242 lines)
+### `shortcuts/manager.py` (243 lines)
 *shortcuts/manager.py — Core ShortcutsManager coordinator and QSettings integration.*
-- **class `ShortcutsManager(QObject)`** (lines 19–242):
+- **class `ShortcutsManager(QObject)`** (lines 19–243):
   *Central repository and coordinator for all configurable application shortcuts.*
   - `__init__(self, settings_store)` [L24-L30]
   - `load(self)` [L32-L51] — *Read customized shortcut overrides from QSettings.*
@@ -3759,7 +3759,7 @@
   - `reset_all(self)` [L111-L113] — *Reset all shortcuts back to application defaults.*
   - `save(self)` [L115-L126] — *Persist all overrides to QSettings and emit notification signal.*
   - `find_conflict(self, candidate_seq, excluding_action_id)` [L128-L144] — *Check if candidate_seq is already bound to another action.*
-  - `apply_to_window(self, window)` [L146-L242] — *Update shortcuts on all QAction and QShortcut objects on MainWindow,*
+  - `apply_to_window(self, window)` [L146-L243] — *Update shortcuts on all QAction and QShortcut objects on MainWindow,*
 
 ### `shortcuts/schema.py` (1108 lines)
 *shortcuts/schema.py — Shortcut definitions, dataclass models, and string helpers.*
@@ -3979,21 +3979,21 @@
   - `_on_export(self)` [L473-L501]
   - `_on_import(self)` [L503-L531]
 
-### `spellcheck_helper.py` (776 lines)
+### `spellcheck_helper.py` (780 lines)
 *spellcheck_helper.py — Headless Tier 1 Offline Spellcheck Engine.*
 - **Public Exports (`__all__`)**: SpellIssue, OfflineSpellChecker, is_pyspellchecker_available, collect_allowlist_words, iter_checkable_words, match_case, ignore_word_for_session, get_session_ignored_words, clear_session_ignored_words
 - **class `SpellIssue`** (lines 35–40):
   *Represents a single misspelled word span in a text string.*
-- **class `OfflineSpellChecker`** (lines 578–763):
+- **class `OfflineSpellChecker`** (lines 582–767):
   *Lightweight offline spellchecker seeded with Glossary + Speaker allowlists.*
-  - `__init__(self, custom_words, main_window, use_pyspellchecker)` [L581-L599]
-  - `backend_name(self)` [L602-L604] — *Return active backend name: `'pyspellchecker'` or `'fallback'`.*
-  - `refresh_from_window(self, main_window)` [L606-L613] — *Reload Glossary terms and confirmed speaker names from `main_window`.*
-  - `add_words(self, words)` [L615-L620] — *Add one or more words/phrases to this instance's explicit allowlist.*
-  - `is_word_known(self, word)` [L622-L657] — *Return True if `word` is valid English or present in allowlist / session ignores.*
-  - `find_misspelled_spans(self, text)` [L659-L677] — *Return all misspelled word spans in `text` in left-to-right order.*
-  - `find_issue_at(self, text, char_index)` [L679-L686] — *Return the `SpellIssue` covering `char_index` (inclusive of boundaries), if any.*
-  - `get_suggestions(self, word, max_suggestions)` [L688-L763] — *Return up to `max_suggestions` spelling suggestions preserving input case.*
+  - `__init__(self, custom_words, main_window, use_pyspellchecker)` [L585-L603]
+  - `backend_name(self)` [L606-L608] — *Return active backend name: `'pyspellchecker'` or `'fallback'`.*
+  - `refresh_from_window(self, main_window)` [L610-L617] — *Reload Glossary terms and confirmed speaker names from `main_window`.*
+  - `add_words(self, words)` [L619-L624] — *Add one or more words/phrases to this instance's explicit allowlist.*
+  - `is_word_known(self, word)` [L626-L661] — *Return True if `word` is valid English or present in allowlist / session ignores.*
+  - `find_misspelled_spans(self, text)` [L663-L681] — *Return all misspelled word spans in `text` in left-to-right order.*
+  - `find_issue_at(self, text, char_index)` [L683-L690] — *Return the `SpellIssue` covering `char_index` (inclusive of boundaries), if any.*
+  - `get_suggestions(self, word, max_suggestions)` [L692-L767] — *Return up to `max_suggestions` spelling suggestions preserving input case.*
 - **Functions**:
   - `is_pyspellchecker_available()` [L315-L317] — *Return True if the `pyspellchecker` library is importable.*
   - `_get_base_pyspellchecker()` [L320-L331] — *Return a cached read-only `pyspellchecker.SpellChecker` instance if available.*
@@ -4003,11 +4003,11 @@
   - `ignore_word_for_session(word)` [L368-L374] — *Add `word` to the process-wide session ignore list.*
   - `get_session_ignored_words()` [L377-L380] — *Return a copy of the session-ignored lowercase words.*
   - `clear_session_ignored_words()` [L383-L386] — *Clear the process-wide session ignore list (primarily for tests).*
-  - `collect_allowlist_words(main_window, glossary, speaker_names, extra_words)` [L389-L480] — *Build a lowercase word allowlist from custom Glossary preferred terms*
-  - `_edits1(word)` [L483-L491] — *All strings one Levenshtein edit away from `word`.*
-  - `_fallback_stem_matches(word, vocab)` [L494-L525] — *Check regular English inflections against the fallback vocabulary.*
-  - `_is_camel_or_mixed_brand(token)` [L528-L534] — *Skip internal-capital identifiers like WordPress, YouTube, iPhone, PySide.*
-  - `iter_checkable_words(text)` [L537-L575] — *Yield `(word, start, end)` spans in `text` that should be spellchecked.*
+  - `collect_allowlist_words(main_window, glossary, speaker_names, extra_words)` [L389-L484] — *Build a lowercase word allowlist from custom Glossary preferred terms*
+  - `_edits1(word)` [L487-L495] — *All strings one Levenshtein edit away from `word`.*
+  - `_fallback_stem_matches(word, vocab)` [L498-L529] — *Check regular English inflections against the fallback vocabulary.*
+  - `_is_camel_or_mixed_brand(token)` [L532-L538] — *Skip internal-capital identifiers like WordPress, YouTube, iPhone, PySide.*
+  - `iter_checkable_words(text)` [L541-L579] — *Yield `(word, start, end)` spans in `text` that should be spellchecked.*
 
 ### `spellcheck_widgets.py` (733 lines)
 *spellcheck_widgets.py — Inline Qt Spellcheck Highlighting & Context Menu UI.*
@@ -4515,9 +4515,9 @@
   - `mouseReleaseEvent(self, event)` [L608-L694]
   - `keyPressEvent(self, event)` [L696-L971]
 
-### `transcript_editor_dialogs.py` (1013 lines)
+### `transcript_editor_dialogs.py` (1028 lines)
 *transcript_editor_dialogs.py - Dialog and floating toolbar components for transcript editing.*
-- **class `FindReplaceDialog(QDialog)`** (lines 53–929):
+- **class `FindReplaceDialog(QDialog)`** (lines 53–944):
   *Modeless find-and-replace dialog for QTextEdit / InteractiveTranscriptEdit.*
   - `__init__(self, text_edit, parent)` [L56-L193]
   - `keyPressEvent(self, event)` [L195-L221]
@@ -4539,13 +4539,13 @@
   - `find_next(self)` [L386-L451]
   - `find_prev(self)` [L453-L523]
   - `replace(self)` [L525-L751]
-  - `replace_all(self)` [L753-L899]
-  - `_fallback_widget_replace(self, replacement)` [L901-L905]
-  - `_fallback_widget_replace_all(self, target, replacement)` [L907-L929]
-- **class `TranscriptSelectionBubble(QFrame)`** (lines 932–1013):
+  - `replace_all(self)` [L753-L914]
+  - `_fallback_widget_replace(self, replacement)` [L916-L920]
+  - `_fallback_widget_replace_all(self, target, replacement)` [L922-L944]
+- **class `TranscriptSelectionBubble(QFrame)`** (lines 947–1028):
   *Floating quick-action toolbar on transcript selection (Milestone 3.12).*
-  - `__init__(self, parent)` [L941-L1008]
-  - `_emit_comment(self)` [L1010-L1013]
+  - `__init__(self, parent)` [L956-L1023]
+  - `_emit_comment(self)` [L1025-L1028]
 
 ### `transcript_formatting_mixin.py` (363 lines)
 *Radio & TV Story Segmenter — Interactive Transcript Formatting Mixin.*
@@ -4618,7 +4618,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (934 lines)
-*Radio & TV Segmenter v3.12.62-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.63-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–933):
   - `render_transcript(self)` [L64-L493]
