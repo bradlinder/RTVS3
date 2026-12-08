@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.12.74-beta
+- **Added — Story Builder → Standard Project Bridge ("Open as Standard Project...") (`assembly/standard_flatten.py`, `assembly/background_worker.py`, `assembly/export_dialog.py`, `assembly/canvas_widget.py`, `assembly/preview_renderer.py`, `assembly/exporter.py`)**:
+  - Added a direct **Open as Standard Project...** toolbar button in Story Builder plus **Standard Project (.rtvs + Lossless WAV)** and **Standard Project (.rtvs + MP3)** targets inside **Story Builder Export** (with an **Open in Standard View after export** option enabled by default).
+  - Renders the stitched master WAV/MP3 (excluding deleted/soft-cut sections, preserving optional loudness normalization, and inserting matching silence for any script-only Narration placeholder cards) and deterministically remaps every kept clip's word-level timestamps, speaker labels, inline formatting/highlights, comments, and narration text into a ready-to-segment Standard `.rtvs` project — **zero re-transcription required**.
+- **Fixed — Story Builder Dropdown Menu Parentage (`assembly/canvas_widget.py`)**: Re-parented `reaper_sync_menu`, `script_display_menu`, and `fmt_highlight_menu` to the workspace widget instead of child `QToolButton`s.
+
 ## v3.12.73-beta
 - **Performance — Milestone 3.2 Multi-Hour RAM & Streaming Optimizations**:
   - **Incremental Waveform Peak Streaming (`background_workers.py`, `media_batch.py`)**: Added `WaveformWorker.progress_chunk` to emit only newly computed peak deltas every 0.25s instead of copying the entire peak list ($O(N^2)$) on every tick.

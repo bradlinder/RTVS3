@@ -20,6 +20,7 @@ from .exporter import (
     export_assembly_script_docx,
     export_assembly_script_pdf,
 )
+from .standard_flatten import flatten_assembly_to_standard_project
 from .model import AssemblyProject
 from .preview_renderer import (
     build_preview_ffmpeg_command,
@@ -90,6 +91,21 @@ class StoryBuilderExportWorker(QThread):
                 export_assembly_fcpxml(self._project, self._out_path, base_dir=self._base_dir)
             elif ext == "docx":
                 export_assembly_script_docx(self._project, self._out_path, base_dir=self._base_dir)
+            elif ext in ("standard_wav", "standard_mp3"):
+                audio_fmt = "mp3" if ext == "standard_mp3" else "wav"
+                proj_out, _audio_out, _stats = flatten_assembly_to_standard_project(
+                    self._project,
+                    self._out_path,
+                    audio_format=audio_fmt,
+                    base_dir=self._base_dir,
+                    ffmpeg_exe=self._ffmpeg_exe,
+                    normalize_loudness=self._normalize_loudness,
+                    target_lufs=self._target_lufs,
+                    embed_chapters=(self._embed_chapters and audio_fmt == "mp3"),
+                    include_narration_silence=True,
+                )
+                self.export_finished.emit(str(proj_out))
+                return
             elif ext == "pdf":
                 export_assembly_script_pdf(self._project, self._out_path, base_dir=self._base_dir)
             else:

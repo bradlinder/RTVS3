@@ -1,0 +1,329 @@
+"""assembly/standard_flatten.py — Headless Story Builder → Standard Project Flattener.
+
+Renders a Story Builder (`AssemblyProject`) into a single stitched master WAV or MP3
+and deterministically remaps every kept clip's word-level timestamps, speaker labels,
+inline formatting (bold/italic/underline/strikethrough/highlights), comments, and
+optional Narration placeholder cards into a ready-to-segment Standard `.rtvs` project
+with zero re-transcription.
+
+Strict Single Responsibility: 100% headless engine logic (zero Qt GUI imports).
+"""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+from .exporter import export_assembly_rough_cut_audio
+from .model import AssemblyClip, AssemblyProject
+from .preview_renderer import resolve_playable_preview_segments
+from .trim_engine import ensure_clip_words
+
+
+def _apply_formatting_spans_to_words(
+    text: str,
+    words: List[Dict[str, Any]],
+    formatting: List[Dict[str, Any]],
+) -> None:
+    """Map Story Builder character-offset formatting spans onto Standard View word dicts."""
+    if not text or not words or not formatting:
+        return
+    # Compute each word's approximate character span inside `text`
+    word_spans: List[Tuple[int, int, Dict[str, Any]]] = []
+    pos = 0
+    for w in words:
+        w_str = str(w.get("word") or "").strip()
+        if not w_str:
+            continue
+        idx = text.find(w_str, pos)
+        if idx < 0:
+            idx = pos
+        end_idx = idx + len(w_str)
+        word_spans.append((idx, end_idx, w))
+        pos = end_idx
+
+    for span in formatting:
+        if not isinstance(span, dict):
+            continue
+        try:
+            s_a = int(span.get("start", 0))
+            s_b = int(span.get("end", 0))
+        except (TypeError, ValueError):
+            continue
+        if s_b <= s_a:
+            continue
+        for w_a, w_b, w_dict in word_spans:
+            if w_b <= s_a or w_a >= s_b:
+                continue
+            for flag in ("bold", "italic", "underline", "strike"):
+                if span.get(flag):
+                    w_dict[flag] = True
+            if span.get("strikethrough"):
+                w_dict["strike"] = True
+            hl = span.get("highlight")
+            if hl and hl not in (False, "false", "False", 0, None):
+                w_dict["highlight"] = "#fef08a" if isinstance(hl, bool) else str(hl)
+
+
+def _extract_clip_comment_text(clip: AssemblyClip) -> str:
+    """Combine producer comments and notes attached to an AssemblyClip into a clean string."""
+    parts: List[str] = []
+    for c in getattr(clip, "comments", None) or []:
+        if isinstance(c, dict):
+            txt = str(c.get("text") or c.get("comment") or "").strip()
+            if txt:
+                parts.append(txt)
+        elif isinstance(c, str) and c.strip():
+            parts.append(c.strip())
+    note = str(getattr(clip, "notes", "") or "").strip()
+    if note and note not in parts:
+        parts.append(note)
+    return "\n".join(parts)
+
+
+def build_standard_project_from_assembly(
+    project: AssemblyProject,
+    rendered_audio_path: str | Path,
+    output_project_path: str | Path,
+    *,
+    base_dir: Optional[Path] = None,
+    include_narration_silence: bool = True,
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """Build a valid Standard `.rtvs` project dict aligned to `rendered_audio_path`.
+
+    Returns `(project_payload, summary_stats)`.
+    """
+    audio_p = Path(rendered_audio_path).expanduser().resolve()
+    proj_p = Path(output_project_path).expanduser().resolve()
+    narration_wpm = int(getattr(project, "narration_wpm", 150) or 150)
+
+    _segments_meta, offsets = resolve_playable_preview_segments(
+        project.clips,
+        base_dir=base_dir,
+        include_narration_silence=include_narration_silence,
+        narration_wpm=narration_wpm,
+    )
+    if not offsets:
+        raise ValueError("No playable clips found to flatten into a Standard Project.")
+
+    clip_by_id: Dict[str, AssemblyClip] = {c.id: c for c in project.clips}
+    std_segments: List[Dict[str, Any]] = []
+    custom_speakers: List[str] = []
+    seen_speakers: set[str] = set()
+    audio_clips_kept = 0
+    narration_cards_kept = 0
+    silence_gaps_kept = 0
+
+    for off in offsets:
+        cid = str(off.get("clip_id") or "")
+        clip = clip_by_id.get(cid)
+        t_start = round(float(off.get("timeline_start", 0.0) or 0.0), 3)
+        t_end = round(float(off.get("timeline_end", t_start) or t_start), 3)
+        if clip is None or t_end <= t_start:
+            continue
+
+        if clip.is_silence:
+            silence_gaps_kept += 1
+            continue
+
+        speaker = str(getattr(clip, "speaker", "") or "").strip()
+        if clip.is_narration_placeholder:
+            if not include_narration_silence:
+                continue
+            narration_cards_kept += 1
+            speaker = speaker or "Host"
+            text = str(getattr(clip, "text", "") or "").strip()
+            raw_tokens = text.split() if text else []
+            dur = max(0.05, t_end - t_start)
+            step = dur / max(1, len(raw_tokens)) if raw_tokens else dur
+            remapped_words: List[Dict[str, Any]] = []
+            for idx_w, tok in enumerate(raw_tokens):
+                ws = round(t_start + idx_w * step, 3)
+                we = round(min(t_end, t_start + (idx_w + 1) * step), 3)
+                remapped_words.append({"word": tok, "start": ws, "end": max(ws, we), "probability": 1.0})
+            _apply_formatting_spans_to_words(text, remapped_words, list(getattr(clip, "formatting", None) or []))
+            seg_rec: Dict[str, Any] = {
+                "start": t_start,
+                "end": t_end,
+                "text": text,
+                "speaker": speaker,
+                "words": remapped_words,
+                "is_narration_placeholder": True,
+            }
+            comment_txt = _extract_clip_comment_text(clip)
+            if comment_txt:
+                seg_rec["comment"] = comment_txt
+            std_segments.append(seg_rec)
+            if speaker and speaker not in seen_speakers:
+                seen_speakers.add(speaker)
+                custom_speakers.append(speaker)
+            continue
+
+        if not clip.is_audio:
+            continue
+
+        audio_clips_kept += 1
+        eff_start = float(clip.effective_start)
+        eff_end = float(clip.effective_end)
+        src_words = ensure_clip_words(clip)
+        remapped_words = []
+        for w in src_words:
+            if not isinstance(w, dict):
+                continue
+            w_txt = str(w.get("word") or "").strip()
+            if not w_txt:
+                continue
+            w_s = float(w.get("start", eff_start) or eff_start)
+            w_e = float(w.get("end", w_s) or w_s)
+            if w_e < eff_start - 0.05 or w_s > eff_end + 0.05:
+                continue
+            new_s = round(t_start + max(0.0, w_s - eff_start), 3)
+            new_e = round(min(t_end, max(new_s, t_start + max(0.0, min(eff_end, w_e) - eff_start))), 3)
+            w_copy = dict(w)
+            w_copy["word"] = w_txt
+            w_copy["start"] = new_s
+            w_copy["end"] = new_e
+            remapped_words.append(w_copy)
+
+        seg_text = str(getattr(clip, "text", "") or "").strip()
+        if not seg_text and remapped_words:
+            seg_text = " ".join(w["word"] for w in remapped_words).strip()
+        _apply_formatting_spans_to_words(seg_text, remapped_words, list(getattr(clip, "formatting", None) or []))
+
+        seg_rec = {
+            "start": t_start,
+            "end": t_end,
+            "text": seg_text,
+            "words": remapped_words,
+        }
+        if speaker:
+            seg_rec["speaker"] = speaker
+            if speaker not in seen_speakers:
+                seen_speakers.add(speaker)
+                custom_speakers.append(speaker)
+        comment_txt = _extract_clip_comment_text(clip)
+        if comment_txt:
+            seg_rec["comment"] = comment_txt
+        std_segments.append(seg_rec)
+
+    total_duration = round(float(offsets[-1].get("timeline_end", 0.0) or 0.0), 3)
+    full_text = " ".join(s.get("text", "") for s in std_segments if s.get("text")).strip()
+
+    try:
+        rel_audio = os.path.relpath(str(audio_p), str(proj_p.parent))
+    except ValueError:
+        rel_audio = str(audio_p)
+
+    payload: Dict[str, Any] = {
+        "format": "Radio & TV Story Segmenter Project",
+        "version": "3.12",
+        "project_type": "standard",
+        "audio_file": rel_audio,
+        "audio_file_abs": str(audio_p),
+        "duration": total_duration,
+        "transcript": {
+            "language": "en",
+            "text": full_text,
+            "segments": std_segments,
+        },
+        "transcript_notes": str(getattr(project, "notes", "") or ""),
+        "diarization": None,
+        "speaker_names": {spk: spk for spk in custom_speakers},
+        "segment_speaker_overrides": {},
+        "translations": {},
+        "translation_display_mode": "en",
+        "stories": [],
+        "project_metadata": {
+            "title": str(getattr(project, "title", "") or proj_p.stem),
+            "flattened_from_story_builder": True,
+        },
+        "custom_speakers": custom_speakers,
+        "processing_status": {
+            "transcription": bool(std_segments),
+            "diarization": bool(custom_speakers),
+            "story_detection": False,
+        },
+        "session": {
+            "position": 0.0,
+            "timeline_zoom": 1.0,
+            "timeline_scroll_offset": 0.0,
+        },
+    }
+
+    stats = {
+        "duration": total_duration,
+        "segments_count": len(std_segments),
+        "audio_clips_kept": audio_clips_kept,
+        "narration_cards_kept": narration_cards_kept,
+        "silence_gaps_kept": silence_gaps_kept,
+        "speakers_count": len(custom_speakers),
+    }
+    return payload, stats
+
+
+def flatten_assembly_to_standard_project(
+    project: AssemblyProject,
+    output_project_path: str | Path,
+    *,
+    audio_format: str = "wav",
+    base_dir: Optional[Path] = None,
+    ffmpeg_exe: str = "ffmpeg",
+    normalize_loudness: bool = False,
+    target_lufs: float = -16.0,
+    embed_chapters: bool = False,
+    include_narration_silence: bool = True,
+    timeout: float = 1800.0,
+    cancel_check: Optional[Any] = None,
+) -> Tuple[Path, Path, Dict[str, Any]]:
+    """Render stitched master audio and write a matching Standard `.rtvs` project atomically."""
+    fmt = "mp3" if str(audio_format or "wav").strip().lower() == "mp3" else "wav"
+    proj_path = Path(output_project_path).expanduser().resolve()
+    if proj_path.suffix.lower() != ".rtvs":
+        proj_path = proj_path.with_suffix(".rtvs")
+    proj_path.parent.mkdir(parents=True, exist_ok=True)
+    audio_path = proj_path.with_suffix(f".{fmt}")
+
+    export_assembly_rough_cut_audio(
+        project,
+        audio_path,
+        base_dir=base_dir,
+        ffmpeg_exe=ffmpeg_exe,
+        audio_format=fmt,
+        normalize_loudness=normalize_loudness,
+        target_lufs=target_lufs,
+        embed_chapters=(embed_chapters and fmt == "mp3"),
+        include_narration_silence=include_narration_silence,
+        timeout=timeout,
+        cancel_check=cancel_check,
+    )
+
+    payload, stats = build_standard_project_from_assembly(
+        project,
+        audio_path,
+        proj_path,
+        base_dir=base_dir,
+        include_narration_silence=include_narration_silence,
+    )
+
+    tmp_path = proj_path.with_suffix(".rtvs.tmp")
+    try:
+        with open(tmp_path, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, indent=2, ensure_ascii=False)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_path, proj_path)
+    finally:
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+    return proj_path, audio_path, stats
+
+
+__all__ = [
+    "build_standard_project_from_assembly",
+    "flatten_assembly_to_standard_project",
+]

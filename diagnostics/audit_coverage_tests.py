@@ -925,6 +925,84 @@ class DiagnosticAuditCoverageTestsMixin:
         _exp71_both = _TFM_71._expand_contiguous_highlight_span(_fw71, {3, 4}, match_same_color=True)
         assert _exp71_both == {1, 2, 3, 4}, f"Expected {{1, 2, 3, 4}}, got {_exp71_both}"
 
+        # v3.12.74: Story Builder -> Standard Project flatten bridge (word remap, soft-cut skip, narration silence, formatting)
+        import wave as _wave_74
+        from assembly.model import AssemblyClip as _AC74, AssemblyProject as _AP74, CLIP_TYPE_NARRATION as _CTN74
+        from assembly.standard_flatten import build_standard_project_from_assembly as _build_std_74
+        with _tf_68.TemporaryDirectory(prefix="rtvs_flatten_std_") as _td74:
+            _td74_p = Path(_td74)
+            _src_wav = _td74_p / "raw_take.wav"
+            with _wave_74.open(str(_src_wav), "wb") as _wf74:
+                _wf74.setnchannels(1)
+                _wf74.setsampwidth(2)
+                _wf74.setframerate(16000)
+                _wf74.writeframes(b"\x00\x00" * (16000 * 12))
+
+            _c_good1 = _AC74(
+                id="c1",
+                source_audio=str(_src_wav),
+                source_audio_abs=str(_src_wav),
+                start=2.0,
+                end=4.0,
+                speaker="Host",
+                text="Welcome back",
+                words=[
+                    {"word": "Welcome", "start": 2.0, "end": 2.8},
+                    {"word": "back", "start": 2.9, "end": 3.9},
+                ],
+                formatting=[{"start": 0, "end": 7, "bold": True, "highlight": "#fef08a"}],
+                comments=[{"text": "Keep intro tight"}],
+            )
+            _c_cut = _AC74(
+                id="c_cut",
+                source_audio=str(_src_wav),
+                source_audio_abs=str(_src_wav),
+                start=4.0,
+                end=6.0,
+                speaker="Host",
+                text="Bad take deleted",
+                is_soft_cut=True,
+            )
+            _c_narr = _AC74(
+                id="c_narr",
+                clip_type=_CTN74,
+                speaker="Host",
+                text="Bridge narration line",
+                estimated_duration=2.5,
+            )
+            _c_retake = _AC74(
+                id="c_retake",
+                source_audio=str(_src_wav),
+                source_audio_abs=str(_src_wav),
+                start=8.0,
+                end=10.5,
+                speaker="Guest",
+                text="Final good retake",
+                words=[
+                    {"word": "Final", "start": 8.0, "end": 8.7},
+                    {"word": "good", "start": 8.8, "end": 9.4},
+                    {"word": "retake", "start": 9.5, "end": 10.4},
+                ],
+            )
+            _proj74 = _AP74(title="Episode 12", clips=[_c_good1, _c_cut, _c_narr, _c_retake])
+            _out_wav74 = _td74_p / "Episode_12_edited.wav"
+            _out_rtvs74 = _td74_p / "Episode_12_edited.rtvs"
+            _payload74, _stats74 = _build_std_74(_proj74, _out_wav74, _out_rtvs74, base_dir=_td74_p, include_narration_silence=True)
+            assert _payload74["format"] == "Radio & TV Story Segmenter Project"
+            assert _payload74["project_type"] == "standard"
+            assert _stats74["audio_clips_kept"] == 2 and _stats74["narration_cards_kept"] == 1
+            _segs74 = _payload74["transcript"]["segments"]
+            assert len(_segs74) == 3, f"Expected 3 segments (soft-cut omitted), got {len(_segs74)}"
+            assert _segs74[0]["start"] == 0.0 and _segs74[0]["end"] == 2.0
+            assert _segs74[0]["words"][0]["start"] == 0.0 and _segs74[0]["words"][0].get("bold") is True
+            assert _segs74[0]["words"][0].get("highlight") == "#fef08a"
+            assert _segs74[0].get("comment") == "Keep intro tight"
+            assert _segs74[1]["start"] == 2.0 and _segs74[1]["end"] == 4.5 and _segs74[1]["text"] == "Bridge narration line"
+            assert _segs74[2]["start"] == 4.5 and _segs74[2]["end"] == 7.0 and _segs74[2]["speaker"] == "Guest"
+            assert _segs74[2]["words"][0]["start"] == 4.5
+            assert _payload74["processing_status"]["transcription"] is True
+            assert _payload74["custom_speakers"] == ["Host", "Guest"]
+
 
 
 

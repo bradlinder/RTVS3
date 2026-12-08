@@ -46,13 +46,16 @@ def recommended_preview_peak_bins(
 def resolve_playable_preview_segments(
     clips: Sequence[AssemblyClip],
     base_dir: Optional[Path] = None,
+    *,
+    include_narration_silence: bool = False,
+    narration_wpm: int = 150,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """Resolve playable audio clips into FFmpeg segment descriptors and timeline offsets.
 
     Returns `(segments, clip_offsets)` where each offset entry maps `clip_id`
     to its `[timeline_start, timeline_end]` inside the stitched preview WAV.
-    Unrecorded Narration placeholders and missing-media clips are skipped
-    gracefully in audio stitching.
+    Unrecorded Narration placeholders are skipped by default unless
+    `include_narration_silence=True` (used when flattening to a Standard Project).
     """
     segments: List[Dict[str, Any]] = []
     offsets: List[Dict[str, Any]] = []
@@ -62,14 +65,16 @@ def resolve_playable_preview_segments(
     for clip in clips:
         if bool(getattr(clip, "is_soft_cut", False)):
             continue
-        if clip.is_silence:
-            dur_s = clip.duration()
+        if clip.is_silence or (include_narration_silence and getattr(clip, "is_narration_placeholder", False)):
+            dur_s = clip.duration(narration_wpm=narration_wpm) if getattr(clip, "is_narration_placeholder", False) else clip.duration()
             if dur_s < _MIN_CLIP_DURATION:
                 continue
+            is_narr = bool(getattr(clip, "is_narration_placeholder", False))
             segments.append(
                 {
                     "clip_id": clip.id,
                     "is_silence": True,
+                    "is_narration_placeholder": is_narr,
                     "path": None,
                     "start": 0.0,
                     "end": round(dur_s, 4),
@@ -80,6 +85,7 @@ def resolve_playable_preview_segments(
                 {
                     "clip_id": clip.id,
                     "is_silence": True,
+                    "is_narration_placeholder": is_narr,
                     "timeline_start": round(cursor, 4),
                     "timeline_end": round(cursor + dur_s, 4),
                 }

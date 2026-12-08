@@ -33,6 +33,8 @@ from .model import STORY_BUILDER_NAME, AssemblyProject
 _EXPORT_TARGETS = [
     ("Rough-Cut Audio (WAV)", "wav", "WAV Audio (*.wav)"),
     ("Rough-Cut Audio (MP3)", "mp3", "MP3 Audio (*.mp3)"),
+    ("Standard Project (.rtvs + Lossless WAV)", "standard_wav", "RTVS Project (*.rtvs)"),
+    ("Standard Project (.rtvs + MP3)", "standard_mp3", "RTVS Project (*.rtvs)"),
     ("REAPER Multi-Track Project (.rpp)", "rpp", "REAPER Project (*.rpp)"),
     ("CMX 3600 Edit Decision List (.edl)", "edl", "EDL (*.edl)"),
     ("Final Cut Pro / DaVinci XML (.fcpxml)", "fcpxml", "FCPXML (*.fcpxml)"),
@@ -49,16 +51,23 @@ class StoryBuilderExportDialog(QDialog):
         project: AssemblyProject,
         *,
         base_dir: Optional[Path] = None,
+        initial_format: Optional[str] = None,
         parent: Optional[QWidget] = None,
     ):
         super().__init__(parent)
         self._project = project
         self._base_dir = base_dir
+        self._initial_format = str(initial_format or "").strip().lower()
         self._export_worker: Optional[StoryBuilderExportWorker] = None
         self._active_export_label: str = ""
-        self.setWindowTitle(f"Export {STORY_BUILDER_NAME}")
+        self._active_export_ext: str = ""
+        self.open_standard_project_path: Optional[Path] = None
+        if self._initial_format in ("standard_wav", "standard_mp3"):
+            self.setWindowTitle("Flatten to Standard Project")
+        else:
+            self.setWindowTitle(f"Export {STORY_BUILDER_NAME}")
         self.setMinimumSize(580, 260)
-        self.resize(720, 320)
+        self.resize(740, 340)
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -129,6 +138,14 @@ class StoryBuilderExportDialog(QDialog):
             saved_chap = True
         self.embed_chapters_check.setChecked(saved_chap)
         opt_form.addRow(self.embed_chapters_check)
+
+        self.open_in_standard_check = QCheckBox("Open in Standard View after export", opt_box)
+        self.open_in_standard_check.setToolTip(
+            "Immediately open the flattened .rtvs project in Standard View for story segmentation, translation, and WordPress/YouTube export"
+        )
+        self.open_in_standard_check.setChecked(True)
+        self.open_in_standard_check.toggled.connect(lambda _c: self._on_format_changed(self.format_combo.currentIndex()))
+        opt_form.addRow(self.open_in_standard_check)
         columns.addWidget(opt_box, 1)
 
         layout.addLayout(columns, 1)
@@ -152,15 +169,37 @@ class StoryBuilderExportDialog(QDialog):
         btn_row.addWidget(self.export_btn)
         layout.addLayout(btn_row)
 
-        self._on_format_changed(0)
+        initial_idx = 0
+        if self._initial_format:
+            for i, (_lbl, ext_code, _flt) in enumerate(_EXPORT_TARGETS):
+                if ext_code == self._initial_format:
+                    initial_idx = i
+                    break
+        self.format_combo.setCurrentIndex(initial_idx)
+        self._on_format_changed(initial_idx)
 
     def _on_format_changed(self, idx: int) -> None:
-        is_audio = idx in (0, 1)
+        ext = _EXPORT_TARGETS[idx][1] if 0 <= idx < len(_EXPORT_TARGETS) else "wav"
+        is_audio = ext in ("wav", "mp3", "standard_wav", "standard_mp3")
+        is_mp3 = ext in ("mp3", "standard_mp3")
+        is_standard = ext in ("standard_wav", "standard_mp3")
         self.loudnorm_check.setVisible(is_audio)
         self.lufs_spin.setVisible(is_audio)
         self.room_tone_note.setVisible(is_audio and self._has_room_tone)
-        self.embed_chapters_check.setVisible(idx == 1)
-        self.edit_id3_btn.setVisible(idx == 1)
+        self.embed_chapters_check.setVisible(is_mp3)
+        self.edit_id3_btn.setVisible(is_mp3)
+        self.open_in_standard_check.setVisible(is_standard)
+        if is_standard:
+            self.note_label.setText(
+                "Renders a stitched master audio file and saves a Standard .rtvs project with all word timestamps, "
+                "speakers, formatting, comments, and narration placeholders remapped (no re-transcription needed)."
+            )
+            self.export_btn.setText("Render & Open..." if self.open_in_standard_check.isChecked() else "Export...")
+        else:
+            self.note_label.setText(
+                "DAW/NLE exports reference your full original source media with non-destructive handles, grouped by Track Role."
+            )
+            self.export_btn.setText("Export...")
 
     def _open_id3_editor(self) -> None:
         try:
@@ -186,6 +225,7 @@ class StoryBuilderExportDialog(QDialog):
         self.loudnorm_check.setEnabled(not busy)
         self.lufs_spin.setEnabled(not busy)
         self.embed_chapters_check.setEnabled(not busy)
+        self.open_in_standard_check.setEnabled(not busy)
         self.edit_id3_btn.setEnabled(not busy)
         self.export_btn.setEnabled(not busy)
         self.cancel_btn.setEnabled(not busy)
@@ -196,21 +236,24 @@ class StoryBuilderExportDialog(QDialog):
             return
         idx = self.format_combo.currentIndex()
         label, ext, file_filter = _EXPORT_TARGETS[idx]
+        file_ext = "rtvs" if ext in ("standard_wav", "standard_mp3") else ext
         stem = safe_filename(self._project.title or "story_builder")
+        if ext in ("standard_wav", "standard_mp3") and not stem.endswith("_edited"):
+            stem = f"{stem}_edited"
         default_dir = str(self._base_dir or Path.home())
         dest, _ = QFileDialog.getSaveFileName(
             self,
             f"Export {label}",
-            str(Path(default_dir) / f"{stem}.{ext}"),
+            str(Path(default_dir) / f"{stem}.{file_ext}"),
             f"{file_filter};;All Files (*)",
         )
         if not dest:
             return
         out_path = Path(dest)
-        if out_path.suffix.lower() != f".{ext}":
-            out_path = out_path.with_suffix(f".{ext}")
+        if out_path.suffix.lower() != f".{file_ext}":
+            out_path = out_path.with_suffix(f".{file_ext}")
 
-        embed_chapters = bool(idx == 1 and self.embed_chapters_check.isChecked())
+        embed_chapters = bool(ext in ("mp3", "standard_mp3") and self.embed_chapters_check.isChecked())
         settings = None
         try:
             settings = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
@@ -219,6 +262,7 @@ class StoryBuilderExportDialog(QDialog):
             pass
         reaper_prefs = self._load_reaper_export_prefs(settings) if ext == "rpp" else None
         self._active_export_label = label
+        self._active_export_ext = ext
         self._set_busy(True, f"Exporting {label}...")
         worker = StoryBuilderExportWorker(
             self._project,
@@ -266,6 +310,10 @@ class StoryBuilderExportDialog(QDialog):
     def _on_export_finished(self, out_path_str: str) -> None:
         self._export_worker = None
         self._set_busy(False, "")
+        if self._active_export_ext in ("standard_wav", "standard_mp3") and self.open_in_standard_check.isChecked():
+            self.open_standard_project_path = Path(out_path_str)
+            self.accept()
+            return
         QMessageBox.information(self, "Export Complete", f"Exported successfully to:\n{out_path_str}")
         self.accept()
 

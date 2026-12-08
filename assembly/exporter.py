@@ -97,9 +97,15 @@ def build_rough_cut_ffmpeg_command(
     normalize_loudness: bool = False,
     target_lufs: float = -16.0,
     filter_script_path: Optional[Path] = None,
+    include_narration_silence: bool = False,
 ) -> List[str]:
     """Build an FFmpeg command for stitched rough-cut WAV or MP3 export."""
-    segments, _ = resolve_playable_preview_segments(project.clips, base_dir=base_dir)
+    segments, _ = resolve_playable_preview_segments(
+        project.clips,
+        base_dir=base_dir,
+        include_narration_silence=include_narration_silence,
+        narration_wpm=int(getattr(project, "narration_wpm", 150) or 150),
+    )
     if not segments:
         raise ValueError("No playable audio clips found to export.")
 
@@ -170,6 +176,7 @@ def export_assembly_rough_cut_audio(
     normalize_loudness: bool = False,
     target_lufs: float = -16.0,
     embed_chapters: bool = False,
+    include_narration_silence: bool = False,
     timeout: float = 1800.0,
     cancel_check: Optional[Any] = None,
 ) -> Path:
@@ -199,6 +206,7 @@ def export_assembly_rough_cut_audio(
             normalize_loudness=normalize_loudness,
             target_lufs=target_lufs,
             filter_script_path=tmp_script,
+            include_narration_silence=include_narration_silence,
         )
         creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if os.name == "nt" else 0
         import threading as _threading

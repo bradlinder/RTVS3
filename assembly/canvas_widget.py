@@ -278,8 +278,14 @@ class StoryBuilderWorkspace(QWidget):
         self.relink_btn.clicked.connect(self.prompt_relink_missing_media)
 
         self.export_btn = QPushButton("Export...", self)
-        self.export_btn.setToolTip("Export rough-cut WAV/MP3, multi-track DAW timeline, or printable script (Ctrl+E)")
+        self.export_btn.setToolTip("Export rough-cut WAV/MP3, Standard Project, multi-track DAW timeline, or printable script (Ctrl+E)")
         self.export_btn.clicked.connect(self.open_export_dialog)
+
+        self.open_standard_btn = QPushButton("Open as Standard Project...", self)
+        self.open_standard_btn.setToolTip(
+            "Render stitched master audio and open directly in Standard View with remapped transcript & speakers (no re-transcription)"
+        )
+        self.open_standard_btn.clicked.connect(self.open_as_standard_project_dialog)
 
         self.open_reaper_btn = QPushButton("Send to REAPER", self)
         self.open_reaper_btn.setToolTip("Export a companion REAPER project (.rpp) and open it directly in REAPER (Ctrl+Shift+R)")
@@ -289,7 +295,7 @@ class StoryBuilderWorkspace(QWidget):
         self.reaper_sync_btn.setToolTip(
             "Non-destructive dialogue-only round-trip sync with REAPER (preserves music beds, SFX, FX chains, and envelopes)"
         )
-        reaper_sync_menu = QMenu(self.reaper_sync_btn)
+        reaper_sync_menu = QMenu(self)
         reaper_sync_menu.addAction("Push Dialogue Update to REAPER", self.push_dialogue_to_reaper)
         reaper_sync_menu.addAction("Pull Editorial Cut from REAPER", self.pull_editorial_from_reaper)
         reaper_sync_menu.addSeparator()
@@ -308,6 +314,7 @@ class StoryBuilderWorkspace(QWidget):
         header_row.addWidget(self.paste_btn)
         header_row.addWidget(self.source_bin_toggle_btn)
         header_row.addWidget(self.relink_btn)
+        header_row.addWidget(self.open_standard_btn)
         header_row.addWidget(self.export_btn)
         header_row.addWidget(self.open_reaper_btn)
         header_row.addWidget(self.reaper_sync_btn)
@@ -542,7 +549,7 @@ class StoryBuilderWorkspace(QWidget):
         self.script_display_btn.setToolTip(
             "Toggle script display options (Silence Markers, Long Pauses, Deleted Cuts, Source Times, Follow Playhead)"
         )
-        self.script_display_menu = QMenu(self.script_display_btn)
+        self.script_display_menu = QMenu(self)
 
         self.act_show_silence_markers = QAction("Show Silence Markers", self.script_display_menu)
         self.act_show_silence_markers.setCheckable(True)
@@ -620,7 +627,7 @@ class StoryBuilderWorkspace(QWidget):
         self.fmt_highlight_btn = QPushButton("Highlight", self.script_pane)
         self.fmt_highlight_btn.setStyleSheet("QPushButton { padding: 3px 10px; }")
         self.fmt_highlight_btn.setToolTip("Highlight selected script text")
-        self.fmt_highlight_menu = QMenu(self.fmt_highlight_btn)
+        self.fmt_highlight_menu = QMenu(self)
         for hl_key in VALID_HIGHLIGHT_COLORS:
             h_act = QAction(HIGHLIGHT_PALETTE[hl_key]["label"], self.fmt_highlight_menu)
             h_act.triggered.connect(lambda _chk=False, c=hl_key: self.script_editor.apply_selection_highlight(c))
@@ -1652,7 +1659,30 @@ class StoryBuilderWorkspace(QWidget):
             )
             return
         dlg = StoryBuilderExportDialog(self._project, base_dir=self._project_base_dir, parent=self)
-        dlg.exec()
+        if dlg.exec() and getattr(dlg, "open_standard_project_path", None):
+            self._open_flattened_standard_project(dlg.open_standard_project_path)
+
+    def open_as_standard_project_dialog(self) -> None:
+        if not self._project or not self._project.clips:
+            QMessageBox.information(
+                self,
+                "Nothing to Flatten",
+                "Add at least one clip to the Story Builder before flattening to a Standard Project.",
+            )
+            return
+        dlg = StoryBuilderExportDialog(
+            self._project,
+            base_dir=self._project_base_dir,
+            initial_format="standard_wav",
+            parent=self,
+        )
+        if dlg.exec() and getattr(dlg, "open_standard_project_path", None):
+            self._open_flattened_standard_project(dlg.open_standard_project_path)
+
+    def _open_flattened_standard_project(self, project_path: Path) -> None:
+        win = self.window()
+        if win is not None and win is not self and hasattr(win, "load_project_file"):
+            win.load_project_file(Path(project_path))
 
     def open_in_reaper(self) -> None:
         win = self.window()
