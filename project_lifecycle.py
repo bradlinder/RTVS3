@@ -1038,25 +1038,53 @@ class ProjectLifecycleMixin:
         try:
             self.project_file.parent.mkdir(parents=True, exist_ok=True)
 
+            ingest_mode = str(self.settings_store.value("media_ingest_mode", "") or "").strip().lower()
             copy_media = str(self.settings_store.value("copy_media_to_project_folder", "false")).lower() in {"1", "true", "yes"}
-            if copy_media and self.audio_file and Path(self.audio_file).exists():
+            if ingest_mode == "copy":
+                copy_media = True
+            elif ingest_mode == "link":
+                copy_media = False
+            if self.audio_file and Path(self.audio_file).exists() and (copy_media or (ingest_mode == "ask" and force and not getattr(self, "batch_active", False))):
                 src_media = Path(self.audio_file).resolve()
                 media_subfolder = self.project_file.parent / "Media"
                 if media_subfolder.is_dir() or str(self.settings_store.value("create_project_subfolders", "true")).lower() in {"1", "true", "yes"}:
-                    media_subfolder.mkdir(parents=True, exist_ok=True)
                     target_media = media_subfolder / src_media.name
+                    needs_subfolder = True
                 else:
                     target_media = self.project_file.parent / src_media.name
+                    needs_subfolder = False
 
                 if target_media.resolve() != src_media:
-                    try:
-                        shutil.copy2(src_media, target_media)
-                        self.audio_file = target_media
-                        if hasattr(self, "log_activity"):
-                            self.log_activity(f"[PROJECT] Copied media file to project folder: {target_media.name}", mark_dirty=False)
-                    except Exception as exc:
-                        if hasattr(self, "log_activity"):
-                            self.log_activity(f"[WARNING] Could not copy media to project folder: {exc}", mark_dirty=False)
+                    should_copy = copy_media
+                    if not should_copy and ingest_mode == "ask":
+                        prompt_key = (str(self.project_file.resolve()), str(src_media))
+                        prompted = getattr(self, "_media_ingest_prompted_keys", None)
+                        if prompted is None:
+                            prompted = set()
+                            self._media_ingest_prompted_keys = prompted
+                        if prompt_key not in prompted:
+                            prompted.add(prompt_key)
+                            ans = QMessageBox.question(
+                                self,
+                                "Copy Media to Project Folder?",
+                                f"Copy '{src_media.name}' into this project folder?\n\n"
+                                "• Yes: Copy media into the project folder for portability.\n"
+                                "• No: Keep linking to the original media file in place.",
+                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                                QMessageBox.StandardButton.No,
+                            )
+                            should_copy = ans == QMessageBox.StandardButton.Yes
+                    if should_copy:
+                        try:
+                            if needs_subfolder:
+                                media_subfolder.mkdir(parents=True, exist_ok=True)
+                            shutil.copy2(src_media, target_media)
+                            self.audio_file = target_media
+                            if hasattr(self, "log_activity"):
+                                self.log_activity(f"[PROJECT] Copied media file to project folder: {target_media.name}", mark_dirty=False)
+                        except Exception as exc:
+                            if hasattr(self, "log_activity"):
+                                self.log_activity(f"[WARNING] Could not copy media to project folder: {exc}", mark_dirty=False)
 
             if self.audio_file and getattr(self, "timeline", None) and getattr(self.timeline, "waveform_peaks", None):
                 try:

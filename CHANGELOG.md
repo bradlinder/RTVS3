@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.12.64-beta
+- **Fixed — Quick-Wins Reliability Pass & Honest GPU Acceleration UI**:
+  - **Honest GPU Acceleration UI**: Updated the Preferences GPU Acceleration tab (`preferences_tabs_core.py`) and fallback dialog (`gpu_acceleration.py`) to clearly indicate that NVIDIA CUDA acceleration currently applies to Whisper transcription, while Machine Translation (CTranslate2 INT8) and Speaker Detection (WeSpeaker ONNX) run on CPU.
+  - **Media Ingest "Ask Every Time" Mode**: `save_project()` in `project_lifecycle.py` now honors `media_ingest_mode == "ask"` on explicit Save/Save As when source media lives outside the project folder, prompting once per project/media pair.
+  - **Async `yt-dlp` Version Probe**: Moved `yt-dlp --version` off the Qt GUI thread into `YtDlpVersionWorker` (`plugins/youtube/yt_import_workers.py`), eliminating cold-start UI freezes when opening the YouTube Import dialog.
+  - **Pure Disk ONNX Model Availability Check**: `is_whisper_model_available()` in `model_management.py` no longer triggers synchronous `pip install` (`ensure_sherpa_onnx_runtime()`) on the Qt GUI thread.
+  - **Plugin Discovery Consistency**: `PluginManager.discover_plugins()` no longer registers unextracted `.rtvs-addon` archive files as installed/loadable plugins (matching `load_plugin()`).
+  - **Story Builder Polish**: Enabled `ctx_play_clip_btn` in streaming preview mode, recorded undo snapshots on `prompt_relink_missing_media()`, and added `reaper_prefs` forwarding in `AssemblyExportWorker` for `.rpp` exports.
+
 ## v3.12.63-beta
 - **Fixed — `Ctrl+W` Sub-Dialog Scoping**: Scoped `close_project` (`Ctrl+W`) to `WindowShortcut` in `shortcuts/manager.py` so pressing `Ctrl+W` inside a sub-dialog (Export, Preferences, etc.) no longer closes the main window's project behind it.
 - **Fixed — `custom_speakers_glossary` Find & Replace / Spellcheck Sync**: Initialized `self.custom_speakers_glossary = []` on `MainWindow` and restored its synchronization in `transcript_editor_dialogs.py` and `spellcheck_helper.py`, resolving both the Find & Replace and Offline Spellcheck diagnostic failures while keeping `check_mainwindow_getattr_contracts()` at 0 violations.

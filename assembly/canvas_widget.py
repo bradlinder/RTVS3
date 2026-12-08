@@ -1265,7 +1265,9 @@ class StoryBuilderWorkspace(QWidget):
             self.ctx_rename_spk_btn.setEnabled(is_audio)
             self.ctx_pad_in_spin.setEnabled(is_audio)
             self.ctx_pad_out_spin.setEnabled(is_audio)
-            self.ctx_play_clip_btn.setEnabled(is_audio and bool(self._preview_wav_path))
+            self.ctx_play_clip_btn.setEnabled(
+                is_audio and (bool(self._preview_wav_path) or bool(getattr(self, "_use_streaming_preview", False)))
+            )
             self.ctx_trim_btn.setEnabled(is_audio)
             self.ctx_open_source_btn.setEnabled(is_audio)
 
@@ -1965,8 +1967,13 @@ class StoryBuilderWorkspace(QWidget):
         )
         if not folder:
             return 0
+        before_clips = list(getattr(self, "_committed_clips_snapshot", None) or self._project.clips)
         relinked = self._project.relink_media_in_directory(folder, base_dir=self._project_base_dir)
         if relinked > 0:
+            if hasattr(self, "_push_undo_snapshot"):
+                self._push_undo_snapshot(before_clips, f"Relink {relinked} Missing Media Clip(s)")
+            elif hasattr(self, "_committed_clips_snapshot"):
+                self._committed_clips_snapshot = [c.clone() if hasattr(c, "clone") else c for c in self._project.clips]
             self.script_editor.load_clips(self._project.clips)
             self._update_runtime_and_missing_indicators()
             self.project_modified.emit(f"Relinked {relinked} clip(s)")

@@ -243,8 +243,27 @@ class YouTubeDownloadWorker(QThread):
             self.failed.emit(str(exc), err_meta)
 
 
+class YtDlpVersionWorker(QThread):
+    """Lightweight background worker that queries `yt-dlp --version` off the Qt GUI thread."""
+
+    version_ready = Signal(str, str)
+
+    def __init__(self, bin_path: Path, parent=None):
+        super().__init__(parent)
+        self._bin = Path(bin_path)
+
+    def run(self):
+        try:
+            from .yt_dlp_runner import get_yt_dlp_version
+            ver = get_yt_dlp_version(self._bin) or ""
+        except Exception:
+            ver = ""
+        self.version_ready.emit(ver, self._bin.name)
+
+
 __all__ = [
     "YtDlpInstallWorker",
+    "YtDlpVersionWorker",
     "YouTubeProbeWorker",
     "YouTubeDownloadWorker",
 ]

@@ -568,17 +568,23 @@ def build_gpu_tab(win, dialog, live_widgets, add_custom_defaults_btn) -> QWidget
     feat_layout.addWidget(gpu_trans_chk)
     live_widgets["gpu_trans_chk"] = gpu_trans_chk
 
-    gpu_translate_chk = QCheckBox("Machine Translation (MarianMT / CTranslate2 on CUDA)")
-    curr_translate = str(win.settings_store.value("gpu_translation_enabled", "true")).lower() in {"1", "true", "yes"}
-    gpu_translate_chk.setChecked(curr_translate)
-    gpu_translate_chk.setEnabled(has_nvidia and gpu_installed)
+    gpu_translate_chk = QCheckBox("Machine Translation (CPU-only in current release — CTranslate2 INT8)")
+    gpu_translate_chk.setChecked(False)
+    gpu_translate_chk.setEnabled(False)
+    gpu_translate_chk.setToolTip(
+        "Translation runs in a fast CPU-only CTranslate2 INT8 environment. "
+        "NVIDIA CUDA acceleration currently applies to Whisper transcription."
+    )
     feat_layout.addWidget(gpu_translate_chk)
     live_widgets["gpu_translate_chk"] = gpu_translate_chk
 
-    gpu_diarize_chk = QCheckBox("Speaker Detection / Diarization (WeSpeaker on CUDA/ONNX-GPU)")
-    curr_diarize = str(win.settings_store.value("gpu_diarization_enabled", "true")).lower() in {"1", "true", "yes"}
-    gpu_diarize_chk.setChecked(curr_diarize)
-    gpu_diarize_chk.setEnabled(has_nvidia and gpu_installed)
+    gpu_diarize_chk = QCheckBox("Speaker Detection / Diarization (CPU-only in current release — WeSpeaker ONNX)")
+    gpu_diarize_chk.setChecked(False)
+    gpu_diarize_chk.setEnabled(False)
+    gpu_diarize_chk.setToolTip(
+        "Speaker detection runs on CPU via WeSpeaker ONNX. "
+        "NVIDIA CUDA acceleration currently applies to Whisper transcription."
+    )
     feat_layout.addWidget(gpu_diarize_chk)
     live_widgets["gpu_diarize_chk"] = gpu_diarize_chk
 

@@ -181,16 +181,7 @@ class ModelManagementMixin:
     def is_whisper_model_available(self, model_name):
         candidates = self.model_cache_candidates(model_name)
         if model_name.startswith("parakeet") or model_name in ("fastconformer-es-onnx", "fastconformer-multilingual-onnx") or model_name.endswith("-onnx"):
-            try:
-                import sherpa_onnx
-            except Exception:
-                try:
-                    from bootstrap import ensure_sherpa_onnx_runtime
-                    if not ensure_sherpa_onnx_runtime():
-                        return False
-                    import sherpa_onnx
-                except Exception:
-                    return False
+            # Pure disk availability check (never run blocking pip installs on the Qt GUI thread).
             for p in candidates:
                 if not p.exists():
                     continue

@@ -155,10 +155,11 @@ class GpuAccelerationMixin:
         layout = QVBoxLayout(dialog)
 
         intro = QLabel(
-            "Transcription and speaker detection run on the CPU by default, which keeps "
-            "the install small and works on any machine. If this computer has a supported "
-            "NVIDIA GPU, you can download an additional CUDA-enabled environment to speed "
-            "those steps up. This is a separate download (a few gigabytes) and is optional."
+            "Whisper transcription runs on the CPU by default, which keeps the install small "
+            "and works on any machine. If this computer has a supported NVIDIA GPU, you can "
+            "download an additional CUDA-enabled environment to speed up Whisper transcription "
+            "(speaker detection and translation remain fast CPU-only steps). This is a separate "
+            "download (a few gigabytes) and is optional."
         )
         intro.setWordWrap(True)
         layout.addWidget(intro)

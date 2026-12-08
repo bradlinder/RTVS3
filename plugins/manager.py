@@ -155,21 +155,8 @@ class PluginManager:
                         except Exception as exc:
                             print(f"[PLUGINS] Failed to load bundled manifest from {manifest_file}: {exc}")
                 elif item.is_file() and item.name.endswith(".rtvs-addon"):
-                    try:
-                        with zipfile.ZipFile(item, "r") as zf:
-                            if "manifest.json" in zf.namelist():
-                                m_data = json.loads(zf.read("manifest.json").decode("utf-8"))
-                                manifest = PluginManifest.from_dict(m_data)
-                                if not is_valid_plugin_id(manifest.id):
-                                    print(f"[PLUGINS] Skipping bundled addon with unsafe manifest.id: {manifest.id!r}")
-                                    continue
-                                if self._is_uninstalled(manifest.id):
-                                    continue
-                                if manifest.id not in self.manifests:
-                                    self.manifests[manifest.id] = manifest
-                                    self.plugin_paths[manifest.id] = item
-                    except Exception as exc:
-                        print(f"[PLUGINS] Failed to read bundled addon manifest from {item}: {exc}")
+                    # Unextracted .rtvs-addon archives are distribution packages, not loadable plugin dirs.
+                    continue
 
         # 2. Scan user plugin directory (in frozen mode, installed plugins in user directory take precedence)
         user_dir = self.get_user_plugins_dir()
@@ -193,21 +180,8 @@ class PluginManager:
                         except Exception as exc:
                             print(f"[PLUGINS] Failed to load manifest from {manifest_file}: {exc}")
                 elif item.is_file() and item.name.endswith(".rtvs-addon"):
-                    try:
-                        with zipfile.ZipFile(item, "r") as zf:
-                            if "manifest.json" in zf.namelist():
-                                m_data = json.loads(zf.read("manifest.json").decode("utf-8"))
-                                manifest = PluginManifest.from_dict(m_data)
-                                if not is_valid_plugin_id(manifest.id):
-                                    print(f"[PLUGINS] Skipping user addon with unsafe manifest.id: {manifest.id!r}")
-                                    continue
-                                if self._is_uninstalled(manifest.id):
-                                    continue
-                                if is_frozen or manifest.id not in self.manifests:
-                                    self.manifests[manifest.id] = manifest
-                                    self.plugin_paths[manifest.id] = item
-                    except Exception as exc:
-                        print(f"[PLUGINS] Failed to read addon manifest from {item}: {exc}")
+                    # Unextracted .rtvs-addon archives must be installed/extracted via install_addon() first.
+                    continue
 
         # Auto-update any previously-installed plugins if a newer version is shipped with the app update
         self.sync_bundled_updates()

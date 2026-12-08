@@ -44,6 +44,7 @@ class StoryBuilderExportWorker(QThread):
         normalize_loudness: bool = False,
         target_lufs: float = -16.0,
         embed_chapters: bool = False,
+        reaper_prefs: Optional[dict] = None,
         parent: Optional[QObject] = None,
     ):
         super().__init__(parent)
@@ -55,6 +56,7 @@ class StoryBuilderExportWorker(QThread):
         self._normalize_loudness = bool(normalize_loudness)
         self._target_lufs = float(target_lufs)
         self._embed_chapters = bool(embed_chapters)
+        self._reaper_prefs = dict(reaper_prefs) if isinstance(reaper_prefs, dict) else {}
 
     def run(self) -> None:
         try:
@@ -71,7 +73,17 @@ class StoryBuilderExportWorker(QThread):
                     embed_chapters=self._embed_chapters,
                 )
             elif ext == "rpp":
-                export_assembly_reaper_rpp(self._project, self._out_path, base_dir=self._base_dir)
+                rp = self._reaper_prefs
+                export_assembly_reaper_rpp(
+                    self._project,
+                    self._out_path,
+                    base_dir=self._base_dir,
+                    include_notes=bool(rp.get("include_notes", True)),
+                    color_items=bool(rp.get("color_items", False)),
+                    include_markers=bool(rp.get("include_markers", False)),
+                    marker_style=str(rp.get("marker_style", "speakers")),
+                    track_layout=str(rp.get("track_layout", "per_speaker")),
+                )
             elif ext == "edl":
                 export_assembly_edl(self._project, self._out_path, base_dir=self._base_dir)
             elif ext == "fcpxml":

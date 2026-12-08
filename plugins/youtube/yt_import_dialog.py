@@ -379,10 +379,33 @@ class LoadYouTubeEpisodeDialog(QDialog):
         bin_path = find_yt_dlp_binary()
         if bin_path is None:
             self.ytdlp_status_label.setText("yt-dlp: Not installed yet (will auto-install on first use).")
-        else:
-            ver = "" if os.environ.get("RTVS_TEST_MODE") else get_yt_dlp_version(bin_path)
-            ver_str = f"v{ver}" if ver else "installed"
-            self.ytdlp_status_label.setText(f"yt-dlp: {ver_str} ({bin_path.name})")
+            return
+        self.ytdlp_status_label.setText(f"yt-dlp: installed ({bin_path.name})")
+        if os.environ.get("RTVS_TEST_MODE"):
+            return
+
+        from .yt_import_workers import YtDlpVersionWorker
+
+        prev = getattr(self, "_ytdlp_ver_worker", None)
+        if prev is not None:
+            try:
+                if prev.isRunning():
+                    return
+            except RuntimeError:
+                pass
+        worker = YtDlpVersionWorker(bin_path, self)
+        self._ytdlp_ver_worker = worker
+
+        def _on_ver(ver: str, name: str):
+            try:
+                ver_str = f"v{ver}" if ver else "installed"
+                self.ytdlp_status_label.setText(f"yt-dlp: {ver_str} ({name})")
+            except RuntimeError:
+                pass
+
+        worker.version_ready.connect(_on_ver)
+        worker.finished.connect(worker.deleteLater)
+        worker.start()
 
     def _set_busy(self, busy: bool) -> None:
         self.fetch_btn.setEnabled(not busy)
