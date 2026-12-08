@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-07 18:05:48",
+  "generated_at": "2026-12-07 19:53:23",
   "total_files": 253,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 782,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.59-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.60-beta",
       "exports": null,
       "classes": [
         {
@@ -7841,7 +7841,7 @@
     },
     "diarization_processing.py": {
       "path": "diarization_processing.py",
-      "lines": 811,
+      "lines": 814,
       "summary": "Speaker diarization process management for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -7849,7 +7849,7 @@
           "name": "DiarizationProcessingMixin",
           "bases": [],
           "start_line": 24,
-          "end_line": 811,
+          "end_line": 814,
           "doc": "",
           "methods": [
             {
@@ -7912,42 +7912,42 @@
               "name": "_apply_diarization_result",
               "sig": "_apply_diarization_result(self, result)",
               "start_line": 552,
-              "end_line": 675,
+              "end_line": 678,
               "doc": ""
             },
             {
               "name": "diarization_error",
               "sig": "diarization_error(self, message)",
-              "start_line": 677,
-              "end_line": 731,
+              "start_line": 680,
+              "end_line": 734,
               "doc": ""
             },
             {
               "name": "_diar_segments_cache_key",
               "sig": "_diar_segments_cache_key(self)",
-              "start_line": 734,
-              "end_line": 738,
+              "start_line": 737,
+              "end_line": 741,
               "doc": ""
             },
             {
               "name": "_ensure_diar_speaker_index",
               "sig": "_ensure_diar_speaker_index(self)",
-              "start_line": 740,
-              "end_line": 770,
+              "start_line": 743,
+              "end_line": 773,
               "doc": ""
             },
             {
               "name": "speaker_at_time",
               "sig": "speaker_at_time(self, start, end)",
-              "start_line": 772,
-              "end_line": 805,
+              "start_line": 775,
+              "end_line": 808,
               "doc": ""
             },
             {
               "name": "get_effective_speaker_name",
               "sig": "get_effective_speaker_name(self, seg_idx, segment)",
-              "start_line": 807,
-              "end_line": 811,
+              "start_line": 810,
+              "end_line": 814,
               "doc": ""
             }
           ]
@@ -16604,7 +16604,7 @@
     },
     "processing.py": {
       "path": "processing.py",
-      "lines": 1315,
+      "lines": 1318,
       "summary": "Radio & TV Segmenter v3.3.29 \u2014 processing responsibilities.",
       "exports": null,
       "classes": [
@@ -16648,7 +16648,7 @@
             "StoryDetectionProcessingMixin"
           ],
           "start_line": 92,
-          "end_line": 1314,
+          "end_line": 1317,
           "doc": "",
           "methods": [
             {
@@ -16683,175 +16683,175 @@
               "name": "commit_story_change",
               "sig": "commit_story_change(self, old_stories, new_stories, description)",
               "start_line": 392,
-              "end_line": 407,
+              "end_line": 410,
               "doc": ""
             },
             {
               "name": "apply_story_selection_indices",
               "sig": "apply_story_selection_indices(self, selected_rows, seek)",
-              "start_line": 409,
-              "end_line": 500,
+              "start_line": 412,
+              "end_line": 503,
               "doc": ""
             },
             {
               "name": "on_timeline_story_clicked",
               "sig": "on_timeline_story_clicked(self, index)",
-              "start_line": 502,
-              "end_line": 512,
+              "start_line": 505,
+              "end_line": 515,
               "doc": "Handle user clicking a story region directly on the timeline canvas."
             },
             {
               "name": "story_selection_changed",
               "sig": "story_selection_changed(self)",
-              "start_line": 514,
-              "end_line": 531,
+              "start_line": 517,
+              "end_line": 534,
               "doc": ""
             },
             {
               "name": "handle_timeline_multi_selection",
               "sig": "handle_timeline_multi_selection(self, selected_indices)",
-              "start_line": 533,
-              "end_line": 544,
+              "start_line": 536,
+              "end_line": 547,
               "doc": ""
             },
             {
               "name": "set_tools_actions_enabled",
               "sig": "set_tools_actions_enabled(self, enabled)",
-              "start_line": 546,
-              "end_line": 587,
+              "start_line": 549,
+              "end_line": 590,
               "doc": ""
             },
             {
               "name": "stop_story_detection_worker",
               "sig": "stop_story_detection_worker(self, timeout_ms)",
-              "start_line": 589,
-              "end_line": 612,
+              "start_line": 592,
+              "end_line": 615,
               "doc": "Cancel Story Detection and wait for its QThread to finish."
             },
             {
               "name": "stop_all_processing",
               "sig": "stop_all_processing(self, timeout_ms)",
-              "start_line": 614,
-              "end_line": 634,
+              "start_line": 617,
+              "end_line": 637,
               "doc": "Stop every local processing job before changing media/projects or exiting."
             },
             {
               "name": "confirm_stop_processing_for_media_change",
               "sig": "confirm_stop_processing_for_media_change(self)",
-              "start_line": 636,
-              "end_line": 664,
+              "start_line": 639,
+              "end_line": 667,
               "doc": ""
             },
             {
               "name": "worker_thread_finished",
               "sig": "worker_thread_finished(self)",
-              "start_line": 666,
-              "end_line": 668,
+              "start_line": 669,
+              "end_line": 671,
               "doc": ""
             },
             {
               "name": "_get_pipeline_stage_default",
               "sig": "_get_pipeline_stage_default(self, key, model_installed)",
-              "start_line": 670,
-              "end_line": 685,
+              "start_line": 673,
+              "end_line": 688,
               "doc": "Return remembered Run Processing checkbox state for a stage."
             },
             {
               "name": "_save_pipeline_stage_prefs",
               "sig": "_save_pipeline_stage_prefs(self, stage_states)",
-              "start_line": 687,
-              "end_line": 694,
+              "start_line": 690,
+              "end_line": 697,
               "doc": "Persist user-chosen Run Processing checkbox defaults without clobbering already-complete stages."
             },
             {
               "name": "start_full_auto_pipeline",
               "sig": "start_full_auto_pipeline(self)",
-              "start_line": 696,
-              "end_line": 885,
+              "start_line": 699,
+              "end_line": 888,
               "doc": "Open a chooser for the processing stages to run, then run them in order."
             },
             {
               "name": "_confirm_pipeline_rerun_if_needed",
               "sig": "_confirm_pipeline_rerun_if_needed(self, stages, parent)",
-              "start_line": 887,
-              "end_line": 956,
+              "start_line": 890,
+              "end_line": 959,
               "doc": "Look ahead at stages about to run in a pipeline. If any have already"
             },
             {
               "name": "_run_next_selected_processing",
               "sig": "_run_next_selected_processing(self)",
-              "start_line": 958,
-              "end_line": 1038,
+              "start_line": 961,
+              "end_line": 1041,
               "doc": ""
             },
             {
               "name": "start_transcribe_and_diarize",
               "sig": "start_transcribe_and_diarize(self)",
-              "start_line": 1040,
-              "end_line": 1059,
+              "start_line": 1043,
+              "end_line": 1062,
               "doc": ""
             },
             {
               "name": "_processing_choice",
               "sig": "_processing_choice(self, kind)",
-              "start_line": 1061,
-              "end_line": 1100,
+              "start_line": 1064,
+              "end_line": 1103,
               "doc": "Return: run, continue, start_over, or cancel based on current state."
             },
             {
               "name": "_worker_command",
               "sig": "_worker_command(self, args)",
-              "start_line": 1102,
-              "end_line": 1121,
+              "start_line": 1105,
+              "end_line": 1124,
               "doc": "Return (executable, args, env_overrides) for the local AI worker,"
             },
             {
               "name": "_resolve_worker_command",
               "sig": "_resolve_worker_command(self, args)",
-              "start_line": 1123,
-              "end_line": 1170,
+              "start_line": 1126,
+              "end_line": 1173,
               "doc": "Return (executable, args, env_overrides) for the local AI worker."
             },
             {
               "name": "_apply_worker_env_overrides",
               "sig": "_apply_worker_env_overrides(self, process, env_overrides)",
-              "start_line": 1173,
-              "end_line": 1209,
+              "start_line": 1176,
+              "end_line": 1212,
               "doc": "Applies extra environment variables (e.g. GPU device selection, SSL certs,"
             },
             {
               "name": "_download_model_and_continue_transcription",
               "sig": "_download_model_and_continue_transcription(self, model_name, label)",
-              "start_line": 1211,
-              "end_line": 1244,
+              "start_line": 1214,
+              "end_line": 1247,
               "doc": "Asynchronously download a missing model with responsive in-dialog progress and auto-resume."
             },
             {
               "name": "_on_transcription_dl_progress",
               "sig": "_on_transcription_dl_progress(self, pct, msg)",
-              "start_line": 1246,
-              "end_line": 1256,
+              "start_line": 1249,
+              "end_line": 1259,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_cancel",
               "sig": "_on_transcription_dl_cancel(self)",
-              "start_line": 1258,
-              "end_line": 1265,
+              "start_line": 1261,
+              "end_line": 1268,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_finished",
               "sig": "_on_transcription_dl_finished(self, err)",
-              "start_line": 1267,
-              "end_line": 1300,
+              "start_line": 1270,
+              "end_line": 1303,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_thread_cleanup",
               "sig": "_on_transcription_dl_thread_cleanup(self)",
-              "start_line": 1302,
-              "end_line": 1314,
+              "start_line": 1305,
+              "end_line": 1317,
               "doc": ""
             }
           ]
@@ -22664,7 +22664,7 @@
     },
     "speaker_profiles_dialog.py": {
       "path": "speaker_profiles_dialog.py",
-      "lines": 529,
+      "lines": 531,
       "summary": "speaker_profiles_dialog.py \u2014 UI management dialog for persistent Station Voice Profiles.",
       "exports": [
         "ManageVoiceProfilesDialog"
@@ -22676,7 +22676,7 @@
             "QDialog"
           ],
           "start_line": 62,
-          "end_line": 529,
+          "end_line": 531,
           "doc": "Management dialog for inspecting, auditing, adding, or deleting persistent station voice profiles.",
           "methods": [
             {
@@ -22718,28 +22718,28 @@
               "name": "_on_match_project",
               "sig": "_on_match_project(self, prof)",
               "start_line": 241,
-              "end_line": 402,
+              "end_line": 404,
               "doc": ""
             },
             {
               "name": "_on_add_from_active_turn",
               "sig": "_on_add_from_active_turn(self)",
-              "start_line": 404,
-              "end_line": 469,
+              "start_line": 406,
+              "end_line": 471,
               "doc": ""
             },
             {
               "name": "_on_export",
               "sig": "_on_export(self)",
-              "start_line": 471,
-              "end_line": 499,
+              "start_line": 473,
+              "end_line": 501,
               "doc": ""
             },
             {
               "name": "_on_import",
               "sig": "_on_import(self)",
-              "start_line": 501,
-              "end_line": 529,
+              "start_line": 503,
+              "end_line": 531,
               "doc": ""
             }
           ]
@@ -23504,7 +23504,7 @@
     },
     "story_detection_processing.py": {
       "path": "story_detection_processing.py",
-      "lines": 313,
+      "lines": 316,
       "summary": "Story boundary detection processing mixin for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -23512,7 +23512,7 @@
           "name": "StoryDetectionProcessingMixin",
           "bases": [],
           "start_line": 22,
-          "end_line": 312,
+          "end_line": 315,
           "doc": "",
           "methods": [
             {
@@ -23547,14 +23547,14 @@
               "name": "auto_detect_finished",
               "sig": "auto_detect_finished(self, new_stories)",
               "start_line": 206,
-              "end_line": 264,
+              "end_line": 267,
               "doc": ""
             },
             {
               "name": "auto_detect_error",
               "sig": "auto_detect_error(self, message)",
-              "start_line": 266,
-              "end_line": 312,
+              "start_line": 269,
+              "end_line": 315,
               "doc": ""
             }
           ]
@@ -23649,7 +23649,7 @@
     },
     "story_metadata_dialog.py": {
       "path": "story_metadata_dialog.py",
-      "lines": 311,
+      "lines": 316,
       "summary": "Radio & TV Story Segmenter \u2014 Universal Story & Post Metadata Architecture.",
       "exports": null,
       "classes": [
@@ -23659,7 +23659,7 @@
             "QDialog"
           ],
           "start_line": 66,
-          "end_line": 311,
+          "end_line": 316,
           "doc": "Universal non-modal dialog for inspecting and editing post and story metadata across the project.",
           "methods": [
             {
@@ -23694,63 +23694,63 @@
               "name": "save_all_to_project",
               "sig": "save_all_to_project(self)",
               "start_line": 219,
-              "end_line": 235,
+              "end_line": 240,
               "doc": "Commit all configured metadata into Project/Story data structures and sync UI."
             },
             {
               "name": "rebuild_target_items",
               "sig": "rebuild_target_items(self)",
-              "start_line": 237,
-              "end_line": 240,
+              "start_line": 242,
+              "end_line": 245,
               "doc": "Rebuild post items in tab widget."
             },
             {
               "name": "_on_save_clicked",
               "sig": "_on_save_clicked(self)",
-              "start_line": 242,
-              "end_line": 246,
+              "start_line": 247,
+              "end_line": 251,
               "doc": ""
             },
             {
               "name": "_on_close_clicked",
               "sig": "_on_close_clicked(self)",
-              "start_line": 248,
-              "end_line": 250,
+              "start_line": 253,
+              "end_line": 255,
               "doc": ""
             },
             {
               "name": "_on_save_and_close",
               "sig": "_on_save_and_close(self)",
-              "start_line": 252,
-              "end_line": 253,
+              "start_line": 257,
+              "end_line": 258,
               "doc": ""
             },
             {
               "name": "toggle_float_mode",
               "sig": "toggle_float_mode(self, pinned)",
-              "start_line": 255,
-              "end_line": 271,
+              "start_line": 260,
+              "end_line": 276,
               "doc": "Toggle whether the non-modal floating window stays pinned on top of other windows."
             },
             {
               "name": "refresh_from_main_window",
               "sig": "refresh_from_main_window(self, target_story_index)",
-              "start_line": 273,
-              "end_line": 299,
+              "start_line": 278,
+              "end_line": 304,
               "doc": "Synchronize stories, excerpts, and transcript changes from the main window."
             },
             {
               "name": "changeEvent",
               "sig": "changeEvent(self, event)",
-              "start_line": 301,
-              "end_line": 304,
+              "start_line": 306,
+              "end_line": 309,
               "doc": ""
             },
             {
               "name": "done",
               "sig": "done(self, r)",
-              "start_line": 306,
-              "end_line": 311,
+              "start_line": 311,
+              "end_line": 316,
               "doc": ""
             }
           ]
@@ -25262,7 +25262,7 @@
     },
     "timeline_widgets.py": {
       "path": "timeline_widgets.py",
-      "lines": 1294,
+      "lines": 1296,
       "summary": "Radio & TV Story Segmenter \u2014 Timeline Ruler, Track Views, Playhead, Overview & Canvas Widgets.",
       "exports": null,
       "classes": [
@@ -25272,7 +25272,7 @@
             "QWidget"
           ],
           "start_line": 71,
-          "end_line": 1160,
+          "end_line": 1162,
           "doc": "",
           "methods": [
             {
@@ -25559,56 +25559,56 @@
               "name": "mouseReleaseEvent",
               "sig": "mouseReleaseEvent(self, event)",
               "start_line": 899,
-              "end_line": 1007,
+              "end_line": 1009,
               "doc": ""
             },
             {
               "name": "_check_right_drag",
               "sig": "_check_right_drag(self, pos_x)",
-              "start_line": 1009,
-              "end_line": 1014,
+              "start_line": 1011,
+              "end_line": 1016,
               "doc": ""
             },
             {
               "name": "_show_timeline_context_menu",
               "sig": "_show_timeline_context_menu(self, global_pos, pos_x)",
-              "start_line": 1016,
-              "end_line": 1017,
+              "start_line": 1018,
+              "end_line": 1019,
               "doc": ""
             },
             {
               "name": "_show_selection_context_menu",
               "sig": "_show_selection_context_menu(self, global_pos)",
-              "start_line": 1019,
-              "end_line": 1020,
+              "start_line": 1021,
+              "end_line": 1022,
               "doc": ""
             },
             {
               "name": "keyPressEvent",
               "sig": "keyPressEvent(self, event)",
-              "start_line": 1022,
-              "end_line": 1141,
+              "start_line": 1024,
+              "end_line": 1143,
               "doc": ""
             },
             {
               "name": "set_thumbnail_position",
               "sig": "set_thumbnail_position(self, position)",
-              "start_line": 1143,
-              "end_line": 1147,
+              "start_line": 1145,
+              "end_line": 1149,
               "doc": ""
             },
             {
               "name": "render_waveform_buffer",
               "sig": "render_waveform_buffer(self, width, height)",
-              "start_line": 1149,
-              "end_line": 1150,
+              "start_line": 1151,
+              "end_line": 1152,
               "doc": ""
             },
             {
               "name": "paintEvent",
               "sig": "paintEvent(self, event)",
-              "start_line": 1152,
-              "end_line": 1160,
+              "start_line": 1154,
+              "end_line": 1162,
               "doc": ""
             }
           ]
@@ -25618,106 +25618,106 @@
           "bases": [
             "QWidget"
           ],
-          "start_line": 1163,
-          "end_line": 1293,
+          "start_line": 1165,
+          "end_line": 1295,
           "doc": "",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent, tokens)",
-              "start_line": 1166,
-              "end_line": 1204,
+              "start_line": 1168,
+              "end_line": 1206,
               "doc": ""
             },
             {
               "name": "set_is_video",
               "sig": "set_is_video(self, is_video)",
-              "start_line": 1206,
-              "end_line": 1208,
+              "start_line": 1208,
+              "end_line": 1210,
               "doc": ""
             },
             {
               "name": "set_background_generation_active",
               "sig": "set_background_generation_active(self, task_name, active)",
-              "start_line": 1210,
-              "end_line": 1212,
+              "start_line": 1212,
+              "end_line": 1214,
               "doc": ""
             },
             {
               "name": "set_sb_edge_preview_data",
               "sig": "set_sb_edge_preview_data(self, peaks, span_sec, segments, eff_start, eff_end, max_extend_sec)",
-              "start_line": 1214,
-              "end_line": 1230,
+              "start_line": 1216,
+              "end_line": 1232,
               "doc": "Store decoded handle peaks, source segments, and optional same-source outward clamp."
             },
             {
               "name": "_sb_find_clip_edge",
               "sig": "_sb_find_clip_edge(self, pos_x, width)",
-              "start_line": 1232,
-              "end_line": 1244,
+              "start_line": 1234,
+              "end_line": 1246,
               "doc": "Disambiguate side-of-seam edge: left of seam = Clip A 'end', right of seam = Clip B 'start'."
             },
             {
               "name": "mouseDoubleClickEvent",
               "sig": "mouseDoubleClickEvent(self, event)",
-              "start_line": 1246,
-              "end_line": 1254,
+              "start_line": 1248,
+              "end_line": 1256,
               "doc": ""
             },
             {
               "name": "dragEnterEvent",
               "sig": "dragEnterEvent(self, event)",
-              "start_line": 1256,
-              "end_line": 1256,
-              "doc": ""
-            },
-            {
-              "name": "dragMoveEvent",
-              "sig": "dragMoveEvent(self, event)",
-              "start_line": 1257,
-              "end_line": 1257,
-              "doc": ""
-            },
-            {
-              "name": "dragLeaveEvent",
-              "sig": "dragLeaveEvent(self, event)",
               "start_line": 1258,
               "end_line": 1258,
               "doc": ""
             },
             {
-              "name": "dropEvent",
-              "sig": "dropEvent(self, event)",
+              "name": "dragMoveEvent",
+              "sig": "dragMoveEvent(self, event)",
               "start_line": 1259,
               "end_line": 1259,
               "doc": ""
             },
             {
+              "name": "dragLeaveEvent",
+              "sig": "dragLeaveEvent(self, event)",
+              "start_line": 1260,
+              "end_line": 1260,
+              "doc": ""
+            },
+            {
+              "name": "dropEvent",
+              "sig": "dropEvent(self, event)",
+              "start_line": 1261,
+              "end_line": 1261,
+              "doc": ""
+            },
+            {
               "name": "update_scrollbar_range",
               "sig": "update_scrollbar_range(self)",
-              "start_line": 1261,
-              "end_line": 1270,
+              "start_line": 1263,
+              "end_line": 1272,
               "doc": ""
             },
             {
               "name": "update_scrollbar_from_canvas",
               "sig": "update_scrollbar_from_canvas(self, offset)",
-              "start_line": 1272,
-              "end_line": 1279,
+              "start_line": 1274,
+              "end_line": 1281,
               "doc": ""
             },
             {
               "name": "update_canvas_from_scrollbar",
               "sig": "update_canvas_from_scrollbar(self, val)",
-              "start_line": 1281,
-              "end_line": 1290,
+              "start_line": 1283,
+              "end_line": 1292,
               "doc": ""
             },
             {
               "name": "__getattr__",
               "sig": "__getattr__(self, name)",
-              "start_line": 1292,
-              "end_line": 1293,
+              "start_line": 1294,
+              "end_line": 1295,
               "doc": ""
             }
           ]
@@ -26679,7 +26679,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 934,
-      "summary": "Radio & TV Segmenter v3.12.59-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.60-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -26987,7 +26987,7 @@
     },
     "transcription_processing.py": {
       "path": "transcription_processing.py",
-      "lines": 596,
+      "lines": 599,
       "summary": "Transcription background process management for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -26995,7 +26995,7 @@
           "name": "TranscriptionProcessingMixin",
           "bases": [],
           "start_line": 32,
-          "end_line": 595,
+          "end_line": 598,
           "doc": "",
           "methods": [
             {
@@ -27058,14 +27058,14 @@
               "name": "transcription_finished",
               "sig": "transcription_finished(self, transcript)",
               "start_line": 433,
-              "end_line": 546,
+              "end_line": 549,
               "doc": ""
             },
             {
               "name": "transcription_error",
               "sig": "transcription_error(self, message)",
-              "start_line": 548,
-              "end_line": 595,
+              "start_line": 551,
+              "end_line": 598,
               "doc": ""
             }
           ]

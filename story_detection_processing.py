@@ -233,7 +233,10 @@ class StoryDetectionProcessingMixin:
             msg = f"{term} detection complete: Created {count} {term.lower()} region(s)."
             self.log_activity(f"[{'SONG' if is_music else 'STORY'} DETECT] Complete: Auto-created {count} {term.lower()} region(s).")
             self.statusBar().showMessage(msg)
-            self.save_project()
+            if getattr(self, "project_file", None) or getattr(self, "batch_active", False):
+                self.save_project()
+            elif hasattr(self, "schedule_project_save"):
+                self.schedule_project_save()
 
             # 3. Advance automated multi-stage pipelines if active
             if self.pipeline_active and self.pipeline_queue:

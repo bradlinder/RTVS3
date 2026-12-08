@@ -913,8 +913,10 @@ class TimelineCanvas(QWidget):
                         old_out, new_out = self._fade_drag_start_val, curr_val
                     if hasattr(win, "undo_stack"):
                         win.undo_stack.push(StoryFadesChangeCommand(win, idx, old_in, old_out, new_in, new_out))
-                    elif hasattr(win, "save_project"):
-                        win.save_project()
+                    elif hasattr(win, "schedule_project_save"):
+                        win.schedule_project_save()
+                    elif getattr(win, "project_file", None) and hasattr(win, "save_project"):
+                        win.save_project(force=False)
                 if hasattr(win, "refresh_story_list"):
                     win.refresh_story_list()
             self.update()

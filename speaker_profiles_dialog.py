@@ -395,8 +395,10 @@ class ManageVoiceProfilesDialog(QDialog):
 
         if hasattr(self.main_win, "render_transcript"):
             self.main_win.render_transcript()
-        if hasattr(self.main_win, "save_project"):
-            self.main_win.save_project()
+        if hasattr(self.main_win, "schedule_project_save"):
+            self.main_win.schedule_project_save()
+        elif getattr(self.main_win, "project_file", None) and hasattr(self.main_win, "save_project"):
+            self.main_win.save_project(force=False)
         if hasattr(self.main_win, "statusBar"):
             self.main_win.statusBar().showMessage(f"Assigned '{prof.name}' to {len(matched_indices)} segment(s).")
         QMessageBox.information(self, "Assigned", f"Successfully assigned '{prof.name}' to {len(matched_indices)} segment(s).")

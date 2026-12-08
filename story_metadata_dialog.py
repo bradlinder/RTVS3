@@ -228,9 +228,14 @@ class StoryMetadataDialog(QDialog):
         if hasattr(self.main_window, "mark_project_dirty"):
             self.main_window.mark_project_dirty("Update Story Metadata")
 
-        if hasattr(self.main_window, "save_project"):
+        if hasattr(self.main_window, "schedule_project_save"):
             try:
-                self.main_window.save_project()
+                self.main_window.schedule_project_save()
+            except Exception as e:
+                print(f"[STORY SETTINGS] Error scheduling project save: {e}")
+        elif getattr(self.main_window, "project_file", None) and hasattr(self.main_window, "save_project"):
+            try:
+                self.main_window.save_project(force=False)
             except Exception as e:
                 print(f"[STORY SETTINGS] Error auto-saving project: {e}")
 

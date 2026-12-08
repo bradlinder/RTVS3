@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.12.60-beta
+- **Fixed — Unexpected "Save Project As" Dialogs on Unsaved Projects (Whole-Class Fix)**:
+  - Fixed background/automatic save hooks (`commit_story_change`, Story Settings save, Speaker Profile assignment, timeline fade drag fallback, and transcription/diarization/story-detection completion) so they schedule a debounced save (`schedule_project_save()`) instead of popping up **"Save Project As"** when working on an unsaved project. Batch mode continues to auto-save projects unattended.
+- **Fixed — WordPress Plugin Manifest UTF-8 BOM**:
+  - Stripped the stray UTF-8 BOM from `plugins/wordpress/manifest.json` and repackaged `plugins/wordpress.rtvs-addon` so `PluginManager` loads the manifest cleanly without JSON decode errors.
+
 ## v3.12.59-beta
 - Fixed: Opening or closing the Export window on an unsaved project no longer pops up an unexpected "Save Project As" dialog. WordPress draft metadata now uses the background debounced save, which silently waits until the project has a file path.
 - Fixed: Publishing a single story to WordPress no longer prompts "Save Project As" on unsaved projects.

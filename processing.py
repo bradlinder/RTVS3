@@ -402,7 +402,10 @@ class ProcessingMixin(
         if hasattr(self, "timeline"):
             self.timeline.set_stories(self.stories, self.current_selected_story_indices)
         self.mark_project_dirty(description)
-        self.save_project()
+        if getattr(self, "project_file", None) or getattr(self, "batch_active", False):
+            self.save_project()
+        elif hasattr(self, "schedule_project_save"):
+            self.schedule_project_save()
         if not self.is_restoring_snapshot:
             self.log_activity(f"[STORY] {description} ({len(new_stories)} story/stories total)")
 

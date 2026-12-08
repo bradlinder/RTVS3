@@ -511,7 +511,10 @@ class TranscriptionProcessingMixin:
         self.log_activity("[TRANSCRIPTION] Complete. Rendered interactive transcript.")
         self.update_processing_stage_summary()
         self.statusBar().showMessage("Transcription complete.")
-        self.save_project()
+        if getattr(self, "project_file", None) or getattr(self, "batch_active", False):
+            self.save_project()
+        elif hasattr(self, "schedule_project_save"):
+            self.schedule_project_save()
 
         # Prompt user if Spanish was detected and no Spanish FastConformer model is installed
         # (Worker sets need_spanish_model_prompt=True when it had to fall back to Whisper)

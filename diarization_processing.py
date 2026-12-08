@@ -666,7 +666,10 @@ class DiarizationProcessingMixin:
         self.set_processing_stage(None)
         if before_state is not None and hasattr(self, "_commit_project_state_change"):
             self._commit_project_state_change(before_state, "Speaker Detection")
-        self.save_project()
+        if getattr(self, "project_file", None) or getattr(self, "batch_active", False):
+            self.save_project()
+        elif hasattr(self, "schedule_project_save"):
+            self.schedule_project_save()
 
         self.log_activity(
             f"[SPEAKER DETECT] Complete: identified {number} speaker(s) locally."
