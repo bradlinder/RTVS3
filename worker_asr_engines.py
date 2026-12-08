@@ -460,8 +460,33 @@ def transcribe_parakeet_onnx(audio_file, model_name="parakeet-onnx", detected_la
                     f"Normalized audio has unexpected format: {framerate} Hz, {channels} channel(s), {width * 8}-bit."
                 )
             duration_sec = max(0.1, nframes / float(framerate))
-            audio_bytes = wf.readframes(nframes)
-        samples = np.frombuffer(audio_bytes, dtype=np.int16).astype(np.float32) / 32768.0
+            data_offset = wf.getfp().tell() if hasattr(wf, "getfp") else None
+
+        class _LazyFloat32AudioView:
+            """Zero-copy memory-mapped PCM16->float32 slice view to keep multi-hour WAV RAM bounded."""
+            def __init__(self, mm_arr):
+                self._mm = mm_arr
+
+            def __len__(self):
+                return int(self._mm.shape[0])
+
+            def __getitem__(self, key):
+                return np.asarray(self._mm[key], dtype=np.float32) / 32768.0
+
+        samples = None
+        _wav_memmap = None
+        if data_offset is not None and nframes > 0:
+            try:
+                file_sz = os.path.getsize(wav_path)
+                if data_offset + (nframes * 2) <= file_sz:
+                    _wav_memmap = np.memmap(wav_path, dtype="<i2", mode="r", offset=data_offset, shape=(nframes,))
+                    samples = _LazyFloat32AudioView(_wav_memmap)
+            except Exception:
+                samples = None
+        if samples is None:
+            with wave.open(wav_path, "rb") as wf_fb:
+                audio_bytes = wf_fb.readframes(nframes)
+            samples = np.frombuffer(audio_bytes, dtype=np.int16).astype(np.float32) / 32768.0
 
         if "fastconformer-es" in str(model_name).lower():
             display_model_name = "Spanish FastConformer ONNX"
@@ -620,6 +645,12 @@ def transcribe_parakeet_onnx(audio_file, model_name="parakeet-onnx", detected_la
         _emit("error", message=f"{model_name} error: {type(exc).__name__}: {exc}\n\n{traceback.format_exc()}")
         return 5
     finally:
+        try:
+            _mm = locals().get("_wav_memmap")
+            if _mm is not None and getattr(_mm, "_mmap", None) is not None:
+                _mm._mmap.close()
+        except Exception:
+            pass
         try:
             if temp_dir is not None:
                 temp_dir.cleanup()

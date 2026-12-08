@@ -340,17 +340,23 @@ class AssemblyClip:
 
     def to_dict(self, base_dir: Optional[Path] = None) -> Dict[str, Any]:
         """Serialize clip by value with portable relative + absolute paths."""
-        audio_input = self.source_audio_abs or self.source_audio
-        if audio_input:
-            rel_audio, abs_audio = make_portable_path(audio_input, base_dir=base_dir)
+        if base_dir is None:
+            rel_audio = str(self.source_audio or "")
+            abs_audio = str(self.source_audio_abs or "")
+            rel_proj = str(self.source_project or "")
+            abs_proj = str(self.source_project_abs or "")
         else:
-            rel_audio, abs_audio = "", ""
+            audio_input = self.source_audio_abs or self.source_audio
+            if audio_input:
+                rel_audio, abs_audio = make_portable_path(audio_input, base_dir=base_dir)
+            else:
+                rel_audio, abs_audio = "", ""
 
-        proj_input = self.source_project_abs or self.source_project
-        if proj_input:
-            rel_proj, abs_proj = make_portable_path(proj_input, base_dir=base_dir)
-        else:
-            rel_proj, abs_proj = "", ""
+            proj_input = self.source_project_abs or self.source_project
+            if proj_input:
+                rel_proj, abs_proj = make_portable_path(proj_input, base_dir=base_dir)
+            else:
+                rel_proj, abs_proj = "", ""
 
         payload: Dict[str, Any] = {
             "id": self.id,
@@ -430,8 +436,14 @@ class AssemblySourceRef:
         return resolve_portable_path(self.audio_path, self.audio_path_abs, base_dir=base_dir)
 
     def to_dict(self, base_dir: Optional[Path] = None) -> Dict[str, Any]:
-        rel_proj, abs_proj = make_portable_path(self.project_path_abs or self.project_path, base_dir=base_dir)
-        rel_audio, abs_audio = make_portable_path(self.audio_path_abs or self.audio_path, base_dir=base_dir)
+        if base_dir is None:
+            rel_proj = str(self.project_path or "")
+            abs_proj = str(self.project_path_abs or "")
+            rel_audio = str(self.audio_path or "")
+            abs_audio = str(self.audio_path_abs or "")
+        else:
+            rel_proj, abs_proj = make_portable_path(self.project_path_abs or self.project_path, base_dir=base_dir)
+            rel_audio, abs_audio = make_portable_path(self.audio_path_abs or self.audio_path, base_dir=base_dir)
         return {
             "project_path": rel_proj,
             "project_path_abs": abs_proj,

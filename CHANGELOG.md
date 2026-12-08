@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.12.73-beta
+- **Performance — Milestone 3.2 Multi-Hour RAM & Streaming Optimizations**:
+  - **Incremental Waveform Peak Streaming (`background_workers.py`, `media_batch.py`)**: Added `WaveformWorker.progress_chunk` to emit only newly computed peak deltas every 0.25s instead of copying the entire peak list ($O(N^2)$) on every tick.
+  - **Zero-Copy Memory-Mapped ONNX Audio Slicing (`worker_asr_engines.py`)**: Replaced full-file `wf.readframes(nframes)` + float32 expansion in `transcribe_parakeet_onnx()` with a memory-mapped `_LazyFloat32AudioView` (with explicit handle cleanup in `finally`), reducing peak RAM on 5-hour recordings from ~1.7 GB to <5 MB.
+  - **Bounded Multi-Hour Speaker Clustering (`worker_diarization_clustering.py`)**: Added two-stage `MiniBatchKMeans` centroid pre-clustering in `fast_cluster_ahc()` when window count exceeds 4,000 (~1.5+ hours of speech), capping the $O(N^2)$ cosine AHC distance matrix to $\le 2000 \times 2000$ (~32 MB) while preserving identical clustering for standard episodes.
+- **Fixed — Deep Audit Wave 3 P2 Polish**:
+  - **Export & Interchange (`export/audio.py`, `export/timeline.py`)**: Mapped `"exponential"` fade curve to FFmpeg `exp` instead of `log`, and stripped illegal XML 1.0 control characters in `_xml_escape()`.
+  - **UI, Model & Translation Hygiene (`playback_controller.py`, `speaker_dialogs.py`, `assembly/model.py`, `translation.py`)**: Skipped DWM titlebar theming on tooltips/popups/subwindows; debounced `SpeakerManagerDialog` `WindowActivate` refreshes; preserved relative paths when `AssemblyClip.to_dict(base_dir=None)` / `AssemblySourceRef.to_dict(base_dir=None)` is called; and capped `proc._rtvs_output` to 256 KB.
+- **CI — Parallel Release Installer Uploads (`.github/workflows/build.yml`)**: Removed duplicate `.zip` uploads in `publish-release` and switched large `RadioTVSegmenter-*` installer uploads to concurrent 3-way parallel uploads with per-file retry and non-zero failure propagation.
+
 ## v3.12.72-beta
 - **Fixed — Deep Audit Wave 2 (All 22 P1 Reliability, Sync, Concurrency & Export Fidelity Fixes)**:
   - **Diagnostics, Benchmark & Plugin Manager (`diagnostic_dialog.py`, `benchmark_models.py`, `benchmark_engine.py`, `plugins/manager_dialog.py`)**: Disconnected `TestRunnerWorker` signals on dialog teardown and captured stderr/abnormal child exit codes; switched `decode_audio_file_pcm()` to `core_utils.ffmpeg_path()`, killed timed-out worker handshake subprocesses, and reported honest HuggingFace CDN reachability; added re-entrancy guards to `check_for_plugin_updates()` and `run_batch_plugin_updates()`.

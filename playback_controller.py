@@ -123,7 +123,9 @@ class PlaybackControllerMixin:
         if event.type() in (QEvent.Type.Show, QEvent.Type.ShowToParent, QEvent.Type.WindowActivate, QEvent.Type.Polish):
             try:
                 if hasattr(watched, "isWindow") and watched.isWindow():
-                    apply_window_titlebar_theme(watched, getattr(self, "theme_mode", None))
+                    wtype = watched.windowType() if hasattr(watched, "windowType") else None
+                    if wtype not in (Qt.WindowType.Popup, Qt.WindowType.ToolTip, Qt.WindowType.SubWindow):
+                        apply_window_titlebar_theme(watched, getattr(self, "theme_mode", None))
             except Exception:
                 pass
 

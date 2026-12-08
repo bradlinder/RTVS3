@@ -453,8 +453,12 @@ class MediaBatchMixin:
         self.wf_worker = worker
         self._track_worker_thread(thread)
 
+        self._streaming_waveform_peaks = []
         thread.started.connect(worker.run)
-        worker.progress.connect(self._waveform_progress)
+        if hasattr(worker, "progress_chunk"):
+            worker.progress_chunk.connect(self._waveform_progress_chunk)
+        else:
+            worker.progress.connect(self._waveform_progress)
         worker.finished.connect(self._waveform_finished)
         worker.finished.connect(thread.quit)
         thread.finished.connect(self._waveform_thread_finished)
@@ -464,6 +468,20 @@ class MediaBatchMixin:
             except Exception:
                 pass
         thread.start()
+
+    def _waveform_progress_chunk(self, delta_peaks, pps, pct):
+        worker = self.sender()
+        if worker is not None and worker is not getattr(self, "wf_worker", None):
+            return
+        if not isinstance(getattr(self, "_streaming_waveform_peaks", None), list):
+            self._streaming_waveform_peaks = []
+        if delta_peaks:
+            self._streaming_waveform_peaks.extend(delta_peaks)
+        if hasattr(self, "timeline"):
+            try:
+                self.timeline.set_progressive_waveform_peaks(self._streaming_waveform_peaks, pps, pct)
+            except Exception:
+                pass
 
     def _waveform_progress(self, partial_peaks, pps, pct):
         worker = self.sender()
@@ -479,6 +497,7 @@ class MediaBatchMixin:
         worker = self.sender()
         if worker is not None and worker is not getattr(self, "wf_worker", None):
             return
+        self._streaming_waveform_peaks = []
         if hasattr(self, "timeline"):
             try:
                 self.timeline.set_background_generation_active("waveform", False)

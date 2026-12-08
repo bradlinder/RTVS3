@@ -918,4 +918,8 @@ class SpeakerManagerDialog(QDialog):
         super().changeEvent(event)
         from PySide6.QtCore import QEvent
         if event.type() == QEvent.Type.WindowActivate:
-            self._populate()
+            import time
+            now = time.monotonic()
+            if now - getattr(self, "_last_activate_populate", 0.0) >= 0.5:
+                self._last_activate_populate = now
+                self._populate()

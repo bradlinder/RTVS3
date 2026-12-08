@@ -431,7 +431,35 @@ def fast_cluster_ahc(embeddings, k=None, distance_threshold=None):
                 linkage="average",
             )
 
-    labels = clusterer.fit_predict(norm_emb)
+    _MAX_DIRECT_AHC_POINTS = 4000
+    _PRECLUSTER_CENTROIDS = 2000
+
+    if n > _MAX_DIRECT_AHC_POINTS:
+        # Two-stage centroid pre-clustering caps the O(N^2) AHC distance matrix to <= 2000x2000 (~32 MB)
+        # for 3-5+ hour recordings while preserving cosine AHC speaker grouping quality.
+        try:
+            from sklearn.cluster import MiniBatchKMeans
+            n_pre = min(_PRECLUSTER_CENTROIDS, max(k_val if use_fixed_k else 2, n // 4))
+            mbk = MiniBatchKMeans(
+                n_clusters=n_pre,
+                random_state=42,
+                batch_size=1024,
+                n_init=3,
+            )
+            pre_labels = mbk.fit_predict(norm_emb)
+            centroids = mbk.cluster_centers_
+            c_norms = np.linalg.norm(centroids, axis=1, keepdims=True)
+            c_norms[c_norms == 0] = 1.0
+            norm_centroids = centroids / c_norms
+            if use_fixed_k and k_val >= len(norm_centroids):
+                labels = pre_labels
+            else:
+                centroid_labels = clusterer.fit_predict(norm_centroids)
+                labels = centroid_labels[pre_labels]
+        except Exception:
+            labels = clusterer.fit_predict(norm_emb)
+    else:
+        labels = clusterer.fit_predict(norm_emb)
 
     try:
         from diarize.clustering import _refine_labels_spherical

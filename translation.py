@@ -683,7 +683,7 @@ class TranslationMixin:
             if proc is not self.translation_process:
                 return
             data = bytes(proc.readAllStandardOutput()).decode("utf-8", errors="replace")
-            proc._rtvs_output += data
+            proc._rtvs_output = (proc._rtvs_output + data)[-262144:]
             proc._rtvs_line_buffer += data
             lines = proc._rtvs_line_buffer.split("\n")
             proc._rtvs_line_buffer = lines.pop() if lines else ""

@@ -713,6 +713,7 @@ def invalidate_waveform_peak_cache(audio_file, project_file=None):
 class WaveformWorker(QObject):
     finished = Signal(list, bool)
     progress = Signal(list, float, int)
+    progress_chunk = Signal(list, float, int)
 
     def __init__(self, audio_file, points_per_second=WAVEFORM_POINTS_PER_SECOND, project_file=None):
         super().__init__()
@@ -863,10 +864,11 @@ class WaveformWorker(QObject):
 
                 now = time.perf_counter()
                 if (now - last_progress_time >= 0.25) and (len(peaks) > last_progress_count + int(effective_pps)):
+                    prev_count = last_progress_count
                     last_progress_time = now
                     last_progress_count = len(peaks)
                     pct = min(99, int((len(peaks) / max(1, expected_total_peaks)) * 100)) if expected_total_peaks > 0 else 0
-                    self.progress.emit(list(peaks), float(effective_pps), pct)
+                    self.progress_chunk.emit(peaks[prev_count:], float(effective_pps), pct)
 
             return_code = process.wait()
             if stderr_thread is not None:

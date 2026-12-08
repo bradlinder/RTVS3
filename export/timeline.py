@@ -46,11 +46,15 @@ def _file_uri(media_filename: str) -> str:
 
 
 def _xml_escape(text: str) -> str:
-    """Escape special XML characters for well-formed interchange output."""
+    """Escape special XML characters and strip illegal XML 1.0 control chars."""
     if not text:
         return ""
+    cleaned = "".join(
+        ch for ch in str(text)
+        if ord(ch) in (0x09, 0x0A, 0x0D) or ord(ch) >= 0x20
+    )
     return (
-        str(text)
+        cleaned
         .replace("&", "&amp;")
         .replace("<", "&lt;")
         .replace(">", "&gt;")

@@ -49,6 +49,9 @@ class MediaBatchMixin:
     def load_waveform_async(self, force_regenerate: bool=...):
         ...
 
+    def _waveform_progress_chunk(self, delta_peaks, pps, pct):
+        ...
+
     def _waveform_progress(self, partial_peaks, pps, pct):
         ...
 

@@ -30,7 +30,7 @@ def build_audio_fade_filter(
 
     curve_map = {
         "linear": "tri",
-        "exponential": "log",
+        "exponential": "exp",
         "logarithmic": "log",
         "s_curve": "qsin",
     }
