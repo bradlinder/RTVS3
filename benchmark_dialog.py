@@ -54,24 +54,120 @@ def create_benchmark_dialog(parent=None):
 
     class BenchmarkWorker(QThread):
         item_updated = Signal(object)
-        finished = Signal()
+        benchmark_finished = Signal()
 
         def __init__(self, engine: BenchmarkEngine):
             super().__init__()
             self.engine = engine
             self._is_stopped = False
+            self._proc = None
 
         def stop(self):
             self._is_stopped = True
+            proc = self._proc
+            if proc is not None:
+                try:
+                    proc.terminate()
+                except Exception:
+                    pass
 
         def run(self):
-            self.engine.on_update = lambda m: self.item_updated.emit(m)
-            self.engine.run_all(stop_requested_fn=lambda: self._is_stopped)
-            self.finished.emit()
+            import json
+            import subprocess
+            import sys
+            from benchmark_models import ProcessingEstimates
+
+            if getattr(sys, "frozen", False):
+                cmd = [sys.executable, "--benchmark-worker", "--stream-json"]
+            else:
+                cmd = [sys.executable, str(Path(__file__).resolve().with_name("benchmark.py")), "--stream-json"]
+            cmd.append(f"--duration={self.engine.duration_mode}")
+            if self.engine.audio_source_mode == "sample":
+                cmd.append("--sample")
+            elif self.engine.audio_source_mode == "custom" and self.engine.custom_audio_path:
+                cmd.extend(["--file", str(self.engine.custom_audio_path)])
+
+            flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+            metric_map = {m.name: m for m in self.engine.metrics}
+            proc = None
+            try:
+                proc = subprocess.Popen(
+                    cmd,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL,
+                    stdin=subprocess.DEVNULL,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    bufsize=1,
+                    creationflags=flags,
+                )
+                self._proc = proc
+                assert proc.stdout is not None
+                for raw_line in proc.stdout:
+                    if self._is_stopped:
+                        break
+                    line = raw_line.strip()
+                    if not line or not line.startswith("{"):
+                        continue
+                    try:
+                        payload = json.loads(line)
+                    except Exception:
+                        continue
+                    msg_type = payload.get("type")
+                    if msg_type == "metric":
+                        md = payload.get("metric") or {}
+                        target = metric_map.get(md.get("name"))
+                        if target is not None:
+                            for fld in ("status", "duration_seconds", "operations_per_sec", "score_points", "peak_memory_mb", "notes", "error"):
+                                if fld in md:
+                                    setattr(target, fld, md[fld])
+                            self.item_updated.emit(target)
+                    elif msg_type == "summary":
+                        self.engine.composite_score = int(payload.get("composite_score") or 0)
+                        self.engine.score_breakdown = dict(payload.get("score_breakdown") or {})
+                        self.engine.hardware_tier = str(payload.get("hardware_tier") or "Unrated")
+                        if payload.get("audio_source_description"):
+                            self.engine.audio_source_description = str(payload["audio_source_description"])
+                        est_dict = payload.get("processing_estimates")
+                        if isinstance(est_dict, dict):
+                            try:
+                                self.engine.processing_estimates = ProcessingEstimates(**est_dict)
+                            except Exception:
+                                pass
+                if self._is_stopped and proc.poll() is None:
+                    proc.terminate()
+                    try:
+                        proc.wait(timeout=2)
+                    except Exception:
+                        proc.kill()
+                else:
+                    proc.wait(timeout=5)
+            except Exception as exc:
+                if not self._is_stopped:
+                    for m in self.engine.metrics:
+                        if m.status in ("PENDING", "RUNNING"):
+                            m.status = "FAILED"
+                            m.error = str(exc)
+                            self.item_updated.emit(m)
+            finally:
+                if proc is not None and proc.poll() is None:
+                    try:
+                        proc.kill()
+                    except Exception:
+                        pass
+                self._proc = None
+                if self._is_stopped:
+                    for m in self.engine.metrics:
+                        if m.status in ("PENDING", "RUNNING"):
+                            m.status = "SKIPPED"
+                            m.notes = "Cancelled by user"
+                            self.item_updated.emit(m)
+            self.benchmark_finished.emit()
 
     class SampleDownloadWorker(QThread):
         progress = Signal(int, str)
-        finished = Signal(bool, str)
+        download_finished = Signal(bool, str)
 
         def __init__(self):
             super().__init__()
@@ -86,9 +182,9 @@ def create_benchmark_dialog(parent=None):
                     progress_callback=lambda pct, msg: self.progress.emit(pct, msg),
                     cancel_check=lambda: self._is_cancelled,
                 )
-                self.finished.emit(True, f"Sample saved: {dest.name}")
+                self.download_finished.emit(True, f"Sample saved: {dest.name}")
             except Exception as exc:
-                self.finished.emit(False, str(exc))
+                self.download_finished.emit(False, str(exc))
 
     class BenchmarkDialog(QDialog):
         def __init__(self, parent=None):
@@ -392,7 +488,7 @@ def create_benchmark_dialog(parent=None):
                 if worker is None:
                     continue
                 setattr(self, attr, None)
-                for sig_name in ("item_updated", "progress", "finished"):
+                for sig_name in ("item_updated", "progress", "benchmark_finished", "download_finished"):
                     sig = getattr(worker, sig_name, None)
                     if sig is not None:
                         try:
@@ -506,7 +602,7 @@ def create_benchmark_dialog(parent=None):
 
             self.download_worker = SampleDownloadWorker()
             self.download_worker.progress.connect(self._on_download_progress)
-            self.download_worker.finished.connect(self._on_download_finished)
+            self.download_worker.download_finished.connect(self._on_download_finished)
             self.download_worker.start()
 
         def _on_download_progress(self, pct: int, msg: str):
@@ -571,7 +667,7 @@ def create_benchmark_dialog(parent=None):
 
             self.worker_thread = BenchmarkWorker(self.engine)
             self.worker_thread.item_updated.connect(self._on_item_updated)
-            self.worker_thread.finished.connect(self._on_benchmarks_finished)
+            self.worker_thread.benchmark_finished.connect(self._on_benchmarks_finished)
             self.worker_thread.start()
 
         def _on_stop_clicked(self):

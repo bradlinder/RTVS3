@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.12.67-beta
+"""Radio & TV Segmenter — v3.12.68-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -42,6 +42,11 @@ _keyring_runtime_ready = ensure_keyring_runtime()
 if len(sys.argv) > 1 and sys.argv[1] in ("--prs-worker", "--worker"):
     import radio_tv_story_segmenter_worker
     raise SystemExit(radio_tv_story_segmenter_worker.main(sys.argv[2:]))
+
+# If invoked as a headless benchmark subprocess, dispatch immediately without loading the GUI.
+if len(sys.argv) > 1 and sys.argv[1] == "--benchmark-worker":
+    import benchmark
+    raise SystemExit(benchmark.main(sys.argv[2:]))
 
 # If invoked to run the diagnostic test bench (CLI mode or standalone GUI dialog)
 if len(sys.argv) > 1 and sys.argv[1] in ("--run-diagnostics", "--test-bench", "--test-runner"):

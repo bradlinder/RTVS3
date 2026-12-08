@@ -1353,6 +1353,8 @@ class ProjectLifecycleMixin:
         self.timeline.set_duration(self.duration)
         self.timeline.set_stories(self.stories)
         self.refresh_story_list()
+        if hasattr(self, "update_translation_language_selector"):
+            self.update_translation_language_selector()
         if hasattr(self, "render_transcript"):
             self.render_transcript()
 

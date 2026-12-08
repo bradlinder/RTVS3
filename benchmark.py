@@ -67,6 +67,35 @@ __all__ = [
 ]
 
 
+def run_stream_json_benchmark(
+    duration_mode: str = "standard",
+    use_sample: bool = False,
+    custom_file: Optional[str] = None,
+) -> int:
+    """Run BenchmarkEngine in an isolated subprocess, streaming NDJSON updates to stdout."""
+    mode = "sample" if use_sample else ("custom" if custom_file else "synthetic")
+    engine = BenchmarkEngine(duration_mode=duration_mode, audio_source_mode=mode, custom_audio_path=custom_file)
+
+    def _emit_line(obj: Dict[str, Any]) -> None:
+        sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
+        sys.stdout.flush()
+
+    def _on_metric_update(m: BenchmarkMetric) -> None:
+        _emit_line({"type": "metric", "metric": asdict(m)})
+
+    engine.on_update = _on_metric_update
+    engine.run_all()
+    _emit_line({
+        "type": "summary",
+        "composite_score": engine.composite_score,
+        "score_breakdown": engine.score_breakdown,
+        "hardware_tier": engine.hardware_tier,
+        "audio_source_description": engine.audio_source_description,
+        "processing_estimates": asdict(engine.processing_estimates) if engine.processing_estimates else None,
+    })
+    return 0
+
+
 def run_cli_benchmark(
     quick: bool = False,
     duration_mode: str = "standard",
@@ -192,6 +221,7 @@ def main(argv=None):
                     dur_mode = val
 
     is_json = "--json" in argv
+    is_stream_json = "--stream-json" in argv
     use_sample = "--sample" in argv or "--sample-audio" in argv
 
     custom_file_arg = None
@@ -202,7 +232,9 @@ def main(argv=None):
         except (ValueError, IndexError):
             pass
 
-    if "--gui" in argv:
+    if is_stream_json:
+        return run_stream_json_benchmark(duration_mode=dur_mode, use_sample=use_sample, custom_file=custom_file_arg)
+    elif "--gui" in argv:
         from PySide6.QtWidgets import QApplication
         app = QApplication.instance() or QApplication(sys.argv)
         dlg = create_benchmark_dialog()

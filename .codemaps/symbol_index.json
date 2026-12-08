@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-08 10:12:13",
+  "generated_at": "2026-12-08 10:21:05",
   "total_files": 253,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
-      "lines": 783,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.67-beta",
+      "lines": 788,
+      "summary": "Radio & TV Segmenter \u2014 v3.12.68-beta",
       "exports": null,
       "classes": [
         {
@@ -22,71 +22,71 @@
             "GpuAccelerationMixin",
             "QMainWindow"
           ],
-          "start_line": 160,
-          "end_line": 638,
+          "start_line": 165,
+          "end_line": 643,
           "doc": "Main application window for Radio & TV Segmenter.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self)",
-              "start_line": 178,
-              "end_line": 391,
+              "start_line": 183,
+              "end_line": 396,
               "doc": ""
             },
             {
               "name": "_setup_shortcuts_and_actions",
               "sig": "_setup_shortcuts_and_actions(self)",
-              "start_line": 393,
-              "end_line": 459,
+              "start_line": 398,
+              "end_line": 464,
               "doc": "Register customizable QShortcut and QAction objects on MainWindow."
             },
             {
               "name": "handle_external_open_request",
               "sig": "handle_external_open_request(self, file_path)",
-              "start_line": 461,
-              "end_line": 486,
+              "start_line": 466,
+              "end_line": 491,
               "doc": "Called when another instance attempts to open a project file in single-instance mode."
             },
             {
               "name": "load_persistent_settings",
               "sig": "load_persistent_settings(self)",
-              "start_line": 488,
-              "end_line": 583,
+              "start_line": 493,
+              "end_line": 588,
               "doc": "Loads all persistent user preferences from QSettings into MainWindow attributes."
             },
             {
               "name": "toggle_transcript_auto_scroll",
               "sig": "toggle_transcript_auto_scroll(self, checked)",
-              "start_line": 585,
-              "end_line": 595,
+              "start_line": 590,
+              "end_line": 600,
               "doc": "Toggle transcript auto-scrolling during playback and persist setting."
             },
             {
               "name": "changeEvent",
               "sig": "changeEvent(self, event)",
-              "start_line": 597,
-              "end_line": 604,
+              "start_line": 602,
+              "end_line": 609,
               "doc": "Handle window state changes (e.g. maximize, restore, minimize) safely."
             },
             {
               "name": "dragEnterEvent",
               "sig": "dragEnterEvent(self, event)",
-              "start_line": 606,
-              "end_line": 613,
+              "start_line": 611,
+              "end_line": 618,
               "doc": ""
             },
             {
               "name": "dragMoveEvent",
               "sig": "dragMoveEvent(self, event)",
-              "start_line": 615,
-              "end_line": 622,
+              "start_line": 620,
+              "end_line": 627,
               "doc": ""
             },
             {
               "name": "dropEvent",
               "sig": "dropEvent(self, event)",
-              "start_line": 624,
-              "end_line": 638,
+              "start_line": 629,
+              "end_line": 643,
               "doc": ""
             }
           ]
@@ -96,8 +96,8 @@
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 641,
-          "end_line": 779,
+          "start_line": 646,
+          "end_line": 784,
           "doc": ""
         }
       ]
@@ -5000,7 +5000,7 @@
     },
     "benchmark.py": {
       "path": "benchmark.py",
-      "lines": 216,
+      "lines": 248,
       "summary": "Radio & TV Story Segmenter \u2014 Performance & Speed Benchmark Engine.",
       "exports": [
         "BenchmarkMetric",
@@ -5025,24 +5025,31 @@
       "classes": [],
       "functions": [
         {
+          "name": "run_stream_json_benchmark",
+          "sig": "run_stream_json_benchmark(duration_mode, use_sample, custom_file)",
+          "start_line": 70,
+          "end_line": 96,
+          "doc": "Run BenchmarkEngine in an isolated subprocess, streaming NDJSON updates to stdout."
+        },
+        {
           "name": "run_cli_benchmark",
           "sig": "run_cli_benchmark(quick, duration_mode, as_json, use_sample, custom_file)",
-          "start_line": 70,
-          "end_line": 156,
+          "start_line": 99,
+          "end_line": 185,
           "doc": "Run performance benchmarks and print formatted terminal report."
         },
         {
           "name": "main",
           "sig": "main(argv)",
-          "start_line": 159,
-          "end_line": 212,
+          "start_line": 188,
+          "end_line": 244,
           "doc": ""
         }
       ]
     },
     "benchmark_dialog.py": {
       "path": "benchmark_dialog.py",
-      "lines": 708,
+      "lines": 804,
       "summary": "benchmark_dialog.py - PySide6 Graphical Benchmark Dialog & Workers.",
       "exports": null,
       "classes": [],
@@ -5051,7 +5058,7 @@
           "name": "create_benchmark_dialog",
           "sig": "create_benchmark_dialog(parent)",
           "start_line": 33,
-          "end_line": 708,
+          "end_line": 804,
           "doc": "Factory creating the native PySide6 Benchmark Dialog."
         }
       ]
@@ -17181,7 +17188,7 @@
     },
     "project_lifecycle.py": {
       "path": "project_lifecycle.py",
-      "lines": 1566,
+      "lines": 1568,
       "summary": "Radio & TV Story Segmenter \u2014 Project Lifecycle & Persistence Management.",
       "exports": [
         "ProjectLifecycleMixin",
@@ -17192,7 +17199,7 @@
           "name": "ProjectLifecycleMixin",
           "bases": [],
           "start_line": 64,
-          "end_line": 1562,
+          "end_line": 1564,
           "doc": "Provides project lifecycle and persistence methods for MainWindow.",
           "methods": [
             {
@@ -17360,28 +17367,28 @@
               "name": "load_project_file",
               "sig": "load_project_file(self, filename, prompt, preserve_media, preloaded_data)",
               "start_line": 1191,
-              "end_line": 1401,
+              "end_line": 1403,
               "doc": ""
             },
             {
               "name": "load_project",
               "sig": "load_project(self, filename)",
-              "start_line": 1403,
-              "end_line": 1417,
+              "start_line": 1405,
+              "end_line": 1419,
               "doc": ""
             },
             {
               "name": "open_purge_project_data_dialog",
               "sig": "open_purge_project_data_dialog(self)",
-              "start_line": 1419,
-              "end_line": 1431,
+              "start_line": 1421,
+              "end_line": 1433,
               "doc": "Open the modal dialog allowing users to selectively wipe project data."
             },
             {
               "name": "purge_project_data",
               "sig": "purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)",
-              "start_line": 1433,
-              "end_line": 1562,
+              "start_line": 1435,
+              "end_line": 1564,
               "doc": "Selectively wipe project components while preserving user undo history."
             }
           ]
@@ -21220,7 +21227,7 @@
     },
     "scripts/static_wiring_audits.py": {
       "path": "scripts/static_wiring_audits.py",
-      "lines": 677,
+      "lines": 722,
       "summary": "scripts/static_wiring_audits.py - High-signal AST static wiring audits for Tier 1 pre-flight checks.",
       "exports": null,
       "classes": [],
@@ -21278,22 +21285,29 @@
           "name": "check_static_reliability_invariants",
           "sig": "check_static_reliability_invariants(root_dir)",
           "start_line": 342,
-          "end_line": 458,
+          "end_line": 468,
           "doc": "Deterministic checks for recurring reliability regressions:"
         },
         {
           "name": "check_class_self_getattr_contracts",
           "sig": "check_class_self_getattr_contracts(root_dir)",
-          "start_line": 461,
-          "end_line": 569,
+          "start_line": 471,
+          "end_line": 579,
           "doc": "Flag `getattr(self, '_attr', ...)` on concrete non-mixin classes when `_attr` is never assigned."
         },
         {
           "name": "check_dialog_qthread_teardown",
           "sig": "check_dialog_qthread_teardown(root_dir)",
-          "start_line": 572,
-          "end_line": 674,
+          "start_line": 582,
+          "end_line": 684,
           "doc": "Verify every QDialog that owns QThread worker attributes cleans up all of them across close/reject/accept."
+        },
+        {
+          "name": "check_menu_button_double_arrows",
+          "sig": "check_menu_button_double_arrows(root_dir)",
+          "start_line": 687,
+          "end_line": 719,
+          "doc": "Flag widgets that attach a QMenu via setMenu() while also embedding a literal dropdown arrow glyph (\u25be/\u25bc/\u2304) in setText()."
         }
       ]
     },
@@ -26906,7 +26920,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 934,
-      "summary": "Radio & TV Segmenter v3.12.67-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.68-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -27695,7 +27709,7 @@
     },
     "ui_layout.py": {
       "path": "ui_layout.py",
-      "lines": 1238,
+      "lines": 1241,
       "summary": "Radio & TV Segmenter \u2014 UI Layout & Menu Construction Mixin.",
       "exports": null,
       "classes": [
@@ -27706,140 +27720,140 @@
             "UiDialogLaunchersMixin"
           ],
           "start_line": 61,
-          "end_line": 1234,
+          "end_line": 1237,
           "doc": "Mixin class providing UI construction, menu assembly, and UI event binding.",
           "methods": [
             {
               "name": "build_ui",
               "sig": "build_ui(self)",
               "start_line": 63,
-              "end_line": 838,
+              "end_line": 841,
               "doc": "Build and assemble all central widgets, layouts, and panels."
             },
             {
               "name": "_apply_responsive_window_layout",
               "sig": "_apply_responsive_window_layout(self, width)",
-              "start_line": 840,
-              "end_line": 870,
+              "start_line": 843,
+              "end_line": 873,
               "doc": "Auto-stack/collapse secondary side panels when snapped to narrow (<900px) widths."
             },
             {
               "name": "resizeEvent",
               "sig": "resizeEvent(self, event)",
-              "start_line": 872,
-              "end_line": 877,
+              "start_line": 875,
+              "end_line": 880,
               "doc": ""
             },
             {
               "name": "filter_transcript_search",
               "sig": "filter_transcript_search(self, target)",
-              "start_line": 879,
-              "end_line": 896,
+              "start_line": 882,
+              "end_line": 899,
               "doc": "Highlight and focus next occurrence of search term in transcript text view."
             },
             {
               "name": "toggle_transcript_editing_mode",
               "sig": "toggle_transcript_editing_mode(self, *args, **kwargs)",
-              "start_line": 898,
-              "end_line": 920,
+              "start_line": 901,
+              "end_line": 923,
               "doc": "Toggle between Viewing Mode (navigation/click-to-seek) and Editing Mode (text editing)."
             },
             {
               "name": "_on_transcript_editing_mode_changed",
               "sig": "_on_transcript_editing_mode_changed(self, is_editing)",
-              "start_line": 922,
-              "end_line": 957,
+              "start_line": 925,
+              "end_line": 960,
               "doc": "Respond to changes in transcript edit vs view mode."
             },
             {
               "name": "_sync_format_toolbar_buttons",
               "sig": "_sync_format_toolbar_buttons(self)",
-              "start_line": 959,
-              "end_line": 979,
+              "start_line": 962,
+              "end_line": 982,
               "doc": ""
             },
             {
               "name": "_on_toolbar_split_speaker",
               "sig": "_on_toolbar_split_speaker(self)",
-              "start_line": 981,
-              "end_line": 990,
+              "start_line": 984,
+              "end_line": 993,
               "doc": ""
             },
             {
               "name": "_apply_transcript_font_scale",
               "sig": "_apply_transcript_font_scale(self, scale, persist)",
-              "start_line": 992,
-              "end_line": 1016,
+              "start_line": 995,
+              "end_line": 1019,
               "doc": "Apply a transcript-only font scale and optionally persist it."
             },
             {
               "name": "_on_font_size_combo_changed",
               "sig": "_on_font_size_combo_changed(self, index)",
-              "start_line": 1018,
-              "end_line": 1022,
+              "start_line": 1021,
+              "end_line": 1025,
               "doc": ""
             },
             {
               "name": "adjust_transcript_font_size",
               "sig": "adjust_transcript_font_size(self, direction)",
-              "start_line": 1024,
-              "end_line": 1026,
+              "start_line": 1027,
+              "end_line": 1029,
               "doc": "Increase or decrease transcript font size by one 5% step."
             },
             {
               "name": "reset_transcript_font_size",
               "sig": "reset_transcript_font_size(self)",
-              "start_line": 1028,
-              "end_line": 1030,
+              "start_line": 1031,
+              "end_line": 1033,
               "doc": "Restore the default transcript font size."
             },
             {
               "name": "update_story_list_height",
               "sig": "update_story_list_height(self)",
-              "start_line": 1032,
-              "end_line": 1047,
+              "start_line": 1035,
+              "end_line": 1050,
               "doc": "Size the story list to fit the current number of stories, leaving space for metadata and export fields."
             },
             {
               "name": "auto_generate_selected_story_excerpt",
               "sig": "auto_generate_selected_story_excerpt(self)",
-              "start_line": 1049,
-              "end_line": 1094,
+              "start_line": 1052,
+              "end_line": 1097,
               "doc": "Auto-generate an excerpt from the story transcript text for the currently selected story."
             },
             {
               "name": "_flush_story_excerpt_undo",
               "sig": "_flush_story_excerpt_undo(self)",
-              "start_line": 1096,
-              "end_line": 1107,
+              "start_line": 1099,
+              "end_line": 1110,
               "doc": "Commit any pending debounced story-excerpt undo snapshot."
             },
             {
               "name": "_on_story_excerpt_text_changed",
               "sig": "_on_story_excerpt_text_changed(self)",
-              "start_line": 1109,
-              "end_line": 1145,
+              "start_line": 1112,
+              "end_line": 1148,
               "doc": "Synchronize excerpt edits from the inline editor into story metadata (debounced undo)."
             },
             {
               "name": "toggle_maximize_stories_panel",
               "sig": "toggle_maximize_stories_panel(self)",
-              "start_line": 1147,
-              "end_line": 1200,
+              "start_line": 1150,
+              "end_line": 1203,
               "doc": "Toggle maximize/restore of the stories panel across the full application window."
             },
             {
               "name": "setup_plugin_story_extensions",
               "sig": "setup_plugin_story_extensions(self)",
-              "start_line": 1202,
-              "end_line": 1224,
+              "start_line": 1205,
+              "end_line": 1227,
               "doc": "Populate plugin-provided widgets in the story panel."
             },
             {
               "name": "notify_story_selection_to_plugins",
               "sig": "notify_story_selection_to_plugins(self, selected_story)",
-              "start_line": 1226,
-              "end_line": 1234,
+              "start_line": 1229,
+              "end_line": 1237,
               "doc": "Notify all enabled plugins when the active story selection changes."
             }
           ]

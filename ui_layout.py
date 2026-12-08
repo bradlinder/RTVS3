@@ -289,11 +289,14 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         self.current_highlight_color = "#fef08a"
         self.transcript_highlight_btn = QToolButton(self)
         self.transcript_highlight_btn.setObjectName("transcript_highlight_btn")
-        self.transcript_highlight_btn.setText("Highlight ▾")
+        self.transcript_highlight_btn.setText("Highlight")
         self.transcript_highlight_btn.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
         self.transcript_highlight_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.transcript_highlight_btn.setToolTip("Highlight selected text (Yellow) (Ctrl+Shift+H)")
-        self.transcript_highlight_btn.setStyleSheet("padding: 2px 6px;")
+        self.transcript_highlight_btn.setStyleSheet(
+            "QToolButton { padding: 2px 18px 2px 8px; } "
+            "QToolButton::menu-button { width: 16px; }"
+        )
 
         hdr_highlight_menu = QMenu(self.transcript_highlight_btn)
         hl_colors = [

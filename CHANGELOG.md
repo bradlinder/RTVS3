@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.12.68-beta
+- **Fixed — Benchmark GUI Freeze (Subprocess Isolation)**: Moved `BenchmarkEngine` execution out of the GUI process's `QThread` into an isolated headless child subprocess (`--benchmark-worker --stream-json` in `benchmark.py` / `RadioTVSegmenter.py`) streaming NDJSON updates to `BenchmarkDialog`, eliminating Python GIL / `tracemalloc` starvation, making **Stop** instant via `proc.terminate()`, and renaming shadowed `QThread.finished` signals in `benchmark_dialog.py`.
+- **Fixed — Bilingual Transcript Language Dropdown Desync on Project Load**: `load_project_file()` in `project_lifecycle.py` now calls `update_translation_language_selector()` before `render_transcript()`, keeping the language dropdown (`English (Original)` / `Español` / `Bilingual (Split)`) synchronized with the loaded `.rtvs` project's `translation_display_mode`.
+- **Fixed — Overlapping Down Arrows on `Highlight` Button**: Removed the duplicate literal `▾` glyph from `transcript_highlight_btn` in `ui_layout.py` and added clean right padding for Qt's native `MenuButtonPopup` dropdown arrow.
+- **Dev — New Static Reliability Guardrails**: Added `check_menu_button_double_arrows()` and the benchmark subprocess-isolation guard to `scripts/static_wiring_audits.py`.
+
 ## v3.12.67-beta
 - **Performance & Responsiveness — Milestone 3.1 (WordPress Async UI & Cancellable Upload Refactor)**:
   - **Non-Blocking Video Frame Capture**: Routed `_capture_wp_frame()` in `plugins/wordpress/wp_tab_widget.py` (`-1s`, `-1f`, `+1f`, `+1s`, `Playhead`, story switches, and mode toggles) and `do_capture_frame()` in `plugins/wordpress/wp_publish_dialog.py` through `WPVideoFrameCaptureWorker` with full dialog teardown cleanup (`accept`/`reject`/`closeEvent`).

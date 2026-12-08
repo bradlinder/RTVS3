@@ -453,9 +453,19 @@ def check_static_reliability_invariants(root_dir: Path) -> Tuple[bool, str]:
     if not dlg_ok:
         violations.append(dlg_msg)
 
+    # 9. Menu-button double dropdown arrow hygiene (no literal ▾/▼ on setMenu() buttons)
+    arrow_ok, arrow_msg = check_menu_button_double_arrows(root_dir)
+    if not arrow_ok:
+        violations.append(arrow_msg)
+
+    # 10. No in-process tracemalloc/ThreadPoolExecutor GIL lockup inside GUI benchmark worker
+    bench_dlg_src = (root_dir / "benchmark_dialog.py").read_text(encoding="utf-8", errors="ignore") if (root_dir / "benchmark_dialog.py").exists() else ""
+    if bench_dlg_src and "self.engine.run_all(" in bench_dlg_src:
+        violations.append("benchmark_dialog.py: BenchmarkWorker must run BenchmarkEngine in an isolated subprocess (--stream-json), not in-process")
+
     if violations:
         return False, "; ".join(violations[:8])
-    return True, f"Verified {len(trees)} modules (imports, Qt APIs, shortcut IDs, trim metadata, packaging parity, MainWindow/self getattr contracts, QDialog teardown)"
+    return True, f"Verified {len(trees)} modules (imports, Qt APIs, shortcut IDs, trim metadata, packaging parity, MainWindow/self getattr contracts, QDialog teardown, menu-arrow & benchmark-subprocess guards)"
 
 
 def check_class_self_getattr_contracts(root_dir: Path) -> Tuple[bool, str]:
@@ -672,6 +682,41 @@ def check_dialog_qthread_teardown(root_dir: Path) -> Tuple[bool, str]:
     if violations:
         return False, "; ".join(violations[:10])
     return True, f"Verified QThread teardown across {checked_dialogs} QDialog classes (all accept/reject/closeEvent paths clean)"
+
+
+def check_menu_button_double_arrows(root_dir: Path) -> Tuple[bool, str]:
+    """Flag widgets that attach a QMenu via setMenu() while also embedding a literal dropdown arrow glyph (▾/▼/⌄) in setText()."""
+    trees = _parse_prod_trees(root_dir)
+    arrow_chars = ("▾", "▼", "⌄", "▽")
+    violations: List[str] = []
+
+    def _target_key(node: ast.AST) -> str:
+        if isinstance(node, ast.Name):
+            return node.id
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            return f"{node.value.id}.{node.attr}"
+        return ""
+
+    for rel, tree in trees.items():
+        menu_targets: Set[str] = set()
+        arrow_text_targets: Dict[str, int] = {}
+        for node in ast.walk(tree):
+            if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)):
+                continue
+            tkey = _target_key(node.func.value)
+            if not tkey:
+                continue
+            if node.func.attr == "setMenu" and node.args:
+                menu_targets.add(tkey)
+            elif node.func.attr == "setText" and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+                if any(ch in node.args[0].value for ch in arrow_chars):
+                    arrow_text_targets[tkey] = node.lineno
+        for tkey in sorted(menu_targets & set(arrow_text_targets)):
+            violations.append(f"{rel}:{arrow_text_targets[tkey]}: {tkey} has both setMenu() and literal dropdown arrow in setText()")
+
+    if violations:
+        return False, "; ".join(violations[:8])
+    return True, "Verified 0 menu buttons with duplicate dropdown arrow glyphs"
 
 
 
