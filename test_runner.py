@@ -935,6 +935,10 @@ def run_cli_diagnostics(
 
 
 def main():
+    if "--stream-json" in sys.argv:
+        from diagnostic_dialog import run_stream_json_diagnostics
+        inc_dev = True if "--include-dev-tests" in sys.argv else (False if "--no-dev-tests" in sys.argv else None)
+        return run_stream_json_diagnostics(include_dev_tests=inc_dev)
     if "--gui" in sys.argv:
         from PySide6.QtWidgets import QApplication
         app = QApplication.instance() or QApplication(sys.argv)

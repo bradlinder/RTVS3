@@ -91,6 +91,37 @@ def _code_has_gui_markers(code_obj) -> bool:
     return False
 
 
+_DIAG_JSON_PREFIX = "__RTVS_DIAG_JSON__"
+
+
+def run_stream_json_diagnostics(include_dev_tests: Optional[bool] = None) -> int:
+    """Execute DiagnosticEngine inside an isolated headless child process, streaming NDJSON updates."""
+    import json
+    import sys
+    from test_runner import DiagnosticEngine
+
+    os.environ["RTVS_TEST_MODE"] = "1"
+    engine = DiagnosticEngine(include_dev_tests=include_dev_tests)
+
+    def _emit_item(it) -> None:
+        payload = {
+            "type": "item",
+            "name": it.name,
+            "category": it.category,
+            "status": it.status,
+            "duration_sec": float(getattr(it, "duration_sec", 0.0) or 0.0),
+            "message": str(getattr(it, "message", "") or ""),
+            "details": str(getattr(it, "details", "") or ""),
+        }
+        sys.stdout.write(_DIAG_JSON_PREFIX + json.dumps(payload, ensure_ascii=False) + "\n")
+        sys.stdout.flush()
+
+    engine.on_update = _emit_item
+    engine.run_all()
+    failed = sum(1 for it in engine.items if it.status == "FAIL")
+    return 1 if failed > 0 else 0
+
+
 _DETACHED_DIAGNOSTIC_THREADS: set = set()
 
 
@@ -109,65 +140,107 @@ def create_diagnostic_dialog(parent=None, include_dev_tests: Optional[bool] = No
 
     class TestRunnerWorker(QObject):
         item_updated = Signal(object)
-        dispatch_on_main_thread = Signal(object)
         finished = Signal()
 
-        def __init__(self, engine: DiagnosticEngine):
+        def __init__(self, engine: DiagnosticEngine, include_dev_tests: Optional[bool] = None):
             super().__init__()
             self.engine = engine
+            self._include_dev_tests = include_dev_tests
             self._is_stopped = False
-            self._orig_dispatch_test = self.engine._dispatch_test
-            self._main_thread_cache: Dict[str, bool] = {}
+            self._proc = None
 
         def stop(self):
             self._is_stopped = True
-
-        def _needs_main_thread(self, item: DiagnosticItem) -> bool:
-            target_name = self.engine.resolve_test_method_name(item)
-            if target_name in self._main_thread_cache:
-                return self._main_thread_cache[target_name]
-
-            needs_main = (
-                target_name in _MAIN_THREAD_TEST_HANDLERS
-                or hasattr(DiagnosticEditorTestsMixin, target_name)
-            )
-            if not needs_main:
-                handler = getattr(self.engine, target_name, None)
-                if handler is not None:
-                    try:
-                        src = inspect.getsource(handler)
-                        needs_main = any(marker in src for marker in _GUI_SOURCE_MARKERS)
-                    except (OSError, TypeError):
-                        needs_main = _code_has_gui_markers(getattr(handler, "__code__", None))
-            self._main_thread_cache[target_name] = needs_main
-            return needs_main
-
-        def _thread_safe_dispatch(self, item: DiagnosticItem):
-            if self._is_stopped:
-                return
-            if self._needs_main_thread(item):
-                item._main_thread_exc = None
-                self.dispatch_on_main_thread.emit(item)
-                if getattr(item, "_main_thread_exc", None) is not None:
-                    raise item._main_thread_exc
-            else:
-                self._orig_dispatch_test(item)
+            proc = self._proc
+            if proc is not None:
+                try:
+                    proc.terminate()
+                except Exception:
+                    pass
 
         def run(self):
-            prev_test_mode = os.environ.get("RTVS_TEST_MODE")
-            os.environ["RTVS_TEST_MODE"] = "1"
+            import json
+            import subprocess
+            import sys
+            from pathlib import Path
+
+            if getattr(sys, "frozen", False):
+                cmd = [sys.executable, "--run-diagnostics", "--stream-json"]
+            else:
+                cmd = [sys.executable, str(Path(__file__).resolve().with_name("test_runner.py")), "--stream-json"]
+            if self._include_dev_tests is True:
+                cmd.append("--include-dev-tests")
+            elif self._include_dev_tests is False:
+                cmd.append("--no-dev-tests")
+
+            env = os.environ.copy()
+            env["QT_QPA_PLATFORM"] = "offscreen"
+            env["RTVS_TEST_MODE"] = "1"
+            env["PYTHONUNBUFFERED"] = "1"
+
+            flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+            item_map = {it.name: it for it in self.engine.items}
+            proc = None
             try:
-                self.engine.on_update = lambda it: self.item_updated.emit(it)
-                self.engine._dispatch_test = self._thread_safe_dispatch
-                self.engine.run_all(stop_requested_fn=lambda: self._is_stopped)
-            except Exception:
-                pass
-            finally:
-                if prev_test_mode is None:
-                    os.environ.pop("RTVS_TEST_MODE", None)
+                proc = subprocess.Popen(
+                    cmd,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL,
+                    stdin=subprocess.DEVNULL,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    bufsize=1,
+                    env=env,
+                    creationflags=flags,
+                )
+                self._proc = proc
+                assert proc.stdout is not None
+                for raw_line in proc.stdout:
+                    if self._is_stopped:
+                        break
+                    if not raw_line.startswith(_DIAG_JSON_PREFIX):
+                        continue
+                    try:
+                        payload = json.loads(raw_line[len(_DIAG_JSON_PREFIX):].strip())
+                    except Exception:
+                        continue
+                    if payload.get("type") == "item":
+                        target = item_map.get(payload.get("name"))
+                        if target is not None:
+                            target.status = str(payload.get("status") or target.status)
+                            target.duration_sec = float(payload.get("duration_sec") or 0.0)
+                            target.message = str(payload.get("message") or "")
+                            target.details = str(payload.get("details") or "")
+                            self.item_updated.emit(target)
+                if self._is_stopped and proc.poll() is None:
+                    proc.terminate()
+                    try:
+                        proc.wait(timeout=2)
+                    except Exception:
+                        proc.kill()
                 else:
-                    os.environ["RTVS_TEST_MODE"] = prev_test_mode
-                self.engine._dispatch_test = self._orig_dispatch_test
+                    proc.wait(timeout=10)
+            except Exception as exc:
+                if not self._is_stopped:
+                    for it in self.engine.items:
+                        if it.status in ("Pending", "RUNNING"):
+                            it.status = "FAIL"
+                            it.message = f"Diagnostic subprocess error: {exc}"
+                            self.item_updated.emit(it)
+            finally:
+                if proc is not None and proc.poll() is None:
+                    try:
+                        proc.kill()
+                    except Exception:
+                        pass
+                self._proc = None
+                if self._is_stopped:
+                    for it in self.engine.items:
+                        if it.status in ("Pending", "RUNNING"):
+                            it.status = "SKIP"
+                            it.message = "Cancelled by user"
+                            self.item_updated.emit(it)
                 self.finished.emit()
 
     class DiagnosticDialog(QDialog):
@@ -291,30 +364,17 @@ def create_diagnostic_dialog(parent=None, include_dev_tests: Optional[bool] = No
                     node.setForeground(1, QColor("#94a3b8"))
 
             self.worker_thread = QThread(self)
-            self.worker = TestRunnerWorker(self.engine)
+            self.worker = TestRunnerWorker(self.engine, include_dev_tests=include_dev_tests)
             self.worker.moveToThread(self.worker_thread)
 
             self.worker_thread.started.connect(self.worker.run)
             self.worker.item_updated.connect(self.on_item_updated)
-            self.worker.dispatch_on_main_thread.connect(
-                self._execute_item_on_main_thread,
-                Qt.ConnectionType.BlockingQueuedConnection,
-            )
             self.worker.finished.connect(self.worker_thread.quit)
             self.worker.finished.connect(self.worker.deleteLater)
             self.worker_thread.finished.connect(self.on_diagnostics_finished)
             self.worker_thread.finished.connect(self.worker_thread.deleteLater)
 
             self.worker_thread.start()
-
-        def _execute_item_on_main_thread(self, item: DiagnosticItem):
-            try:
-                if self.worker is not None:
-                    self.worker._orig_dispatch_test(item)
-                else:
-                    self.engine._dispatch_test(item)
-            except Exception as exc:
-                item._main_thread_exc = exc
 
         def stop_diagnostics(self):
             if self.worker is not None:

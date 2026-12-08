@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.12.69-beta
+- **Fixed — In-App Diagnostic Test Bench Crash (`Qt6Core.dll` Access Violation)**: Isolated `Tools → Diagnostic Test Bench` (`diagnostic_dialog.py`) into a headless offscreen child subprocess (`test_runner.py --stream-json` with `QT_QPA_PLATFORM=offscreen`), streaming prefixed NDJSON item updates to the dialog. Eliminates in-process `QThread`/`BlockingQueuedConnection` crashes, prevents test monkey-patching or `RTVS_TEST_MODE` leakage into the live `MainWindow`, and makes **Stop** instant via `proc.terminate()`.
+- **Fixed — Diagnostic Suite Import Shadowing**: Isolated `TranslationMixin` import in `diagnostics/audit_coverage_tests.py` against `plugins/translation` shadowing during full `--all` runs.
+
 ## v3.12.68-beta
 - **Fixed — Benchmark GUI Freeze (Subprocess Isolation)**: Moved `BenchmarkEngine` execution out of the GUI process's `QThread` into an isolated headless child subprocess (`--benchmark-worker --stream-json` in `benchmark.py` / `RadioTVSegmenter.py`) streaming NDJSON updates to `BenchmarkDialog`, eliminating Python GIL / `tracemalloc` starvation, making **Stop** instant via `proc.terminate()`, and renaming shadowed `QThread.finished` signals in `benchmark_dialog.py`.
 - **Fixed — Bilingual Transcript Language Dropdown Desync on Project Load**: `load_project_file()` in `project_lifecycle.py` now calls `update_translation_language_selector()` before `render_transcript()`, keeping the language dropdown (`English (Original)` / `Español` / `Bilingual (Split)`) synchronized with the loaded `.rtvs` project's `translation_display_mode`.
