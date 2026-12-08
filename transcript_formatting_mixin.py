@@ -100,7 +100,7 @@ class TranscriptFormattingMixin:
         fmt = QTextCharFormat()
         enable = not self.currentCharFormat().fontStrikeOut()
         fmt.setFontStrikeOut(enable)
-        self._apply_style_toggle(fmt, "strikethrough", enable, "Toggle Strikethrough")
+        self._apply_style_toggle(fmt, "strike", enable, "Toggle Strikethrough")
 
     def _get_target_word_indices_for_selection_or_cursor(self, flat_words):
         cursor = self.textCursor()
@@ -385,7 +385,7 @@ class TranscriptFormattingMixin:
                         flat_words.append({"seg_idx": s_i, "word_idx": -1, "word_dict": seg})
                 for f_i in self._get_target_word_indices_for_selection_or_cursor(flat_words):
                     w_dict = flat_words[f_i]["word_dict"]
-                    for k in ("bold", "italic", "underline", "strikethrough", "highlight"):
+                    for k in ("bold", "italic", "underline", "strike", "strikethrough", "highlight"):
                         w_dict.pop(k, None)
         finally:
             if hasattr(main_win, "is_updating_transcript_view"):

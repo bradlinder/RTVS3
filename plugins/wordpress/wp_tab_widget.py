@@ -865,8 +865,11 @@ class WordPressExportTabWidget(QWidget):
         ep_workers = list(getattr(self, "_wp_ep_workers", []) or [])
         if hasattr(self, "_wp_ep_workers"):
             self._wp_ep_workers.clear()
-        for worker in ep_workers:
-            for sig_name in ("finished_signal", "done_signal"):
+        retired_thumbs = list(getattr(self, "_retired_yt_thumb_workers", []) or [])
+        if hasattr(self, "_retired_yt_thumb_workers"):
+            self._retired_yt_thumb_workers.clear()
+        for worker in ep_workers + retired_thumbs:
+            for sig_name in ("finished_signal", "done_signal", "error_signal"):
                 sig = getattr(worker, sig_name, None)
                 if sig is not None:
                     try:

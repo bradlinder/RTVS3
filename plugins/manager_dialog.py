@@ -499,7 +499,7 @@ class PluginManagerDialog(QDialog):
             if res == QMessageBox.StandardButton.Yes:
                 self.run_batch_plugin_updates([item for _, item in updates_available])
 
-        worker.finished.connect(on_check_finished)
+        worker.completed.connect(on_check_finished)
         worker.start()
 
     def run_batch_plugin_updates(self, update_items: List[Dict[str, Any]]):
@@ -558,7 +558,7 @@ class PluginManagerDialog(QDialog):
                 )
 
         batch_worker.progress.connect(on_progress)
-        batch_worker.finished.connect(on_batch_finished)
+        batch_worker.completed.connect(on_batch_finished)
         batch_worker.start()
 
     def on_open_folder(self):

@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter v3.12.69-beta — transcript story responsibilities.
+"""Radio & TV Segmenter v3.12.70-beta — transcript story responsibilities.
 
 Methods intentionally retain the MainWindow-facing API so behavior remains
 maintaining the established MainWindow-facing API while responsibilities are isolated.
@@ -426,6 +426,7 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
         }
 
         self.timeline.set_transcript_selection_range(None, None)
+        self.transcript_view.set_char_timestamp_map(char_timestamp_map)
         self.transcript_view.rebuild_anchor_index()
         self.transcript_view.set_time_anchor_index(
             [
@@ -433,7 +434,6 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
                 for item in word_tokens
             ]
         )
-        self.transcript_view.set_char_timestamp_map(char_timestamp_map)
         if hasattr(self, "comments_panel"):
             self.comments_panel.set_comments(self.transcript.get("segments", []))
         if hasattr(self, "transcript_view"):

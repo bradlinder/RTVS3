@@ -182,7 +182,7 @@ class GitHubPluginsDialog(QDialog):
         self.refresh_btn.setEnabled(False)
 
         self.fetch_worker = GitHubPluginsWorker(self.repo, self)
-        self.fetch_worker.finished.connect(self.on_plugins_fetched)
+        self.fetch_worker.completed.connect(self.on_plugins_fetched)
         self.fetch_worker.start()
 
     def on_plugins_fetched(self, success: bool, catalog: list, note: str):
@@ -328,7 +328,7 @@ class GitHubPluginsDialog(QDialog):
 
         self.batch_worker = GitHubBatchDownloadWorker(updates_to_run, self.manager, enable_after=True, parent=self)
         self.batch_worker.progress.connect(self.on_download_progress)
-        self.batch_worker.finished.connect(self.on_batch_download_finished)
+        self.batch_worker.completed.connect(self.on_batch_download_finished)
         self.batch_worker.start()
 
     def select_all_plugins(self):
@@ -409,7 +409,7 @@ class GitHubPluginsDialog(QDialog):
 
         self.download_worker = GitHubDownloadWorker(download_url, dest_file, fallback_addon, self)
         self.download_worker.progress.connect(self.on_download_progress)
-        self.download_worker.finished.connect(lambda ok, path, err, nm=plugin_name, pid=plugin_id: self.on_download_finished(ok, path, err, nm, pid))
+        self.download_worker.completed.connect(lambda ok, path, err, nm=plugin_name, pid=plugin_id: self.on_download_finished(ok, path, err, nm, pid))
         self.download_worker.start()
 
     def download_selected_plugins(self):
@@ -443,7 +443,7 @@ class GitHubPluginsDialog(QDialog):
 
         self.batch_worker = GitHubBatchDownloadWorker(uninstalled, self.manager, enable_after=True, parent=self)
         self.batch_worker.progress.connect(self.on_download_progress)
-        self.batch_worker.finished.connect(self.on_batch_download_finished)
+        self.batch_worker.completed.connect(self.on_batch_download_finished)
         self.batch_worker.start()
 
     def on_batch_download_finished(self, succeeded: int, failed: int, errors: list):

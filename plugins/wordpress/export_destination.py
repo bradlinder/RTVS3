@@ -673,8 +673,8 @@ class WordPressExportDestination(ExportDestination):
                         "error": str(exc),
                     })
 
-            # Append Table of Contents to Full Episode post if requested
-            if parent_episode_post_id and story_posts and update_toc:
+            # Append Table of Contents to Full Episode post if requested (skip if cancelled)
+            if not getattr(main_window, "export_cancelled", False) and parent_episode_post_id and story_posts and update_toc:
                 try:
                     toc_html = build_episode_stories_toc(story_posts)
                     if toc_html and parent_episode_content:

@@ -171,6 +171,7 @@ class DiagnosticCloudStorageTestsMixin:
                     self.repo = repo
                     self.parent_obj = parent
                     self.finished = FakeSignal()
+                    self.completed = FakeSignal()
                     self.started = False
                 def start(self):
                     self.started = True

@@ -280,13 +280,14 @@ def run_cancellable_wp_task(
 
     worker = WordPressExportTaskWorker(task_fn)
     loop = QEventLoop()
-    outcome = {"ok": False, "result": None, "error": ""}
+    outcome = {"done": False, "ok": False, "result": None, "error": ""}
 
     def _on_prog(step: int, step_total: int, desc: str) -> None:
         if callable(on_progress):
             on_progress(step, step_total, desc)
 
     def _on_done(ok: bool, result: object, err: str) -> None:
+        outcome["done"] = True
         outcome["ok"] = ok
         outcome["result"] = result
         outcome["error"] = err
@@ -319,8 +320,10 @@ def run_cancellable_wp_task(
 
     worker.start()
     try:
-        if worker.isRunning():
+        if not outcome["done"]:
             loop.exec()
+        if not outcome["done"]:
+            QApplication.processEvents()
     finally:
         for sig, slot in cancel_conns:
             try:

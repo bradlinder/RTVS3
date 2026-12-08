@@ -26,8 +26,9 @@ from prs_shared import (
     safe_filename,
 )
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QThread
 from PySide6.QtWidgets import (
+    QApplication,
     QButtonGroup,
     QCheckBox,
     QComboBox,
@@ -1236,6 +1237,30 @@ class WordPressSettingsDialog(QDialog):
                 if worker.isRunning():
                     worker.requestInterruption()
                     worker.setParent(None)
+                    _DETACHED_WP_CLIENT_WORKERS.add(worker)
+                    worker.finished.connect(lambda *_, w=worker: _DETACHED_WP_CLIENT_WORKERS.discard(w))
+                    worker.finished.connect(worker.deleteLater)
+            except RuntimeError:
+                pass
+
+    def closeEvent(self, event):
+        self._cleanup_workers()
+        super().closeEvent(event)
+
+    def _cleanup_workers(self):
+        worker = getattr(self, "_conn_test_worker", None)
+        self._conn_test_worker = None
+        if worker is not None:
+            try:
+                worker.finished_signal.disconnect(self._on_test_connection_done)
+            except Exception:
+                pass
+            try:
+                if worker.isRunning():
+                    worker.requestInterruption()
+                    worker.setParent(None)
+                    _DETACHED_WP_CLIENT_WORKERS.add(worker)
+                    worker.finished.connect(lambda *_, w=worker: _DETACHED_WP_CLIENT_WORKERS.discard(w))
                     worker.finished.connect(worker.deleteLater)
             except RuntimeError:
                 pass
@@ -1284,6 +1309,9 @@ class WordPressSettingsDialog(QDialog):
                 )
 
         self.accept()
+
+
+_DETACHED_WP_CLIENT_WORKERS: set = set()
 
 
 def get_wp_client() -> WordPressClient | None:
@@ -1483,6 +1511,28 @@ class WordPressPreferencesPage(QWidget):
                 self.status_label.setStyleSheet("color: #e06c75;")
         except RuntimeError:
             pass
+
+    def _cleanup_workers(self):
+        worker = getattr(self, "_conn_test_worker", None)
+        self._conn_test_worker = None
+        if worker is not None:
+            try:
+                worker.finished_signal.disconnect(self._on_test_connection_done)
+            except Exception:
+                pass
+            try:
+                if worker.isRunning():
+                    worker.requestInterruption()
+                    worker.setParent(None)
+                    _DETACHED_WP_CLIENT_WORKERS.add(worker)
+                    worker.finished.connect(lambda *_, w=worker: _DETACHED_WP_CLIENT_WORKERS.discard(w))
+                    worker.finished.connect(worker.deleteLater)
+            except RuntimeError:
+                pass
+
+    def closeEvent(self, event):
+        self._cleanup_workers()
+        super().closeEvent(event)
 
     def save_preferences(self, dialog=None):
         wp_url = self.url_edit.text().strip()
@@ -1906,7 +1956,10 @@ def execute_wordpress_upload(
             except Exception:
                 plain_text = ""
         elif hasattr(main_window, "transcript_view") and hasattr(main_window.transcript_view, "toPlainText"):
-            plain_text = str(main_window.transcript_view.toPlainText() or "").strip()
+            # Guard against touching QTextEdit off the Qt GUI thread (WordPressUploadWorker runs on a background QThread).
+            _app = QApplication.instance() if QApplication is not None else None
+            if _app is None or QThread.currentThread() == _app.thread():
+                plain_text = str(main_window.transcript_view.toPlainText() or "").strip()
 
     src_code = main_window.source_language_code() if hasattr(main_window, "source_language_code") else "en"
 

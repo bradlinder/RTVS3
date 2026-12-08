@@ -90,7 +90,7 @@ def get_official_plugins_catalog(repo: str) -> List[Dict[str, Any]]:
 
 class GitHubPluginsWorker(QThread):
     """Fetches list of available plugins from GitHub release assets and official catalog."""
-    finished = Signal(bool, list, str)
+    completed = Signal(bool, list, str)
 
     def __init__(self, repo: str, parent=None):
         super().__init__(parent)
@@ -143,18 +143,18 @@ class GitHubPluginsWorker(QThread):
                             catalog_by_id[pid]["asset_name"] = adata["asset_name"]
                             catalog_by_id[pid]["size_bytes"] = adata["size"]
 
-                    self.finished.emit(True, list(catalog_by_id.values()), "Live releases catalog synchronized successfully.")
+                    self.completed.emit(True, list(catalog_by_id.values()), "Live releases catalog synchronized successfully.")
                     return
         except Exception as exc:
             print(f"[PLUGINS] GitHub releases check failed ({exc}), using standard release catalog.")
 
-        self.finished.emit(True, plugins_catalog, "Connected via official catalog cache.")
+        self.completed.emit(True, plugins_catalog, "Connected via official catalog cache.")
 
 
 class GitHubDownloadWorker(QThread):
     """Downloads an add-on package in background with progress updates."""
     progress = Signal(int, str)
-    finished = Signal(bool, str, str)
+    completed = Signal(bool, str, str)
 
     def __init__(self, download_url: str, local_dest: Path, fallback_local_addon: Optional[Path] = None, parent=None):
         super().__init__(parent)
@@ -183,7 +183,7 @@ class GitHubDownloadWorker(QThread):
                 with open(self.local_dest, "wb") as f:
                     while True:
                         if self._is_cancelled or self.isInterruptionRequested():
-                            self.finished.emit(False, "", "Download cancelled by user.")
+                            self.completed.emit(False, "", "Download cancelled by user.")
                             return
                         chunk = response.read(chunk_size)
                         if not chunk:
@@ -211,15 +211,15 @@ class GitHubDownloadWorker(QThread):
 
         if success and self.local_dest.exists() and self.local_dest.stat().st_size > 0:
             self.progress.emit(100, "Download complete!")
-            self.finished.emit(True, str(self.local_dest), "")
+            self.completed.emit(True, str(self.local_dest), "")
         else:
-            self.finished.emit(False, "", f"Failed to download plugin: {last_error or 'Network error'}")
+            self.completed.emit(False, "", f"Failed to download plugin: {last_error or 'Network error'}")
 
 
 class GitHubBatchDownloadWorker(QThread):
     """Downloads and installs a batch of add-on packages in sequence with progress updates."""
     progress = Signal(int, str)
-    finished = Signal(int, int, list)  # (succeeded_count, failed_count, error_messages)
+    completed = Signal(int, int, list)  # (succeeded_count, failed_count, error_messages)
 
     def __init__(self, items: List[Dict[str, Any]], manager: Any, enable_after: bool = False, parent=None):
         super().__init__(parent)
@@ -234,7 +234,7 @@ class GitHubBatchDownloadWorker(QThread):
     def run(self):
         total = len(self.items)
         if total == 0:
-            self.finished.emit(0, 0, [])
+            self.completed.emit(0, 0, [])
             return
 
         succeeded = 0
@@ -323,4 +323,4 @@ class GitHubBatchDownloadWorker(QThread):
                 errors.append(f"{plugin_name}: {last_error or 'Network download error'}")
 
         self.progress.emit(100, "Batch operation complete.")
-        self.finished.emit(succeeded, failed, errors)
+        self.completed.emit(succeeded, failed, errors)

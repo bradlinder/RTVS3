@@ -97,7 +97,7 @@ class CheckUpdateWorker(QThread):
 
 class DownloadUpdateWorker(QThread):
     progress = Signal(int, int, int, str)
-    finished = Signal(str)
+    completed = Signal(str)
     error = Signal(str)
 
     def __init__(self, download_url: str, file_name: str, parent: QObject | None = None, release_info: dict | None = None):
@@ -177,7 +177,7 @@ class DownloadUpdateWorker(QThread):
             shutil.move(str(temp_dest), str(destination))
             # Automatically purge older installer packages, retaining recent installers
             cleanup_old_installers(max_to_keep=2)
-            self.finished.emit(str(destination))
+            self.completed.emit(str(destination))
 
         except Exception as exc:
             try:

@@ -254,7 +254,7 @@ class TranscriptContextMenuMixin:
                         lbl = f"{prof.name} ({sim_val:.0%})" if sim_val is not None else prof.name
                         vp_act = vp_menu.addAction(lbl)
                         vp_act.triggered.connect(
-                            lambda _, i=seg_idx, s=raw_speaker, pid=prof.profile_id: main_win.assign_saved_voice_profile_to_speaker(i, s, pid)
+                            lambda _, i=seg_idx, s=raw_speaker, pid=getattr(prof, "id", getattr(prof, "profile_id", "")): main_win.assign_saved_voice_profile_to_speaker(i, s, pid)
                         )
             except Exception:
                 pass

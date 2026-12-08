@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.12.69-beta
+"""Radio & TV Segmenter — v3.12.70-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -48,10 +48,12 @@ if len(sys.argv) > 1 and sys.argv[1] == "--benchmark-worker":
     import benchmark
     raise SystemExit(benchmark.main(sys.argv[2:]))
 
-# If invoked to run the diagnostic test bench (CLI mode or standalone GUI dialog)
+# If invoked to run the diagnostic test bench (CLI mode, NDJSON subprocess, or standalone GUI dialog)
 if len(sys.argv) > 1 and sys.argv[1] in ("--run-diagnostics", "--test-bench", "--test-runner"):
     import test_runner
-    if "--gui" in sys.argv:
+    if "--stream-json" in sys.argv:
+        raise SystemExit(test_runner.main())
+    elif "--gui" in sys.argv:
         from PySide6.QtWidgets import QApplication
         _app = QApplication.instance() or QApplication(sys.argv)
         _dlg = test_runner.create_diagnostic_dialog()

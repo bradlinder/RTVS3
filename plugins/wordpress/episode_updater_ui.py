@@ -581,9 +581,18 @@ class LoadWordPressEpisodeDialog(QDialog):
                 w.error_signal.disconnect()
             except Exception:
                 pass
-            if w.isRunning():
-                w.setParent(None)
-                w.finished.connect(w.deleteLater)
+            try:
+                if w.isRunning():
+                    w.setParent(None)
+                    _DETACHED_EP_UPDATER_WORKERS.add(w)
+                    w.finished.connect(lambda *_, wk=w: _DETACHED_EP_UPDATER_WORKERS.discard(wk))
+                    w.finished.connect(w.deleteLater)
+            except RuntimeError:
+                pass
+
+    def accept(self):
+        self._cleanup_bg_workers()
+        super().accept()
 
     def reject(self):
         self._cleanup_bg_workers()
@@ -697,6 +706,9 @@ class LoadWordPressEpisodeDialog(QDialog):
             QMessageBox.critical(self, "Load Episode Failed", msg)
 
         self._start_bg_worker(_work, _on_ok, _on_err)
+
+
+_DETACHED_EP_UPDATER_WORKERS: set = set()
 
 
 def prompt_load_existing_wp_episode_dialog(main_window: Any, parent: Optional[QWidget] = None) -> bool:

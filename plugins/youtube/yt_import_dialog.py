@@ -478,7 +478,7 @@ class LoadYouTubeEpisodeDialog(QDialog):
         worker = YouTubeProbeWorker(raw_url, cookies_browser=browser, parent=self)
         self._probe_worker = worker
         worker.progress.connect(self._on_worker_progress)
-        worker.finished.connect(self._on_probe_finished)
+        worker.completed.connect(self._on_probe_finished)
         worker.failed.connect(self._on_worker_failed)
         worker.start()
 
@@ -560,7 +560,7 @@ class LoadYouTubeEpisodeDialog(QDialog):
         )
         self._download_worker = worker
         worker.progress.connect(self._on_worker_progress)
-        worker.finished.connect(self._on_download_finished)
+        worker.completed.connect(self._on_download_finished)
         worker.failed.connect(self._on_worker_failed)
         worker.start()
 
@@ -621,7 +621,7 @@ class LoadYouTubeEpisodeDialog(QDialog):
             self.status_label.setStyleSheet("color: #b3261e; font-size: 11px;")
             self.status_label.setText(f"yt-dlp update failed: {err_msg}")
 
-        worker.finished.connect(_done)
+        worker.completed.connect(_done)
         worker.failed.connect(_fail)
         worker.start()
 
@@ -745,7 +745,7 @@ def open_yt_dlp_updater_dialog(parent: Optional[QWidget] = None) -> None:
         w = YtDlpInstallWorker(parent=dlg)
         worker_holder.append(w)
         w.progress.connect(lambda pct, msg: (pbar.setValue(pct), status_lbl.setText(msg)))
-        w.finished.connect(lambda _p, ver: (pbar.setValue(100), status_lbl.setText(f"yt-dlp is up to date (<b>{ver}</b>)."), update_btn.setEnabled(True)))
+        w.completed.connect(lambda _p, ver: (pbar.setValue(100), status_lbl.setText(f"yt-dlp is up to date (<b>{ver}</b>)."), update_btn.setEnabled(True)))
         w.failed.connect(lambda err: (status_lbl.setText(f"Update failed: {err}"), update_btn.setEnabled(True)))
         w.start()
 

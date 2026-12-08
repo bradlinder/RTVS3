@@ -1,18 +1,18 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-08 10:46:26 | Total Files: 253
+> Generated: 2026-12-08 11:06:10 | Total Files: 253
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 788 | Radio & TV Segmenter — v3.12.69-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 790 | Radio & TV Segmenter — v3.12.70-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
 | `assembly/background_worker.py` | 301 | assembly/background_worker.py — Background QThread Worker... | `StoryBuilderExportWorker`, `ClipWaveformPeaksWorker`, `ClipAuditionRenderWorker`, `LoudnessProbeWorker` *(+1 more)* |
-| `assembly/canvas_widget.py` | 3769 | assembly/canvas_widget.py — Single-Document Word-Processo... | `StoryBuilderWorkspace`, `format_broadcast_runtime()` |
+| `assembly/canvas_widget.py` | 3779 | assembly/canvas_widget.py — Single-Document Word-Processo... | `StoryBuilderWorkspace`, `format_broadcast_runtime()` |
 | `assembly/clipboard.py` | 569 | assembly/clipboard.py — Dual-Format OS Clipboard & Smart ... | `build_clip_from_transcript_selection()`, `extract_clips_from_main_window()`, `extract_clip_from_main_window()`, `extract_full_transcript_clips()` *(+6 more)* |
 | `assembly/cut_pause_ops.py` | 414 | assembly/cut_pause_ops.py — Headless Soft-Cut & Long-Paus... | `count_soft_cuts()`, `capture_hidden_soft_cut_anchors()`, `reinterleave_hidden_soft_cuts()`, `soft_cut_clip_by_id()` *(+9 more)* |
 | `assembly/export_dialog.py` | 293 | assembly/export_dialog.py — Story Builder Export Dialog. | `StoryBuilderExportDialog` |
@@ -61,9 +61,9 @@
 | `diagnostic_wordpress_tests.py` | 109 | Diagnostic tests for WordPress PublishPress Author mappin... | `DiagnosticWordPressTestsMixin` |
 | `diagnostics/__init__.py` | 28 | Modular diagnostic test mixin components for the RTVS Tes... | - |
 | `diagnostics/assembly_model_clipboard_tests.py` | 1533 | Diagnostic tests for Milestone 4.1: Story Builder Model, ... | `_MockMimeData`, `_MockClipboard`, `_StubStatusBar`, `DiagnosticAssemblyModelClipboardTestsMixin` |
-| `diagnostics/audit_coverage_tests.py` | 908 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
+| `diagnostics/audit_coverage_tests.py` | 909 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
 | `diagnostics/batch_export_tests.py` | 558 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
-| `diagnostics/cloud_storage_tests.py` | 735 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
+| `diagnostics/cloud_storage_tests.py` | 736 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
 | `diagnostics/desktop_runtime_tests.py` | 443 | Desktop-runtime diagnostic tests requiring real PySide6, ... | `DiagnosticDesktopRuntimeTestsMixin` |
 | `diagnostics/editing_workflow_tests.py` | 590 | Fades, translation routing, speaker dialog flow, story bo... | `DiagnosticEditingWorkflowTestsMixin` |
 | `diagnostics/editor_guides_and_daw_tests.py` | 836 | Find-replace, user guides viewer, and REAPER DAW companio... | `DiagnosticEditorGuidesAndDawTestsMixin` |
@@ -74,7 +74,7 @@
 | `diagnostics/export_wordpress_upload.py` | 685 | WordPress multi-story upload, Gutenberg hygiene, and audi... | `DiagnosticExportWordPressUploadMixin` |
 | `diagnostics/reaper_sync_tests.py` | 518 | diagnostics/reaper_sync_tests.py — Scoped REAPER Editoria... | `DiagnosticReaperSyncTestsMixin` |
 | `diagnostics/story_builder_ergonomics_tests.py` | 327 | diagnostics/story_builder_ergonomics_tests.py — Headless ... | `_MemSettings`, `DiagnosticStoryBuilderErgonomicsTestsMixin` |
-| `diagnostics/system_runtime_tests.py` | 609 | System runtime, updater, theme, packaging, roadmap, and m... | `DiagnosticSystemRuntimeTestsMixin` |
+| `diagnostics/system_runtime_tests.py` | 610 | System runtime, updater, theme, packaging, roadmap, and m... | `DiagnosticSystemRuntimeTestsMixin` |
 | `diagnostics/voice_and_media_tests.py` | 595 | Voice profile matching, waveform peak cache, and playback... | `DiagnosticVoiceAndMediaTestsMixin` |
 | `diagnostics/youtube_import_cache_tests.py` | 383 | Diagnostic tests for YouTube Episode Import, yt-dlp runne... | `DiagnosticYouTubeImportCacheTestsMixin` |
 | `dialogs.py` | 440 | Radio & TV Story Segmenter — Audio Loudness Normalization... | `AudioLoudnessNormalizationDialog` |
@@ -109,7 +109,7 @@
 | `model_install_workers.py` | 286 | Radio & TV Segmenter — Model Download and Installation Ba... | `WhisperModelInstallWorker`, `DiarizationModelInstallWorker`, `PathRemovalWorker`, `get_diarization_model_dir()` *(+1 more)* |
 | `model_management.py` | 695 | Radio & TV Segmenter v1.1.1 — model management responsibi... | `_DummyTranslationWorker`, `ModelManagementMixin` |
 | `playback_controller.py` | 745 | Radio & TV Story Segmenter — Media Player Transport & Pla... | `PlaybackControllerMixin` |
-| `playback_preferences.py` | 828 | Radio & TV Story Segmenter — Playback Preferences & Appli... | `PlaybackPreferencesMixin` |
+| `playback_preferences.py` | 837 | Radio & TV Story Segmenter — Playback Preferences & Appli... | `PlaybackPreferencesMixin` |
 | `plugin_base.py` | 225 | Radio & TV Segmenter — Plugin Base Interfaces and Manifest. | `PluginManifest`, `BasePlugin`, `ExportDestination` |
 | `plugins/__init__.py` | 6 | Radio & TV Segmenter — Plugin Architecture Package. | - |
 | `plugins/base.py` | 6 | Radio & TV Segmenter — Plugin Base Interfaces and Manifes... | - |
@@ -126,10 +126,10 @@
 | `plugins/wordpress/__init__.py` | 6 | WordPress Publisher Plugin for Radio & TV Segmenter. | - |
 | `plugins/wordpress/authors.py` | 143 | Pure-Python helpers for WordPress user and PublishPress A... | `extract_checked_author_ids()`, `is_author_item_selected()`, `resolve_selected_author_names()`, `count_selected_authors()` *(+1 more)* |
 | `plugins/wordpress/castos.py` | 725 | Seriously Simple Podcasting (Castos) integration for Word... | `format_castos_duration()`, `build_castos_post_meta()`, `copy_podcast_meta()`, `fetch_castos_feeds()` *(+5 more)* |
-| `plugins/wordpress/client.py` | 2264 | WordPress Plugin — Client, Credential Storage, and Upload... | `WordPressClient`, `WordPressSettingsDialog`, `WordPressPreferencesPage`, `format_rich_text_to_html()` *(+6 more)* |
+| `plugins/wordpress/client.py` | 2317 | WordPress Plugin — Client, Credential Storage, and Upload... | `WordPressClient`, `WordPressSettingsDialog`, `WordPressPreferencesPage`, `format_rich_text_to_html()` *(+6 more)* |
 | `plugins/wordpress/episode_lookup.py` | 498 | Headless WordPress episode lookup, REST parsing, slug/dat... | `extract_slug_or_id_from_url()`, `clean_html_to_plain_excerpt()`, `build_story_slug()`, `normalize_wp_iso_date()` *(+3 more)* |
 | `plugins/wordpress/episode_updater.py` | 56 | Backward-compatible facade for WordPress Existing Episode... | - |
-| `plugins/wordpress/episode_updater_ui.py` | 716 | Qt UI panels and dialog for WordPress existing episode lo... | `LoadWordPressEpisodeDialog`, `sync_wp_audio_checkbox_label()`, `load_episode_updater_from_post()`, `apply_fetched_post_to_tab()` *(+2 more)* |
+| `plugins/wordpress/episode_updater_ui.py` | 728 | Qt UI panels and dialog for WordPress existing episode lo... | `LoadWordPressEpisodeDialog`, `sync_wp_audio_checkbox_label()`, `load_episode_updater_from_post()`, `apply_fetched_post_to_tab()` *(+2 more)* |
 | `plugins/wordpress/export_destination.py` | 947 | WordPress Export Destination for UnifiedExportDialog. | `WordPressExportDestination`, `WordPressPostMetadataDialog` |
 | `plugins/wordpress/plugin.py` | 105 | WordPress Publisher Plugin for Radio & TV Segmenter. | `Plugin` |
 | `plugins/wordpress/pub_date_picker.py` | 341 | Non-focus-stealing click-to-drop-down calendar & time pic... | `_PublicationDatePickerPopup`, `PublicationDateLineEdit` |
@@ -137,11 +137,11 @@
 | `plugins/wordpress/wp_metadata_ui.py` | 43 | UI helper for populating WordPress author, category, and ... | `apply_wp_metadata_lists()` |
 | `plugins/wordpress/wp_post_builder.py` | 477 | Post item builder, transcript slicing, and video frame ex... | `capture_video_frame()`, `get_primary_text_slice()`, `build_wp_post_items()`, `sync_featured_image_meta()` |
 | `plugins/wordpress/wp_publish_dialog.py` | 638 | WordPress single-story publish dialog with featured image... | `WordPressPublishDialog` |
-| `plugins/wordpress/wp_tab_widget.py` | 1076 | WordPress export tab configuration widget and preview con... | `WordPressExportTabWidget` |
+| `plugins/wordpress/wp_tab_widget.py` | 1079 | WordPress export tab configuration widget and preview con... | `WordPressExportTabWidget` |
 | `plugins/wordpress/wp_thumb_ui.py` | 414 | UI presentation controller for WordPress Featured Image c... | `ClickableThumbnailLabel`, `FeaturedImageLightboxDialog`, `set_preview_pixmap()`, `clear_preview_pixmap()` *(+4 more)* |
 | `plugins/wordpress/wp_thumbnail_defaults.py` | 445 | Headless YouTube-source featured image defaults, thumbnai... | `extract_youtube_id_headless()`, `get_youtube_thumbnail_cache_path()`, `get_youtube_source_info()`, `resolve_post_youtube_video_id()` *(+6 more)* |
 | `plugins/wordpress/wp_ui_builder.py` | 1013 | UI layout construction and widget setup for WordPressExpo... | `setup_wp_tab_ui()`, `show_wp_excluded_placeholder()`, `hide_wp_excluded_placeholder()`, `include_excluded_item_in_export()` *(+1 more)* |
-| `plugins/wordpress/wp_workers.py` | 359 | Background QThread worker for publishing individual WordP... | `WordPressPublishWorker`, `YouTubeThumbnailFetchWorker`, `WordPressMetadataWorker`, `WPVideoFrameCaptureWorker` *(+4 more)* |
+| `plugins/wordpress/wp_workers.py` | 362 | Background QThread worker for publishing individual WordP... | `WordPressPublishWorker`, `YouTubeThumbnailFetchWorker`, `WordPressMetadataWorker`, `WPVideoFrameCaptureWorker` *(+4 more)* |
 | `plugins/wordpress/youtube_embed.py` | 672 | YouTube Video Embed helpers, Gutenberg iframe generator, ... | `extract_youtube_video_id()`, `build_youtube_embed_block()`, `setup_wp_youtube_ui()`, `update_youtube_status_label()` *(+4 more)* |
 | `plugins/youtube/__init__.py` | 9 | YouTube Video Publisher Plugin for Radio & TV Segmenter. | - |
 | `plugins/youtube/export_destination.py` | 691 | YouTube Export Destination for UnifiedExportDialog with Z... | `YouTubeExportTabWidget`, `YouTubeExportDestination`, `capture_video_frame()` |
@@ -183,7 +183,7 @@
 | `scripts/layout_audit.py` | 562 | Responsive Layout, DPI Scaling & Text-Clipping Audit Engi... | `check_responsive_layout_static()`, `check_live_responsive_layout_e2e()`, `main()` |
 | `scripts/log_summary.py` | 150 | log_summary.py — Compact Error & Exception Extraction Engine | `is_project_frame()`, `extract_log_summary()`, `main()` |
 | `scripts/modular_audit.py` | 771 | scripts/modular_audit.py — AST Decomposition Suggester & ... | `ModuleStructure`, `DecompositionPlan`, `scan_repository()`, `print_audit_report()` *(+4 more)* |
-| `scripts/static_wiring_audits.py` | 722 | scripts/static_wiring_audits.py - High-signal AST static ... | `check_qsettings_key_parity()`, `check_worker_and_dialog_call_signatures()`, `check_mainwindow_getattr_contracts()`, `check_static_reliability_invariants()` *(+3 more)* |
+| `scripts/static_wiring_audits.py` | 799 | scripts/static_wiring_audits.py - High-signal AST static ... | `check_qsettings_key_parity()`, `check_worker_and_dialog_call_signatures()`, `check_mainwindow_getattr_contracts()`, `check_static_reliability_invariants()` *(+4 more)* |
 | `scripts/sync_embedded_guides.py` | 102 | Synchronize embedded_guides.py from docs/guides/*.md (Eng... | `build_embedded_guides_source()`, `main()` |
 | `sentence_boundaries.py` | 140 | Context-aware sentence-boundary and abbreviation detectio... | `is_ambiguous_abbreviation()`, `is_non_terminal_abbreviation()`, `is_sentence_end()` |
 | `shortcuts/__init__.py` | 26 | shortcuts package — Modular Keyboard Shortcuts Management... | - |
@@ -232,7 +232,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 934 | Radio & TV Segmenter v3.12.69-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 934 | Radio & TV Segmenter v3.12.70-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 599 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -245,7 +245,7 @@
 | `ui_window_helpers.py` | 232 | ui_window_helpers.py — Reusable Qt UI cursor and screen-s... | `clear_adaptive_cursor_cache()`, `get_adaptive_ibeam_cursor()`, `compute_inner_geometry_for_outer_rect()`, `measure_window_frame_margins()` *(+1 more)* |
 | `updater.py` | 80 | Update manager and GitHub release installer facade for Ra... | - |
 | `updater_core.py` | 821 | Headless GitHub release metadata, semantic versioning, ch... | `parse_version_tuple()`, `is_version_newer()`, `is_version_older()`, `format_byte_size()` *(+5 more)* |
-| `updater_dialog.py` | 848 | Qt UI dialog and main-window mixin for checking, download... | `CheckUpdateDialog`, `UpdaterMixin` |
+| `updater_dialog.py` | 849 | Qt UI dialog and main-window mixin for checking, download... | `CheckUpdateDialog`, `UpdaterMixin` |
 | `updater_workers.py` | 194 | Background QThread workers for GitHub release checking an... | `CheckUpdateWorker`, `DownloadUpdateWorker` |
 | `user_guide_dialog.py` | 970 | Radio & TV Story Segmenter — In-App User Guide & Document... | `ResponsiveTextBrowser`, `UserGuideDialog` |
 | `utils/__init__.py` | 36 | Utility modules for Radio & TV Story Segmenter. | - |
@@ -263,21 +263,21 @@
 
 ## Detailed Symbol Catalog
 
-### `RadioTVSegmenter.py` (788 lines)
-*Radio & TV Segmenter — v3.12.69-beta*
-- **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 165–643):
+### `RadioTVSegmenter.py` (790 lines)
+*Radio & TV Segmenter — v3.12.70-beta*
+- **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 167–645):
   *Main application window for Radio & TV Segmenter.*
-  - `__init__(self)` [L183-L396]
-  - `_setup_shortcuts_and_actions(self)` [L398-L464] — *Register customizable QShortcut and QAction objects on MainWindow.*
-  - `handle_external_open_request(self, file_path)` [L466-L491] — *Called when another instance attempts to open a project file in single-instance mode.*
-  - `load_persistent_settings(self)` [L493-L588] — *Loads all persistent user preferences from QSettings into MainWindow attributes.*
-  - `toggle_transcript_auto_scroll(self, checked)` [L590-L600] — *Toggle transcript auto-scrolling during playback and persist setting.*
-  - `changeEvent(self, event)` [L602-L609] — *Handle window state changes (e.g. maximize, restore, minimize) safely.*
-  - `dragEnterEvent(self, event)` [L611-L618]
-  - `dragMoveEvent(self, event)` [L620-L627]
-  - `dropEvent(self, event)` [L629-L643]
+  - `__init__(self)` [L185-L398]
+  - `_setup_shortcuts_and_actions(self)` [L400-L466] — *Register customizable QShortcut and QAction objects on MainWindow.*
+  - `handle_external_open_request(self, file_path)` [L468-L493] — *Called when another instance attempts to open a project file in single-instance mode.*
+  - `load_persistent_settings(self)` [L495-L590] — *Loads all persistent user preferences from QSettings into MainWindow attributes.*
+  - `toggle_transcript_auto_scroll(self, checked)` [L592-L602] — *Toggle transcript auto-scrolling during playback and persist setting.*
+  - `changeEvent(self, event)` [L604-L611] — *Handle window state changes (e.g. maximize, restore, minimize) safely.*
+  - `dragEnterEvent(self, event)` [L613-L620]
+  - `dragMoveEvent(self, event)` [L622-L629]
+  - `dropEvent(self, event)` [L631-L645]
 - **Functions**:
-  - `main()` [L646-L784]
+  - `main()` [L648-L786]
 
 ### `ai_job_guard.py` (122 lines)
 *ai_job_guard.py — Cross-process active AI job registry and contention warning.*
@@ -334,9 +334,9 @@
   - `cancel(self)` [L282-L283]
   - `run(self)` [L285-L301]
 
-### `assembly/canvas_widget.py` (3769 lines)
+### `assembly/canvas_widget.py` (3779 lines)
 *assembly/canvas_widget.py — Single-Document Word-Processor Story Builder Workspace.*
-- **class `StoryBuilderWorkspace(QWidget)`** (lines 153–3769):
+- **class `StoryBuilderWorkspace(QWidget)`** (lines 153–3779):
   *Single-document Word-processor Story Builder workspace inside MainWindow.*
   - `__init__(self, parent)` [L160-L233]
   - `_build_ui(self)` [L238-L715]
@@ -411,85 +411,85 @@
   - `_show_source_context_menu(self, pos)` [L1925-L1947]
   - `_open_source_ref(self, src)` [L1949-L1954]
   - `_remove_source_row(self, row)` [L1956-L1960]
-  - `prompt_relink_missing_media(self)` [L1962-L1987]
-  - `schedule_preview_render(self, delay_ms)` [L1992-L1998]
-  - `_cancel_active_render(self, *, wait_ms)` [L2000-L2017]
-  - `_start_preview_render(self)` [L2019-L2135]
-  - `_sync_narration_markers(self, offsets)` [L2137-L2147]
-  - `_on_toggle_source_times(self, checked)` [L2149-L2150]
-  - `_on_gutter_clip_clicked(self, _clip_id, preview_start)` [L2152-L2153]
-  - `_can_play_preview(self)` [L2155-L2158]
-  - `_active_playback_duration_sec(self)` [L2160-L2165]
-  - `_on_word_clicked(self, seek_sec)` [L2167-L2187]
-  - `_nudge_playhead(self, delta_sec)` [L2189-L2199]
-  - `_clear_timeline_selection(self)` [L2201-L2206]
-  - `_on_speed_changed(self, text)` [L2208-L2214]
-  - `_on_waveform_selection_changed(self, sel_s, sel_e)` [L2216-L2223]
-  - `_on_timeline_story_clicked(self, story_idx)` [L2225-L2235]
-  - `_on_timeline_delete_key(self)` [L2237-L2263]
-  - `split_clip_at_playhead(self, split_time_sec)` [L2265-L2285] — *Split the audio clip under the playhead (or `split_time_sec`) into two editable clips.*
-  - `delete_selected_timeline_clip(self, clip_id)` [L2287-L2321] — *Delete the currently selected clip from the timeline (with optional confirmation).*
-  - `restore_soft_cut(self, clip_id)` [L2323-L2329] — *Restore a single non-destructive soft-cut clip back into active playback.*
-  - `permanently_remove_soft_cut(self, clip_id)` [L2331-L2336] — *Permanently remove a single soft-cut clip from the project.*
-  - `trim_long_pause(self, clip_id, gap_start, gap_end)` [L2338-L2351] — *One-click trim an inline long inter-word pause down to the configured target duration.*
-  - `shorten_all_long_pauses(self)` [L2353-L2368] — *Batch-shorten all inter-word pauses above the configured threshold in one undoable step.*
-  - `heal_split_at(self, left_clip_id, right_clip_id)` [L2370-L2376] — *Non-destructively merge two contiguous same-source split clips back into one clip.*
-  - `_on_editor_silence_clips_committed(self, new_clips, description)` [L2378-L2383]
-  - `_prompt_custom_silence_duration(self, initial_sec, title)` [L2385-L2395]
-  - `insert_silence_at_timeline(self, insert_time_sec, duration_sec)` [L2397-L2410]
-  - `replace_timeline_selection_with_silence(self, sel_start, sel_end)` [L2412-L2428]
-  - `replace_timeline_clip_with_silence(self, clip_id)` [L2430-L2445]
-  - `resize_silence_clip_prompt(self, clip_id)` [L2447-L2470]
-  - `_show_timeline_context_menu(self, global_pos, click_time, clip_idx)` [L2472-L2605]
-  - `_cancel_loudness_probe_worker(self)` [L2610-L2634]
-  - `_cancel_room_tone_decode_worker(self)` [L2636-L2665]
-  - `_on_room_tone_decoded(self, spec_key, pcm)` [L2667-L2681]
-  - `_sync_audio_polish_to_player(self)` [L2683-L2729] — *Apply current project Room Tone PCM and Target LUFS gain map to live playback.*
-  - `capture_room_tone_from_timeline(self, anchor_sec)` [L2731-L2782] — *Capture a 0.2s–10.0s room-tone sample from the highlighted timeline range or playhead.*
-  - `set_room_tone_enabled(self, enabled)` [L2784-L2790]
-  - `clear_room_tone(self)` [L2792-L2799]
-  - `set_preview_loudness_enabled(self, enabled)` [L2801-L2808]
-  - `set_target_lufs(self, lufs)` [L2810-L2813]
-  - `prompt_custom_target_lufs(self)` [L2815-L2829]
-  - `measure_project_loudness(self, *, force)` [L2831-L2847]
-  - `_on_loudness_probe_finished(self, lufs_map)` [L2849-L2859]
-  - `_on_loudness_probe_failed(self, err)` [L2861-L2863]
-  - `_show_audio_polish_menu(self)` [L2865-L2919]
-  - `set_comments_panel_visible(self, visible)` [L2924-L2932]
-  - `_refresh_comments_panel(self)` [L2934-L2940]
-  - `add_comment_from_selection(self)` [L2942-L2969] — *Open Standard View's CommentEditorDialog to attach a range-anchored Producer Note.*
-  - `add_comment_to_clip(self, clip_id, comment_text, *, selected_text, start_char, end_char, author)` [L2971-L3011] — *Attach a range-anchored comment to the matching clip in one undoable step.*
-  - `_on_comment_card_clicked(self, start_sec, item_idx)` [L3013-L3020]
-  - `_edit_comment_by_panel_index(self, item_idx)` [L3022-L3056]
-  - `_delete_comment_by_panel_index(self, item_idx)` [L3058-L3079]
-  - `_build_colored_timeline_stories(self, clips, offsets)` [L3081-L3112]
-  - `_open_story_builder_preferences(self)` [L3114-L3117]
-  - `_apply_optimistic_timeline_update(self, new_clips, *, removed_range, zeroed_range, inserted_silence, edge_edit, zero_extend)` [L3119-L3231] — *Immediately update timeline blocks and splice local waveform peaks so edits feel instant.*
-  - `_on_cut_selection_btn_clicked(self)` [L3233-L3239]
-  - `_on_waveform_cut_selection(self, sel_start, sel_end)` [L3241-L3249]
-  - `_on_timeline_story_double_clicked(self, story_idx)` [L3251-L3260]
-  - `_cancel_edge_peaks_worker(self)` [L3262-L3273]
-  - `_on_edge_peaks_ready(self, token, peaks)` [L3275-L3294]
-  - `_on_timeline_edge_drag_started(self, clip_idx, edge_side)` [L3296-L3371]
-  - `_on_timeline_edge_trimmed(self, clip_idx, edge_side, delta_sec)` [L3373-L3431]
-  - `play_active_clip(self)` [L3433-L3449]
-  - `play_around_edit(self, anchor_sec)` [L3451-L3480] — *Audition ~1.75s before and after the current edit boundary or playhead (`Shift+Space`).*
-  - `open_trim_dialog(self)` [L3482-L3512]
-  - `_on_preview_render_finished(self, token, wav_path, offsets, peaks)` [L3514-L3606]
-  - `_on_preview_media_status_changed(self, status)` [L3608-L3626]
-  - `_on_preview_render_failed(self, token, error_msg)` [L3628-L3632]
-  - `toggle_preview_playback(self)` [L3634-L3664]
-  - `pause_preview_playback(self)` [L3666-L3671]
-  - `seek_preview_relative(self, delta_sec)` [L3673-L3682]
-  - `stop_preview_playback(self)` [L3684-L3686]
-  - `_on_stream_fallback_requested(self, reason)` [L3688-L3693]
-  - `_on_stream_state_changed(self, is_playing)` [L3695-L3699]
-  - `_on_stream_duration_changed(self, duration_ms)` [L3701-L3708]
-  - `_on_stream_position_changed(self, position_ms)` [L3710-L3713]
-  - `_on_preview_state_changed(self, state)` [L3715-L3723]
-  - `_on_preview_duration_changed(self, duration_ms)` [L3725-L3732]
-  - `_on_preview_position_changed(self, position_ms)` [L3734-L3744]
-  - `_sync_ui_to_playback_position(self, position_ms, duration_ms)` [L3746-L3769]
+  - `prompt_relink_missing_media(self)` [L1962-L1997]
+  - `schedule_preview_render(self, delay_ms)` [L2002-L2008]
+  - `_cancel_active_render(self, *, wait_ms)` [L2010-L2027]
+  - `_start_preview_render(self)` [L2029-L2145]
+  - `_sync_narration_markers(self, offsets)` [L2147-L2157]
+  - `_on_toggle_source_times(self, checked)` [L2159-L2160]
+  - `_on_gutter_clip_clicked(self, _clip_id, preview_start)` [L2162-L2163]
+  - `_can_play_preview(self)` [L2165-L2168]
+  - `_active_playback_duration_sec(self)` [L2170-L2175]
+  - `_on_word_clicked(self, seek_sec)` [L2177-L2197]
+  - `_nudge_playhead(self, delta_sec)` [L2199-L2209]
+  - `_clear_timeline_selection(self)` [L2211-L2216]
+  - `_on_speed_changed(self, text)` [L2218-L2224]
+  - `_on_waveform_selection_changed(self, sel_s, sel_e)` [L2226-L2233]
+  - `_on_timeline_story_clicked(self, story_idx)` [L2235-L2245]
+  - `_on_timeline_delete_key(self)` [L2247-L2273]
+  - `split_clip_at_playhead(self, split_time_sec)` [L2275-L2295] — *Split the audio clip under the playhead (or `split_time_sec`) into two editable clips.*
+  - `delete_selected_timeline_clip(self, clip_id)` [L2297-L2331] — *Delete the currently selected clip from the timeline (with optional confirmation).*
+  - `restore_soft_cut(self, clip_id)` [L2333-L2339] — *Restore a single non-destructive soft-cut clip back into active playback.*
+  - `permanently_remove_soft_cut(self, clip_id)` [L2341-L2346] — *Permanently remove a single soft-cut clip from the project.*
+  - `trim_long_pause(self, clip_id, gap_start, gap_end)` [L2348-L2361] — *One-click trim an inline long inter-word pause down to the configured target duration.*
+  - `shorten_all_long_pauses(self)` [L2363-L2378] — *Batch-shorten all inter-word pauses above the configured threshold in one undoable step.*
+  - `heal_split_at(self, left_clip_id, right_clip_id)` [L2380-L2386] — *Non-destructively merge two contiguous same-source split clips back into one clip.*
+  - `_on_editor_silence_clips_committed(self, new_clips, description)` [L2388-L2393]
+  - `_prompt_custom_silence_duration(self, initial_sec, title)` [L2395-L2405]
+  - `insert_silence_at_timeline(self, insert_time_sec, duration_sec)` [L2407-L2420]
+  - `replace_timeline_selection_with_silence(self, sel_start, sel_end)` [L2422-L2438]
+  - `replace_timeline_clip_with_silence(self, clip_id)` [L2440-L2455]
+  - `resize_silence_clip_prompt(self, clip_id)` [L2457-L2480]
+  - `_show_timeline_context_menu(self, global_pos, click_time, clip_idx)` [L2482-L2615]
+  - `_cancel_loudness_probe_worker(self)` [L2620-L2644]
+  - `_cancel_room_tone_decode_worker(self)` [L2646-L2675]
+  - `_on_room_tone_decoded(self, spec_key, pcm)` [L2677-L2691]
+  - `_sync_audio_polish_to_player(self)` [L2693-L2739] — *Apply current project Room Tone PCM and Target LUFS gain map to live playback.*
+  - `capture_room_tone_from_timeline(self, anchor_sec)` [L2741-L2792] — *Capture a 0.2s–10.0s room-tone sample from the highlighted timeline range or playhead.*
+  - `set_room_tone_enabled(self, enabled)` [L2794-L2800]
+  - `clear_room_tone(self)` [L2802-L2809]
+  - `set_preview_loudness_enabled(self, enabled)` [L2811-L2818]
+  - `set_target_lufs(self, lufs)` [L2820-L2823]
+  - `prompt_custom_target_lufs(self)` [L2825-L2839]
+  - `measure_project_loudness(self, *, force)` [L2841-L2857]
+  - `_on_loudness_probe_finished(self, lufs_map)` [L2859-L2869]
+  - `_on_loudness_probe_failed(self, err)` [L2871-L2873]
+  - `_show_audio_polish_menu(self)` [L2875-L2929]
+  - `set_comments_panel_visible(self, visible)` [L2934-L2942]
+  - `_refresh_comments_panel(self)` [L2944-L2950]
+  - `add_comment_from_selection(self)` [L2952-L2979] — *Open Standard View's CommentEditorDialog to attach a range-anchored Producer Note.*
+  - `add_comment_to_clip(self, clip_id, comment_text, *, selected_text, start_char, end_char, author)` [L2981-L3021] — *Attach a range-anchored comment to the matching clip in one undoable step.*
+  - `_on_comment_card_clicked(self, start_sec, item_idx)` [L3023-L3030]
+  - `_edit_comment_by_panel_index(self, item_idx)` [L3032-L3066]
+  - `_delete_comment_by_panel_index(self, item_idx)` [L3068-L3089]
+  - `_build_colored_timeline_stories(self, clips, offsets)` [L3091-L3122]
+  - `_open_story_builder_preferences(self)` [L3124-L3127]
+  - `_apply_optimistic_timeline_update(self, new_clips, *, removed_range, zeroed_range, inserted_silence, edge_edit, zero_extend)` [L3129-L3241] — *Immediately update timeline blocks and splice local waveform peaks so edits feel instant.*
+  - `_on_cut_selection_btn_clicked(self)` [L3243-L3249]
+  - `_on_waveform_cut_selection(self, sel_start, sel_end)` [L3251-L3259]
+  - `_on_timeline_story_double_clicked(self, story_idx)` [L3261-L3270]
+  - `_cancel_edge_peaks_worker(self)` [L3272-L3283]
+  - `_on_edge_peaks_ready(self, token, peaks)` [L3285-L3304]
+  - `_on_timeline_edge_drag_started(self, clip_idx, edge_side)` [L3306-L3381]
+  - `_on_timeline_edge_trimmed(self, clip_idx, edge_side, delta_sec)` [L3383-L3441]
+  - `play_active_clip(self)` [L3443-L3459]
+  - `play_around_edit(self, anchor_sec)` [L3461-L3490] — *Audition ~1.75s before and after the current edit boundary or playhead (`Shift+Space`).*
+  - `open_trim_dialog(self)` [L3492-L3522]
+  - `_on_preview_render_finished(self, token, wav_path, offsets, peaks)` [L3524-L3616]
+  - `_on_preview_media_status_changed(self, status)` [L3618-L3636]
+  - `_on_preview_render_failed(self, token, error_msg)` [L3638-L3642]
+  - `toggle_preview_playback(self)` [L3644-L3674]
+  - `pause_preview_playback(self)` [L3676-L3681]
+  - `seek_preview_relative(self, delta_sec)` [L3683-L3692]
+  - `stop_preview_playback(self)` [L3694-L3696]
+  - `_on_stream_fallback_requested(self, reason)` [L3698-L3703]
+  - `_on_stream_state_changed(self, is_playing)` [L3705-L3709]
+  - `_on_stream_duration_changed(self, duration_ms)` [L3711-L3718]
+  - `_on_stream_position_changed(self, position_ms)` [L3720-L3723]
+  - `_on_preview_state_changed(self, state)` [L3725-L3733]
+  - `_on_preview_duration_changed(self, duration_ms)` [L3735-L3742]
+  - `_on_preview_position_changed(self, position_ms)` [L3744-L3754]
+  - `_sync_ui_to_playback_position(self, position_ms, duration_ms)` [L3756-L3779]
 - **Functions**:
   - `format_broadcast_runtime(seconds)` [L142-L150] — *Format duration in seconds as MM:SS.d or HH:MM:SS.d.*
 
@@ -1384,7 +1384,7 @@
   *Validates Milestone 4.1 headless model, clipboard, and .rtvs serialization.*
   - `_test_story_builder_model_dual_format_clipboard_and_rtvs_serialization(self, item)` [L56-L1533]
 
-### `diagnostics/audit_coverage_tests.py` (908 lines)
+### `diagnostics/audit_coverage_tests.py` (909 lines)
 *Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.*
 - **class `_InMemorySettingsStore`** (lines 12–38):
   *Minimal QSettings-compatible in-memory store for headless Preferences reset verification.*
@@ -1393,12 +1393,12 @@
   - `setValue(self, key, val)` [L31-L32]
   - `contains(self, key)` [L34-L35]
   - `remove(self, key)` [L37-L38]
-- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–903):
+- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–904):
   *Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.*
   - `_test_preferences_reset_and_static_wiring_contracts(self, item)` [L44-L116] — *Verify Tier 1 QSettings/worker static audits and PreferencesResetMixin scoped category resets.*
   - `_test_ai_benchmark_engine_and_hardware_estimation_models(self, item)` [L118-L164] — *Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models.*
   - `_test_worker_constructors_and_dialog_launcher_contracts(self, item)` [L166-L247] — *Verify previously-untested QThread worker constructors and dialog launcher module imports cleanly.*
-  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L903] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
+  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L904] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
 
 ### `diagnostics/batch_export_tests.py` (558 lines)
 *Batch processing, drag-and-drop ingestion, PDF, and DAW export structure tests.*
@@ -1409,14 +1409,14 @@
   - `_test_pdf_transcript_export_and_bold_speaker_labels(self, item)` [L460-L515]
   - `_test_exporter_structure_invariant_tests(self, item)` [L517-L558]
 
-### `diagnostics/cloud_storage_tests.py` (735 lines)
+### `diagnostics/cloud_storage_tests.py` (736 lines)
 *Plugin interface, project persistence, cache management, YouTube & backup diagnostic tests.*
-- **class `DiagnosticCloudStorageTestsMixin`** (lines 15–735):
-  - `_test_plugin_interface_sandbox_testing(self, item)` [L16-L234]
-  - `_test_project_file_integrity_and_portable_path_resolution(self, item)` [L236-L340]
-  - `_test_temporary_cache_management_and_storage_inspection(self, item)` [L342-L545] — *Validates cache usage stats calculation, preview categorization, and cache purging.*
-  - `_test_youtube_data_api_and_direct_video_upload_engine(self, item)` [L547-L622] — *Validates YouTube Zero-Auth manual export packaging (MP4, thumbnail, SRT, metadata .txt with chapters & speakers).*
-  - `_test_comprehensive_local_and_cloud_backup_and_restore_engine(self, item)` [L624-L735] — *Validates state serialization, SHA-256 verification, local backup roundtrip, and cloud payload integrity.*
+- **class `DiagnosticCloudStorageTestsMixin`** (lines 15–736):
+  - `_test_plugin_interface_sandbox_testing(self, item)` [L16-L235]
+  - `_test_project_file_integrity_and_portable_path_resolution(self, item)` [L237-L341]
+  - `_test_temporary_cache_management_and_storage_inspection(self, item)` [L343-L546] — *Validates cache usage stats calculation, preview categorization, and cache purging.*
+  - `_test_youtube_data_api_and_direct_video_upload_engine(self, item)` [L548-L623] — *Validates YouTube Zero-Auth manual export packaging (MP4, thumbnail, SRT, metadata .txt with chapters & speakers).*
+  - `_test_comprehensive_local_and_cloud_backup_and_restore_engine(self, item)` [L625-L736] — *Validates state serialization, SHA-256 verification, local backup roundtrip, and cloud payload integrity.*
 
 ### `diagnostics/desktop_runtime_tests.py` (443 lines)
 *Desktop-runtime diagnostic tests requiring real PySide6, QThread, and FFmpeg.*
@@ -1504,18 +1504,18 @@
   *Headless diagnostics for Story Builder Milestone 4.10 Script Editor Ergonomics.*
   - `_test_story_builder_script_editor_ergonomics(self, item)` [L32-L326]
 
-### `diagnostics/system_runtime_tests.py` (609 lines)
+### `diagnostics/system_runtime_tests.py` (610 lines)
 *System runtime, updater, theme, packaging, roadmap, and modularity diagnostic tests.*
-- **class `DiagnosticSystemRuntimeTestsMixin`** (lines 14–609):
-  - `_test_windows_detached_update_helper_architecture(self, item)` [L15-L261] — *Validates update helper architecture: helper script generation, exit polling, and logging.*
-  - `_test_multiprocessing_freeze_support_and_spawn_intercept(self, item)` [L263-L284] — *Validates that frozen process spawn intercepts -c invocations from resource_tracker and multiprocessing.*
-  - `_resolve_worker_cmd(self)` [L286-L300] — *Resolves the executable and arguments to launch the AI background worker.*
-  - `_test_ai_worker_subprocess_execution_and_ipc_handshake(self, item)` [L302-L368] — *Spawns the AI worker binary in an isolated subprocess, verifying IPC hello handshake and self-test.*
-  - `_test_frozen_subprocess_multiprocessing_spawn_protocol(self, item)` [L370-L408] — *Spawns the AI worker executable with Python -c to verify multiprocessing resource tracker interception.*
-  - `_test_option_c_muted_silver_fog_light_theme_and_dark_mode_clipboard_formatting(self, item)` [L410-L463] — *Validates Option C muted low-contrast silver/fog palette and dark-mode clipboard rich styling.*
-  - `_test_windows_ci_build_and_packaging_optimization_invariants(self, item)` [L465-L497] — *Validates Inno Setup compression parameters, Stage 3 PyInstaller optimizations, and CI settings.*
-  - `_test_roadmap_n_1_sliding_window_and_status_integrity(self, item)` [L499-L518] — *Validates roadmap.txt N-1 sliding window retention, status indicator syntax, and version sync.*
-  - `_test_source_file_modularity_and_1000_line_budget_invariant(self, item)` [L520-L609] — *Validates that recently decomposed modules adhere to the 1,000-line modular budget,*
+- **class `DiagnosticSystemRuntimeTestsMixin`** (lines 14–610):
+  - `_test_windows_detached_update_helper_architecture(self, item)` [L15-L262] — *Validates update helper architecture: helper script generation, exit polling, and logging.*
+  - `_test_multiprocessing_freeze_support_and_spawn_intercept(self, item)` [L264-L285] — *Validates that frozen process spawn intercepts -c invocations from resource_tracker and multiprocessing.*
+  - `_resolve_worker_cmd(self)` [L287-L301] — *Resolves the executable and arguments to launch the AI background worker.*
+  - `_test_ai_worker_subprocess_execution_and_ipc_handshake(self, item)` [L303-L369] — *Spawns the AI worker binary in an isolated subprocess, verifying IPC hello handshake and self-test.*
+  - `_test_frozen_subprocess_multiprocessing_spawn_protocol(self, item)` [L371-L409] — *Spawns the AI worker executable with Python -c to verify multiprocessing resource tracker interception.*
+  - `_test_option_c_muted_silver_fog_light_theme_and_dark_mode_clipboard_formatting(self, item)` [L411-L464] — *Validates Option C muted low-contrast silver/fog palette and dark-mode clipboard rich styling.*
+  - `_test_windows_ci_build_and_packaging_optimization_invariants(self, item)` [L466-L498] — *Validates Inno Setup compression parameters, Stage 3 PyInstaller optimizations, and CI settings.*
+  - `_test_roadmap_n_1_sliding_window_and_status_integrity(self, item)` [L500-L519] — *Validates roadmap.txt N-1 sliding window retention, status indicator syntax, and version sync.*
+  - `_test_source_file_modularity_and_1000_line_budget_invariant(self, item)` [L521-L610] — *Validates that recently decomposed modules adhere to the 1,000-line modular budget,*
 
 ### `diagnostics/voice_and_media_tests.py` (595 lines)
 *Voice profile matching, waveform peak cache, and playback rate diagnostic tests.*
@@ -2115,37 +2115,37 @@
   - `_on_fade_timer_tick(self)` [L737-L739]
   - `audio_duration_changed(self, duration)` [L741-L745]
 
-### `playback_preferences.py` (828 lines)
+### `playback_preferences.py` (837 lines)
 *Radio & TV Story Segmenter — Playback Preferences & Application Facade.*
 - **Public Exports (`__all__`)**: PlaybackPreferencesMixin, RestoreSelectedSettingsDialog, ThemePreferencesMixin, PlaybackControllerMixin, PreferencesDialogMixin, PreferencesResetMixin, ProjectStateMixin
-- **class `PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, PreferencesDialogMixin, ProjectStateMixin)`** (lines 52–828):
+- **class `PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, PreferencesDialogMixin, ProjectStateMixin)`** (lines 52–837):
   *Aggregates all playback, preferences, styling, and application lifecycle mixins.*
   - `_install_diagnostic_logging(self)` [L55-L182] — *Install startup-safe diagnostics that never depend on the GUI widgets.*
   - `export_activity_log(self)` [L184-L217] — *Export session activity log entries to a timestamped plain-text file.*
-  - `log_activity(self, action_text, mark_dirty)` [L219-L257]
-  - `handle_activity_click(self, item)` [L259-L262]
-  - `restore_snapshot(self, index)` [L264-L303]
-  - `clear_activity_log(self)` [L305-L308]
-  - `_find_all_transcript_matches(self, query)` [L310-L328]
-  - `_on_transcript_search_text_changed(self, text)` [L330-L371] — *Update auto-highlights and match count badge in real time as search query changes.*
-  - `_sync_search_match_ui(self, scroll_to_match)` [L373-L412]
-  - `trigger_find_next(self)` [L414-L444] — *Find Next shortcut (Ctrl+G) handler: advances to next search match in transcript.*
-  - `trigger_find_prev(self)` [L446-L476] — *Find Previous shortcut (Ctrl+Shift+G) handler: retreats to previous search match in transcript.*
-  - `open_diagnostic_log_folder(self)` [L478-L493]
-  - `open_user_documentation(self, guide_id)` [L495-L514] — *Display the in-app User Guides & Documentation dialog.*
-  - `show_about_dialog(self)` [L516-L555]
-  - `check_for_updates(self, interactive)` [L557-L568] — *Open the Check for Updates dialog to query GitHub releases and install updates.*
-  - `trigger_silent_update_check(self)` [L570-L597] — *Perform a background update check without showing UI unless an update is found.*
-  - `apply_audio_output_device(self, device_name, volume)` [L599-L623] — *Apply selected audio output device and volume to the active player.*
-  - `show_licenses_dialog(self)` [L625-L664]
-  - `on_expected_speakers_changed(self, value)` [L666-L677] — *Kept as a public hook in case a future toolbar control adjusts the expected-speakers hint directly.*
-  - `on_diarization_sensitivity_changed(self, value)` [L679-L690] — *Public hook for adjusting speaker separation sensitivity.*
-  - `update_auto_save_timer(self)` [L692-L696]
-  - `prompt_set_whisper_model(self)` [L698-L701]
-  - `prompt_set_skip_seconds(self)` [L703-L717]
-  - `prompt_set_auto_detect_thresholds(self)` [L719-L786]
-  - `prompt_set_auto_save(self)` [L788-L806]
-  - `trigger_auto_save(self)` [L808-L828]
+  - `log_activity(self, action_text, mark_dirty)` [L219-L266]
+  - `handle_activity_click(self, item)` [L268-L271]
+  - `restore_snapshot(self, index)` [L273-L312]
+  - `clear_activity_log(self)` [L314-L317]
+  - `_find_all_transcript_matches(self, query)` [L319-L337]
+  - `_on_transcript_search_text_changed(self, text)` [L339-L380] — *Update auto-highlights and match count badge in real time as search query changes.*
+  - `_sync_search_match_ui(self, scroll_to_match)` [L382-L421]
+  - `trigger_find_next(self)` [L423-L453] — *Find Next shortcut (Ctrl+G) handler: advances to next search match in transcript.*
+  - `trigger_find_prev(self)` [L455-L485] — *Find Previous shortcut (Ctrl+Shift+G) handler: retreats to previous search match in transcript.*
+  - `open_diagnostic_log_folder(self)` [L487-L502]
+  - `open_user_documentation(self, guide_id)` [L504-L523] — *Display the in-app User Guides & Documentation dialog.*
+  - `show_about_dialog(self)` [L525-L564]
+  - `check_for_updates(self, interactive)` [L566-L577] — *Open the Check for Updates dialog to query GitHub releases and install updates.*
+  - `trigger_silent_update_check(self)` [L579-L606] — *Perform a background update check without showing UI unless an update is found.*
+  - `apply_audio_output_device(self, device_name, volume)` [L608-L632] — *Apply selected audio output device and volume to the active player.*
+  - `show_licenses_dialog(self)` [L634-L673]
+  - `on_expected_speakers_changed(self, value)` [L675-L686] — *Kept as a public hook in case a future toolbar control adjusts the expected-speakers hint directly.*
+  - `on_diarization_sensitivity_changed(self, value)` [L688-L699] — *Public hook for adjusting speaker separation sensitivity.*
+  - `update_auto_save_timer(self)` [L701-L705]
+  - `prompt_set_whisper_model(self)` [L707-L710]
+  - `prompt_set_skip_seconds(self)` [L712-L726]
+  - `prompt_set_auto_detect_thresholds(self)` [L728-L795]
+  - `prompt_set_auto_save(self)` [L797-L815]
+  - `trigger_auto_save(self)` [L817-L837]
 
 ### `plugin_base.py` (225 lines)
 *Radio & TV Segmenter — Plugin Base Interfaces and Manifest.*
@@ -2391,58 +2391,62 @@
   - `sync_castos_to_post(tab_widget, post)` [L549-L612] — *Extract Castos UI state and write into post dictionary.*
   - `load_castos_from_post(tab_widget, post)` [L615-L691] — *Set Castos UI controls from post dictionary.*
 
-### `plugins/wordpress/client.py` (2264 lines)
+### `plugins/wordpress/client.py` (2317 lines)
 *WordPress Plugin — Client, Credential Storage, and Upload Engine.*
-- **class `WordPressClient`** (lines 342–1022):
+- **class `WordPressClient`** (lines 343–1023):
   *Client for WordPress REST API using Application Passwords.*
-  - `__init__(self, site_url, username, password)` [L345-L357]
-  - `is_configured(self)` [L359-L366] — *Return True if site_url, username, and password are all non-empty and non-placeholder.*
-  - `_get_auth(self)` [L368-L369]
-  - `_ensure_canonical_base(self)` [L371-L375] — *Lazily run canonical base discovery once on the first network call (never in __init__).*
-  - `_discover_canonical_base(self)` [L377-L390] — *Pre-detect canonical site URL and REST base to prevent redirect failures.*
-  - `_is_safe_redirect(self, current_url, next_url)` [L392-L401] — *Verify redirect does not cross domains or downgrade from HTTPS to HTTP.*
-  - `_get_request(self, url, params, headers, timeout)` [L403-L435] — *Issue an HTTP GET with manual redirect protection and authentication.*
-  - `_post_request(self, url, json_data, headers, timeout)` [L437-L465] — *Issue an HTTP POST with manual redirect protection to keep POST method & Auth header.*
-  - `_post_multipart(self, url, path, upload_filename, mime_type, timeout)` [L467-L493] — *Issue a multipart file POST with manual redirect protection.*
-  - `test_connection(self)` [L495-L519] — *Test credentials against /wp/v2/users/me or /wp/v2/posts.*
-  - `get_categories(self)` [L521-L537] — *Fetch post categories from WordPress.*
-  - `get_authors(self)` [L539-L636] — *Fetch PublishPress Authors profiles, including guest authors without users.*
-  - `upload_media(self, file_path, filename, caption, alt_text)` [L638-L710] — *Upload media using WordPress's standard multipart API, with raw fallback.*
-  - `update_media_metadata(self, media_id, caption, alt_text)` [L712-L742] — *Update caption and alt_text fields on an existing WordPress Media Library attachment.*
-  - `get_podcast_feeds(self)` [L744-L747] — *Fetch Seriously Simple Podcasting feeds/series or return default feed.*
-  - `create_post(self, title, content, excerpt, status, category_ids, author_ids, author_term_ids, featured_media_id, meta, podcast_series, date, slug)` [L749-L927] — *Create a post in WordPress.*
-  - `update_post(self, post_id, content, title, excerpt, status, category_ids, featured_media_id, meta, podcast_series, author_ids, author_term_ids, date, slug)` [L929-L1022] — *Update an existing post in WordPress.*
-- **class `WordPressSettingsDialog(QDialog)`** (lines 1025–1286):
+  - `__init__(self, site_url, username, password)` [L346-L358]
+  - `is_configured(self)` [L360-L367] — *Return True if site_url, username, and password are all non-empty and non-placeholder.*
+  - `_get_auth(self)` [L369-L370]
+  - `_ensure_canonical_base(self)` [L372-L376] — *Lazily run canonical base discovery once on the first network call (never in __init__).*
+  - `_discover_canonical_base(self)` [L378-L391] — *Pre-detect canonical site URL and REST base to prevent redirect failures.*
+  - `_is_safe_redirect(self, current_url, next_url)` [L393-L402] — *Verify redirect does not cross domains or downgrade from HTTPS to HTTP.*
+  - `_get_request(self, url, params, headers, timeout)` [L404-L436] — *Issue an HTTP GET with manual redirect protection and authentication.*
+  - `_post_request(self, url, json_data, headers, timeout)` [L438-L466] — *Issue an HTTP POST with manual redirect protection to keep POST method & Auth header.*
+  - `_post_multipart(self, url, path, upload_filename, mime_type, timeout)` [L468-L494] — *Issue a multipart file POST with manual redirect protection.*
+  - `test_connection(self)` [L496-L520] — *Test credentials against /wp/v2/users/me or /wp/v2/posts.*
+  - `get_categories(self)` [L522-L538] — *Fetch post categories from WordPress.*
+  - `get_authors(self)` [L540-L637] — *Fetch PublishPress Authors profiles, including guest authors without users.*
+  - `upload_media(self, file_path, filename, caption, alt_text)` [L639-L711] — *Upload media using WordPress's standard multipart API, with raw fallback.*
+  - `update_media_metadata(self, media_id, caption, alt_text)` [L713-L743] — *Update caption and alt_text fields on an existing WordPress Media Library attachment.*
+  - `get_podcast_feeds(self)` [L745-L748] — *Fetch Seriously Simple Podcasting feeds/series or return default feed.*
+  - `create_post(self, title, content, excerpt, status, category_ids, author_ids, author_term_ids, featured_media_id, meta, podcast_series, date, slug)` [L750-L928] — *Create a post in WordPress.*
+  - `update_post(self, post_id, content, title, excerpt, status, category_ids, featured_media_id, meta, podcast_series, author_ids, author_term_ids, date, slug)` [L930-L1023] — *Update an existing post in WordPress.*
+- **class `WordPressSettingsDialog(QDialog)`** (lines 1026–1311):
   *Dialog for entering and testing WordPress site credentials.*
-  - `__init__(self, parent)` [L1028-L1180]
-  - `_test_connection(self)` [L1182-L1212]
-  - `_on_test_connection_done(self, ok, msg)` [L1214-L1225]
-  - `_cleanup_workers(self)` [L1227-L1241]
-  - `accept(self)` [L1243-L1245]
-  - `reject(self)` [L1247-L1249]
-  - `closeEvent(self, event)` [L1251-L1253]
-  - `_save_settings(self)` [L1255-L1286]
-- **class `WordPressPreferencesPage(QWidget)`** (lines 1300–1520):
+  - `__init__(self, parent)` [L1029-L1181]
+  - `_test_connection(self)` [L1183-L1213]
+  - `_on_test_connection_done(self, ok, msg)` [L1215-L1226]
+  - `_cleanup_workers(self)` [L1228-L1244]
+  - `closeEvent(self, event)` [L1246-L1248]
+  - `_cleanup_workers(self)` [L1250-L1266]
+  - `accept(self)` [L1268-L1270]
+  - `reject(self)` [L1272-L1274]
+  - `closeEvent(self, event)` [L1276-L1278]
+  - `_save_settings(self)` [L1280-L1311]
+- **class `WordPressPreferencesPage(QWidget)`** (lines 1328–1570):
   *Preferences page widget for WordPress integration inside the application Preferences dialog.*
-  - `__init__(self, parent, app)` [L1303-L1307]
-  - `setup_ui(self)` [L1309-L1444]
-  - `_test_connection(self)` [L1446-L1472]
-  - `_on_test_connection_done(self, ok, msg)` [L1474-L1485]
-  - `save_preferences(self, dialog)` [L1487-L1520]
+  - `__init__(self, parent, app)` [L1331-L1335]
+  - `setup_ui(self)` [L1337-L1472]
+  - `_test_connection(self)` [L1474-L1500]
+  - `_on_test_connection_done(self, ok, msg)` [L1502-L1513]
+  - `_cleanup_workers(self)` [L1515-L1531]
+  - `closeEvent(self, event)` [L1533-L1535]
+  - `save_preferences(self, dialog)` [L1537-L1570]
 - **Functions**:
-  - `_get_keyring()` [L49-L55] — *Safely return keyring module if available.*
-  - `_get_wp_fallback_cipher()` [L58-L72] — *Best-effort symmetric cipher bound to this machine, used only for*
-  - `_get_wp_password(username)` [L75-L100] — *Retrieve the stored WordPress application password.*
-  - `_set_wp_password(username, password)` [L103-L137] — *Store the WordPress application password securely.*
-  - `format_rich_text_to_html(text, auto_link_urls, main_window)` [L140-L240] — *Format rich text, Markdown hyperlinks, and URLs into safe HTML for WordPress posts.*
-  - `format_parent_episode_notice(episode_title, episode_url, template)` [L243-L276] — *Format the parent episode notice block to inject into a story post.*
-  - `build_episode_stories_toc(stories)` [L279-L314] — *Build a Gutenberg Table of Contents block listing all stories in the episode.*
-  - `generate_wp_excerpt(text, max_words)` [L317-L327] — *Generate a clean WordPress-style post excerpt from text (standard 55 words).*
-  - `is_wp_auth_error(err)` [L330-L339] — *Check if an error string or exception indicates an authentication or credential failure.*
-  - `get_wp_client()` [L1289-L1297] — *Instantiate WordPressClient from stored settings if configured.*
-  - `_group_segments_into_paragraphs(segments, min_words)` [L1523-L1585] — *Group consecutive segments with same speaker into natural paragraph blocks.*
-  - `_build_audio_fade_filter(duration, fade_in, fade_out, fade_curve)` [L1588-L1616] — *Construct FFmpeg afade audio filter chain for story clips.*
-  - `execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement)` [L1619-L2264] — *Extract media clip, upload to WordPress media library, and create or update a post.*
+  - `_get_keyring()` [L50-L56] — *Safely return keyring module if available.*
+  - `_get_wp_fallback_cipher()` [L59-L73] — *Best-effort symmetric cipher bound to this machine, used only for*
+  - `_get_wp_password(username)` [L76-L101] — *Retrieve the stored WordPress application password.*
+  - `_set_wp_password(username, password)` [L104-L138] — *Store the WordPress application password securely.*
+  - `format_rich_text_to_html(text, auto_link_urls, main_window)` [L141-L241] — *Format rich text, Markdown hyperlinks, and URLs into safe HTML for WordPress posts.*
+  - `format_parent_episode_notice(episode_title, episode_url, template)` [L244-L277] — *Format the parent episode notice block to inject into a story post.*
+  - `build_episode_stories_toc(stories)` [L280-L315] — *Build a Gutenberg Table of Contents block listing all stories in the episode.*
+  - `generate_wp_excerpt(text, max_words)` [L318-L328] — *Generate a clean WordPress-style post excerpt from text (standard 55 words).*
+  - `is_wp_auth_error(err)` [L331-L340] — *Check if an error string or exception indicates an authentication or credential failure.*
+  - `get_wp_client()` [L1317-L1325] — *Instantiate WordPressClient from stored settings if configured.*
+  - `_group_segments_into_paragraphs(segments, min_words)` [L1573-L1635] — *Group consecutive segments with same speaker into natural paragraph blocks.*
+  - `_build_audio_fade_filter(duration, fade_in, fade_out, fade_curve)` [L1638-L1666] — *Construct FFmpeg afade audio filter chain for story clips.*
+  - `execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement)` [L1669-L2317] — *Extract media clip, upload to WordPress media library, and create or update a post.*
 
 ### `plugins/wordpress/episode_lookup.py` (498 lines)
 *Headless WordPress episode lookup, REST parsing, slug/date helpers, and MP3 download.*
@@ -2465,22 +2469,23 @@
 *Backward-compatible facade for WordPress Existing Episode Lookup, Backfill Mode & MP3 Import.*
 - **Public Exports (`__all__`)**: MODE_NEW_EPISODE, MODE_UPDATE_EXISTING, extract_slug_or_id_from_url, clean_html_to_plain_excerpt, build_story_slug, normalize_wp_iso_date, format_wp_date_for_input, resolve_wp_post_from_url, download_wp_episode_audio, apply_fetched_post_to_tab, load_episode_updater_from_post, setup_wp_mode_and_date_ui, PublicationDateLineEdit, LoadWordPressEpisodeDialog, prompt_load_existing_wp_episode_dialog
 
-### `plugins/wordpress/episode_updater_ui.py` (716 lines)
+### `plugins/wordpress/episode_updater_ui.py` (728 lines)
 *Qt UI panels and dialog for WordPress existing episode lookup and backfill workflow.*
 - **Public Exports (`__all__`)**: PublicationDateLineEdit, sync_wp_audio_checkbox_label, load_episode_updater_from_post, apply_fetched_post_to_tab, setup_wp_mode_and_date_ui, LoadWordPressEpisodeDialog, prompt_load_existing_wp_episode_dialog
-- **class `LoadWordPressEpisodeDialog(QDialog)`** (lines 463–699):
+- **class `LoadWordPressEpisodeDialog(QDialog)`** (lines 463–708):
   *Dialog for starting or updating a project from an existing WordPress/podcast episode URL.*
   - `__init__(self, main_window, parent)` [L466-L524]
   - `_sync_local_row_enabled(self)` [L526-L529]
   - `_on_browse_local(self)` [L531-L540]
   - `_resolve_target(self, url)` [L542-L555]
   - `_start_bg_worker(self, work_fn, on_ok, on_err)` [L557-L574]
-  - `_cleanup_bg_workers(self)` [L576-L586]
-  - `reject(self)` [L588-L590]
-  - `closeEvent(self, event)` [L592-L594]
-  - `_resolve_target_with_client(self, url, client)` [L596-L608]
-  - `_on_fetch_clicked(self)` [L610-L644]
-  - `_on_load_clicked(self)` [L646-L699]
+  - `_cleanup_bg_workers(self)` [L576-L591]
+  - `accept(self)` [L593-L595]
+  - `reject(self)` [L597-L599]
+  - `closeEvent(self, event)` [L601-L603]
+  - `_resolve_target_with_client(self, url, client)` [L605-L617]
+  - `_on_fetch_clicked(self)` [L619-L653]
+  - `_on_load_clicked(self)` [L655-L708]
 - **Functions**:
   - `_refresh_dialog_export_button(tab_widget)` [L24-L27]
   - `_is_update_mode(tab_widget)` [L30-L32]
@@ -2492,7 +2497,7 @@
   - `apply_fetched_post_to_tab(tab_widget, post_info, target_idx)` [L147-L175] — *Populate tab_widget's target post (default: current or Full Episode) with fetched WP post data.*
   - `_get_configured_client(parent_widget)` [L178-L194]
   - `setup_wp_mode_and_date_ui(tab_widget, parent_section)` [L197-L460] — *Build workflow mode toggle, existing post URL lookup, publication date, and status controls.*
-  - `prompt_load_existing_wp_episode_dialog(main_window, parent)` [L702-L705] — *Launch the Load Existing WordPress Episode dialog and return True if accepted.*
+  - `prompt_load_existing_wp_episode_dialog(main_window, parent)` [L714-L717] — *Launch the Load Existing WordPress Episode dialog and return True if accepted.*
 
 ### `plugins/wordpress/export_destination.py` (947 lines)
 *WordPress Export Destination for UnifiedExportDialog.*
@@ -2617,9 +2622,9 @@
   - `reject(self)` [L626-L628]
   - `closeEvent(self, event)` [L630-L632]
 
-### `plugins/wordpress/wp_tab_widget.py` (1076 lines)
+### `plugins/wordpress/wp_tab_widget.py` (1079 lines)
 *WordPress export tab configuration widget and preview controller.*
-- **class `WordPressExportTabWidget(QWidget)`** (lines 43–1075):
+- **class `WordPressExportTabWidget(QWidget)`** (lines 43–1078):
   *Configuration and preview panel for WordPress Draft Posts.*
   - `__init__(self, parent, main_window, metadata_editor_mode)` [L55-L76]
   - `_setup_ui(self)` [L78-L79]
@@ -2675,17 +2680,17 @@
   - `_cleanup_temp_files(self)` [L804-L813] — *Purge temporary frame grabs and preview images.*
   - `_detach_running_worker(self, worker)` [L815-L832] — *Keep a still-running QThread alive after widget teardown until OS exit.*
   - `_stop_bg_worker(self, attr, wait_ms)` [L834-L856]
-  - `cleanup(self)` [L858-L889] — *Stop timers, background thumbnail/metadata workers, and clean up temp files.*
-  - `closeEvent(self, event)` [L891-L893]
-  - `select_full_episode(self)` [L895-L904]
-  - `select_story_index(self, story_idx)` [L906-L915]
-  - `rebuild_post_items(self, scope)` [L917-L989]
-  - `_apply_wp_metadata_lists(self, categories, authors, podcast_feeds)` [L991-L993]
-  - `_start_wp_metadata_fetch(self, client, test_conn, feeds_only, notify)` [L995-L1034]
-  - `_populate_wp_export_metadata(self, force_refresh)` [L1036-L1056]
-  - `_prompt_wp_credentials(self, title, message)` [L1058-L1061]
-  - `_refresh_castos_feeds(self)` [L1063-L1068]
-  - `_refresh_wp_metadata(self)` [L1070-L1075]
+  - `cleanup(self)` [L858-L892] — *Stop timers, background thumbnail/metadata workers, and clean up temp files.*
+  - `closeEvent(self, event)` [L894-L896]
+  - `select_full_episode(self)` [L898-L907]
+  - `select_story_index(self, story_idx)` [L909-L918]
+  - `rebuild_post_items(self, scope)` [L920-L992]
+  - `_apply_wp_metadata_lists(self, categories, authors, podcast_feeds)` [L994-L996]
+  - `_start_wp_metadata_fetch(self, client, test_conn, feeds_only, notify)` [L998-L1037]
+  - `_populate_wp_export_metadata(self, force_refresh)` [L1039-L1059]
+  - `_prompt_wp_credentials(self, title, message)` [L1061-L1064]
+  - `_refresh_castos_feeds(self)` [L1066-L1071]
+  - `_refresh_wp_metadata(self)` [L1073-L1078]
 
 ### `plugins/wordpress/wp_thumb_ui.py` (414 lines)
 *UI presentation controller for WordPress Featured Image controls and preview.*
@@ -2739,7 +2744,7 @@
   - `include_excluded_item_in_export(tab_widget)` [L959-L978] — *Check the currently focused excluded item in ExportStorySelectorSidebar and open its editor.*
   - `sync_wp_excluded_state_for_sidebar(tab_widget, ext_sidebar, fallback_row)` [L981-L1013] — *Return the wp_post_items row to display, or None if the Not Included placeholder was shown.*
 
-### `plugins/wordpress/wp_workers.py` (359 lines)
+### `plugins/wordpress/wp_workers.py` (362 lines)
 *Background QThread worker for publishing individual WordPress stories.*
 - **Public Exports (`__all__`)**: WordPressPublishWorker, YouTubeThumbnailFetchWorker, WordPressMetadataWorker, WPVideoFrameCaptureWorker, WordPressCallableWorker, WordPressConnectionTestWorker, WordPressExportTaskWorker, run_cancellable_wp_task
 - **class `WordPressPublishWorker(QThread)`** (lines 13–75):
@@ -2773,7 +2778,7 @@
   - `is_cancelled(self)` [L229-L230]
   - `run(self)` [L232-L248]
 - **Functions**:
-  - `run_cancellable_wp_task(task_fn, *, main_window, on_progress, progress_dialog)` [L254-L347] — *Run ``task_fn(progress_cb, cancel_check)`` off the Qt GUI thread while keeping UI responsive.*
+  - `run_cancellable_wp_task(task_fn, *, main_window, on_progress, progress_dialog)` [L254-L350] — *Run ``task_fn(progress_cb, cancel_check)`` off the Qt GUI thread while keeping UI responsive.*
 
 ### `plugins/wordpress/youtube_embed.py` (672 lines)
 *YouTube Video Embed helpers, Gutenberg iframe generator, and UI setup for WordPress export.*
@@ -3714,7 +3719,7 @@
   - `print_srp_report(results, strict)` [L611-L655] — *Prints a structured terminal report for Single Responsibility & Domain Separation.*
   - `main()` [L658-L767]
 
-### `scripts/static_wiring_audits.py` (722 lines)
+### `scripts/static_wiring_audits.py` (799 lines)
 *scripts/static_wiring_audits.py - High-signal AST static wiring audits for Tier 1 pre-flight checks.*
 - **Functions**:
   - `_iter_prod_files(root_dir)` [L32-L56] — *Return all production Python source files (excluding tests, scripts, caches, builds).*
@@ -3724,10 +3729,11 @@
   - `check_worker_and_dialog_call_signatures(root_dir)` [L152-L229] — *Verify every QThread/Worker/QDialog/QMainWindow instantiation matches its __init__ signature.*
   - `_is_mainwin_expr(node)` [L256-L266]
   - `check_mainwindow_getattr_contracts(root_dir)` [L269-L322] — *Flag `getattr(main_win, '<literal>', ...)` calls referencing attributes never defined on MainWindow/mixins.*
-  - `check_static_reliability_invariants(root_dir)` [L342-L468] — *Deterministic checks for recurring reliability regressions:*
-  - `check_class_self_getattr_contracts(root_dir)` [L471-L579] — *Flag `getattr(self, '_attr', ...)` on concrete non-mixin classes when `_attr` is never assigned.*
-  - `check_dialog_qthread_teardown(root_dir)` [L582-L684] — *Verify every QDialog that owns QThread worker attributes cleans up all of them across close/reject/accept.*
-  - `check_menu_button_double_arrows(root_dir)` [L687-L719] — *Flag widgets that attach a QMenu via setMenu() while also embedding a literal dropdown arrow glyph (▾/▼/⌄) in setText().*
+  - `check_static_reliability_invariants(root_dir)` [L342-L484] — *Deterministic checks for recurring reliability regressions:*
+  - `check_class_self_getattr_contracts(root_dir)` [L487-L595] — *Flag `getattr(self, '_attr', ...)` on concrete non-mixin classes when `_attr` is never assigned.*
+  - `check_dialog_qthread_teardown(root_dir)` [L598-L700] — *Verify every QDialog that owns QThread worker attributes cleans up all of them across close/reject/accept.*
+  - `check_menu_button_double_arrows(root_dir)` [L703-L735] — *Flag widgets that attach a QMenu via setMenu() while also embedding a literal dropdown arrow glyph (▾/▼/⌄) in setText().*
+  - `check_qthread_signal_shadow_and_gui_gil(root_dir)` [L738-L796] — *Flag QThread subclasses that shadow QThread.finished with `finished = Signal(...)`,*
 
 ### `scripts/sync_embedded_guides.py` (102 lines)
 *Synchronize embedded_guides.py from docs/guides/*.md (English) and docs/guides/es/*.md (Spanish).*
@@ -4654,7 +4660,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (934 lines)
-*Radio & TV Segmenter v3.12.69-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.70-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–933):
   - `render_transcript(self)` [L64-L493]
@@ -4896,10 +4902,10 @@
   - `launch_and_install(file_path, parent)` [L427-L736]
   - `cleanup_old_installers(max_to_keep, force_all)` [L739-L798] — *Clean up old downloaded application update installers from AppData/updates directory.*
 
-### `updater_dialog.py` (848 lines)
+### `updater_dialog.py` (849 lines)
 *Qt UI dialog and main-window mixin for checking, downloading, and installing updates.*
 - **Public Exports (`__all__`)**: get_app_icon, CheckUpdateDialog, UpdaterMixin
-- **class `CheckUpdateDialog(QDialog)`** (lines 78–802):
+- **class `CheckUpdateDialog(QDialog)`** (lines 78–803):
   - `__init__(self, parent, auto_start)` [L79-L109]
   - `_build_ui(self)` [L111-L246]
   - `_on_channel_changed(self, index)` [L248-L255]
@@ -4919,14 +4925,14 @@
   - `_on_download_error(self, message)` [L562-L601]
   - `_install_and_restart(self)` [L603-L718]
   - `_open_github_release(self)` [L720-L722]
-  - `_cleanup_workers(self)` [L724-L786]
-  - `_handle_close(self)` [L788-L790]
-  - `accept(self)` [L792-L794]
-  - `reject(self)` [L796-L798]
-  - `closeEvent(self, event)` [L800-L802]
-- **class `UpdaterMixin`** (lines 808–841):
-  - `check_for_updates(self, interactive)` [L809-L815]
-  - `trigger_silent_update_check(self)` [L817-L841]
+  - `_cleanup_workers(self)` [L724-L787]
+  - `_handle_close(self)` [L789-L791]
+  - `accept(self)` [L793-L795]
+  - `reject(self)` [L797-L799]
+  - `closeEvent(self, event)` [L801-L803]
+- **class `UpdaterMixin`** (lines 809–842):
+  - `check_for_updates(self, interactive)` [L810-L816]
+  - `trigger_silent_update_check(self)` [L818-L842]
 
 ### `updater_workers.py` (194 lines)
 *Background QThread workers for GitHub release checking and installer downloads.*

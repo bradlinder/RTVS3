@@ -1967,13 +1967,23 @@ class StoryBuilderWorkspace(QWidget):
         )
         if not folder:
             return 0
-        before_clips = list(getattr(self, "_committed_clips_snapshot", None) or self._project.clips)
+        self.flush_pending_text_undo()
+        before_snap = list(self._committed_clips_snapshot)
         relinked = self._project.relink_media_in_directory(folder, base_dir=self._project_base_dir)
         if relinked > 0:
-            if hasattr(self, "_push_undo_snapshot"):
-                self._push_undo_snapshot(before_clips, f"Relink {relinked} Missing Media Clip(s)")
-            elif hasattr(self, "_committed_clips_snapshot"):
-                self._committed_clips_snapshot = [c.clone() if hasattr(c, "clone") else c for c in self._project.clips]
+            after_snap = serialize_clips_snapshot(self._project.clips)
+            if after_snap != before_snap:
+                self._committed_clips_snapshot = after_snap
+                self.undo_stack.push(
+                    StoryBuilderClipsCommand(
+                        before_snap,
+                        after_snap,
+                        self._apply_undo_snapshot,
+                        f"Relink {relinked} Missing Media Clip(s)",
+                        already_applied=True,
+                    )
+                )
+                self._sync_undo_buttons()
             self.script_editor.load_clips(self._project.clips)
             self._update_runtime_and_missing_indicators()
             self.project_modified.emit(f"Relinked {relinked} clip(s)")
@@ -2622,10 +2632,10 @@ class StoryBuilderWorkspace(QWidget):
                     w.wait(500)
                 if w.isRunning():
                     w.setParent(None)
-                    detached = getattr(AssemblyWorkspaceWidget, "_detached_bg_workers", None)
+                    detached = getattr(StoryBuilderWorkspace, "_detached_bg_workers", None)
                     if detached is None:
                         detached = []
-                        AssemblyWorkspaceWidget._detached_bg_workers = detached
+                        StoryBuilderWorkspace._detached_bg_workers = detached
                     detached.append(w)
                     w.finished.connect(lambda wk=w, pool=detached: (pool.remove(wk) if wk in pool else None, wk.deleteLater()))
                 else:

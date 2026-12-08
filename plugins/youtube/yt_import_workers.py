@@ -31,7 +31,7 @@ class YtDlpInstallWorker(QThread):
     """Background worker that installs or updates the managed yt-dlp binary."""
 
     progress = Signal(int, str)
-    finished = Signal(str, str)  # binary_path, version_str
+    completed = Signal(str, str)  # binary_path, version_str
     failed = Signal(str)
 
     def __init__(self, parent=None, base_dir: Optional[Path] = None):
@@ -49,7 +49,7 @@ class YtDlpInstallWorker(QThread):
                 progress_callback=lambda pct, msg: self.progress.emit(int(pct), str(msg)),
                 cancel_check=lambda: self._cancelled,
             )
-            self.finished.emit(str(bin_path), str(version))
+            self.completed.emit(str(bin_path), str(version))
         except InterruptedError:
             self.failed.emit("yt-dlp update cancelled.")
         except Exception as exc:
@@ -60,7 +60,7 @@ class YouTubeProbeWorker(QThread):
     """Background worker that ensures yt-dlp is installed and probes YouTube video metadata."""
 
     progress = Signal(int, str)
-    finished = Signal(dict)
+    completed = Signal(dict)
     failed = Signal(str, dict)  # message, error_meta
 
     def __init__(
@@ -99,7 +99,7 @@ class YouTubeProbeWorker(QThread):
                 self.failed.emit("Metadata lookup cancelled.", {"category": "cancelled"})
                 return
             self.progress.emit(100, "Video details loaded.")
-            self.finished.emit(meta)
+            self.completed.emit(meta)
         except InterruptedError:
             self.failed.emit("Operation cancelled.", {"category": "cancelled"})
         except Exception as exc:
@@ -113,7 +113,7 @@ class YouTubeDownloadWorker(QThread):
     """Background worker that downloads a YouTube video into the Managed Remote Media Cache."""
 
     progress = Signal(int, str)
-    finished = Signal(dict)
+    completed = Signal(dict)
     failed = Signal(str, dict)  # message, error_meta
 
     def __init__(
@@ -184,7 +184,7 @@ class YouTubeDownloadWorker(QThread):
             cached_hit = None if self.force_redownload else cache_mgr.get_existing_cached_file(cache_key, touch=True)
             if cached_hit is not None:
                 self.progress.emit(100, "Loaded from local cache.")
-                self.finished.emit({
+                self.completed.emit({
                     "file_path": str(cached_hit),
                     "cache_key": cache_key,
                     "from_cache": True,
@@ -225,7 +225,7 @@ class YouTubeDownloadWorker(QThread):
             eviction = cache_mgr.enforce_size_cap(self.cache_cap_gb, protected_paths=protected)
 
             self.progress.emit(100, "Download complete.")
-            self.finished.emit({
+            self.completed.emit({
                 "file_path": str(downloaded_path),
                 "cache_key": cache_key,
                 "cache_entry": entry,

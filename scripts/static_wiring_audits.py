@@ -458,14 +458,30 @@ def check_static_reliability_invariants(root_dir: Path) -> Tuple[bool, str]:
     if not arrow_ok:
         violations.append(arrow_msg)
 
-    # 10. No in-process tracemalloc/ThreadPoolExecutor GIL lockup inside GUI benchmark worker
+    # 10. No in-process tracemalloc/ThreadPoolExecutor GIL lockup inside GUI benchmark/diagnostic dialogs
     bench_dlg_src = (root_dir / "benchmark_dialog.py").read_text(encoding="utf-8", errors="ignore") if (root_dir / "benchmark_dialog.py").exists() else ""
     if bench_dlg_src and "self.engine.run_all(" in bench_dlg_src:
         violations.append("benchmark_dialog.py: BenchmarkWorker must run BenchmarkEngine in an isolated subprocess (--stream-json), not in-process")
+    diag_dlg_src = (root_dir / "diagnostic_dialog.py").read_text(encoding="utf-8", errors="ignore") if (root_dir / "diagnostic_dialog.py").exists() else ""
+    if diag_dlg_src and ("self.engine.run_all(" in diag_dlg_src or "BlockingQueuedConnection" in diag_dlg_src):
+        violations.append("diagnostic_dialog.py: DiagnosticDialog must run tests in an isolated subprocess (--stream-json), not in-process")
+
+    # 11. No QThread.finished signal shadowing & no tracemalloc/ThreadPoolExecutor in GUI dialog modules
+    qth_ok, qth_msg = check_qthread_signal_shadow_and_gui_gil(root_dir)
+    if not qth_ok:
+        violations.append(qth_msg)
+
+    # 12. Frozen CLI dispatch parity (--run-diagnostics & --benchmark-worker must forward --stream-json)
+    rtvs_src = (root_dir / "RadioTVSegmenter.py").read_text(encoding="utf-8", errors="ignore") if (root_dir / "RadioTVSegmenter.py").exists() else ""
+    if rtvs_src and "--run-diagnostics" in rtvs_src:
+        diag_idx = rtvs_src.find("--run-diagnostics")
+        diag_block = rtvs_src[diag_idx:diag_idx + 600]
+        if "--stream-json" not in diag_block and "test_runner.main(" not in diag_block:
+            violations.append("RadioTVSegmenter.py: frozen --run-diagnostics dispatch must support --stream-json")
 
     if violations:
-        return False, "; ".join(violations[:8])
-    return True, f"Verified {len(trees)} modules (imports, Qt APIs, shortcut IDs, trim metadata, packaging parity, MainWindow/self getattr contracts, QDialog teardown, menu-arrow & benchmark-subprocess guards)"
+        return False, "; ".join(violations[:12])
+    return True, f"Verified {len(trees)} modules (imports, Qt APIs, shortcut IDs, trim metadata, packaging parity, MainWindow/self getattr contracts, QDialog teardown, menu-arrow, subprocess, QThread & frozen-CLI guards)"
 
 
 def check_class_self_getattr_contracts(root_dir: Path) -> Tuple[bool, str]:
@@ -717,6 +733,67 @@ def check_menu_button_double_arrows(root_dir: Path) -> Tuple[bool, str]:
     if violations:
         return False, "; ".join(violations[:8])
     return True, "Verified 0 menu buttons with duplicate dropdown arrow glyphs"
+
+
+def check_qthread_signal_shadow_and_gui_gil(root_dir: Path) -> Tuple[bool, str]:
+    """Flag QThread subclasses that shadow QThread.finished with `finished = Signal(...)`,
+    and flag tracemalloc.start() or ThreadPoolExecutor inside GUI dialog/layout modules."""
+    trees = _parse_prod_trees(root_dir)
+    violations: List[str] = []
+
+    for rel, tree in trees.items():
+        rel_str = rel.as_posix() if hasattr(rel, "as_posix") else str(rel)
+        is_gui_mod = rel_str.endswith("_dialog.py") or Path(rel_str).name.startswith("ui_")
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef):
+                base_names = {
+                    b.id if isinstance(b, ast.Name) else (b.attr if isinstance(b, ast.Attribute) else "")
+                    for b in node.bases
+                }
+                if "QThread" in base_names:
+                    for stmt in node.body:
+                        if isinstance(stmt, ast.Assign) and isinstance(stmt.value, ast.Call):
+                            fn = stmt.value.func
+                            fn_name = fn.id if isinstance(fn, ast.Name) else (fn.attr if isinstance(fn, ast.Attribute) else "")
+                            if fn_name == "Signal":
+                                for tgt in stmt.targets:
+                                    if isinstance(tgt, ast.Name) and tgt.id == "finished":
+                                        violations.append(
+                                            f"{rel_str}:{stmt.lineno}: {node.name}(QThread) shadows QThread.finished with Signal(...)"
+                                        )
+            if is_gui_mod and isinstance(node, ast.Call):
+                fn = node.func
+                if isinstance(fn, ast.Attribute) and fn.attr == "start" and isinstance(fn.value, ast.Name) and fn.value.id == "tracemalloc":
+                    violations.append(f"{rel_str}:{node.lineno}: tracemalloc.start() inside GUI module risks GIL starvation")
+                elif isinstance(fn, ast.Name) and fn.id == "ThreadPoolExecutor":
+                    violations.append(f"{rel_str}:{node.lineno}: ThreadPoolExecutor inside GUI module risks GIL starvation")
+
+        # Also verify detached QThreads (worker.setParent(None)) are retained in a module/class pool (no GC crash)
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                fn_src_nodes = list(ast.walk(node))
+                has_detach = any(
+                    isinstance(n, ast.Call)
+                    and isinstance(n.func, ast.Attribute)
+                    and n.func.attr == "setParent"
+                    and len(n.args) == 1
+                    and isinstance(n.args[0], ast.Constant)
+                    and n.args[0].value is None
+                    for n in fn_src_nodes
+                )
+                if has_detach and any(tok in node.name.lower() for tok in ("cleanup", "cancel", "detach", "stop")):
+                    has_pool_ref = any(
+                        isinstance(n, ast.Attribute) and n.attr in ("add", "append")
+                        for n in fn_src_nodes
+                    )
+                    if not has_pool_ref:
+                        violations.append(
+                            f"{rel_str}:{node.lineno}: {node.name}() calls setParent(None) on a worker without retaining it in a detached pool (GC crash risk)"
+                        )
+
+    if violations:
+        return False, "; ".join(violations[:12])
+    return True, "Verified 0 QThread.finished signal shadows, 0 unretained detached workers, and 0 GUI-module GIL traps"
 
 
 

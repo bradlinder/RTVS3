@@ -860,6 +860,7 @@ class DiagnosticAuditCoverageTestsMixin:
                 _proj68 = Path(_td68) / "bilingual.rtvs"
                 _proj68.write_text(
                     _json_68.dumps({
+                        "format": "Radio & TV Story Segmenter Project",
                         "version": "3.12",
                         "project_type": "standard",
                         "audio_file": "",

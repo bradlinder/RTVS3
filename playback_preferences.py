@@ -219,6 +219,15 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
     def log_activity(self, action_text, mark_dirty=False):
         if not hasattr(self, "activity_list"):
             return
+        try:
+            from PySide6.QtCore import QThread, QTimer
+            from PySide6.QtWidgets import QApplication
+            app = QApplication.instance()
+            if app is not None and QThread.currentThread() != app.thread():
+                QTimer.singleShot(0, self, lambda msg=str(action_text), md=mark_dirty: self.log_activity(msg, mark_dirty=md))
+                return
+        except Exception:
+            pass
         from PySide6.QtWidgets import QListWidgetItem
         from PySide6.QtGui import QColor
         timestamp = datetime.now().strftime("%H:%M:%S")

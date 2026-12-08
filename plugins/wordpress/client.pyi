@@ -13,8 +13,8 @@ import tempfile
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from prs_shared import INTERNAL_APP_ID, PROJECT_VERSION, QSettings, ffmpeg_path, format_time, safe_filename
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QButtonGroup, QCheckBox, QComboBox, QDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QRadioButton, QTextEdit, QVBoxLayout, QWidget
+from PySide6.QtCore import Qt, QThread
+from PySide6.QtWidgets import QApplication, QButtonGroup, QCheckBox, QComboBox, QDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QRadioButton, QTextEdit, QVBoxLayout, QWidget
 
 def _get_keyring():
     ...
@@ -110,6 +110,12 @@ class WordPressSettingsDialog(QDialog):
     def _cleanup_workers(self):
         ...
 
+    def closeEvent(self, event):
+        ...
+
+    def _cleanup_workers(self):
+        ...
+
     def accept(self):
         ...
 
@@ -121,6 +127,7 @@ class WordPressSettingsDialog(QDialog):
 
     def _save_settings(self):
         ...
+_DETACHED_WP_CLIENT_WORKERS: set = ...
 
 def get_wp_client() -> WordPressClient | None:
     ...
@@ -137,6 +144,12 @@ class WordPressPreferencesPage(QWidget):
         ...
 
     def _on_test_connection_done(self, ok: bool, msg: str):
+        ...
+
+    def _cleanup_workers(self):
+        ...
+
+    def closeEvent(self, event):
         ...
 
     def save_preferences(self, dialog=...):

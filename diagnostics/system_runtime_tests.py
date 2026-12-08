@@ -103,6 +103,7 @@ class DiagnosticSystemRuntimeTestsMixin:
 
             class _FakeDownloadWorker(QObject):
                 progress = Signal(int, int, int, str)
+                completed = Signal(str)
                 finished = Signal(str)
                 error = Signal(str)
 
@@ -125,14 +126,14 @@ class DiagnosticSystemRuntimeTestsMixin:
             dlg._on_download_error = lambda msg: err_hits.append(msg)
             dlg._on_download_finished = lambda p: fin_hits.append(p)
             fake_dl.progress.connect(dlg._on_download_progress)
-            fake_dl.finished.connect(dlg._on_download_finished)
+            fake_dl.completed.connect(dlg._on_download_finished)
             fake_dl.error.connect(dlg._on_download_error)
             dlg.download_worker = fake_dl
             dlg._cleanup_workers()
             assert fake_dl.cancelled, "_cleanup_workers did not cancel running DownloadUpdateWorker"
             assert dlg.download_worker is None
             fake_dl.error.emit("Download cancelled by user.")
-            fake_dl.finished.emit(str(tmp_installer))
+            fake_dl.completed.emit(str(tmp_installer))
             assert not err_hits and not fin_hits, "Disconnected DownloadUpdateWorker signals still fired after cancel"
             dlg.close()
 

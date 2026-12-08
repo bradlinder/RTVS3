@@ -540,7 +540,7 @@ class CheckUpdateDialog(QDialog):
 
         self.download_worker = DownloadUpdateWorker(download_url, file_name, self, release_info=self.release_info)
         self.download_worker.progress.connect(self._on_download_progress)
-        self.download_worker.finished.connect(self._on_download_finished)
+        self.download_worker.completed.connect(self._on_download_finished)
         self.download_worker.error.connect(self._on_download_error)
         self.download_worker.start()
 
@@ -756,7 +756,7 @@ class CheckUpdateDialog(QDialog):
         if dl_worker is not None:
             for sig_name, slot in (
                 ("progress", self._on_download_progress),
-                ("finished", self._on_download_finished),
+                ("completed", self._on_download_finished),
                 ("error", self._on_download_error),
             ):
                 sig = getattr(dl_worker, sig_name, None)
