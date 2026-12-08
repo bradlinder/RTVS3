@@ -120,9 +120,11 @@ class TranscriptFormattingMixin:
             if hasattr(self, "char_timestamp_map") and self.char_timestamp_map:
                 for item in self.char_timestamp_map:
                     if len(item) >= 6:
-                        a, b, s_idx, w_idx = item[0], item[1], int(item[4]), int(item[5])
+                        a, b, s_idx = item[0], item[1], int(item[4])
+                        w_idx = int(item[5]) if item[5] is not None else -1
                     elif len(item) >= 4:
-                        a, b, s_idx, w_idx = item[0], item[1], int(item[2]), int(item[3])
+                        a, b, s_idx = item[0], item[1], int(item[2])
+                        w_idx = int(item[3]) if item[3] is not None else -1
                     else:
                         continue
                     if b > sel_start and a < sel_end:
@@ -158,9 +160,11 @@ class TranscriptFormattingMixin:
             if hasattr(self, "char_timestamp_map") and self.char_timestamp_map:
                 for item in self.char_timestamp_map:
                     if len(item) >= 6:
-                        a, b, s_idx, w_idx = item[0], item[1], int(item[4]), int(item[5])
+                        a, b, s_idx = item[0], item[1], int(item[4])
+                        w_idx = int(item[5]) if item[5] is not None else -1
                     elif len(item) >= 4:
-                        a, b, s_idx, w_idx = item[0], item[1], int(item[2]), int(item[3])
+                        a, b, s_idx = item[0], item[1], int(item[2])
+                        w_idx = int(item[3]) if item[3] is not None else -1
                     else:
                         continue
                     if a <= pos <= b:
@@ -341,8 +345,6 @@ class TranscriptFormattingMixin:
             self.formatChanged.emit()
         if hasattr(self, "update_extra_selections"):
             self.update_extra_selections()
-        if hasattr(self, "update_extra_selections"):
-            self.update_extra_selections()
 
     def clear_formatting(self):
         cursor = self.textCursor()
@@ -391,6 +393,13 @@ class TranscriptFormattingMixin:
 
         if before_state and hasattr(main_win, "_commit_project_state_change"):
             main_win._commit_project_state_change(before_state, "Clear Formatting")
+
+        if self.isReadOnly() and hasattr(main_win, "render_transcript"):
+            sb = self.verticalScrollBar()
+            prev_scroll = sb.value() if sb is not None else 0
+            main_win.render_transcript()
+            if sb is not None:
+                sb.setValue(prev_scroll)
 
         self.setFocus()
         if hasattr(self, "formatChanged"):

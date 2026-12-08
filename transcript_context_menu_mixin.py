@@ -117,7 +117,7 @@ class TranscriptContextMenuMixin:
 
         self._context_menu_cursor_position = hit_cursor.position()
 
-        menu = self.createStandardContextMenu() if getattr(self, "is_editing_mode", False) else QMenu(self)
+        menu = self.createStandardContextMenu() if getattr(self, "is_editing_mode", False) else QMenu(self.window() or self)
         main_win = self.window()
 
         shortcuts_mgr = getattr(main_win, "shortcuts_manager", None)
