@@ -447,6 +447,33 @@ class StoryBuilderWorkspace(QWidget):
         self.ctx_pad_out_spin.setEnabled(False)
         self.ctx_pad_out_spin.valueChanged.connect(self._on_ctx_padding_changed)
 
+        self.ctx_fade_in_spin = QDoubleSpinBox(self.context_bar)
+        self.ctx_fade_in_spin.setRange(0.0, 30.0)
+        self.ctx_fade_in_spin.setSingleStep(0.25)
+        self.ctx_fade_in_spin.setDecimals(2)
+        self.ctx_fade_in_spin.setSuffix("s")
+        self.ctx_fade_in_spin.setToolTip("Audible fade-in duration for this clip (live preview & export)")
+        self.ctx_fade_in_spin.setEnabled(False)
+        self.ctx_fade_in_spin.valueChanged.connect(self._on_ctx_fades_changed)
+
+        self.ctx_fade_out_spin = QDoubleSpinBox(self.context_bar)
+        self.ctx_fade_out_spin.setRange(0.0, 30.0)
+        self.ctx_fade_out_spin.setSingleStep(0.25)
+        self.ctx_fade_out_spin.setDecimals(2)
+        self.ctx_fade_out_spin.setSuffix("s")
+        self.ctx_fade_out_spin.setToolTip("Audible fade-out duration for this clip (live preview & export)")
+        self.ctx_fade_out_spin.setEnabled(False)
+        self.ctx_fade_out_spin.valueChanged.connect(self._on_ctx_fades_changed)
+
+        self.ctx_fade_curve_combo = QComboBox(self.context_bar)
+        self.ctx_fade_curve_combo.addItem("Linear", "linear")
+        self.ctx_fade_curve_combo.addItem("Exponential", "exponential")
+        self.ctx_fade_curve_combo.addItem("Logarithmic", "logarithmic")
+        self.ctx_fade_curve_combo.addItem("S-Curve", "s_curve")
+        self.ctx_fade_curve_combo.setToolTip("Fade curve shape for this clip")
+        self.ctx_fade_curve_combo.setEnabled(False)
+        self.ctx_fade_curve_combo.currentIndexChanged.connect(self._on_ctx_fades_changed)
+
         self.ctx_play_clip_btn = QPushButton("Play Clip", self.context_bar)
         self.ctx_play_clip_btn.setToolTip("Audition only the active clip")
         self.ctx_play_clip_btn.setEnabled(False)
@@ -478,6 +505,11 @@ class StoryBuilderWorkspace(QWidget):
         ctx_row2.addWidget(self.ctx_pad_in_spin)
         ctx_row2.addWidget(QLabel("Out:", self.context_bar))
         ctx_row2.addWidget(self.ctx_pad_out_spin)
+        ctx_row2.addWidget(QLabel("Fade In:", self.context_bar))
+        ctx_row2.addWidget(self.ctx_fade_in_spin)
+        ctx_row2.addWidget(QLabel("Fade Out:", self.context_bar))
+        ctx_row2.addWidget(self.ctx_fade_out_spin)
+        ctx_row2.addWidget(self.ctx_fade_curve_combo)
         ctx_row2.addWidget(self.ctx_play_clip_btn)
         ctx_row2.addWidget(self.ctx_trim_btn)
         ctx_row2.addWidget(self.ctx_open_source_btn)
@@ -1272,6 +1304,12 @@ class StoryBuilderWorkspace(QWidget):
             self.ctx_rename_spk_btn.setEnabled(is_audio)
             self.ctx_pad_in_spin.setEnabled(is_audio)
             self.ctx_pad_out_spin.setEnabled(is_audio)
+            if hasattr(self, "ctx_fade_in_spin"):
+                self.ctx_fade_in_spin.setEnabled(is_audio)
+            if hasattr(self, "ctx_fade_out_spin"):
+                self.ctx_fade_out_spin.setEnabled(is_audio)
+            if hasattr(self, "ctx_fade_curve_combo"):
+                self.ctx_fade_curve_combo.setEnabled(is_audio)
             self.ctx_play_clip_btn.setEnabled(
                 is_audio and (bool(self._preview_wav_path) or bool(self._use_streaming and self._stream_player.is_available()))
             )
@@ -1283,6 +1321,12 @@ class StoryBuilderWorkspace(QWidget):
                 self.ctx_speaker_input.clear()
                 self.ctx_pad_in_spin.setValue(0.0)
                 self.ctx_pad_out_spin.setValue(0.0)
+                if hasattr(self, "ctx_fade_in_spin"):
+                    self.ctx_fade_in_spin.setValue(0.0)
+                if hasattr(self, "ctx_fade_out_spin"):
+                    self.ctx_fade_out_spin.setValue(0.0)
+                if hasattr(self, "ctx_fade_curve_combo"):
+                    self.ctx_fade_curve_combo.setCurrentIndex(0)
                 return
 
             src_name = Path(str(info.get("source_audio_abs") or info.get("source_audio") or "Audio")).name
@@ -1298,6 +1342,16 @@ class StoryBuilderWorkspace(QWidget):
                 self.ctx_speaker_input.setText(spk)
             self.ctx_pad_in_spin.setValue(float(info.get("pad_in") or 0.0))
             self.ctx_pad_out_spin.setValue(float(info.get("pad_out") or 0.0))
+            if hasattr(self, "ctx_fade_in_spin") and hasattr(self, "ctx_fade_out_spin") and hasattr(self, "ctx_fade_curve_combo"):
+                proj_clips = getattr(getattr(self, "_project", None), "clips", None) or []
+                active_clip_obj = next((c for c in proj_clips if c.id == self._active_clip_id), None)
+                fi_val = float(getattr(active_clip_obj, "fade_in", 0.0) or 0.0) if active_clip_obj is not None else 0.0
+                fo_val = float(getattr(active_clip_obj, "fade_out", 0.0) or 0.0) if active_clip_obj is not None else 0.0
+                fc_val = str(getattr(active_clip_obj, "fade_curve", "linear") or "linear") if active_clip_obj is not None else "linear"
+                self.ctx_fade_in_spin.setValue(fi_val)
+                self.ctx_fade_out_spin.setValue(fo_val)
+                fc_idx = self.ctx_fade_curve_combo.findData(fc_val)
+                self.ctx_fade_curve_combo.setCurrentIndex(fc_idx if fc_idx >= 0 else 0)
         finally:
             self._syncing = False
 
@@ -1343,6 +1397,30 @@ class StoryBuilderWorkspace(QWidget):
             new_clips.append(AssemblyClip.from_dict(d))
         if changed:
             self.commit_clips_edit(new_clips, "Adjust clip padding", immediate_render=True)
+
+    def _on_ctx_fades_changed(self) -> None:
+        if self._syncing or not self._active_clip_id:
+            return
+        fin = max(0.0, min(30.0, float(self.ctx_fade_in_spin.value())))
+        fout = max(0.0, min(30.0, float(self.ctx_fade_out_spin.value())))
+        fcurve = str(self.ctx_fade_curve_combo.currentData() or "linear")
+        new_clips: List[AssemblyClip] = []
+        changed = False
+        for c in self._project.clips:
+            d = c.to_dict()
+            if c.id == self._active_clip_id and c.is_audio:
+                if (
+                    abs(float(getattr(c, "fade_in", 0.0) or 0.0) - fin) > 1e-4
+                    or abs(float(getattr(c, "fade_out", 0.0) or 0.0) - fout) > 1e-4
+                    or str(getattr(c, "fade_curve", "linear") or "linear") != fcurve
+                ):
+                    d["fade_in"] = fin
+                    d["fade_out"] = fout
+                    d["fade_curve"] = fcurve
+                    changed = True
+            new_clips.append(AssemblyClip.from_dict(d))
+        if changed:
+            self.commit_clips_edit(new_clips, "Adjust clip fades", immediate_render=True)
 
     def _on_ctx_open_source(self) -> None:
         if self._active_clip_id:

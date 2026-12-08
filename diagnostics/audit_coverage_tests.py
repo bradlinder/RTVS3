@@ -1027,6 +1027,35 @@ class DiagnosticAuditCoverageTestsMixin:
         assert _clips_full[3].start == 10.0 and _clips_full[3].end == 14.0 and "Non-Speech" in _clips_full[3].text
         assert _clips_full[-1].start == 17.0 and _clips_full[-1].end == 20.0 and "Outro" in _clips_full[-1].text
 
+        # v3.12.77: Audible live fade preview in Standard View & Story Builder
+        import numpy as _np77
+        from playback_controller import PlaybackControllerMixin as _PCM77
+        from prs_shared import Story as _Story77
+        from assembly.streaming_player import apply_clip_fade_envelope_pcm16 as _apply_env77
+        from assembly.preview_renderer import build_preview_ffmpeg_command as _build_prev_cmd77
+        _pc77 = type("_PC77", (_PCM77,), {
+            "enable_audio_fades": False,
+            "preview_audio_fades": True,
+            "stories": [_Story77(start=0.0, end=10.0, title="Outro", fade_in=2.0, fade_out=4.0, fade_curve="linear")],
+        })()
+        assert 0.4 < _pc77.get_fade_volume_factor_at_time(1.0) < 0.6, "Standard View fade-in midpoint should attenuate"
+        assert 0.4 < _pc77.get_fade_volume_factor_at_time(8.0) < 0.6, "Standard View fade-out midpoint should attenuate"
+        assert _pc77.get_fade_volume_factor_at_time(5.0) == 1.0
+        # Story Builder PCM fade-out envelope across streaming chunk (t=6..10s on 10s clip with 4s fade-out)
+        _flat_pcm77 = (_np77.full((44100 * 2, 2), 20000, dtype="<i2")).tobytes()
+        _faded_pcm77 = _apply_env77(
+            _flat_pcm77, chunk_start_sec=8.0, chunk_end_sec=10.0, seg_dur=10.0,
+            fade_in_sec=0.0, fade_out_sec=4.0, fade_curve="linear", sample_rate=44100, channels=2,
+        )
+        _farr77 = _np77.frombuffer(_faded_pcm77, dtype="<i2").reshape(-1, 2)
+        assert 9000 < int(_farr77[0, 0]) < 11000 and int(_farr77[-1, 0]) < 200, "Story Builder 4s fade-out must attenuate smoothly to silence"
+        _cmd77 = _build_prev_cmd77(
+            [{"path": Path("a.wav"), "start": 0.0, "end": 10.0, "duration": 10.0, "fade_in": 1.5, "fade_out": 4.0, "fade_curve": "exponential"}],
+            Path("out.wav"),
+        )
+        _fc77 = _cmd77[_cmd77.index("-filter_complex") + 1]
+        assert "afade=t=in:st=0:d=1.5000:curve=exp" in _fc77 and "afade=t=out:st=6.0000:d=4.0000:curve=exp" in _fc77, _fc77
+
 
 
 

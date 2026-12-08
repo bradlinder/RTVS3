@@ -121,7 +121,7 @@ def build_playback_timeline_tab(win, dialog, live_widgets, add_custom_defaults_b
     preview_fades_lbl = QLabel("Fade Audio Preview:")
     preview_fades_chk = QCheckBox("Preview audio fades in real-time during playback")
     preview_fades_chk.setToolTip("Modulates preview audio playback volume in real-time when crossing story fade-in and fade-out envelopes.")
-    preview_fades_chk.setChecked(getattr(win, "preview_audio_fades", False))
+    preview_fades_chk.setChecked(getattr(win, "preview_audio_fades", True))
     play_form.addRow(preview_fades_lbl, preview_fades_chk)
     live_widgets["preview_fades_chk"] = preview_fades_chk
 

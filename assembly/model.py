@@ -203,6 +203,9 @@ class AssemblyClip:
     track_role: str = TRACK_ROLE_INTERVIEW
     pad_in: float = 0.0
     pad_out: float = 0.0
+    fade_in: float = 0.0
+    fade_out: float = 0.0
+    fade_curve: str = "linear"
     estimated_duration: Optional[float] = None
     notes: str = ""
     is_soft_cut: bool = False
@@ -223,6 +226,10 @@ class AssemblyClip:
             default_role = TRACK_ROLE_INTERVIEW
         self.track_role = _normalize_track_role(self.track_role, default=default_role)
         self.start = max(0.0, float(self.start or 0.0))
+        self.fade_in = max(0.0, float(self.fade_in or 0.0))
+        self.fade_out = max(0.0, float(self.fade_out or 0.0))
+        fc = str(self.fade_curve or "linear").strip().lower()
+        self.fade_curve = fc if fc in ("linear", "exponential", "logarithmic", "s_curve") else "linear"
         self.end = max(self.start, float(self.end or 0.0))
         if self.clip_type == CLIP_TYPE_SILENCE:
             raw_dur = self.end - self.start
@@ -378,6 +385,12 @@ class AssemblyClip:
             "is_soft_cut": bool(self.is_soft_cut),
             "inline_continuation": bool(self.inline_continuation),
         }
+        if self.fade_in > 0.0:
+            payload["fade_in"] = round(self.fade_in, 3)
+        if self.fade_out > 0.0:
+            payload["fade_out"] = round(self.fade_out, 3)
+        if self.fade_curve and self.fade_curve != "linear":
+            payload["fade_curve"] = self.fade_curve
         if self.comments:
             payload["comments"] = [dict(c) for c in self.comments]
         if self.formatting:
@@ -410,6 +423,9 @@ class AssemblyClip:
             ),
             pad_in=float(data.get("pad_in", 0.0) or 0.0),
             pad_out=float(data.get("pad_out", 0.0) or 0.0),
+            fade_in=float(data.get("fade_in", 0.0) or 0.0),
+            fade_out=float(data.get("fade_out", 0.0) or 0.0),
+            fade_curve=str(data.get("fade_curve") or "linear"),
             estimated_duration=data.get("estimated_duration"),
             notes=str(data.get("notes") or ""),
             is_soft_cut=bool(data.get("is_soft_cut", False)),

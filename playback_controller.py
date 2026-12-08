@@ -598,7 +598,11 @@ class PlaybackControllerMixin:
             except Exception:
                 pass
             self.player.play()
-            if getattr(self, "enable_audio_fades", False) and getattr(self, "preview_audio_fades", False):
+            has_any_story_fade = any(
+                (getattr(st, "fade_in", 0.0) or 0.0) > 0.0 or (getattr(st, "fade_out", 0.0) or 0.0) > 0.0
+                for st in (getattr(self, "stories", None) or [])
+            )
+            if getattr(self, "preview_audio_fades", True) and (getattr(self, "enable_audio_fades", False) or has_any_story_fade):
                 if hasattr(self, "fade_preview_timer"):
                     self.fade_preview_timer.start(35)
                 self.update_realtime_fade_volume()
@@ -652,7 +656,7 @@ class PlaybackControllerMixin:
 
     def get_fade_volume_factor_at_time(self, t: float) -> float:
         """Calculate the real-time audio volume fade factor [0.0, 1.0] for position `t`."""
-        if not getattr(self, "enable_audio_fades", False) or not getattr(self, "preview_audio_fades", False):
+        if not getattr(self, "preview_audio_fades", True):
             return 1.0
 
         stories = getattr(self, "stories", [])

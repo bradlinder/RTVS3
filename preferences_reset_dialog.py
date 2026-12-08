@@ -470,7 +470,7 @@ class PreferencesResetMixin:
             if "enable_fades_chk" in lw and lw["enable_fades_chk"]:
                 lw["enable_fades_chk"].setChecked(False)
             if "preview_fades_chk" in lw and lw["preview_fades_chk"]:
-                lw["preview_fades_chk"].setChecked(False)
+                lw["preview_fades_chk"].setChecked(True)
             if "fade_in_spin" in lw and lw["fade_in_spin"]:
                 lw["fade_in_spin"].setValue(0.0)
             if "fade_out_spin" in lw and lw["fade_out_spin"]:

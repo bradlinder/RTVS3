@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.12.76-beta
+"""Radio & TV Segmenter — v3.12.77-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -517,7 +517,7 @@ class MainWindow(
         except (TypeError, ValueError):
             self.transcript_font_scale = 1.0
         self.enable_audio_fades = str(s.value("enable_audio_fades", "false")).lower() in {"1", "true", "yes"}
-        self.preview_audio_fades = str(s.value("preview_audio_fades", "false")).lower() in {"1", "true", "yes"}
+        self.preview_audio_fades = str(s.value("preview_audio_fades", "true")).lower() in {"1", "true", "yes"}
         try:
             self.master_volume = float(s.value("audio_output_volume", 100) or 100) / 100.0
         except Exception:

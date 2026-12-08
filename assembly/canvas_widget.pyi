@@ -144,6 +144,9 @@ class StoryBuilderWorkspace(QWidget):
     def _on_ctx_padding_changed(self, _val: float) -> None:
         ...
 
+    def _on_ctx_fades_changed(self) -> None:
+        ...
+
     def _on_ctx_open_source(self) -> None:
         ...
 

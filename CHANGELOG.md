@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.77-beta
+- **Fixed — Audible Live Fade Previews in Standard View & Story Builder (`playback_controller.py`, `RadioTVSegmenter.py`, `preferences_tabs_media.py`, `preferences_reset.py`, `preferences_reset_dialog.py`, `assembly/model.py`, `assembly/preview_renderer.py`, `assembly/streaming_player.py`, `assembly/canvas_widget.py`)**:
+  - **Standard View**: Enabled `preview_audio_fades` by default (`True`), started the 25ms `fade_preview_timer` whenever any story has `fade_in > 0` or `fade_out > 0`, and allowed explicit per-story timeline fades to audition immediately during playback even if global default fades are turned off.
+  - **Story Builder**: Added per-clip `fade_in`, `fade_out`, and `fade_curve` (`Linear`, `Exponential`, `Logarithmic`, `S-Curve`) fields to `AssemblyClip` and the Story Builder clip inspector, applied arbitrary-length fade envelopes smoothly across 2.5s streaming preview chunks (`apply_clip_fade_envelope_pcm16()`), and wired them into FFmpeg preview, rough-cut exports, and flattened Standard Projects (`afade`).
+
 ## v3.12.76-beta
 - **Added — Preserve Intro, Outro & Non-Speech Audio When Sending to Story Builder (`assembly/clipboard.py`, `project_lifecycle.py`, `assembly/preferences.py`, `preferences_tab_story_builder.py`, `preferences_dialog.py`, `preferences_reset.py`)**:
   - **Edit Full Transcript in Story Builder** now displays a lightweight transfer dialog with a **"Preserve intro, outro, and non-speech audio (do not truncate)"** checkbox (checked by default) plus **"Don't ask again (remember this choice as my default)"** (both also configurable in **Preferences → Story Builder**).

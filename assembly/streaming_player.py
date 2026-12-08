@@ -147,6 +147,75 @@ def apply_boundary_fades_pcm16(
         return struct.pack(f"<{n_samp}h", *vals)
 
 
+def apply_clip_fade_envelope_pcm16(
+    pcm: bytes,
+    *,
+    chunk_start_sec: float,
+    chunk_end_sec: float,
+    seg_dur: float,
+    fade_in_sec: float = 0.0,
+    fade_out_sec: float = 0.0,
+    fade_curve: str = "linear",
+    sample_rate: int = DEFAULT_PREVIEW_SAMPLE_RATE,
+    channels: int = DEFAULT_PREVIEW_CHANNELS,
+) -> bytes:
+    """Apply an arbitrary-length per-clip fade-in/fade-out envelope across a streaming PCM chunk."""
+    if not pcm or (fade_in_sec <= 0.0 and fade_out_sec <= 0.0):
+        return pcm
+    ch = 1 if int(channels or 2) <= 1 else 2
+    frame_bytes = 2 * ch
+    usable = (len(pcm) // frame_bytes) * frame_bytes
+    if usable <= 0:
+        return b""
+
+    dur = max(0.001, float(seg_dur))
+    fin = min(dur, max(0.0, float(fade_in_sec or 0.0)))
+    fout = min(max(0.0, dur - fin), max(0.0, float(fade_out_sec or 0.0)))
+    c_start = max(0.0, float(chunk_start_sec))
+    c_end = max(c_start, float(chunk_end_sec))
+
+    # Fast skip if this chunk doesn't intersect either fade region
+    in_fade_in = fin > 0.0 and c_start < fin
+    in_fade_out = fout > 0.0 and c_end > (dur - fout)
+    if not in_fade_in and not in_fade_out:
+        return pcm[:usable]
+
+    n_frames = usable // frame_bytes
+    curve = str(fade_curve or "linear").strip().lower()
+    try:
+        import numpy as np
+
+        arr = np.frombuffer(pcm[:usable], dtype="<i2").astype(np.float32).reshape(-1, ch).copy()
+        times = np.linspace(c_start, c_end, n_frames, endpoint=False, dtype=np.float32)
+        env = np.ones(n_frames, dtype=np.float32)
+
+        def _curve_gain(u: "np.ndarray") -> "np.ndarray":
+            u_c = np.clip(u, 0.0, 1.0)
+            if curve == "exponential":
+                return u_c * u_c
+            if curve == "logarithmic":
+                return np.sqrt(u_c)
+            if curve == "s_curve":
+                return 0.5 * (1.0 - np.cos(np.pi * u_c))
+            return u_c
+
+        if in_fade_in:
+            mask_in = times < fin
+            if np.any(mask_in):
+                env[mask_in] = np.minimum(env[mask_in], _curve_gain(times[mask_in] / fin))
+        if in_fade_out:
+            fo_start = dur - fout
+            mask_out = times > fo_start
+            if np.any(mask_out):
+                u_out = (times[mask_out] - fo_start) / fout
+                env[mask_out] = np.minimum(env[mask_out], _curve_gain(1.0 - u_out))
+
+        arr *= env[:, None]
+        return np.clip(np.rint(arr), -32768, 32767).astype("<i2").tobytes()
+    except Exception:
+        return pcm[:usable]
+
+
 def compute_play_around_edit_window(
     anchor_sec: float,
     total_duration: float,
@@ -418,14 +487,17 @@ class StreamingTimelineBuffer(QIODevice):
                         continue
 
                 # Windowed on-demand streaming decode (~2.5s chunks)
+                seg_fi = max(0.0, float(seg.get("fade_in", 0.0) or 0.0))
+                seg_fo = max(0.0, float(seg.get("fade_out", 0.0) or 0.0))
+                seg_fc = str(seg.get("fade_curve", "linear") or "linear")
                 cur = rel_s
                 while cur < rel_e - 0.004 and not self._cancelled:
                     chunk_end = min(rel_e, cur + STREAM_CHUNK_DURATION_SEC)
                     chunk_dur = chunk_end - cur
                     at_clip_start = cur <= 0.005
                     at_clip_end = chunk_end >= seg_dur - 0.005
-                    fi = self._fade_ms if at_clip_start else 0
-                    fo = self._fade_ms if at_clip_end else 0
+                    fi = 0 if seg_fi > 0.0 else (self._fade_ms if at_clip_start else 0)
+                    fo = 0 if seg_fo > 0.0 else (self._fade_ms if at_clip_end else 0)
 
                     def _set_proc(p):
                         with self._lock:
@@ -454,6 +526,18 @@ class StreamingTimelineBuffer(QIODevice):
                         self._active_proc = None
                     if self._cancelled:
                         break
+                    if pcm and (seg_fi > 0.0 or seg_fo > 0.0) and not seg.get("is_silence"):
+                        pcm = apply_clip_fade_envelope_pcm16(
+                            pcm,
+                            chunk_start_sec=cur,
+                            chunk_end_sec=chunk_end,
+                            seg_dur=seg_dur,
+                            fade_in_sec=seg_fi,
+                            fade_out_sec=seg_fo,
+                            fade_curve=seg_fc,
+                            sample_rate=sr,
+                            channels=ch,
+                        )
                     if pcm:
                         self._push_pcm(pcm)
                     cur = chunk_end

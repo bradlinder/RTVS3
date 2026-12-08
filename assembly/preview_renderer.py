@@ -112,6 +112,9 @@ def resolve_playable_preview_segments(
                 "start": round(start_s, 4),
                 "end": round(end_s, 4),
                 "duration": round(dur_s, 4),
+                "fade_in": round(max(0.0, float(getattr(clip, "fade_in", 0.0) or 0.0)), 4),
+                "fade_out": round(max(0.0, float(getattr(clip, "fade_out", 0.0) or 0.0)), 4),
+                "fade_curve": str(getattr(clip, "fade_curve", "linear") or "linear"),
             }
         )
         offsets.append(
@@ -202,12 +205,21 @@ def build_preview_ffmpeg_command(
         en = max(st + _MIN_CLIP_DURATION, float(seg["end"]))
         seg_dur = max(_MIN_CLIP_DURATION, en - st)
         fade_s_req = max(0.0, min(0.1, float(fade_ms or 0) / 1000.0))
-        fade_sec = min(fade_s_req, seg_dur / 3.0) if (fade_s_req > 0.0 and seg_dur >= 0.05) else 0.0
-        fade_chain = (
-            f",afade=t=in:st=0:d={fade_sec:.4f},afade=t=out:st={max(0.0, seg_dur - fade_sec):.4f}:d={fade_sec:.4f}"
-            if fade_sec > 0.0
-            else ""
-        )
+        micro_sec = min(fade_s_req, seg_dur / 3.0) if (fade_s_req > 0.0 and seg_dur >= 0.05) else 0.0
+        clip_fi = max(0.0, float(seg.get("fade_in", 0.0) or 0.0))
+        clip_fo = max(0.0, float(seg.get("fade_out", 0.0) or 0.0))
+        eff_fi = min(seg_dur, max(micro_sec, clip_fi))
+        eff_fo = min(max(0.0, seg_dur - eff_fi), max(micro_sec, clip_fo))
+        curve_map = {"linear": "tri", "exponential": "exp", "logarithmic": "log", "s_curve": "qsin"}
+        c_param = curve_map.get(str(seg.get("fade_curve", "linear") or "linear").lower(), "tri")
+        fade_filters = []
+        if eff_fi > 0.0:
+            fi_curve = f":curve={c_param}" if clip_fi > 0.0 else ""
+            fade_filters.append(f"afade=t=in:st=0:d={eff_fi:.4f}{fi_curve}")
+        if eff_fo > 0.0:
+            fo_curve = f":curve={c_param}" if clip_fo > 0.0 else ""
+            fade_filters.append(f"afade=t=out:st={max(0.0, seg_dur - eff_fo):.4f}:d={eff_fo:.4f}{fo_curve}")
+        fade_chain = ("," + ",".join(fade_filters)) if fade_filters else ""
         g_db = gain_lookup.get(normalize_source_key(path_str), 0.0)
         vol_chain = f",volume={g_db:+.2f}dB" if abs(g_db) >= 0.1 else ""
         filter_parts.append(
