@@ -781,5 +781,67 @@ class DiagnosticAuditCoverageTestsMixin:
             finally:
                 _pl_mod.QMessageBox.question = _orig_qmb_q
 
+        # Milestone 3.1: WordPress lazy canonical-base discovery, async background execution & mid-flight cancel
+        import os as _os_m31
+        import threading as _th_m31
+        import time as _tm_m31
+        from PySide6.QtCore import QObject as _QO_m31, QTimer as _QT_m31, Signal as _Sig_m31
+        from PySide6.QtWidgets import QApplication as _QApp_m31
+        from plugins.wordpress.client import WordPressClient as _WPClient_m31
+        from plugins.wordpress.wp_workers import run_cancellable_wp_task as _run_wp_m31
+
+        _wpc = _WPClient_m31("https://example.invalid", "user", "pass")
+        assert _wpc._canonical_base_discovered is False, "M3.1: WordPressClient.__init__ must not run eager HTTP discovery"
+
+        _app_m31 = _QApp_m31.instance()
+        if _app_m31 is not None:
+            _prev_force = _os_m31.environ.get("RTVS_FORCE_WP_ASYNC")
+            _os_m31.environ["RTVS_FORCE_WP_ASYNC"] = "1"
+            try:
+                _gui_tid = _th_m31.get_ident()
+                _worker_tids = []
+                _ticks = []
+                _QT_m31.singleShot(20, lambda: _ticks.append(1))
+
+                def _slow_wp_op(prog_cb, _cancel_chk):
+                    _worker_tids.append(_th_m31.get_ident())
+                    prog_cb(1, 2, "Encoding")
+                    _tm_m31.sleep(0.08)
+                    prog_cb(2, 2, "Uploading")
+                    return "OK"
+
+                _seen_prog = []
+                _res = _run_wp_m31(_slow_wp_op, on_progress=lambda s, t, d: _seen_prog.append((s, t, d)))
+                assert _res == "OK"
+                assert _worker_tids and _worker_tids[0] != _gui_tid, "M3.1: WP task ran on GUI thread"
+                assert _ticks == [1], "M3.1: GUI event loop blocked during WP background task"
+                assert len(_seen_prog) == 2, f"M3.1: missing progress updates: {_seen_prog}"
+
+                class _CancelProg(_QO_m31):
+                    canceled = _Sig_m31()
+
+                _cp = _CancelProg()
+                _QT_m31.singleShot(25, _cp.canceled.emit)
+
+                def _cancel_op(_p, cancel_chk):
+                    for _ in range(30):
+                        if cancel_chk():
+                            raise InterruptedError("cancelled")
+                        _tm_m31.sleep(0.015)
+                    return "UNREACHABLE"
+
+                _was_cancelled = False
+                try:
+                    _run_wp_m31(_cancel_op, progress_dialog=_cp)
+                except InterruptedError:
+                    _was_cancelled = True
+                assert _was_cancelled, "M3.1: progress_dialog.canceled did not abort WP export worker"
+            finally:
+                if _prev_force is None:
+                    _os_m31.environ.pop("RTVS_FORCE_WP_ASYNC", None)
+                else:
+                    _os_m31.environ["RTVS_FORCE_WP_ASYNC"] = _prev_force
+
+
 
 

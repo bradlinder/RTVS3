@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.12.67-beta
+- **Performance & Responsiveness — Milestone 3.1 (WordPress Async UI & Cancellable Upload Refactor)**:
+  - **Non-Blocking Video Frame Capture**: Routed `_capture_wp_frame()` in `plugins/wordpress/wp_tab_widget.py` (`-1s`, `-1f`, `+1f`, `+1s`, `Playhead`, story switches, and mode toggles) and `do_capture_frame()` in `plugins/wordpress/wp_publish_dialog.py` through `WPVideoFrameCaptureWorker` with full dialog teardown cleanup (`accept`/`reject`/`closeEvent`).
+  - **Lazy Canonical Base Discovery & Async Connection Tests**: Removed synchronous `requests.get(timeout=5)` from `WordPressClient.__init__()` (now lazily invoked on first network call) and moved `WordPressSettingsDialog._test_connection()` and `WordPressPreferencesPage._test_connection()` onto `WordPressConnectionTestWorker`.
+  - **Cancellable Background WordPress Exports**: Added `WordPressExportTaskWorker` and `run_cancellable_wp_task()` in `plugins/wordpress/wp_workers.py` and wired `WordPressExportDestination.execute_export()` (connection checks, post URL resolution, featured image materialization, FFmpeg MP3 encoding, multipart uploads, and TOC updates) off the Qt GUI thread with responsive progress updates and clean mid-flight cancellation.
+  - **Automated Regression Tests**: Added offscreen Qt async execution, event-loop responsiveness, and mid-flight cancellation tests in `diagnostics/audit_coverage_tests.py`.
+
 ## v3.12.66-beta
 - **Fixed — Post-Audit Regression Pass & Static Wiring Safeguards**:
   - **YouTube Import Dialog `QThread` Teardown**: Added `_ytdlp_ver_worker` to `_cancel_active_workers(detach=True)`, disconnected `version_ready` in `_detach_or_wait_yt_worker()`, and overrode `accept()` in `plugins/youtube/yt_import_dialog.py` so closing or accepting the dialog while `yt-dlp --version` is still running never aborts with `QThread: Destroyed while thread is still running`.

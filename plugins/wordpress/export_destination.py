@@ -218,10 +218,19 @@ class WordPressExportDestination(ExportDestination):
             if url in ("https://example.com", "http://example.com", "example.com") and not os.environ.get("RTVS_TEST_MODE"):
                 return False
 
+        from plugins.wordpress.wp_workers import run_cancellable_wp_task
+
         client = WordPressClient(url, user, pwd)
 
         if not os.environ.get("RTVS_TEST_MODE"):
-            ok, conn_msg = client.test_connection()
+            try:
+                ok, conn_msg = run_cancellable_wp_task(
+                    lambda _p, _c: client.test_connection(),
+                    main_window=main_window,
+                    progress_dialog=progress_dialog,
+                )
+            except Exception as conn_exc:
+                ok, conn_msg = False, str(conn_exc)
             if not ok:
                 if show_summary_dialog:
                     if prompt_configure_credentials(f"Could not connect to WordPress site:\n{conn_msg}"):
@@ -231,7 +240,14 @@ class WordPressExportDestination(ExportDestination):
                         if not (url and user and pwd):
                             return False
                         client = WordPressClient(url, user, pwd)
-                        ok, conn_msg = client.test_connection()
+                        try:
+                            ok, conn_msg = run_cancellable_wp_task(
+                                lambda _p, _c: client.test_connection(),
+                                main_window=main_window,
+                                progress_dialog=progress_dialog,
+                            )
+                        except Exception as conn_exc:
+                            ok, conn_msg = False, str(conn_exc)
                         if not ok:
                             QMessageBox.critical(parent_widget, "Connection Failed", conn_msg)
                             return False
@@ -367,7 +383,11 @@ class WordPressExportDestination(ExportDestination):
             ex_url = str(post.get("existing_post_url") or "").strip()
             if ex_url and not post.get("existing_post_id"):
                 try:
-                    resolved = resolve_wp_post_from_url(client, ex_url)
+                    resolved = run_cancellable_wp_task(
+                        lambda _p, _c, _u=ex_url: resolve_wp_post_from_url(client, _u),
+                        main_window=main_window,
+                        progress_dialog=progress_dialog,
+                    )
                     post["existing_post_id"] = resolved["id"]
                     post["existing_post_url"] = resolved["url"]
                     post["existing_post_slug"] = resolved["slug"]
@@ -514,78 +534,87 @@ class WordPressExportDestination(ExportDestination):
                         cached_authors,
                     )
 
-                    # Materialize YouTube default thumbnails or segment video frames on demand
-                    eff_thumb_path = materialize_post_featured_image(
-                        post,
-                        main_window,
-                        post_index=idx,
-                        temp_files_out=export_temp_thumbs,
-                        allow_network=True,
-                    )
+                    # Materialize YouTube default thumbnails / segment frames and run FFmpeg + HTTP upload off the GUI thread
+                    def _run_post_upload(progress_cb, cancel_chk):
+                        if cancel_chk():
+                            raise InterruptedError("Export cancelled by user.")
+                        eff_thumb = materialize_post_featured_image(
+                            post,
+                            main_window,
+                            post_index=idx,
+                            temp_files_out=export_temp_thumbs,
+                            allow_network=True,
+                        )
+                        if cancel_chk():
+                            raise InterruptedError("Export cancelled by user.")
+                        eff_yt_u = str(post.get("youtube_url") or "").strip()
+                        eff_yt_st = bool(post.get("youtube_use_story_time", True))
+                        eff_yt_stop = bool(post.get("youtube_stop_at_end", False))
+                        eff_yt_pl = str(post.get("youtube_placement") or "top")
+                        if not eff_yt_u and not post.get("youtube_explicitly_cleared"):
+                            inherited_yt = resolve_inherited_youtube_embed(main_window, post)
+                            if inherited_yt.get("youtube_url"):
+                                eff_yt_u = inherited_yt["youtube_url"]
+                                eff_yt_st = bool(post.get("youtube_use_story_time", inherited_yt["youtube_use_story_time"]))
+                                eff_yt_stop = bool(post.get("youtube_stop_at_end", inherited_yt["youtube_stop_at_end"]))
+                                eff_yt_pl = str(post.get("youtube_placement") or inherited_yt["youtube_placement"] or "top")
+                        return execute_wordpress_upload(
+                            main_window=main_window,
+                            client=client,
+                            post_title=post_title,
+                            post_excerpt=post.get("excerpt", ""),
+                            start=post.get("start"),
+                            end=post.get("end"),
+                            task_label=task_label,
+                            include_english=inc_en,
+                            include_spanish=inc_es,
+                            spanish_presentation=pres,
+                            primary_language=primary,
+                            author_ids=eff_author_ids,
+                            author_term_ids=eff_author_term_ids,
+                            category_ids=post.get("category_ids", []),
+                            show_completion_dialog=False,
+                            media_filename=media_filename,
+                            featured_image_path=eff_thumb,
+                            featured_image_caption=str(post.get("featured_image_caption") or ""),
+                            featured_image_alt_text=str(post.get("featured_image_alt_text") or ""),
+                            progress_callback=progress_cb,
+                            parent_episode_info=parent_episode_info if not is_parent_episode else None,
+                            link_parent_episode=link_parent if not is_parent_episode else False,
+                            parent_episode_template=parent_template,
+                            parent_episode_pos=parent_pos,
+                            include_audio=effective_inc_audio,
+                            fade_in=st_fade_in,
+                            fade_out=st_fade_out,
+                            fade_curve=st_fade_curve,
+                            apply_fades=bool(apply_audio_fades),
+                            accordion_pos=acc_pos,
+                            is_podcast=bool(post.get("is_podcast", False)),
+                            podcast_feed=str(post.get("podcast_feed") or "default"),
+                            podcast_feed_id=post.get("podcast_feed_id"),
+                            podcast_feed_ids=post.get("podcast_feed_ids"),
+                            podcast_feeds=post.get("podcast_feeds"),
+                            podcast_episode_type=str(post.get("podcast_episode_type") or "full"),
+                            podcast_season=post.get("podcast_season"),
+                            podcast_episode_number=post.get("podcast_episode_number"),
+                            youtube_url=eff_yt_u,
+                            youtube_stop_at_end=eff_yt_stop,
+                            youtube_placement=eff_yt_pl,
+                            youtube_use_story_time=eff_yt_st,
+                            existing_post_id=post_existing_id,
+                            replace_existing_audio_and_podcast=post_replace_audio,
+                            post_status=target_status,
+                            publication_date=pub_date_raw,
+                            post_slug=target_slug,
+                            custom_notice=custom_notice_val,
+                            notice_placement=notice_placement_val,
+                        )
 
-                    # Inherit project-level YouTube embed onto stories when not explicitly cleared
-                    eff_yt_url = str(post.get("youtube_url") or "").strip()
-                    eff_yt_use_story_time = bool(post.get("youtube_use_story_time", True))
-                    eff_yt_stop_at_end = bool(post.get("youtube_stop_at_end", False))
-                    eff_yt_placement = str(post.get("youtube_placement") or "top")
-                    if not eff_yt_url and not post.get("youtube_explicitly_cleared"):
-                        inherited_yt = resolve_inherited_youtube_embed(main_window, post)
-                        if inherited_yt.get("youtube_url"):
-                            eff_yt_url = inherited_yt["youtube_url"]
-                            eff_yt_use_story_time = bool(post.get("youtube_use_story_time", inherited_yt["youtube_use_story_time"]))
-                            eff_yt_stop_at_end = bool(post.get("youtube_stop_at_end", inherited_yt["youtube_stop_at_end"]))
-                            eff_yt_placement = str(post.get("youtube_placement") or inherited_yt["youtube_placement"] or "top")
-
-                    post_data = execute_wordpress_upload(
+                    post_data = run_cancellable_wp_task(
+                        _run_post_upload,
                         main_window=main_window,
-                        client=client,
-                        post_title=post_title,
-                        post_excerpt=post.get("excerpt", ""),
-                        start=post.get("start"),
-                        end=post.get("end"),
-                        task_label=task_label,
-                        include_english=inc_en,
-                        include_spanish=inc_es,
-                        spanish_presentation=pres,
-                        primary_language=primary,
-                        author_ids=eff_author_ids,
-                        author_term_ids=eff_author_term_ids,
-                        category_ids=post.get("category_ids", []),
-                        show_completion_dialog=False,
-                        media_filename=media_filename,
-                        featured_image_path=eff_thumb_path,
-                        featured_image_caption=str(post.get("featured_image_caption") or ""),
-                        featured_image_alt_text=str(post.get("featured_image_alt_text") or ""),
-                        progress_callback=wp_progress,
-                        parent_episode_info=parent_episode_info if not is_parent_episode else None,
-                        link_parent_episode=link_parent if not is_parent_episode else False,
-                        parent_episode_template=parent_template,
-                        parent_episode_pos=parent_pos,
-                        include_audio=effective_inc_audio,
-                        fade_in=st_fade_in,
-                        fade_out=st_fade_out,
-                        fade_curve=st_fade_curve,
-                        apply_fades=bool(apply_audio_fades),
-                        accordion_pos=acc_pos,
-                        is_podcast=bool(post.get("is_podcast", False)),
-                        podcast_feed=str(post.get("podcast_feed") or "default"),
-                        podcast_feed_id=post.get("podcast_feed_id"),
-                        podcast_feed_ids=post.get("podcast_feed_ids"),
-                        podcast_feeds=post.get("podcast_feeds"),
-                        podcast_episode_type=str(post.get("podcast_episode_type") or "full"),
-                        podcast_season=post.get("podcast_season"),
-                        podcast_episode_number=post.get("podcast_episode_number"),
-                        youtube_url=eff_yt_url,
-                        youtube_stop_at_end=eff_yt_stop_at_end,
-                        youtube_placement=eff_yt_placement,
-                        youtube_use_story_time=eff_yt_use_story_time,
-                        existing_post_id=post_existing_id,
-                        replace_existing_audio_and_podcast=post_replace_audio,
-                        post_status=target_status,
-                        publication_date=pub_date_raw,
-                        post_slug=target_slug,
-                        custom_notice=custom_notice_val,
-                        notice_placement=notice_placement_val,
+                        on_progress=wp_progress,
+                        progress_dialog=progress_dialog,
                     )
                     if post_data and isinstance(post_data, dict):
                         if hasattr(main_window, "update_processing_progress"):
@@ -631,6 +660,11 @@ class WordPressExportDestination(ExportDestination):
                                 "start": post.get("start"),
                                 "end": post.get("end"),
                             })
+                except InterruptedError:
+                    main_window.export_cancelled = True
+                    if hasattr(main_window, "log_activity"):
+                        main_window.log_activity("[WORDPRESS] Export cancelled by user.")
+                    break
                 except Exception as exc:
                     if hasattr(main_window, "log_activity"):
                         main_window.log_activity(f"[WORDPRESS ERROR] Failed to export '{post_title}': {exc}")
@@ -645,7 +679,11 @@ class WordPressExportDestination(ExportDestination):
                     toc_html = build_episode_stories_toc(story_posts)
                     if toc_html and parent_episode_content:
                         updated_content = f"{parent_episode_content}\n\n{toc_html}"
-                        client.update_post(parent_episode_post_id, content=updated_content)
+                        run_cancellable_wp_task(
+                            lambda _p, _c: client.update_post(parent_episode_post_id, content=updated_content),
+                            main_window=main_window,
+                            progress_dialog=progress_dialog,
+                        )
                         if hasattr(main_window, "log_activity"):
                             main_window.log_activity(f"[WORDPRESS] Appended story index table of contents to Full Episode Post #{parent_episode_post_id}.")
                 except Exception as toc_exc:

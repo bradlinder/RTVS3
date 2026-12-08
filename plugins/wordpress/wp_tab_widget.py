@@ -744,7 +744,23 @@ class WordPressExportTabWidget(QWidget):
         if user_initiated:
             post["featured_image_user_set"] = True
         out_dir = Path(tempfile.gettempdir())
-        out_path = out_dir / f"rtvs_wp_frame_{self._current_post_index}_{os.getpid()}.jpg"
+        idx = self._current_post_index
+        out_path = out_dir / f"rtvs_wp_frame_{idx}_{os.getpid()}.jpg"
+
+        # Asynchronous background FFmpeg frame capture (keeps GUI responsive during stepping/toggles)
+        if not os.environ.get("RTVS_TEST_MODE") or os.environ.get("RTVS_FORCE_WP_ASYNC") == "1":
+            self.wp_thumb_path_label.setText(f"Capturing video frame at {format_time(pos, include_millis=True)}...")
+            gen = getattr(self, "_wp_frame_gen", 0) + 1
+            self._wp_frame_gen = gen
+            self._stop_bg_worker("_wp_frame_worker", wait_ms=0)
+            from plugins.wordpress.wp_workers import WPVideoFrameCaptureWorker
+            worker = WPVideoFrameCaptureWorker(gen, idx, str(media_file), float(pos), str(out_path))
+            self._wp_frame_worker = worker
+            worker.finished_signal.connect(self._on_wp_frame_captured_async)
+            worker.finished.connect(worker.deleteLater)
+            worker.start()
+            return None
+
         if capture_video_frame(str(media_file), float(pos), str(out_path), timeout=12.0):
             post["featured_image"] = str(out_path)
             post["featured_image_mode"] = "grab"
@@ -753,9 +769,9 @@ class WordPressExportTabWidget(QWidget):
             self.wp_thumb_path_label.setText(desc)
             from plugins.wordpress.wp_thumb_ui import set_preview_pixmap
             set_preview_pixmap(self, str(out_path), source_description=desc)
-            self._update_post_list_item_label(self._current_post_index)
+            self._update_post_list_item_label(idx)
             if user_initiated and hasattr(self, "_sync_post_to_project"):
-                self._sync_post_to_project(self._current_post_index)
+                self._sync_post_to_project(idx)
             return str(out_path)
         from plugins.wordpress.wp_thumb_ui import clear_preview_pixmap
         clear_preview_pixmap(self, "Frame capture\nfailed")

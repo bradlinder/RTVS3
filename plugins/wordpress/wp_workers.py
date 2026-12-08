@@ -170,8 +170,8 @@ class WordPressCallableWorker(QThread):
     finished_signal = Signal(object)
     error_signal = Signal(str)
 
-    def __init__(self, fn):
-        super().__init__()
+    def __init__(self, fn, parent=None):
+        super().__init__(parent)
         self._fn = fn
 
     def run(self):
@@ -186,10 +186,174 @@ class WordPressCallableWorker(QThread):
                 self.error_signal.emit(str(exc))
 
 
+class WordPressConnectionTestWorker(QThread):
+    """Background QThread worker for testing WordPress site credentials off the GUI thread."""
+
+    finished_signal = Signal(bool, str)
+
+    def __init__(self, url: str, username: str, password: str, parent=None):
+        super().__init__(parent)
+        self._url = str(url or "")
+        self._username = str(username or "")
+        self._password = str(password or "")
+
+    def run(self):
+        try:
+            if self.isInterruptionRequested():
+                return
+            from plugins.wordpress.client import WordPressClient
+            client = WordPressClient(self._url, self._username, self._password)
+            ok, msg = client.test_connection()
+            if not self.isInterruptionRequested():
+                self.finished_signal.emit(bool(ok), str(msg or ""))
+        except Exception as exc:
+            if not self.isInterruptionRequested():
+                self.finished_signal.emit(False, str(exc))
+
+
+class WordPressExportTaskWorker(QThread):
+    """Cancellable background QThread worker for blocking WordPress HTTP/FFmpeg export tasks."""
+
+    progress_signal = Signal(int, int, str)
+    finished_signal = Signal(bool, object, str)
+
+    def __init__(self, task_fn, parent=None):
+        super().__init__(parent)
+        self._task_fn = task_fn
+        self._cancelled = False
+
+    def cancel(self) -> None:
+        self._cancelled = True
+        self.requestInterruption()
+
+    def is_cancelled(self) -> bool:
+        return bool(self._cancelled or self.isInterruptionRequested())
+
+    def run(self):
+        try:
+            if self.is_cancelled():
+                self.finished_signal.emit(False, None, "Export cancelled by user.")
+                return
+
+            def _emit_progress(step: int, step_total: int, description: str) -> None:
+                if not self.is_cancelled():
+                    self.progress_signal.emit(int(step), int(max(1, step_total)), str(description or ""))
+
+            result = self._task_fn(_emit_progress, self.is_cancelled)
+            if self.is_cancelled():
+                self.finished_signal.emit(False, None, "Export cancelled by user.")
+            else:
+                self.finished_signal.emit(True, result, "")
+        except Exception as exc:
+            self.finished_signal.emit(False, None, str(exc))
+
+
+_DETACHED_WP_TASK_WORKERS: set = set()
+
+
+def run_cancellable_wp_task(
+    task_fn,
+    *,
+    main_window=None,
+    on_progress=None,
+    progress_dialog=None,
+):
+    """Run ``task_fn(progress_cb, cancel_check)`` off the Qt GUI thread while keeping UI responsive.
+
+    In ``RTVS_TEST_MODE`` (unless ``RTVS_FORCE_WP_ASYNC=1`` is set), runs synchronously so
+    fast mock-based unit tests keep sub-second execution without spawning extra QThreads.
+    """
+    import os
+    from PySide6.QtCore import QEventLoop
+    from PySide6.QtWidgets import QApplication
+
+    force_async = os.environ.get("RTVS_FORCE_WP_ASYNC") == "1"
+    if (os.environ.get("RTVS_TEST_MODE") and not force_async) or QApplication.instance() is None:
+        def _sync_progress(step: int, step_total: int, desc: str) -> None:
+            if callable(on_progress):
+                on_progress(step, step_total, desc)
+
+        def _sync_cancel() -> bool:
+            return bool(getattr(main_window, "export_cancelled", False))
+
+        return task_fn(_sync_progress, _sync_cancel)
+
+    worker = WordPressExportTaskWorker(task_fn)
+    loop = QEventLoop()
+    outcome = {"ok": False, "result": None, "error": ""}
+
+    def _on_prog(step: int, step_total: int, desc: str) -> None:
+        if callable(on_progress):
+            on_progress(step, step_total, desc)
+
+    def _on_done(ok: bool, result: object, err: str) -> None:
+        outcome["ok"] = ok
+        outcome["result"] = result
+        outcome["error"] = err
+        if loop.isRunning():
+            loop.quit()
+
+    def _on_cancel_requested() -> None:
+        if main_window is not None:
+            main_window.export_cancelled = True
+        worker.cancel()
+
+    worker.progress_signal.connect(_on_prog)
+    worker.finished_signal.connect(_on_done)
+    worker.finished.connect(loop.quit)
+
+    cancel_conns = []
+    if progress_dialog is not None and hasattr(progress_dialog, "canceled"):
+        try:
+            progress_dialog.canceled.connect(_on_cancel_requested)
+            cancel_conns.append((progress_dialog.canceled, _on_cancel_requested))
+        except Exception:
+            pass
+    cancel_btn = getattr(main_window, "cancel_button", None) if main_window is not None else None
+    if cancel_btn is not None and hasattr(cancel_btn, "clicked"):
+        try:
+            cancel_btn.clicked.connect(_on_cancel_requested)
+            cancel_conns.append((cancel_btn.clicked, _on_cancel_requested))
+        except Exception:
+            pass
+
+    worker.start()
+    try:
+        if worker.isRunning():
+            loop.exec()
+    finally:
+        for sig, slot in cancel_conns:
+            try:
+                sig.disconnect(slot)
+            except Exception:
+                pass
+        if worker.isRunning():
+            worker.cancel()
+            worker.wait(250)
+        if worker.isRunning():
+            _DETACHED_WP_TASK_WORKERS.add(worker)
+            worker.finished.connect(lambda *_, w=worker: _DETACHED_WP_TASK_WORKERS.discard(w))
+            worker.finished.connect(worker.deleteLater)
+        else:
+            worker.deleteLater()
+
+    if not outcome["ok"]:
+        err_msg = outcome["error"] or "WordPress operation failed."
+        if "cancelled" in err_msg.lower():
+            if main_window is not None:
+                main_window.export_cancelled = True
+            raise InterruptedError(err_msg)
+        raise RuntimeError(err_msg)
+    return outcome["result"]
+
+
 __all__ = [
     "WordPressPublishWorker",
     "YouTubeThumbnailFetchWorker",
     "WordPressMetadataWorker",
     "WPVideoFrameCaptureWorker",
     "WordPressCallableWorker",
+    "WordPressConnectionTestWorker",
+    "WordPressExportTaskWorker",
+    "run_cancellable_wp_task",
 ]

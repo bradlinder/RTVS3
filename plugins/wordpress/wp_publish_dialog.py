@@ -362,11 +362,43 @@ class WordPressPublishDialog(QDialog):
         if not media_file or not Path(media_file).exists():
             return
         out = os.path.join(self.temp_dir, "frame_grab.jpg")
-        pos = getattr(self.app, "current_position", self.target_timestamp)
-        if capture_video_frame(str(media_file), pos, out):
-            self.captured_frame_path = out
-            self._set_preview_image(out)
-            self.rad_frame_grab.setText(f"Grab frame from video (at {format_time(pos)})")
+        pos = float(getattr(self.app, "current_position", self.target_timestamp) or 0.0)
+        if os.environ.get("RTVS_TEST_MODE") and os.environ.get("RTVS_FORCE_WP_ASYNC") != "1":
+            if capture_video_frame(str(media_file), pos, out):
+                self.captured_frame_path = out
+                self._set_preview_image(out)
+                self.rad_frame_grab.setText(f"Grab frame from video (at {format_time(pos)})")
+            return
+
+        gen = getattr(self, "_frame_capture_gen", 0) + 1
+        self._frame_capture_gen = gen
+        self.preview_label.setText("Capturing frame...")
+        prev = getattr(self, "_frame_worker", None)
+        if prev is not None:
+            try:
+                if prev.isRunning():
+                    prev.requestInterruption()
+            except RuntimeError:
+                pass
+        from plugins.wordpress.wp_workers import WPVideoFrameCaptureWorker
+        worker = WPVideoFrameCaptureWorker(gen, 0, str(media_file), pos, out, parent=self)
+        self._frame_worker = worker
+        worker.finished_signal.connect(self._on_publish_frame_captured)
+        worker.finished.connect(worker.deleteLater)
+        worker.start()
+
+    def _on_publish_frame_captured(self, gen: int, _idx: int, pos: float, out_path: str, ok: bool):
+        if gen != getattr(self, "_frame_capture_gen", 0):
+            return
+        try:
+            if ok and Path(out_path).exists():
+                self.captured_frame_path = out_path
+                self._set_preview_image(out_path)
+                self.rad_frame_grab.setText(f"Grab frame from video (at {format_time(pos)})")
+            else:
+                self.preview_label.setText("Preview unavailable")
+        except RuntimeError:
+            pass
 
     def on_image_mode_changed(self):
         if hasattr(self, "img_meta_widget"):
@@ -540,6 +572,23 @@ class WordPressPublishDialog(QDialog):
                 QMessageBox.critical(self, "Publishing Error", f"Failed to publish to WordPress:\n\n{msg}")
 
     def _cleanup_workers(self):
+        frame_w = getattr(self, "_frame_worker", None)
+        self._frame_worker = None
+        if frame_w is not None:
+            try:
+                frame_w.finished_signal.disconnect(self._on_publish_frame_captured)
+            except Exception:
+                pass
+            try:
+                if frame_w.isRunning():
+                    frame_w.requestInterruption()
+                    frame_w.setParent(None)
+                    _DETACHED_WP_PUBLISH_WORKERS.add(frame_w)
+                    frame_w.finished.connect(lambda *_, w=frame_w: _DETACHED_WP_PUBLISH_WORKERS.discard(w))
+                    frame_w.finished.connect(frame_w.deleteLater)
+            except RuntimeError:
+                pass
+
         worker = getattr(self, "_worker_thread", None)
         temp_dir = getattr(self, "temp_dir", None)
         self._worker_thread = None

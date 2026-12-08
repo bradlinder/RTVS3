@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-08 12:08:35",
+  "generated_at": "2026-12-08 10:12:13",
   "total_files": 253,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 783,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.66-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.67-beta",
       "exports": null,
       "classes": [
         {
@@ -6887,7 +6887,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 785,
+      "lines": 847,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -6939,7 +6939,7 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 782,
+          "end_line": 843,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
@@ -6967,7 +6967,7 @@
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
               "start_line": 249,
-              "end_line": 782,
+              "end_line": 843,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -12936,7 +12936,7 @@
     },
     "plugins/wordpress/client.py": {
       "path": "plugins/wordpress/client.py",
-      "lines": 2185,
+      "lines": 2264,
       "summary": "WordPress Plugin \u2014 Client, Credential Storage, and Upload Engine.",
       "exports": null,
       "classes": [
@@ -12944,7 +12944,7 @@
           "name": "WordPressClient",
           "bases": [],
           "start_line": 342,
-          "end_line": 1013,
+          "end_line": 1022,
           "doc": "Client for WordPress REST API using Application Passwords.",
           "methods": [
             {
@@ -12969,94 +12969,101 @@
               "doc": ""
             },
             {
+              "name": "_ensure_canonical_base",
+              "sig": "_ensure_canonical_base(self)",
+              "start_line": 371,
+              "end_line": 375,
+              "doc": "Lazily run canonical base discovery once on the first network call (never in __init__)."
+            },
+            {
               "name": "_discover_canonical_base",
               "sig": "_discover_canonical_base(self)",
-              "start_line": 371,
-              "end_line": 384,
+              "start_line": 377,
+              "end_line": 390,
               "doc": "Pre-detect canonical site URL and REST base to prevent redirect failures."
             },
             {
               "name": "_is_safe_redirect",
               "sig": "_is_safe_redirect(self, current_url, next_url)",
-              "start_line": 386,
-              "end_line": 395,
+              "start_line": 392,
+              "end_line": 401,
               "doc": "Verify redirect does not cross domains or downgrade from HTTPS to HTTP."
             },
             {
               "name": "_get_request",
               "sig": "_get_request(self, url, params, headers, timeout)",
-              "start_line": 397,
-              "end_line": 428,
+              "start_line": 403,
+              "end_line": 435,
               "doc": "Issue an HTTP GET with manual redirect protection and authentication."
             },
             {
               "name": "_post_request",
               "sig": "_post_request(self, url, json_data, headers, timeout)",
-              "start_line": 430,
-              "end_line": 457,
+              "start_line": 437,
+              "end_line": 465,
               "doc": "Issue an HTTP POST with manual redirect protection to keep POST method & Auth header."
             },
             {
               "name": "_post_multipart",
               "sig": "_post_multipart(self, url, path, upload_filename, mime_type, timeout)",
-              "start_line": 459,
-              "end_line": 485,
+              "start_line": 467,
+              "end_line": 493,
               "doc": "Issue a multipart file POST with manual redirect protection."
             },
             {
               "name": "test_connection",
               "sig": "test_connection(self)",
-              "start_line": 487,
-              "end_line": 510,
+              "start_line": 495,
+              "end_line": 519,
               "doc": "Test credentials against /wp/v2/users/me or /wp/v2/posts."
             },
             {
               "name": "get_categories",
               "sig": "get_categories(self)",
-              "start_line": 512,
-              "end_line": 528,
+              "start_line": 521,
+              "end_line": 537,
               "doc": "Fetch post categories from WordPress."
             },
             {
               "name": "get_authors",
               "sig": "get_authors(self)",
-              "start_line": 530,
-              "end_line": 627,
+              "start_line": 539,
+              "end_line": 636,
               "doc": "Fetch PublishPress Authors profiles, including guest authors without users."
             },
             {
               "name": "upload_media",
               "sig": "upload_media(self, file_path, filename, caption, alt_text)",
-              "start_line": 629,
-              "end_line": 701,
+              "start_line": 638,
+              "end_line": 710,
               "doc": "Upload media using WordPress's standard multipart API, with raw fallback."
             },
             {
               "name": "update_media_metadata",
               "sig": "update_media_metadata(self, media_id, caption, alt_text)",
-              "start_line": 703,
-              "end_line": 733,
+              "start_line": 712,
+              "end_line": 742,
               "doc": "Update caption and alt_text fields on an existing WordPress Media Library attachment."
             },
             {
               "name": "get_podcast_feeds",
               "sig": "get_podcast_feeds(self)",
-              "start_line": 735,
-              "end_line": 738,
+              "start_line": 744,
+              "end_line": 747,
               "doc": "Fetch Seriously Simple Podcasting feeds/series or return default feed."
             },
             {
               "name": "create_post",
               "sig": "create_post(self, title, content, excerpt, status, category_ids, author_ids, author_term_ids, featured_media_id, meta, podcast_series, date, slug)",
-              "start_line": 740,
-              "end_line": 918,
+              "start_line": 749,
+              "end_line": 927,
               "doc": "Create a post in WordPress."
             },
             {
               "name": "update_post",
               "sig": "update_post(self, post_id, content, title, excerpt, status, category_ids, featured_media_id, meta, podcast_series, author_ids, author_term_ids, date, slug)",
-              "start_line": 920,
-              "end_line": 1013,
+              "start_line": 929,
+              "end_line": 1022,
               "doc": "Update an existing post in WordPress."
             }
           ]
@@ -13066,29 +13073,64 @@
           "bases": [
             "QDialog"
           ],
-          "start_line": 1016,
-          "end_line": 1227,
+          "start_line": 1025,
+          "end_line": 1286,
           "doc": "Dialog for entering and testing WordPress site credentials.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent)",
-              "start_line": 1019,
-              "end_line": 1171,
+              "start_line": 1028,
+              "end_line": 1180,
               "doc": ""
             },
             {
               "name": "_test_connection",
               "sig": "_test_connection(self)",
-              "start_line": 1173,
-              "end_line": 1194,
+              "start_line": 1182,
+              "end_line": 1212,
+              "doc": ""
+            },
+            {
+              "name": "_on_test_connection_done",
+              "sig": "_on_test_connection_done(self, ok, msg)",
+              "start_line": 1214,
+              "end_line": 1225,
+              "doc": ""
+            },
+            {
+              "name": "_cleanup_workers",
+              "sig": "_cleanup_workers(self)",
+              "start_line": 1227,
+              "end_line": 1241,
+              "doc": ""
+            },
+            {
+              "name": "accept",
+              "sig": "accept(self)",
+              "start_line": 1243,
+              "end_line": 1245,
+              "doc": ""
+            },
+            {
+              "name": "reject",
+              "sig": "reject(self)",
+              "start_line": 1247,
+              "end_line": 1249,
+              "doc": ""
+            },
+            {
+              "name": "closeEvent",
+              "sig": "closeEvent(self, event)",
+              "start_line": 1251,
+              "end_line": 1253,
               "doc": ""
             },
             {
               "name": "_save_settings",
               "sig": "_save_settings(self)",
-              "start_line": 1196,
-              "end_line": 1227,
+              "start_line": 1255,
+              "end_line": 1286,
               "doc": ""
             }
           ]
@@ -13098,36 +13140,43 @@
           "bases": [
             "QWidget"
           ],
-          "start_line": 1241,
-          "end_line": 1441,
+          "start_line": 1300,
+          "end_line": 1520,
           "doc": "Preferences page widget for WordPress integration inside the application Preferences dialog.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent, app)",
-              "start_line": 1244,
-              "end_line": 1248,
+              "start_line": 1303,
+              "end_line": 1307,
               "doc": ""
             },
             {
               "name": "setup_ui",
               "sig": "setup_ui(self)",
-              "start_line": 1250,
-              "end_line": 1385,
+              "start_line": 1309,
+              "end_line": 1444,
               "doc": ""
             },
             {
               "name": "_test_connection",
               "sig": "_test_connection(self)",
-              "start_line": 1387,
-              "end_line": 1406,
+              "start_line": 1446,
+              "end_line": 1472,
+              "doc": ""
+            },
+            {
+              "name": "_on_test_connection_done",
+              "sig": "_on_test_connection_done(self, ok, msg)",
+              "start_line": 1474,
+              "end_line": 1485,
               "doc": ""
             },
             {
               "name": "save_preferences",
               "sig": "save_preferences(self, dialog)",
-              "start_line": 1408,
-              "end_line": 1441,
+              "start_line": 1487,
+              "end_line": 1520,
               "doc": ""
             }
           ]
@@ -13200,29 +13249,29 @@
         {
           "name": "get_wp_client",
           "sig": "get_wp_client()",
-          "start_line": 1230,
-          "end_line": 1238,
+          "start_line": 1289,
+          "end_line": 1297,
           "doc": "Instantiate WordPressClient from stored settings if configured."
         },
         {
           "name": "_group_segments_into_paragraphs",
           "sig": "_group_segments_into_paragraphs(segments, min_words)",
-          "start_line": 1444,
-          "end_line": 1506,
+          "start_line": 1523,
+          "end_line": 1585,
           "doc": "Group consecutive segments with same speaker into natural paragraph blocks."
         },
         {
           "name": "_build_audio_fade_filter",
           "sig": "_build_audio_fade_filter(duration, fade_in, fade_out, fade_curve)",
-          "start_line": 1509,
-          "end_line": 1537,
+          "start_line": 1588,
+          "end_line": 1616,
           "doc": "Construct FFmpeg afade audio filter chain for story clips."
         },
         {
           "name": "execute_wordpress_upload",
           "sig": "execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement)",
-          "start_line": 1540,
-          "end_line": 2185,
+          "start_line": 1619,
+          "end_line": 2264,
           "doc": "Extract media clip, upload to WordPress media library, and create or update a post."
         }
       ]
@@ -13539,7 +13588,7 @@
     },
     "plugins/wordpress/export_destination.py": {
       "path": "plugins/wordpress/export_destination.py",
-      "lines": 909,
+      "lines": 947,
       "summary": "WordPress Export Destination for UnifiedExportDialog.",
       "exports": [
         "WordPressExportDestination",
@@ -13569,7 +13618,7 @@
             "ExportDestination"
           ],
           "start_line": 37,
-          "end_line": 771,
+          "end_line": 809,
           "doc": "Export destination handler for WordPress REST API Draft Posts.",
           "methods": [
             {
@@ -13653,7 +13702,7 @@
               "name": "execute_export",
               "sig": "execute_export(self, main_window, export_data, progress_dialog)",
               "start_line": 178,
-              "end_line": 771,
+              "end_line": 809,
               "doc": ""
             }
           ]
@@ -13663,50 +13712,50 @@
           "bases": [
             "QDialog"
           ],
-          "start_line": 774,
-          "end_line": 871,
+          "start_line": 812,
+          "end_line": 909,
           "doc": "Full-featured WordPress post & story metadata editor dialog.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent, main_window, target_story_index)",
-              "start_line": 777,
-              "end_line": 833,
+              "start_line": 815,
+              "end_line": 871,
               "doc": ""
             },
             {
               "name": "_on_save_clicked",
               "sig": "_on_save_clicked(self)",
-              "start_line": 835,
-              "end_line": 840,
+              "start_line": 873,
+              "end_line": 878,
               "doc": ""
             },
             {
               "name": "_on_close_clicked",
               "sig": "_on_close_clicked(self)",
-              "start_line": 842,
-              "end_line": 844,
+              "start_line": 880,
+              "end_line": 882,
               "doc": ""
             },
             {
               "name": "_on_save_and_close",
               "sig": "_on_save_and_close(self)",
-              "start_line": 846,
-              "end_line": 847,
+              "start_line": 884,
+              "end_line": 885,
               "doc": ""
             },
             {
               "name": "done",
               "sig": "done(self, r)",
-              "start_line": 849,
-              "end_line": 859,
+              "start_line": 887,
+              "end_line": 897,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 861,
-              "end_line": 871,
+              "start_line": 899,
+              "end_line": 909,
               "doc": ""
             }
           ]
@@ -14122,7 +14171,7 @@
     },
     "plugins/wordpress/wp_publish_dialog.py": {
       "path": "plugins/wordpress/wp_publish_dialog.py",
-      "lines": 589,
+      "lines": 638,
       "summary": "WordPress single-story publish dialog with featured image and notice options.",
       "exports": [
         "WordPressPublishDialog"
@@ -14134,7 +14183,7 @@
             "QDialog"
           ],
           "start_line": 46,
-          "end_line": 583,
+          "end_line": 632,
           "doc": "Publish a story or project to WordPress with featured image selection.",
           "methods": [
             {
@@ -14190,70 +14239,77 @@
               "name": "do_capture_frame",
               "sig": "do_capture_frame(self)",
               "start_line": 360,
-              "end_line": 369,
+              "end_line": 388,
+              "doc": ""
+            },
+            {
+              "name": "_on_publish_frame_captured",
+              "sig": "_on_publish_frame_captured(self, gen, _idx, pos, out_path, ok)",
+              "start_line": 390,
+              "end_line": 401,
               "doc": ""
             },
             {
               "name": "on_image_mode_changed",
               "sig": "on_image_mode_changed(self)",
-              "start_line": 371,
-              "end_line": 387,
+              "start_line": 403,
+              "end_line": 419,
               "doc": ""
             },
             {
               "name": "on_browse_image",
               "sig": "on_browse_image(self)",
-              "start_line": 389,
-              "end_line": 399,
+              "start_line": 421,
+              "end_line": 431,
               "doc": ""
             },
             {
               "name": "on_configure_credentials",
               "sig": "on_configure_credentials(self)",
-              "start_line": 401,
-              "end_line": 406,
+              "start_line": 433,
+              "end_line": 438,
               "doc": ""
             },
             {
               "name": "on_publish",
               "sig": "on_publish(self)",
-              "start_line": 408,
-              "end_line": 503,
+              "start_line": 440,
+              "end_line": 535,
               "doc": ""
             },
             {
               "name": "on_publish_finished",
               "sig": "on_publish_finished(self, success, msg, post_data)",
-              "start_line": 505,
-              "end_line": 540,
+              "start_line": 537,
+              "end_line": 572,
               "doc": ""
             },
             {
               "name": "_cleanup_workers",
               "sig": "_cleanup_workers(self)",
-              "start_line": 542,
-              "end_line": 571,
+              "start_line": 574,
+              "end_line": 620,
               "doc": ""
             },
             {
               "name": "accept",
               "sig": "accept(self)",
-              "start_line": 573,
-              "end_line": 575,
+              "start_line": 622,
+              "end_line": 624,
               "doc": ""
             },
             {
               "name": "reject",
               "sig": "reject(self)",
-              "start_line": 577,
-              "end_line": 579,
+              "start_line": 626,
+              "end_line": 628,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 581,
-              "end_line": 583,
+              "start_line": 630,
+              "end_line": 632,
               "doc": ""
             }
           ]
@@ -14263,7 +14319,7 @@
     },
     "plugins/wordpress/wp_tab_widget.py": {
       "path": "plugins/wordpress/wp_tab_widget.py",
-      "lines": 1060,
+      "lines": 1076,
       "summary": "WordPress export tab configuration widget and preview controller.",
       "exports": null,
       "classes": [
@@ -14273,7 +14329,7 @@
             "QWidget"
           ],
           "start_line": 43,
-          "end_line": 1059,
+          "end_line": 1075,
           "doc": "Configuration and preview panel for WordPress Draft Posts.",
           "methods": [
             {
@@ -14623,112 +14679,112 @@
               "name": "_capture_wp_frame",
               "sig": "_capture_wp_frame(self, pos, user_initiated)",
               "start_line": 723,
-              "end_line": 762,
+              "end_line": 778,
               "doc": ""
             },
             {
               "name": "_on_wp_browse_thumb",
               "sig": "_on_wp_browse_thumb(self)",
-              "start_line": 764,
-              "end_line": 786,
+              "start_line": 780,
+              "end_line": 802,
               "doc": ""
             },
             {
               "name": "_cleanup_temp_files",
               "sig": "_cleanup_temp_files(self)",
-              "start_line": 788,
-              "end_line": 797,
+              "start_line": 804,
+              "end_line": 813,
               "doc": "Purge temporary frame grabs and preview images."
             },
             {
               "name": "_detach_running_worker",
               "sig": "_detach_running_worker(self, worker)",
-              "start_line": 799,
-              "end_line": 816,
+              "start_line": 815,
+              "end_line": 832,
               "doc": "Keep a still-running QThread alive after widget teardown until OS exit."
             },
             {
               "name": "_stop_bg_worker",
               "sig": "_stop_bg_worker(self, attr, wait_ms)",
-              "start_line": 818,
-              "end_line": 840,
+              "start_line": 834,
+              "end_line": 856,
               "doc": ""
             },
             {
               "name": "cleanup",
               "sig": "cleanup(self)",
-              "start_line": 842,
-              "end_line": 873,
+              "start_line": 858,
+              "end_line": 889,
               "doc": "Stop timers, background thumbnail/metadata workers, and clean up temp files."
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 875,
-              "end_line": 877,
+              "start_line": 891,
+              "end_line": 893,
               "doc": ""
             },
             {
               "name": "select_full_episode",
               "sig": "select_full_episode(self)",
-              "start_line": 879,
-              "end_line": 888,
+              "start_line": 895,
+              "end_line": 904,
               "doc": ""
             },
             {
               "name": "select_story_index",
               "sig": "select_story_index(self, story_idx)",
-              "start_line": 890,
-              "end_line": 899,
+              "start_line": 906,
+              "end_line": 915,
               "doc": ""
             },
             {
               "name": "rebuild_post_items",
               "sig": "rebuild_post_items(self, scope)",
-              "start_line": 901,
-              "end_line": 973,
+              "start_line": 917,
+              "end_line": 989,
               "doc": ""
             },
             {
               "name": "_apply_wp_metadata_lists",
               "sig": "_apply_wp_metadata_lists(self, categories, authors, podcast_feeds)",
-              "start_line": 975,
-              "end_line": 977,
+              "start_line": 991,
+              "end_line": 993,
               "doc": ""
             },
             {
               "name": "_start_wp_metadata_fetch",
               "sig": "_start_wp_metadata_fetch(self, client, test_conn, feeds_only, notify)",
-              "start_line": 979,
-              "end_line": 1018,
+              "start_line": 995,
+              "end_line": 1034,
               "doc": ""
             },
             {
               "name": "_populate_wp_export_metadata",
               "sig": "_populate_wp_export_metadata(self, force_refresh)",
-              "start_line": 1020,
-              "end_line": 1040,
+              "start_line": 1036,
+              "end_line": 1056,
               "doc": ""
             },
             {
               "name": "_prompt_wp_credentials",
               "sig": "_prompt_wp_credentials(self, title, message)",
-              "start_line": 1042,
-              "end_line": 1045,
+              "start_line": 1058,
+              "end_line": 1061,
               "doc": ""
             },
             {
               "name": "_refresh_castos_feeds",
               "sig": "_refresh_castos_feeds(self)",
-              "start_line": 1047,
-              "end_line": 1052,
+              "start_line": 1063,
+              "end_line": 1068,
               "doc": ""
             },
             {
               "name": "_refresh_wp_metadata",
               "sig": "_refresh_wp_metadata(self)",
-              "start_line": 1054,
-              "end_line": 1059,
+              "start_line": 1070,
+              "end_line": 1075,
               "doc": ""
             }
           ]
@@ -15046,14 +15102,17 @@
     },
     "plugins/wordpress/wp_workers.py": {
       "path": "plugins/wordpress/wp_workers.py",
-      "lines": 195,
+      "lines": 359,
       "summary": "Background QThread worker for publishing individual WordPress stories.",
       "exports": [
         "WordPressPublishWorker",
         "YouTubeThumbnailFetchWorker",
         "WordPressMetadataWorker",
         "WPVideoFrameCaptureWorker",
-        "WordPressCallableWorker"
+        "WordPressCallableWorker",
+        "WordPressConnectionTestWorker",
+        "WordPressExportTaskWorker",
+        "run_cancellable_wp_task"
       ],
       "classes": [
         {
@@ -15167,7 +15226,7 @@
           "methods": [
             {
               "name": "__init__",
-              "sig": "__init__(self, fn)",
+              "sig": "__init__(self, fn, parent)",
               "start_line": 173,
               "end_line": 175,
               "doc": ""
@@ -15180,9 +15239,81 @@
               "doc": ""
             }
           ]
+        },
+        {
+          "name": "WordPressConnectionTestWorker",
+          "bases": [
+            "QThread"
+          ],
+          "start_line": 189,
+          "end_line": 211,
+          "doc": "Background QThread worker for testing WordPress site credentials off the GUI thread.",
+          "methods": [
+            {
+              "name": "__init__",
+              "sig": "__init__(self, url, username, password, parent)",
+              "start_line": 194,
+              "end_line": 198,
+              "doc": ""
+            },
+            {
+              "name": "run",
+              "sig": "run(self)",
+              "start_line": 200,
+              "end_line": 211,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "WordPressExportTaskWorker",
+          "bases": [
+            "QThread"
+          ],
+          "start_line": 214,
+          "end_line": 248,
+          "doc": "Cancellable background QThread worker for blocking WordPress HTTP/FFmpeg export tasks.",
+          "methods": [
+            {
+              "name": "__init__",
+              "sig": "__init__(self, task_fn, parent)",
+              "start_line": 220,
+              "end_line": 223,
+              "doc": ""
+            },
+            {
+              "name": "cancel",
+              "sig": "cancel(self)",
+              "start_line": 225,
+              "end_line": 227,
+              "doc": ""
+            },
+            {
+              "name": "is_cancelled",
+              "sig": "is_cancelled(self)",
+              "start_line": 229,
+              "end_line": 230,
+              "doc": ""
+            },
+            {
+              "name": "run",
+              "sig": "run(self)",
+              "start_line": 232,
+              "end_line": 248,
+              "doc": ""
+            }
+          ]
         }
       ],
-      "functions": []
+      "functions": [
+        {
+          "name": "run_cancellable_wp_task",
+          "sig": "run_cancellable_wp_task(task_fn, *, main_window, on_progress, progress_dialog)",
+          "start_line": 254,
+          "end_line": 347,
+          "doc": "Run ``task_fn(progress_cb, cancel_check)`` off the Qt GUI thread while keeping UI responsive."
+        }
+      ]
     },
     "plugins/wordpress/youtube_embed.py": {
       "path": "plugins/wordpress/youtube_embed.py",
@@ -26775,7 +26906,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 934,
-      "summary": "Radio & TV Segmenter v3.12.66-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.67-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

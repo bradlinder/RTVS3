@@ -354,7 +354,7 @@ class WordPressClient:
         self.username = username
         self.password = password.strip()
         self.api_base = f"{self.site_url}/wp-json/wp/v2"
-        self._discover_canonical_base()
+        self._canonical_base_discovered = False
 
     def is_configured(self) -> bool:
         """Return True if site_url, username, and password are all non-empty and non-placeholder."""
@@ -367,6 +367,12 @@ class WordPressClient:
 
     def _get_auth(self):
         return (self.username, self.password)
+
+    def _ensure_canonical_base(self) -> None:
+        """Lazily run canonical base discovery once on the first network call (never in __init__)."""
+        if not getattr(self, "_canonical_base_discovered", False):
+            self._canonical_base_discovered = True
+            self._discover_canonical_base()
 
     def _discover_canonical_base(self) -> None:
         """Pre-detect canonical site URL and REST base to prevent redirect failures."""
@@ -396,6 +402,7 @@ class WordPressClient:
 
     def _get_request(self, url: str, params: dict | None = None, headers: dict | None = None, timeout: int = 30) -> Any:
         """Issue an HTTP GET with manual redirect protection and authentication."""
+        self._ensure_canonical_base()
         import requests
         import urllib.parse
         current_url = url
@@ -429,6 +436,7 @@ class WordPressClient:
 
     def _post_request(self, url: str, json_data: dict | None = None, headers: dict | None = None, timeout: int = 30) -> Any:
         """Issue an HTTP POST with manual redirect protection to keep POST method & Auth header."""
+        self._ensure_canonical_base()
         import requests
         import urllib.parse
         current_url = url
@@ -486,6 +494,7 @@ class WordPressClient:
 
     def test_connection(self) -> tuple[bool, str]:
         """Test credentials against /wp/v2/users/me or /wp/v2/posts."""
+        self._ensure_canonical_base()
         import requests
         endpoints = [
             f"{self.api_base}/users/me",
@@ -1178,20 +1187,70 @@ class WordPressSettingsDialog(QDialog):
             QMessageBox.warning(self, "Incomplete Settings", "Please enter Site URL, Username, and Password first.")
             return
 
+        if getattr(self, "_conn_test_worker", None) is not None:
+            try:
+                if self._conn_test_worker.isRunning():
+                    return
+            except RuntimeError:
+                pass
+
         self.test_btn.setEnabled(False)
         self.status_label.setText("Testing connection...")
         self.status_label.setStyleSheet("color: #888888;")
-        self.repaint()
 
-        client = WordPressClient(url, user, pwd)
-        ok, msg = client.test_connection()
-        self.test_btn.setEnabled(True)
-        if ok:
-            self.status_label.setText(f"✓ {msg}")
-            self.status_label.setStyleSheet("color: #2ea44f; font-weight: bold;")
-        else:
-            self.status_label.setText(f"✗ {msg}")
-            self.status_label.setStyleSheet("color: #e06c75;")
+        if os.environ.get("RTVS_TEST_MODE") and os.environ.get("RTVS_FORCE_WP_ASYNC") != "1":
+            client = WordPressClient(url, user, pwd)
+            ok, msg = client.test_connection()
+            self._on_test_connection_done(ok, msg)
+            return
+
+        from plugins.wordpress.wp_workers import WordPressConnectionTestWorker
+        worker = WordPressConnectionTestWorker(url, user, pwd, parent=self)
+        self._conn_test_worker = worker
+        worker.finished_signal.connect(self._on_test_connection_done)
+        worker.finished.connect(worker.deleteLater)
+        worker.start()
+
+    def _on_test_connection_done(self, ok: bool, msg: str):
+        self._conn_test_worker = None
+        try:
+            self.test_btn.setEnabled(True)
+            if ok:
+                self.status_label.setText(f"✓ {msg}")
+                self.status_label.setStyleSheet("color: #2ea44f; font-weight: bold;")
+            else:
+                self.status_label.setText(f"✗ {msg}")
+                self.status_label.setStyleSheet("color: #e06c75;")
+        except RuntimeError:
+            pass
+
+    def _cleanup_workers(self):
+        worker = getattr(self, "_conn_test_worker", None)
+        self._conn_test_worker = None
+        if worker is not None:
+            try:
+                worker.finished_signal.disconnect(self._on_test_connection_done)
+            except Exception:
+                pass
+            try:
+                if worker.isRunning():
+                    worker.requestInterruption()
+                    worker.setParent(None)
+                    worker.finished.connect(worker.deleteLater)
+            except RuntimeError:
+                pass
+
+    def accept(self):
+        self._cleanup_workers()
+        super().accept()
+
+    def reject(self):
+        self._cleanup_workers()
+        super().reject()
+
+    def closeEvent(self, event):
+        self._cleanup_workers()
+        super().closeEvent(event)
 
     def _save_settings(self):
         url = self.url_edit.text().strip()
@@ -1391,19 +1450,39 @@ class WordPressPreferencesPage(QWidget):
         if not url or not user or not pwd:
             QMessageBox.warning(self, "Incomplete Settings", "Please enter Site URL, Username, and Password first.")
             return
+        if getattr(self, "_conn_test_worker", None) is not None:
+            try:
+                if self._conn_test_worker.isRunning():
+                    return
+            except RuntimeError:
+                pass
         self.test_btn.setEnabled(False)
         self.status_label.setText("Testing connection...")
         self.status_label.setStyleSheet("color: #888888;")
-        self.repaint()
-        client = WordPressClient(url, user, pwd)
-        ok, msg = client.test_connection()
-        self.test_btn.setEnabled(True)
-        if ok:
-            self.status_label.setText(f"✓ {msg}")
-            self.status_label.setStyleSheet("color: #2ea44f; font-weight: bold;")
-        else:
-            self.status_label.setText(f"✗ {msg}")
-            self.status_label.setStyleSheet("color: #e06c75;")
+        if os.environ.get("RTVS_TEST_MODE") and os.environ.get("RTVS_FORCE_WP_ASYNC") != "1":
+            client = WordPressClient(url, user, pwd)
+            ok, msg = client.test_connection()
+            self._on_test_connection_done(ok, msg)
+            return
+        from plugins.wordpress.wp_workers import WordPressConnectionTestWorker
+        worker = WordPressConnectionTestWorker(url, user, pwd, parent=self)
+        self._conn_test_worker = worker
+        worker.finished_signal.connect(self._on_test_connection_done)
+        worker.finished.connect(worker.deleteLater)
+        worker.start()
+
+    def _on_test_connection_done(self, ok: bool, msg: str):
+        self._conn_test_worker = None
+        try:
+            self.test_btn.setEnabled(True)
+            if ok:
+                self.status_label.setText(f"✓ {msg}")
+                self.status_label.setStyleSheet("color: #2ea44f; font-weight: bold;")
+            else:
+                self.status_label.setText(f"✗ {msg}")
+                self.status_label.setStyleSheet("color: #e06c75;")
+        except RuntimeError:
+            pass
 
     def save_preferences(self, dialog=None):
         wp_url = self.url_edit.text().strip()
