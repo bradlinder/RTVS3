@@ -294,6 +294,7 @@ class ProjectLifecycleMixin:
         self,
         prompt: bool = True,
         open_in_new_window: Optional[bool] = None,
+        preserve_non_speech: Optional[bool] = None,
     ) -> bool:
         """Send the active standard project's complete transcript into Story Builder split by speaker turns."""
         if getattr(self, "project_type", PROJECT_TYPE_STANDARD) == PROJECT_TYPE_ASSEMBLY:
@@ -315,10 +316,75 @@ class ProjectLifecycleMixin:
 
         from assembly.clipboard import extract_full_transcript_clips
         from assembly.model import AssemblySourceRef, make_portable_path
-        from assembly.preferences import load_story_builder_prefs
+        from assembly.preferences import load_story_builder_prefs, save_story_builder_prefs
         from id3_tags import get_project_id3_tags, has_any_id3_tags, serialize_id3_tags_for_project
 
-        clips = extract_full_transcript_clips(self)
+        sb_prefs = load_story_builder_prefs(getattr(self, "settings_store", None))
+        if preserve_non_speech is None:
+            eff_preserve = bool(sb_prefs.get("sb_preserve_non_speech_audio", True))
+            should_prompt = bool(
+                prompt
+                and sb_prefs.get("sb_prompt_preserve_non_speech", True)
+                and not os.environ.get("RTVS_TEST_MODE")
+            )
+            if should_prompt:
+                from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QLabel, QVBoxLayout
+
+                dlg = QDialog(self)
+                dlg.setWindowTitle(f"Send to {STORY_BUILDER_NAME}")
+                dlg.setMinimumWidth(440)
+                vbox = QVBoxLayout(dlg)
+                vbox.setSpacing(10)
+
+                info = QLabel(
+                    "Choose how non-speech audio (such as leading silence, intro/outro music, "
+                    "or long breaks between speakers) should be handled when opening this project in Story Builder:",
+                    dlg,
+                )
+                info.setWordWrap(True)
+                vbox.addWidget(info)
+
+                preserve_chk = QCheckBox(
+                    "Preserve intro, outro, and non-speech audio (do not truncate)",
+                    dlg,
+                )
+                preserve_chk.setChecked(eff_preserve)
+                vbox.addWidget(preserve_chk)
+
+                dont_ask_chk = QCheckBox(
+                    "Don't ask again (remember this choice as my default)",
+                    dlg,
+                )
+                dont_ask_chk.setToolTip("You can re-enable this prompt or change the default anytime in Preferences -> Story Builder.")
+                vbox.addWidget(dont_ask_chk)
+
+                btns = QDialogButtonBox(
+                    QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
+                    dlg,
+                )
+                ok_btn = btns.button(QDialogButtonBox.StandardButton.Ok)
+                if ok_btn is not None:
+                    ok_btn.setText(f"Open in {STORY_BUILDER_NAME}")
+                btns.accepted.connect(dlg.accept)
+                btns.rejected.connect(dlg.reject)
+                vbox.addWidget(btns)
+
+                if dlg.exec() != QDialog.DialogCode.Accepted:
+                    return False
+
+                eff_preserve = bool(preserve_chk.isChecked())
+                if dont_ask_chk.isChecked():
+                    sb_prefs = save_story_builder_prefs(
+                        {
+                            "sb_preserve_non_speech_audio": eff_preserve,
+                            "sb_prompt_preserve_non_speech": False,
+                        },
+                        settings_store=getattr(self, "settings_store", None),
+                    )
+        else:
+            eff_preserve = bool(preserve_non_speech)
+
+        clips = extract_full_transcript_clips(self, preserve_non_speech=eff_preserve)
         if not clips:
             QMessageBox.information(
                 self,
@@ -339,7 +405,6 @@ class ProjectLifecycleMixin:
         saved_id3 = get_project_id3_tags(self)
         serialized_id3 = serialize_id3_tags_for_project(saved_id3) if has_any_id3_tags(saved_id3) else {}
 
-        sb_prefs = load_story_builder_prefs(getattr(self, "settings_store", None))
         sources = []
         if src_proj is not None and src_proj.exists():
             rel_p, abs_p = make_portable_path(src_proj)

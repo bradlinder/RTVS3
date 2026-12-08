@@ -28,7 +28,7 @@ class ProjectLifecycleMixin:
     def new_story_builder_project(self, prompt: bool=...) -> bool:
         ...
 
-    def edit_full_transcript_in_story_builder(self, prompt: bool=..., open_in_new_window: Optional[bool]=...) -> bool:
+    def edit_full_transcript_in_story_builder(self, prompt: bool=..., open_in_new_window: Optional[bool]=..., preserve_non_speech: Optional[bool]=...) -> bool:
         ...
 
     def on_assembly_project_loaded(self, project_path: Path) -> None:

@@ -867,6 +867,14 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                     sb_payload["sb_full_transcript_new_window"] = live_widgets[
                         "sb_full_transcript_new_window_chk"
                     ].isChecked()
+                if "sb_preserve_non_speech_audio_chk" in live_widgets:
+                    sb_payload["sb_preserve_non_speech_audio"] = live_widgets[
+                        "sb_preserve_non_speech_audio_chk"
+                    ].isChecked()
+                if "sb_prompt_preserve_non_speech_chk" in live_widgets:
+                    sb_payload["sb_prompt_preserve_non_speech"] = live_widgets[
+                        "sb_prompt_preserve_non_speech_chk"
+                    ].isChecked()
                 if "sb_default_target_lufs_spin" in live_widgets:
                     sb_payload["sb_default_target_lufs"] = round(
                         float(live_widgets["sb_default_target_lufs_spin"].value()), 1

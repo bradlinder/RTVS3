@@ -296,6 +296,26 @@ def build_story_builder_tab(
     script_layout.addWidget(full_tx_new_win_chk)
     live_widgets["sb_full_transcript_new_window_chk"] = full_tx_new_win_chk
 
+    preserve_non_speech_chk = QCheckBox(
+        "Default: Preserve intro, outro, and non-speech audio when sending to Story Builder (do not truncate)"
+    )
+    preserve_non_speech_chk.setChecked(bool(prefs.get("sb_preserve_non_speech_audio", True)))
+    preserve_non_speech_chk.setToolTip(
+        "Keep leading audio before the first spoken word, long non-speech/music breaks, and trailing outro audio as playable clips when opening a full transcript in Story Builder."
+    )
+    script_layout.addWidget(preserve_non_speech_chk)
+    live_widgets["sb_preserve_non_speech_audio_chk"] = preserve_non_speech_chk
+
+    prompt_preserve_chk = QCheckBox(
+        "Ask whether to preserve intro/outro & non-speech audio each time when sending to Story Builder"
+    )
+    prompt_preserve_chk.setChecked(bool(prefs.get("sb_prompt_preserve_non_speech", True)))
+    prompt_preserve_chk.setToolTip(
+        "Show a quick confirmation checkbox when clicking 'Edit Full Transcript in Story Builder' so you can toggle truncation per project. Uncheck to always use the default above without prompting."
+    )
+    script_layout.addWidget(prompt_preserve_chk)
+    live_widgets["sb_prompt_preserve_non_speech_chk"] = prompt_preserve_chk
+
     ratio_row = QHBoxLayout()
     ratio_lbl = QLabel("Side-by-Side window split:")
     ratio_combo = QComboBox()

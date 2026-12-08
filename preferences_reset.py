@@ -619,6 +619,14 @@ class PreferencesResetMixin:
                 lw["sb_full_transcript_new_window_chk"].setChecked(
                     bool(sb_def.get("sb_full_transcript_new_window", True))
                 )
+            if "sb_preserve_non_speech_audio_chk" in lw and lw["sb_preserve_non_speech_audio_chk"]:
+                lw["sb_preserve_non_speech_audio_chk"].setChecked(
+                    bool(sb_def.get("sb_preserve_non_speech_audio", True))
+                )
+            if "sb_prompt_preserve_non_speech_chk" in lw and lw["sb_prompt_preserve_non_speech_chk"]:
+                lw["sb_prompt_preserve_non_speech_chk"].setChecked(
+                    bool(sb_def.get("sb_prompt_preserve_non_speech", True))
+                )
             if "sb_follow_playhead_chk" in lw and lw["sb_follow_playhead_chk"]:
                 lw["sb_follow_playhead_chk"].setChecked(bool(sb_def.get("sb_follow_playhead", True)))
             if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:

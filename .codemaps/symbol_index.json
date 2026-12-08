@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-08 14:14:00",
+  "generated_at": "2026-12-08 14:25:26",
   "total_files": 254,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 790,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.75-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.76-beta",
       "exports": null,
       "classes": [
         {
@@ -1554,7 +1554,7 @@
     },
     "assembly/clipboard.py": {
       "path": "assembly/clipboard.py",
-      "lines": 569,
+      "lines": 650,
       "summary": "assembly/clipboard.py \u2014 Dual-Format OS Clipboard & Smart Paste Engine.",
       "exports": null,
       "classes": [],
@@ -1562,106 +1562,113 @@
         {
           "name": "_format_timestamp_short",
           "sig": "_format_timestamp_short(seconds)",
-          "start_line": 31,
-          "end_line": 38,
+          "start_line": 32,
+          "end_line": 39,
           "doc": ""
         },
         {
           "name": "build_clip_from_transcript_selection",
           "sig": "build_clip_from_transcript_selection(*, source_audio, start, end, text, speaker, words, source_project, track_role, pad_in, pad_out)",
-          "start_line": 41,
-          "end_line": 73,
+          "start_line": 42,
+          "end_line": 74,
           "doc": "Create a self-contained AssemblyClip from a standard project's transcript selection."
         },
         {
           "name": "_norm_tok",
           "sig": "_norm_tok(tok)",
-          "start_line": 76,
-          "end_line": 77,
+          "start_line": 77,
+          "end_line": 78,
           "doc": ""
         },
         {
           "name": "_align_words_to_plain_text",
           "sig": "_align_words_to_plain_text(candidate_words, plain_text, st, en)",
-          "start_line": 80,
-          "end_line": 132,
+          "start_line": 81,
+          "end_line": 133,
           "doc": "Align `candidate_words` strictly to the user's highlighted `plain_text`."
         },
         {
           "name": "_resolve_segment_speaker",
           "sig": "_resolve_segment_speaker(main_win, seg_idx, seg, start_sec, end_sec)",
-          "start_line": 135,
-          "end_line": 164,
+          "start_line": 136,
+          "end_line": 165,
           "doc": "Resolve display speaker label for a transcript segment or time range."
         },
         {
           "name": "_group_speaker_turns_into_clips",
           "sig": "_group_speaker_turns_into_clips(turns, *, source_audio, source_project, track_role)",
-          "start_line": 167,
-          "end_line": 232,
+          "start_line": 168,
+          "end_line": 233,
           "doc": "Merge contiguous same-speaker segments into one AssemblyClip per speaker turn."
         },
         {
           "name": "extract_clips_from_main_window",
           "sig": "extract_clips_from_main_window(main_win, start_sec, end_sec, plain_text)",
-          "start_line": 235,
-          "end_line": 361,
+          "start_line": 236,
+          "end_line": 362,
           "doc": "Build one or more AssemblyClips from a standard-project selection, preserving speaker turns."
         },
         {
           "name": "extract_clip_from_main_window",
           "sig": "extract_clip_from_main_window(main_win, start_sec, end_sec, plain_text)",
-          "start_line": 364,
-          "end_line": 372,
+          "start_line": 365,
+          "end_line": 373,
           "doc": "Build an AssemblyClip from a standard-project selection (single-clip compatibility wrapper)."
         },
         {
+          "name": "_make_non_speech_audio_clip",
+          "sig": "_make_non_speech_audio_clip(source_audio, source_project, start_sec, end_sec, label)",
+          "start_line": 376,
+          "end_line": 397,
+          "doc": ""
+        },
+        {
           "name": "extract_full_transcript_clips",
-          "sig": "extract_full_transcript_clips(main_win)",
-          "start_line": 375,
-          "end_line": 413,
+          "sig": "extract_full_transcript_clips(main_win, *, preserve_non_speech)",
+          "start_line": 400,
+          "end_line": 494,
           "doc": "Convert the entire active transcript into contiguous speaker-turn AssemblyClips."
         },
         {
           "name": "format_clips_as_plain_text",
           "sig": "format_clips_as_plain_text(clips)",
-          "start_line": 416,
-          "end_line": 430,
+          "start_line": 497,
+          "end_line": 511,
           "doc": "Format clips as clean plain text for pasting into external editors."
         },
         {
           "name": "serialize_clips_payload",
           "sig": "serialize_clips_payload(clips)",
-          "start_line": 433,
-          "end_line": 440,
+          "start_line": 514,
+          "end_line": 521,
           "doc": "Serialize one or more AssemblyClip objects into UTF-8 JSON bytes for the custom MIME type."
         },
         {
           "name": "deserialize_clips_payload",
           "sig": "deserialize_clips_payload(raw)",
-          "start_line": 443,
-          "end_line": 477,
+          "start_line": 524,
+          "end_line": 558,
           "doc": "Parse UTF-8 JSON bytes/string from `application/x-rtvs-clip+json` into AssemblyClip list."
         },
         {
           "name": "parse_clipboard_content",
           "sig": "parse_clipboard_content(mime_bytes, plain_text, default_wpm)",
-          "start_line": 480,
-          "end_line": 509,
+          "start_line": 561,
+          "end_line": 590,
           "doc": "Smart-paste resolver returning `(clips, source_kind)`."
         },
         {
           "name": "copy_clips_to_clipboard",
           "sig": "copy_clips_to_clipboard(clips, clipboard)",
-          "start_line": 512,
-          "end_line": 532,
+          "start_line": 593,
+          "end_line": 613,
           "doc": "Write clips to the OS clipboard in both `text/plain` and `application/x-rtvs-clip+json`."
         },
         {
           "name": "paste_clips_from_clipboard",
           "sig": "paste_clips_from_clipboard(clipboard, default_wpm)",
-          "start_line": 535,
-          "end_line": 569,
+          "start_line": 616,
+          "end_line": 650,
           "doc": "Read clips from the OS clipboard using Smart Paste."
         }
       ]
@@ -2338,7 +2345,7 @@
     },
     "assembly/preferences.py": {
       "path": "assembly/preferences.py",
-      "lines": 302,
+      "lines": 312,
       "summary": "assembly/preferences.py \u2014 Headless Story Builder Preferences Store & Defaults.",
       "exports": [
         "STORY_BUILDER_PREF_DEFAULTS",
@@ -2358,92 +2365,92 @@
         {
           "name": "sanitize_filename_suffix",
           "sig": "sanitize_filename_suffix(raw)",
-          "start_line": 54,
-          "end_line": 62,
+          "start_line": 56,
+          "end_line": 64,
           "doc": "Sanitize a configurable Story Builder filename suffix (empty string disables suffixing)."
         },
         {
           "name": "apply_story_builder_filename_suffix",
           "sig": "apply_story_builder_filename_suffix(stem, suffix)",
-          "start_line": 65,
-          "end_line": 73,
+          "start_line": 67,
+          "end_line": 75,
           "doc": "Append `suffix` to `stem` if non-empty and not already present (case-insensitive)."
         },
         {
           "name": "_to_bool",
           "sig": "_to_bool(val, default)",
-          "start_line": 76,
-          "end_line": 86,
+          "start_line": 78,
+          "end_line": 88,
           "doc": ""
         },
         {
           "name": "_to_int",
           "sig": "_to_int(val, default, lo, hi)",
-          "start_line": 89,
-          "end_line": 93,
+          "start_line": 91,
+          "end_line": 95,
           "doc": ""
         },
         {
           "name": "_to_float",
           "sig": "_to_float(val, default, lo, hi)",
-          "start_line": 96,
-          "end_line": 100,
+          "start_line": 98,
+          "end_line": 102,
           "doc": ""
         },
         {
           "name": "parse_silence_duration_input",
           "sig": "parse_silence_duration_input(raw_text)",
-          "start_line": 103,
-          "end_line": 123,
+          "start_line": 105,
+          "end_line": 125,
           "doc": "Parse user-entered silence duration in seconds or milliseconds (e.g. '0.5', '0.75s', '250ms')."
         },
         {
           "name": "_get_store",
           "sig": "_get_store(settings_store)",
-          "start_line": 126,
-          "end_line": 129,
+          "start_line": 128,
+          "end_line": 131,
           "doc": ""
         },
         {
           "name": "load_story_builder_prefs",
           "sig": "load_story_builder_prefs(settings_store)",
-          "start_line": 132,
-          "end_line": 221,
+          "start_line": 134,
+          "end_line": 231,
           "doc": "Read and validate all Story Builder preferences from QSettings."
         },
         {
           "name": "save_story_builder_prefs",
           "sig": "save_story_builder_prefs(prefs, settings_store)",
-          "start_line": 224,
-          "end_line": 239,
+          "start_line": 234,
+          "end_line": 249,
           "doc": "Validate and persist Story Builder preferences to QSettings."
         },
         {
           "name": "reset_story_builder_prefs",
           "sig": "reset_story_builder_prefs(settings_store)",
-          "start_line": 242,
-          "end_line": 244,
+          "start_line": 252,
+          "end_line": 254,
           "doc": "Restore all Story Builder preferences to factory defaults."
         },
         {
           "name": "set_story_builder_view_pref",
           "sig": "set_story_builder_view_pref(key, visible, settings_store)",
-          "start_line": 247,
-          "end_line": 267,
+          "start_line": 257,
+          "end_line": 277,
           "doc": "Persist a single Story Builder panel or toggle flag to QSettings."
         },
         {
           "name": "set_story_builder_font_scale_pct",
           "sig": "set_story_builder_font_scale_pct(scale_pct, settings_store)",
-          "start_line": 270,
-          "end_line": 277,
+          "start_line": 280,
+          "end_line": 287,
           "doc": "Validate and persist the Story Builder script font scale percentage."
         },
         {
           "name": "side_by_side_left_fraction",
           "sig": "side_by_side_left_fraction(ratio_key)",
-          "start_line": 280,
-          "end_line": 287,
+          "start_line": 290,
+          "end_line": 297,
           "doc": "Return the left-window width fraction for Story Builder Side-by-Side tiling."
         }
       ]
@@ -6955,7 +6962,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 1009,
+      "lines": 1033,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -7007,7 +7014,7 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 1004,
+          "end_line": 1028,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
@@ -7035,7 +7042,7 @@
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
               "start_line": 249,
-              "end_line": 1004,
+              "end_line": 1028,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -16543,7 +16550,7 @@
     },
     "preferences_dialog.py": {
       "path": "preferences_dialog.py",
-      "lines": 1044,
+      "lines": 1052,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Modal Dialog.",
       "exports": null,
       "classes": [
@@ -16553,14 +16560,14 @@
             "PreferencesResetMixin"
           ],
           "start_line": 34,
-          "end_line": 1044,
+          "end_line": 1052,
           "doc": "Provides the main open_preferences_dialog method and settings persistence.",
           "methods": [
             {
               "name": "open_preferences_dialog",
               "sig": "open_preferences_dialog(self, initial_category, modal)",
               "start_line": 37,
-              "end_line": 1044,
+              "end_line": 1052,
               "doc": "Open the multi-category Preferences dialog as a non-modal floating inspector."
             }
           ]
@@ -16570,7 +16577,7 @@
     },
     "preferences_reset.py": {
       "path": "preferences_reset.py",
-      "lines": 785,
+      "lines": 793,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Reset & Factory Defaults Engine.",
       "exports": null,
       "classes": [
@@ -16617,21 +16624,21 @@
           "name": "PreferencesResetMixin",
           "bases": [],
           "start_line": 169,
-          "end_line": 785,
+          "end_line": 793,
           "doc": "Provides methods for resetting settings to defaults across all app categories.",
           "methods": [
             {
               "name": "apply_settings_reset",
               "sig": "apply_settings_reset(self, selected_ids, live_widgets)",
               "start_line": 172,
-              "end_line": 774,
+              "end_line": 782,
               "doc": "Apply factory default settings to the requested categories and update live widgets if present."
             },
             {
               "name": "open_restore_system_defaults_dialog",
               "sig": "open_restore_system_defaults_dialog(self)",
-              "start_line": 776,
-              "end_line": 785,
+              "start_line": 784,
+              "end_line": 793,
               "doc": "Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center."
             }
           ]
@@ -16728,7 +16735,7 @@
     },
     "preferences_tab_story_builder.py": {
       "path": "preferences_tab_story_builder.py",
-      "lines": 355,
+      "lines": 375,
       "summary": "preferences_tab_story_builder.py \u2014 Story Builder Preferences Tab.",
       "exports": null,
       "classes": [],
@@ -16744,7 +16751,7 @@
           "name": "build_story_builder_tab",
           "sig": "build_story_builder_tab(win, dialog, live_widgets, add_custom_defaults_btn)",
           "start_line": 40,
-          "end_line": 355,
+          "end_line": 375,
           "doc": "Construct the Story Builder preferences tab."
         }
       ]
@@ -17298,7 +17305,7 @@
     },
     "project_lifecycle.py": {
       "path": "project_lifecycle.py",
-      "lines": 1584,
+      "lines": 1649,
       "summary": "Radio & TV Story Segmenter \u2014 Project Lifecycle & Persistence Management.",
       "exports": [
         "ProjectLifecycleMixin",
@@ -17309,7 +17316,7 @@
           "name": "ProjectLifecycleMixin",
           "bases": [],
           "start_line": 64,
-          "end_line": 1580,
+          "end_line": 1645,
           "doc": "Provides project lifecycle and persistence methods for MainWindow.",
           "methods": [
             {
@@ -17335,170 +17342,170 @@
             },
             {
               "name": "edit_full_transcript_in_story_builder",
-              "sig": "edit_full_transcript_in_story_builder(self, prompt, open_in_new_window)",
+              "sig": "edit_full_transcript_in_story_builder(self, prompt, open_in_new_window, preserve_non_speech)",
               "start_line": 293,
-              "end_line": 457,
+              "end_line": 522,
               "doc": "Send the active standard project's complete transcript into Story Builder split by speaker turns."
             },
             {
               "name": "on_assembly_project_loaded",
               "sig": "on_assembly_project_loaded(self, project_path)",
-              "start_line": 459,
-              "end_line": 469,
+              "start_line": 524,
+              "end_line": 534,
               "doc": "Bind a loaded AssemblyProject into the Story Builder workspace and show it."
             },
             {
               "name": "_on_story_builder_modified",
               "sig": "_on_story_builder_modified(self, reason)",
-              "start_line": 471,
-              "end_line": 484,
+              "start_line": 536,
+              "end_line": 549,
               "doc": "Sync duration and dirty/autosave state when the Story Builder workspace changes."
             },
             {
               "name": "open_source_at_timestamp",
               "sig": "open_source_at_timestamp(self, target_path, start_seconds)",
-              "start_line": 486,
-              "end_line": 492,
+              "start_line": 551,
+              "end_line": 557,
               "doc": "Open a clip's source project or audio file in a new window at the given timestamp."
             },
             {
               "name": "open_story_builder_side_by_side",
               "sig": "open_story_builder_side_by_side(self)",
-              "start_line": 494,
-              "end_line": 520,
+              "start_line": 559,
+              "end_line": 585,
               "doc": "Snap current window to the left half of its screen and open Story Builder on the right."
             },
             {
               "name": "load_story_builder_handoff",
               "sig": "load_story_builder_handoff(self, handoff_path)",
-              "start_line": 522,
-              "end_line": 583,
+              "start_line": 587,
+              "end_line": 648,
               "doc": "Load an unsaved Story Builder project handed off from another window via a temp JSON file."
             },
             {
               "name": "open_new_window",
               "sig": "open_new_window(self, story_builder, open_file, seek_seconds, window_geometry, story_builder_handoff)",
-              "start_line": 585,
-              "end_line": 619,
+              "start_line": 650,
+              "end_line": 684,
               "doc": "Launch a new independent application window in a separate process."
             },
             {
               "name": "project_audio_reference",
               "sig": "project_audio_reference(self)",
-              "start_line": 621,
-              "end_line": 629,
+              "start_line": 686,
+              "end_line": 694,
               "doc": ""
             },
             {
               "name": "project_data",
               "sig": "project_data(self)",
-              "start_line": 631,
-              "end_line": 684,
+              "start_line": 696,
+              "end_line": 749,
               "doc": ""
             },
             {
               "name": "_write_project_file",
               "sig": "_write_project_file(self, file_path)",
-              "start_line": 686,
-              "end_line": 769,
+              "start_line": 751,
+              "end_line": 834,
               "doc": "Writes project state dictionary directly to disk."
             },
             {
               "name": "prepare_export_directories",
               "sig": "prepare_export_directories(self, target_base_dir, default_name, prompt_user)",
-              "start_line": 771,
-              "end_line": 832,
+              "start_line": 836,
+              "end_line": 897,
               "doc": "Resolves project export subfolders (Transcripts, Media)."
             },
             {
               "name": "get_default_save_directory",
               "sig": "get_default_save_directory(self)",
-              "start_line": 834,
-              "end_line": 847,
+              "start_line": 899,
+              "end_line": 912,
               "doc": "Returns target base directory based on preferences and loaded media."
             },
             {
               "name": "validate_project_data",
               "sig": "validate_project_data(self, data)",
-              "start_line": 849,
-              "end_line": 912,
+              "start_line": 914,
+              "end_line": 977,
               "doc": "Return a list of structural project-data problems before saving."
             },
             {
               "name": "save_project_as",
               "sig": "save_project_as(self)",
-              "start_line": 914,
-              "end_line": 976,
+              "start_line": 979,
+              "end_line": 1041,
               "doc": ""
             },
             {
               "name": "schedule_project_save",
               "sig": "schedule_project_save(self, delay_ms)",
-              "start_line": 978,
-              "end_line": 998,
+              "start_line": 1043,
+              "end_line": 1063,
               "doc": "Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects."
             },
             {
               "name": "_run_debounced_save",
               "sig": "_run_debounced_save(self)",
-              "start_line": 1000,
-              "end_line": 1006,
+              "start_line": 1065,
+              "end_line": 1071,
               "doc": ""
             },
             {
               "name": "cancel_pending_project_save",
               "sig": "cancel_pending_project_save(self)",
-              "start_line": 1008,
-              "end_line": 1013,
+              "start_line": 1073,
+              "end_line": 1078,
               "doc": "Cancel any queued debounced save timer without writing to disk."
             },
             {
               "name": "flush_pending_project_save",
               "sig": "flush_pending_project_save(self)",
-              "start_line": 1015,
-              "end_line": 1024,
+              "start_line": 1080,
+              "end_line": 1089,
               "doc": "Immediately execute any pending debounced project save."
             },
             {
               "name": "save_project",
               "sig": "save_project(self, force, *, prompt_ingest)",
-              "start_line": 1026,
-              "end_line": 1180,
+              "start_line": 1091,
+              "end_line": 1245,
               "doc": ""
             },
             {
               "name": "open_backup_restore_dialog",
               "sig": "open_backup_restore_dialog(self)",
-              "start_line": 1182,
-              "end_line": 1189,
+              "start_line": 1247,
+              "end_line": 1254,
               "doc": "Opens the unified Backup & Restore Center dialog."
             },
             {
               "name": "load_project_file",
               "sig": "load_project_file(self, filename, prompt, preserve_media, preloaded_data)",
-              "start_line": 1191,
-              "end_line": 1419,
+              "start_line": 1256,
+              "end_line": 1484,
               "doc": ""
             },
             {
               "name": "load_project",
               "sig": "load_project(self, filename)",
-              "start_line": 1421,
-              "end_line": 1435,
+              "start_line": 1486,
+              "end_line": 1500,
               "doc": ""
             },
             {
               "name": "open_purge_project_data_dialog",
               "sig": "open_purge_project_data_dialog(self)",
-              "start_line": 1437,
-              "end_line": 1449,
+              "start_line": 1502,
+              "end_line": 1514,
               "doc": "Open the modal dialog allowing users to selectively wipe project data."
             },
             {
               "name": "purge_project_data",
               "sig": "purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)",
-              "start_line": 1451,
-              "end_line": 1580,
+              "start_line": 1516,
+              "end_line": 1645,
               "doc": "Selectively wipe project components while preserving user undo history."
             }
           ]
@@ -27065,7 +27072,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 950,
-      "summary": "Radio & TV Segmenter v3.12.75-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.76-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -29550,7 +29557,7 @@
     },
     "worker_asr_engines.py": {
       "path": "worker_asr_engines.py",
-      "lines": 993,
+      "lines": 1010,
       "summary": "worker_asr_engines.py - Faster-Whisper, CTranslate2 & Sherpa-ONNX ASR Engines.",
       "exports": null,
       "classes": [],
@@ -29629,21 +29636,21 @@
           "name": "transcribe_parakeet_onnx",
           "sig": "transcribe_parakeet_onnx(audio_file, model_name, detected_lang, detected_confidence, initial_prompt, beam_size)",
           "start_line": 373,
-          "end_line": 659,
+          "end_line": 676,
           "doc": "Run installed ONNX models (Parakeet TDT, Spanish FastConformer, Multilingual FastConformer) through sherpa-onnx."
         },
         {
           "name": "probe_audio_language",
           "sig": "probe_audio_language(audio_file, sample_duration, preferred_model)",
-          "start_line": 662,
-          "end_line": 763,
+          "start_line": 679,
+          "end_line": 780,
           "doc": "Run a fast language detection probe using faster-whisper's mel feature extractor."
         },
         {
           "name": "transcribe",
           "sig": "transcribe(audio_file, model_name, initial_prompt, beam_size)",
-          "start_line": 766,
-          "end_line": 993,
+          "start_line": 783,
+          "end_line": 1010,
           "doc": "Transcribe media file using either Sherpa-ONNX or Faster-Whisper."
         }
       ]

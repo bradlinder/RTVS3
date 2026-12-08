@@ -20,6 +20,7 @@ from .model import (
     DEFAULT_NARRATION_WPM,
     TRACK_ROLE_INTERVIEW,
     TRACK_ROLE_NARRATION,
+    TRACK_ROLE_NAT_SOUND,
     AssemblyClip,
     make_portable_path,
 )
@@ -372,8 +373,42 @@ def extract_clip_from_main_window(
     return clips[0] if clips else None
 
 
-def extract_full_transcript_clips(main_win: Any) -> List[AssemblyClip]:
-    """Convert the entire active transcript into contiguous speaker-turn AssemblyClips."""
+def _make_non_speech_audio_clip(
+    source_audio: Any,
+    source_project: Any,
+    start_sec: float,
+    end_sec: float,
+    label: str,
+) -> AssemblyClip:
+    rel_audio, abs_audio = make_portable_path(source_audio)
+    rel_proj, abs_proj = make_portable_path(source_project) if source_project else ("", "")
+    return AssemblyClip(
+        clip_type=CLIP_TYPE_AUDIO,
+        source_audio=rel_audio,
+        source_audio_abs=abs_audio,
+        source_project=rel_proj,
+        source_project_abs=abs_proj,
+        start=round(max(0.0, float(start_sec)), 4),
+        end=round(max(float(start_sec) + 0.05, float(end_sec)), 4),
+        speaker="Audio / Music",
+        text=label,
+        words=[],
+        track_role=TRACK_ROLE_NAT_SOUND,
+    )
+
+
+def extract_full_transcript_clips(
+    main_win: Any,
+    *,
+    preserve_non_speech: bool = False,
+) -> List[AssemblyClip]:
+    """Convert the entire active transcript into contiguous speaker-turn AssemblyClips.
+
+    When `preserve_non_speech=True`, preserves 100% of the source recording from 0:00
+    through `main_win.duration` by inserting playable Nat Sound clips for leading
+    intro audio, long non-speech/music breaks (>= 1.5s), and trailing outro audio,
+    while seamlessly bridging short natural pauses (< 1.5s) between speaker turns.
+    """
     audio_file = getattr(main_win, "audio_file", None)
     transcript = getattr(main_win, "transcript", None)
     if not audio_file or not isinstance(transcript, dict):
@@ -405,12 +440,58 @@ def extract_full_transcript_clips(main_win: Any) -> List[AssemblyClip]:
             }
         )
 
-    return _group_speaker_turns_into_clips(
+    src_proj = getattr(main_win, "project_file", None)
+    speech_clips = _group_speaker_turns_into_clips(
         turns,
         source_audio=audio_file,
-        source_project=getattr(main_win, "project_file", None),
+        source_project=src_proj,
         track_role=TRACK_ROLE_INTERVIEW,
     )
+    if not preserve_non_speech or not speech_clips:
+        return speech_clips
+
+    total_duration = float(getattr(main_win, "duration", 0.0) or 0.0)
+    full_clips: List[AssemblyClip] = []
+
+    # 1. Leading audio before the first spoken segment (0.0 -> first.start)
+    first_clip = speech_clips[0]
+    if first_clip.start >= 0.25:
+        full_clips.append(
+            _make_non_speech_audio_clip(
+                audio_file, src_proj, 0.0, first_clip.start, "[Intro / Non-Speech Audio]"
+            )
+        )
+    elif first_clip.start > 0.01:
+        first_clip.start = 0.0
+
+    # 2. Speech clips + inter-turn gaps
+    for i, clip in enumerate(speech_clips):
+        if i > 0 and full_clips:
+            prev_clip = full_clips[-1]
+            gap = clip.start - prev_clip.end
+            if gap >= 1.5:
+                full_clips.append(
+                    _make_non_speech_audio_clip(
+                        audio_file, src_proj, prev_clip.end, clip.start, "[Non-Speech Audio]"
+                    )
+                )
+            elif gap > 0.01:
+                prev_clip.end = round(clip.start, 4)
+        full_clips.append(clip)
+
+    # 3. Trailing audio after the last spoken segment (last.end -> total_duration)
+    if full_clips and total_duration > full_clips[-1].end:
+        tail_gap = total_duration - full_clips[-1].end
+        if tail_gap >= 0.25:
+            full_clips.append(
+                _make_non_speech_audio_clip(
+                    audio_file, src_proj, full_clips[-1].end, total_duration, "[Outro / Non-Speech Audio]"
+                )
+            )
+        elif tail_gap > 0.01:
+            full_clips[-1].end = round(total_duration, 4)
+
+    return full_clips
 
 
 def format_clips_as_plain_text(clips: Sequence[AssemblyClip]) -> str:

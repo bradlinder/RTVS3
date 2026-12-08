@@ -1003,6 +1003,30 @@ class DiagnosticAuditCoverageTestsMixin:
             assert _payload74["processing_status"]["transcription"] is True
             assert _payload74["custom_speakers"] == ["Host", "Guest"]
 
+        # v3.12.76: Full-timeline non-speech preservation when sending Standard -> Story Builder
+        from assembly.clipboard import extract_full_transcript_clips as _ext_clips_76
+        _host76 = type("_H76", (), {
+            "audio_file": str(Path("sample.wav")),
+            "project_file": None,
+            "duration": 20.0,
+            "transcript": {
+                "segments": [
+                    {"start": 4.0, "end": 7.0, "speaker": "Host", "text": "Intro speech", "words": [{"word": "Intro", "start": 4.0, "end": 5.5}, {"word": "speech", "start": 5.6, "end": 7.0}]},
+                    {"start": 7.5, "end": 10.0, "speaker": "Guest", "text": "Quick reply", "words": [{"word": "Quick", "start": 7.5, "end": 8.5}, {"word": "reply", "start": 8.6, "end": 10.0}]},
+                    {"start": 14.0, "end": 17.0, "speaker": "Host", "text": "After music break", "words": [{"word": "After", "start": 14.0, "end": 15.0}, {"word": "music", "start": 15.1, "end": 16.0}, {"word": "break", "start": 16.1, "end": 17.0}]},
+                ]
+            },
+        })()
+        _clips_speech_only = _ext_clips_76(_host76, preserve_non_speech=False)
+        assert len(_clips_speech_only) == 3 and _clips_speech_only[0].start == 4.0
+        _clips_full = _ext_clips_76(_host76, preserve_non_speech=True)
+        # Expect: [Intro 0..4], [Host 4..7.5 (bridged 0.5s pause)], [Guest 7.5..10], [Non-Speech 10..14], [Host 14..17], [Outro 17..20]
+        assert len(_clips_full) == 6, f"Expected 6 clips with intro/gap/outro preserved, got {len(_clips_full)}"
+        assert _clips_full[0].start == 0.0 and _clips_full[0].end == 4.0 and "Intro" in _clips_full[0].text
+        assert _clips_full[1].start == 4.0 and _clips_full[1].end == 7.5
+        assert _clips_full[3].start == 10.0 and _clips_full[3].end == 14.0 and "Non-Speech" in _clips_full[3].text
+        assert _clips_full[-1].start == 17.0 and _clips_full[-1].end == 20.0 and "Outro" in _clips_full[-1].text
+
 
 
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.76-beta
+- **Added — Preserve Intro, Outro & Non-Speech Audio When Sending to Story Builder (`assembly/clipboard.py`, `project_lifecycle.py`, `assembly/preferences.py`, `preferences_tab_story_builder.py`, `preferences_dialog.py`, `preferences_reset.py`)**:
+  - **Edit Full Transcript in Story Builder** now displays a lightweight transfer dialog with a **"Preserve intro, outro, and non-speech audio (do not truncate)"** checkbox (checked by default) plus **"Don't ask again (remember this choice as my default)"** (both also configurable in **Preferences → Story Builder**).
+  - When enabled, leading audio (`0:00` → first word), long non-speech/music breaks ($\ge 1.5\text{s}$), and trailing outro audio are preserved as playable `Nat Sound` clips (`[Intro / Non-Speech Audio]`, `[Non-Speech Audio]`, `[Outro / Non-Speech Audio]`) and short natural pauses ($< 1.5\text{s}$) are bridged seamlessly, ensuring zero unintended audio truncation.
+
 ## v3.12.75-beta
 - **Fixed — Parakeet / FastConformer ONNX `NameError: name 'wav_path' is not defined` (`worker_asr_engines.py`)**: Fixed the variable reference in `transcribe_parakeet_onnx()`'s memory-mapped WAV reader (`str(norm_wav)` instead of `wav_path`), which caused ONNX transcription to fail immediately after audio normalization.
 

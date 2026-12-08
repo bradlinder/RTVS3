@@ -31,6 +31,8 @@ STORY_BUILDER_PREF_DEFAULTS: Dict[str, Any] = {
     "sb_default_show_source_times": False,
     "sb_side_by_side_ratio": "50_50",
     "sb_full_transcript_new_window": True,
+    "sb_preserve_non_speech_audio": True,
+    "sb_prompt_preserve_non_speech": True,
     "sb_default_silence_sec": 0.5,
     "sb_delete_replace_with_silence": False,
     "sb_show_silence_markers": True,
@@ -168,6 +170,14 @@ def load_story_builder_prefs(settings_store: Any = None) -> Dict[str, Any]:
         "sb_full_transcript_new_window": _to_bool(
             store.value("sb_full_transcript_new_window", d["sb_full_transcript_new_window"]),
             d["sb_full_transcript_new_window"],
+        ),
+        "sb_preserve_non_speech_audio": _to_bool(
+            store.value("sb_preserve_non_speech_audio", d["sb_preserve_non_speech_audio"]),
+            d["sb_preserve_non_speech_audio"],
+        ),
+        "sb_prompt_preserve_non_speech": _to_bool(
+            store.value("sb_prompt_preserve_non_speech", d["sb_prompt_preserve_non_speech"]),
+            d["sb_prompt_preserve_non_speech"],
         ),
         "sb_default_silence_sec": _to_float(
             store.value("sb_default_silence_sec", d["sb_default_silence_sec"]),
