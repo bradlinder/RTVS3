@@ -51,6 +51,7 @@ TABLE OF CONTENTS & STATUS OVERVIEW
      * [x] Switched `WaveformWorker` peak updates to incremental chunks (`progress_chunk`, eliminating $O(N^2)$ full-list copies every 0.25s) (Completed in v3.12.73-beta).
      * [x] Added zero-copy memory-mapped WAV slicing in `transcribe_parakeet_onnx()` and capped `fast_cluster_ahc()` distance matrix via two-stage centroid pre-clustering for 3–5+ hour recordings (Completed in v3.12.73-beta).
      * [ ] Remaining optional: move `audio_normalization.py` load-time probe and `batch_dialog.py` folder `rglob` off the GUI thread, and stream `StoryAutoDetectWorker` WAV reads.
+     * [ ] Minor UI polish (P2): re-parent Story Builder dropdown menus (`reaper_sync_menu`, `script_display_menu`, `fmt_highlight_menu` in `assembly/canvas_widget.py`) from child `QToolButton` widgets to the parent workspace/window to avoid inherited button CSS padding and Qt6 child-window warnings.
 
 4. Planned Feature Milestone: REAPER Processed Audio Round-Trip & Non-Destructive Audio Replacement (`reaper_launcher.py`, `reaper_bridge.py`, `export/rpp_writer.py`, `scripts/reaper/rtvs_reaper_dock.lua`, `project_lifecycle.py`, `media_batch.py`) [PLANNED] [NOT STARTED]
    [ ] 4.1 Non-Destructive **Replace Audio File (Keep Transcript & Stories)** & **Revert to Original Audio** (`project_lifecycle.py`, `media_batch.py`, `ui_menus.py`):
