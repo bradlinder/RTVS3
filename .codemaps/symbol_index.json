@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-07 19:53:23",
+  "generated_at": "2026-12-07 19:57:30",
   "total_files": 253,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 782,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.60-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.61-beta",
       "exports": null,
       "classes": [
         {
@@ -4700,7 +4700,7 @@
     },
     "backup_manager.py": {
       "path": "backup_manager.py",
-      "lines": 668,
+      "lines": 675,
       "summary": "Unified State Serialization & Local Backup & Restore Engine.",
       "exports": null,
       "classes": [],
@@ -4765,21 +4765,21 @@
           "name": "apply_backup_payload",
           "sig": "apply_backup_payload(payload, main_window, settings_store, shortcuts_mgr)",
           "start_line": 246,
-          "end_line": 388,
+          "end_line": 395,
           "doc": "Applies a verified backup payload to system settings, shortcuts, and glossary."
         },
         {
           "name": "export_local_backup",
           "sig": "export_local_backup(target_path, settings_store, shortcuts_mgr, main_window)",
-          "start_line": 391,
-          "end_line": 421,
+          "start_line": 398,
+          "end_line": 428,
           "doc": "Writes a verified state backup archive to a local file atomically."
         },
         {
           "name": "restore_local_backup",
           "sig": "restore_local_backup(source_path, main_window, settings_store, shortcuts_mgr)",
-          "start_line": 424,
-          "end_line": 449,
+          "start_line": 431,
+          "end_line": 456,
           "doc": "Restores settings and configurations from a local backup file."
         }
       ]
@@ -5941,7 +5941,7 @@
     },
     "core_utils.py": {
       "path": "core_utils.py",
-      "lines": 781,
+      "lines": 790,
       "summary": "Radio & TV Segmenter \u2014 Core filesystem, path, timing, and hash utilities.",
       "exports": null,
       "classes": [
@@ -5950,8 +5950,8 @@
           "bases": [
             "NamedTuple"
           ],
-          "start_line": 703,
-          "end_line": 716,
+          "start_line": 712,
+          "end_line": 725,
           "doc": "",
           "methods": []
         }
@@ -6038,133 +6038,133 @@
           "name": "safe_extract_tar",
           "sig": "safe_extract_tar(tar_source, dest_dir)",
           "start_line": 333,
-          "end_line": 356,
+          "end_line": 365,
           "doc": "Safely extracts a TAR archive to a destination directory, guarding against path traversal."
         },
         {
           "name": "safe_replace",
           "sig": "safe_replace(src, dest)",
-          "start_line": 359,
-          "end_line": 397,
+          "start_line": 368,
+          "end_line": 406,
           "doc": "Safely and atomically replace dest with src, handling file locks, permissions,"
         },
         {
           "name": "get_github_repo",
           "sig": "get_github_repo()",
-          "start_line": 400,
-          "end_line": 417,
+          "start_line": 409,
+          "end_line": 426,
           "doc": "Return the configured GitHub repository owner/repo string."
         },
         {
           "name": "get_update_channel",
           "sig": "get_update_channel()",
-          "start_line": 420,
-          "end_line": 435,
+          "start_line": 429,
+          "end_line": 444,
           "doc": "Return the configured software update release channel: 'stable' or 'beta'."
         },
         {
           "name": "get_app_data_dir",
           "sig": "get_app_data_dir()",
-          "start_line": 438,
-          "end_line": 453,
+          "start_line": 447,
+          "end_line": 462,
           "doc": "Return the per-user writable application-data directory."
         },
         {
           "name": "get_models_storage_dir",
           "sig": "get_models_storage_dir()",
-          "start_line": 456,
-          "end_line": 474,
+          "start_line": 465,
+          "end_line": 483,
           "doc": "Return the directory configured for storing downloaded models."
         },
         {
           "name": "set_models_storage_dir",
           "sig": "set_models_storage_dir(new_path)",
-          "start_line": 477,
-          "end_line": 498,
+          "start_line": 486,
+          "end_line": 507,
           "doc": "Set and persist a custom models storage directory."
         },
         {
           "name": "get_bundled_runtime_dir",
           "sig": "get_bundled_runtime_dir()",
-          "start_line": 501,
-          "end_line": 513,
+          "start_line": 510,
+          "end_line": 522,
           "doc": "Locate the installed/bundled runtime resource directory."
         },
         {
           "name": "find_bundled_executable",
           "sig": "find_bundled_executable(name)",
-          "start_line": 516,
-          "end_line": 538,
+          "start_line": 525,
+          "end_line": 547,
           "doc": "Find a bundled executable first, then fall back to PATH and common macOS locations."
         },
         {
           "name": "ffmpeg_path",
           "sig": "ffmpeg_path()",
-          "start_line": 541,
-          "end_line": 542,
+          "start_line": 550,
+          "end_line": 551,
           "doc": ""
         },
         {
           "name": "ffprobe_path",
           "sig": "ffprobe_path()",
-          "start_line": 545,
-          "end_line": 546,
+          "start_line": 554,
+          "end_line": 555,
           "doc": ""
         },
         {
           "name": "format_byte_size",
           "sig": "format_byte_size(num_bytes)",
-          "start_line": 549,
-          "end_line": 572,
+          "start_line": 558,
+          "end_line": 581,
           "doc": "Format byte quantities into human-readable strings."
         },
         {
           "name": "format_time",
           "sig": "format_time(seconds, include_millis)",
-          "start_line": 575,
-          "end_line": 592,
+          "start_line": 584,
+          "end_line": 601,
           "doc": ""
         },
         {
           "name": "format_clock_duration",
           "sig": "format_clock_duration(seconds, include_millis)",
-          "start_line": 595,
-          "end_line": 618,
+          "start_line": 604,
+          "end_line": 627,
           "doc": "Format duration in seconds as clock time string (e.g. '02:30' or '02:30.5')."
         },
         {
           "name": "parse_time",
           "sig": "parse_time(value)",
-          "start_line": 621,
-          "end_line": 637,
+          "start_line": 630,
+          "end_line": 646,
           "doc": ""
         },
         {
           "name": "safe_filename",
           "sig": "safe_filename(text)",
-          "start_line": 640,
-          "end_line": 656,
+          "start_line": 649,
+          "end_line": 665,
           "doc": ""
         },
         {
           "name": "calculate_fade_curve_factor",
           "sig": "calculate_fade_curve_factor(u, fcurve)",
-          "start_line": 666,
-          "end_line": 677,
+          "start_line": 675,
+          "end_line": 686,
           "doc": "Calculate normalized fade-in multiplier (0.0 to 1.0) given progress `u` in [0, 1]."
         },
         {
           "name": "calculate_fade_out_factor",
           "sig": "calculate_fade_out_factor(u, fcurve)",
-          "start_line": 680,
-          "end_line": 700,
+          "start_line": 689,
+          "end_line": 709,
           "doc": "Calculate normalized fade-out multiplier (1.0 to 0.0) given progress `u` from 0.0 (fade start) to 1.0 (silence)."
         },
         {
           "name": "get_story_vocabulary",
           "sig": "get_story_vocabulary(win_or_settings, language)",
-          "start_line": 719,
-          "end_line": 780,
+          "start_line": 728,
+          "end_line": 789,
           "doc": "Resolve active UI vocabulary nouns and action labels for timeline segments."
         }
       ]
@@ -9541,7 +9541,7 @@
     },
     "gpu_acceleration.py": {
       "path": "gpu_acceleration.py",
-      "lines": 334,
+      "lines": 335,
       "summary": "Radio & TV Segmenter v1.1.1 \u2014 optional GPU acceleration responsibilities.",
       "exports": null,
       "classes": [
@@ -9574,7 +9574,7 @@
           "name": "GpuAccelerationMixin",
           "bases": [],
           "start_line": 50,
-          "end_line": 334,
+          "end_line": 335,
           "doc": "",
           "methods": [
             {
@@ -9637,35 +9637,35 @@
               "name": "open_gpu_acceleration_settings",
               "sig": "open_gpu_acceleration_settings(self)",
               "start_line": 141,
-              "end_line": 273,
+              "end_line": 274,
               "doc": ""
             },
             {
               "name": "_start_gpu_acceleration_install",
               "sig": "_start_gpu_acceleration_install(self, parent_dialog)",
-              "start_line": 275,
-              "end_line": 298,
+              "start_line": 276,
+              "end_line": 299,
               "doc": ""
             },
             {
               "name": "_on_gpu_install_progress",
               "sig": "_on_gpu_install_progress(self, percent_or_msg, message)",
-              "start_line": 300,
-              "end_line": 309,
+              "start_line": 301,
+              "end_line": 310,
               "doc": ""
             },
             {
               "name": "_on_gpu_install_finished",
               "sig": "_on_gpu_install_finished(self, error)",
-              "start_line": 311,
-              "end_line": 312,
+              "start_line": 312,
+              "end_line": 313,
               "doc": ""
             },
             {
               "name": "_gpu_install_thread_cleanup",
               "sig": "_gpu_install_thread_cleanup(self)",
-              "start_line": 314,
-              "end_line": 334,
+              "start_line": 315,
+              "end_line": 335,
               "doc": ""
             }
           ]
@@ -16968,7 +16968,7 @@
     },
     "project_lifecycle.py": {
       "path": "project_lifecycle.py",
-      "lines": 1517,
+      "lines": 1523,
       "summary": "Radio & TV Story Segmenter \u2014 Project Lifecycle & Persistence Management.",
       "exports": [
         "ProjectLifecycleMixin",
@@ -16979,7 +16979,7 @@
           "name": "ProjectLifecycleMixin",
           "bases": [],
           "start_line": 59,
-          "end_line": 1513,
+          "end_line": 1519,
           "doc": "Provides project lifecycle and persistence methods for MainWindow.",
           "methods": [
             {
@@ -17098,77 +17098,77 @@
               "name": "save_project_as",
               "sig": "save_project_as(self)",
               "start_line": 906,
-              "end_line": 964,
+              "end_line": 968,
               "doc": ""
             },
             {
               "name": "schedule_project_save",
               "sig": "schedule_project_save(self, delay_ms)",
-              "start_line": 966,
-              "end_line": 986,
+              "start_line": 970,
+              "end_line": 990,
               "doc": "Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects."
             },
             {
               "name": "_run_debounced_save",
               "sig": "_run_debounced_save(self)",
-              "start_line": 988,
-              "end_line": 994,
+              "start_line": 992,
+              "end_line": 998,
               "doc": ""
             },
             {
               "name": "cancel_pending_project_save",
               "sig": "cancel_pending_project_save(self)",
-              "start_line": 996,
-              "end_line": 1001,
+              "start_line": 1000,
+              "end_line": 1005,
               "doc": "Cancel any queued debounced save timer without writing to disk."
             },
             {
               "name": "flush_pending_project_save",
               "sig": "flush_pending_project_save(self)",
-              "start_line": 1003,
-              "end_line": 1012,
+              "start_line": 1007,
+              "end_line": 1016,
               "doc": "Immediately execute any pending debounced project save."
             },
             {
               "name": "save_project",
               "sig": "save_project(self, force)",
-              "start_line": 1014,
-              "end_line": 1133,
+              "start_line": 1018,
+              "end_line": 1137,
               "doc": ""
             },
             {
               "name": "open_backup_restore_dialog",
               "sig": "open_backup_restore_dialog(self)",
-              "start_line": 1135,
-              "end_line": 1142,
+              "start_line": 1139,
+              "end_line": 1146,
               "doc": "Opens the unified Backup & Restore Center dialog."
             },
             {
               "name": "load_project_file",
               "sig": "load_project_file(self, filename, prompt, preserve_media, preloaded_data)",
-              "start_line": 1144,
-              "end_line": 1352,
+              "start_line": 1148,
+              "end_line": 1358,
               "doc": ""
             },
             {
               "name": "load_project",
               "sig": "load_project(self, filename)",
-              "start_line": 1354,
-              "end_line": 1368,
+              "start_line": 1360,
+              "end_line": 1374,
               "doc": ""
             },
             {
               "name": "open_purge_project_data_dialog",
               "sig": "open_purge_project_data_dialog(self)",
-              "start_line": 1370,
-              "end_line": 1382,
+              "start_line": 1376,
+              "end_line": 1388,
               "doc": "Open the modal dialog allowing users to selectively wipe project data."
             },
             {
               "name": "purge_project_data",
               "sig": "purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)",
-              "start_line": 1384,
-              "end_line": 1513,
+              "start_line": 1390,
+              "end_line": 1519,
               "doc": "Selectively wipe project components while preserving user undo history."
             }
           ]
@@ -19765,7 +19765,7 @@
     },
     "remote_media_cache.py": {
       "path": "remote_media_cache.py",
-      "lines": 635,
+      "lines": 641,
       "summary": "Headless Managed Remote Media Cache for YouTube and WordPress episode downloads.",
       "exports": [
         "DEFAULT_CACHE_CAP_GB",
@@ -19783,7 +19783,7 @@
           "name": "RemoteMediaCacheManager",
           "bases": [],
           "start_line": 152,
-          "end_line": 622,
+          "end_line": 628,
           "doc": "Manages cached YouTube and WordPress remote downloads with LRU size limits.",
           "methods": [
             {
@@ -19825,98 +19825,98 @@
               "name": "get_entry",
               "sig": "get_entry(self, cache_key)",
               "start_line": 261,
-              "end_line": 264,
+              "end_line": 265,
               "doc": ""
             },
             {
               "name": "find_entry_by_path",
               "sig": "find_entry_by_path(self, file_path)",
-              "start_line": 266,
-              "end_line": 277,
+              "start_line": 267,
+              "end_line": 279,
               "doc": ""
             },
             {
               "name": "get_existing_cached_file",
               "sig": "get_existing_cached_file(self, cache_key, touch)",
-              "start_line": 279,
-              "end_line": 292,
+              "start_line": 281,
+              "end_line": 294,
               "doc": "Return the existing cached Path for ``cache_key`` (instant cache-hit reuse)."
             },
             {
               "name": "register_download",
               "sig": "register_download(self, cache_key, file_path, provider, source_url, source_id, quality_preset, title, upload_date, project_path)",
-              "start_line": 294,
-              "end_line": 342,
+              "start_line": 296,
+              "end_line": 344,
               "doc": "Register (or update) a downloaded remote file inside the managed cache."
             },
             {
               "name": "mark_accessed",
               "sig": "mark_accessed(self, file_path_or_key)",
-              "start_line": 344,
-              "end_line": 358,
+              "start_line": 346,
+              "end_line": 360,
               "doc": "Refresh ``last_accessed_at`` for an entry matched by key or path."
             },
             {
               "name": "mark_exported",
               "sig": "mark_exported(self, file_path_or_key, export_target)",
-              "start_line": 360,
-              "end_line": 380,
+              "start_line": 362,
+              "end_line": 382,
               "doc": "Mark a cached media entry as exported so LRU eviction prefers it first."
             },
             {
               "name": "link_project",
               "sig": "link_project(self, file_path_or_key, project_path)",
-              "start_line": 382,
-              "end_line": 402,
+              "start_line": 384,
+              "end_line": 404,
               "doc": "Associate a saved `.rtvs` project path with a cached media entry."
             },
             {
               "name": "list_entries",
               "sig": "list_entries(self)",
-              "start_line": 404,
-              "end_line": 410,
+              "start_line": 406,
+              "end_line": 412,
               "doc": "Return all cached entries sorted newest-accessed first."
             },
             {
               "name": "get_total_size_bytes",
               "sig": "get_total_size_bytes(self)",
-              "start_line": 412,
-              "end_line": 414,
+              "start_line": 414,
+              "end_line": 417,
               "doc": ""
             },
             {
               "name": "get_stats",
               "sig": "get_stats(self, cap_gb)",
-              "start_line": 416,
-              "end_line": 435,
+              "start_line": 419,
+              "end_line": 438,
               "doc": ""
             },
             {
               "name": "check_disk_space",
               "sig": "check_disk_space(self, estimated_bytes, cap_gb)",
-              "start_line": 437,
-              "end_line": 470,
+              "start_line": 440,
+              "end_line": 473,
               "doc": "Check free disk space and cache cap before starting a large download."
             },
             {
               "name": "delete_entry",
               "sig": "delete_entry(self, cache_key, protected_paths)",
-              "start_line": 472,
-              "end_line": 503,
+              "start_line": 475,
+              "end_line": 507,
               "doc": "Safely delete a single cached file by key, respecting path-jail and active-file guards."
             },
             {
               "name": "enforce_size_cap",
               "sig": "enforce_size_cap(self, cap_gb, protected_paths)",
-              "start_line": 505,
-              "end_line": 579,
+              "start_line": 509,
+              "end_line": 584,
               "doc": "Evict cached files when total size exceeds ``cap_gb`` (0 or negative = Unlimited)."
             },
             {
               "name": "clear_cache",
               "sig": "clear_cache(self, exported_only, protected_paths)",
-              "start_line": 581,
-              "end_line": 622,
+              "start_line": 586,
+              "end_line": 628,
               "doc": "Manually clear exported-only or all non-open cached remote media files."
             }
           ]
@@ -26679,7 +26679,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 934,
-      "summary": "Radio & TV Segmenter v3.12.60-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.61-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

@@ -701,7 +701,7 @@ class DiagnosticExportPipelineMixin:
                         ],
                     }
 
-                def extract_media(self, start, end, out_path, fade_in=0.0, fade_out=0.0, cancel_check=None):
+                def extract_media(self, start, end, out_path, fade_in=0.0, fade_out=0.0, cancel_check=None, apply_fades=None, fade_curve="linear"):
                     Path(out_path).write_bytes(b"\xff\xfb\x90\x00" + b"\x00" * 256)
 
             src_wav = tmp_path / "episode.wav"

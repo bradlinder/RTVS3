@@ -218,7 +218,10 @@ class GpuAccelerationMixin:
 
             def _do_remove():
                 runtime_mgr = RuntimeManager()
-                shutil.rmtree(runtime_mgr.get_env_dir("gpu_transcribe"), ignore_errors=True)
+                if hasattr(runtime_mgr, "remove_environment"):
+                    runtime_mgr.remove_environment("gpu_transcribe")
+                else:
+                    shutil.rmtree(runtime_mgr.get_env_dir("gpu_transcribe"), ignore_errors=True)
 
             thread = QThread(self)
             worker = PathRemovalWorker([("GPU acceleration environment", _do_remove)])
@@ -229,11 +232,9 @@ class GpuAccelerationMixin:
             dialog_closed = {"value": False}
 
             def _on_dialog_closed(_res=0):
+                # Keep _on_removed connected so _gpu_uninstall_thread is always cleared when
+                # background removal finishes; _on_removed checks dialog_closed before touching UI.
                 dialog_closed["value"] = True
-                try:
-                    worker.finished.disconnect(_on_removed)
-                except Exception:
-                    pass
 
             dialog.finished.connect(_on_dialog_closed)
 

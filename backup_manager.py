@@ -24,7 +24,7 @@ except ImportError:
         from prs_shared import INTERNAL_APP_ID, make_dialog_maximizable, PROJECT_VERSION
     except Exception:
         INTERNAL_APP_ID = "RadioTVStorySegmenter"
-        PROJECT_VERSION = "3.12.60-beta"
+        PROJECT_VERSION = "3.12.61-beta"
         def make_dialog_maximizable(dlg): pass
 
 logger = logging.getLogger(__name__)
@@ -301,13 +301,20 @@ def apply_backup_payload(
                     settings_store.sync()
             except Exception as exc:
                 logger.warning(f"Failed restoring keyboard shortcuts: {exc}")
-        if shortcuts_mgr is not None and hasattr(shortcuts_mgr, "reload_shortcuts"):
+        eff_shortcuts_mgr = shortcuts_mgr or (getattr(main_window, "shortcuts_manager", None) if main_window is not None else None)
+        if eff_shortcuts_mgr is not None:
             try:
-                shortcuts_mgr.reload_shortcuts()
-                if hasattr(shortcuts_mgr, "shortcutsChanged"):
-                    shortcuts_mgr.shortcutsChanged.emit()
-            except Exception:
-                pass
+                if hasattr(eff_shortcuts_mgr, "reload_shortcuts"):
+                    eff_shortcuts_mgr.reload_shortcuts()
+                else:
+                    if hasattr(eff_shortcuts_mgr, "load"):
+                        eff_shortcuts_mgr.load()
+                    if main_window is not None and hasattr(eff_shortcuts_mgr, "apply_to_window"):
+                        eff_shortcuts_mgr.apply_to_window(main_window)
+                if hasattr(eff_shortcuts_mgr, "shortcutsChanged"):
+                    eff_shortcuts_mgr.shortcutsChanged.emit()
+            except Exception as exc:
+                logger.warning(f"Failed applying restored shortcuts: {exc}")
         restored_items.append(f"Keyboard Shortcuts ({len(shortcuts)} custom overrides restored)")
 
     # 3. Glossary

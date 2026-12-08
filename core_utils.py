@@ -31,7 +31,7 @@ else:
 
 INTERNAL_APP_ID = "RadioTVStorySegmenter"
 APP_DISPLAY_NAME = "Radio & TV Segmenter"
-PROJECT_VERSION = "3.12.60-beta"
+PROJECT_VERSION = "3.12.61-beta"
 DEFAULT_GITHUB_REPO = "bradlinder/RTVS3"
 
 
@@ -337,13 +337,22 @@ def safe_extract_tar(tar_source, dest_dir) -> None:
 
     def _verify_and_extract(tf):
         for member in tf.getmembers():
-            if member.issym() or member.islnk() or member.isdev() or member.isfifo():
+            if member.islnk() or member.isdev() or member.isfifo():
                 raise PermissionError(f"Unsafe link/device entry in TAR archive: {member.name}")
             normalized = Path(os.path.abspath(os.path.join(dest_path, member.name)))
             try:
                 normalized.relative_to(dest_path)
             except ValueError:
                 raise PermissionError(f"Attempted path traversal in TAR member: {member.name}")
+            if member.issym():
+                linkname = str(member.linkname or "")
+                if not linkname or os.path.isabs(linkname):
+                    raise PermissionError(f"Unsafe absolute symlink in TAR archive: {member.name} -> {linkname}")
+                link_target = Path(os.path.abspath(os.path.join(normalized.parent, linkname)))
+                try:
+                    link_target.relative_to(dest_path)
+                except ValueError:
+                    raise PermissionError(f"Attempted symlink traversal in TAR member: {member.name} -> {linkname}")
         if sys.version_info >= (3, 12):
             tf.extractall(dest_path, filter="data")
         else:

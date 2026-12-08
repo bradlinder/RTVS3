@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-07 19:53:23 | Total Files: 253
+> Generated: 2026-12-07 19:57:30 | Total Files: 253
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 782 | Radio & TV Segmenter — v3.12.60-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 782 | Radio & TV Segmenter — v3.12.61-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -35,7 +35,7 @@
 | `audio_normalization.py` | 500 | Radio & TV Story Segmenter — Audio Loudness Probing & Nor... | `LoudnessReport`, `parse_ebur128_summary()`, `probe_media_duration_seconds()`, `probe_media_loudness()` *(+2 more)* |
 | `audio_normalization_worker.py` | 89 | Background QThread worker for non-blocking EBU R128 loudn... | `AudioLoudnessProbeWorker` |
 | `background_workers.py` | 947 | Radio & TV Story Segmenter — Background Worker Threads & ... | `StoryAutoDetectWorker`, `WaveformWorker`, `get_waveform_peak_cache_path()`, `read_waveform_peak_cache()` *(+2 more)* |
-| `backup_manager.py` | 668 | Unified State Serialization & Local Backup & Restore Engine. | `compute_data_checksum()`, `serialize_preferences()`, `serialize_keyboard_shortcuts()`, `serialize_glossary()` *(+7 more)* |
+| `backup_manager.py` | 675 | Unified State Serialization & Local Backup & Restore Engine. | `compute_data_checksum()`, `serialize_preferences()`, `serialize_keyboard_shortcuts()`, `serialize_glossary()` *(+7 more)* |
 | `batch_dialog.py` | 877 | Radio & TV Story Segmenter — Batch Processing Dialog & Dr... | `BatchFileListWidget`, `BatchProcessingDialog`, `is_supported_batch_media()`, `collect_batch_media_paths()` *(+1 more)* |
 | `benchmark.py` | 216 | Radio & TV Story Segmenter — Performance & Speed Benchmar... | `run_cli_benchmark()`, `main()` |
 | `benchmark_dialog.py` | 708 | benchmark_dialog.py - PySide6 Graphical Benchmark Dialog ... | `create_benchmark_dialog()` |
@@ -47,7 +47,7 @@
 | `cache_manager.py` | 951 | Radio & TV Segmenter — Cache management, disk usage scann... | `ClearCacheDialog`, `register_active_thumbnail_dir()`, `unregister_active_thumbnail_dir()`, `get_active_thumbnail_dirs()` *(+4 more)* |
 | `cache_workers.py` | 146 | Radio & TV Segmenter — Background QThread workers for Cle... | `CacheScanWorker`, `CachePurgeWorker`, `detach_cache_worker()` |
 | `comment_widgets.py` | 368 | comment_widgets.py - Range-Anchored Comments Panel & Comm... | `CommentEditorDialog`, `CommentCardWidget`, `CommentsPanel` |
-| `core_utils.py` | 781 | Radio & TV Segmenter — Core filesystem, path, timing, and... | `StoryVocabulary`, `safe_process_events()`, `get_active_theme_mode()`, `apply_window_titlebar_theme()` *(+24 more)* |
+| `core_utils.py` | 790 | Radio & TV Segmenter — Core filesystem, path, timing, and... | `StoryVocabulary`, `safe_process_events()`, `get_active_theme_mode()`, `apply_window_titlebar_theme()` *(+24 more)* |
 | `diagnostic_batch_tests.py` | 19 | Diagnostic batch and editing workflow test bench facade. | `DiagnosticBatchTestsMixin` |
 | `diagnostic_cloud_and_system_tests.py` | 22 | Diagnostic cloud, voice, and system runtime test bench fa... | `DiagnosticCloudAndSystemTestsMixin` |
 | `diagnostic_core_tests.py` | 969 | Diagnostic test bench suite component. | `DiagnosticCoreTestsMixin` |
@@ -96,7 +96,7 @@
 | `export_media_clipper.py` | 434 | Radio & TV Story Segmenter — Media Clipper & Audio Track ... | `ExportMediaClipperMixin` |
 | `export_story_pipeline.py` | 1018 | Radio & TV Story Segmenter — Story & Full Episode Export ... | `ExportStoryPipelineMixin` |
 | `glossary_dialog.py` | 490 | Custom Vocabulary & Glossary Dialog. | `GlossaryDialog` |
-| `gpu_acceleration.py` | 334 | Radio & TV Segmenter v1.1.1 — optional GPU acceleration r... | `GpuAccelerationInstallWorker`, `GpuAccelerationMixin` |
+| `gpu_acceleration.py` | 335 | Radio & TV Segmenter v1.1.1 — optional GPU acceleration r... | `GpuAccelerationInstallWorker`, `GpuAccelerationMixin` |
 | `id3_editor.py` | 679 | ID3 Tag Editor module for Radio & TV Segmenter. | `ID3TagEditorDialog` |
 | `id3_tags.py` | 969 | Headless ID3v2 tag reader, writer, and project-metadata h... | `empty_id3_tags()`, `has_any_id3_tags()`, `serialize_id3_tags_for_project()`, `deserialize_id3_tags_from_project()` *(+15 more)* |
 | `installer/build_tools/__init__.py` | 50 | Modular build utilities for Radio & TV Segmenter PyInstal... | - |
@@ -163,7 +163,7 @@
 | `processing.py` | 1318 | Radio & TV Segmenter v3.3.29 — processing responsibilities. | `RuntimeSetupWorker`, `ProcessingMixin` |
 | `project_data_purge_dialog.py` | 169 | Modal dialog allowing users to selectively clear/purge pr... | `ProjectDataPurgeDialog` |
 | `project_export.py` | 475 | Radio & TV Story Segmenter — Unified Project & Media Expo... | `ProjectExportMixin` |
-| `project_lifecycle.py` | 1517 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
+| `project_lifecycle.py` | 1523 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
 | `project_serialization.py` | 126 | Radio & TV Segmenter — Project file serialization and saf... | `sanitize_project_data_for_storage()`, `serialize_rtvs_project()`, `deserialize_rtvs_project()`, `read_rtvs_project_file()` *(+1 more)* |
 | `project_state_mixin.py` | 374 | Radio & TV Story Segmenter — Project State, Undo/Redo & P... | `ProjectStateMixin` |
 | `prs_shared.py` | 1538 |  | `ProjectMetadataDict`, `ResizableTextEdit`, `CollapsibleSection`, `ExportDialog` *(+9 more)* |
@@ -172,7 +172,7 @@
 | `reaper_bridge.py` | 1035 | reaper_bridge.py — REAPER DAW Companion Bridge & Inter-Pr... | `get_reaper_ipc_paths()`, `reaper_color_from_hex()`, `get_reaper_clip_notes_and_markers()`, `build_reaper_cue_payload()` *(+11 more)* |
 | `reaper_launcher.py` | 614 | Radio & TV Story Segmenter — One-Click "Open in REAPER" E... | `format_rtvs_clip_id_tag()`, `extract_rtvs_clip_id_from_notes()`, `is_valid_reaper_executable()`, `get_default_reaper_candidate_paths()` *(+7 more)* |
 | `reaper_send_dialog.py` | 268 | reaper_send_dialog.py — Compact "Send to REAPER" Options ... | `SendToReaperDialog` |
-| `remote_media_cache.py` | 635 | Headless Managed Remote Media Cache for YouTube and WordP... | `RemoteMediaCacheManager`, `format_bytes_human()`, `get_remote_media_cache_dir()`, `is_path_inside_cache()` *(+2 more)* |
+| `remote_media_cache.py` | 641 | Headless Managed Remote Media Cache for YouTube and WordP... | `RemoteMediaCacheManager`, `format_bytes_human()`, `get_remote_media_cache_dir()`, `is_path_inside_cache()` *(+2 more)* |
 | `remote_media_cache_dialog.py` | 447 | Qt Dialog for inspecting and managing the Managed Remote ... | `ManageCachedMediaDialog`, `get_configured_cache_cap_gb()`, `find_redownload_provider()`, `reattach_downloaded_media_to_project()` *(+1 more)* |
 | `roadmap_manager.py` | 259 | roadmap_manager.py — Automated Roadmap & N-1 Sliding-Wind... | `RoadmapManager`, `get_current_app_version()`, `main()` |
 | `runtime_manager.py` | 998 |  | `RuntimeManager`, `register_process()`, `unregister_process()`, `kill_all_subprocesses()` *(+1 more)* |
@@ -232,7 +232,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 934 | Radio & TV Segmenter v3.12.60-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 934 | Radio & TV Segmenter v3.12.61-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 599 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -264,7 +264,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (782 lines)
-*Radio & TV Segmenter — v3.12.60-beta*
+*Radio & TV Segmenter — v3.12.61-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 160–637):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L178-L390]
@@ -1006,7 +1006,7 @@
   - `write_waveform_peak_cache(audio_file, peaks, points_per_second, project_file, levels, skip_if_exists)` [L645-L687] — *Write waveform peak envelope and multi-resolution mipmapped levels to binary cache with atomic rename.*
   - `invalidate_waveform_peak_cache(audio_file, project_file)` [L690-L710] — *Delete any cached waveform peak binary file for audio_file, including legacy paths.*
 
-### `backup_manager.py` (668 lines)
+### `backup_manager.py` (675 lines)
 *Unified State Serialization & Local Backup & Restore Engine.*
 - **Functions**:
   - `compute_data_checksum(data)` [L36-L39] — *Computes a deterministic SHA-256 checksum over normalized JSON serialization of data.*
@@ -1017,9 +1017,9 @@
   - `serialize_plugin_states(settings_store)` [L158-L175] — *Extracts enabled states for installed plugins.*
   - `create_backup_payload(settings_store, shortcuts_mgr, main_window)` [L178-L202] — *Creates a unified, cryptographically verified state backup payload dictionary.*
   - `verify_backup_payload(payload_raw)` [L205-L243] — *Validates structure, format identifier, and SHA-256 cryptographic checksum.*
-  - `apply_backup_payload(payload, main_window, settings_store, shortcuts_mgr)` [L246-L388] — *Applies a verified backup payload to system settings, shortcuts, and glossary.*
-  - `export_local_backup(target_path, settings_store, shortcuts_mgr, main_window)` [L391-L421] — *Writes a verified state backup archive to a local file atomically.*
-  - `restore_local_backup(source_path, main_window, settings_store, shortcuts_mgr)` [L424-L449] — *Restores settings and configurations from a local backup file.*
+  - `apply_backup_payload(payload, main_window, settings_store, shortcuts_mgr)` [L246-L395] — *Applies a verified backup payload to system settings, shortcuts, and glossary.*
+  - `export_local_backup(target_path, settings_store, shortcuts_mgr, main_window)` [L398-L428] — *Writes a verified state backup archive to a local file atomically.*
+  - `restore_local_backup(source_path, main_window, settings_store, shortcuts_mgr)` [L431-L456] — *Restores settings and configurations from a local backup file.*
 
 ### `batch_dialog.py` (877 lines)
 *Radio & TV Story Segmenter — Batch Processing Dialog & Droppable File List.*
@@ -1215,9 +1215,9 @@
   - `set_comments(self, segments)` [L310-L352] — *Populate the comment cards from transcript segments.*
   - `highlight_segment(self, target_seg_idx)` [L354-L368] — *Visually flash/highlight a specific comment card.*
 
-### `core_utils.py` (781 lines)
+### `core_utils.py` (790 lines)
 *Radio & TV Segmenter — Core filesystem, path, timing, and hash utilities.*
-- **class `StoryVocabulary(NamedTuple)`** (lines 703–716):
+- **class `StoryVocabulary(NamedTuple)`** (lines 712–725):
 - **Functions**:
   - `safe_process_events()` [L38-L47] — *Safely process pending Qt GUI events only when called from the main GUI thread.*
   - `get_active_theme_mode(default)` [L50-L84] — *Retrieve active theme mode ('light', 'dark', or 'high_contrast') with universal multi-scope resolution.*
@@ -1230,25 +1230,25 @@
   - `compute_file_sha256(file_path, chunk_size)` [L292-L298] — *Compute the SHA-256 hexadecimal digest of a file.*
   - `verify_file_sha256(file_path, expected_sha256)` [L301-L309] — *Verify that a file matches the expected SHA-256 checksum (case-insensitive).*
   - `safe_extract_zip(zip_source, dest_dir)` [L312-L330] — *Safely extracts a ZIP archive to a destination directory, guarding against path traversal (Zip Slip).*
-  - `safe_extract_tar(tar_source, dest_dir)` [L333-L356] — *Safely extracts a TAR archive to a destination directory, guarding against path traversal.*
-  - `safe_replace(src, dest)` [L359-L397] — *Safely and atomically replace dest with src, handling file locks, permissions,*
-  - `get_github_repo()` [L400-L417] — *Return the configured GitHub repository owner/repo string.*
-  - `get_update_channel()` [L420-L435] — *Return the configured software update release channel: 'stable' or 'beta'.*
-  - `get_app_data_dir()` [L438-L453] — *Return the per-user writable application-data directory.*
-  - `get_models_storage_dir()` [L456-L474] — *Return the directory configured for storing downloaded models.*
-  - `set_models_storage_dir(new_path)` [L477-L498] — *Set and persist a custom models storage directory.*
-  - `get_bundled_runtime_dir()` [L501-L513] — *Locate the installed/bundled runtime resource directory.*
-  - `find_bundled_executable(name)` [L516-L538] — *Find a bundled executable first, then fall back to PATH and common macOS locations.*
-  - `ffmpeg_path()` [L541-L542]
-  - `ffprobe_path()` [L545-L546]
-  - `format_byte_size(num_bytes)` [L549-L572] — *Format byte quantities into human-readable strings.*
-  - `format_time(seconds, include_millis)` [L575-L592]
-  - `format_clock_duration(seconds, include_millis)` [L595-L618] — *Format duration in seconds as clock time string (e.g. '02:30' or '02:30.5').*
-  - `parse_time(value)` [L621-L637]
-  - `safe_filename(text)` [L640-L656]
-  - `calculate_fade_curve_factor(u, fcurve)` [L666-L677] — *Calculate normalized fade-in multiplier (0.0 to 1.0) given progress `u` in [0, 1].*
-  - `calculate_fade_out_factor(u, fcurve)` [L680-L700] — *Calculate normalized fade-out multiplier (1.0 to 0.0) given progress `u` from 0.0 (fade start) to 1.0 (silence).*
-  - `get_story_vocabulary(win_or_settings, language)` [L719-L780] — *Resolve active UI vocabulary nouns and action labels for timeline segments.*
+  - `safe_extract_tar(tar_source, dest_dir)` [L333-L365] — *Safely extracts a TAR archive to a destination directory, guarding against path traversal.*
+  - `safe_replace(src, dest)` [L368-L406] — *Safely and atomically replace dest with src, handling file locks, permissions,*
+  - `get_github_repo()` [L409-L426] — *Return the configured GitHub repository owner/repo string.*
+  - `get_update_channel()` [L429-L444] — *Return the configured software update release channel: 'stable' or 'beta'.*
+  - `get_app_data_dir()` [L447-L462] — *Return the per-user writable application-data directory.*
+  - `get_models_storage_dir()` [L465-L483] — *Return the directory configured for storing downloaded models.*
+  - `set_models_storage_dir(new_path)` [L486-L507] — *Set and persist a custom models storage directory.*
+  - `get_bundled_runtime_dir()` [L510-L522] — *Locate the installed/bundled runtime resource directory.*
+  - `find_bundled_executable(name)` [L525-L547] — *Find a bundled executable first, then fall back to PATH and common macOS locations.*
+  - `ffmpeg_path()` [L550-L551]
+  - `ffprobe_path()` [L554-L555]
+  - `format_byte_size(num_bytes)` [L558-L581] — *Format byte quantities into human-readable strings.*
+  - `format_time(seconds, include_millis)` [L584-L601]
+  - `format_clock_duration(seconds, include_millis)` [L604-L627] — *Format duration in seconds as clock time string (e.g. '02:30' or '02:30.5').*
+  - `parse_time(value)` [L630-L646]
+  - `safe_filename(text)` [L649-L665]
+  - `calculate_fade_curve_factor(u, fcurve)` [L675-L686] — *Calculate normalized fade-in multiplier (0.0 to 1.0) given progress `u` in [0, 1].*
+  - `calculate_fade_out_factor(u, fcurve)` [L689-L709] — *Calculate normalized fade-out multiplier (1.0 to 0.0) given progress `u` from 0.0 (fade start) to 1.0 (silence).*
+  - `get_story_vocabulary(win_or_settings, language)` [L728-L789] — *Resolve active UI vocabulary nouns and action labels for timeline segments.*
 
 ### `diagnostic_batch_tests.py` (19 lines)
 *Diagnostic batch and editing workflow test bench facade.*
@@ -1835,12 +1835,12 @@
   - `export_glossary_file(self)` [L399-L435]
   - `import_glossary_file(self)` [L437-L490]
 
-### `gpu_acceleration.py` (334 lines)
+### `gpu_acceleration.py` (335 lines)
 *Radio & TV Segmenter v1.1.1 — optional GPU acceleration responsibilities.*
 - **class `GpuAccelerationInstallWorker(QObject)`** (lines 19–47):
   - `__init__(self, force_rebuild)` [L23-L25]
   - `run(self)` [L27-L47]
-- **class `GpuAccelerationMixin`** (lines 50–334):
+- **class `GpuAccelerationMixin`** (lines 50–335):
   - `gpu_acceleration_settings_key(self)` [L51-L52]
   - `is_gpu_acceleration_enabled(self)` [L54-L58]
   - `is_gpu_transcription_enabled(self)` [L60-L64]
@@ -1849,11 +1849,11 @@
   - `is_gpu_acceleration_installed(self)` [L78-L82]
   - `gpu_worker_launch_info(self)` [L84-L136] — *If GPU acceleration is installed and enabled, returns*
   - `is_diarization_gpu_enabled(self)` [L138-L139]
-  - `open_gpu_acceleration_settings(self)` [L141-L273]
-  - `_start_gpu_acceleration_install(self, parent_dialog)` [L275-L298]
-  - `_on_gpu_install_progress(self, percent_or_msg, message)` [L300-L309]
-  - `_on_gpu_install_finished(self, error)` [L311-L312]
-  - `_gpu_install_thread_cleanup(self)` [L314-L334]
+  - `open_gpu_acceleration_settings(self)` [L141-L274]
+  - `_start_gpu_acceleration_install(self, parent_dialog)` [L276-L299]
+  - `_on_gpu_install_progress(self, percent_or_msg, message)` [L301-L310]
+  - `_on_gpu_install_finished(self, error)` [L312-L313]
+  - `_gpu_install_thread_cleanup(self)` [L315-L335]
 
 ### `id3_editor.py` (679 lines)
 *ID3 Tag Editor module for Radio & TV Segmenter.*
@@ -3059,10 +3059,10 @@
   - `resolve_project_media(self, project_file, audio_reference, audio_file_abs)` [L205-L263] — *Resolves portable or absolute project media reference with security extension validation.*
   - `closeEvent(self, event)` [L265-L475] — *MainWindow close event handling shutdown, worker cancellation, and QSettings sync.*
 
-### `project_lifecycle.py` (1517 lines)
+### `project_lifecycle.py` (1523 lines)
 *Radio & TV Story Segmenter — Project Lifecycle & Persistence Management.*
 - **Public Exports (`__all__`)**: ProjectLifecycleMixin, ProjectDataPurgeDialog
-- **class `ProjectLifecycleMixin`** (lines 59–1513):
+- **class `ProjectLifecycleMixin`** (lines 59–1519):
   *Provides project lifecycle and persistence methods for MainWindow.*
   - `close_project(self, prompt, confirm_if_open)` [L62-L241]
   - `new_project(self)` [L243-L245]
@@ -3080,17 +3080,17 @@
   - `prepare_export_directories(self, target_base_dir, default_name, prompt_user)` [L763-L824] — *Resolves project export subfolders (Transcripts, Media).*
   - `get_default_save_directory(self)` [L826-L839] — *Returns target base directory based on preferences and loaded media.*
   - `validate_project_data(self, data)` [L841-L904] — *Return a list of structural project-data problems before saving.*
-  - `save_project_as(self)` [L906-L964]
-  - `schedule_project_save(self, delay_ms)` [L966-L986] — *Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects.*
-  - `_run_debounced_save(self)` [L988-L994]
-  - `cancel_pending_project_save(self)` [L996-L1001] — *Cancel any queued debounced save timer without writing to disk.*
-  - `flush_pending_project_save(self)` [L1003-L1012] — *Immediately execute any pending debounced project save.*
-  - `save_project(self, force)` [L1014-L1133]
-  - `open_backup_restore_dialog(self)` [L1135-L1142] — *Opens the unified Backup & Restore Center dialog.*
-  - `load_project_file(self, filename, prompt, preserve_media, preloaded_data)` [L1144-L1352]
-  - `load_project(self, filename)` [L1354-L1368]
-  - `open_purge_project_data_dialog(self)` [L1370-L1382] — *Open the modal dialog allowing users to selectively wipe project data.*
-  - `purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)` [L1384-L1513] — *Selectively wipe project components while preserving user undo history.*
+  - `save_project_as(self)` [L906-L968]
+  - `schedule_project_save(self, delay_ms)` [L970-L990] — *Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects.*
+  - `_run_debounced_save(self)` [L992-L998]
+  - `cancel_pending_project_save(self)` [L1000-L1005] — *Cancel any queued debounced save timer without writing to disk.*
+  - `flush_pending_project_save(self)` [L1007-L1016] — *Immediately execute any pending debounced project save.*
+  - `save_project(self, force)` [L1018-L1137]
+  - `open_backup_restore_dialog(self)` [L1139-L1146] — *Opens the unified Backup & Restore Center dialog.*
+  - `load_project_file(self, filename, prompt, preserve_media, preloaded_data)` [L1148-L1358]
+  - `load_project(self, filename)` [L1360-L1374]
+  - `open_purge_project_data_dialog(self)` [L1376-L1388] — *Open the modal dialog allowing users to selectively wipe project data.*
+  - `purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)` [L1390-L1519] — *Selectively wipe project components while preserving user undo history.*
 
 ### `project_serialization.py` (126 lines)
 *Radio & TV Segmenter — Project file serialization and safe decompression.*
@@ -3471,30 +3471,30 @@
   - `get_export_options(self)` [L215-L235] — *Return the selected REAPER export options dict.*
   - `persist_defaults_if_requested(self)` [L237-L268] — *Persist chosen options as defaults and/or disable future prompts as checked.*
 
-### `remote_media_cache.py` (635 lines)
+### `remote_media_cache.py` (641 lines)
 *Headless Managed Remote Media Cache for YouTube and WordPress episode downloads.*
 - **Public Exports (`__all__`)**: DEFAULT_CACHE_CAP_GB, CACHE_CAP_SETTING_KEY, CACHE_INDEX_FILENAME, format_bytes_human, get_remote_media_cache_dir, is_path_inside_cache, make_cache_key, build_remote_media_source_record, RemoteMediaCacheManager
-- **class `RemoteMediaCacheManager`** (lines 152–622):
+- **class `RemoteMediaCacheManager`** (lines 152–628):
   *Manages cached YouTube and WordPress remote downloads with LRU size limits.*
   - `__init__(self, cache_dir)` [L155-L160]
   - `get_provider_dir(self, provider)` [L162-L169] — *Return a safe subdirectory inside the cache root for a specific provider.*
   - `load_index(self)` [L171-L222] — *Load and reconcile index.json against actual files on disk.*
   - `save_index(self)` [L224-L248] — *Atomically persist index.json using temp-file + fsync + safe_replace.*
   - `_normalize_protected_set(self, protected_paths)` [L250-L259]
-  - `get_entry(self, cache_key)` [L261-L264]
-  - `find_entry_by_path(self, file_path)` [L266-L277]
-  - `get_existing_cached_file(self, cache_key, touch)` [L279-L292] — *Return the existing cached Path for ``cache_key`` (instant cache-hit reuse).*
-  - `register_download(self, cache_key, file_path, provider, source_url, source_id, quality_preset, title, upload_date, project_path)` [L294-L342] — *Register (or update) a downloaded remote file inside the managed cache.*
-  - `mark_accessed(self, file_path_or_key)` [L344-L358] — *Refresh ``last_accessed_at`` for an entry matched by key or path.*
-  - `mark_exported(self, file_path_or_key, export_target)` [L360-L380] — *Mark a cached media entry as exported so LRU eviction prefers it first.*
-  - `link_project(self, file_path_or_key, project_path)` [L382-L402] — *Associate a saved `.rtvs` project path with a cached media entry.*
-  - `list_entries(self)` [L404-L410] — *Return all cached entries sorted newest-accessed first.*
-  - `get_total_size_bytes(self)` [L412-L414]
-  - `get_stats(self, cap_gb)` [L416-L435]
-  - `check_disk_space(self, estimated_bytes, cap_gb)` [L437-L470] — *Check free disk space and cache cap before starting a large download.*
-  - `delete_entry(self, cache_key, protected_paths)` [L472-L503] — *Safely delete a single cached file by key, respecting path-jail and active-file guards.*
-  - `enforce_size_cap(self, cap_gb, protected_paths)` [L505-L579] — *Evict cached files when total size exceeds ``cap_gb`` (0 or negative = Unlimited).*
-  - `clear_cache(self, exported_only, protected_paths)` [L581-L622] — *Manually clear exported-only or all non-open cached remote media files.*
+  - `get_entry(self, cache_key)` [L261-L265]
+  - `find_entry_by_path(self, file_path)` [L267-L279]
+  - `get_existing_cached_file(self, cache_key, touch)` [L281-L294] — *Return the existing cached Path for ``cache_key`` (instant cache-hit reuse).*
+  - `register_download(self, cache_key, file_path, provider, source_url, source_id, quality_preset, title, upload_date, project_path)` [L296-L344] — *Register (or update) a downloaded remote file inside the managed cache.*
+  - `mark_accessed(self, file_path_or_key)` [L346-L360] — *Refresh ``last_accessed_at`` for an entry matched by key or path.*
+  - `mark_exported(self, file_path_or_key, export_target)` [L362-L382] — *Mark a cached media entry as exported so LRU eviction prefers it first.*
+  - `link_project(self, file_path_or_key, project_path)` [L384-L404] — *Associate a saved `.rtvs` project path with a cached media entry.*
+  - `list_entries(self)` [L406-L412] — *Return all cached entries sorted newest-accessed first.*
+  - `get_total_size_bytes(self)` [L414-L417]
+  - `get_stats(self, cap_gb)` [L419-L438]
+  - `check_disk_space(self, estimated_bytes, cap_gb)` [L440-L473] — *Check free disk space and cache cap before starting a large download.*
+  - `delete_entry(self, cache_key, protected_paths)` [L475-L507] — *Safely delete a single cached file by key, respecting path-jail and active-file guards.*
+  - `enforce_size_cap(self, cap_gb, protected_paths)` [L509-L584] — *Evict cached files when total size exceeds ``cap_gb`` (0 or negative = Unlimited).*
+  - `clear_cache(self, exported_only, protected_paths)` [L586-L628] — *Manually clear exported-only or all non-open cached remote media files.*
 - **Functions**:
   - `_utc_now_iso()` [L28-L29]
   - `_parse_iso_ts(val)` [L32-L41]
@@ -4617,7 +4617,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (934 lines)
-*Radio & TV Segmenter v3.12.60-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.61-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–933):
   - `render_transcript(self)` [L64-L493]

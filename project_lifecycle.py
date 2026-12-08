@@ -960,8 +960,12 @@ class ProjectLifecycleMixin:
             (target_path.parent / "Media").mkdir(parents=True, exist_ok=True)
 
         target_path.parent.mkdir(parents=True, exist_ok=True)
+        prev_project_file = getattr(self, "project_file", None)
         self.project_file = target_path
-        return bool(self.save_project(force=True))
+        saved = bool(self.save_project(force=True))
+        if not saved:
+            self.project_file = prev_project_file
+        return saved
 
     def schedule_project_save(self, delay_ms: int = 1500):
         """Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects."""
@@ -1217,18 +1221,6 @@ class ProjectLifecycleMixin:
                 self.statusBar().showMessage(f"{STORY_BUILDER_NAME} project loaded: {project_path.name}")
             return True
 
-        self.project_type = PROJECT_TYPE_STANDARD
-        self.assembly_project = None
-        if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
-            try:
-                self.story_builder_workspace.cleanup()
-            except Exception:
-                pass
-        if hasattr(self, "workspace_stack") and self.workspace_stack is not None:
-            self.workspace_stack.setCurrentIndex(0)
-        if hasattr(self, "_sync_undo_redo_actions"):
-            self._sync_undo_redo_actions()
-
         ref = data.get("audio_file")
         resolved_audio = None
         if hasattr(self, "resolve_project_media"):
@@ -1245,6 +1237,20 @@ class ProjectLifecycleMixin:
         if not preserve_media:
             if not self.close_project(prompt=False):
                 return False
+
+        self.project_type = PROJECT_TYPE_STANDARD
+        self.assembly_project = None
+        if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
+            try:
+                self.story_builder_workspace.cleanup()
+            except Exception:
+                pass
+        if hasattr(self, "workspace_stack") and self.workspace_stack is not None:
+            self.workspace_stack.setCurrentIndex(0)
+        if hasattr(self, "_sync_undo_redo_actions"):
+            self._sync_undo_redo_actions()
+
+        if not preserve_media:
             if resolved_audio and resolved_audio.exists():
                 self.audio_file = resolved_audio
                 self.current_media_is_video = str(resolved_audio.suffix).lower() in {".mp4", ".mov", ".mkv", ".webm", ".avi"}

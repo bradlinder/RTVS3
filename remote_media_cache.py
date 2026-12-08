@@ -259,22 +259,24 @@ class RemoteMediaCacheManager:
         return out
 
     def get_entry(self, cache_key: str) -> Optional[Dict[str, Any]]:
-        self.load_index()
-        item = self._entries.get(str(cache_key or ""))
-        return dict(item) if item else None
+        with self._lock:
+            self.load_index()
+            item = self._entries.get(str(cache_key or ""))
+            return dict(item) if item else None
 
     def find_entry_by_path(self, file_path: Path | str) -> Optional[Dict[str, Any]]:
         if not file_path:
             return None
-        self.load_index()
-        try:
-            norm = os.path.normcase(str(Path(file_path).expanduser().resolve()))
-        except Exception:
-            norm = os.path.normcase(str(file_path))
-        for item in self._entries.values():
-            if os.path.normcase(str(item.get("file_path") or "")) == norm:
-                return dict(item)
-        return None
+        with self._lock:
+            self.load_index()
+            try:
+                norm = os.path.normcase(str(Path(file_path).expanduser().resolve()))
+            except Exception:
+                norm = os.path.normcase(str(file_path))
+            for item in self._entries.values():
+                if os.path.normcase(str(item.get("file_path") or "")) == norm:
+                    return dict(item)
+            return None
 
     def get_existing_cached_file(self, cache_key: str, touch: bool = True) -> Optional[Path]:
         """Return the existing cached Path for ``cache_key`` (instant cache-hit reuse)."""
@@ -410,8 +412,9 @@ class RemoteMediaCacheManager:
             return items
 
     def get_total_size_bytes(self) -> int:
-        self.load_index()
-        return sum(int(e.get("size_bytes") or 0) for e in self._entries.values())
+        with self._lock:
+            self.load_index()
+            return sum(int(e.get("size_bytes") or 0) for e in self._entries.values())
 
     def get_stats(self, cap_gb: Optional[float] = None) -> Dict[str, Any]:
         entries = self.list_entries()
@@ -475,32 +478,33 @@ class RemoteMediaCacheManager:
         protected_paths: Iterable[Path | str] = (),
     ) -> Tuple[bool, int, str]:
         """Safely delete a single cached file by key, respecting path-jail and active-file guards."""
-        self.load_index()
-        entry = self._entries.get(str(cache_key or ""))
-        if not entry:
-            return False, 0, "Cache entry not found."
+        with self._lock:
+            self.load_index()
+            entry = self._entries.get(str(cache_key or ""))
+            if not entry:
+                return False, 0, "Cache entry not found."
 
-        fp_str = str(entry.get("file_path") or "")
-        if not is_path_inside_cache(fp_str, self.cache_dir):
-            return False, 0, "Refused to delete path outside managed cache."
+            fp_str = str(entry.get("file_path") or "")
+            if not is_path_inside_cache(fp_str, self.cache_dir):
+                return False, 0, "Refused to delete path outside managed cache."
 
-        protected = self._normalize_protected_set(protected_paths)
-        norm_fp = os.path.normcase(str(Path(fp_str).expanduser().resolve()))
-        if norm_fp in protected:
-            return False, 0, "Cannot delete media file currently open in the active project."
+            protected = self._normalize_protected_set(protected_paths)
+            norm_fp = os.path.normcase(str(Path(fp_str).expanduser().resolve()))
+            if norm_fp in protected:
+                return False, 0, "Cannot delete media file currently open in the active project."
 
-        fp = Path(fp_str)
-        size = int(entry.get("size_bytes") or 0)
-        try:
-            if fp.exists():
-                size = max(size, int(fp.stat().st_size))
-                fp.unlink()
-        except OSError as exc:
-            return False, 0, f"Could not delete cached file: {exc}"
+            fp = Path(fp_str)
+            size = int(entry.get("size_bytes") or 0)
+            try:
+                if fp.exists():
+                    size = max(size, int(fp.stat().st_size))
+                    fp.unlink()
+            except OSError as exc:
+                return False, 0, f"Could not delete cached file: {exc}"
 
-        self._entries.pop(str(cache_key), None)
-        self.save_index()
-        return True, size, ""
+            self._entries.pop(str(cache_key), None)
+            self.save_index()
+            return True, size, ""
 
     def enforce_size_cap(
         self,
@@ -514,69 +518,70 @@ class RemoteMediaCacheManager:
         2. Unexported entries second, oldest ``last_accessed_at`` first.
         Files in ``protected_paths`` (active open project media) are never evicted.
         """
-        self.load_index()
-        if cap_gb is None or float(cap_gb) <= 0:
+        with self._lock:
+            self.load_index()
+            if cap_gb is None or float(cap_gb) <= 0:
+                return {
+                    "deleted_count": 0,
+                    "freed_bytes": 0,
+                    "deleted_keys": [],
+                    "remaining_bytes": self.get_total_size_bytes(),
+                }
+
+            cap_bytes = int(round(float(cap_gb) * (1024 ** 3)))
+            total_bytes = self.get_total_size_bytes()
+            if total_bytes <= cap_bytes:
+                return {
+                    "deleted_count": 0,
+                    "freed_bytes": 0,
+                    "deleted_keys": [],
+                    "remaining_bytes": total_bytes,
+                }
+
+            protected = self._normalize_protected_set(protected_paths)
+
+            # Sort candidates: exported first (0), unexported second (1), then oldest last_accessed_at
+            candidates = list(self._entries.values())
+            candidates.sort(
+                key=lambda e: (
+                    0 if e.get("last_exported_at") else 1,
+                    _parse_iso_ts(e.get("last_accessed_at")),
+                    _parse_iso_ts(e.get("created_at")),
+                )
+            )
+
+            deleted_keys: List[str] = []
+            freed_bytes = 0
+            for entry in candidates:
+                if total_bytes <= cap_bytes:
+                    break
+                fp_str = str(entry.get("file_path") or "")
+                if not is_path_inside_cache(fp_str, self.cache_dir):
+                    continue
+                norm_fp = os.path.normcase(str(Path(fp_str).expanduser().resolve()))
+                if norm_fp in protected:
+                    continue
+                fp = Path(fp_str)
+                sz = int(entry.get("size_bytes") or 0)
+                try:
+                    if fp.exists():
+                        sz = max(sz, int(fp.stat().st_size))
+                        fp.unlink()
+                    self._entries.pop(entry["cache_key"], None)
+                    deleted_keys.append(entry["cache_key"])
+                    freed_bytes += sz
+                    total_bytes = max(0, total_bytes - sz)
+                except OSError:
+                    continue
+
+            if deleted_keys:
+                self.save_index()
             return {
-                "deleted_count": 0,
-                "freed_bytes": 0,
-                "deleted_keys": [],
+                "deleted_count": len(deleted_keys),
+                "freed_bytes": freed_bytes,
+                "deleted_keys": deleted_keys,
                 "remaining_bytes": self.get_total_size_bytes(),
             }
-
-        cap_bytes = int(round(float(cap_gb) * (1024 ** 3)))
-        total_bytes = self.get_total_size_bytes()
-        if total_bytes <= cap_bytes:
-            return {
-                "deleted_count": 0,
-                "freed_bytes": 0,
-                "deleted_keys": [],
-                "remaining_bytes": total_bytes,
-            }
-
-        protected = self._normalize_protected_set(protected_paths)
-
-        # Sort candidates: exported first (0), unexported second (1), then oldest last_accessed_at
-        candidates = list(self._entries.values())
-        candidates.sort(
-            key=lambda e: (
-                0 if e.get("last_exported_at") else 1,
-                _parse_iso_ts(e.get("last_accessed_at")),
-                _parse_iso_ts(e.get("created_at")),
-            )
-        )
-
-        deleted_keys: List[str] = []
-        freed_bytes = 0
-        for entry in candidates:
-            if total_bytes <= cap_bytes:
-                break
-            fp_str = str(entry.get("file_path") or "")
-            if not is_path_inside_cache(fp_str, self.cache_dir):
-                continue
-            norm_fp = os.path.normcase(str(Path(fp_str).expanduser().resolve()))
-            if norm_fp in protected:
-                continue
-            fp = Path(fp_str)
-            sz = int(entry.get("size_bytes") or 0)
-            try:
-                if fp.exists():
-                    sz = max(sz, int(fp.stat().st_size))
-                    fp.unlink()
-                self._entries.pop(entry["cache_key"], None)
-                deleted_keys.append(entry["cache_key"])
-                freed_bytes += sz
-                total_bytes = max(0, total_bytes - sz)
-            except OSError:
-                continue
-
-        if deleted_keys:
-            self.save_index()
-        return {
-            "deleted_count": len(deleted_keys),
-            "freed_bytes": freed_bytes,
-            "deleted_keys": deleted_keys,
-            "remaining_bytes": self.get_total_size_bytes(),
-        }
 
     def clear_cache(
         self,
@@ -584,42 +589,43 @@ class RemoteMediaCacheManager:
         protected_paths: Iterable[Path | str] = (),
     ) -> Dict[str, Any]:
         """Manually clear exported-only or all non-open cached remote media files."""
-        self.load_index()
-        protected = self._normalize_protected_set(protected_paths)
-        deleted_keys: List[str] = []
-        skipped_protected = 0
-        freed_bytes = 0
+        with self._lock:
+            self.load_index()
+            protected = self._normalize_protected_set(protected_paths)
+            deleted_keys: List[str] = []
+            skipped_protected = 0
+            freed_bytes = 0
 
-        for key, entry in list(self._entries.items()):
-            if exported_only and not entry.get("last_exported_at"):
-                continue
-            fp_str = str(entry.get("file_path") or "")
-            if not is_path_inside_cache(fp_str, self.cache_dir):
-                continue
-            norm_fp = os.path.normcase(str(Path(fp_str).expanduser().resolve()))
-            if norm_fp in protected:
-                skipped_protected += 1
-                continue
-            fp = Path(fp_str)
-            sz = int(entry.get("size_bytes") or 0)
-            try:
-                if fp.exists():
-                    sz = max(sz, int(fp.stat().st_size))
-                    fp.unlink()
-                self._entries.pop(key, None)
-                deleted_keys.append(key)
-                freed_bytes += sz
-            except OSError:
-                continue
+            for key, entry in list(self._entries.items()):
+                if exported_only and not entry.get("last_exported_at"):
+                    continue
+                fp_str = str(entry.get("file_path") or "")
+                if not is_path_inside_cache(fp_str, self.cache_dir):
+                    continue
+                norm_fp = os.path.normcase(str(Path(fp_str).expanduser().resolve()))
+                if norm_fp in protected:
+                    skipped_protected += 1
+                    continue
+                fp = Path(fp_str)
+                sz = int(entry.get("size_bytes") or 0)
+                try:
+                    if fp.exists():
+                        sz = max(sz, int(fp.stat().st_size))
+                        fp.unlink()
+                    self._entries.pop(key, None)
+                    deleted_keys.append(key)
+                    freed_bytes += sz
+                except OSError:
+                    continue
 
-        if deleted_keys:
-            self.save_index()
-        return {
-            "deleted_count": len(deleted_keys),
-            "freed_bytes": freed_bytes,
-            "skipped_protected": skipped_protected,
-            "remaining_bytes": self.get_total_size_bytes(),
-        }
+            if deleted_keys:
+                self.save_index()
+            return {
+                "deleted_count": len(deleted_keys),
+                "freed_bytes": freed_bytes,
+                "skipped_protected": skipped_protected,
+                "remaining_bytes": self.get_total_size_bytes(),
+            }
 
 
 __all__ = [

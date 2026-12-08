@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.12.61-beta
+- **Fixed — Audit Wave 2 (Persistence, Cache Locking, Backups, Runtimes & GPU Uninstall)**:
+  - **Project Lifecycle Safety**: `load_project_file()` now verifies `close_project(prompt=False)` before tearing down active Story Builder state; `save_project_as()` rolls back `self.project_file` if the write fails.
+  - **Backup Restore Shortcuts**: `apply_backup_payload()` now reloads and applies restored keyboard shortcuts immediately via `shortcuts_manager.load()` + `apply_to_window()` instead of waiting for a restart.
+  - **Remote Media Cache Thread Safety**: Wrapped all remaining unlocked `self._entries` readers/mutators (`get_entry`, `find_entry_by_path`, `get_total_size_bytes`, `delete_entry`, `enforce_size_cap`, `clear_cache`) in `self._lock`.
+  - **macOS/Linux Standalone Python Extraction**: `safe_extract_tar()` now permits safe intra-archive relative symlinks (such as `bin/python -> python3.11`) whose resolved target stays strictly inside `dest_dir`, while continuing to block escaping/absolute symlinks, hardlinks, devices, and FIFOs.
+  - **GPU Environment Uninstall**: Uses `RuntimeManager.remove_environment("gpu_transcribe")` and keeps completion cleanup connected when the dialog is closed mid-removal so `_gpu_uninstall_thread` is never left permanently stuck.
+  - **Diagnostics**: Updated `_Harness.extract_media` in `diagnostics/export_pipeline.py` to accept `apply_fades` and `fade_curve` kwargs.
+
 ## v3.12.60-beta
 - **Fixed — Unexpected "Save Project As" Dialogs on Unsaved Projects (Whole-Class Fix)**:
   - Fixed background/automatic save hooks (`commit_story_change`, Story Settings save, Speaker Profile assignment, timeline fade drag fallback, and transcription/diarization/story-detection completion) so they schedule a debounced save (`schedule_project_save()`) instead of popping up **"Save Project As"** when working on an unsaved project. Batch mode continues to auto-save projects unattended.
