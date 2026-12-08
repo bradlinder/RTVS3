@@ -387,6 +387,18 @@ class ProjectExportMixin(
                 self.log_activity(f"[WARNING] Translation status cleanup failed: {exc}", mark_dirty=False)
 
         try:
+            for entry in list(getattr(self, "_retired_pref_threads", [])):
+                th = entry[0] if isinstance(entry, tuple) else entry
+                if th is not None and th.isRunning():
+                    th.quit()
+                    th.wait(5000)
+            if hasattr(self, "_retired_pref_threads") and isinstance(self._retired_pref_threads, list):
+                self._retired_pref_threads.clear()
+        except Exception as exc:
+            if hasattr(self, "log_activity"):
+                self.log_activity(f"[WARNING] Preferences background thread cleanup failed: {exc}", mark_dirty=False)
+
+        try:
             if hasattr(self, "stop_video_thumbnail_worker") and not self.stop_video_thumbnail_worker():
                 if hasattr(self, "log_activity"):
                     self.log_activity("[WARNING] Video thumbnail worker is still stopping. Close was canceled to avoid a QThread lifetime crash.", mark_dirty=False)

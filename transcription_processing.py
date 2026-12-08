@@ -64,9 +64,6 @@ class TranscriptionProcessingMixin:
         if not self._ensure_runtime_environment_responsive("transcribe"):
             return
 
-        from ai_job_guard import register_active_ai_job
-        register_active_ai_job("Transcription")
-
         self._transcription_source_media = str(Path(self.audio_file).resolve()) if getattr(self, "audio_file", None) else None
         self.set_tools_actions_enabled(False)
         self.progress.setValue(0)
@@ -109,6 +106,10 @@ class TranscriptionProcessingMixin:
             self.log_activity(f"[TRANSCRIPTION] Error preparing model '{model_name}': {exc}")
             QMessageBox.critical(self, "Transcription Error", f"Failed to prepare model '{model_name}':\n\n{exc}")
             return
+
+        from ai_job_guard import register_active_ai_job
+        register_active_ai_job("Transcription")
+        self._transcription_job_registered = True
 
         if not self.pipeline_active:
             self.processing_status["transcription"] = False
@@ -407,10 +408,12 @@ class TranscriptionProcessingMixin:
         )
 
     def cleanup_transcription_process(self):
-        from ai_job_guard import unregister_active_ai_job
-        unregister_active_ai_job()
         process = self.transcription_process
         self.transcription_process = None
+        if getattr(self, "_transcription_job_registered", False) or process is not None:
+            self._transcription_job_registered = False
+            from ai_job_guard import unregister_active_ai_job
+            unregister_active_ai_job()
         self.transcription_output_buffer = ""
         self.transcription_helper_ready = False
         self.transcription_result_received = False

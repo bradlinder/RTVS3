@@ -91,3 +91,6 @@ class InteractiveTranscriptEdit(TranscriptContextMenuMixin, TranscriptFormatting
 
     def keyPressEvent(self, event):
         ...
+
+    def move_cursor_to_time(self, timestamp: float, transcript=...):
+        ...

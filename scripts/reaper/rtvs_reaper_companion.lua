@@ -945,6 +945,14 @@ function RTVS3.sync_trimmed_or_split_items(index_data, force_all)
                 end
             end
 
+            -- Never overwrite rendered-WAV clips whose source offsets start at 0:00
+            if matches_source then
+                local _, use_rendered_wav = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_USE_RENDERED_WAV", "", false)
+                if use_rendered_wav == "1" then
+                    matches_source = false
+                end
+            end
+
             -- Respect per-item auto-sync preference during background watcher checks
             if matches_source and not force_all then
                 local _, auto_sync_str = reaper.GetSetMediaItemInfo_String(item, "P_EXT:RTVS3_AUTO_SYNC", "", false)

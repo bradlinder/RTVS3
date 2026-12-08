@@ -21,6 +21,12 @@ def sanitize_rpp_token(text: str) -> str:
     return " ".join(clean.split())
 
 
+def sanitize_rpp_path(path_text: str) -> str:
+    """Sanitize a media file path for REAPER FILE tokens without collapsing consecutive spaces."""
+    clean = str(path_text or "").replace("\\", "/").replace("\r", "").replace("\n", "").replace("\t", " ")
+    return clean.replace('"', "'").strip()
+
+
 def sanitize_rpp_note_line(line: str) -> str:
     """Sanitize a single line inside a REAPER `<NOTES` block against control characters."""
     return "".join(" " if (ord(ch) < 32 and ch != "\t") else ch for ch in str(line or ""))
@@ -64,7 +70,7 @@ def build_rpp_item_lines(
     dur = max(0.001, float(length or 0.001))
     soffs = max(0.0, float(source_offset or 0.0))
     clean_title = sanitize_rpp_token(title) or "Clip"
-    clean_src = sanitize_rpp_token(str(source_file or "").replace("\\", "/")) or "audio.wav"
+    clean_src = sanitize_rpp_path(str(source_file or "")) or "audio.wav"
     src_kind = source_type or reaper_source_type(source_file)
     item_guid = f"{{{str(uuid.uuid4()).upper()}}}"
 

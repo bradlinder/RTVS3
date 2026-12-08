@@ -298,7 +298,7 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
             "QToolButton::menu-button { width: 16px; }"
         )
 
-        hdr_highlight_menu = QMenu(self.transcript_highlight_btn)
+        hdr_highlight_menu = QMenu(self)
         hl_colors = [
             ("🟡 Yellow", "#fef08a"),
             ("🟢 Green", "#bbf7d0"),

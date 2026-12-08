@@ -1319,7 +1319,12 @@ class ProjectLifecycleMixin:
         }
         raw_translations = data.get("translations")
         self.translations = raw_translations if isinstance(raw_translations, dict) else {}
-        self.translation_display_mode = data.get("translation_display_mode") or "off"
+        default_lang_mode = self.source_language_code() if hasattr(self, "source_language_code") else "en"
+        loaded_mode = str(data.get("translation_display_mode") or "").strip().lower()
+        self.translation_display_mode = loaded_mode if loaded_mode and loaded_mode != "off" else default_lang_mode
+        raw_proc_status = data.get("processing_status")
+        if isinstance(raw_proc_status, dict) and hasattr(self, "processing_status") and isinstance(self.processing_status, dict):
+            self.processing_status.update(raw_proc_status)
         self.stories = []
         for s in (data.get("stories") or []):
             try:
@@ -1363,6 +1368,17 @@ class ProjectLifecycleMixin:
         pos = float(session.get("position", 0.0) or 0.0)
         self.current_position = max(0.0, min(self.duration, pos))
         self.timeline.set_position(self.current_position)
+        if hasattr(self, "time_label") and self.time_label is not None:
+            try:
+                self.time_label.setText(f"{format_time(self.current_position)} / {format_time(self.duration)}")
+            except Exception:
+                pass
+        raw_sel_stories = session.get("selected_story_indices")
+        if isinstance(raw_sel_stories, list):
+            valid_sel = sorted({int(i) for i in raw_sel_stories if isinstance(i, int) and 0 <= i < len(self.stories)})
+            if valid_sel:
+                self.current_selected_story_indices = set(valid_sel)
+                self.timeline.set_stories(self.stories, self.current_selected_story_indices)
         if hasattr(self.timeline, "set_zoom"):
             self.timeline.set_zoom(float(session.get("timeline_zoom", 1.0) or 1.0))
         if hasattr(self.timeline, "scroll_offset"):

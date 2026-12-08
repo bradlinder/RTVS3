@@ -122,8 +122,15 @@ def _run_ffmpeg_export(
                 except Exception:
                     try:
                         proc.kill()
+                        proc.wait(timeout=2.0)
                     except Exception:
                         pass
+                for stream in (proc.stdout, proc.stderr):
+                    if stream is not None:
+                        try:
+                            stream.close()
+                        except Exception:
+                            pass
                 if output_file and os.path.exists(output_file):
                     try:
                         os.remove(output_file)
@@ -140,8 +147,15 @@ def _run_ffmpeg_export(
             if time.time() - start_time > timeout_sec:
                 try:
                     proc.kill()
+                    proc.wait(timeout=2.0)
                 except Exception:
                     pass
+                for stream in (proc.stdout, proc.stderr):
+                    if stream is not None:
+                        try:
+                            stream.close()
+                        except Exception:
+                            pass
                 if output_file and os.path.exists(output_file):
                     try:
                         os.remove(output_file)

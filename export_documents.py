@@ -646,7 +646,7 @@ class ExportDocumentsMixin:
         else:
             transcripts_out = out
 
-        media_name = audio_file.name if audio_file else "audio.wav"
+        media_name = str(audio_file.resolve()) if (audio_file and Path(audio_file).exists()) else (str(audio_file) if audio_file else "audio.wav")
         tot_dur = float(getattr(self, "duration", 0.0) or getattr(self, "audio_duration", 0.0) or 0.0)
         sample_rate = int(options.get("sample_rate", 48000))
         apply_fades = bool(options.get("apply_audio_fades", True))

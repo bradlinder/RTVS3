@@ -417,6 +417,13 @@ class PluginManagerDialog(QDialog):
             return
 
         # Show non-modal loading dialog / worker
+        existing_chk = getattr(self, "_update_check_worker", None)
+        if existing_chk is not None:
+            try:
+                if existing_chk.isRunning():
+                    return
+            except RuntimeError:
+                pass
         from PySide6.QtWidgets import QProgressDialog
         progress = QProgressDialog("Checking GitHub releases for plugin updates...", "Cancel", 0, 0, self)
         progress.setWindowTitle("Checking for Updates")
@@ -504,6 +511,13 @@ class PluginManagerDialog(QDialog):
 
     def run_batch_plugin_updates(self, update_items: List[Dict[str, Any]]):
         """Downloads and installs a batch of plugin updates."""
+        existing_batch = getattr(self, "_batch_update_worker", None)
+        if existing_batch is not None:
+            try:
+                if existing_batch.isRunning():
+                    return
+            except RuntimeError:
+                pass
         from PySide6.QtWidgets import QProgressDialog
         progress = QProgressDialog("Updating plugins from GitHub...", "Cancel", 0, 100, self)
         progress.setWindowTitle("Updating Plugins")

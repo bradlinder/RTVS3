@@ -626,9 +626,9 @@ class WordPressExportTabWidget(QWidget):
         idx = self._current_post_index
         post = self.wp_post_items[idx]
         pos = float(post.get("frame_pos") or 0.0)
-        out_path = str(Path(tempfile.gettempdir()) / f"rtvs_wp_frame_{idx}_{os.getpid()}.jpg")
         gen = getattr(self, "_wp_frame_gen", 0) + 1
         self._wp_frame_gen = gen
+        out_path = str(Path(tempfile.gettempdir()) / f"rtvs_wp_frame_{idx}_{os.getpid()}_{gen}.jpg")
         self._stop_bg_worker("_wp_frame_worker", wait_ms=0)
         from plugins.wordpress.wp_workers import WPVideoFrameCaptureWorker
         worker = WPVideoFrameCaptureWorker(gen, idx, str(media_file), pos, out_path)
@@ -745,13 +745,13 @@ class WordPressExportTabWidget(QWidget):
             post["featured_image_user_set"] = True
         out_dir = Path(tempfile.gettempdir())
         idx = self._current_post_index
-        out_path = out_dir / f"rtvs_wp_frame_{idx}_{os.getpid()}.jpg"
 
         # Asynchronous background FFmpeg frame capture (keeps GUI responsive during stepping/toggles)
         if not os.environ.get("RTVS_TEST_MODE") or os.environ.get("RTVS_FORCE_WP_ASYNC") == "1":
             self.wp_thumb_path_label.setText(f"Capturing video frame at {format_time(pos, include_millis=True)}...")
             gen = getattr(self, "_wp_frame_gen", 0) + 1
             self._wp_frame_gen = gen
+            out_path = out_dir / f"rtvs_wp_frame_{idx}_{os.getpid()}_{gen}.jpg"
             self._stop_bg_worker("_wp_frame_worker", wait_ms=0)
             from plugins.wordpress.wp_workers import WPVideoFrameCaptureWorker
             worker = WPVideoFrameCaptureWorker(gen, idx, str(media_file), float(pos), str(out_path))
@@ -760,6 +760,8 @@ class WordPressExportTabWidget(QWidget):
             worker.finished.connect(worker.deleteLater)
             worker.start()
             return None
+
+        out_path = out_dir / f"rtvs_wp_frame_{idx}_{os.getpid()}.jpg"
 
         if capture_video_frame(str(media_file), float(pos), str(out_path), timeout=12.0):
             post["featured_image"] = str(out_path)

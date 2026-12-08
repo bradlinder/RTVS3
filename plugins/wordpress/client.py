@@ -521,6 +521,7 @@ class WordPressClient:
 
     def get_categories(self) -> list[dict]:
         """Fetch post categories from WordPress."""
+        self._ensure_canonical_base()
         import requests
         endpoints = [
             f"{self.api_base}/categories",
@@ -539,6 +540,7 @@ class WordPressClient:
 
     def get_authors(self) -> list[dict]:
         """Fetch PublishPress Authors profiles, including guest authors without users."""
+        self._ensure_canonical_base()
         import requests
 
         authors: list[dict] = []
@@ -644,6 +646,7 @@ class WordPressClient:
         alt_text: str | None = None,
     ) -> dict:
         """Upload media using WordPress's standard multipart API, with raw fallback."""
+        self._ensure_canonical_base()
         import mimetypes
         import requests
         path = Path(file_path)

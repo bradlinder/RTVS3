@@ -488,6 +488,8 @@ def build_chapters_from_assembly_project(project: Any) -> List[Dict[str, Any]]:
     cursor_sec = 0.0
     clip_num = 0
     for clip in clips:
+        if getattr(clip, "is_soft_cut", False):
+            continue
         if getattr(clip, "is_silence", False):
             dur_fn = getattr(clip, "duration", None)
             dur_s = float(dur_fn() if callable(dur_fn) else 0.0)

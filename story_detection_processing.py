@@ -25,6 +25,15 @@ class StoryDetectionProcessingMixin:
             overrides = None
         if not self.audio_file:
             return
+        existing_thread = getattr(self, "thread", None)
+        if existing_thread is not None:
+            try:
+                if existing_thread.isRunning():
+                    if hasattr(self, "log_activity"):
+                        self.log_activity("[STORY DETECT] Story detection is already running; ignoring duplicate request.", mark_dirty=False)
+                    return
+            except RuntimeError:
+                pass
 
         default_mode = str(getattr(self, "story_detection_mode", "voice") or "voice")
         default_silence = float(getattr(self, "silence_threshold", 3.0) or 3.0)

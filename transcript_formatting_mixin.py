@@ -39,6 +39,8 @@ class TranscriptFormattingMixin:
         t_data = getattr(self, "transcript_data", None)
         if not t_data and hasattr(main_win, "transcript"):
             t_data = main_win.transcript
+        if hasattr(main_win, "flush_pending_transcript_undo"):
+            main_win.flush_pending_transcript_undo()
         before_state = main_win._capture_project_state() if hasattr(main_win, "_capture_project_state") else None
         if hasattr(main_win, "is_updating_transcript_view"):
             main_win.is_updating_transcript_view = True
@@ -74,6 +76,14 @@ class TranscriptFormattingMixin:
 
         if before_state and hasattr(main_win, "_commit_project_state_change"):
             main_win._commit_project_state_change(before_state, undo_label)
+        elif hasattr(main_win, "mark_project_dirty"):
+            main_win.mark_project_dirty()
+        if self.isReadOnly() and hasattr(main_win, "render_transcript"):
+            sb = self.verticalScrollBar()
+            prev_scroll = sb.value() if sb is not None else 0
+            main_win.render_transcript()
+            if sb is not None:
+                sb.setValue(prev_scroll)
         self.setFocus()
         if hasattr(self, "formatChanged"):
             self.formatChanged.emit()
@@ -371,6 +381,8 @@ class TranscriptFormattingMixin:
             fmt.setBackground(QBrush(Qt.BrushStyle.NoBrush))
             fmt.setForeground(QBrush(Qt.BrushStyle.NoBrush))
 
+        if hasattr(main_win, "flush_pending_transcript_undo"):
+            main_win.flush_pending_transcript_undo()
         before_state = main_win._capture_project_state() if hasattr(main_win, "_capture_project_state") else None
 
         if hasattr(main_win, "is_updating_transcript_view"):
@@ -400,6 +412,8 @@ class TranscriptFormattingMixin:
 
         if before_state and hasattr(main_win, "_commit_project_state_change"):
             main_win._commit_project_state_change(before_state, "Apply Highlight" if should_apply else "Remove Highlight")
+        elif hasattr(main_win, "mark_project_dirty"):
+            main_win.mark_project_dirty()
 
         if self.isReadOnly() and hasattr(main_win, "render_transcript"):
             sb = self.verticalScrollBar()
@@ -425,6 +439,8 @@ class TranscriptFormattingMixin:
         if not t_data and hasattr(main_win, "transcript"):
             t_data = main_win.transcript
 
+        if hasattr(main_win, "flush_pending_transcript_undo"):
+            main_win.flush_pending_transcript_undo()
         before_state = main_win._capture_project_state() if hasattr(main_win, "_capture_project_state") else None
 
         if hasattr(main_win, "is_updating_transcript_view"):
@@ -466,6 +482,8 @@ class TranscriptFormattingMixin:
 
         if before_state and hasattr(main_win, "_commit_project_state_change"):
             main_win._commit_project_state_change(before_state, "Remove Highlight")
+        elif hasattr(main_win, "mark_project_dirty"):
+            main_win.mark_project_dirty()
 
         if self.isReadOnly() and hasattr(main_win, "render_transcript"):
             sb = self.verticalScrollBar()
@@ -486,6 +504,8 @@ class TranscriptFormattingMixin:
         t_data = getattr(self, "transcript_data", None)
         if not t_data and hasattr(main_win, "transcript"):
             t_data = main_win.transcript
+        if hasattr(main_win, "flush_pending_transcript_undo"):
+            main_win.flush_pending_transcript_undo()
         before_state = main_win._capture_project_state() if hasattr(main_win, "_capture_project_state") else None
 
         fmt = QTextCharFormat()
@@ -527,6 +547,8 @@ class TranscriptFormattingMixin:
 
         if before_state and hasattr(main_win, "_commit_project_state_change"):
             main_win._commit_project_state_change(before_state, "Clear Formatting")
+        elif hasattr(main_win, "mark_project_dirty"):
+            main_win.mark_project_dirty()
 
         if self.isReadOnly() and hasattr(main_win, "render_transcript"):
             sb = self.verticalScrollBar()

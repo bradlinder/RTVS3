@@ -226,6 +226,8 @@ class StoryFadesChangeCommand(QUndoCommand):
         if hasattr(self.main_window, "timeline"):
             self.main_window.timeline.set_stories(self.main_window.stories, self.main_window.current_selected_story_indices)
             self.main_window.timeline.update()
+        if hasattr(self.main_window, "mark_project_dirty"):
+            self.main_window.mark_project_dirty()
         _trigger_project_save(self.main_window)
 
 

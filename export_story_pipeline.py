@@ -48,6 +48,7 @@ class ExportStoryPipelineMixin:
         is_custom_location: bool = False,
         export_daw: bool = True,
     ) -> bool:
+        prev_exporting = bool(getattr(self, "is_exporting", False))
         self.is_exporting = True
         try:
             return self._do_export_story_files(
@@ -68,7 +69,7 @@ class ExportStoryPipelineMixin:
                 return False
             raise
         finally:
-            self.is_exporting = False
+            self.is_exporting = prev_exporting
 
     def _do_export_story_files(
         self,
@@ -606,28 +607,33 @@ class ExportStoryPipelineMixin:
             full_opts = dict(options)
             if stories_to_export and "scope" not in full_opts:
                 full_opts["scope"] = "full_and_all_stories"
-            ok = self.export_full_episode(
-                custom_formats=formats,
-                custom_base=base,
-                custom_options=full_opts,
-                directory=directory,
-                show_completion=False,
-                is_custom_location=is_custom_location,
-            )
-
-            stories_ok = True
-            if ok and not self.export_cancelled and stories_to_export:
-                stories_ok = self._export_story_files(
-                    stories_to_export,
-                    formats,
-                    base,
-                    options,
-                    directory,
-                    start_idx=1,
-                    total_batch=total_items,
+            prev_batch_exporting = bool(getattr(self, "is_exporting", False))
+            self.is_exporting = True
+            try:
+                ok = self.export_full_episode(
+                    custom_formats=formats,
+                    custom_base=base,
+                    custom_options=full_opts,
+                    directory=directory,
+                    show_completion=False,
                     is_custom_location=is_custom_location,
-                    export_daw=False,
                 )
+
+                stories_ok = True
+                if ok and not self.export_cancelled and stories_to_export:
+                    stories_ok = self._export_story_files(
+                        stories_to_export,
+                        formats,
+                        base,
+                        options,
+                        directory,
+                        start_idx=1,
+                        total_batch=total_items,
+                        is_custom_location=is_custom_location,
+                        export_daw=False,
+                    )
+            finally:
+                self.is_exporting = prev_batch_exporting
 
             if ok and stories_ok and not self.export_cancelled:
                 if hasattr(self, "update_processing_progress"):
@@ -965,7 +971,7 @@ class ExportStoryPipelineMixin:
 
             if hasattr(self, "log_activity"):
                 self.log_activity(f"[EXPORT] Exported full episode to {out}")
-            if show_completion and not (progress_dialog and progress_dialog.wasCanceled()):
+            if show_completion and not getattr(self, "export_cancelled", False) and not (progress_dialog and progress_dialog.wasCanceled()):
                 show_export_completion_dialog(self, "Export Complete", f"Exported to:\n{out}", str(out))
             return True
         except Exception as exc:

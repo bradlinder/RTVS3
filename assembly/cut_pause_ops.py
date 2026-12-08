@@ -271,12 +271,18 @@ def trim_single_pause_in_clips(
         left_text = " ".join(str(w.get("word", "")).strip() for w in left_words if str(w.get("word", "")).strip())
         right_text = " ".join(str(w.get("word", "")).strip() for w in right_words if str(w.get("word", "")).strip())
 
+        from .script_formatting import preserve_clip_annotations
+        left_comments, left_fmt = preserve_clip_annotations(clip, left_text, keep_unanchored_comments=True)
+        right_comments, right_fmt = preserve_clip_annotations(clip, right_text, keep_unanchored_comments=False)
+
         left_clip = _clone_clip(
             clip,
             end=cut_start,
             pad_out=0.0,
             words=left_words,
             text=left_text,
+            comments=left_comments,
+            formatting=left_fmt,
         )
         right_clip = _clone_clip(
             clip,
@@ -285,6 +291,8 @@ def trim_single_pause_in_clips(
             pad_in=0.0,
             words=right_words,
             text=right_text,
+            comments=right_comments,
+            formatting=right_fmt,
             inline_continuation=True,
         )
         out.append(left_clip)

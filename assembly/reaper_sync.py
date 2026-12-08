@@ -498,15 +498,23 @@ def reconcile_reaper_editorial_pull(
             source_out = source_in + duration
 
         # Preserve anchored narration cards right before their original audio clip
+        narr_dur_before = 0.0
         if clip_id and clip_id in narration_before_anchor and clip_id not in emitted_narrations:
-            reconciled.extend(narration_before_anchor[clip_id])
+            narr_list = narration_before_anchor[clip_id]
+            reconciled.extend(narr_list)
             emitted_narrations.add(clip_id)
+            narr_dur_before = sum(
+                max(0.0, float(n.duration(narration_wpm=getattr(project, "narration_wpm", 150))))
+                for n in narr_list
+            )
 
         # Insert silence gap(s) when REAPER editorial cut leaves intentional space.
-        # Split gaps longer than MAX_SILENCE_DURATION into consecutive chunks so
-        # downstream timeline alignment never drifts from clamping.
+        # When the gap in REAPER is large enough to include the exported narration
+        # placeholder duration, subtract it so editorial pull does not duplicate
+        # narration placeholder gaps as Silence clips.
         if prev_timeline_end is not None:
-            gap = timeline_pos - prev_timeline_end
+            raw_gap = timeline_pos - prev_timeline_end
+            gap = (raw_gap - narr_dur_before) if (narr_dur_before > 0.0 and raw_gap >= narr_dur_before - 0.15) else raw_gap
             min_gap = max(MIN_SILENCE_DURATION, float(silence_gap_threshold_sec))
             if gap >= min_gap:
                 remaining_gap = round(gap, 3)

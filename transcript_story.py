@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter v3.12.71-beta — transcript story responsibilities.
+"""Radio & TV Segmenter v3.12.72-beta — transcript story responsibilities.
 
 Methods intentionally retain the MainWindow-facing API so behavior remains
 maintaining the established MainWindow-facing API while responsibilities are isolated.
@@ -656,6 +656,22 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
                     if k_idx >= parent_block_idx:
                         cache.pop(k_idx, None)
                 any_block_changed = True
+        elif blocks_count < len(block_groups) and block_groups and blocks_count > 0:
+            # Handle Backspace / Delete paragraph merges in Edit Mode so subsequent blocks stay aligned.
+            delta = len(block_groups) - blocks_count
+            merge_idx = max(0, min(cursor_block_num if cursor_block_num >= 0 else 0, blocks_count - 1))
+            merged_groups = list(block_groups)
+            end_merge = min(len(merged_groups), merge_idx + 1 + delta)
+            combined = []
+            for m_i in range(merge_idx, end_merge):
+                combined.extend(merged_groups[m_i])
+            merged_groups[merge_idx:end_merge] = [combined]
+            block_groups = merged_groups
+            self._block_segment_groups = block_groups
+            for k_idx in list(cache.keys()):
+                if k_idx >= merge_idx:
+                    cache.pop(k_idx, None)
+            any_block_changed = True
 
         for i in range(min(blocks_count, len(block_groups))):
             groups = [g for g in block_groups[i] if 0 <= g[0] < len(target_segments)]

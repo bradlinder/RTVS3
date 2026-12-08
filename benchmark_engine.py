@@ -851,6 +851,7 @@ class BenchmarkEngine:
             cmd = [sys.executable, str(script), "--self-test"]
 
         flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+        proc = None
         try:
             proc = subprocess.Popen(
                 cmd,
@@ -862,6 +863,12 @@ class BenchmarkEngine:
             )
             stdout, stderr = proc.communicate(timeout=10)
         except Exception as exc:
+            if proc is not None and proc.poll() is None:
+                try:
+                    proc.kill()
+                    proc.wait(timeout=2)
+                except Exception:
+                    pass
             raise RuntimeError(f"Failed to launch worker subprocess: {exc}")
 
         calc_time = max(0.0001, time.perf_counter() - t0)
@@ -890,14 +897,17 @@ class BenchmarkEngine:
             raise RuntimeError("Model cache storage read/write integrity check failed")
         test_file.unlink()
 
+        cdn_reachable = False
+        cdn_err = ""
         try:
             req = urllib.request.Request("https://huggingface.co", headers={"User-Agent": "RTVS-Benchmark/3.8"})
             with urllib.request.urlopen(req, timeout=2.0) as resp:
-                pass
-        except Exception:
-            pass
+                cdn_reachable = (getattr(resp, "status", 200) < 400)
+        except Exception as exc:
+            cdn_err = str(exc)
 
         calc_time = max(0.0001, time.perf_counter() - t0)
         metric.operations_per_sec = round(1.0 / calc_time, 2)
-        metric.score_points = 1000
-        metric.notes = f"Model cache read/write functional ({cache_dir.parent.name}), HuggingFace CDN reachable"
+        metric.score_points = 1000 if cdn_reachable else 700
+        cdn_note = "HuggingFace CDN reachable" if cdn_reachable else f"HuggingFace CDN unreachable ({cdn_err[:80]})"
+        metric.notes = f"Model cache read/write functional ({cache_dir.parent.name}), {cdn_note}"

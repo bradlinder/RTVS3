@@ -159,6 +159,7 @@ def create_diagnostic_dialog(parent=None, include_dev_tests: Optional[bool] = No
                     pass
 
         def run(self):
+            import collections
             import json
             import subprocess
             import sys
@@ -180,12 +181,13 @@ def create_diagnostic_dialog(parent=None, include_dev_tests: Optional[bool] = No
 
             flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
             item_map = {it.name: it for it in self.engine.items}
+            tail_lines = collections.deque(maxlen=20)
             proc = None
             try:
                 proc = subprocess.Popen(
                     cmd,
                     stdout=subprocess.PIPE,
-                    stderr=subprocess.DEVNULL,
+                    stderr=subprocess.STDOUT,
                     stdin=subprocess.DEVNULL,
                     text=True,
                     encoding="utf-8",
@@ -200,6 +202,9 @@ def create_diagnostic_dialog(parent=None, include_dev_tests: Optional[bool] = No
                     if self._is_stopped:
                         break
                     if not raw_line.startswith(_DIAG_JSON_PREFIX):
+                        stripped = raw_line.strip()
+                        if stripped:
+                            tail_lines.append(stripped)
                         continue
                     try:
                         payload = json.loads(raw_line[len(_DIAG_JSON_PREFIX):].strip())
@@ -220,7 +225,14 @@ def create_diagnostic_dialog(parent=None, include_dev_tests: Optional[bool] = No
                     except Exception:
                         proc.kill()
                 else:
-                    proc.wait(timeout=10)
+                    rc = proc.wait(timeout=10)
+                    pending_items = [it for it in self.engine.items if it.status in ("Pending", "RUNNING")]
+                    if not self._is_stopped and (rc not in (0, 1) or pending_items):
+                        err_tail = " | ".join(list(tail_lines)[-5:]) if tail_lines else f"exit code {rc}"
+                        for it in pending_items:
+                            it.status = "FAIL"
+                            it.message = f"Diagnostic subprocess exited abnormally (rc={rc}): {err_tail}"
+                            self.item_updated.emit(it)
             except Exception as exc:
                 if not self._is_stopped:
                     for it in self.engine.items:
@@ -460,6 +472,17 @@ def create_diagnostic_dialog(parent=None, include_dev_tests: Optional[bool] = No
 
         def _cleanup_worker_thread(self):
             try:
+                if self.worker is not None:
+                    for sig_name, slot in (
+                        ("item_updated", self.on_item_updated),
+                        ("finished", self.on_diagnostics_finished),
+                    ):
+                        sig = getattr(self.worker, sig_name, None)
+                        if sig is not None:
+                            try:
+                                sig.disconnect(slot)
+                            except Exception:
+                                pass
                 if self.worker_thread is not None:
                     is_running = False
                     try:

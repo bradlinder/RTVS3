@@ -911,8 +911,14 @@ class TimelineCanvas(QWidget):
                     else:
                         old_in, new_in = self.stories[idx].fade_in, self.stories[idx].fade_in
                         old_out, new_out = self._fade_drag_start_val, curr_val
+                    curr_curve = getattr(self.stories[idx], "fade_curve", "linear") or "linear"
                     if hasattr(win, "undo_stack"):
-                        win.undo_stack.push(StoryFadesChangeCommand(win, idx, old_in, old_out, new_in, new_out))
+                        win.undo_stack.push(
+                            StoryFadesChangeCommand(
+                                win, idx, old_in, old_out, new_in, new_out,
+                                old_curve=curr_curve, new_curve=curr_curve,
+                            )
+                        )
                     elif hasattr(win, "schedule_project_save"):
                         win.schedule_project_save()
                     elif getattr(win, "project_file", None) and hasattr(win, "save_project"):

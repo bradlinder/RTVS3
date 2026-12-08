@@ -207,7 +207,12 @@ def decode_audio_file_pcm(
     if not os.path.isfile(path_str):
         raise FileNotFoundError(f"Audio file not found: {path_str}")
 
-    ffmpeg_bin = shutil.which("ffmpeg") or "ffmpeg"
+    try:
+        from core_utils import ffmpeg_path
+        resolved_ff = ffmpeg_path()
+    except Exception:
+        resolved_ff = None
+    ffmpeg_bin = str(resolved_ff) if resolved_ff else (shutil.which("ffmpeg") or "ffmpeg")
     cmd = [
         ffmpeg_bin,
         "-y",

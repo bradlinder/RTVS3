@@ -969,3 +969,30 @@ class InteractiveTranscriptEdit(
                 return
 
         super().keyPressEvent(event)
+
+    def move_cursor_to_time(self, timestamp: float, transcript=None):
+        """Move the text cursor to the word/segment matching `timestamp` (for View-mode arrow navigation)."""
+        cmap = getattr(self, "char_timestamp_map", None)
+        if not cmap:
+            return
+        t = float(timestamp or 0.0)
+        best_pos = None
+        best_dist = float("inf")
+        for item in cmap:
+            if len(item) < 4:
+                continue
+            a, b, start_t, end_t = int(item[0]), int(item[1]), float(item[2]), float(item[3])
+            if start_t <= t <= end_t:
+                best_pos = a
+                break
+            dist = min(abs(t - start_t), abs(t - end_t))
+            if dist < best_dist:
+                best_dist = dist
+                best_pos = a
+        if best_pos is not None:
+            doc = self.document()
+            doc_len = max(0, doc.characterCount() - 1) if doc is not None else 0
+            cur = self.textCursor()
+            cur.setPosition(max(0, min(best_pos, doc_len)))
+            self.setTextCursor(cur)
+            self.ensureCursorVisible()
