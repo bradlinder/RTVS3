@@ -55,25 +55,39 @@ TABLE OF CONTENTS & STATUS OVERVIEW
      * Move `audio_normalization.py` load-time probe and `batch_dialog.py` folder `rglob` off the GUI thread.
      * Test plan: Benchmark peak RSS via `tracemalloc`/process RSS on a synthetic 4-hour FFmpeg WAV before/after, and verify identical speaker clusters & transcript/story boundaries on reference episodes.
 
-4. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
-   [ ] 4.1 Social Reel Plugin Architecture & Manifest (`plugins/social_reel/plugin.py`, `plugins/social_reel/manifest.json`, `plugins/social_reel/export_destination.py`)
-   [ ] 4.2 Multi-Source Input & Template Image Configuration (`plugins/social_reel/reel_config.py`, `plugins/social_reel/reel_dialog.py`)
-   [ ] 4.3 9:16 Vertical Video Compositor & Audiogram Pipeline (`plugins/social_reel/reel_renderer.py`, `export_media_clipper.py`)
-   [ ] 4.4 Burned-in Subtitles & Platform Safe Zone Enforcement (`plugins/social_reel/reel_subtitles.py`)
-   [ ] 4.5 Unified Export Integration & Social Reel Diagnostic Tests (`export/dialog.py`, `test_runner.py`)
+4. Planned Feature Milestone: REAPER Processed Audio Round-Trip & Non-Destructive Audio Replacement (`reaper_launcher.py`, `reaper_bridge.py`, `export/rpp_writer.py`, `scripts/reaper/rtvs_reaper_dock.lua`, `project_lifecycle.py`, `media_batch.py`) [PLANNED] [NOT STARTED]
+   [ ] 4.1 Non-Destructive **Replace Audio File (Keep Transcript & Stories)** & **Revert to Original Audio** (`project_lifecycle.py`, `media_batch.py`, `ui_menus.py`):
+     * Swap `audio_file` to a processed audio render while preserving transcript words, speakers, comments, stories, and metadata; persist `original_audio_file` in `.rtvs` for one-click revert and undo safety.
+     * Release active `QMediaPlayer` handles cleanly before swapping and regenerate waveform peak caches asynchronously.
+     * Video-source protection: when replacing audio on a video project (`.mp4`/`.mov`), preserve the video stream (remux via FFmpeg `-c:v copy` or maintain a separate `processed_audio_override`) so video preview, frame grabs, and video/YouTube exports remain intact.
+   [ ] 4.2 Pre-Configured `.rpp` Render Target & Extension-Agnostic Auto-Detect (`export/rpp_writer.py`, `reaper_launcher.py`, `reaper_bridge.py`):
+     * Pre-populate REAPER's `<RENDER_CFG` / `RENDER_FILE` / `RENDER_PATTERN` / `RENDER_BOUNDSFLAG` inside companion `.rpp` files (defaulting to lossless 24-bit WAV — with optional FLAC/MP3 preference — in `<project>/Media/<stem>_reaper_processed` across exact `0:00` → original duration bounds) so REAPER's native `File -> Render...` works seamlessly while letting users change format or loudness settings before rendering.
+     * Watch for `<stem>_reaper_processed.*` (`.wav`, `.flac`, `.mp3`, `.m4a`, `.aiff`, `.ogg`, `.opus`) and IPC handoff payloads (`reaper_processed_audio.json`) on window focus / lightweight `mtime` poll, prompting with a non-intrusive confirmation before applying.
+   [ ] 4.3 Optional One-Click REAPER Action & Dock Button (`scripts/reaper/rtvs_reaper_dock.lua`, `scripts/reaper/rtvs_reaper_return_audio.lua`):
+     * Add a **Render & Return Audio to RTVS** button to the existing `RTVS3` Dock panel and a bundled ReaScript for REAPER's Actions list (snapping/restoring REAPER render settings cleanly without modifying `reaper-menu.ini`).
+   [ ] 4.4 Timing Alignment, Identity & File-Lock Safeguards (`reaper_bridge.py`, `project_lifecycle.py`):
+     * Validate rendered file readability/duration via FFprobe: apply seamlessly within ~0.15s tolerance, warn on small reverb/limiter tails (~0.15–2.0s), and block auto-swap with a clear drift warning if duration/start shifted by >2.0s.
+     * Match project/source identity and timestamp in IPC handoff JSON so stale or cross-project renders are never misapplied; scope automatic 1-to-1 replacement to Standard View.
 
-5. Optional Future Milestone: Drupal Publishing & Export Plugin (`plugins/drupal/`, `export_destination.py`) [PLANNED / ON HOLD] [NOT STARTED]
-   [ ] 5.1 Drupal JSON:API Integration & Content Modeling: Direct publishing of segmented stories, transcripts, formatted HTML bodies, and audio/media file uploads to Drupal sites via the core JSON:API module (`/jsonapi/node/{bundle}`) with configurable authentication (Basic Auth / API Key / OAuth2) and bundle/field mapping. Detailed architectural planning deferred pending target site specifications.
+5. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
+   [ ] 5.1 Social Reel Plugin Architecture & Manifest (`plugins/social_reel/plugin.py`, `plugins/social_reel/manifest.json`, `plugins/social_reel/export_destination.py`)
+   [ ] 5.2 Multi-Source Input & Template Image Configuration (`plugins/social_reel/reel_config.py`, `plugins/social_reel/reel_dialog.py`)
+   [ ] 5.3 9:16 Vertical Video Compositor & Audiogram Pipeline (`plugins/social_reel/reel_renderer.py`, `export_media_clipper.py`)
+   [ ] 5.4 Burned-in Subtitles & Platform Safe Zone Enforcement (`plugins/social_reel/reel_subtitles.py`)
+   [ ] 5.5 Unified Export Integration & Social Reel Diagnostic Tests (`export/dialog.py`, `test_runner.py`)
 
-6. Maintenance & Modularization: Domain Separation & Legacy Monolith Splits (`scripts/modular_audit.py`) [DEFERRED / OPPORTUNISTIC]
-   - *Purpose*: Keep grandfathered legacy monoliths cataloged by blast-radius tier. Priority 1 (6.1) is recommended for its high testability and multi-plugin ROI; Priorities 2–3 (6.2–6.3) remain deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features (see `AGENTS.md` Section 10).
-   [ ] 6.1 Priority 1 — Safest High-Payoff Splits (Low Blast Radius) [RECOMMENDED]:
+6. Optional Future Milestone: Drupal Publishing & Export Plugin (`plugins/drupal/`, `export_destination.py`) [PLANNED / ON HOLD] [NOT STARTED]
+   [ ] 6.1 Drupal JSON:API Integration & Content Modeling: Direct publishing of segmented stories, transcripts, formatted HTML bodies, and audio/media file uploads to Drupal sites via the core JSON:API module (`/jsonapi/node/{bundle}`) with configurable authentication (Basic Auth / API Key / OAuth2) and bundle/field mapping. Detailed architectural planning deferred pending target site specifications.
+
+7. Maintenance & Modularization: Domain Separation & Legacy Monolith Splits (`scripts/modular_audit.py`) [DEFERRED / OPPORTUNISTIC]
+   - *Purpose*: Keep grandfathered legacy monoliths cataloged by blast-radius tier. Priority 1 (7.1) is recommended for its high testability and multi-plugin ROI; Priorities 2–3 (7.2–7.3) remain deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features (see `AGENTS.md` Section 10).
+   [ ] 7.1 Priority 1 — Safest High-Payoff Splits (Low Blast Radius) [RECOMMENDED]:
      * [ ] `plugins/wordpress/client.py` (~2,185 lines): Separate REST API client/credentials, HTML/Gutenberg formatting, `execute_wordpress_upload()`, and Qt settings UI behind a `client.py` facade.
      * [ ] `export/dialog.py` (~1,809 lines): Extract destination page builders and export execution coordinator out of `UnifiedExportDialog`.
      * [ ] `media_batch.py` (~1,899 lines): Decompose `MediaBatchMixin` into cohesive mixins (`media_waveform_mixin.py`, `batch_processing_mixin.py`, `startup_preferences_mixin.py`, `media_loader_mixin.py`) behind a thin facade.
-   [ ] 6.2 Priority 2 — Moderate-Risk Monoliths & Warning-Zone Decoupling (1,000–1,520 lines) [DEFERRED]:
+   [ ] 7.2 Priority 2 — Moderate-Risk Monoliths & Warning-Zone Decoupling (1,000–1,520 lines) [DEFERRED]:
      * `project_lifecycle.py`, `ui_menus.py`, `ui_layout.py`, `voice_profile_dialog.py`, `transcript_editor_dialogs.py`, `shortcuts/schema.py`, and worker/UI decoupling in `speaker_dialogs.py` and `plugins/wordpress/wp_tab_widget.py`.
-   [ ] 6.3 Priority 3 — High-Risk Core, Subprocess & Canvas Modules (Only When Actively Modifying + Frozen Build Verification) [DEFERRED]:
+   [ ] 7.3 Priority 3 — High-Risk Core, Subprocess & Canvas Modules (Only When Actively Modifying + Frozen Build Verification) [DEFERRED]:
      * `prs_shared.py` (76 importers — conservative leaf widget extraction only), `processing.py` (async pipeline/cancellation/IPC), `worker_diarization_engine.py`, `worker_asr_engines.py`, `runtime_manager.py`, `timeline_widgets.py`, and `assembly/canvas_widget.py` / `assembly/script_editor.py`.
 
 ================================================================================
@@ -95,12 +109,17 @@ DETAILED MILESTONE SPECIFICATIONS
 - Target Release: Dedicated future milestones (one PR per subsystem with targeted latency/RSS benchmarks).
 - Technical References: `plugins/wordpress/*`, `background_workers.py`, `worker_asr_engines.py`, `worker_diarization_clustering.py`, `audio_normalization.py`, `batch_dialog.py`.
 
-4. OPTIONAL FUTURE MILESTONE: SOCIAL REEL & SHORT VIDEO EXPORT PLUGIN:
+4. PLANNED FEATURE MILESTONE: REAPER PROCESSED AUDIO ROUND-TRIP & NON-DESTRUCTIVE AUDIO REPLACEMENT:
+- Purpose: Enable a seamless "Send to REAPER -> apply EQ/compression/noise reduction -> return processed audio to RTVS" workflow without losing transcripts, speaker labels, comments, stories, or video streams. Defaults to lossless WAV (or optional FLAC) for the intermediate REAPER render so final MP3 encoding occurs once during RTVS/WordPress export.
+- Target Release: Dedicated future milestone (best verified in Antigravity with live REAPER + FFmpeg installed).
+- Technical References: `reaper_launcher.py`, `reaper_bridge.py`, `export/rpp_writer.py`, `scripts/reaper/rtvs_reaper_dock.lua`, `project_lifecycle.py`, `media_batch.py`.
+
+5. OPTIONAL FUTURE MILESTONE: SOCIAL REEL & SHORT VIDEO EXPORT PLUGIN:
 - Purpose: Vertical 9:16 video renderer with animated audiograms, platform safe-zone margin enforcement, and burned-in subtitles for social platforms.
 - Target Release: Optional / Planned
 - Technical References: Subsystem architecture, plugin manifest, and FFmpeg filtergraph pipeline specifications in `ARCHITECTURE.md` (Section 6).
 
-5. OPTIONAL FUTURE MILESTONE: DRUPAL PUBLISHING & EXPORT PLUGIN:
+6. OPTIONAL FUTURE MILESTONE: DRUPAL PUBLISHING & EXPORT PLUGIN:
 - Purpose: Direct publishing of segmented stories, transcripts, HTML notes, and audio media to Drupal installations via Drupal's core JSON:API module.
 - Target Release: Optional / On Hold (pending target site specifications)
 - Technical References: `plugins/drupal/`, modeled on `plugins/wordpress/` export destination architecture.
@@ -109,7 +128,7 @@ DETAILED MILESTONE SPECIFICATIONS
   * [ ] Authentication Adapters: Support HTTP Basic Authentication (`basic_auth`), API Key (`key_auth`), and OAuth2 Bearer tokens.
   * [ ] Content Type & Field Mapping: Dynamic bundle discovery (`GET /jsonapi/`) with flexible field mapping (Body, Summary, Tags, Media/Audio).
 
-6. MAINTENANCE & MODULARIZATION: DOMAIN SEPARATION & LEGACY MONOLITH SPLITS:
-- Purpose: Keep grandfathered legacy monoliths cataloged by blast-radius tier — Priority 1 (6.1) is recommended for high testability and multi-plugin ROI, while Priorities 2–3 (6.2–6.3) stay deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features.
-- Target Release: 6.1 Recommended (next maintenance window); 6.2–6.3 Deferred / Opportunistic
+7. MAINTENANCE & MODULARIZATION: DOMAIN SEPARATION & LEGACY MONOLITH SPLITS:
+- Purpose: Keep grandfathered legacy monoliths cataloged by blast-radius tier — Priority 1 (7.1) is recommended for high testability and multi-plugin ROI, while Priorities 2–3 (7.2–7.3) stay deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features.
+- Target Release: 7.1 Recommended (next maintenance window); 7.2–7.3 Deferred / Opportunistic
 - Technical References: `scripts/modular_audit.py`, `AGENTS.md` (Section 10).
