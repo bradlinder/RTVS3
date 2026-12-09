@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.78-beta
+- **Improved — `Open as Standard Project...` Menu Access & Distinct Default Filename (`ui_menus.py`, `assembly/export_dialog.py`)**:
+  - Added **Open as Standard Project...** to the **File** menu (right below **Export & Publish...**) whenever Story Builder mode is active.
+  - Updated **Story Builder Export** (`_suggest_standard_project_stem()`) so flattening to a Standard Project always suggests a distinct `<base>_standard.rtvs` filename (stripping trailing Story Builder suffixes like `_edit`/`_edited` and auto-incrementing `_standard_2`, etc. if a file already exists) instead of reusing the open Story Builder `.rtvs` filename.
+
 ## v3.12.77-beta
 - **Fixed — Audible Live Fade Previews in Standard View & Story Builder (`playback_controller.py`, `RadioTVSegmenter.py`, `preferences_tabs_media.py`, `preferences_reset.py`, `preferences_reset_dialog.py`, `assembly/model.py`, `assembly/preview_renderer.py`, `assembly/streaming_player.py`, `assembly/canvas_widget.py`)**:
   - **Standard View**: Enabled `preview_audio_fades` by default (`True`), started the 25ms `fade_preview_timer` whenever any story has `fade_in > 0` or `fade_out > 0`, and allowed explicit per-story timeline fades to audition immediately during playback even if global default fades are turned off.

@@ -147,6 +147,9 @@ class UiMenusMixin:
             return
         try:
             is_sb = self._is_assembly_mode()
+            if hasattr(self, "open_as_standard_project_action"):
+                self.open_as_standard_project_action.setVisible(is_sb)
+                self.open_as_standard_project_action.setEnabled(is_sb)
             if is_sb:
                 states = self.story_builder_workspace.get_view_panel_states()
                 pairs = (
@@ -515,6 +518,26 @@ class UiMenusMixin:
         )
         self.export_action = export_act
         file_menu.addAction(export_act)
+
+        open_std_act = QAction("Open as &Standard Project...", self)
+        open_std_act.setToolTip(
+            "Render stitched master audio and open directly in Standard View with remapped transcript & speakers"
+        )
+        open_std_act.setStatusTip(
+            "Flatten the Story Builder timeline into a Standard .rtvs project (no re-transcription needed)"
+        )
+        open_std_act.triggered.connect(
+            lambda _checked=False: (
+                self.story_builder_workspace.open_as_standard_project_dialog()
+                if self._is_assembly_mode()
+                and hasattr(self.story_builder_workspace, "open_as_standard_project_dialog")
+                else None
+            )
+        )
+        open_std_act.setVisible(False)
+        open_std_act.setEnabled(False)
+        self.open_as_standard_project_action = open_std_act
+        file_menu.addAction(open_std_act)
 
         send_reaper_act = QAction("Send to &REAPER", self)
         send_reaper_act.setShortcut(platform_seq("Ctrl+Shift+R"))

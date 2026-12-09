@@ -231,20 +231,44 @@ class StoryBuilderExportDialog(QDialog):
         self.cancel_btn.setEnabled(not busy)
         self.status_label.setText(message)
 
+    def _suggest_standard_project_stem(self, default_dir: Path) -> str:
+        """Build a distinct default `.rtvs` filename stem that never collides with the open Story Builder file."""
+        p = self.parent()
+        top_win = p.window() if (p is not None and hasattr(p, "window")) else p
+        open_proj = getattr(top_win, "project_file", None) if top_win is not None else None
+        open_stem = Path(open_proj).stem if open_proj else ""
+        raw_base = safe_filename(open_stem or self._project.title or "story_builder")
+        base_clean = raw_base
+        for suffix in ("_edit", "_edited", "_story", "_cut", "_script", "_assembly", "_standard"):
+            if base_clean.lower().endswith(suffix) and len(base_clean) > len(suffix):
+                base_clean = base_clean[: -len(suffix)]
+                break
+        candidate = f"{base_clean}_standard"
+        if open_stem and candidate.lower() == open_stem.lower():
+            candidate = f"{base_clean}_standard_master"
+        # Avoid clobbering an existing .rtvs in the same folder
+        if (default_dir / f"{candidate}.rtvs").exists():
+            n = 2
+            while (default_dir / f"{candidate}_{n}.rtvs").exists():
+                n += 1
+            candidate = f"{candidate}_{n}"
+        return candidate
+
     def _run_export(self) -> None:
         if self._export_worker is not None and self._export_worker.isRunning():
             return
         idx = self.format_combo.currentIndex()
         label, ext, file_filter = _EXPORT_TARGETS[idx]
         file_ext = "rtvs" if ext in ("standard_wav", "standard_mp3") else ext
-        stem = safe_filename(self._project.title or "story_builder")
-        if ext in ("standard_wav", "standard_mp3") and not stem.endswith("_edited"):
-            stem = f"{stem}_edited"
-        default_dir = str(self._base_dir or Path.home())
+        default_dir = Path(self._base_dir or Path.home())
+        if ext in ("standard_wav", "standard_mp3"):
+            stem = self._suggest_standard_project_stem(default_dir)
+        else:
+            stem = safe_filename(self._project.title or "story_builder")
         dest, _ = QFileDialog.getSaveFileName(
             self,
             f"Export {label}",
-            str(Path(default_dir) / f"{stem}.{file_ext}"),
+            str(default_dir / f"{stem}.{file_ext}"),
             f"{file_filter};;All Files (*)",
         )
         if not dest:
