@@ -287,26 +287,26 @@ class DiagnosticVoiceAndMediaTestsMixin:
             similar_to_a = [0.99] + [0.01] * 255
 
             p_a = store.add_or_update_profile("Host Jane", vec_a, sample_count=3, notes="Morning News")
-            assert p_a is not None
-            assert len(store.list_profiles()) == 1
+            assert p_a is not None, "add_or_update_profile returned None for Host Jane"
+            assert len(store.list_profiles()) == 1, f"Expected 1 profile after adding Host Jane, got {len(store.list_profiles())}"
 
             p_b = store.add_or_update_profile("Anchor John", vec_b, sample_count=2, notes="Evening Anchor")
-            assert p_b is not None
-            assert len(store.list_profiles()) == 2
+            assert p_b is not None, "add_or_update_profile returned None for Anchor John"
+            assert len(store.list_profiles()) == 2, f"Expected 2 profiles after adding Anchor John, got {len(store.list_profiles())}"
 
             # Match similar vector
             match = store.match_vector(similar_to_a, threshold=0.75)
-            assert match is not None
+            assert match is not None, "Expected match_vector to match Host Jane above threshold 0.75"
             matched_prof, sim, margin = match
-            assert matched_prof.name == "Host Jane"
-            assert sim > 0.85
+            assert matched_prof.name == "Host Jane", f"Expected Host Jane, got {matched_prof.name!r}"
+            assert sim > 0.85, f"Expected similarity > 0.85, got {sim}"
 
             # Save and reload in new store instance
             store2 = StationVoiceProfileStore(storage_dir=Path(temp_dir))
-            assert len(store2.list_profiles()) == 2
+            assert len(store2.list_profiles()) == 2, f"Expected 2 persisted profiles on reload, got {len(store2.list_profiles())}"
             loaded_a = store2.find_profile_by_name("Host Jane")
-            assert loaded_a is not None
-            assert loaded_a.sample_count == 3
+            assert loaded_a is not None, "Host Jane missing after reload"
+            assert loaded_a.sample_count == 3, f"Expected sample_count=3, got {loaded_a.sample_count}"
 
             # --- Test UI and Undo Plumbing ---
             # Mock a minimal MainWindow with transcript and undo tracking

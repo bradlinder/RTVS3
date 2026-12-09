@@ -289,11 +289,16 @@ class DiagnosticAuditCoverageTestsMixin:
         assert strict_combo.current_index == 1, f"P0-2: fade_curve_combo not set to linear index 1: {strict_combo.current_index}"
 
         # P0-3: build_installer.py bundles worker dependencies and gpu_acceleration.py exports PYTHONPATH
-        build_src = (root_dir / "build_installer.py").read_text(encoding="utf-8")
-        for req_mod in ("qt_compat.py", "worker_ipc.py", "worker_asr_engines.py", "worker_diarization_engine.py"):
-            assert req_mod in build_src, f"P0-3: build_installer.py missing frozen worker dependency {req_mod}"
-        gpu_src = (root_dir / "gpu_acceleration.py").read_text(encoding="utf-8")
-        assert 'env_overrides["PYTHONPATH"]' in gpu_src, "P0-3: gpu_acceleration.py must populate PYTHONPATH"
+        if not getattr(sys, "frozen", False):
+            _build_p = root_dir / "build_installer.py"
+            if _build_p.is_file():
+                build_src = _build_p.read_text(encoding="utf-8")
+                for req_mod in ("qt_compat.py", "worker_ipc.py", "worker_asr_engines.py", "worker_diarization_engine.py"):
+                    assert req_mod in build_src, f"P0-3: build_installer.py missing frozen worker dependency {req_mod}"
+            _gpu_p = root_dir / "gpu_acceleration.py"
+            if _gpu_p.is_file():
+                gpu_src = _gpu_p.read_text(encoding="utf-8")
+                assert 'env_overrides["PYTHONPATH"]' in gpu_src, "P0-3: gpu_acceleration.py must populate PYTHONPATH"
 
         # P0-4: assembly/trim_engine.py preserves comments and formatting across trim/split/cut/pad/heal
         from assembly.model import AssemblyClip, CLIP_TYPE_AUDIO
@@ -523,8 +528,9 @@ class DiagnosticAuditCoverageTestsMixin:
                 assert addon_paths, "P0-9: no translation .rtvs-addon produced"
                 with zipfile.ZipFile(addon_paths[0], "r") as zf:
                     assert "terminology.py" in zf.namelist(), f"P0-9: terminology.py missing from translation addon: {zf.namelist()}"
-        tr_src = (root_dir / "translation.py").read_text(encoding="utf-8")
-        assert 'proc_env.insert("PYTHONPATH"' in tr_src, "P0-9: _launch_translation_process must set PYTHONPATH"
+        if not getattr(sys, "frozen", False) and (root_dir / "translation.py").is_file():
+            tr_src = (root_dir / "translation.py").read_text(encoding="utf-8")
+            assert 'proc_env.insert("PYTHONPATH"' in tr_src, "P0-9: _launch_translation_process must set PYTHONPATH"
 
         # P0-10: TranslationWorker(status_only=True) initializes status_pairs and runs without AttributeError
         from plugins.translation.worker import TranslationWorker
@@ -846,16 +852,25 @@ class DiagnosticAuditCoverageTestsMixin:
         import importlib.util as _ilu_68
         import json as _json_68
         import tempfile as _tf_68
+        from PySide6.QtCore import QThread as _QThread_68
         from PySide6.QtWidgets import QComboBox as _QCB_68
         from project_lifecycle import ProjectLifecycleMixin as _PLM_68
         _tr_mod_68 = sys.modules.get("translation")
         if _tr_mod_68 is None or not hasattr(_tr_mod_68, "TranslationMixin"):
+            try:
+                import translation as _tr_imp_68
+                if hasattr(_tr_imp_68, "TranslationMixin"):
+                    _tr_mod_68 = _tr_imp_68
+            except Exception:
+                pass
+        if (_tr_mod_68 is None or not hasattr(_tr_mod_68, "TranslationMixin")) and (root_dir / "translation.py").is_file():
             _spec_68 = _ilu_68.spec_from_file_location("_rtvs_root_translation", root_dir / "translation.py")
-            _tr_mod_68 = _ilu_68.module_from_spec(_spec_68)
-            _spec_68.loader.exec_module(_tr_mod_68)
-        _TM_68 = _tr_mod_68.TranslationMixin
+            if _spec_68 is not None and _spec_68.loader is not None:
+                _tr_mod_68 = _ilu_68.module_from_spec(_spec_68)
+                _spec_68.loader.exec_module(_tr_mod_68)
+        _TM_68 = getattr(_tr_mod_68, "TranslationMixin", None)
 
-        if _app_m31 is not None:
+        if _app_m31 is not None and _TM_68 is not None and _QThread_68.currentThread() == _app_m31.thread():
             with _tf_68.TemporaryDirectory(prefix="rtvs_lang_sync_") as _td68:
                 _proj68 = Path(_td68) / "bilingual.rtvs"
                 _proj68.write_text(

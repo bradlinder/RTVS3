@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.12.84-beta
+- **Fixed — In-App Frozen Diagnostic Suite Guards & Subprocess Teardown (`RadioTVSegmenter.py`, `diagnostics/audit_coverage_tests.py`, `diagnostics/batch_export_tests.py`, `diagnostics/voice_and_media_tests.py`)**:
+  - Guarded raw source-file `.read_text()` / `spec_from_file_location()` checks (`build_installer.py`, `gpu_acceleration.py`, `translation.py`) and GUI-thread `QComboBox` creation in `Worker Constructors and Dialog Launcher Contracts` so it runs cleanly inside frozen PyInstaller binaries.
+  - Skipped re-importing `RadioTVSegmenter` (`__main__`) during frozen runs in `Batch Drag and Drop Ingestion and Event Handling`, and added `os._exit()` after flushing streams in `--run-diagnostics --stream-json` frozen subprocess mode to prevent Windows PySide6 offscreen `atexit` `0xC0000005` teardown crashes.
+  - Added descriptive assertion messages across `Station Voice Profiles Store and Matching Engine`.
+
 ## v3.12.83-beta
 - **Fixed — Deleted (Soft-Cut) Clips Still Playing in Story Builder Audio Preview (`assembly/canvas_widget.py`, `assembly/streaming_player.py`)**:
   - Updated `StoryBuilderWorkspace._audio_signature()` to skip soft-cut clips (`is_soft_cut=True`) and include per-clip fade fields (`fade_in`, `fade_out`, `fade_curve`). Previously, pressing Delete on a clip flipped `is_soft_cut=True` without changing `_audio_signature()`, so `commit_clips_edit()` skipped `schedule_preview_render()` and left `StoryBuilderStreamPlayer` playing the deleted silent clip while the visual timeline had already removed it.

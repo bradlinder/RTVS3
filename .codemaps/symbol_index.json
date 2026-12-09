@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-08 22:49:04",
+  "generated_at": "2026-12-08 23:20:08",
   "total_files": 254,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
-      "lines": 790,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.83-beta",
+      "lines": 798,
+      "summary": "Radio & TV Segmenter \u2014 v3.12.84-beta",
       "exports": null,
       "classes": [
         {
@@ -22,71 +22,71 @@
             "GpuAccelerationMixin",
             "QMainWindow"
           ],
-          "start_line": 167,
-          "end_line": 645,
+          "start_line": 175,
+          "end_line": 653,
           "doc": "Main application window for Radio & TV Segmenter.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self)",
-              "start_line": 185,
-              "end_line": 398,
+              "start_line": 193,
+              "end_line": 406,
               "doc": ""
             },
             {
               "name": "_setup_shortcuts_and_actions",
               "sig": "_setup_shortcuts_and_actions(self)",
-              "start_line": 400,
-              "end_line": 466,
+              "start_line": 408,
+              "end_line": 474,
               "doc": "Register customizable QShortcut and QAction objects on MainWindow."
             },
             {
               "name": "handle_external_open_request",
               "sig": "handle_external_open_request(self, file_path)",
-              "start_line": 468,
-              "end_line": 493,
+              "start_line": 476,
+              "end_line": 501,
               "doc": "Called when another instance attempts to open a project file in single-instance mode."
             },
             {
               "name": "load_persistent_settings",
               "sig": "load_persistent_settings(self)",
-              "start_line": 495,
-              "end_line": 590,
+              "start_line": 503,
+              "end_line": 598,
               "doc": "Loads all persistent user preferences from QSettings into MainWindow attributes."
             },
             {
               "name": "toggle_transcript_auto_scroll",
               "sig": "toggle_transcript_auto_scroll(self, checked)",
-              "start_line": 592,
-              "end_line": 602,
+              "start_line": 600,
+              "end_line": 610,
               "doc": "Toggle transcript auto-scrolling during playback and persist setting."
             },
             {
               "name": "changeEvent",
               "sig": "changeEvent(self, event)",
-              "start_line": 604,
-              "end_line": 611,
+              "start_line": 612,
+              "end_line": 619,
               "doc": "Handle window state changes (e.g. maximize, restore, minimize) safely."
             },
             {
               "name": "dragEnterEvent",
               "sig": "dragEnterEvent(self, event)",
-              "start_line": 613,
-              "end_line": 620,
+              "start_line": 621,
+              "end_line": 628,
               "doc": ""
             },
             {
               "name": "dragMoveEvent",
               "sig": "dragMoveEvent(self, event)",
-              "start_line": 622,
-              "end_line": 629,
+              "start_line": 630,
+              "end_line": 637,
               "doc": ""
             },
             {
               "name": "dropEvent",
               "sig": "dropEvent(self, event)",
-              "start_line": 631,
-              "end_line": 645,
+              "start_line": 639,
+              "end_line": 653,
               "doc": ""
             }
           ]
@@ -96,8 +96,8 @@
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 648,
-          "end_line": 786,
+          "start_line": 656,
+          "end_line": 794,
           "doc": ""
         }
       ]
@@ -6990,7 +6990,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 1115,
+      "lines": 1130,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -7042,7 +7042,7 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 1110,
+          "end_line": 1125,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
@@ -7070,7 +7070,7 @@
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
               "start_line": 249,
-              "end_line": 1110,
+              "end_line": 1125,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -7080,7 +7080,7 @@
     },
     "diagnostics/batch_export_tests.py": {
       "path": "diagnostics/batch_export_tests.py",
-      "lines": 558,
+      "lines": 559,
       "summary": "Batch processing, drag-and-drop ingestion, PDF, and DAW export structure tests.",
       "exports": null,
       "classes": [
@@ -7088,7 +7088,7 @@
           "name": "DiagnosticBatchExportTestsMixin",
           "bases": [],
           "start_line": 15,
-          "end_line": 558,
+          "end_line": 559,
           "doc": "",
           "methods": [
             {
@@ -7102,28 +7102,28 @@
               "name": "_test_batch_drag_and_drop_ingestion_and_event_handling",
               "sig": "_test_batch_drag_and_drop_ingestion_and_event_handling(self, item)",
               "start_line": 219,
-              "end_line": 389,
+              "end_line": 390,
               "doc": ""
             },
             {
               "name": "_test_unified_export_destinations_and_youtube_auth_integrity",
               "sig": "_test_unified_export_destinations_and_youtube_auth_integrity(self, item)",
-              "start_line": 391,
-              "end_line": 458,
+              "start_line": 392,
+              "end_line": 459,
               "doc": ""
             },
             {
               "name": "_test_pdf_transcript_export_and_bold_speaker_labels",
               "sig": "_test_pdf_transcript_export_and_bold_speaker_labels(self, item)",
-              "start_line": 460,
-              "end_line": 515,
+              "start_line": 461,
+              "end_line": 516,
               "doc": ""
             },
             {
               "name": "_test_exporter_structure_invariant_tests",
               "sig": "_test_exporter_structure_invariant_tests(self, item)",
-              "start_line": 517,
-              "end_line": 558,
+              "start_line": 518,
+              "end_line": 559,
               "doc": ""
             }
           ]
@@ -27107,7 +27107,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 950,
-      "summary": "Radio & TV Segmenter v3.12.83-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.84-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

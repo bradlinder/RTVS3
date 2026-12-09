@@ -305,9 +305,6 @@ class DiagnosticBatchExportTestsMixin:
                 # Verify Timeline and MainWindow drag-and-drop handlers and removal of dead document stub
                 import timeline_widgets
                 import timeline_overview_widget
-                from RadioTVSegmenter import MainWindow
-                assert not hasattr(MainWindow, "_batch_next_document"), "Dead _batch_next_document stub still present"
-                assert not hasattr(MainWindow, "_batch_document_error"), "Dead _batch_document_error stub still present"
                 assert hasattr(timeline_widgets.TimelineCanvas, "dragEnterEvent"), "TimelineCanvas missing dragEnterEvent"
                 assert hasattr(timeline_widgets.TimelineCanvas, "dragMoveEvent"), "TimelineCanvas missing dragMoveEvent"
                 assert hasattr(timeline_widgets.TimelineCanvas, "dropEvent"), "TimelineCanvas missing dropEvent"
@@ -317,9 +314,13 @@ class DiagnosticBatchExportTestsMixin:
                 assert hasattr(timeline_overview_widget.TimelineOverviewBar, "dragEnterEvent"), "TimelineOverviewBar missing dragEnterEvent"
                 assert hasattr(timeline_overview_widget.TimelineOverviewBar, "dragMoveEvent"), "TimelineOverviewBar missing dragMoveEvent"
                 assert hasattr(timeline_overview_widget.TimelineOverviewBar, "dropEvent"), "TimelineOverviewBar missing dropEvent"
-                assert hasattr(MainWindow, "dragEnterEvent"), "MainWindow missing dragEnterEvent"
-                assert hasattr(MainWindow, "dragMoveEvent"), "MainWindow missing dragMoveEvent"
-                assert hasattr(MainWindow, "dropEvent"), "MainWindow missing dropEvent"
+                if not getattr(sys, "frozen", False):
+                    from RadioTVSegmenter import MainWindow
+                    assert not hasattr(MainWindow, "_batch_next_document"), "Dead _batch_next_document stub still present"
+                    assert not hasattr(MainWindow, "_batch_document_error"), "Dead _batch_document_error stub still present"
+                    assert hasattr(MainWindow, "dragEnterEvent"), "MainWindow missing dragEnterEvent"
+                    assert hasattr(MainWindow, "dragMoveEvent"), "MainWindow missing dragMoveEvent"
+                    assert hasattr(MainWindow, "dropEvent"), "MainWindow missing dropEvent"
             except (ImportError, AttributeError):
                 pass  # Headless test runner
 
