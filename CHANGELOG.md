@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.80-beta
+- **Improved — `Export to Standard Project...` Labeling & `Tools` Menu Swap (`ui_menus.py`, `assembly/canvas_widget.py`, `assembly/export_dialog.py`)**:
+  - Renamed **Open as Standard Project...** to **Export to Standard Project...** across the Story Builder toolbar button, dialog title, and menu action to clearly reflect that it renders a new stitched audio file and creates a new Standard `.rtvs` project.
+  - Moved **Export to Standard Project...** from the **File** menu into the **Tools** menu in the exact same slot as **Edit Full Transcript in Story Builder** — automatically swapping visibility between the two based on whether Standard View or Story Builder mode is active.
+
 ## v3.12.79-beta
 - **Fixed — Missing `format_time` Import in `load_project_file()` (`project_lifecycle.py`)**: Imported `format_time` from `prs_shared` so restoring `time_label` on project load succeeds instead of silently swallowing a `NameError`.
 - **Dev — Function-Scope `NameError` Static Guardrail (`scripts/static_wiring_audits.py`)**: Added `check_function_scope_undefined_names()` (Gate #13 in `check_static_reliability_invariants()`) using Python's stdlib `symtable` to automatically catch undefined variables inside functions/methods across all non-wildcard production modules before commit.

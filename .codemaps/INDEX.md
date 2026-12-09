@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-08 21:49:12 | Total Files: 254
+> Generated: 2026-12-08 22:11:16 | Total Files: 254
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 790 | Radio & TV Segmenter — v3.12.79-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 790 | Radio & TV Segmenter — v3.12.80-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -184,7 +184,7 @@
 | `scripts/layout_audit.py` | 562 | Responsive Layout, DPI Scaling & Text-Clipping Audit Engi... | `check_responsive_layout_static()`, `check_live_responsive_layout_e2e()`, `main()` |
 | `scripts/log_summary.py` | 150 | log_summary.py — Compact Error & Exception Extraction Engine | `is_project_frame()`, `extract_log_summary()`, `main()` |
 | `scripts/modular_audit.py` | 771 | scripts/modular_audit.py — AST Decomposition Suggester & ... | `ModuleStructure`, `DecompositionPlan`, `scan_repository()`, `print_audit_report()` *(+4 more)* |
-| `scripts/static_wiring_audits.py` | 859 | scripts/static_wiring_audits.py - High-signal AST static ... | `check_qsettings_key_parity()`, `check_worker_and_dialog_call_signatures()`, `check_mainwindow_getattr_contracts()`, `check_static_reliability_invariants()` *(+5 more)* |
+| `scripts/static_wiring_audits.py` | 944 | scripts/static_wiring_audits.py - High-signal AST static ... | `check_qsettings_key_parity()`, `check_worker_and_dialog_call_signatures()`, `check_mainwindow_getattr_contracts()`, `check_static_reliability_invariants()` *(+5 more)* |
 | `scripts/sync_embedded_guides.py` | 102 | Synchronize embedded_guides.py from docs/guides/*.md (Eng... | `build_embedded_guides_source()`, `main()` |
 | `sentence_boundaries.py` | 140 | Context-aware sentence-boundary and abbreviation detectio... | `is_ambiguous_abbreviation()`, `is_non_terminal_abbreviation()`, `is_sentence_end()` |
 | `shortcuts/__init__.py` | 26 | shortcuts package — Modular Keyboard Shortcuts Management... | - |
@@ -233,7 +233,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 950 | Radio & TV Segmenter v3.12.79-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 950 | Radio & TV Segmenter v3.12.80-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -241,7 +241,7 @@
 | `ui_dialog_launchers.py` | 418 | Dialog launchers and external modal helpers for Radio & T... | `UiDialogLaunchersMixin` |
 | `ui_i18n.py` | 526 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
 | `ui_layout.py` | 1241 | Radio & TV Segmenter — UI Layout & Menu Construction Mixin. | `UiLayoutMixin` |
-| `ui_menus.py` | 1430 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
+| `ui_menus.py` | 1432 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
 | `ui_responsive.py` | 135 | Responsive Qt layout utilities (FlowLayout & narrow-windo... | `FlowLayout` |
 | `ui_window_helpers.py` | 232 | ui_window_helpers.py — Reusable Qt UI cursor and screen-s... | `clear_adaptive_cursor_cache()`, `get_adaptive_ibeam_cursor()`, `compute_inner_geometry_for_outer_rect()`, `measure_window_frame_margins()` *(+1 more)* |
 | `updater.py` | 80 | Update manager and GitHub release installer facade for Ra... | - |
@@ -265,7 +265,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (790 lines)
-*Radio & TV Segmenter — v3.12.79-beta*
+*Radio & TV Segmenter — v3.12.80-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 167–645):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L185-L398]
@@ -3737,7 +3737,7 @@
   - `print_srp_report(results, strict)` [L611-L655] — *Prints a structured terminal report for Single Responsibility & Domain Separation.*
   - `main()` [L658-L767]
 
-### `scripts/static_wiring_audits.py` (859 lines)
+### `scripts/static_wiring_audits.py` (944 lines)
 *scripts/static_wiring_audits.py - High-signal AST static wiring audits for Tier 1 pre-flight checks.*
 - **Functions**:
   - `_iter_prod_files(root_dir)` [L32-L56] — *Return all production Python source files (excluding tests, scripts, caches, builds).*
@@ -3752,7 +3752,7 @@
   - `check_dialog_qthread_teardown(root_dir)` [L603-L705] — *Verify every QDialog that owns QThread worker attributes cleans up all of them across close/reject/accept.*
   - `check_menu_button_double_arrows(root_dir)` [L708-L740] — *Flag widgets that attach a QMenu via setMenu() while also embedding a literal dropdown arrow glyph (▾/▼/⌄) in setText().*
   - `check_qthread_signal_shadow_and_gui_gil(root_dir)` [L743-L801] — *Flag QThread subclasses that shadow QThread.finished with `finished = Signal(...)`,*
-  - `check_function_scope_undefined_names(root_dir)` [L804-L856] — *Use Python's stdlib symtable to detect undefined names inside functions/methods*
+  - `check_function_scope_undefined_names(root_dir)` [L804-L941] — *Use Python's stdlib symtable to detect undefined names inside functions/methods*
 
 ### `scripts/sync_embedded_guides.py` (102 lines)
 *Synchronize embedded_guides.py from docs/guides/*.md (English) and docs/guides/es/*.md (Spanish).*
@@ -4683,7 +4683,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (950 lines)
-*Radio & TV Segmenter v3.12.79-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.80-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–949):
   - `render_transcript(self)` [L64-L493]
@@ -4834,13 +4834,13 @@
   - `setup_plugin_story_extensions(self)` [L1205-L1227] — *Populate plugin-provided widgets in the story panel.*
   - `notify_story_selection_to_plugins(self, selected_story)` [L1229-L1237] — *Notify all enabled plugins when the active story selection changes.*
 
-### `ui_menus.py` (1430 lines)
+### `ui_menus.py` (1432 lines)
 *Main application menu bar and action assembly for Radio & TV Story Segmenter.*
 - **class `PersistentMenu(QMenu)`** (lines 51–74):
   *A QMenu subclass that stays open when checkable toggle options are activated,*
   - `addMenu(self, *args, **kwargs)` [L55-L60]
   - `mouseReleaseEvent(self, event)` [L62-L74]
-- **class `UiMenusMixin`** (lines 79–1429):
+- **class `UiMenusMixin`** (lines 79–1431):
   *Mixin providing menu construction, action shortcut wiring, and menu synchronization.*
   - `_is_assembly_mode(self)` [L82-L86]
   - `_sync_undo_redo_actions(self)` [L88-L119]
@@ -4848,26 +4848,26 @@
   - `_toggle_view_panel_2(self, checked)` [L127-L131]
   - `_toggle_view_panel_3(self, checked)` [L133-L137]
   - `_toggle_view_panel_4(self, checked)` [L139-L143]
-  - `_sync_view_menu_for_mode(self)` [L145-L263]
-  - `_delegate_to_focused_widget(self, method_name, *, allow_main_editors)` [L265-L284] — *If focus is inside a floating dialog or inline text/spinbox field, delegate undo/redo/copy there.*
-  - `_trigger_undo(self)` [L286-L297]
-  - `_trigger_redo(self)` [L299-L310]
-  - `_trigger_copy(self)` [L312-L318]
-  - `_trigger_add_comment(self)` [L320-L324]
-  - `_trigger_deselect_all(self)` [L326-L330]
-  - `_trigger_find(self)` [L332-L333]
-  - `_trigger_replace(self)` [L335-L336]
-  - `_trigger_find_next(self)` [L338-L346]
-  - `_trigger_find_prev(self)` [L348-L356]
-  - `build_menus(self)` [L358-L1182] — *Construct the main application menu bar and associated keyboard shortcuts.*
-  - `apply_user_shortcuts(self)` [L1184-L1189] — *Rebind all menu actions and application shortcuts according to user preferences.*
-  - `_refresh_recent_projects_menu(self)` [L1191-L1219] — *Update recent projects submenu items based on user settings store.*
-  - `_check_external_dependencies(self)` [L1221-L1235] — *Check bundled media tools and record actionable diagnostics.*
-  - `_remember_directory(self, path)` [L1237-L1247] — *Persist directory of chosen file to improve user file dialog experience.*
-  - `update_processing_menu_status(self)` [L1250-L1266] — *Update label annotations on Tools actions reflecting pipeline stage completion.*
-  - `refresh_plugin_menus(self)` [L1269-L1389] — *Dynamically populate plugin export actions, tools menu actions, and core UI controls.*
-  - `trigger_smart_copy(self)` [L1391-L1411] — *Smart copy routing: active text cursor selection -> focused widget -> highlighted story transcript.*
-  - `trigger_deselect_all(self)` [L1413-L1429] — *Clear all active selections across stories, timeline range, and transcript.*
+  - `_sync_view_menu_for_mode(self)` [L145-L265]
+  - `_delegate_to_focused_widget(self, method_name, *, allow_main_editors)` [L267-L286] — *If focus is inside a floating dialog or inline text/spinbox field, delegate undo/redo/copy there.*
+  - `_trigger_undo(self)` [L288-L299]
+  - `_trigger_redo(self)` [L301-L312]
+  - `_trigger_copy(self)` [L314-L320]
+  - `_trigger_add_comment(self)` [L322-L326]
+  - `_trigger_deselect_all(self)` [L328-L332]
+  - `_trigger_find(self)` [L334-L335]
+  - `_trigger_replace(self)` [L337-L338]
+  - `_trigger_find_next(self)` [L340-L348]
+  - `_trigger_find_prev(self)` [L350-L358]
+  - `build_menus(self)` [L360-L1184] — *Construct the main application menu bar and associated keyboard shortcuts.*
+  - `apply_user_shortcuts(self)` [L1186-L1191] — *Rebind all menu actions and application shortcuts according to user preferences.*
+  - `_refresh_recent_projects_menu(self)` [L1193-L1221] — *Update recent projects submenu items based on user settings store.*
+  - `_check_external_dependencies(self)` [L1223-L1237] — *Check bundled media tools and record actionable diagnostics.*
+  - `_remember_directory(self, path)` [L1239-L1249] — *Persist directory of chosen file to improve user file dialog experience.*
+  - `update_processing_menu_status(self)` [L1252-L1268] — *Update label annotations on Tools actions reflecting pipeline stage completion.*
+  - `refresh_plugin_menus(self)` [L1271-L1391] — *Dynamically populate plugin export actions, tools menu actions, and core UI controls.*
+  - `trigger_smart_copy(self)` [L1393-L1413] — *Smart copy routing: active text cursor selection -> focused widget -> highlighted story transcript.*
+  - `trigger_deselect_all(self)` [L1415-L1431] — *Clear all active selections across stories, timeline range, and transcript.*
 
 ### `ui_responsive.py` (135 lines)
 *Responsive Qt layout utilities (FlowLayout & narrow-window breakpoint helpers).*

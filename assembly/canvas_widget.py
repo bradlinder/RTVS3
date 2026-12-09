@@ -281,9 +281,9 @@ class StoryBuilderWorkspace(QWidget):
         self.export_btn.setToolTip("Export rough-cut WAV/MP3, Standard Project, multi-track DAW timeline, or printable script (Ctrl+E)")
         self.export_btn.clicked.connect(self.open_export_dialog)
 
-        self.open_standard_btn = QPushButton("Open as Standard Project...", self)
+        self.open_standard_btn = QPushButton("Export to Standard Project...", self)
         self.open_standard_btn.setToolTip(
-            "Render stitched master audio and open directly in Standard View with remapped transcript & speakers (no re-transcription)"
+            "Render stitched master audio and create a Standard .rtvs project with remapped transcript & speakers (no re-transcription)"
         )
         self.open_standard_btn.clicked.connect(self.open_as_standard_project_dialog)
 

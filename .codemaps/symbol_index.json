@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-08 21:49:12",
+  "generated_at": "2026-12-08 22:11:16",
   "total_files": 254,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 790,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.79-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.80-beta",
       "exports": null,
       "classes": [
         {
@@ -21365,7 +21365,7 @@
     },
     "scripts/static_wiring_audits.py": {
       "path": "scripts/static_wiring_audits.py",
-      "lines": 859,
+      "lines": 944,
       "summary": "scripts/static_wiring_audits.py - High-signal AST static wiring audits for Tier 1 pre-flight checks.",
       "exports": null,
       "classes": [],
@@ -21458,7 +21458,7 @@
           "name": "check_function_scope_undefined_names",
           "sig": "check_function_scope_undefined_names(root_dir)",
           "start_line": 804,
-          "end_line": 856,
+          "end_line": 941,
           "doc": "Use Python's stdlib symtable to detect undefined names inside functions/methods"
         }
       ]
@@ -27100,7 +27100,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 950,
-      "summary": "Radio & TV Segmenter v3.12.79-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.80-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -28043,7 +28043,7 @@
     },
     "ui_menus.py": {
       "path": "ui_menus.py",
-      "lines": 1430,
+      "lines": 1432,
       "summary": "Main application menu bar and action assembly for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -28076,7 +28076,7 @@
           "name": "UiMenusMixin",
           "bases": [],
           "start_line": 79,
-          "end_line": 1429,
+          "end_line": 1431,
           "doc": "Mixin providing menu construction, action shortcut wiring, and menu synchronization.",
           "methods": [
             {
@@ -28125,140 +28125,140 @@
               "name": "_sync_view_menu_for_mode",
               "sig": "_sync_view_menu_for_mode(self)",
               "start_line": 145,
-              "end_line": 263,
+              "end_line": 265,
               "doc": ""
             },
             {
               "name": "_delegate_to_focused_widget",
               "sig": "_delegate_to_focused_widget(self, method_name, *, allow_main_editors)",
-              "start_line": 265,
-              "end_line": 284,
+              "start_line": 267,
+              "end_line": 286,
               "doc": "If focus is inside a floating dialog or inline text/spinbox field, delegate undo/redo/copy there."
             },
             {
               "name": "_trigger_undo",
               "sig": "_trigger_undo(self)",
-              "start_line": 286,
-              "end_line": 297,
+              "start_line": 288,
+              "end_line": 299,
               "doc": ""
             },
             {
               "name": "_trigger_redo",
               "sig": "_trigger_redo(self)",
-              "start_line": 299,
-              "end_line": 310,
+              "start_line": 301,
+              "end_line": 312,
               "doc": ""
             },
             {
               "name": "_trigger_copy",
               "sig": "_trigger_copy(self)",
-              "start_line": 312,
-              "end_line": 318,
+              "start_line": 314,
+              "end_line": 320,
               "doc": ""
             },
             {
               "name": "_trigger_add_comment",
               "sig": "_trigger_add_comment(self)",
-              "start_line": 320,
-              "end_line": 324,
+              "start_line": 322,
+              "end_line": 326,
               "doc": ""
             },
             {
               "name": "_trigger_deselect_all",
               "sig": "_trigger_deselect_all(self)",
-              "start_line": 326,
-              "end_line": 330,
+              "start_line": 328,
+              "end_line": 332,
               "doc": ""
             },
             {
               "name": "_trigger_find",
               "sig": "_trigger_find(self)",
-              "start_line": 332,
-              "end_line": 333,
+              "start_line": 334,
+              "end_line": 335,
               "doc": ""
             },
             {
               "name": "_trigger_replace",
               "sig": "_trigger_replace(self)",
-              "start_line": 335,
-              "end_line": 336,
+              "start_line": 337,
+              "end_line": 338,
               "doc": ""
             },
             {
               "name": "_trigger_find_next",
               "sig": "_trigger_find_next(self)",
-              "start_line": 338,
-              "end_line": 346,
+              "start_line": 340,
+              "end_line": 348,
               "doc": ""
             },
             {
               "name": "_trigger_find_prev",
               "sig": "_trigger_find_prev(self)",
-              "start_line": 348,
-              "end_line": 356,
+              "start_line": 350,
+              "end_line": 358,
               "doc": ""
             },
             {
               "name": "build_menus",
               "sig": "build_menus(self)",
-              "start_line": 358,
-              "end_line": 1182,
+              "start_line": 360,
+              "end_line": 1184,
               "doc": "Construct the main application menu bar and associated keyboard shortcuts."
             },
             {
               "name": "apply_user_shortcuts",
               "sig": "apply_user_shortcuts(self)",
-              "start_line": 1184,
-              "end_line": 1189,
+              "start_line": 1186,
+              "end_line": 1191,
               "doc": "Rebind all menu actions and application shortcuts according to user preferences."
             },
             {
               "name": "_refresh_recent_projects_menu",
               "sig": "_refresh_recent_projects_menu(self)",
-              "start_line": 1191,
-              "end_line": 1219,
+              "start_line": 1193,
+              "end_line": 1221,
               "doc": "Update recent projects submenu items based on user settings store."
             },
             {
               "name": "_check_external_dependencies",
               "sig": "_check_external_dependencies(self)",
-              "start_line": 1221,
-              "end_line": 1235,
+              "start_line": 1223,
+              "end_line": 1237,
               "doc": "Check bundled media tools and record actionable diagnostics."
             },
             {
               "name": "_remember_directory",
               "sig": "_remember_directory(self, path)",
-              "start_line": 1237,
-              "end_line": 1247,
+              "start_line": 1239,
+              "end_line": 1249,
               "doc": "Persist directory of chosen file to improve user file dialog experience."
             },
             {
               "name": "update_processing_menu_status",
               "sig": "update_processing_menu_status(self)",
-              "start_line": 1250,
-              "end_line": 1266,
+              "start_line": 1252,
+              "end_line": 1268,
               "doc": "Update label annotations on Tools actions reflecting pipeline stage completion."
             },
             {
               "name": "refresh_plugin_menus",
               "sig": "refresh_plugin_menus(self)",
-              "start_line": 1269,
-              "end_line": 1389,
+              "start_line": 1271,
+              "end_line": 1391,
               "doc": "Dynamically populate plugin export actions, tools menu actions, and core UI controls."
             },
             {
               "name": "trigger_smart_copy",
               "sig": "trigger_smart_copy(self)",
-              "start_line": 1391,
-              "end_line": 1411,
+              "start_line": 1393,
+              "end_line": 1413,
               "doc": "Smart copy routing: active text cursor selection -> focused widget -> highlighted story transcript."
             },
             {
               "name": "trigger_deselect_all",
               "sig": "trigger_deselect_all(self)",
-              "start_line": 1413,
-              "end_line": 1429,
+              "start_line": 1415,
+              "end_line": 1431,
               "doc": "Clear all active selections across stories, timeline range, and transcript."
             }
           ]

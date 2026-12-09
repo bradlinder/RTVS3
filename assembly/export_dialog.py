@@ -63,7 +63,7 @@ class StoryBuilderExportDialog(QDialog):
         self._active_export_ext: str = ""
         self.open_standard_project_path: Optional[Path] = None
         if self._initial_format in ("standard_wav", "standard_mp3"):
-            self.setWindowTitle("Flatten to Standard Project")
+            self.setWindowTitle("Export to Standard Project")
         else:
             self.setWindowTitle(f"Export {STORY_BUILDER_NAME}")
         self.setMinimumSize(580, 260)
