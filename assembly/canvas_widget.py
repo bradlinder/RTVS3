@@ -900,8 +900,19 @@ class StoryBuilderWorkspace(QWidget):
     def _audio_signature(self, clips: List[AssemblyClip]) -> tuple:
         sig = []
         for c in clips:
+            if bool(getattr(c, "is_soft_cut", False)):
+                continue
             if c.is_audio:
-                sig.append(("audio", c.id, c.source_audio_abs or c.source_audio, round(c.effective_start, 3), round(c.effective_end, 3)))
+                sig.append((
+                    "audio",
+                    c.id,
+                    c.source_audio_abs or c.source_audio,
+                    round(c.effective_start, 3),
+                    round(c.effective_end, 3),
+                    round(float(getattr(c, "fade_in", 0.0) or 0.0), 3),
+                    round(float(getattr(c, "fade_out", 0.0) or 0.0), 3),
+                    str(getattr(c, "fade_curve", "linear") or "linear"),
+                ))
             elif c.is_silence:
                 sig.append(("silence", c.id, round(c.duration(), 3)))
         return tuple(sig)

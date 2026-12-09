@@ -1097,6 +1097,18 @@ class DiagnosticAuditCoverageTestsMixin:
         _scroll_after_del = max(0.0, 25.0 - min(25.0 - 0.0, 10.0 - 0.0))
         assert abs(_scroll_after_del - 15.0) < 1e-6
 
+        # v3.12.83: Soft-cutting a clip or changing clip fades MUST invalidate _audio_signature()
+        from assembly.cut_pause_ops import soft_cut_clip_by_id as _soft_cut83
+        _c83_a = _AC82(id="c83_a", source_audio="show.mp3", source_audio_abs="show.mp3", start=0.0, end=4.0)
+        _c83_b = _AC82(id="c83_b", source_audio="show.mp3", source_audio_abs="show.mp3", start=4.0, end=30.0)
+        _sig_before83 = _SBW._audio_signature(None, [_c83_a, _c83_b])
+        _clips_cut83 = _soft_cut83([_c83_a, _c83_b], "c83_a")
+        _sig_after83 = _SBW._audio_signature(None, _clips_cut83)
+        assert _sig_after83 != _sig_before83, "v3.12.83: soft-cut clip MUST change _audio_signature so stream player updates"
+        assert len(_sig_after83) == 1, f"Expected 1 playable clip in signature after soft-cut, got {len(_sig_after83)}"
+        _c83_fade = _AC82(id="c83_b", source_audio="show.mp3", source_audio_abs="show.mp3", start=4.0, end=30.0, fade_out=3.0)
+        assert _SBW._audio_signature(None, [_c83_a, _c83_fade]) != _sig_before83, "v3.12.83: fade edit MUST change _audio_signature"
+
 
 
 

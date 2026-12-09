@@ -287,6 +287,7 @@ def decode_window_slice_pcm16(
 
     atempo_str = build_atempo_filter_chain(rate)
     af_parts = [
+        "asetpts=PTS-STARTPTS",
         f"atrim=start={trim_off:.4f}:end={trim_off + dur:.4f}",
         "asetpts=PTS-STARTPTS",
     ]

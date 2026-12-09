@@ -38,11 +38,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.12.81-beta — Story Builder 1:1 Streaming Playhead Sync & Fast Startup (`assembly/streaming_player.py`, `assembly/canvas_widget.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.81-beta]
-   [x] 1.1 Subtracted `StreamingTimelineBuffer.padded_seconds()` from `QAudioSink.processedUSecs()` to eliminate playhead drift & offset splits, lowered initial FFmpeg chunk to 0.5s, applied per-clip fades on cached PCM playback, and synced `self._preview_offsets` immediately inside `_apply_optimistic_timeline_update()` (Completed in v3.12.81-beta).
+1. Immediate Predecessor Release: v3.12.82-beta — Story Builder Waveform Alignment, Zoomed Delete Anchor & Exact Intro Seeking (`waveform_envelope.py`, `background_workers.py`, `assembly/peak_slicer.py`, `assembly/canvas_widget.py`, `assembly/streaming_player.py`) [x] [COMPLETED in v3.12.82-beta]
+   [x] 1.1 Preserved `points_per_second` on `WaveformEnvelope`, upgraded `slice_assembly_peaks_from_sources()` to duration-scaled exact-slot mipmapped envelopes, anchored `c.scroll_offset` on zoomed Delete, and tightened `decode_window_slice_pcm16()` seeking near file starts (Completed in v3.12.82-beta).
 
-2. Active Release: v3.12.82-beta — Story Builder Waveform Alignment, Zoomed Delete Anchor & Exact Intro Seeking (`waveform_envelope.py`, `background_workers.py`, `assembly/peak_slicer.py`, `assembly/canvas_widget.py`, `assembly/streaming_player.py`) [x] [COMPLETED in v3.12.82-beta]
-   [x] 2.1 Preserved `points_per_second` on `WaveformEnvelope`, upgraded `slice_assembly_peaks_from_sources()` to duration-scaled exact-slot mipmapped envelopes, anchored `c.scroll_offset` on zoomed Delete, and tightened `decode_window_slice_pcm16()` seeking near file starts (Completed in v3.12.82-beta).
+2. Active Release: v3.12.83-beta — Story Builder Soft-Cut Audio Invalidation & Container PTS Normalization (`assembly/canvas_widget.py`, `assembly/streaming_player.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.83-beta]
+   [x] 2.1 Excluded `is_soft_cut` clips and included per-clip fade parameters in `StoryBuilderWorkspace._audio_signature()` so deleting/restoring clips or adjusting fades immediately updates `StoryBuilderStreamPlayer`, plus added leading `asetpts=PTS-STARTPTS` before `atrim` in `decode_window_slice_pcm16()` (Completed in v3.12.83-beta).
 
 3. Planned Performance & Async Milestones: WordPress Async UI/Uploads & Multi-Hour Audio Streaming [-] [IN-PROGRESS]
    [x] 3.1 WordPress Async UI & Upload Refactor (`plugins/wordpress/wp_tab_widget.py`, `plugins/wordpress/wp_publish_dialog.py`, `plugins/wordpress/client.py`, `plugins/wordpress/export_destination.py`, `plugins/wordpress/wp_workers.py`) [COMPLETED in v3.12.67-beta]:

@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.83-beta
+- **Fixed — Deleted (Soft-Cut) Clips Still Playing in Story Builder Audio Preview (`assembly/canvas_widget.py`, `assembly/streaming_player.py`)**:
+  - Updated `StoryBuilderWorkspace._audio_signature()` to skip soft-cut clips (`is_soft_cut=True`) and include per-clip fade fields (`fade_in`, `fade_out`, `fade_curve`). Previously, pressing Delete on a clip flipped `is_soft_cut=True` without changing `_audio_signature()`, so `commit_clips_edit()` skipped `schedule_preview_render()` and left `StoryBuilderStreamPlayer` playing the deleted silent clip while the visual timeline had already removed it.
+  - Added leading `asetpts=PTS-STARTPTS` before `atrim` in `decode_window_slice_pcm16()` so files with non-zero container start timestamps trim accurately from `0.0`.
+
 ## v3.12.82-beta
 - **Fixed — Story Builder Waveform Alignment on Long Recordings, Zoomed Delete Scroll Anchor & Exact Intro Seeking (`waveform_envelope.py`, `background_workers.py`, `assembly/peak_slicer.py`, `assembly/canvas_widget.py`, `assembly/streaming_player.py`)**:
   - Preserved `points_per_second` on `WaveformEnvelope` (from `.peaks` cache headers in `read_waveform_peak_cache()` and from actual `WAVEFORM_ANALYSIS_RATE / samples_per_peak` in `WaveformWorker.run()`), eliminating waveform-vs-audio time drift on recordings longer than 66 minutes.
