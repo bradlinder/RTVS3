@@ -1056,6 +1056,25 @@ class DiagnosticAuditCoverageTestsMixin:
         _fc77 = _cmd77[_cmd77.index("-filter_complex") + 1]
         assert "afade=t=in:st=0:d=1.5000:curve=exp" in _fc77 and "afade=t=out:st=6.0000:d=4.0000:curve=exp" in _fc77, _fc77
 
+        # v3.12.81: StreamingTimelineBuffer startup silence pad subtraction (1:1 playhead sync)
+        from assembly.streaming_player import StreamingTimelineBuffer as _STB81, StoryBuilderStreamPlayer as _SAP81
+        from PySide6.QtCore import QIODevice as _QIOD81
+        _stb81 = _STB81([], [], sample_rate=44100, channels=2)
+        _stb81.open(_QIOD81.OpenModeFlag.ReadOnly)
+        _pad_bytes = _stb81.readData(4096)
+        assert _pad_bytes and all(b == 0 for b in _pad_bytes)
+        _padded_s = _stb81.padded_seconds()
+        assert _padded_s > 0.0, f"Expected positive padded_seconds, got {_padded_s}"
+        _sap81 = _SAP81()
+        _sap81._duration_ms = 10000
+        _sap81._play_start_sec = 0.0
+        _sap81._playback_rate = 1.0
+        _sap81._buffer = _stb81
+        _sap81._sink = type("_FakeSink81", (), {"processedUSecs": lambda _s: int(round((_padded_s + 1.25) * 1_000_000))})()
+        _sap81._update_position_from_sink()
+        assert abs(_sap81.position() - 1250) <= 2, f"Expected 1250ms after pad subtraction, got {_sap81.position()}"
+        _stb81.cancel(close_device=True)
+
 
 
 

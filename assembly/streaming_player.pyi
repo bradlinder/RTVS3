@@ -44,6 +44,9 @@ class StreamingTimelineBuffer(QIODevice):
     def is_drained(self) -> bool:
         ...
 
+    def padded_seconds(self) -> float:
+        ...
+
     def start_prefetch(self) -> None:
         ...
 

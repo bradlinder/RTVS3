@@ -36,6 +36,7 @@ from .preview_renderer import (
     AssemblyPreviewSession,
 )
 
+STREAM_INITIAL_CHUNK_DURATION_SEC = 0.5
 STREAM_CHUNK_DURATION_SEC = 2.5
 STREAM_PREFETCH_AHEAD_BYTES = DEFAULT_PREVIEW_SAMPLE_RATE * DEFAULT_PREVIEW_CHANNELS * 2 * 6  # ~6s
 DEFAULT_EDIT_AUDITION_PREROLL_SEC = 1.75
@@ -386,6 +387,7 @@ class StreamingTimelineBuffer(QIODevice):
         self._buffered_bytes: int = 0
         self._eof: bool = False
         self._cancelled: bool = False
+        self._pad_frames_emitted: int = 0
         self._active_proc: Optional[subprocess.Popen] = None
         self._worker_thread: Optional[threading.Thread] = None
 
@@ -399,6 +401,11 @@ class StreamingTimelineBuffer(QIODevice):
     def is_drained(self) -> bool:
         with self._lock:
             return bool((self._eof or self._cancelled) and self._buffered_bytes <= 0)
+
+    def padded_seconds(self) -> float:
+        """Total seconds of startup/underrun silence padding emitted to QAudioSink."""
+        with self._lock:
+            return self._pad_frames_emitted / float(self._sample_rate)
 
     def start_prefetch(self) -> None:
         self.open(QIODevice.OpenModeFlag.ReadOnly)
@@ -442,6 +449,7 @@ class StreamingTimelineBuffer(QIODevice):
     def _prefetch_loop(self) -> None:
         sr = self._sample_rate
         ch = self._channels
+        is_first_chunk = True
         try:
             for seg, off in zip(self._segments, self._offsets):
                 if self._cancelled:
@@ -461,6 +469,9 @@ class StreamingTimelineBuffer(QIODevice):
                 seg_dur = max(0.01, tl_e - tl_s)
                 rel_s = max(0.0, play_s - tl_s)
                 rel_e = min(seg_dur, play_e - tl_s)
+                seg_fi = max(0.0, float(seg.get("fade_in", 0.0) or 0.0))
+                seg_fo = max(0.0, float(seg.get("fade_out", 0.0) or 0.0))
+                seg_fc = str(seg.get("fade_curve", "linear") or "linear")
 
                 # Fast path: reuse full cached PCM chunk when speed == 1.0 and entire clip is cached
                 if (
@@ -483,16 +494,28 @@ class StreamingTimelineBuffer(QIODevice):
                             cached_gain = self._per_file_gain_db.get(normalize_source_key(seg["path"]), 0.0)
                             if abs(cached_gain) >= 0.05:
                                 chunk = apply_gain_db_pcm16(chunk, cached_gain)
+                            if seg_fi > 0.0 or seg_fo > 0.0:
+                                chunk = apply_clip_fade_envelope_pcm16(
+                                    chunk,
+                                    chunk_start_sec=rel_s,
+                                    chunk_end_sec=rel_e,
+                                    seg_dur=seg_dur,
+                                    fade_in_sec=seg_fi,
+                                    fade_out_sec=seg_fo,
+                                    fade_curve=seg_fc,
+                                    sample_rate=sr,
+                                    channels=ch,
+                                )
                             self._push_pcm(chunk)
+                            is_first_chunk = False
                         continue
 
-                # Windowed on-demand streaming decode (~2.5s chunks)
-                seg_fi = max(0.0, float(seg.get("fade_in", 0.0) or 0.0))
-                seg_fo = max(0.0, float(seg.get("fade_out", 0.0) or 0.0))
-                seg_fc = str(seg.get("fade_curve", "linear") or "linear")
+                # Windowed on-demand streaming decode (fast 0.5s initial chunk, then 2.5s chunks)
                 cur = rel_s
                 while cur < rel_e - 0.004 and not self._cancelled:
-                    chunk_end = min(rel_e, cur + STREAM_CHUNK_DURATION_SEC)
+                    chunk_span = STREAM_INITIAL_CHUNK_DURATION_SEC if is_first_chunk else STREAM_CHUNK_DURATION_SEC
+                    chunk_end = min(rel_e, cur + chunk_span)
+                    is_first_chunk = False
                     chunk_dur = chunk_end - cur
                     at_clip_start = cur <= 0.005
                     at_clip_end = chunk_end >= seg_dur - 0.005
@@ -580,6 +603,8 @@ class StreamingTimelineBuffer(QIODevice):
         # Brief non-blocking silence pad while first FFmpeg chunk decodes (~20ms)
         # so QAudioSink stays active instead of hitting premature IdleState.
         pad_frames = min(want // frame_bytes, max(64, self._sample_rate // 50))
+        with self._lock:
+            self._pad_frames_emitted += pad_frames
         return b"\x00" * (pad_frames * frame_bytes)
 
 
@@ -807,7 +832,9 @@ class StoryBuilderStreamPlayer(QObject):
         if self._sink is None:
             return
         try:
-            elapsed_sec = (self._sink.processedUSecs() / 1_000_000.0) * self._playback_rate
+            raw_sec = self._sink.processedUSecs() / 1_000_000.0
+            pad_sec = self._buffer.padded_seconds() if self._buffer is not None else 0.0
+            elapsed_sec = max(0.0, raw_sec - pad_sec) * self._playback_rate
             cur_sec = self._play_start_sec + elapsed_sec
             self._position_ms = max(0, min(self._duration_ms, int(round(cur_sec * 1000.0))))
         except Exception:

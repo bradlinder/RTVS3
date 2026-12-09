@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.12.81-beta
+- **Fixed — Story Builder Playhead Drift, Startup Audio Lag & Offset Splits (`assembly/streaming_player.py`, `assembly/canvas_widget.py`)**:
+  - Tracked startup/underrun silence pad frames (`_pad_frames_emitted` / `padded_seconds()`) in `StreamingTimelineBuffer` and subtracted them from `QAudioSink.processedUSecs()` in `_update_position_from_sink()`, keeping the timeline playhead locked 1:1 to heard audio so splits and pauses land at the exact audible position.
+  - Reduced the initial streaming FFmpeg decode chunk from 2.5s to 0.5s (`STREAM_INITIAL_CHUNK_DURATION_SEC`) for near-instant playback start after edits.
+  - Applied per-clip fade envelopes (`apply_clip_fade_envelope_pcm16`) on the cached-PCM fast path as well as streamed chunks, and kept `self._preview_offsets` immediately synchronized during `_apply_optimistic_timeline_update()`.
+
 ## v3.12.80-beta
 - **Improved — `Export to Standard Project...` Labeling & `Tools` Menu Swap (`ui_menus.py`, `assembly/canvas_widget.py`, `assembly/export_dialog.py`)**:
   - Renamed **Open as Standard Project...** to **Export to Standard Project...** across the Story Builder toolbar button, dialog title, and menu action to clearly reflect that it renders a new stitched audio file and creates a new Standard `.rtvs` project.

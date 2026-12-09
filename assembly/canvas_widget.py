@@ -3264,6 +3264,7 @@ class StoryBuilderWorkspace(QWidget):
         prev_scroll = float(c.scroll_offset or 0.0)
 
         _, new_offsets = resolve_playable_preview_segments(new_clips, base_dir=self._project_base_dir)
+        self._preview_offsets = list(new_offsets)
         new_dur = float(new_offsets[-1]["timeline_end"]) if new_offsets else 0.0
         if new_dur <= 0.05:
             return
