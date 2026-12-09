@@ -1,0 +1,17 @@
+#!/usr/bin/env sh
+# Automatic pre-commit guardrail: runs all 13 static reliability invariants
+# whenever Python files are staged for commit (skips instantly on docs-only commits).
+
+staged_py=$(git diff --cached --name-only --diff-filter=ACM -- '*.py')
+if [ -z "$staged_py" ]; then
+    exit 0
+fi
+
+echo "[pre-commit] Running static reliability invariants across codebase..."
+python -c "from pathlib import Path; from scripts.static_wiring_audits import check_static_reliability_invariants; ok, msg = check_static_reliability_invariants(Path('.')); print('[pre-commit]', 'PASS:' if ok else 'FAIL:', msg); raise SystemExit(0 if ok else 1)"
+status=$?
+if [ "$status" -ne 0 ]; then
+    echo "[pre-commit] Commit blocked by static reliability guardrail. Fix the violation(s) above before committing."
+    exit 1
+fi
+exit 0

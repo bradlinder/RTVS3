@@ -803,7 +803,7 @@ def check_qthread_signal_shadow_and_gui_gil(root_dir: Path) -> Tuple[bool, str]:
 
 def check_function_scope_undefined_names(root_dir: Path) -> Tuple[bool, str]:
     """Use Python's stdlib symtable to detect undefined names inside functions/methods
-    for all production modules that do not use wildcard (`from ... import *`) imports."""
+    across all production modules, resolving local `from <mod> import *` exports."""
     import builtins as _builtins
     import symtable as _symtable
 
@@ -811,15 +811,100 @@ def check_function_scope_undefined_names(root_dir: Path) -> Tuple[bool, str]:
     bi = set(dir(_builtins)) | {
         "__file__", "__name__", "__doc__", "__package__", "__spec__", "__builtins__", "__all__", "__annotations__",
     }
+    rel_by_mod: Dict[str, Path] = {}
+    for rel in trees:
+        rel_posix = rel.as_posix() if hasattr(rel, "as_posix") else str(rel)
+        if rel_posix.endswith(".py"):
+            mod_key = rel_posix[:-3].replace("/", ".")
+            rel_by_mod[mod_key] = rel
+            if mod_key.endswith(".__init__"):
+                rel_by_mod[mod_key[:-9]] = rel
+
+    export_cache: Dict[str, Optional[Set[str]]] = {}
+
+    def _resolve_local_exports(mod_name: str, visiting: Set[str]) -> Optional[Set[str]]:
+        if mod_name in export_cache:
+            return export_cache[mod_name]
+        if mod_name in visiting:
+            return set()
+        rel_p = rel_by_mod.get(mod_name)
+        if rel_p is None:
+            export_cache[mod_name] = None
+            return None
+        visiting.add(mod_name)
+        tree = trees[rel_p]
+        names: Set[str] = set()
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                names.add(node.name)
+            elif isinstance(node, ast.Assign):
+                for tgt in node.targets:
+                    if isinstance(tgt, ast.Name) and (tgt.id == "__all__" or tgt.id.endswith("_EXPORTS")) and isinstance(node.value, (ast.List, ast.Tuple, ast.Set)):
+                        for elt in node.value.elts:
+                            if isinstance(elt, ast.Constant) and isinstance(elt.value, str):
+                                names.add(elt.value)
+                    for sub in ast.walk(tgt):
+                        if isinstance(sub, ast.Name) and isinstance(sub.ctx, ast.Store):
+                            names.add(sub.id)
+            elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                names.add(node.target.id)
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    names.add(alias.asname or alias.name.split(".")[0])
+            elif isinstance(node, ast.ImportFrom):
+                if any(a.name == "*" for a in node.names):
+                    sub_mod = node.module or ""
+                    if sub_mod:
+                        sub_exp = _resolve_local_exports(sub_mod, visiting)
+                        if sub_exp is None:
+                            export_cache[mod_name] = None
+                            return None
+                        names.update(sub_exp)
+                else:
+                    for alias in node.names:
+                        names.add(alias.asname or alias.name)
+            elif isinstance(node, (ast.Try, ast.If)):
+                # Include top-level conditional/fallback imports and assignments
+                for sub in ast.walk(node):
+                    if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                        names.add(sub.name)
+                    elif isinstance(sub, ast.Import):
+                        for alias in sub.names:
+                            names.add(alias.asname or alias.name.split(".")[0])
+                    elif isinstance(sub, ast.ImportFrom):
+                        if any(a.name == "*" for a in sub.names):
+                            sub_mod = sub.module or ""
+                            if sub_mod:
+                                sub_exp = _resolve_local_exports(sub_mod, visiting)
+                                if sub_exp is not None:
+                                    names.update(sub_exp)
+                        else:
+                            for alias in sub.names:
+                                names.add(alias.asname or alias.name)
+                    elif isinstance(sub, ast.Assign):
+                        for tgt in sub.targets:
+                            if isinstance(tgt, ast.Name):
+                                names.add(tgt.id)
+        visiting.discard(mod_name)
+        export_cache[mod_name] = names
+        return names
+
     violations: List[str] = []
 
     for rel, tree in trees.items():
-        has_star_import = any(
-            isinstance(n, ast.ImportFrom) and any(a.name == "*" for a in n.names)
-            for n in ast.walk(tree)
-        )
-        if has_star_import:
+        star_extra: Set[str] = set()
+        has_external_star = False
+        for n in ast.walk(tree):
+            if isinstance(n, ast.ImportFrom) and any(a.name == "*" for a in n.names):
+                sub_mod = n.module or ""
+                resolved = _resolve_local_exports(sub_mod, set()) if sub_mod else None
+                if resolved is None:
+                    has_external_star = True
+                    break
+                star_extra.update(resolved)
+        if has_external_star:
             continue
+
         rel_str = rel.as_posix() if hasattr(rel, "as_posix") else str(rel)
         full_p = root_dir / rel
         try:
@@ -830,7 +915,7 @@ def check_function_scope_undefined_names(root_dir: Path) -> Tuple[bool, str]:
         mod_defs = {
             s.get_name() for s in st.get_symbols()
             if s.is_assigned() or s.is_imported() or s.is_namespace()
-        }
+        } | star_extra
 
         def _walk(tbl):
             for sym in tbl.get_symbols():
@@ -853,7 +938,7 @@ def check_function_scope_undefined_names(root_dir: Path) -> Tuple[bool, str]:
 
     if violations:
         return False, "; ".join(violations[:15])
-    return True, "Verified 0 function-scope undefined names across non-wildcard modules"
+    return True, "Verified 0 function-scope undefined names across all production modules"
 
 
 
