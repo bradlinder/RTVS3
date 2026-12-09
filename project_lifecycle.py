@@ -38,6 +38,7 @@ from PySide6.QtWidgets import (
 from prs_shared import (
     PROJECT_VERSION,
     cleanup_old_thumbnail_cache,
+    format_time,
     read_rtvs_project_file,
     safe_filename,
     write_rtvs_project_file,

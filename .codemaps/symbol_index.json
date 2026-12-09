@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-08 21:44:03",
+  "generated_at": "2026-12-08 21:49:12",
   "total_files": 254,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 790,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.78-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.79-beta",
       "exports": null,
       "classes": [
         {
@@ -17326,7 +17326,7 @@
     },
     "project_lifecycle.py": {
       "path": "project_lifecycle.py",
-      "lines": 1649,
+      "lines": 1650,
       "summary": "Radio & TV Story Segmenter \u2014 Project Lifecycle & Persistence Management.",
       "exports": [
         "ProjectLifecycleMixin",
@@ -17336,197 +17336,197 @@
         {
           "name": "ProjectLifecycleMixin",
           "bases": [],
-          "start_line": 64,
-          "end_line": 1645,
+          "start_line": 65,
+          "end_line": 1646,
           "doc": "Provides project lifecycle and persistence methods for MainWindow.",
           "methods": [
             {
               "name": "close_project",
               "sig": "close_project(self, prompt, confirm_if_open)",
-              "start_line": 67,
-              "end_line": 246,
+              "start_line": 68,
+              "end_line": 247,
               "doc": ""
             },
             {
               "name": "new_project",
               "sig": "new_project(self)",
-              "start_line": 248,
-              "end_line": 250,
+              "start_line": 249,
+              "end_line": 251,
               "doc": ""
             },
             {
               "name": "new_story_builder_project",
               "sig": "new_story_builder_project(self, prompt)",
-              "start_line": 252,
-              "end_line": 291,
+              "start_line": 253,
+              "end_line": 292,
               "doc": "Close any open project (prompting to save/close) and enter Story Builder mode."
             },
             {
               "name": "edit_full_transcript_in_story_builder",
               "sig": "edit_full_transcript_in_story_builder(self, prompt, open_in_new_window, preserve_non_speech)",
-              "start_line": 293,
-              "end_line": 522,
+              "start_line": 294,
+              "end_line": 523,
               "doc": "Send the active standard project's complete transcript into Story Builder split by speaker turns."
             },
             {
               "name": "on_assembly_project_loaded",
               "sig": "on_assembly_project_loaded(self, project_path)",
-              "start_line": 524,
-              "end_line": 534,
+              "start_line": 525,
+              "end_line": 535,
               "doc": "Bind a loaded AssemblyProject into the Story Builder workspace and show it."
             },
             {
               "name": "_on_story_builder_modified",
               "sig": "_on_story_builder_modified(self, reason)",
-              "start_line": 536,
-              "end_line": 549,
+              "start_line": 537,
+              "end_line": 550,
               "doc": "Sync duration and dirty/autosave state when the Story Builder workspace changes."
             },
             {
               "name": "open_source_at_timestamp",
               "sig": "open_source_at_timestamp(self, target_path, start_seconds)",
-              "start_line": 551,
-              "end_line": 557,
+              "start_line": 552,
+              "end_line": 558,
               "doc": "Open a clip's source project or audio file in a new window at the given timestamp."
             },
             {
               "name": "open_story_builder_side_by_side",
               "sig": "open_story_builder_side_by_side(self)",
-              "start_line": 559,
-              "end_line": 585,
+              "start_line": 560,
+              "end_line": 586,
               "doc": "Snap current window to the left half of its screen and open Story Builder on the right."
             },
             {
               "name": "load_story_builder_handoff",
               "sig": "load_story_builder_handoff(self, handoff_path)",
-              "start_line": 587,
-              "end_line": 648,
+              "start_line": 588,
+              "end_line": 649,
               "doc": "Load an unsaved Story Builder project handed off from another window via a temp JSON file."
             },
             {
               "name": "open_new_window",
               "sig": "open_new_window(self, story_builder, open_file, seek_seconds, window_geometry, story_builder_handoff)",
-              "start_line": 650,
-              "end_line": 684,
+              "start_line": 651,
+              "end_line": 685,
               "doc": "Launch a new independent application window in a separate process."
             },
             {
               "name": "project_audio_reference",
               "sig": "project_audio_reference(self)",
-              "start_line": 686,
-              "end_line": 694,
+              "start_line": 687,
+              "end_line": 695,
               "doc": ""
             },
             {
               "name": "project_data",
               "sig": "project_data(self)",
-              "start_line": 696,
-              "end_line": 749,
+              "start_line": 697,
+              "end_line": 750,
               "doc": ""
             },
             {
               "name": "_write_project_file",
               "sig": "_write_project_file(self, file_path)",
-              "start_line": 751,
-              "end_line": 834,
+              "start_line": 752,
+              "end_line": 835,
               "doc": "Writes project state dictionary directly to disk."
             },
             {
               "name": "prepare_export_directories",
               "sig": "prepare_export_directories(self, target_base_dir, default_name, prompt_user)",
-              "start_line": 836,
-              "end_line": 897,
+              "start_line": 837,
+              "end_line": 898,
               "doc": "Resolves project export subfolders (Transcripts, Media)."
             },
             {
               "name": "get_default_save_directory",
               "sig": "get_default_save_directory(self)",
-              "start_line": 899,
-              "end_line": 912,
+              "start_line": 900,
+              "end_line": 913,
               "doc": "Returns target base directory based on preferences and loaded media."
             },
             {
               "name": "validate_project_data",
               "sig": "validate_project_data(self, data)",
-              "start_line": 914,
-              "end_line": 977,
+              "start_line": 915,
+              "end_line": 978,
               "doc": "Return a list of structural project-data problems before saving."
             },
             {
               "name": "save_project_as",
               "sig": "save_project_as(self)",
-              "start_line": 979,
-              "end_line": 1041,
+              "start_line": 980,
+              "end_line": 1042,
               "doc": ""
             },
             {
               "name": "schedule_project_save",
               "sig": "schedule_project_save(self, delay_ms)",
-              "start_line": 1043,
-              "end_line": 1063,
+              "start_line": 1044,
+              "end_line": 1064,
               "doc": "Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects."
             },
             {
               "name": "_run_debounced_save",
               "sig": "_run_debounced_save(self)",
-              "start_line": 1065,
-              "end_line": 1071,
+              "start_line": 1066,
+              "end_line": 1072,
               "doc": ""
             },
             {
               "name": "cancel_pending_project_save",
               "sig": "cancel_pending_project_save(self)",
-              "start_line": 1073,
-              "end_line": 1078,
+              "start_line": 1074,
+              "end_line": 1079,
               "doc": "Cancel any queued debounced save timer without writing to disk."
             },
             {
               "name": "flush_pending_project_save",
               "sig": "flush_pending_project_save(self)",
-              "start_line": 1080,
-              "end_line": 1089,
+              "start_line": 1081,
+              "end_line": 1090,
               "doc": "Immediately execute any pending debounced project save."
             },
             {
               "name": "save_project",
               "sig": "save_project(self, force, *, prompt_ingest)",
-              "start_line": 1091,
-              "end_line": 1245,
+              "start_line": 1092,
+              "end_line": 1246,
               "doc": ""
             },
             {
               "name": "open_backup_restore_dialog",
               "sig": "open_backup_restore_dialog(self)",
-              "start_line": 1247,
-              "end_line": 1254,
+              "start_line": 1248,
+              "end_line": 1255,
               "doc": "Opens the unified Backup & Restore Center dialog."
             },
             {
               "name": "load_project_file",
               "sig": "load_project_file(self, filename, prompt, preserve_media, preloaded_data)",
-              "start_line": 1256,
-              "end_line": 1484,
+              "start_line": 1257,
+              "end_line": 1485,
               "doc": ""
             },
             {
               "name": "load_project",
               "sig": "load_project(self, filename)",
-              "start_line": 1486,
-              "end_line": 1500,
+              "start_line": 1487,
+              "end_line": 1501,
               "doc": ""
             },
             {
               "name": "open_purge_project_data_dialog",
               "sig": "open_purge_project_data_dialog(self)",
-              "start_line": 1502,
-              "end_line": 1514,
+              "start_line": 1503,
+              "end_line": 1515,
               "doc": "Open the modal dialog allowing users to selectively wipe project data."
             },
             {
               "name": "purge_project_data",
               "sig": "purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)",
-              "start_line": 1516,
-              "end_line": 1645,
+              "start_line": 1517,
+              "end_line": 1646,
               "doc": "Selectively wipe project components while preserving user undo history."
             }
           ]
@@ -18197,7 +18197,7 @@
     },
     "qt_compat.py": {
       "path": "qt_compat.py",
-      "lines": 962,
+      "lines": 961,
       "summary": "Radio & TV Segmenter \u2014 Headless Qt / PySide6 Compatibility Engine.",
       "exports": [
         "MockModule",
@@ -19409,7 +19409,7 @@
             "DynamicMock"
           ],
           "start_line": 705,
-          "end_line": 770,
+          "end_line": 769,
           "doc": "",
           "methods": [
             {
@@ -19479,49 +19479,49 @@
               "name": "findText",
               "sig": "findText(self, text)",
               "start_line": 744,
-              "end_line": 749,
+              "end_line": 748,
               "doc": ""
             },
             {
               "name": "currentText",
               "sig": "currentText(self)",
-              "start_line": 751,
-              "end_line": 753,
+              "start_line": 750,
+              "end_line": 752,
               "doc": ""
             },
             {
               "name": "currentData",
               "sig": "currentData(self, role)",
-              "start_line": 755,
-              "end_line": 757,
+              "start_line": 754,
+              "end_line": 756,
               "doc": ""
             },
             {
               "name": "clear",
               "sig": "clear(self)",
-              "start_line": 759,
-              "end_line": 761,
+              "start_line": 758,
+              "end_line": 760,
               "doc": ""
             },
             {
               "name": "setEnabled",
               "sig": "setEnabled(self, val)",
-              "start_line": 763,
-              "end_line": 764,
+              "start_line": 762,
+              "end_line": 763,
               "doc": ""
             },
             {
               "name": "isEnabled",
               "sig": "isEnabled(self)",
-              "start_line": 766,
-              "end_line": 767,
+              "start_line": 765,
+              "end_line": 766,
               "doc": ""
             },
             {
               "name": "setStyleSheet",
               "sig": "setStyleSheet(self, val)",
-              "start_line": 769,
-              "end_line": 770,
+              "start_line": 768,
+              "end_line": 769,
               "doc": ""
             }
           ]
@@ -19529,99 +19529,99 @@
         {
           "name": "DummyQDoubleSpinBox",
           "bases": [],
-          "start_line": 773,
-          "end_line": 815,
+          "start_line": 772,
+          "end_line": 814,
           "doc": "",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, *args, **kwargs)",
-              "start_line": 774,
-              "end_line": 778,
+              "start_line": 773,
+              "end_line": 777,
               "doc": ""
             },
             {
               "name": "value",
               "sig": "value(self)",
-              "start_line": 780,
-              "end_line": 781,
+              "start_line": 779,
+              "end_line": 780,
               "doc": ""
             },
             {
               "name": "setValue",
               "sig": "setValue(self, v)",
-              "start_line": 783,
-              "end_line": 785,
+              "start_line": 782,
+              "end_line": 784,
               "doc": ""
             },
             {
               "name": "setRange",
               "sig": "setRange(self, mn, mx)",
-              "start_line": 787,
-              "end_line": 788,
+              "start_line": 786,
+              "end_line": 787,
               "doc": ""
             },
             {
               "name": "setSingleStep",
               "sig": "setSingleStep(self, s)",
-              "start_line": 790,
-              "end_line": 791,
+              "start_line": 789,
+              "end_line": 790,
               "doc": ""
             },
             {
               "name": "setDecimals",
               "sig": "setDecimals(self, prec)",
-              "start_line": 793,
-              "end_line": 794,
+              "start_line": 792,
+              "end_line": 793,
               "doc": ""
             },
             {
               "name": "decimals",
               "sig": "decimals(self)",
-              "start_line": 796,
-              "end_line": 797,
+              "start_line": 795,
+              "end_line": 796,
               "doc": ""
             },
             {
               "name": "setSuffix",
               "sig": "setSuffix(self, s)",
-              "start_line": 799,
-              "end_line": 800,
+              "start_line": 798,
+              "end_line": 799,
               "doc": ""
             },
             {
               "name": "setToolTip",
               "sig": "setToolTip(self, tip)",
-              "start_line": 802,
-              "end_line": 803,
+              "start_line": 801,
+              "end_line": 802,
               "doc": ""
             },
             {
               "name": "toolTip",
               "sig": "toolTip(self)",
-              "start_line": 805,
-              "end_line": 806,
+              "start_line": 804,
+              "end_line": 805,
               "doc": ""
             },
             {
               "name": "setEnabled",
               "sig": "setEnabled(self, val)",
-              "start_line": 808,
-              "end_line": 809,
+              "start_line": 807,
+              "end_line": 808,
               "doc": ""
             },
             {
               "name": "isEnabled",
               "sig": "isEnabled(self)",
-              "start_line": 811,
-              "end_line": 812,
+              "start_line": 810,
+              "end_line": 811,
               "doc": ""
             },
             {
               "name": "setStyleSheet",
               "sig": "setStyleSheet(self, val)",
-              "start_line": 814,
-              "end_line": 815,
+              "start_line": 813,
+              "end_line": 814,
               "doc": ""
             }
           ]
@@ -19629,85 +19629,85 @@
         {
           "name": "DummyQSpinBox",
           "bases": [],
-          "start_line": 818,
-          "end_line": 853,
+          "start_line": 817,
+          "end_line": 852,
           "doc": "",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, *args, **kwargs)",
-              "start_line": 819,
-              "end_line": 822,
+              "start_line": 818,
+              "end_line": 821,
               "doc": ""
             },
             {
               "name": "value",
               "sig": "value(self)",
-              "start_line": 824,
-              "end_line": 825,
+              "start_line": 823,
+              "end_line": 824,
               "doc": ""
             },
             {
               "name": "setValue",
               "sig": "setValue(self, v)",
-              "start_line": 827,
-              "end_line": 829,
+              "start_line": 826,
+              "end_line": 828,
               "doc": ""
             },
             {
               "name": "setRange",
               "sig": "setRange(self, mn, mx)",
-              "start_line": 831,
-              "end_line": 832,
+              "start_line": 830,
+              "end_line": 831,
               "doc": ""
             },
             {
               "name": "setSingleStep",
               "sig": "setSingleStep(self, s)",
-              "start_line": 834,
-              "end_line": 835,
+              "start_line": 833,
+              "end_line": 834,
               "doc": ""
             },
             {
               "name": "setSuffix",
               "sig": "setSuffix(self, s)",
-              "start_line": 837,
-              "end_line": 838,
+              "start_line": 836,
+              "end_line": 837,
               "doc": ""
             },
             {
               "name": "setToolTip",
               "sig": "setToolTip(self, tip)",
-              "start_line": 840,
-              "end_line": 841,
+              "start_line": 839,
+              "end_line": 840,
               "doc": ""
             },
             {
               "name": "toolTip",
               "sig": "toolTip(self)",
-              "start_line": 843,
-              "end_line": 844,
+              "start_line": 842,
+              "end_line": 843,
               "doc": ""
             },
             {
               "name": "setEnabled",
               "sig": "setEnabled(self, val)",
-              "start_line": 846,
-              "end_line": 847,
+              "start_line": 845,
+              "end_line": 846,
               "doc": ""
             },
             {
               "name": "isEnabled",
               "sig": "isEnabled(self)",
-              "start_line": 849,
-              "end_line": 850,
+              "start_line": 848,
+              "end_line": 849,
               "doc": ""
             },
             {
               "name": "setStyleSheet",
               "sig": "setStyleSheet(self, val)",
-              "start_line": 852,
-              "end_line": 853,
+              "start_line": 851,
+              "end_line": 852,
               "doc": ""
             }
           ]
@@ -19717,29 +19717,29 @@
           "bases": [
             "DynamicMock"
           ],
-          "start_line": 856,
-          "end_line": 876,
+          "start_line": 855,
+          "end_line": 875,
           "doc": "",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, *args, **kwargs)",
-              "start_line": 857,
-              "end_line": 859,
+              "start_line": 856,
+              "end_line": 858,
               "doc": ""
             },
             {
               "name": "addRow",
               "sig": "addRow(self, label_or_widget, field)",
-              "start_line": 861,
-              "end_line": 870,
+              "start_line": 860,
+              "end_line": 869,
               "doc": ""
             },
             {
               "name": "labelForField",
               "sig": "labelForField(self, field)",
-              "start_line": 872,
-              "end_line": 876,
+              "start_line": 871,
+              "end_line": 875,
               "doc": ""
             }
           ]
@@ -19749,8 +19749,8 @@
         {
           "name": "_ensure_pyside6_fallback",
           "sig": "_ensure_pyside6_fallback(force)",
-          "start_line": 879,
-          "end_line": 941,
+          "start_line": 878,
+          "end_line": 940,
           "doc": "Ensures PySide6 modules are importable, installing the zero-dependency mock shim if unavailable."
         }
       ]
@@ -21365,7 +21365,7 @@
     },
     "scripts/static_wiring_audits.py": {
       "path": "scripts/static_wiring_audits.py",
-      "lines": 799,
+      "lines": 859,
       "summary": "scripts/static_wiring_audits.py - High-signal AST static wiring audits for Tier 1 pre-flight checks.",
       "exports": null,
       "classes": [],
@@ -21423,36 +21423,43 @@
           "name": "check_static_reliability_invariants",
           "sig": "check_static_reliability_invariants(root_dir)",
           "start_line": 342,
-          "end_line": 484,
+          "end_line": 489,
           "doc": "Deterministic checks for recurring reliability regressions:"
         },
         {
           "name": "check_class_self_getattr_contracts",
           "sig": "check_class_self_getattr_contracts(root_dir)",
-          "start_line": 487,
-          "end_line": 595,
+          "start_line": 492,
+          "end_line": 600,
           "doc": "Flag `getattr(self, '_attr', ...)` on concrete non-mixin classes when `_attr` is never assigned."
         },
         {
           "name": "check_dialog_qthread_teardown",
           "sig": "check_dialog_qthread_teardown(root_dir)",
-          "start_line": 598,
-          "end_line": 700,
+          "start_line": 603,
+          "end_line": 705,
           "doc": "Verify every QDialog that owns QThread worker attributes cleans up all of them across close/reject/accept."
         },
         {
           "name": "check_menu_button_double_arrows",
           "sig": "check_menu_button_double_arrows(root_dir)",
-          "start_line": 703,
-          "end_line": 735,
+          "start_line": 708,
+          "end_line": 740,
           "doc": "Flag widgets that attach a QMenu via setMenu() while also embedding a literal dropdown arrow glyph (\u25be/\u25bc/\u2304) in setText()."
         },
         {
           "name": "check_qthread_signal_shadow_and_gui_gil",
           "sig": "check_qthread_signal_shadow_and_gui_gil(root_dir)",
-          "start_line": 738,
-          "end_line": 796,
+          "start_line": 743,
+          "end_line": 801,
           "doc": "Flag QThread subclasses that shadow QThread.finished with `finished = Signal(...)`,"
+        },
+        {
+          "name": "check_function_scope_undefined_names",
+          "sig": "check_function_scope_undefined_names(root_dir)",
+          "start_line": 804,
+          "end_line": 856,
+          "doc": "Use Python's stdlib symtable to detect undefined names inside functions/methods"
         }
       ]
     },
@@ -27093,7 +27100,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 950,
-      "summary": "Radio & TV Segmenter v3.12.78-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.79-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -28036,7 +28043,7 @@
     },
     "ui_menus.py": {
       "path": "ui_menus.py",
-      "lines": 1432,
+      "lines": 1430,
       "summary": "Main application menu bar and action assembly for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -28069,7 +28076,7 @@
           "name": "UiMenusMixin",
           "bases": [],
           "start_line": 79,
-          "end_line": 1431,
+          "end_line": 1429,
           "doc": "Mixin providing menu construction, action shortcut wiring, and menu synchronization.",
           "methods": [
             {
@@ -28195,63 +28202,63 @@
               "name": "build_menus",
               "sig": "build_menus(self)",
               "start_line": 358,
-              "end_line": 1184,
+              "end_line": 1182,
               "doc": "Construct the main application menu bar and associated keyboard shortcuts."
             },
             {
               "name": "apply_user_shortcuts",
               "sig": "apply_user_shortcuts(self)",
-              "start_line": 1186,
-              "end_line": 1191,
+              "start_line": 1184,
+              "end_line": 1189,
               "doc": "Rebind all menu actions and application shortcuts according to user preferences."
             },
             {
               "name": "_refresh_recent_projects_menu",
               "sig": "_refresh_recent_projects_menu(self)",
-              "start_line": 1193,
-              "end_line": 1221,
+              "start_line": 1191,
+              "end_line": 1219,
               "doc": "Update recent projects submenu items based on user settings store."
             },
             {
               "name": "_check_external_dependencies",
               "sig": "_check_external_dependencies(self)",
-              "start_line": 1223,
-              "end_line": 1237,
+              "start_line": 1221,
+              "end_line": 1235,
               "doc": "Check bundled media tools and record actionable diagnostics."
             },
             {
               "name": "_remember_directory",
               "sig": "_remember_directory(self, path)",
-              "start_line": 1239,
-              "end_line": 1249,
+              "start_line": 1237,
+              "end_line": 1247,
               "doc": "Persist directory of chosen file to improve user file dialog experience."
             },
             {
               "name": "update_processing_menu_status",
               "sig": "update_processing_menu_status(self)",
-              "start_line": 1252,
-              "end_line": 1268,
+              "start_line": 1250,
+              "end_line": 1266,
               "doc": "Update label annotations on Tools actions reflecting pipeline stage completion."
             },
             {
               "name": "refresh_plugin_menus",
               "sig": "refresh_plugin_menus(self)",
-              "start_line": 1271,
-              "end_line": 1391,
+              "start_line": 1269,
+              "end_line": 1389,
               "doc": "Dynamically populate plugin export actions, tools menu actions, and core UI controls."
             },
             {
               "name": "trigger_smart_copy",
               "sig": "trigger_smart_copy(self)",
-              "start_line": 1393,
-              "end_line": 1413,
+              "start_line": 1391,
+              "end_line": 1411,
               "doc": "Smart copy routing: active text cursor selection -> focused widget -> highlighted story transcript."
             },
             {
               "name": "trigger_deselect_all",
               "sig": "trigger_deselect_all(self)",
-              "start_line": 1415,
-              "end_line": 1431,
+              "start_line": 1413,
+              "end_line": 1429,
               "doc": "Clear all active selections across stories, timeline range, and transcript."
             }
           ]

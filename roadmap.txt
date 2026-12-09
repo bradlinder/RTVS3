@@ -38,11 +38,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.12.77-beta — Audible Live Fade Previews in Standard View & Story Builder (`playback_controller.py`, `RadioTVSegmenter.py`, `preferences_tabs_media.py`, `assembly/model.py`, `assembly/preview_renderer.py`, `assembly/streaming_player.py`, `assembly/canvas_widget.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.77-beta]
-   [x] 1.1 Enabled Standard View real-time fade auditioning by default for any story with explicit fades, and added per-clip `Fade In`, `Fade Out`, and `Fade Curve` controls to Story Builder with real-time chunk-aware PCM envelope auditioning and FFmpeg `afade` export/flatten parity (Completed in v3.12.77-beta).
+1. Immediate Predecessor Release: v3.12.78-beta — `Open as Standard Project...` File Menu Access & Distinct Default Filename (`ui_menus.py`, `assembly/export_dialog.py`) [x] [COMPLETED in v3.12.78-beta]
+   [x] 1.1 Added **Open as Standard Project...** to the **File** menu in Story Builder mode, and ensured flattening always suggests a distinct `<base>_standard.rtvs` filename (auto-incrementing if needed) so it never collides with the open Story Builder `.rtvs` file (Completed in v3.12.78-beta).
 
-2. Active Release: v3.12.78-beta — `Open as Standard Project...` File Menu Access & Distinct Default Filename (`ui_menus.py`, `assembly/export_dialog.py`) [x] [COMPLETED in v3.12.78-beta]
-   [x] 2.1 Added **Open as Standard Project...** to the **File** menu in Story Builder mode, and ensured flattening always suggests a distinct `<base>_standard.rtvs` filename (auto-incrementing if needed) so it never collides with the open Story Builder `.rtvs` file (Completed in v3.12.78-beta).
+2. Active Release: v3.12.79-beta — `format_time` Import Fix & Function-Scope `NameError` Guardrail (`project_lifecycle.py`, `scripts/static_wiring_audits.py`) [x] [COMPLETED in v3.12.79-beta]
+   [x] 2.1 Imported `format_time` in `project_lifecycle.py` so `load_project_file()` updates `time_label` cleanly, and promoted `check_function_scope_undefined_names()` (`symtable` AST gate #13) into `check_static_reliability_invariants()` (Completed in v3.12.79-beta).
 
 3. Planned Performance & Async Milestones: WordPress Async UI/Uploads & Multi-Hour Audio Streaming [-] [IN-PROGRESS]
    [x] 3.1 WordPress Async UI & Upload Refactor (`plugins/wordpress/wp_tab_widget.py`, `plugins/wordpress/wp_publish_dialog.py`, `plugins/wordpress/client.py`, `plugins/wordpress/export_destination.py`, `plugins/wordpress/wp_workers.py`) [COMPLETED in v3.12.67-beta]:

@@ -746,7 +746,6 @@ class DummyQComboBox(DynamicMock):
             if str(t) == str(text):
                 return idx
         return -1
-        self.currentIndexChanged.emit(index)
 
     def currentText(self) -> str:
         idx = self.currentIndex()

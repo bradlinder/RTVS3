@@ -479,6 +479,11 @@ def check_static_reliability_invariants(root_dir: Path) -> Tuple[bool, str]:
         if "--stream-json" not in diag_block and "test_runner.main(" not in diag_block:
             violations.append("RadioTVSegmenter.py: frozen --run-diagnostics dispatch must support --stream-json")
 
+    # 13. Function-scope undefined-name check (catches local NameErrors in non-wildcard-import modules)
+    fn_undef_ok, fn_undef_msg = check_function_scope_undefined_names(root_dir)
+    if not fn_undef_ok:
+        violations.append(fn_undef_msg)
+
     if violations:
         return False, "; ".join(violations[:12])
     return True, f"Verified {len(trees)} modules (imports, Qt APIs, shortcut IDs, trim metadata, packaging parity, MainWindow/self getattr contracts, QDialog teardown, menu-arrow, subprocess, QThread & frozen-CLI guards)"
@@ -794,6 +799,61 @@ def check_qthread_signal_shadow_and_gui_gil(root_dir: Path) -> Tuple[bool, str]:
     if violations:
         return False, "; ".join(violations[:12])
     return True, "Verified 0 QThread.finished signal shadows, 0 unretained detached workers, and 0 GUI-module GIL traps"
+
+
+def check_function_scope_undefined_names(root_dir: Path) -> Tuple[bool, str]:
+    """Use Python's stdlib symtable to detect undefined names inside functions/methods
+    for all production modules that do not use wildcard (`from ... import *`) imports."""
+    import builtins as _builtins
+    import symtable as _symtable
+
+    trees = _parse_prod_trees(root_dir)
+    bi = set(dir(_builtins)) | {
+        "__file__", "__name__", "__doc__", "__package__", "__spec__", "__builtins__", "__all__", "__annotations__",
+    }
+    violations: List[str] = []
+
+    for rel, tree in trees.items():
+        has_star_import = any(
+            isinstance(n, ast.ImportFrom) and any(a.name == "*" for a in n.names)
+            for n in ast.walk(tree)
+        )
+        if has_star_import:
+            continue
+        rel_str = rel.as_posix() if hasattr(rel, "as_posix") else str(rel)
+        full_p = root_dir / rel
+        try:
+            src = full_p.read_text(encoding="utf-8")
+            st = _symtable.symtable(src, rel_str, "exec")
+        except Exception:
+            continue
+        mod_defs = {
+            s.get_name() for s in st.get_symbols()
+            if s.is_assigned() or s.is_imported() or s.is_namespace()
+        }
+
+        def _walk(tbl):
+            for sym in tbl.get_symbols():
+                name = sym.get_name()
+                if (
+                    sym.is_referenced()
+                    and not sym.is_local()
+                    and not sym.is_free()
+                    and not sym.is_parameter()
+                    and not sym.is_imported()
+                    and not sym.is_assigned()
+                ):
+                    if name not in mod_defs and name not in bi:
+                        violations.append(f"{rel_str} ({tbl.get_name()}): undefined name '{name}'")
+            for ch in tbl.get_children():
+                _walk(ch)
+
+        for ch in st.get_children():
+            _walk(ch)
+
+    if violations:
+        return False, "; ".join(violations[:15])
+    return True, "Verified 0 function-scope undefined names across non-wildcard modules"
 
 
 

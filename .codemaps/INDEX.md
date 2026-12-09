@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-08 21:44:03 | Total Files: 254
+> Generated: 2026-12-08 21:49:12 | Total Files: 254
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 790 | Radio & TV Segmenter — v3.12.78-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 790 | Radio & TV Segmenter — v3.12.79-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -164,11 +164,11 @@
 | `processing.py` | 1318 | Radio & TV Segmenter v3.3.29 — processing responsibilities. | `RuntimeSetupWorker`, `ProcessingMixin` |
 | `project_data_purge_dialog.py` | 169 | Modal dialog allowing users to selectively clear/purge pr... | `ProjectDataPurgeDialog` |
 | `project_export.py` | 487 | Radio & TV Story Segmenter — Unified Project & Media Expo... | `ProjectExportMixin` |
-| `project_lifecycle.py` | 1649 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
+| `project_lifecycle.py` | 1650 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
 | `project_serialization.py` | 126 | Radio & TV Segmenter — Project file serialization and saf... | `sanitize_project_data_for_storage()`, `serialize_rtvs_project()`, `deserialize_rtvs_project()`, `read_rtvs_project_file()` *(+1 more)* |
 | `project_state_mixin.py` | 374 | Radio & TV Story Segmenter — Project State, Undo/Redo & P... | `ProjectStateMixin` |
 | `prs_shared.py` | 1538 |  | `ProjectMetadataDict`, `ResizableTextEdit`, `CollapsibleSection`, `ExportDialog` *(+9 more)* |
-| `qt_compat.py` | 962 | Radio & TV Segmenter — Headless Qt / PySide6 Compatibilit... | `MockClassMeta`, `DynamicMock`, `MockModule`, `_DummyQtMeta` *(+23 more)* |
+| `qt_compat.py` | 961 | Radio & TV Segmenter — Headless Qt / PySide6 Compatibilit... | `MockClassMeta`, `DynamicMock`, `MockModule`, `_DummyQtMeta` *(+23 more)* |
 | `radio_tv_story_segmenter_worker.py` | 226 | Radio & TV Story Segmenter — AI Background Subprocess Wor... | `main()` |
 | `reaper_bridge.py` | 1035 | reaper_bridge.py — REAPER DAW Companion Bridge & Inter-Pr... | `get_reaper_ipc_paths()`, `reaper_color_from_hex()`, `get_reaper_clip_notes_and_markers()`, `build_reaper_cue_payload()` *(+11 more)* |
 | `reaper_launcher.py` | 614 | Radio & TV Story Segmenter — One-Click "Open in REAPER" E... | `format_rtvs_clip_id_tag()`, `extract_rtvs_clip_id_from_notes()`, `is_valid_reaper_executable()`, `get_default_reaper_candidate_paths()` *(+7 more)* |
@@ -184,7 +184,7 @@
 | `scripts/layout_audit.py` | 562 | Responsive Layout, DPI Scaling & Text-Clipping Audit Engi... | `check_responsive_layout_static()`, `check_live_responsive_layout_e2e()`, `main()` |
 | `scripts/log_summary.py` | 150 | log_summary.py — Compact Error & Exception Extraction Engine | `is_project_frame()`, `extract_log_summary()`, `main()` |
 | `scripts/modular_audit.py` | 771 | scripts/modular_audit.py — AST Decomposition Suggester & ... | `ModuleStructure`, `DecompositionPlan`, `scan_repository()`, `print_audit_report()` *(+4 more)* |
-| `scripts/static_wiring_audits.py` | 799 | scripts/static_wiring_audits.py - High-signal AST static ... | `check_qsettings_key_parity()`, `check_worker_and_dialog_call_signatures()`, `check_mainwindow_getattr_contracts()`, `check_static_reliability_invariants()` *(+4 more)* |
+| `scripts/static_wiring_audits.py` | 859 | scripts/static_wiring_audits.py - High-signal AST static ... | `check_qsettings_key_parity()`, `check_worker_and_dialog_call_signatures()`, `check_mainwindow_getattr_contracts()`, `check_static_reliability_invariants()` *(+5 more)* |
 | `scripts/sync_embedded_guides.py` | 102 | Synchronize embedded_guides.py from docs/guides/*.md (Eng... | `build_embedded_guides_source()`, `main()` |
 | `sentence_boundaries.py` | 140 | Context-aware sentence-boundary and abbreviation detectio... | `is_ambiguous_abbreviation()`, `is_non_terminal_abbreviation()`, `is_sentence_end()` |
 | `shortcuts/__init__.py` | 26 | shortcuts package — Modular Keyboard Shortcuts Management... | - |
@@ -233,7 +233,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 950 | Radio & TV Segmenter v3.12.78-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 950 | Radio & TV Segmenter v3.12.79-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -241,7 +241,7 @@
 | `ui_dialog_launchers.py` | 418 | Dialog launchers and external modal helpers for Radio & T... | `UiDialogLaunchersMixin` |
 | `ui_i18n.py` | 526 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
 | `ui_layout.py` | 1241 | Radio & TV Segmenter — UI Layout & Menu Construction Mixin. | `UiLayoutMixin` |
-| `ui_menus.py` | 1432 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
+| `ui_menus.py` | 1430 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
 | `ui_responsive.py` | 135 | Responsive Qt layout utilities (FlowLayout & narrow-windo... | `FlowLayout` |
 | `ui_window_helpers.py` | 232 | ui_window_helpers.py — Reusable Qt UI cursor and screen-s... | `clear_adaptive_cursor_cache()`, `get_adaptive_ibeam_cursor()`, `compute_inner_geometry_for_outer_rect()`, `measure_window_frame_margins()` *(+1 more)* |
 | `updater.py` | 80 | Update manager and GitHub release installer facade for Ra... | - |
@@ -265,7 +265,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (790 lines)
-*Radio & TV Segmenter — v3.12.78-beta*
+*Radio & TV Segmenter — v3.12.79-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 167–645):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L185-L398]
@@ -3116,38 +3116,38 @@
   - `resolve_project_media(self, project_file, audio_reference, audio_file_abs)` [L205-L263] — *Resolves portable or absolute project media reference with security extension validation.*
   - `closeEvent(self, event)` [L265-L487] — *MainWindow close event handling shutdown, worker cancellation, and QSettings sync.*
 
-### `project_lifecycle.py` (1649 lines)
+### `project_lifecycle.py` (1650 lines)
 *Radio & TV Story Segmenter — Project Lifecycle & Persistence Management.*
 - **Public Exports (`__all__`)**: ProjectLifecycleMixin, ProjectDataPurgeDialog
-- **class `ProjectLifecycleMixin`** (lines 64–1645):
+- **class `ProjectLifecycleMixin`** (lines 65–1646):
   *Provides project lifecycle and persistence methods for MainWindow.*
-  - `close_project(self, prompt, confirm_if_open)` [L67-L246]
-  - `new_project(self)` [L248-L250]
-  - `new_story_builder_project(self, prompt)` [L252-L291] — *Close any open project (prompting to save/close) and enter Story Builder mode.*
-  - `edit_full_transcript_in_story_builder(self, prompt, open_in_new_window, preserve_non_speech)` [L293-L522] — *Send the active standard project's complete transcript into Story Builder split by speaker turns.*
-  - `on_assembly_project_loaded(self, project_path)` [L524-L534] — *Bind a loaded AssemblyProject into the Story Builder workspace and show it.*
-  - `_on_story_builder_modified(self, reason)` [L536-L549] — *Sync duration and dirty/autosave state when the Story Builder workspace changes.*
-  - `open_source_at_timestamp(self, target_path, start_seconds)` [L551-L557] — *Open a clip's source project or audio file in a new window at the given timestamp.*
-  - `open_story_builder_side_by_side(self)` [L559-L585] — *Snap current window to the left half of its screen and open Story Builder on the right.*
-  - `load_story_builder_handoff(self, handoff_path)` [L587-L648] — *Load an unsaved Story Builder project handed off from another window via a temp JSON file.*
-  - `open_new_window(self, story_builder, open_file, seek_seconds, window_geometry, story_builder_handoff)` [L650-L684] — *Launch a new independent application window in a separate process.*
-  - `project_audio_reference(self)` [L686-L694]
-  - `project_data(self)` [L696-L749]
-  - `_write_project_file(self, file_path)` [L751-L834] — *Writes project state dictionary directly to disk.*
-  - `prepare_export_directories(self, target_base_dir, default_name, prompt_user)` [L836-L897] — *Resolves project export subfolders (Transcripts, Media).*
-  - `get_default_save_directory(self)` [L899-L912] — *Returns target base directory based on preferences and loaded media.*
-  - `validate_project_data(self, data)` [L914-L977] — *Return a list of structural project-data problems before saving.*
-  - `save_project_as(self)` [L979-L1041]
-  - `schedule_project_save(self, delay_ms)` [L1043-L1063] — *Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects.*
-  - `_run_debounced_save(self)` [L1065-L1071]
-  - `cancel_pending_project_save(self)` [L1073-L1078] — *Cancel any queued debounced save timer without writing to disk.*
-  - `flush_pending_project_save(self)` [L1080-L1089] — *Immediately execute any pending debounced project save.*
-  - `save_project(self, force, *, prompt_ingest)` [L1091-L1245]
-  - `open_backup_restore_dialog(self)` [L1247-L1254] — *Opens the unified Backup & Restore Center dialog.*
-  - `load_project_file(self, filename, prompt, preserve_media, preloaded_data)` [L1256-L1484]
-  - `load_project(self, filename)` [L1486-L1500]
-  - `open_purge_project_data_dialog(self)` [L1502-L1514] — *Open the modal dialog allowing users to selectively wipe project data.*
-  - `purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)` [L1516-L1645] — *Selectively wipe project components while preserving user undo history.*
+  - `close_project(self, prompt, confirm_if_open)` [L68-L247]
+  - `new_project(self)` [L249-L251]
+  - `new_story_builder_project(self, prompt)` [L253-L292] — *Close any open project (prompting to save/close) and enter Story Builder mode.*
+  - `edit_full_transcript_in_story_builder(self, prompt, open_in_new_window, preserve_non_speech)` [L294-L523] — *Send the active standard project's complete transcript into Story Builder split by speaker turns.*
+  - `on_assembly_project_loaded(self, project_path)` [L525-L535] — *Bind a loaded AssemblyProject into the Story Builder workspace and show it.*
+  - `_on_story_builder_modified(self, reason)` [L537-L550] — *Sync duration and dirty/autosave state when the Story Builder workspace changes.*
+  - `open_source_at_timestamp(self, target_path, start_seconds)` [L552-L558] — *Open a clip's source project or audio file in a new window at the given timestamp.*
+  - `open_story_builder_side_by_side(self)` [L560-L586] — *Snap current window to the left half of its screen and open Story Builder on the right.*
+  - `load_story_builder_handoff(self, handoff_path)` [L588-L649] — *Load an unsaved Story Builder project handed off from another window via a temp JSON file.*
+  - `open_new_window(self, story_builder, open_file, seek_seconds, window_geometry, story_builder_handoff)` [L651-L685] — *Launch a new independent application window in a separate process.*
+  - `project_audio_reference(self)` [L687-L695]
+  - `project_data(self)` [L697-L750]
+  - `_write_project_file(self, file_path)` [L752-L835] — *Writes project state dictionary directly to disk.*
+  - `prepare_export_directories(self, target_base_dir, default_name, prompt_user)` [L837-L898] — *Resolves project export subfolders (Transcripts, Media).*
+  - `get_default_save_directory(self)` [L900-L913] — *Returns target base directory based on preferences and loaded media.*
+  - `validate_project_data(self, data)` [L915-L978] — *Return a list of structural project-data problems before saving.*
+  - `save_project_as(self)` [L980-L1042]
+  - `schedule_project_save(self, delay_ms)` [L1044-L1064] — *Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects.*
+  - `_run_debounced_save(self)` [L1066-L1072]
+  - `cancel_pending_project_save(self)` [L1074-L1079] — *Cancel any queued debounced save timer without writing to disk.*
+  - `flush_pending_project_save(self)` [L1081-L1090] — *Immediately execute any pending debounced project save.*
+  - `save_project(self, force, *, prompt_ingest)` [L1092-L1246]
+  - `open_backup_restore_dialog(self)` [L1248-L1255] — *Opens the unified Backup & Restore Center dialog.*
+  - `load_project_file(self, filename, prompt, preserve_media, preloaded_data)` [L1257-L1485]
+  - `load_project(self, filename)` [L1487-L1501]
+  - `open_purge_project_data_dialog(self)` [L1503-L1515] — *Open the modal dialog allowing users to selectively wipe project data.*
+  - `purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)` [L1517-L1646] — *Selectively wipe project components while preserving user undo history.*
 
 ### `project_serialization.py` (126 lines)
 *Radio & TV Segmenter — Project file serialization and safe decompression.*
@@ -3251,7 +3251,7 @@
   - `read_document_text(path)` [L1331-L1427]
   - `__getattr__(name)` [L1514-L1531] — *Lazy resolver for extracted UI and worker components to eliminate circular import chains.*
 
-### `qt_compat.py` (962 lines)
+### `qt_compat.py` (961 lines)
 *Radio & TV Segmenter — Headless Qt / PySide6 Compatibility Engine.*
 - **Public Exports (`__all__`)**: MockModule, DummyQt, DummyQSettings, DummyQMessageBox, DummyQApplication, DummyQTimer, DummyQHeaderView, DummyQAbstractItemView, DummyQLineEdit, DummyQLabel, DummyQListWidgetItem, DummyQListWidget, DummyQTextEdit, DummyQComboBox, DummyQDoubleSpinBox, DummyQSpinBox, _ensure_pyside6_fallback
 - **class `MockClassMeta(type)`** (lines 17–23):
@@ -3419,7 +3419,7 @@
   - `connect(self, callback)` [L687-L689]
   - `disconnect(self, callback)` [L691-L695]
   - `emit(self, *args, **kwargs)` [L697-L702]
-- **class `DummyQComboBox(DynamicMock)`** (lines 705–770):
+- **class `DummyQComboBox(DynamicMock)`** (lines 705–769):
   - `__init__(self, *args, **kwargs)` [L706-L710]
   - `addItem(self, text, userData)` [L712-L713]
   - `addItems(self, texts)` [L715-L717]
@@ -3429,45 +3429,45 @@
   - `currentIndex(self)` [L732-L733]
   - `setCurrentIndex(self, index)` [L735-L736]
   - `findData(self, data, role)` [L738-L742]
-  - `findText(self, text)` [L744-L749]
-  - `currentText(self)` [L751-L753]
-  - `currentData(self, role)` [L755-L757]
-  - `clear(self)` [L759-L761]
-  - `setEnabled(self, val)` [L763-L764]
-  - `isEnabled(self)` [L766-L767]
-  - `setStyleSheet(self, val)` [L769-L770]
-- **class `DummyQDoubleSpinBox`** (lines 773–815):
-  - `__init__(self, *args, **kwargs)` [L774-L778]
-  - `value(self)` [L780-L781]
-  - `setValue(self, v)` [L783-L785]
-  - `setRange(self, mn, mx)` [L787-L788]
-  - `setSingleStep(self, s)` [L790-L791]
-  - `setDecimals(self, prec)` [L793-L794]
-  - `decimals(self)` [L796-L797]
-  - `setSuffix(self, s)` [L799-L800]
-  - `setToolTip(self, tip)` [L802-L803]
-  - `toolTip(self)` [L805-L806]
-  - `setEnabled(self, val)` [L808-L809]
-  - `isEnabled(self)` [L811-L812]
-  - `setStyleSheet(self, val)` [L814-L815]
-- **class `DummyQSpinBox`** (lines 818–853):
-  - `__init__(self, *args, **kwargs)` [L819-L822]
-  - `value(self)` [L824-L825]
-  - `setValue(self, v)` [L827-L829]
-  - `setRange(self, mn, mx)` [L831-L832]
-  - `setSingleStep(self, s)` [L834-L835]
-  - `setSuffix(self, s)` [L837-L838]
-  - `setToolTip(self, tip)` [L840-L841]
-  - `toolTip(self)` [L843-L844]
-  - `setEnabled(self, val)` [L846-L847]
-  - `isEnabled(self)` [L849-L850]
-  - `setStyleSheet(self, val)` [L852-L853]
-- **class `DummyQFormLayout(DynamicMock)`** (lines 856–876):
-  - `__init__(self, *args, **kwargs)` [L857-L859]
-  - `addRow(self, label_or_widget, field)` [L861-L870]
-  - `labelForField(self, field)` [L872-L876]
+  - `findText(self, text)` [L744-L748]
+  - `currentText(self)` [L750-L752]
+  - `currentData(self, role)` [L754-L756]
+  - `clear(self)` [L758-L760]
+  - `setEnabled(self, val)` [L762-L763]
+  - `isEnabled(self)` [L765-L766]
+  - `setStyleSheet(self, val)` [L768-L769]
+- **class `DummyQDoubleSpinBox`** (lines 772–814):
+  - `__init__(self, *args, **kwargs)` [L773-L777]
+  - `value(self)` [L779-L780]
+  - `setValue(self, v)` [L782-L784]
+  - `setRange(self, mn, mx)` [L786-L787]
+  - `setSingleStep(self, s)` [L789-L790]
+  - `setDecimals(self, prec)` [L792-L793]
+  - `decimals(self)` [L795-L796]
+  - `setSuffix(self, s)` [L798-L799]
+  - `setToolTip(self, tip)` [L801-L802]
+  - `toolTip(self)` [L804-L805]
+  - `setEnabled(self, val)` [L807-L808]
+  - `isEnabled(self)` [L810-L811]
+  - `setStyleSheet(self, val)` [L813-L814]
+- **class `DummyQSpinBox`** (lines 817–852):
+  - `__init__(self, *args, **kwargs)` [L818-L821]
+  - `value(self)` [L823-L824]
+  - `setValue(self, v)` [L826-L828]
+  - `setRange(self, mn, mx)` [L830-L831]
+  - `setSingleStep(self, s)` [L833-L834]
+  - `setSuffix(self, s)` [L836-L837]
+  - `setToolTip(self, tip)` [L839-L840]
+  - `toolTip(self)` [L842-L843]
+  - `setEnabled(self, val)` [L845-L846]
+  - `isEnabled(self)` [L848-L849]
+  - `setStyleSheet(self, val)` [L851-L852]
+- **class `DummyQFormLayout(DynamicMock)`** (lines 855–875):
+  - `__init__(self, *args, **kwargs)` [L856-L858]
+  - `addRow(self, label_or_widget, field)` [L860-L869]
+  - `labelForField(self, field)` [L871-L875]
 - **Functions**:
-  - `_ensure_pyside6_fallback(force)` [L879-L941] — *Ensures PySide6 modules are importable, installing the zero-dependency mock shim if unavailable.*
+  - `_ensure_pyside6_fallback(force)` [L878-L940] — *Ensures PySide6 modules are importable, installing the zero-dependency mock shim if unavailable.*
 
 ### `radio_tv_story_segmenter_worker.py` (226 lines)
 *Radio & TV Story Segmenter — AI Background Subprocess Worker Facade.*
@@ -3737,7 +3737,7 @@
   - `print_srp_report(results, strict)` [L611-L655] — *Prints a structured terminal report for Single Responsibility & Domain Separation.*
   - `main()` [L658-L767]
 
-### `scripts/static_wiring_audits.py` (799 lines)
+### `scripts/static_wiring_audits.py` (859 lines)
 *scripts/static_wiring_audits.py - High-signal AST static wiring audits for Tier 1 pre-flight checks.*
 - **Functions**:
   - `_iter_prod_files(root_dir)` [L32-L56] — *Return all production Python source files (excluding tests, scripts, caches, builds).*
@@ -3747,11 +3747,12 @@
   - `check_worker_and_dialog_call_signatures(root_dir)` [L152-L229] — *Verify every QThread/Worker/QDialog/QMainWindow instantiation matches its __init__ signature.*
   - `_is_mainwin_expr(node)` [L256-L266]
   - `check_mainwindow_getattr_contracts(root_dir)` [L269-L322] — *Flag `getattr(main_win, '<literal>', ...)` calls referencing attributes never defined on MainWindow/mixins.*
-  - `check_static_reliability_invariants(root_dir)` [L342-L484] — *Deterministic checks for recurring reliability regressions:*
-  - `check_class_self_getattr_contracts(root_dir)` [L487-L595] — *Flag `getattr(self, '_attr', ...)` on concrete non-mixin classes when `_attr` is never assigned.*
-  - `check_dialog_qthread_teardown(root_dir)` [L598-L700] — *Verify every QDialog that owns QThread worker attributes cleans up all of them across close/reject/accept.*
-  - `check_menu_button_double_arrows(root_dir)` [L703-L735] — *Flag widgets that attach a QMenu via setMenu() while also embedding a literal dropdown arrow glyph (▾/▼/⌄) in setText().*
-  - `check_qthread_signal_shadow_and_gui_gil(root_dir)` [L738-L796] — *Flag QThread subclasses that shadow QThread.finished with `finished = Signal(...)`,*
+  - `check_static_reliability_invariants(root_dir)` [L342-L489] — *Deterministic checks for recurring reliability regressions:*
+  - `check_class_self_getattr_contracts(root_dir)` [L492-L600] — *Flag `getattr(self, '_attr', ...)` on concrete non-mixin classes when `_attr` is never assigned.*
+  - `check_dialog_qthread_teardown(root_dir)` [L603-L705] — *Verify every QDialog that owns QThread worker attributes cleans up all of them across close/reject/accept.*
+  - `check_menu_button_double_arrows(root_dir)` [L708-L740] — *Flag widgets that attach a QMenu via setMenu() while also embedding a literal dropdown arrow glyph (▾/▼/⌄) in setText().*
+  - `check_qthread_signal_shadow_and_gui_gil(root_dir)` [L743-L801] — *Flag QThread subclasses that shadow QThread.finished with `finished = Signal(...)`,*
+  - `check_function_scope_undefined_names(root_dir)` [L804-L856] — *Use Python's stdlib symtable to detect undefined names inside functions/methods*
 
 ### `scripts/sync_embedded_guides.py` (102 lines)
 *Synchronize embedded_guides.py from docs/guides/*.md (English) and docs/guides/es/*.md (Spanish).*
@@ -4682,7 +4683,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (950 lines)
-*Radio & TV Segmenter v3.12.78-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.79-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–949):
   - `render_transcript(self)` [L64-L493]
@@ -4833,13 +4834,13 @@
   - `setup_plugin_story_extensions(self)` [L1205-L1227] — *Populate plugin-provided widgets in the story panel.*
   - `notify_story_selection_to_plugins(self, selected_story)` [L1229-L1237] — *Notify all enabled plugins when the active story selection changes.*
 
-### `ui_menus.py` (1432 lines)
+### `ui_menus.py` (1430 lines)
 *Main application menu bar and action assembly for Radio & TV Story Segmenter.*
 - **class `PersistentMenu(QMenu)`** (lines 51–74):
   *A QMenu subclass that stays open when checkable toggle options are activated,*
   - `addMenu(self, *args, **kwargs)` [L55-L60]
   - `mouseReleaseEvent(self, event)` [L62-L74]
-- **class `UiMenusMixin`** (lines 79–1431):
+- **class `UiMenusMixin`** (lines 79–1429):
   *Mixin providing menu construction, action shortcut wiring, and menu synchronization.*
   - `_is_assembly_mode(self)` [L82-L86]
   - `_sync_undo_redo_actions(self)` [L88-L119]
@@ -4858,15 +4859,15 @@
   - `_trigger_replace(self)` [L335-L336]
   - `_trigger_find_next(self)` [L338-L346]
   - `_trigger_find_prev(self)` [L348-L356]
-  - `build_menus(self)` [L358-L1184] — *Construct the main application menu bar and associated keyboard shortcuts.*
-  - `apply_user_shortcuts(self)` [L1186-L1191] — *Rebind all menu actions and application shortcuts according to user preferences.*
-  - `_refresh_recent_projects_menu(self)` [L1193-L1221] — *Update recent projects submenu items based on user settings store.*
-  - `_check_external_dependencies(self)` [L1223-L1237] — *Check bundled media tools and record actionable diagnostics.*
-  - `_remember_directory(self, path)` [L1239-L1249] — *Persist directory of chosen file to improve user file dialog experience.*
-  - `update_processing_menu_status(self)` [L1252-L1268] — *Update label annotations on Tools actions reflecting pipeline stage completion.*
-  - `refresh_plugin_menus(self)` [L1271-L1391] — *Dynamically populate plugin export actions, tools menu actions, and core UI controls.*
-  - `trigger_smart_copy(self)` [L1393-L1413] — *Smart copy routing: active text cursor selection -> focused widget -> highlighted story transcript.*
-  - `trigger_deselect_all(self)` [L1415-L1431] — *Clear all active selections across stories, timeline range, and transcript.*
+  - `build_menus(self)` [L358-L1182] — *Construct the main application menu bar and associated keyboard shortcuts.*
+  - `apply_user_shortcuts(self)` [L1184-L1189] — *Rebind all menu actions and application shortcuts according to user preferences.*
+  - `_refresh_recent_projects_menu(self)` [L1191-L1219] — *Update recent projects submenu items based on user settings store.*
+  - `_check_external_dependencies(self)` [L1221-L1235] — *Check bundled media tools and record actionable diagnostics.*
+  - `_remember_directory(self, path)` [L1237-L1247] — *Persist directory of chosen file to improve user file dialog experience.*
+  - `update_processing_menu_status(self)` [L1250-L1266] — *Update label annotations on Tools actions reflecting pipeline stage completion.*
+  - `refresh_plugin_menus(self)` [L1269-L1389] — *Dynamically populate plugin export actions, tools menu actions, and core UI controls.*
+  - `trigger_smart_copy(self)` [L1391-L1411] — *Smart copy routing: active text cursor selection -> focused widget -> highlighted story transcript.*
+  - `trigger_deselect_all(self)` [L1413-L1429] — *Clear all active selections across stories, timeline range, and transcript.*
 
 ### `ui_responsive.py` (135 lines)
 *Responsive Qt layout utilities (FlowLayout & narrow-window breakpoint helpers).*

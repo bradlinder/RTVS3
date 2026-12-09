@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.12.79-beta
+- **Fixed — Missing `format_time` Import in `load_project_file()` (`project_lifecycle.py`)**: Imported `format_time` from `prs_shared` so restoring `time_label` on project load succeeds instead of silently swallowing a `NameError`.
+- **Dev — Function-Scope `NameError` Static Guardrail (`scripts/static_wiring_audits.py`)**: Added `check_function_scope_undefined_names()` (Gate #13 in `check_static_reliability_invariants()`) using Python's stdlib `symtable` to automatically catch undefined variables inside functions/methods across all non-wildcard production modules before commit.
+
 ## v3.12.78-beta
 - **Improved — `Open as Standard Project...` Menu Access & Distinct Default Filename (`ui_menus.py`, `assembly/export_dialog.py`)**:
   - Added **Open as Standard Project...** to the **File** menu (right below **Export & Publish...**) whenever Story Builder mode is active.
