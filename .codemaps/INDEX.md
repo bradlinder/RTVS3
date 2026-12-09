@@ -1,24 +1,24 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-08 22:30:08 | Total Files: 254
+> Generated: 2026-12-08 22:41:45 | Total Files: 254
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 790 | Radio & TV Segmenter — v3.12.81-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 790 | Radio & TV Segmenter — v3.12.82-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
 | `assembly/background_worker.py` | 317 | assembly/background_worker.py — Background QThread Worker... | `StoryBuilderExportWorker`, `ClipWaveformPeaksWorker`, `ClipAuditionRenderWorker`, `LoudnessProbeWorker` *(+1 more)* |
-| `assembly/canvas_widget.py` | 3888 | assembly/canvas_widget.py — Single-Document Word-Processo... | `StoryBuilderWorkspace`, `format_broadcast_runtime()` |
+| `assembly/canvas_widget.py` | 3893 | assembly/canvas_widget.py — Single-Document Word-Processo... | `StoryBuilderWorkspace`, `format_broadcast_runtime()` |
 | `assembly/clipboard.py` | 650 | assembly/clipboard.py — Dual-Format OS Clipboard & Smart ... | `build_clip_from_transcript_selection()`, `extract_clips_from_main_window()`, `extract_clip_from_main_window()`, `extract_full_transcript_clips()` *(+6 more)* |
 | `assembly/cut_pause_ops.py` | 422 | assembly/cut_pause_ops.py — Headless Soft-Cut & Long-Paus... | `count_soft_cuts()`, `capture_hidden_soft_cut_anchors()`, `reinterleave_hidden_soft_cuts()`, `soft_cut_clip_by_id()` *(+9 more)* |
 | `assembly/export_dialog.py` | 365 | assembly/export_dialog.py — Story Builder Export Dialog. | `StoryBuilderExportDialog` |
 | `assembly/exporter.py` | 766 | assembly/exporter.py — Headless Story Builder Multi-Track... | `build_rough_cut_ffmpeg_command()`, `export_assembly_rough_cut_audio()`, `export_assembly_reaper_rpp()`, `export_assembly_edl()` *(+4 more)* |
 | `assembly/model.py` | 722 | assembly/model.py — Headless Story Builder / Assembly Pro... | `AssemblyClip`, `AssemblySourceRef`, `AssemblyProject`, `story_builder_title_tag()` *(+4 more)* |
-| `assembly/peak_slicer.py` | 191 | assembly/peak_slicer.py — Headless Source-File Waveform P... | `SourcePeakCache`, `slice_assembly_peaks_from_sources()` |
+| `assembly/peak_slicer.py` | 215 | assembly/peak_slicer.py — Headless Source-File Waveform P... | `SourcePeakCache`, `slice_assembly_peaks_from_sources()` |
 | `assembly/preferences.py` | 312 | assembly/preferences.py — Headless Story Builder Preferen... | `sanitize_filename_suffix()`, `apply_story_builder_filename_suffix()`, `parse_silence_duration_input()`, `load_story_builder_prefs()` *(+5 more)* |
 | `assembly/preview_renderer.py` | 701 | assembly/preview_renderer.py — Background FFmpeg Stitched... | `AssemblyPreviewSession`, `AssemblyPreviewRenderWorker`, `recommended_preview_peak_bins()`, `resolve_playable_preview_segments()` *(+4 more)* |
 | `assembly/reaper_sync.py` | 868 | assembly/reaper_sync.py — Headless Scoped Editorial Round... | `DivergenceWarning`, `EditorialReconcileResult`, `get_reaper_editorial_push_paths()`, `get_reaper_editorial_pull_paths()` *(+9 more)* |
@@ -29,13 +29,13 @@
 | `assembly/source_bin.py` | 288 | assembly/source_bin.py — Headless Source Bin .rtvs Projec... | `extract_transcript_snippet()`, `build_source_ref_from_rtvs()`, `extract_marked_clips_from_source()`, `extract_full_transcript_clips_from_source()` |
 | `assembly/speaker_relabel.py` | 295 | assembly/speaker_relabel.py — Speaker Picker & Source-Awa... | `StoryBuilderSpeakerScopeDialog`, `SpeakerNamePickerDialog`, `apply_speaker_relabel()`, `prompt_relabel_story_speaker()` |
 | `assembly/standard_flatten.py` | 329 | assembly/standard_flatten.py — Headless Story Builder → S... | `build_standard_project_from_assembly()`, `flatten_assembly_to_standard_project()` |
-| `assembly/streaming_player.py` | 899 | assembly/streaming_player.py — On-Demand Streaming PCM Pl... | `StreamingTimelineBuffer`, `StoryBuilderStreamPlayer`, `build_atempo_filter_chain()`, `synthesize_silence_pcm16()` *(+4 more)* |
+| `assembly/streaming_player.py` | 908 | assembly/streaming_player.py — On-Demand Streaming PCM Pl... | `StreamingTimelineBuffer`, `StoryBuilderStreamPlayer`, `build_atempo_filter_chain()`, `synthesize_silence_pcm16()` *(+4 more)* |
 | `assembly/trim_dialog.py` | 424 | assembly/trim_dialog.py — Visual Mini-Waveform Trimmer Di... | `_TrimWaveformCanvas`, `ClipTrimDialog` |
 | `assembly/trim_engine.py` | 970 | assembly/trim_engine.py — Headless Word-Level Trimming, C... | `ensure_clip_words()`, `trim_or_split_clip_by_word_indices()`, `split_clip_at_word_index()`, `reconcile_runs_to_clips()` *(+8 more)* |
 | `assembly/undo_stack.py` | 88 | assembly/undo_stack.py — Dedicated Snapshot-Based Undo/Re... | `StoryBuilderClipsCommand`, `compress_clips_snapshot()`, `decompress_clips_snapshot()`, `serialize_clips_snapshot()` *(+1 more)* |
 | `audio_normalization.py` | 500 | Radio & TV Story Segmenter — Audio Loudness Probing & Nor... | `LoudnessReport`, `parse_ebur128_summary()`, `probe_media_duration_seconds()`, `probe_media_loudness()` *(+2 more)* |
 | `audio_normalization_worker.py` | 89 | Background QThread worker for non-blocking EBU R128 loudn... | `AudioLoudnessProbeWorker` |
-| `background_workers.py` | 949 | Radio & TV Story Segmenter — Background Worker Threads & ... | `StoryAutoDetectWorker`, `WaveformWorker`, `get_waveform_peak_cache_path()`, `read_waveform_peak_cache()` *(+2 more)* |
+| `background_workers.py` | 950 | Radio & TV Story Segmenter — Background Worker Threads & ... | `StoryAutoDetectWorker`, `WaveformWorker`, `get_waveform_peak_cache_path()`, `read_waveform_peak_cache()` *(+2 more)* |
 | `backup_manager.py` | 675 | Unified State Serialization & Local Backup & Restore Engine. | `compute_data_checksum()`, `serialize_preferences()`, `serialize_keyboard_shortcuts()`, `serialize_glossary()` *(+7 more)* |
 | `batch_dialog.py` | 877 | Radio & TV Story Segmenter — Batch Processing Dialog & Dr... | `BatchFileListWidget`, `BatchProcessingDialog`, `is_supported_batch_media()`, `collect_batch_media_paths()` *(+1 more)* |
 | `benchmark.py` | 248 | Radio & TV Story Segmenter — Performance & Speed Benchmar... | `run_stream_json_benchmark()`, `run_cli_benchmark()`, `main()` |
@@ -62,7 +62,7 @@
 | `diagnostic_wordpress_tests.py` | 109 | Diagnostic tests for WordPress PublishPress Author mappin... | `DiagnosticWordPressTestsMixin` |
 | `diagnostics/__init__.py` | 28 | Modular diagnostic test mixin components for the RTVS Tes... | - |
 | `diagnostics/assembly_model_clipboard_tests.py` | 1533 | Diagnostic tests for Milestone 4.1: Story Builder Model, ... | `_MockMimeData`, `_MockClipboard`, `_StubStatusBar`, `DiagnosticAssemblyModelClipboardTestsMixin` |
-| `diagnostics/audit_coverage_tests.py` | 1081 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
+| `diagnostics/audit_coverage_tests.py` | 1103 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
 | `diagnostics/batch_export_tests.py` | 558 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
 | `diagnostics/cloud_storage_tests.py` | 736 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
 | `diagnostics/desktop_runtime_tests.py` | 443 | Desktop-runtime diagnostic tests requiring real PySide6, ... | `DiagnosticDesktopRuntimeTestsMixin` |
@@ -233,7 +233,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 950 | Radio & TV Segmenter v3.12.81-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 950 | Radio & TV Segmenter v3.12.82-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -254,7 +254,7 @@
 | `utils/time_format.py` | 19 | Time formatting and parsing utilities. | - |
 | `voice_profile_dialog.py` | 1022 | voice_profile_dialog.py — Dialog for finding and reassign... | `VoiceProfileMatchDialog` |
 | `voice_profile_ops_mixin.py` | 802 | Radio & TV Story Segmenter — Voice Profile Matching & Emb... | `VoiceProfileOpsMixin` |
-| `waveform_envelope.py` | 55 | Waveform envelope data structures, downsampling pyramids,... | `WaveformEnvelope`, `build_waveform_pyramid()` |
+| `waveform_envelope.py` | 61 | Waveform envelope data structures, downsampling pyramids,... | `WaveformEnvelope`, `build_waveform_pyramid()` |
 | `worker_asr_engines.py` | 1010 | worker_asr_engines.py - Faster-Whisper, CTranslate2 & She... | `set_emit_callback()`, `get_optimal_transcription_threads()`, `get_app_data_dir_pure()`, `get_models_storage_dir_pure()` *(+4 more)* |
 | `worker_clustering.py` | 457 | worker_clustering.py - Acoustic clustering, VAD pause bri... | `normalize_audio_for_diarization()`, `configure_optimal_pytorch_threads()`, `fast_cluster_ahc()`, `apply_clustering_patches()` *(+2 more)* |
 | `worker_diarization_clustering.py` | 662 | worker_diarization_clustering.py - Speaker Clustering, Ce... | `consolidate_speaker_clusters()`, `merge_adjacent_diarization_segments()`, `smooth_short_speaker_islands()`, `prepare_transcript_speech_segments()` *(+4 more)* |
@@ -265,7 +265,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (790 lines)
-*Radio & TV Segmenter — v3.12.81-beta*
+*Radio & TV Segmenter — v3.12.82-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 167–645):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L185-L398]
@@ -335,9 +335,9 @@
   - `cancel(self)` [L298-L299]
   - `run(self)` [L301-L317]
 
-### `assembly/canvas_widget.py` (3888 lines)
+### `assembly/canvas_widget.py` (3893 lines)
 *assembly/canvas_widget.py — Single-Document Word-Processor Story Builder Workspace.*
-- **class `StoryBuilderWorkspace(QWidget)`** (lines 153–3888):
+- **class `StoryBuilderWorkspace(QWidget)`** (lines 153–3893):
   *Single-document Word-processor Story Builder workspace inside MainWindow.*
   - `__init__(self, parent)` [L160-L233]
   - `_build_ui(self)` [L238-L754]
@@ -468,32 +468,32 @@
   - `_delete_comment_by_panel_index(self, item_idx)` [L3176-L3197]
   - `_build_colored_timeline_stories(self, clips, offsets)` [L3199-L3230]
   - `_open_story_builder_preferences(self)` [L3232-L3235]
-  - `_apply_optimistic_timeline_update(self, new_clips, *, removed_range, zeroed_range, inserted_silence, edge_edit, zero_extend)` [L3237-L3350] — *Immediately update timeline blocks and splice local waveform peaks so edits feel instant.*
-  - `_on_cut_selection_btn_clicked(self)` [L3352-L3358]
-  - `_on_waveform_cut_selection(self, sel_start, sel_end)` [L3360-L3368]
-  - `_on_timeline_story_double_clicked(self, story_idx)` [L3370-L3379]
-  - `_cancel_edge_peaks_worker(self)` [L3381-L3392]
-  - `_on_edge_peaks_ready(self, token, peaks)` [L3394-L3413]
-  - `_on_timeline_edge_drag_started(self, clip_idx, edge_side)` [L3415-L3490]
-  - `_on_timeline_edge_trimmed(self, clip_idx, edge_side, delta_sec)` [L3492-L3550]
-  - `play_active_clip(self)` [L3552-L3568]
-  - `play_around_edit(self, anchor_sec)` [L3570-L3599] — *Audition ~1.75s before and after the current edit boundary or playhead (`Shift+Space`).*
-  - `open_trim_dialog(self)` [L3601-L3631]
-  - `_on_preview_render_finished(self, token, wav_path, offsets, peaks)` [L3633-L3725]
-  - `_on_preview_media_status_changed(self, status)` [L3727-L3745]
-  - `_on_preview_render_failed(self, token, error_msg)` [L3747-L3751]
-  - `toggle_preview_playback(self)` [L3753-L3783]
-  - `pause_preview_playback(self)` [L3785-L3790]
-  - `seek_preview_relative(self, delta_sec)` [L3792-L3801]
-  - `stop_preview_playback(self)` [L3803-L3805]
-  - `_on_stream_fallback_requested(self, reason)` [L3807-L3812]
-  - `_on_stream_state_changed(self, is_playing)` [L3814-L3818]
-  - `_on_stream_duration_changed(self, duration_ms)` [L3820-L3827]
-  - `_on_stream_position_changed(self, position_ms)` [L3829-L3832]
-  - `_on_preview_state_changed(self, state)` [L3834-L3842]
-  - `_on_preview_duration_changed(self, duration_ms)` [L3844-L3851]
-  - `_on_preview_position_changed(self, position_ms)` [L3853-L3863]
-  - `_sync_ui_to_playback_position(self, position_ms, duration_ms)` [L3865-L3888]
+  - `_apply_optimistic_timeline_update(self, new_clips, *, removed_range, zeroed_range, inserted_silence, edge_edit, zero_extend)` [L3237-L3355] — *Immediately update timeline blocks and splice local waveform peaks so edits feel instant.*
+  - `_on_cut_selection_btn_clicked(self)` [L3357-L3363]
+  - `_on_waveform_cut_selection(self, sel_start, sel_end)` [L3365-L3373]
+  - `_on_timeline_story_double_clicked(self, story_idx)` [L3375-L3384]
+  - `_cancel_edge_peaks_worker(self)` [L3386-L3397]
+  - `_on_edge_peaks_ready(self, token, peaks)` [L3399-L3418]
+  - `_on_timeline_edge_drag_started(self, clip_idx, edge_side)` [L3420-L3495]
+  - `_on_timeline_edge_trimmed(self, clip_idx, edge_side, delta_sec)` [L3497-L3555]
+  - `play_active_clip(self)` [L3557-L3573]
+  - `play_around_edit(self, anchor_sec)` [L3575-L3604] — *Audition ~1.75s before and after the current edit boundary or playhead (`Shift+Space`).*
+  - `open_trim_dialog(self)` [L3606-L3636]
+  - `_on_preview_render_finished(self, token, wav_path, offsets, peaks)` [L3638-L3730]
+  - `_on_preview_media_status_changed(self, status)` [L3732-L3750]
+  - `_on_preview_render_failed(self, token, error_msg)` [L3752-L3756]
+  - `toggle_preview_playback(self)` [L3758-L3788]
+  - `pause_preview_playback(self)` [L3790-L3795]
+  - `seek_preview_relative(self, delta_sec)` [L3797-L3806]
+  - `stop_preview_playback(self)` [L3808-L3810]
+  - `_on_stream_fallback_requested(self, reason)` [L3812-L3817]
+  - `_on_stream_state_changed(self, is_playing)` [L3819-L3823]
+  - `_on_stream_duration_changed(self, duration_ms)` [L3825-L3832]
+  - `_on_stream_position_changed(self, position_ms)` [L3834-L3837]
+  - `_on_preview_state_changed(self, state)` [L3839-L3847]
+  - `_on_preview_duration_changed(self, duration_ms)` [L3849-L3856]
+  - `_on_preview_position_changed(self, position_ms)` [L3858-L3868]
+  - `_sync_ui_to_playback_position(self, position_ms, duration_ms)` [L3870-L3893]
 - **Functions**:
   - `format_broadcast_runtime(seconds)` [L142-L150] — *Format duration in seconds as MM:SS.d or HH:MM:SS.d.*
 
@@ -615,18 +615,18 @@
   - `_sanitize_words(words)` [L161-L185] — *Normalize word-level timing entries for reliable serialization and trimming.*
   - `validate_assembly_payload(payload)` [L684-L722] — *Validate an `"assembly"` dictionary inside an `.rtvs` project before save/load.*
 
-### `assembly/peak_slicer.py` (191 lines)
+### `assembly/peak_slicer.py` (215 lines)
 *assembly/peak_slicer.py — Headless Source-File Waveform Peak Slicer for Story Builder.*
 - **Public Exports (`__all__`)**: SourcePeakCache, slice_assembly_peaks_from_sources
-- **class `SourcePeakCache`** (lines 44–112):
+- **class `SourcePeakCache`** (lines 46–114):
   *Bounded in-memory LRU cache of source-file `.peaks` envelopes.*
-  - `__init__(self, max_entries, reader)` [L47-L54]
-  - `_load_from_disk(self, audio_path, project_path)` [L56-L85]
-  - `get(self, audio_path, project_path)` [L87-L109]
-  - `clear(self)` [L111-L112]
+  - `__init__(self, max_entries, reader)` [L49-L56]
+  - `_load_from_disk(self, audio_path, project_path)` [L58-L87]
+  - `get(self, audio_path, project_path)` [L89-L111]
+  - `clear(self)` [L113-L114]
 - **Functions**:
-  - `_resample_peaks(peaks, target_bins)` [L21-L41] — *Downsample or upsample a peak sequence into `target_bins` via max-pooling / nearest-neighbor.*
-  - `slice_assembly_peaks_from_sources(clips, *, base_dir, peak_cache, target_bins, precomputed_segments, precomputed_offsets)` [L115-L185] — *Build Story Builder timeline peaks directly by slicing cached source `.peaks` envelopes.*
+  - `_resample_peaks(peaks, target_bins)` [L23-L43] — *Downsample or upsample a peak sequence into `target_bins` via max-pooling / nearest-neighbor.*
+  - `slice_assembly_peaks_from_sources(clips, *, base_dir, peak_cache, target_bins, precomputed_segments, precomputed_offsets)` [L117-L209] — *Build Story Builder timeline peaks directly by slicing cached source `.peaks` envelopes.*
 
 ### `assembly/preferences.py` (312 lines)
 *assembly/preferences.py — Headless Story Builder Preferences Store & Defaults.*
@@ -869,49 +869,49 @@
   - `build_standard_project_from_assembly(project, rendered_audio_path, output_project_path, *, base_dir, include_narration_silence)` [L85-L262] — *Build a valid Standard `.rtvs` project dict aligned to `rendered_audio_path`.*
   - `flatten_assembly_to_standard_project(project, output_project_path, *, audio_format, base_dir, ffmpeg_exe, normalize_loudness, target_lufs, embed_chapters, include_narration_silence, timeout, cancel_check)` [L265-L323] — *Render stitched master audio and write a matching Standard `.rtvs` project atomically.*
 
-### `assembly/streaming_player.py` (899 lines)
+### `assembly/streaming_player.py` (908 lines)
 *assembly/streaming_player.py — On-Demand Streaming PCM Playback Engine for Story Builder.*
 - **Public Exports (`__all__`)**: DEFAULT_EDIT_AUDITION_PREROLL_SEC, DEFAULT_EDIT_AUDITION_POSTROLL_SEC, build_atempo_filter_chain, synthesize_silence_pcm16, apply_boundary_fades_pcm16, compute_play_around_edit_window, decode_window_slice_pcm16, StreamingTimelineBuffer, StoryBuilderStreamPlayer
-- **class `StreamingTimelineBuffer(QIODevice)`** (lines 347–608):
+- **class `StreamingTimelineBuffer(QIODevice)`** (lines 356–617):
   *Thread-safe pull-mode `QIODevice` streaming on-demand decoded Story Builder PCM.*
-  - `__init__(self, segments, offsets, *, start_sec, stop_at_sec, speed, fade_ms, ffmpeg_exe, session, sample_rate, channels, room_tone_pcm, per_file_gain_db, parent)` [L350-L392]
-  - `isSequential(self)` [L394-L395]
-  - `bytesAvailable(self)` [L397-L399]
-  - `is_drained(self)` [L401-L403]
-  - `padded_seconds(self)` [L405-L408] — *Total seconds of startup/underrun silence padding emitted to QAudioSink.*
-  - `start_prefetch(self)` [L410-L417]
-  - `cancel(self, *, close_device)` [L419-L436]
-  - `_push_pcm(self, data)` [L438-L447]
-  - `_prefetch_loop(self)` [L449-L572]
-  - `readData(self, maxlen)` [L574-L608]
-- **class `StoryBuilderStreamPlayer(QObject)`** (lines 628–886):
+  - `__init__(self, segments, offsets, *, start_sec, stop_at_sec, speed, fade_ms, ffmpeg_exe, session, sample_rate, channels, room_tone_pcm, per_file_gain_db, parent)` [L359-L401]
+  - `isSequential(self)` [L403-L404]
+  - `bytesAvailable(self)` [L406-L408]
+  - `is_drained(self)` [L410-L412]
+  - `padded_seconds(self)` [L414-L417] — *Total seconds of startup/underrun silence padding emitted to QAudioSink.*
+  - `start_prefetch(self)` [L419-L426]
+  - `cancel(self, *, close_device)` [L428-L445]
+  - `_push_pcm(self, data)` [L447-L456]
+  - `_prefetch_loop(self)` [L458-L581]
+  - `readData(self, maxlen)` [L583-L617]
+- **class `StoryBuilderStreamPlayer(QObject)`** (lines 637–895):
   *Streaming PCM playback coordinator for Story Builder with automatic fallback.*
-  - `__init__(self, parent)` [L636-L659]
-  - `_probe_audio_sink_support()` [L662-L677]
-  - `is_available(self)` [L679-L680]
-  - `is_playing(self)` [L682-L683]
-  - `duration(self)` [L685-L686]
-  - `position(self)` [L688-L689]
-  - `playbackRate(self)` [L691-L692]
-  - `set_audio_polish(self, *, room_tone_pcm, per_file_gain_db)` [L694-L704] — *Update live room-tone fill PCM and per-source LUFS gain map (takes effect immediately).*
-  - `set_timeline(self, segments, offsets, *, session, fade_ms, ffmpeg_exe)` [L706-L735]
-  - `setPlaybackRate(self, rate)` [L737-L746]
-  - `setPosition(self, pos_ms)` [L748-L754]
-  - `play(self, start_sec, stop_at_sec)` [L756-L816]
-  - `pause(self)` [L818-L823]
-  - `stop(self)` [L825-L829]
-  - `_update_position_from_sink(self)` [L831-L841]
-  - `_on_tick(self)` [L843-L859]
-  - `_teardown_sink(self, *, emit_state)` [L861-L883]
-  - `cleanup(self)` [L885-L886]
+  - `__init__(self, parent)` [L645-L668]
+  - `_probe_audio_sink_support()` [L671-L686]
+  - `is_available(self)` [L688-L689]
+  - `is_playing(self)` [L691-L692]
+  - `duration(self)` [L694-L695]
+  - `position(self)` [L697-L698]
+  - `playbackRate(self)` [L700-L701]
+  - `set_audio_polish(self, *, room_tone_pcm, per_file_gain_db)` [L703-L713] — *Update live room-tone fill PCM and per-source LUFS gain map (takes effect immediately).*
+  - `set_timeline(self, segments, offsets, *, session, fade_ms, ffmpeg_exe)` [L715-L744]
+  - `setPlaybackRate(self, rate)` [L746-L755]
+  - `setPosition(self, pos_ms)` [L757-L763]
+  - `play(self, start_sec, stop_at_sec)` [L765-L825]
+  - `pause(self)` [L827-L832]
+  - `stop(self)` [L834-L838]
+  - `_update_position_from_sink(self)` [L840-L850]
+  - `_on_tick(self)` [L852-L868]
+  - `_teardown_sink(self, *, emit_state)` [L870-L892]
+  - `cleanup(self)` [L894-L895]
 - **Functions**:
   - `build_atempo_filter_chain(speed)` [L49-L72] — *Return an FFmpeg `atempo` filter chain for `speed` (empty string if ~1.0x).*
   - `synthesize_silence_pcm16(duration_sec, *, sample_rate, channels)` [L75-L88] — *Generate exact frame-aligned 16-bit PCM silence bytes for `duration_sec`.*
   - `apply_boundary_fades_pcm16(pcm, *, sample_rate, channels, fade_in_ms, fade_out_ms)` [L91-L148] — *Apply smooth in-memory leading/trailing micro-fades to s16le PCM bytes.*
   - `apply_clip_fade_envelope_pcm16(pcm, *, chunk_start_sec, chunk_end_sec, seg_dur, fade_in_sec, fade_out_sec, fade_curve, sample_rate, channels)` [L151-L217] — *Apply an arbitrary-length per-clip fade-in/fade-out envelope across a streaming PCM chunk.*
   - `compute_play_around_edit_window(anchor_sec, total_duration, *, preroll_sec, postroll_sec)` [L220-L239] — *Compute `[start_sec, end_sec]` audition bounds centered around an edit boundary or cursor.*
-  - `decode_window_slice_pcm16(segment, slice_offset_in_seg, slice_duration, *, ffmpeg_exe, sample_rate, channels, speed, fade_in_ms, fade_out_ms, room_tone_pcm, gain_db, on_proc_created)` [L242-L341] — *Decode only `[seg.start + slice_offset, seg.start + slice_offset + slice_duration]` into s16le PCM.*
-  - `_is_audio_sink_error(err)` [L614-L625] — *Return True only when a QAudioSink/QtAudio error enum represents an actual error.*
+  - `decode_window_slice_pcm16(segment, slice_offset_in_seg, slice_duration, *, ffmpeg_exe, sample_rate, channels, speed, fade_in_ms, fade_out_ms, room_tone_pcm, gain_db, on_proc_created)` [L242-L350] — *Decode only `[seg.start + slice_offset, seg.start + slice_offset + slice_duration]` into s16le PCM.*
+  - `_is_audio_sink_error(err)` [L623-L634] — *Return True only when a QAudioSink/QtAudio error enum represents an actual error.*
 
 ### `assembly/trim_dialog.py` (424 lines)
 *assembly/trim_dialog.py — Visual Mini-Waveform Trimmer Dialog for Story Builder.*
@@ -1006,7 +1006,7 @@
   - `cancel(self)` [L67-L69] — *Request worker cancellation.*
   - `run(self)` [L71-L86] — *Execute non-blocking probe in background.*
 
-### `background_workers.py` (949 lines)
+### `background_workers.py` (950 lines)
 *Radio & TV Story Segmenter — Background Worker Threads & Waveform Cache Helpers.*
 - **class `StoryAutoDetectWorker(QObject)`** (lines 94–468):
   - `__init__(self, audio_file, silence_threshold, lead_in_padding, audio_duration, transcript_segments, whisper_model, detection_mode, min_story_duration, **kwargs)` [L105-L129]
@@ -1014,10 +1014,10 @@
   - `_emit_progress(self, message, percent)` [L134-L148]
   - `_is_real_speech(self, text)` [L150-L156]
   - `run(self)` [L158-L468]
-- **class `WaveformWorker(QObject)`** (lines 713–916):
+- **class `WaveformWorker(QObject)`** (lines 713–917):
   - `__init__(self, audio_file, points_per_second, project_file)` [L718-L726]
   - `cancel(self)` [L728-L737] — *Thread-safe cancellation request; also stops the FFmpeg child process.*
-  - `run(self)` [L739-L916] — *Build a compact peak envelope without loading the whole recording into RAM.*
+  - `run(self)` [L739-L917] — *Build a compact peak envelope without loading the whole recording into RAM.*
 - **Functions**:
   - `get_waveform_peak_cache_path(audio_file, project_file)` [L492-L552] — *Return local project or appdata path for waveform peak binary cache file.*
   - `read_waveform_peak_cache(audio_file, points_per_second, project_file)` [L557-L636] — *Read cached waveform peak envelope from binary cache.*
@@ -1401,7 +1401,7 @@
   *Validates Milestone 4.1 headless model, clipboard, and .rtvs serialization.*
   - `_test_story_builder_model_dual_format_clipboard_and_rtvs_serialization(self, item)` [L56-L1533]
 
-### `diagnostics/audit_coverage_tests.py` (1081 lines)
+### `diagnostics/audit_coverage_tests.py` (1103 lines)
 *Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.*
 - **class `_InMemorySettingsStore`** (lines 12–38):
   *Minimal QSettings-compatible in-memory store for headless Preferences reset verification.*
@@ -1410,12 +1410,12 @@
   - `setValue(self, key, val)` [L31-L32]
   - `contains(self, key)` [L34-L35]
   - `remove(self, key)` [L37-L38]
-- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–1076):
+- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–1098):
   *Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.*
   - `_test_preferences_reset_and_static_wiring_contracts(self, item)` [L44-L116] — *Verify Tier 1 QSettings/worker static audits and PreferencesResetMixin scoped category resets.*
   - `_test_ai_benchmark_engine_and_hardware_estimation_models(self, item)` [L118-L164] — *Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models.*
   - `_test_worker_constructors_and_dialog_launcher_contracts(self, item)` [L166-L247] — *Verify previously-untested QThread worker constructors and dialog launcher module imports cleanly.*
-  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L1076] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
+  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L1098] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
 
 ### `diagnostics/batch_export_tests.py` (558 lines)
 *Batch processing, drag-and-drop ingestion, PDF, and DAW export structure tests.*
@@ -4684,7 +4684,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (950 lines)
-*Radio & TV Segmenter v3.12.81-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.82-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–949):
   - `render_transcript(self)` [L64-L493]
@@ -5072,13 +5072,13 @@
   - `assign_saved_voice_profile_to_speaker(self, seg_idx, raw_speaker, profile_id)` [L732-L781] — *Assign a saved station voice profile to a speaker and optionally strengthen the profile.*
   - `open_manage_voice_profiles_dialog(self)` [L783-L802]
 
-### `waveform_envelope.py` (55 lines)
+### `waveform_envelope.py` (61 lines)
 *Waveform envelope data structures, downsampling pyramids, and cache helpers.*
-- **class `WaveformEnvelope(list)`** (lines 14–19):
+- **class `WaveformEnvelope(list)`** (lines 14–25):
   *Subclass of list holding waveform peaks and precomputed multi-resolution pyramid levels.*
-  - `__init__(self, iterable, levels)` [L17-L19]
+  - `__init__(self, iterable, levels, points_per_second)` [L17-L25]
 - **Functions**:
-  - `build_waveform_pyramid(peaks)` [L22-L55] — *Generate a multi-resolution downsampling pyramid for peaks using vectorized operations.*
+  - `build_waveform_pyramid(peaks)` [L28-L61] — *Generate a multi-resolution downsampling pyramid for peaks using vectorized operations.*
 
 ### `worker_asr_engines.py` (1010 lines)
 *worker_asr_engines.py - Faster-Whisper, CTranslate2 & Sherpa-ONNX ASR Engines.*

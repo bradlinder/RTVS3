@@ -626,7 +626,7 @@ def read_waveform_peak_cache(audio_file, points_per_second=WAVEFORM_POINTS_PER_S
                             levels.append(sub_peaks)
                 if len(levels) <= 1:
                     levels = build_waveform_pyramid(peaks)
-                envelope = WaveformEnvelope(peaks, levels=levels)
+                envelope = WaveformEnvelope(peaks, levels=levels, points_per_second=float(pps or 0.0))
                 # If read from legacy path or version 1, migrate to project .cache/peaks/ atomically
                 if (is_legacy or version == 1) and cache_path:
                     write_waveform_peak_cache(audio_file, peaks, points_per_second=pps, project_file=project_file, levels=levels)
@@ -890,14 +890,15 @@ class WaveformWorker(QObject):
             elif samples_in_peak:
                 peaks.append(peak_value / max_possible_val)
 
+            actual_pps = WAVEFORM_ANALYSIS_RATE / float(max(1, samples_per_peak))
             levels = build_waveform_pyramid(peaks)
             if peaks:
                 try:
-                    write_waveform_peak_cache(self.audio_file, peaks, effective_pps, project_file=self.project_file, levels=levels)
+                    write_waveform_peak_cache(self.audio_file, peaks, actual_pps, project_file=self.project_file, levels=levels)
                 except Exception:
                     pass
 
-            envelope = WaveformEnvelope(peaks, levels=levels)
+            envelope = WaveformEnvelope(peaks, levels=levels, points_per_second=actual_pps)
             self.finished.emit(envelope, False)
         except Exception as exc:
             if not self._cancel_event.is_set() and not self.error_message:

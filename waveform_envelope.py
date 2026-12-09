@@ -14,9 +14,15 @@ except ImportError:
 class WaveformEnvelope(list):
     """Subclass of list holding waveform peaks and precomputed multi-resolution pyramid levels."""
 
-    def __init__(self, iterable: Optional[Sequence[float]] = None, levels: Optional[List[Any]] = None):
+    def __init__(
+        self,
+        iterable: Optional[Sequence[float]] = None,
+        levels: Optional[List[Any]] = None,
+        points_per_second: float = 0.0,
+    ):
         super().__init__(iterable or [])
         self.waveform_levels = levels or []
+        self.points_per_second = float(points_per_second or 0.0)
 
 
 def build_waveform_pyramid(peaks: Sequence[float]) -> List[Any]:

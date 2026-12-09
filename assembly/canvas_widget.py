@@ -3324,7 +3324,12 @@ class StoryBuilderWorkspace(QWidget):
         c.set_stories(self._build_colored_timeline_stories(new_clips, new_offsets))
         if prev_zoom > 1.0 and prev_vis_dur > 0.0:
             c.zoom_level = max(1.0, min(c.max_zoom, c.duration / prev_vis_dur))
-            c.scroll_offset = max(0.0, prev_scroll)
+            new_scroll = max(0.0, prev_scroll)
+            if removed_range is not None:
+                rs_s, re_s = min(removed_range), max(removed_range)
+                if new_scroll > rs_s:
+                    new_scroll = max(0.0, new_scroll - min(new_scroll - rs_s, re_s - rs_s))
+            c.scroll_offset = new_scroll
             c.clamp_scroll_offset()
             c.zoomChanged.emit()
         new_pos = prev_pos

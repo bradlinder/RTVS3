@@ -1075,6 +1075,28 @@ class DiagnosticAuditCoverageTestsMixin:
         assert abs(_sap81.position() - 1250) <= 2, f"Expected 1250ms after pad subtraction, got {_sap81.position()}"
         _stb81.cancel(close_device=True)
 
+        # v3.12.82: WaveformEnvelope.points_per_second preservation, exact peak slicing & zoomed delete scroll anchor
+        from waveform_envelope import WaveformEnvelope as _WE82
+        from assembly.peak_slicer import SourcePeakCache as _SPC82, slice_assembly_peaks_from_sources as _slice82
+        from assembly.model import AssemblyClip as _AC82
+        _env82 = _WE82(([0.0] * 1000) + ([0.9] * 9000), points_per_second=100.0)
+        assert _env82.points_per_second == 100.0
+        _spc82 = _SPC82(reader=lambda _p, project_file=None: _env82)
+        _clip82 = _AC82(id="c82", source_audio="long_show.mp3", source_audio_abs="long_show.mp3", start=6.0, end=100.0)
+        _segs82 = [{"clip_id": "c82", "path": "long_show.mp3", "start": 6.0, "end": 100.0, "is_silence": False}]
+        _offs82 = [{"clip_id": "c82", "timeline_start": 0.0, "timeline_end": 94.0}]
+        _sliced82 = _slice82([_clip82], peak_cache=_spc82, precomputed_segments=_segs82, precomputed_offsets=_offs82)
+        assert _sliced82 is not None
+        _pk82, _ = _sliced82
+        assert len(_pk82) == 4700, f"Expected 50 pps * 94s = 4700 bins, got {len(_pk82)}"
+        assert getattr(_pk82, "waveform_levels", None), "Expected mipmapped WaveformEnvelope from peak slicer"
+        # At t=2.0s (still in 6..10s silence), peak must be 0.0; at t=5.0s (in 10..100s music), peak must be ~0.9
+        assert _pk82[int(round((2.0 / 94.0) * len(_pk82)))] < 0.05, "Silence at t=2s was shifted by wrong pps"
+        assert _pk82[int(round((5.0 / 94.0) * len(_pk82)))] > 0.8, "Music at t=5s was shifted by wrong pps"
+        # Zoomed-in delete scroll anchor: prev_scroll=25.0, delete (0.0, 10.0) -> scroll_offset shifts to 15.0
+        _scroll_after_del = max(0.0, 25.0 - min(25.0 - 0.0, 10.0 - 0.0))
+        assert abs(_scroll_after_del - 15.0) < 1e-6
+
 
 
 

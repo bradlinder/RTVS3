@@ -16,6 +16,8 @@ from .preview_renderer import resolve_playable_preview_segments
 
 DEFAULT_PEAK_PPS = 200.0
 DEFAULT_TIMELINE_BINS = 2400
+DEFAULT_TIMELINE_PPS = 50.0
+MAX_TIMELINE_BINS = 120_000
 
 
 def _resample_peaks(peaks: Sequence[float], target_bins: int) -> List[float]:
@@ -117,7 +119,7 @@ def slice_assembly_peaks_from_sources(
     *,
     base_dir: Optional[Path] = None,
     peak_cache: Optional[SourcePeakCache] = None,
-    target_bins: int = DEFAULT_TIMELINE_BINS,
+    target_bins: Optional[int] = None,
     precomputed_segments: Optional[Sequence[Dict[str, Any]]] = None,
     precomputed_offsets: Optional[Sequence[Dict[str, Any]]] = None,
 ) -> Optional[Tuple[List[float], List[Dict[str, Any]]]]:
@@ -141,18 +143,26 @@ def slice_assembly_peaks_from_sources(
     cache = peak_cache or SourcePeakCache()
     clip_by_id = {c.id: c for c in clips}
     proj_path_cache: Dict[Tuple[str, str], Optional[Path]] = {}
-    bins_total = max(64, int(target_bins or DEFAULT_TIMELINE_BINS))
+    if target_bins is not None and int(target_bins) > 0:
+        bins_total = max(64, int(target_bins))
+    else:
+        bins_total = min(
+            MAX_TIMELINE_BINS,
+            max(DEFAULT_TIMELINE_BINS, int(round(total_dur * DEFAULT_TIMELINE_PPS))),
+        )
 
-    out_peaks: List[float] = []
+    out_peaks: List[float] = [0.0] * bins_total
     found_audio_peaks = False
     has_any_audio = False
 
     for seg, off in zip(segments, offsets):
-        seg_dur = max(0.01, float(off["timeline_end"]) - float(off["timeline_start"]))
-        seg_bins = max(1, int(round((seg_dur / total_dur) * bins_total)))
+        tl_s = max(0.0, float(off["timeline_start"]))
+        tl_e = max(tl_s, float(off["timeline_end"]))
+        b0 = max(0, min(bins_total, int(round((tl_s / total_dur) * bins_total))))
+        b1 = max(b0, min(bins_total, int(round((tl_e / total_dur) * bins_total))))
+        seg_bins = b1 - b0
 
         if seg.get("is_silence"):
-            out_peaks.extend([0.0] * seg_bins)
             continue
 
         has_any_audio = True
@@ -166,10 +176,13 @@ def slice_assembly_peaks_from_sources(
             src_proj = proj_path_cache[pkey]
         cached = cache.get(src_path, src_proj) if src_path else None
         if not cached:
-            out_peaks.extend([0.05] * seg_bins)
+            if seg_bins > 0:
+                out_peaks[b0:b1] = [0.05] * seg_bins
             continue
 
         found_audio_peaks = True
+        if seg_bins <= 0:
+            continue
         src_peaks, pps = cached
         n_src = len(src_peaks)
         st = max(0.0, float(seg.get("start", 0.0) or 0.0))
@@ -177,12 +190,23 @@ def slice_assembly_peaks_from_sources(
         i0 = max(0, min(n_src - 1, int(round(st * pps))))
         i1 = max(i0 + 1, min(n_src, int(round(en * pps))))
         sub = src_peaks[i0:i1]
-        out_peaks.extend(_resample_peaks(sub, seg_bins))
+        out_peaks[b0:b1] = _resample_peaks(sub, seg_bins)
 
     if has_any_audio and not found_audio_peaks:
         return None
 
-    return (_resample_peaks(out_peaks, bins_total), offsets)
+    try:
+        from waveform_envelope import WaveformEnvelope, build_waveform_pyramid
+
+        envelope: List[float] = WaveformEnvelope(
+            out_peaks,
+            levels=build_waveform_pyramid(out_peaks),
+            points_per_second=bins_total / total_dur,
+        )
+    except Exception:
+        envelope = out_peaks
+
+    return (envelope, offsets)
 
 
 __all__ = [

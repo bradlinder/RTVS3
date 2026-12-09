@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.12.82-beta
+- **Fixed — Story Builder Waveform Alignment on Long Recordings, Zoomed Delete Scroll Anchor & Exact Intro Seeking (`waveform_envelope.py`, `background_workers.py`, `assembly/peak_slicer.py`, `assembly/canvas_widget.py`, `assembly/streaming_player.py`)**:
+  - Preserved `points_per_second` on `WaveformEnvelope` (from `.peaks` cache headers in `read_waveform_peak_cache()` and from actual `WAVEFORM_ANALYSIS_RATE / samples_per_peak` in `WaveformWorker.run()`), eliminating waveform-vs-audio time drift on recordings longer than 66 minutes.
+  - Upgraded `slice_assembly_peaks_from_sources()` to scale resolution with duration (~50 bins/sec up to 120,000 bins, wrapped in a mipmapped `WaveformEnvelope`) and place each clip into its exact `[timeline_start, timeline_end]` bin range with zero cumulative rounding drift.
+  - Shifted `c.scroll_offset` left by `removed_range` in `_apply_optimistic_timeline_update()` so deleting a clip while zoomed in keeps the cut point anchored in view instead of jumping forward.
+  - Used exact post-`-i` seeking in `decode_window_slice_pcm16()` for near-start offsets (`< 15s`) and a 1.0s pre-seek margin further in so compressed VBR MP3/M4A playback aligns sample-for-sample with the waveform.
+
 ## v3.12.81-beta
 - **Fixed — Story Builder Playhead Drift, Startup Audio Lag & Offset Splits (`assembly/streaming_player.py`, `assembly/canvas_widget.py`)**:
   - Tracked startup/underrun silence pad frames (`_pad_frames_emitted` / `padded_seconds()`) in `StreamingTimelineBuffer` and subtracted them from `QAudioSink.processedUSecs()` in `_update_position_from_sink()`, keeping the timeline playhead locked 1:1 to heard audio so splits and pauses land at the exact audible position.

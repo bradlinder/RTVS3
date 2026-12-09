@@ -274,9 +274,16 @@ def decode_window_slice_pcm16(
     st = max(0.0, float(segment["start"]) + max(0.0, float(slice_offset_in_seg or 0.0)))
     layout = "mono" if ch == 1 else "stereo"
 
-    pre_seek = max(0.0, st - 0.20)
-    trim_off = st - pre_seek
-    read_dur = dur + 0.45
+    if st < 15.0:
+        # Exact decode from 0.0 for near-start offsets (e.g. intro silence trims)
+        # so compressed VBR MP3/M4A files align sample-for-sample with sequential .peaks.
+        pre_seek = 0.0
+        trim_off = st
+        read_dur = st + dur + 0.45
+    else:
+        pre_seek = max(0.0, st - 1.0)
+        trim_off = st - pre_seek
+        read_dur = trim_off + dur + 0.45
 
     atempo_str = build_atempo_filter_chain(rate)
     af_parts = [
@@ -293,8 +300,10 @@ def decode_window_slice_pcm16(
         "-hide_banner",
         "-loglevel",
         "error",
-        "-ss",
-        f"{pre_seek:.4f}",
+    ]
+    if pre_seek > 0.0:
+        cmd.extend(["-ss", f"{pre_seek:.4f}"])
+    cmd.extend([
         "-t",
         f"{read_dur:.4f}",
         "-i",
@@ -309,7 +318,7 @@ def decode_window_slice_pcm16(
         "-ac",
         str(ch),
         "pipe:1",
-    ]
+    ])
     creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if os.name == "nt" else 0
     proc = subprocess.Popen(
         cmd,
