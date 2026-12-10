@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-10 02:22:20",
+  "generated_at": "2026-12-10 12:45:25",
   "total_files": 254,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 798,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.87-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.88-beta",
       "exports": null,
       "classes": [
         {
@@ -13061,7 +13061,7 @@
     },
     "plugins/wordpress/client.py": {
       "path": "plugins/wordpress/client.py",
-      "lines": 2320,
+      "lines": 2298,
       "summary": "WordPress Plugin \u2014 Client, Credential Storage, and Upload Engine.",
       "exports": null,
       "classes": [
@@ -13199,7 +13199,7 @@
             "QDialog"
           ],
           "start_line": 1029,
-          "end_line": 1314,
+          "end_line": 1292,
           "doc": "Dialog for entering and testing WordPress site credentials.",
           "methods": [
             {
@@ -13231,45 +13231,31 @@
               "doc": ""
             },
             {
-              "name": "closeEvent",
-              "sig": "closeEvent(self, event)",
+              "name": "accept",
+              "sig": "accept(self)",
               "start_line": 1249,
               "end_line": 1251,
               "doc": ""
             },
             {
-              "name": "_cleanup_workers",
-              "sig": "_cleanup_workers(self)",
-              "start_line": 1253,
-              "end_line": 1269,
-              "doc": ""
-            },
-            {
-              "name": "accept",
-              "sig": "accept(self)",
-              "start_line": 1271,
-              "end_line": 1273,
-              "doc": ""
-            },
-            {
               "name": "reject",
               "sig": "reject(self)",
-              "start_line": 1275,
-              "end_line": 1277,
+              "start_line": 1253,
+              "end_line": 1255,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 1279,
-              "end_line": 1281,
+              "start_line": 1257,
+              "end_line": 1259,
               "doc": ""
             },
             {
               "name": "_save_settings",
               "sig": "_save_settings(self)",
-              "start_line": 1283,
-              "end_line": 1314,
+              "start_line": 1261,
+              "end_line": 1292,
               "doc": ""
             }
           ]
@@ -13279,57 +13265,57 @@
           "bases": [
             "QWidget"
           ],
-          "start_line": 1331,
-          "end_line": 1573,
+          "start_line": 1309,
+          "end_line": 1551,
           "doc": "Preferences page widget for WordPress integration inside the application Preferences dialog.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent, app)",
-              "start_line": 1334,
-              "end_line": 1338,
+              "start_line": 1312,
+              "end_line": 1316,
               "doc": ""
             },
             {
               "name": "setup_ui",
               "sig": "setup_ui(self)",
-              "start_line": 1340,
-              "end_line": 1475,
+              "start_line": 1318,
+              "end_line": 1453,
               "doc": ""
             },
             {
               "name": "_test_connection",
               "sig": "_test_connection(self)",
-              "start_line": 1477,
-              "end_line": 1503,
+              "start_line": 1455,
+              "end_line": 1481,
               "doc": ""
             },
             {
               "name": "_on_test_connection_done",
               "sig": "_on_test_connection_done(self, ok, msg)",
-              "start_line": 1505,
-              "end_line": 1516,
+              "start_line": 1483,
+              "end_line": 1494,
               "doc": ""
             },
             {
               "name": "_cleanup_workers",
               "sig": "_cleanup_workers(self)",
-              "start_line": 1518,
-              "end_line": 1534,
+              "start_line": 1496,
+              "end_line": 1512,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 1536,
-              "end_line": 1538,
+              "start_line": 1514,
+              "end_line": 1516,
               "doc": ""
             },
             {
               "name": "save_preferences",
               "sig": "save_preferences(self, dialog)",
-              "start_line": 1540,
-              "end_line": 1573,
+              "start_line": 1518,
+              "end_line": 1551,
               "doc": ""
             }
           ]
@@ -13402,29 +13388,29 @@
         {
           "name": "get_wp_client",
           "sig": "get_wp_client()",
-          "start_line": 1320,
-          "end_line": 1328,
+          "start_line": 1298,
+          "end_line": 1306,
           "doc": "Instantiate WordPressClient from stored settings if configured."
         },
         {
           "name": "_group_segments_into_paragraphs",
           "sig": "_group_segments_into_paragraphs(segments, min_words)",
-          "start_line": 1576,
-          "end_line": 1638,
+          "start_line": 1554,
+          "end_line": 1616,
           "doc": "Group consecutive segments with same speaker into natural paragraph blocks."
         },
         {
           "name": "_build_audio_fade_filter",
           "sig": "_build_audio_fade_filter(duration, fade_in, fade_out, fade_curve)",
-          "start_line": 1641,
-          "end_line": 1669,
+          "start_line": 1619,
+          "end_line": 1647,
           "doc": "Construct FFmpeg afade audio filter chain for story clips."
         },
         {
           "name": "execute_wordpress_upload",
           "sig": "execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement)",
-          "start_line": 1672,
-          "end_line": 2320,
+          "start_line": 1650,
+          "end_line": 2298,
           "doc": "Extract media clip, upload to WordPress media library, and create or update a post."
         }
       ]
@@ -27136,7 +27122,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 950,
-      "summary": "Radio & TV Segmenter v3.12.87-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.88-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

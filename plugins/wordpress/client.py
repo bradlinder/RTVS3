@@ -1246,28 +1246,6 @@ class WordPressSettingsDialog(QDialog):
             except RuntimeError:
                 pass
 
-    def closeEvent(self, event):
-        self._cleanup_workers()
-        super().closeEvent(event)
-
-    def _cleanup_workers(self):
-        worker = getattr(self, "_conn_test_worker", None)
-        self._conn_test_worker = None
-        if worker is not None:
-            try:
-                worker.finished_signal.disconnect(self._on_test_connection_done)
-            except Exception:
-                pass
-            try:
-                if worker.isRunning():
-                    worker.requestInterruption()
-                    worker.setParent(None)
-                    _DETACHED_WP_CLIENT_WORKERS.add(worker)
-                    worker.finished.connect(lambda *_, w=worker: _DETACHED_WP_CLIENT_WORKERS.discard(w))
-                    worker.finished.connect(worker.deleteLater)
-            except RuntimeError:
-                pass
-
     def accept(self):
         self._cleanup_workers()
         super().accept()

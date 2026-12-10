@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.12.88-beta
+- **Fixed — Duplicate WordPress Settings Dialog Lifecycle Methods (`plugins/wordpress/client.py`, `plugins/wordpress/manifest.json`)**:
+  - Removed duplicated `_cleanup_workers()` and `closeEvent()` method definitions in `WordPressSettingsDialog` and synchronized the WordPress plugin manifest version to `3.12.88-beta`.
+- **Docs — Environment-Specific Audit Scope (`AGENTS.md`)**:
+  - Updated Section 9 to clarify that the 4-stage deep audit playbook (`scripts/perf_reliability_audit_playbook.md`) is for local desktop Antigravity runs, while headless AI Studio sessions run the static pre-flight/AST audit subset.
+
 ## v3.12.87-beta
 - **Added — Save Prompt for New Story Builder Projects & Story Builder Auto-Save Fix (`assembly/preferences.py`, `project_lifecycle.py`, `playback_preferences.py`, `diagnostics/audit_coverage_tests.py`)**:
   - Added `resolve_story_builder_default_save_path()` so Save dialogs for new or unsaved Story Builder projects default to the parent `.rtvs` project's folder (or parent media folder, then default save directory) with a suffixed filename (`<Parent>_edit.rtvs`, incrementing `_2`, `_3` if already taken).
