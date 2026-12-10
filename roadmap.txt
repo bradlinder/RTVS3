@@ -66,25 +66,44 @@ TABLE OF CONTENTS & STATUS OVERVIEW
      * Validate rendered file readability/duration via FFprobe: apply seamlessly within ~0.15s tolerance, warn on small reverb/limiter tails (~0.15–2.0s), and block auto-swap with a clear drift warning if duration/start shifted by >2.0s.
      * Match project/source identity and timestamp in IPC handoff JSON so stale or cross-project renders are never misapplied; scope automatic 1-to-1 replacement to Standard View.
 
-5. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
-   [ ] 5.1 Social Reel Plugin Architecture & Manifest (`plugins/social_reel/plugin.py`, `plugins/social_reel/manifest.json`, `plugins/social_reel/export_destination.py`)
-   [ ] 5.2 Multi-Source Input & Template Image Configuration (`plugins/social_reel/reel_config.py`, `plugins/social_reel/reel_dialog.py`)
-   [ ] 5.3 9:16 Vertical Video Compositor & Audiogram Pipeline (`plugins/social_reel/reel_renderer.py`, `export_media_clipper.py`)
-   [ ] 5.4 Burned-in Subtitles & Platform Safe Zone Enforcement (`plugins/social_reel/reel_subtitles.py`)
-   [ ] 5.5 Unified Export Integration & Social Reel Diagnostic Tests (`export/dialog.py`, `test_runner.py`)
+5. Planned Feature Milestone: Story Builder Transcript Parity, Rich Copy/Paste & Source Indicators (`assembly/clipboard.py`, `assembly/cut_pause_ops.py`, `assembly/script_editor.py`, `assembly/canvas_widget.py`, `assembly/preferences.py`, `assembly/models.py`, `preferences_tab_story_builder.py`) [PLANNED] [NOT STARTED]
+   [ ] 5.1 Carry Standard View Manual Paragraph Breaks & Speaker Turn Rules (`assembly/clipboard.py`, `assembly/models.py`) [AI Studio safe]:
+     * Forward segment `manual_paragraph_break` flags into Story Builder clips/words during *Edit Full Transcript in Story Builder*.
+     * Match Standard View's speaker attribution (`get_effective_speaker_name` / empty-speaker inheritance across unassigned segments) and avoid dropping words from segments that lack word-level timestamps (`text.split()` fallback).
+     * Decide/guard how `>= 1.5s` `[Non-Speech Audio]` clips interact with paragraph resets versus Standard View's `max(2.5s, silence_threshold)` sentence-end silence rule.
+   [ ] 5.2 Live Project Thresholds, Language & Contiguous-Turn Lookahead (`assembly/cut_pause_ops.py`, `assembly/script_editor.py`) [AI Studio safe]:
+     * Pass live/project `min_words_per_paragraph`, `silence_threshold`, and `language` into `compute_auto_paragraph_break_indices()` instead of relying solely on `QSettings` defaults and language-agnostic `is_sentence_end()`.
+     * Compute orphan-sentence remaining-word lookahead (`< 25` words) across contiguous same-speaker inline-continuation clips and evaluate paragraph breaks cleanly at clip seams (`i == 0`).
+   [ ] 5.3 Rich HTML Copy/Paste Parity with Standard Mode (`assembly/script_editor.py`, `assembly/clipboard.py`) [Antigravity recommended]:
+     * Universal standard: emit dark-mode-cleaned `text/html` alongside `text/plain` and `application/x-rtvs-clip+json` in `createMimeDataFromSelection()`, matching Standard Mode's rules for speaker label weight/color/visibility, muted timestamp styling, and bold/italic/underline/highlight formatting when pasting into Word or Google Docs.
+     * Note: Core HTML/plain-text formatter can be written in AI Studio, but final tuning/verification belongs in Antigravity with live `Ctrl+C` -> `Ctrl+V` testing into Word and Google Docs.
+   [ ] 5.4 Clipboard Preferences & Multi-Source File Indicators (`assembly/preferences.py`, `preferences_tab_story_builder.py`, `preferences_dialog.py`, `preferences_reset.py`, `assembly/canvas_widget.py`, `assembly/script_editor.py`) [Split: AI Studio for prefs / Antigravity for UI paint]:
+     * [AI Studio safe] Add Story Builder preferences for: (a) **Copied deleted (soft-cut) text** (`Omit deleted text` [default] / `Follow "Show Deleted Cuts" view` / `Always include as strikethrough`), (b) **Copied timestamp basis** (`Follow current view` [default] / `Assembled story time` / `Original source time` / `Both`), and (c) **Source file indicators default** (`Auto — only when 2+ source files are used` [default] / `Always` / `Never`), plus reset/dialog wiring.
+     * [Antigravity recommended] Keep Story Builder UI minimal: expose only a single session toggle (**Show Source File Names**) inside Story Builder's existing `Display` menu (alongside *Show Silence Markers*, *Show Deleted Cuts*, and *Show Source Times*), auto-enabled on multi-source stories under `Auto` and reflected in both custom-painted transcript headers (verify eliding, theme contrast, and hit-testing live in PySide6) and copied/pasted text.
+   [ ] 5.5 Independent Story Builder Window Lifecycle (`project_lifecycle.py`, `process_lifecycle.py`) [Antigravity recommended]:
+     * Allow open Story Builder (and secondary) windows to stay open after closing the parent Standard window: `open_new_window()` currently uses `QProcess.startDetached()`, which on Windows inherits the parent's `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` Job Object (`process_lifecycle.py`), causing Windows to hard-kill spawned windows when the parent exits.
+     * Replace the Windows launch path in `open_new_window()` with `subprocess.Popen` using `CREATE_BREAKAWAY_FROM_JOB` (with `WinError 5` fallback mirroring `updater_core.py`) so spawned windows break out of the parent Job Object cleanly.
+     * Optional consideration: evaluate whether a *Close All Windows* action is needed (likely unnecessary once each window is a standard independent OS window). Must be verified live on Windows in Antigravity.
 
-6. Optional Future Milestone: Drupal Publishing & Export Plugin (`plugins/drupal/`, `export_destination.py`) [PLANNED / ON HOLD] [NOT STARTED]
-   [ ] 6.1 Drupal JSON:API Integration & Content Modeling: Direct publishing of segmented stories, transcripts, formatted HTML bodies, and audio/media file uploads to Drupal sites via the core JSON:API module (`/jsonapi/node/{bundle}`) with configurable authentication (Basic Auth / API Key / OAuth2) and bundle/field mapping. Detailed architectural planning deferred pending target site specifications.
+6. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
+   [ ] 6.1 Social Reel Plugin Architecture & Manifest (`plugins/social_reel/plugin.py`, `plugins/social_reel/manifest.json`, `plugins/social_reel/export_destination.py`)
+   [ ] 6.2 Multi-Source Input & Template Image Configuration (`plugins/social_reel/reel_config.py`, `plugins/social_reel/reel_dialog.py`)
+   [ ] 6.3 9:16 Vertical Video Compositor & Audiogram Pipeline (`plugins/social_reel/reel_renderer.py`, `export_media_clipper.py`)
+   [ ] 6.4 Burned-in Subtitles & Platform Safe Zone Enforcement (`plugins/social_reel/reel_subtitles.py`)
+   [ ] 6.5 Unified Export Integration & Social Reel Diagnostic Tests (`export/dialog.py`, `test_runner.py`)
 
-7. Maintenance & Modularization: Domain Separation & Legacy Monolith Splits (`scripts/modular_audit.py`) [DEFERRED / OPPORTUNISTIC]
-   - *Purpose*: Keep grandfathered legacy monoliths cataloged by blast-radius tier. Priority 1 (7.1) is recommended for its high testability and multi-plugin ROI; Priorities 2–3 (7.2–7.3) remain deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features (see `AGENTS.md` Section 10).
-   [ ] 7.1 Priority 1 — Safest High-Payoff Splits (Low Blast Radius) [RECOMMENDED]:
+7. Optional Future Milestone: Drupal Publishing & Export Plugin (`plugins/drupal/`, `export_destination.py`) [PLANNED / ON HOLD] [NOT STARTED]
+   [ ] 7.1 Drupal JSON:API Integration & Content Modeling: Direct publishing of segmented stories, transcripts, formatted HTML bodies, and audio/media file uploads to Drupal sites via the core JSON:API module (`/jsonapi/node/{bundle}`) with configurable authentication (Basic Auth / API Key / OAuth2) and bundle/field mapping. Detailed architectural planning deferred pending target site specifications.
+
+8. Maintenance & Modularization: Domain Separation & Legacy Monolith Splits (`scripts/modular_audit.py`) [DEFERRED / OPPORTUNISTIC]
+   - *Purpose*: Keep grandfathered legacy monoliths cataloged by blast-radius tier. Priority 1 (8.1) is recommended for its high testability and multi-plugin ROI; Priorities 2–3 (8.2–8.3) remain deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features (see `AGENTS.md` Section 10).
+   [ ] 8.1 Priority 1 — Safest High-Payoff Splits (Low Blast Radius) [RECOMMENDED]:
      * [ ] `plugins/wordpress/client.py` (~2,185 lines): Separate REST API client/credentials, HTML/Gutenberg formatting, `execute_wordpress_upload()`, and Qt settings UI behind a `client.py` facade.
      * [ ] `export/dialog.py` (~1,809 lines): Extract destination page builders and export execution coordinator out of `UnifiedExportDialog`.
      * [ ] `media_batch.py` (~1,899 lines): Decompose `MediaBatchMixin` into cohesive mixins (`media_waveform_mixin.py`, `batch_processing_mixin.py`, `startup_preferences_mixin.py`, `media_loader_mixin.py`) behind a thin facade.
-   [ ] 7.2 Priority 2 — Moderate-Risk Monoliths & Warning-Zone Decoupling (1,000–1,520 lines) [DEFERRED]:
+   [ ] 8.2 Priority 2 — Moderate-Risk Monoliths & Warning-Zone Decoupling (1,000–1,520 lines) [DEFERRED]:
      * `project_lifecycle.py`, `ui_menus.py`, `ui_layout.py`, `voice_profile_dialog.py`, `transcript_editor_dialogs.py`, `shortcuts/schema.py`, and worker/UI decoupling in `speaker_dialogs.py` and `plugins/wordpress/wp_tab_widget.py`.
-   [ ] 7.3 Priority 3 — High-Risk Core, Subprocess & Canvas Modules (Only When Actively Modifying + Frozen Build Verification) [DEFERRED]:
+   [ ] 8.3 Priority 3 — High-Risk Core, Subprocess & Canvas Modules (Only When Actively Modifying + Frozen Build Verification) [DEFERRED]:
      * `prs_shared.py` (76 importers — conservative leaf widget extraction only), `processing.py` (async pipeline/cancellation/IPC), `worker_diarization_engine.py`, `worker_asr_engines.py`, `runtime_manager.py`, `timeline_widgets.py`, and `assembly/canvas_widget.py` / `assembly/script_editor.py`.
 
 ================================================================================
@@ -111,12 +130,18 @@ DETAILED MILESTONE SPECIFICATIONS
 - Target Release: Dedicated future milestone (best verified in Antigravity with live REAPER + FFmpeg installed).
 - Technical References: `reaper_launcher.py`, `reaper_bridge.py`, `export/rpp_writer.py`, `scripts/reaper/rtvs_reaper_dock.lua`, `project_lifecycle.py`, `media_batch.py`.
 
-5. OPTIONAL FUTURE MILESTONE: SOCIAL REEL & SHORT VIDEO EXPORT PLUGIN:
+5. PLANNED FEATURE MILESTONE: STORY BUILDER TRANSCRIPT PARITY, RICH COPY/PASTE, SOURCE INDICATORS & INDEPENDENT WINDOWS:
+- Purpose: Align Story Builder's full-transcript paragraph breaks and Word/Google Docs copy/paste formatting with Standard View, add Preferences-driven clipboard controls and a `Show Source File Names` Display toggle, and break spawned Story Builder windows out of the parent's Windows Job Object so they stay open when the parent Standard window closes.
+- Target Release: Dedicated future milestone.
+- Environment Split: 5.1, 5.2, and 5.4 preference storage/dialog wiring are safe to implement and headless-test in AI Studio; 5.3 (live Word/Google Docs paste formatting), 5.4 custom-painted `Show Source File Names` headers, and 5.5 (Windows Job Object breakaway on `open_new_window()`) belong in Antigravity where live Windows/PySide6 behavior can be verified directly.
+- Technical References: `assembly/clipboard.py`, `assembly/cut_pause_ops.py`, `assembly/script_editor.py`, `assembly/canvas_widget.py`, `assembly/preferences.py`, `assembly/models.py`, `preferences_tab_story_builder.py`, `project_lifecycle.py`, `process_lifecycle.py`, `transcript_story.py`, `transcript_editor.py`.
+
+6. OPTIONAL FUTURE MILESTONE: SOCIAL REEL & SHORT VIDEO EXPORT PLUGIN:
 - Purpose: Vertical 9:16 video renderer with animated audiograms, platform safe-zone margin enforcement, and burned-in subtitles for social platforms.
 - Target Release: Optional / Planned
 - Technical References: Subsystem architecture, plugin manifest, and FFmpeg filtergraph pipeline specifications in `ARCHITECTURE.md` (Section 6).
 
-6. OPTIONAL FUTURE MILESTONE: DRUPAL PUBLISHING & EXPORT PLUGIN:
+7. OPTIONAL FUTURE MILESTONE: DRUPAL PUBLISHING & EXPORT PLUGIN:
 - Purpose: Direct publishing of segmented stories, transcripts, HTML notes, and audio media to Drupal installations via Drupal's core JSON:API module.
 - Target Release: Optional / On Hold (pending target site specifications)
 - Technical References: `plugins/drupal/`, modeled on `plugins/wordpress/` export destination architecture.
@@ -125,7 +150,7 @@ DETAILED MILESTONE SPECIFICATIONS
   * [ ] Authentication Adapters: Support HTTP Basic Authentication (`basic_auth`), API Key (`key_auth`), and OAuth2 Bearer tokens.
   * [ ] Content Type & Field Mapping: Dynamic bundle discovery (`GET /jsonapi/`) with flexible field mapping (Body, Summary, Tags, Media/Audio).
 
-7. MAINTENANCE & MODULARIZATION: DOMAIN SEPARATION & LEGACY MONOLITH SPLITS:
-- Purpose: Keep grandfathered legacy monoliths cataloged by blast-radius tier — Priority 1 (7.1) is recommended for high testability and multi-plugin ROI, while Priorities 2–3 (7.2–7.3) stay deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features.
-- Target Release: 7.1 Recommended (next maintenance window); 7.2–7.3 Deferred / Opportunistic
+8. MAINTENANCE & MODULARIZATION: DOMAIN SEPARATION & LEGACY MONOLITH SPLITS:
+- Purpose: Keep grandfathered legacy monoliths cataloged by blast-radius tier — Priority 1 (8.1) is recommended for high testability and multi-plugin ROI, while Priorities 2–3 (8.2–8.3) stay deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features.
+- Target Release: 8.1 Recommended (next maintenance window); 8.2–8.3 Deferred / Opportunistic
 - Technical References: `scripts/modular_audit.py`, `AGENTS.md` (Section 10).
