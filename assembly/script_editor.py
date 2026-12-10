@@ -570,6 +570,32 @@ class StoryScriptDocumentEdit(QTextEdit):
             sels.append(self._playing_word_sel)
         self.setExtraSelections(sels)
 
+    @staticmethod
+    def ensure_unique_clip_ids(clips: Sequence[AssemblyClip]) -> List[AssemblyClip]:
+        """Guarantee every clip in `clips` carries a distinct ID (preventing dict overwrites on split/soft-cut)."""
+        seen: set[str] = set()
+        out: List[AssemblyClip] = []
+        for c in (clips or []):
+            cid = str(getattr(c, "id", "") or "")
+            if not cid or cid in seen:
+                d = c.to_dict()
+                new_id = uuid.uuid4().hex[:12]
+                while new_id in seen:
+                    new_id = uuid.uuid4().hex[:12]
+                d["id"] = new_id
+                c = AssemblyClip.from_dict(d)
+                cid = new_id
+            seen.add(cid)
+            out.append(c)
+        return out
+
+    def sync_clip_eff_starts(self, clips: Sequence[AssemblyClip]) -> None:
+        """Keep per-clip effective start map aligned with active clips after text edits."""
+        self._clip_eff_start_map.clear()
+        for c in (clips or []):
+            if c.is_audio and not bool(getattr(c, "is_soft_cut", False)):
+                self._clip_eff_start_map[c.id] = float(c.effective_start)
+
     def _seek_time_for_doc_pos(self, pos: int) -> Optional[float]:
         cf = self._char_format_at(pos)
         if cf is None or not bool(cf.property(PROP_IS_AUDIO)):
@@ -741,7 +767,8 @@ class StoryScriptDocumentEdit(QTextEdit):
             dur = c.duration(narration_wpm=self._narration_wpm)
             if c.is_audio:
                 clip_start_times[c.id] = t_cur
-                self._clip_eff_start_map[c.id] = c.effective_start
+                if not bool(getattr(c, "is_soft_cut", False)):
+                    self._clip_eff_start_map[c.id] = c.effective_start
             elif c.is_narration_placeholder:
                 narration_times.append(t_cur)
             t_cur += dur
@@ -1337,7 +1364,7 @@ class StoryScriptDocumentEdit(QTextEdit):
             clips = reinterleave_hidden_silences(clips, self._hidden_silence_anchors)
         if not self._show_deleted_cuts and self._hidden_soft_cut_anchors:
             clips = reinterleave_hidden_soft_cuts(clips, self._hidden_soft_cut_anchors)
-        return clips
+        return self.ensure_unique_clip_ids(clips)
 
     def _on_contents_changed(self) -> None:
         if self._reconciling:
@@ -1517,6 +1544,7 @@ class StoryScriptDocumentEdit(QTextEdit):
             merged = reinterleave_hidden_silences(merged, self._hidden_silence_anchors)
         if not self._show_deleted_cuts and self._hidden_soft_cut_anchors:
             merged = reinterleave_hidden_soft_cuts(merged, self._hidden_soft_cut_anchors)
+        merged = self.ensure_unique_clip_ids(merged)
 
         self.load_clips(merged, preserve_cursor_scroll=True, target_pos=s_pos)
         self.silence_clips_committed.emit(merged, "Cut selected words")

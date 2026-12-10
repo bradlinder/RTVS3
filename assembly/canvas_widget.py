@@ -942,6 +942,8 @@ class StoryBuilderWorkspace(QWidget):
         c.position = 0.0
         c.selected_story_indices = []
         self._project = project if isinstance(project, AssemblyProject) else AssemblyProject()
+        if self._project.clips:
+            self._project.clips = self.script_editor.ensure_unique_clip_ids(self._project.clips)
         self._project_base_dir = base_dir
         if self._project.clips:
             self._set_loading_indicator(True, "Loading Story Builder script & waveform...")
@@ -1287,6 +1289,7 @@ class StoryBuilderWorkspace(QWidget):
         if self._syncing or self._restoring_undo:
             return
         self._project.clips = list(clips)
+        self.script_editor.sync_clip_eff_starts(self._project.clips)
         self._update_runtime_and_missing_indicators(check_media=False)
         was_typing = self._text_undo_timer.isActive()
         self._text_undo_timer.start()
@@ -2303,6 +2306,9 @@ class StoryBuilderWorkspace(QWidget):
         self._last_edit_anchor_sec = None
         self._pending_seek_ms = None
         self._clip_stop_at_ms = None
+        c_tl = self.preview_timeline.canvas
+        if c_tl.selection_start is not None or c_tl.selection_end is not None:
+            self._clear_timeline_selection()
         pos_ms = max(0, int(round(seek_sec * 1000.0)))
         if self._use_streaming and self._stream_player.is_available():
             self._stream_player.setPosition(pos_ms)
@@ -3892,7 +3898,9 @@ class StoryBuilderWorkspace(QWidget):
             tl_e = float(off.get("timeline_end", 0.0))
             if tl_s <= pos_sec <= tl_e:
                 active_id = str(off.get("clip_id") or "")
-                eff_s = self.script_editor._clip_eff_start_map.get(active_id, 0.0)
+                eff_s = self.script_editor._clip_eff_start_map.get(active_id)
+                if eff_s is None:
+                    eff_s = next((c.effective_start for c in self._project.clips if c.id == active_id), 0.0)
                 source_sec = eff_s + (pos_sec - tl_s)
                 break
         is_playing_now = (

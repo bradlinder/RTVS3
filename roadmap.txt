@@ -38,11 +38,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.12.87-beta — New Story Builder Save Prompt & Auto-Save Recovery (`assembly/preferences.py`, `project_lifecycle.py`, `playback_preferences.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.87-beta]
-   [x] 1.1 Prompted to save new Story Builder projects with a pre-filled parent-project folder and suffixed filename (`<Parent>_edit.rtvs`, auto-incrementing `_2`/`_3` when needed), synced workspace `base_dir` on save, and enabled periodic `.autosave` recovery snapshots for saved Story Builder projects (Completed in v3.12.87-beta).
+1. Immediate Predecessor Release: v3.12.88-beta — Duplicate WordPress Lifecycle Method Cleanup & Audit Scope Rules (`plugins/wordpress/client.py`, `plugins/wordpress/manifest.json`, `AGENTS.md`) [x] [COMPLETED in v3.12.88-beta]
+   [x] 1.1 Removed shadowed duplicate `_cleanup_workers()` and `closeEvent()` definitions in `WordPressSettingsDialog`, synced WordPress plugin manifest version, and clarified AI Studio vs. Antigravity audit scope in `AGENTS.md` §9 (Completed in v3.12.88-beta).
 
-2. Active Release: v3.12.88-beta — Duplicate WordPress Lifecycle Method Cleanup & Audit Scope Rules (`plugins/wordpress/client.py`, `plugins/wordpress/manifest.json`, `AGENTS.md`) [x] [COMPLETED in v3.12.88-beta]
-   [x] 2.1 Removed shadowed duplicate `_cleanup_workers()` and `closeEvent()` definitions in `WordPressSettingsDialog`, synced WordPress plugin manifest version, and clarified AI Studio vs. Antigravity audit scope in `AGENTS.md` §9 (Completed in v3.12.88-beta).
+2. Active Release: v3.12.89-beta — Story Builder Unique Clip IDs on Soft-Cut Split & Transcript Click-to-Seek Sync (`assembly/script_editor.py`, `assembly/canvas_widget.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.89-beta]
+   [x] 2.1 Deduplicated `clip.id`s across `delete_selection_as_soft_cut()`, `reconcile_to_clips()`, and `set_project()`, cleared active timeline selection on transcript word clicks, and kept `_clip_eff_start_map` synced on `_on_document_reconciled()` (Completed in v3.12.89-beta).
 
 3. Planned Performance & Async Milestones: WordPress Async UI/Uploads & Multi-Hour Audio Streaming [-] [IN-PROGRESS]
    [x] 3.1 WordPress Async UI & Upload Refactor (`plugins/wordpress/wp_tab_widget.py`, `plugins/wordpress/wp_publish_dialog.py`, `plugins/wordpress/client.py`, `plugins/wordpress/export_destination.py`, `plugins/wordpress/wp_workers.py`) [COMPLETED in v3.12.67-beta]:

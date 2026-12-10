@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.89-beta
+- **Fixed — Story Builder Duplicate `clip.id` on Mid-Clip Soft-Cut Deletion Breaking Click-to-Seek & Word Highlighting (`assembly/script_editor.py`, `assembly/canvas_widget.py`)**:
+  - Added `StoryScriptDocumentEdit.ensure_unique_clip_ids()` and applied it in `delete_selection_as_soft_cut()`, `reconcile_to_clips()`, and `set_project()`, eliminating duplicate `clip.id` collisions between the left and right halves of a clip split around struck-through/deleted words (which previously overwrote `_preview_offset_map` / `_clip_eff_start_map`, broke click-to-seek before and after the cut, and caused live word highlighting to jump back to earlier words).
+  - Cleared any active timeline selection in `_on_word_clicked()` so `Ctrl+Space` plays from the newly clicked word, and kept `_clip_eff_start_map` synced immediately on `_on_document_reconciled()`.
+
 ## v3.12.88-beta
 - **Fixed — Duplicate WordPress Settings Dialog Lifecycle Methods (`plugins/wordpress/client.py`, `plugins/wordpress/manifest.json`)**:
   - Removed duplicated `_cleanup_workers()` and `closeEvent()` method definitions in `WordPressSettingsDialog` and synchronized the WordPress plugin manifest version to `3.12.88-beta`.

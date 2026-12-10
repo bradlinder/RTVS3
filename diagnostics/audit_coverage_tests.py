@@ -1195,3 +1195,15 @@ class DiagnosticAuditCoverageTestsMixin:
 
             _FakeSBAutosaveHost().trigger_auto_save()
             assert _sb_saved.with_suffix(".rtvs.autosave").is_file(), "Story Builder trigger_auto_save did not write .autosave file"
+
+        # v3.12.89: Mid-clip soft-cut deletion must produce unique clip IDs so click-to-seek & word highlight stay synced
+        from assembly.script_editor import StoryScriptDocumentEdit as _SSDE89
+        _dup_clips89 = [
+            _AC82(id="dup_id", source_audio="pbj.mp3", source_audio_abs="pbj.mp3", start=0.0, end=53.0, text="before cut"),
+            _AC82(id="soft_mid", source_audio="pbj.mp3", source_audio_abs="pbj.mp3", start=53.0, end=56.0, text="deleted", is_soft_cut=True),
+            _AC82(id="dup_id", source_audio="pbj.mp3", source_audio_abs="pbj.mp3", start=56.0, end=66.1, text="after cut"),
+        ]
+        _uniq89 = _SSDE89.ensure_unique_clip_ids(_dup_clips89)
+        assert len({c.id for c in _uniq89}) == 3, f"v3.12.89: expected 3 unique clip IDs, got {[c.id for c in _uniq89]}"
+        assert _uniq89[0].id == "dup_id" and _uniq89[2].id != "dup_id"
+        assert _uniq89[0].start == 0.0 and _uniq89[2].start == 56.0

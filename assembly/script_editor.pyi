@@ -148,6 +148,13 @@ class StoryScriptDocumentEdit(QTextEdit):
     def _refresh_extra_selections(self) -> None:
         ...
 
+    @staticmethod
+    def ensure_unique_clip_ids(clips: Sequence[AssemblyClip]) -> List[AssemblyClip]:
+        ...
+
+    def sync_clip_eff_starts(self, clips: Sequence[AssemblyClip]) -> None:
+        ...
+
     def _seek_time_for_doc_pos(self, pos: int) -> Optional[float]:
         ...
 
