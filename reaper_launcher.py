@@ -210,6 +210,68 @@ def build_reaper_launch_command(
     return [str(reaper_p), str(rpp_p)]
 
 
+def infer_assembly_fallback_dir(
+    project: Any,
+    base_dir: Optional[Any] = None,
+) -> Optional[Path]:
+    """Infer a sensible local folder for an unsaved Story Builder project.
+
+    Prefers an existing ``base_dir``, then the parent folder of the first clip's
+    source ``.rtvs`` project, then the parent folder of the first clip's source
+    audio file. Returns ``None`` only when no valid local directory exists.
+    """
+    base_p = _clean_user_path(base_dir)
+    if base_p is not None:
+        try:
+            if base_p.is_dir():
+                return base_p
+        except OSError:
+            pass
+
+    clips = list(getattr(project, "clips", None) or []) if project is not None else []
+    if not clips:
+        return None
+
+    # Prefer active (non-soft-cut) audio clips first, then any remaining clips.
+    ordered_clips = sorted(
+        clips,
+        key=lambda c: (
+            0 if getattr(c, "clip_type", "") == "audio" else 1,
+            1 if getattr(c, "is_soft_cut", False) else 0,
+        ),
+    )
+
+    def _existing_parent(raw_val: Any) -> Optional[Path]:
+        cand = _clean_user_path(raw_val)
+        if cand is None:
+            return None
+        try:
+            if not cand.is_absolute() and base_p is not None:
+                cand = (base_p / cand).resolve()
+            parent = cand.parent
+            if parent and str(parent).strip() and parent.is_dir():
+                return parent
+        except OSError:
+            return None
+        return None
+
+    # 1. Source .rtvs project directory (keeps REAPER files alongside the source project)
+    for clip in ordered_clips:
+        for attr in ("source_project_abs", "source_project"):
+            parent = _existing_parent(getattr(clip, attr, ""))
+            if parent is not None:
+                return parent
+
+    # 2. Source audio/video media directory
+    for clip in ordered_clips:
+        for attr in ("source_audio_abs", "source_audio"):
+            parent = _existing_parent(getattr(clip, attr, ""))
+            if parent is not None:
+                return parent
+
+    return None
+
+
 def resolve_companion_rpp_path(
     project_file: Any = None,
     media_file: Any = None,
@@ -400,9 +462,14 @@ def export_companion_rpp_for_window(
         if not audio_clips:
             return False, "no_audio_clips", None
 
+        sb_fallback_dir = infer_assembly_fallback_dir(
+            project,
+            base_dir=getattr(ws, "_project_base_dir", None),
+        )
         rpp_path = Path(output_path) if output_path is not None else resolve_companion_rpp_path(
             project_file=getattr(main_win, "project_file", None),
             project_title=getattr(project, "title", "") or "Story_Builder",
+            fallback_dir=sb_fallback_dir,
             location_mode=str(prefs.get("rpp_location_mode", "project_dir")),
             custom_dir=prefs.get("rpp_custom_dir", ""),
         )

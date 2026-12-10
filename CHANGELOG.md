@@ -1,5 +1,22 @@
 # Changelog
 
+## v3.12.87-beta
+- **Added — Save Prompt for New Story Builder Projects & Story Builder Auto-Save Fix (`assembly/preferences.py`, `project_lifecycle.py`, `playback_preferences.py`, `diagnostics/audit_coverage_tests.py`)**:
+  - Added `resolve_story_builder_default_save_path()` so Save dialogs for new or unsaved Story Builder projects default to the parent `.rtvs` project's folder (or parent media folder, then default save directory) with a suffixed filename (`<Parent>_edit.rtvs`, incrementing `_2`, `_3` if already taken).
+  - Scheduled a Save dialog automatically when creating a new Story Builder project (*File → New Story Builder Project*, *Edit Full Transcript in Story Builder* same-window or new-window handoff, and side-by-side Story Builder windows), and synchronized `story_builder_workspace._project_base_dir` upon saving.
+  - Fixed `trigger_auto_save()` in `playback_preferences.py` so saved Story Builder projects (`audio_file=None`) write periodic `.autosave` recovery snapshots when dirty.
+  - Added regression checks for parent-folder/media-folder/blank path resolution, unique filename numbering, and Story Builder `.autosave` snapshots.
+
+## v3.12.86-beta
+- **Added — Inline Speaker & Clip Labels on Story Builder Timeline (`timeline_painter.py`, `diagnostics/audit_coverage_tests.py`)**:
+  - Rendered compact, elided inline speaker/clip label badges (`Speaker 1`, `Audio / Music`, `Nat Sound`, `Silence (...)`) inside the top-left corner of single-lane Story Builder timeline blocks, respecting fade handles, theme tokens, and narrow-clip zoom thresholds without adding multi-track clutter.
+  - Added `resolve_story_builder_clip_label()` and regression coverage in `diagnostics/audit_coverage_tests.py`.
+
+## v3.12.85-beta
+- **Improved — Unsaved Story Builder "Send to REAPER" Folder Fallback (`reaper_launcher.py`, `export_dialogs.py`, `reaper_send_dialog.py`, `diagnostics/editor_guides_and_daw_tests.py`)**:
+  - Added `infer_assembly_fallback_dir()` so unsaved Story Builder projects resolve their default companion `.rpp` folder to the first clip's source `.rtvs` project directory or source audio/media directory (respecting `REAPER` subfolder and custom folder preferences) instead of jumping straight to `Temp/RTVS3_REAPER`.
+  - Added regression coverage in `diagnostics/editor_guides_and_daw_tests.py` verifying source project directory precedence, source media directory fallback, and companion `.rpp` export paths for unsaved Story Builder sessions.
+
 ## v3.12.84-beta
 - **Fixed — In-App Frozen Diagnostic Suite Guards & Subprocess Teardown (`RadioTVSegmenter.py`, `diagnostics/audit_coverage_tests.py`, `diagnostics/batch_export_tests.py`, `diagnostics/voice_and_media_tests.py`)**:
   - Guarded raw source-file `.read_text()` / `spec_from_file_location()` checks (`build_installer.py`, `gpu_acceleration.py`, `translation.py`) and GUI-thread `QComboBox` creation in `Worker Constructors and Dialog Launcher Contracts` so it runs cleanly inside frozen PyInstaller binaries.

@@ -25,7 +25,10 @@ class ProjectLifecycleMixin:
     def new_project(self):
         ...
 
-    def new_story_builder_project(self, prompt: bool=...) -> bool:
+    def _schedule_new_story_builder_save_prompt(self, delay_ms: int=...) -> None:
+        ...
+
+    def new_story_builder_project(self, prompt: bool=..., prompt_save: bool=...) -> bool:
         ...
 
     def edit_full_transcript_in_story_builder(self, prompt: bool=..., open_in_new_window: Optional[bool]=..., preserve_non_speech: Optional[bool]=...) -> bool:
@@ -67,7 +70,7 @@ class ProjectLifecycleMixin:
     def validate_project_data(self, data: Dict[str, Any]) -> List[str]:
         ...
 
-    def save_project_as(self) -> bool:
+    def save_project_as(self, *, dialog_title: str=..., prefer_unique_name: bool=...) -> bool:
         ...
 
     def schedule_project_save(self, delay_ms: int=...):

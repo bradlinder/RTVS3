@@ -1124,7 +1124,74 @@ class DiagnosticAuditCoverageTestsMixin:
         _c83_fade = _AC82(id="c83_b", source_audio="show.mp3", source_audio_abs="show.mp3", start=4.0, end=30.0, fade_out=3.0)
         assert _SBW._audio_signature(None, [_c83_a, _c83_fade]) != _sig_before83, "v3.12.83: fade edit MUST change _audio_signature"
 
+        # v3.12.86: Story Builder single-lane inline speaker/clip label resolution
+        from timeline_painter import resolve_story_builder_clip_label as _rsb86
+        _c86_spk = _AC82(id="c86_1", source_audio="show.mp3", source_audio_abs="show.mp3", start=0.0, end=10.0, speaker="Speaker 1")
+        _c86_nat = _AC82(id="c86_2", source_audio="show.mp3", source_audio_abs="show.mp3", start=10.0, end=18.0, speaker="", track_role="Nat Sound")
+        _offs86 = [
+            {"clip_id": "c86_1", "timeline_start": 0.0, "timeline_end": 10.0},
+            {"clip_id": "c86_2", "timeline_start": 10.0, "timeline_end": 18.0},
+        ]
+        _stories86 = _SBW._build_colored_timeline_stories(None, [_c86_spk, _c86_nat], _offs86)
+        assert len(_stories86) == 2
+        assert _rsb86(_stories86[0]) == "Speaker 1", f"Expected 'Speaker 1', got {_rsb86(_stories86[0])!r}"
+        assert _rsb86(_stories86[1]) == "Nat Sound", f"Expected 'Nat Sound', got {_rsb86(_stories86[1])!r}"
 
+        # v3.12.87: Story Builder save-prompt default path resolution & Story Builder autosave support
+        from assembly.model import AssemblyProject as _AP87, AssemblySourceRef as _ASR87
+        from assembly.preferences import resolve_story_builder_default_save_path as _rsb_save87
+        from playback_preferences import PlaybackPreferencesMixin as _PPM87
+        with tempfile.TemporaryDirectory(prefix="rtvs_sb_save87_") as _td87:
+            _root87 = Path(_td87)
+            _parent_proj_dir = _root87 / "parent_proj"
+            _parent_media_dir = _root87 / "parent_media"
+            _fallback_dir = _root87 / "default_saves"
+            _parent_proj_dir.mkdir()
+            _parent_media_dir.mkdir()
+            _fallback_dir.mkdir()
+            _p_rtvs = _parent_proj_dir / "PBJ.rtvs"
+            _p_rtvs.write_text("{}", encoding="utf-8")
+            _p_mp3 = _parent_media_dir / "PBJ.mp3"
+            _p_mp3.write_bytes(b"ID3")
 
+            # Parent .rtvs directory + suffixed stem takes priority
+            _ap_src = _AP87(
+                title="PBJ",
+                sources=[_ASR87(project_path=str(_p_rtvs), project_path_abs=str(_p_rtvs), audio_path=str(_p_mp3), audio_path_abs=str(_p_mp3))],
+            )
+            _cand1 = _rsb_save87(_ap_src, default_dir=_fallback_dir, sb_suffix="_edit", prefer_unique_name=True)
+            assert _cand1 == _parent_proj_dir / "PBJ_edit.rtvs", f"Unexpected parent-project path: {_cand1}"
+            _cand1.write_text("{}", encoding="utf-8")
+            _cand2 = _rsb_save87(_ap_src, default_dir=_fallback_dir, sb_suffix="_edit", prefer_unique_name=True)
+            assert _cand2 == _parent_proj_dir / "PBJ_edit_2.rtvs", f"Expected incremented unique filename, got {_cand2}"
 
+            # Media-only clips fall back to parent media folder
+            _ap_media = _AP87(
+                title="PBJ",
+                clips=[_AC82(id="c87", source_audio=str(_p_mp3), source_audio_abs=str(_p_mp3), start=0.0, end=5.0)],
+            )
+            _cand_m = _rsb_save87(_ap_media, default_dir=_fallback_dir, sb_suffix="_story")
+            assert _cand_m == _parent_media_dir / "PBJ_story.rtvs", f"Unexpected media-fallback path: {_cand_m}"
 
+            # Blank Story Builder project falls back to default_dir
+            _ap_blank = _AP87(title="")
+            _cand_b = _rsb_save87(_ap_blank, default_dir=_fallback_dir, sb_suffix="_edit")
+            assert _cand_b == _fallback_dir / "story_builder_edit.rtvs", f"Unexpected blank fallback path: {_cand_b}"
+
+            # Story Builder saved project with audio_file=None still triggers .autosave recovery snapshot
+            _sb_saved = _parent_proj_dir / "PBJ_cut.rtvs"
+            class _FakeSBAutosaveHost(_PPM87):
+                def __init__(self):
+                    self.project_type = "assembly"
+                    self.audio_file = None
+                    self.project_file = _sb_saved
+                    self.project_dirty = True
+                def project_data(self):
+                    return {"project_type": "assembly", "assembly_project": {"title": "PBJ", "clips": []}}
+                def log_activity(self, _msg, mark_dirty=False):
+                    pass
+                def statusBar(self):
+                    return type("_SB", (), {"showMessage": lambda _s, _m: None})()
+
+            _FakeSBAutosaveHost().trigger_auto_save()
+            assert _sb_saved.with_suffix(".rtvs.autosave").is_file(), "Story Builder trigger_auto_save did not write .autosave file"

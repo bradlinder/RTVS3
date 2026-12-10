@@ -7,11 +7,12 @@ Strictly headless: zero Qt GUI widget imports.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from typing import Any, Dict, Optional
 
 from PySide6.QtCore import QSettings
 
-from prs_shared import INTERNAL_APP_ID
+from prs_shared import INTERNAL_APP_ID, safe_filename
 
 VALID_DRAG_CUT_MODES = ("safer", "immediate", "disabled")
 VALID_WAVEFORM_PPS = (80, 160)
@@ -73,6 +74,133 @@ def apply_story_builder_filename_suffix(stem: str, suffix: str) -> str:
     if base.lower().endswith(suf.lower()):
         return base
     return f"{base}{suf}"
+
+
+def resolve_story_builder_default_save_path(
+    asm_project: Any,
+    *,
+    default_dir: Any,
+    sb_suffix: str = "_edit",
+    suggested_stem: str = "",
+    audio_file: Any = None,
+    prefer_unique_name: bool = False,
+    is_cache_path_fn: Any = None,
+) -> Path:
+    """Resolve the pre-filled Save dialog path for a new or unsaved Story Builder project.
+
+    Prefers the parent `.rtvs` project's folder (then parent media folder, then
+    `default_dir`), derives the default filename from the parent project/title with
+    the configured Story Builder suffix appended (e.g. `PBJ_edit.rtvs`), and when
+    `prefer_unique_name=True` appends `_2`, `_3`, ... if that file already exists.
+    """
+    def _is_cached(raw_p: Any) -> bool:
+        if is_cache_path_fn is None:
+            return False
+        try:
+            return bool(is_cache_path_fn(raw_p))
+        except Exception:
+            return False
+
+    def _existing_parent(raw_val: Any) -> Optional[Path]:
+        txt = str(raw_val or "").strip()
+        if not txt or _is_cached(txt):
+            return None
+        try:
+            parent = Path(txt).expanduser().resolve().parent
+            if parent and parent.is_dir():
+                return parent
+        except OSError:
+            return None
+        return None
+
+    def _path_stem(raw_val: Any) -> str:
+        txt = str(raw_val or "").strip()
+        if not txt:
+            return ""
+        try:
+            return Path(txt).stem.strip()
+        except Exception:
+            return ""
+
+    sources = list(getattr(asm_project, "sources", None) or []) if asm_project is not None else []
+    clips = list(getattr(asm_project, "clips", None) or []) if asm_project is not None else []
+
+    target_dir: Optional[Path] = None
+    # 1. Parent .rtvs project folder (sources first, then clips)
+    for src in sources:
+        for attr in ("project_path_abs", "project_path"):
+            target_dir = _existing_parent(getattr(src, attr, ""))
+            if target_dir is not None:
+                break
+        if target_dir is not None:
+            break
+    if target_dir is None:
+        for clip in clips:
+            for attr in ("source_project_abs", "source_project"):
+                target_dir = _existing_parent(getattr(clip, attr, ""))
+                if target_dir is not None:
+                    break
+            if target_dir is not None:
+                break
+
+    # 2. Parent media folder (sources, clips, or window audio_file)
+    if target_dir is None:
+        for src in sources:
+            for attr in ("audio_path_abs", "audio_path"):
+                target_dir = _existing_parent(getattr(src, attr, ""))
+                if target_dir is not None:
+                    break
+            if target_dir is not None:
+                break
+    if target_dir is None:
+        for clip in clips:
+            for attr in ("source_audio_abs", "source_audio"):
+                target_dir = _existing_parent(getattr(clip, attr, ""))
+                if target_dir is not None:
+                    break
+            if target_dir is not None:
+                break
+    if target_dir is None and audio_file:
+        target_dir = _existing_parent(audio_file)
+
+    if target_dir is None:
+        target_dir = Path(str(default_dir or ".")).expanduser()
+
+    # Determine base stem from suggested_stem -> parent .rtvs -> project title -> media stem
+    parent_proj_stem = ""
+    for src in sources:
+        parent_proj_stem = _path_stem(getattr(src, "project_path_abs", "")) or _path_stem(getattr(src, "project_path", ""))
+        if parent_proj_stem:
+            break
+    if not parent_proj_stem:
+        for clip in clips:
+            parent_proj_stem = _path_stem(getattr(clip, "source_project_abs", "")) or _path_stem(getattr(clip, "source_project", ""))
+            if parent_proj_stem:
+                break
+
+    asm_title = str(getattr(asm_project, "title", "") or "").strip() if asm_project is not None else ""
+    if asm_title.lower() in ("untitled", "untitled story", "story builder"):
+        asm_title = ""
+
+    media_stem = _path_stem(audio_file)
+    if not media_stem:
+        for clip in clips:
+            media_stem = _path_stem(getattr(clip, "source_audio_abs", "")) or _path_stem(getattr(clip, "source_audio", ""))
+            if media_stem:
+                break
+
+    raw_stem = str(suggested_stem or "").strip() or parent_proj_stem or asm_title or media_stem or "story_builder"
+    final_stem = safe_filename(apply_story_builder_filename_suffix(raw_stem, sb_suffix)) or "story_builder"
+
+    candidate = target_dir / f"{final_stem}.rtvs"
+    if prefer_unique_name and candidate.exists():
+        idx = 2
+        while True:
+            numbered = target_dir / f"{final_stem}_{idx}.rtvs"
+            if not numbered.exists():
+                return numbered
+            idx += 1
+    return candidate
 
 
 def _to_bool(val: Any, default: bool) -> bool:
@@ -303,6 +431,7 @@ __all__ = [
     "VALID_WAVEFORM_PPS",
     "VALID_SIDE_BY_SIDE_RATIOS",
     "parse_silence_duration_input",
+    "resolve_story_builder_default_save_path",
     "load_story_builder_prefs",
     "save_story_builder_prefs",
     "reset_story_builder_prefs",

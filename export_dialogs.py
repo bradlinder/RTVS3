@@ -72,6 +72,7 @@ class ExportDialogsMixin:
             _read_reaper_export_prefs,
             build_versioned_rpp_path,
             export_and_launch_in_reaper,
+            infer_assembly_fallback_dir,
             launch_reaper_with_project,
             resolve_companion_rpp_path,
         )
@@ -99,9 +100,14 @@ class ExportDialogsMixin:
                     "Add at least one audio clip to the Story Builder before sending to REAPER.",
                 )
                 return {"ok": False, "error": "no_audio_clips"}
+            sb_fallback_dir = infer_assembly_fallback_dir(
+                proj,
+                base_dir=getattr(ws, "_project_base_dir", None),
+            )
             default_rpp = resolve_companion_rpp_path(
                 project_file=getattr(self, "project_file", None),
                 project_title=getattr(proj, "title", "") or "Story_Builder",
+                fallback_dir=sb_fallback_dir,
                 location_mode=loc_mode,
                 custom_dir=loc_custom,
             )

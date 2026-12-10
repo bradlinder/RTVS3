@@ -26,7 +26,11 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from reaper_launcher import _read_reaper_export_prefs, resolve_companion_rpp_path
+from reaper_launcher import (
+    _read_reaper_export_prefs,
+    infer_assembly_fallback_dir,
+    resolve_companion_rpp_path,
+)
 
 
 class SendToReaperDialog(QDialog):
@@ -50,10 +54,16 @@ class SendToReaperDialog(QDialog):
             proj = getattr(ws, "project", None) or getattr(ws, "_project", None)
             audio_file = getattr(main_win, "audio_file", None)
             title = (getattr(proj, "title", "") or "Story_Builder") if self._is_assembly else (Path(str(audio_file)).stem if audio_file else "Episode")
+            sb_fallback_dir = (
+                infer_assembly_fallback_dir(proj, base_dir=getattr(ws, "_project_base_dir", None))
+                if self._is_assembly
+                else None
+            )
             self._initial_rpp_path = resolve_companion_rpp_path(
                 project_file=getattr(main_win, "project_file", None),
                 media_file=None if self._is_assembly else audio_file,
                 project_title=title,
+                fallback_dir=sb_fallback_dir,
                 location_mode=str(prefs.get("rpp_location_mode", "project_dir")),
                 custom_dir=prefs.get("rpp_custom_dir", ""),
             )

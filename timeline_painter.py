@@ -29,6 +29,11 @@ _FADE_OUT_CURVE_TABLES = {
 }
 
 
+def resolve_story_builder_clip_label(story: Any) -> str:
+    """Return the compact inline speaker/clip label shown on Story Builder timeline blocks."""
+    return str(getattr(story, "title", "") or "").strip()
+
+
 def render_waveform_buffer(canvas: Any, width: int, height: int) -> QPixmap:
     """Render background waveform peaks and video thumbnail strip onto an offscreen QPixmap."""
     dpi_scale = canvas.devicePixelRatioF()
@@ -451,6 +456,60 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
                 painter.setPen(canvas._fade_out_handle_pen_sel if is_selected else canvas._fade_out_handle_pen_unsel)
                 painter.setBrush(canvas._fade_out_handle_brush_sel if is_selected else canvas._fade_out_handle_brush_unsel)
                 painter.drawRoundedRect(QRectF(fout_apex_x - 4, top_y + 1, 8, 10), 2.0, 2.0)
+
+        # Inline speaker/clip label badge in Story Builder mode (single-lane view)
+        if getattr(canvas, "story_builder_mode", False) and waveform_height >= 26:
+            clip_label = resolve_story_builder_clip_label(story)
+            left_inset = 7.0 if (getattr(canvas, "show_audio_fades", False) and rect_start <= start_x + 4.0) else 4.0
+            right_inset = 7.0 if (getattr(canvas, "show_audio_fades", False) and rect_end >= end_x - 4.0) else 4.0
+            pad_x = 5.0
+            avail_w = (rect_end - rect_start) - left_inset - right_inset
+            max_text_w = int(avail_w - pad_x * 2.0)
+            if clip_label and max_text_w >= 18:
+                painter.save()
+                try:
+                    lbl_font = canvas.font()
+                    lbl_font.setPointSize(8)
+                    lbl_font.setBold(bool(is_selected))
+                    painter.setFont(lbl_font)
+                    fm = painter.fontMetrics()
+                    elide_enum = getattr(Qt, "TextElideMode", None)
+                    if hasattr(fm, "elidedText") and elide_enum is not None:
+                        shown_label = fm.elidedText(clip_label, elide_enum.ElideRight, max_text_w)
+                    else:
+                        shown_label = clip_label
+                    text_w = min(float(max_text_w), float(fm.horizontalAdvance(shown_label)))
+                    badge_w = min(avail_w, text_w + pad_x * 2.0)
+                    badge_h = max(14.0, min(18.0, float(fm.height()) + 2.0))
+                    badge_rect = QRectF(rect_start + left_inset, canvas.RULER_HEIGHT + 5.0, badge_w, badge_h)
+
+                    bg_c = QColor(canvas.tokens.color(canvas.tokens.bg_surface))
+                    bg_c.setAlpha(215 if is_selected else 185)
+                    if sb_hex:
+                        border_c = QColor(str(sb_hex))
+                        border_c.setAlpha(220 if is_selected else 145)
+                    else:
+                        border_c = QColor(canvas.tokens.color(canvas.tokens.status_banner_border))
+                        border_c.setAlpha(185)
+
+                    painter.setBrush(bg_c)
+                    painter.setPen(QPen(border_c, 1.0))
+                    painter.drawRoundedRect(badge_rect, 2.5, 2.5)
+
+                    painter.setPen(canvas.tokens.color(canvas.tokens.status_banner_text))
+                    lbl_text_rect = QRectF(
+                        badge_rect.left() + pad_x,
+                        badge_rect.top(),
+                        max(1.0, badge_rect.width() - pad_x * 2.0),
+                        badge_rect.height(),
+                    )
+                    painter.drawText(
+                        lbl_text_rect,
+                        Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                        shown_label,
+                    )
+                finally:
+                    painter.restore()
 
         painter.setPen(canvas.tokens.story_segment_pen(index, is_selected=is_selected))
         if 0 <= start_x <= width:

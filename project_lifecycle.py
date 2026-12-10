@@ -250,7 +250,33 @@ class ProjectLifecycleMixin:
         if self.close_project(prompt=True, confirm_if_open=True):
             self.open_audio()
 
-    def new_story_builder_project(self, prompt: bool = True) -> bool:
+    def _schedule_new_story_builder_save_prompt(self, delay_ms: int = 80) -> None:
+        """Schedule a Save dialog for a newly created unsaved Story Builder project."""
+        if (
+            os.environ.get("RTVS_TEST_MODE")
+            or getattr(self, "batch_active", False)
+            or getattr(self, "project_file", None)
+        ):
+            return
+
+        def _prompt_if_still_unsaved() -> None:
+            if (
+                getattr(self, "project_type", PROJECT_TYPE_STANDARD) != PROJECT_TYPE_ASSEMBLY
+                or getattr(self, "project_file", None)
+                or getattr(self, "batch_active", False)
+            ):
+                return
+            self.save_project_as(
+                dialog_title=f"Save New {STORY_BUILDER_NAME} Project",
+                prefer_unique_name=True,
+            )
+
+        try:
+            QTimer.singleShot(max(0, int(delay_ms)), _prompt_if_still_unsaved)
+        except Exception:
+            _prompt_if_still_unsaved()
+
+    def new_story_builder_project(self, prompt: bool = True, prompt_save: bool = True) -> bool:
         """Close any open project (prompting to save/close) and enter Story Builder mode."""
         if prompt:
             if not self.close_project(prompt=True, confirm_if_open=True):
@@ -289,6 +315,8 @@ class ProjectLifecycleMixin:
             self.update_window_title()
         if hasattr(self, "statusBar"):
             self.statusBar().showMessage(f"Started new {STORY_BUILDER_NAME} project.")
+        if prompt_save:
+            self._schedule_new_story_builder_save_prompt(delay_ms=80)
         return True
 
     def edit_full_transcript_in_story_builder(
@@ -520,6 +548,7 @@ class ProjectLifecycleMixin:
                 f"Loaded full transcript ({len(clips)} speaker turn(s)) into {STORY_BUILDER_NAME}.",
                 4500,
             )
+        self._schedule_new_story_builder_save_prompt(delay_ms=100)
         return True
 
     def on_assembly_project_loaded(self, project_path: Path) -> None:
@@ -646,6 +675,7 @@ class ProjectLifecycleMixin:
                 f"Loaded full transcript ({len(asm_proj.clips)} speaker turn(s)) into {STORY_BUILDER_NAME}.",
                 5000,
             )
+        self._schedule_new_story_builder_save_prompt(delay_ms=150)
         return True
 
     def open_new_window(
@@ -977,47 +1007,63 @@ class ProjectLifecycleMixin:
                     errors.append(f"Story {i + 1} is invalid.")
         return errors
 
-    def save_project_as(self) -> bool:
+    def save_project_as(
+        self,
+        *,
+        dialog_title: str = "Save Project As",
+        prefer_unique_name: bool = False,
+    ) -> bool:
         is_assembly = getattr(self, "project_type", PROJECT_TYPE_STANDARD) == PROJECT_TYPE_ASSEMBLY
         if not is_assembly and not self.audio_file and not self.transcript:
             return False
 
-        # Determine starting folder for the file dialog (avoid defaulting inside the hidden AppData remote cache)
+        # Determine starting folder & default filename (avoid defaulting inside the hidden AppData remote cache)
         from remote_media_cache import is_path_inside_cache
-        if self.project_file and self.project_file.parent.exists():
-            default_dir = str(self.project_file.parent)
-        elif self.audio_file and Path(self.audio_file).parent.exists() and not is_path_inside_cache(self.audio_file):
-            default_dir = str(Path(self.audio_file).parent)
-        else:
-            default_dir = self.get_default_save_directory()
 
-        # Determine default file name (prefer clean suggested_project_stem for YouTube/remote imports)
         suggested_stem = ""
         if isinstance(getattr(self, "project_metadata", None), dict):
             suggested_stem = str(self.project_metadata.get("suggested_project_stem") or "").strip()
-        if self.project_file:
-            default_name = self.project_file.name
-            if not default_name.lower().endswith(".rtvs"):
-                default_name = f"{self.project_file.stem}.rtvs"
-        elif is_assembly:
-            from assembly.preferences import apply_story_builder_filename_suffix, load_story_builder_prefs
+
+        if is_assembly and not self.project_file:
+            from assembly.preferences import load_story_builder_prefs, resolve_story_builder_default_save_path
+
             sb_suffix = load_story_builder_prefs(getattr(self, "settings_store", None)).get("sb_filename_suffix", "_edit")
             asm_proj = getattr(self, "assembly_project", None)
-            asm_title = getattr(asm_proj, "title", "") if asm_proj else ""
-            raw_stem = suggested_stem or (Path(self.audio_file).stem if self.audio_file else "") or asm_title or "story_builder"
-            default_name = f"{safe_filename(apply_story_builder_filename_suffix(raw_stem, sb_suffix))}.rtvs"
-        elif suggested_stem:
-            default_name = f"{safe_filename(suggested_stem)}.rtvs"
-        elif self.audio_file:
-            default_name = f"{safe_filename(Path(self.audio_file).stem)}.rtvs"
+            initial_path = str(
+                resolve_story_builder_default_save_path(
+                    asm_proj,
+                    default_dir=self.get_default_save_directory(),
+                    sb_suffix=sb_suffix,
+                    suggested_stem=suggested_stem,
+                    audio_file=getattr(self, "audio_file", None),
+                    prefer_unique_name=bool(prefer_unique_name),
+                    is_cache_path_fn=is_path_inside_cache,
+                )
+            )
         else:
-            default_name = "project.rtvs"
+            if self.project_file and self.project_file.parent.exists():
+                default_dir = str(self.project_file.parent)
+            elif self.audio_file and Path(self.audio_file).parent.exists() and not is_path_inside_cache(self.audio_file):
+                default_dir = str(Path(self.audio_file).parent)
+            else:
+                default_dir = self.get_default_save_directory()
 
-        initial_path = str(Path(default_dir) / default_name)
+            if self.project_file:
+                default_name = self.project_file.name
+                if not default_name.lower().endswith(".rtvs"):
+                    default_name = f"{self.project_file.stem}.rtvs"
+            elif suggested_stem:
+                default_name = f"{safe_filename(suggested_stem)}.rtvs"
+            elif self.audio_file:
+                default_name = f"{safe_filename(Path(self.audio_file).stem)}.rtvs"
+            else:
+                default_name = "project.rtvs"
+
+            initial_path = str(Path(default_dir) / default_name)
 
         filename, _ = QFileDialog.getSaveFileName(
             self,
-            "Save Project As",
+            str(dialog_title or "Save Project As"),
             initial_path,
             "Radio & TV Story Segmenter Project (*.rtvs);;All Files (*)",
         )
@@ -1037,7 +1083,11 @@ class ProjectLifecycleMixin:
         prev_project_file = getattr(self, "project_file", None)
         self.project_file = target_path
         saved = bool(self.save_project(force=True))
-        if not saved:
+        if saved and is_assembly:
+            ws = getattr(self, "story_builder_workspace", None)
+            if ws is not None:
+                ws._project_base_dir = target_path.parent
+        elif not saved:
             self.project_file = prev_project_file
         return saved
 

@@ -815,7 +815,9 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
                 self.statusBar().showMessage("Auto-save disabled.")
 
     def trigger_auto_save(self):
-        if not (getattr(self, "audio_file", None) and getattr(self, "project_file", None) and getattr(self, "project_dirty", False)):
+        is_assembly = str(getattr(self, "project_type", "standard") or "standard").strip().lower() == "assembly"
+        has_content = is_assembly or bool(getattr(self, "audio_file", None))
+        if not (has_content and getattr(self, "project_file", None) and getattr(self, "project_dirty", False)):
             return
         try:
             autosave = self.project_file.with_suffix(self.project_file.suffix + ".autosave")

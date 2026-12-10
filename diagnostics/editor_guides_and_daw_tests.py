@@ -703,6 +703,7 @@ class DiagnosticEditorGuidesAndDawTestsMixin:
             detect_reaper_executable,
             export_and_launch_in_reaper,
             extract_rtvs_clip_id_from_notes,
+            infer_assembly_fallback_dir,
             resolve_companion_rpp_path,
         )
         from assembly.model import AssemblyClip, AssemblyProject
@@ -816,6 +817,68 @@ class DiagnosticEditorGuidesAndDawTestsMixin:
             assert "RTVS_PROJECT: Morning Feature" in sb_rpp_txt
             assert "Mayor Bradley: Transit funding expands light rail." in sb_rpp_txt
             assert len(captured_cmds) == 2
+
+            # 6d-2. Unsaved Story Builder project resolves companion .rpp into source project / source media folder (not Temp)
+            src_media_dir = tmp_root / "media_folder"
+            src_proj_dir = tmp_root / "source_project_folder"
+            src_media_dir.mkdir(parents=True, exist_ok=True)
+            src_proj_dir.mkdir(parents=True, exist_ok=True)
+            unsaved_audio = src_media_dir / "PBJ.mp3"
+            unsaved_audio.write_bytes(b"ID3")
+            unsaved_proj_with_media = AssemblyProject(
+                title="PBJ",
+                clips=[
+                    AssemblyClip(
+                        clip_type="audio",
+                        source_audio=str(unsaved_audio),
+                        source_audio_abs=str(unsaved_audio),
+                        start=0.0,
+                        end=12.0,
+                        speaker="Speaker 1",
+                        text="Lead clip.",
+                    )
+                ],
+            )
+            assert infer_assembly_fallback_dir(unsaved_proj_with_media, base_dir=None) == src_media_dir
+
+            class _MockUnsavedSBWorkspace:
+                project = unsaved_proj_with_media
+                _project = unsaved_proj_with_media
+                _project_base_dir = None
+
+            class _MockUnsavedSBMainWindow:
+                project_type = "assembly"
+                project_file = None
+                settings_store = None
+                story_builder_workspace = _MockUnsavedSBWorkspace()
+
+            unsaved_res = export_and_launch_in_reaper(
+                _MockUnsavedSBMainWindow(),
+                custom_reaper_path=str(custom_linux_bin),
+                launch=False,
+            )
+            assert unsaved_res["ok"] is True, f"Unsaved Story Builder REAPER export failed: {unsaved_res}"
+            assert unsaved_res["rpp_path"].parent == src_media_dir, (
+                f"Expected unsaved Story Builder .rpp in source media dir {src_media_dir}, got {unsaved_res['rpp_path']}"
+            )
+            assert unsaved_res["rpp_path"].name == "PBJ_reaper.rpp"
+
+            # Source .rtvs project directory takes precedence over source media directory when both exist
+            unsaved_proj_with_rtvs = AssemblyProject(
+                title="PBJ",
+                clips=[
+                    AssemblyClip(
+                        clip_type="audio",
+                        source_audio=str(unsaved_audio),
+                        source_audio_abs=str(unsaved_audio),
+                        source_project=str(src_proj_dir / "PBJ.rtvs"),
+                        source_project_abs=str(src_proj_dir / "PBJ.rtvs"),
+                        start=0.0,
+                        end=12.0,
+                    )
+                ],
+            )
+            assert infer_assembly_fallback_dir(unsaved_proj_with_rtvs, base_dir=None) == src_proj_dir
 
             # 6e. Graceful error when REAPER is not installed
             missing_res = export_and_launch_in_reaper(
