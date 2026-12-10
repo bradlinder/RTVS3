@@ -96,7 +96,7 @@ TABLE OF CONTENTS & STATUS OVERVIEW
    [ ] 7.1 Drupal JSON:API Integration & Content Modeling: Direct publishing of segmented stories, transcripts, formatted HTML bodies, and audio/media file uploads to Drupal sites via the core JSON:API module (`/jsonapi/node/{bundle}`) with configurable authentication (Basic Auth / API Key / OAuth2) and bundle/field mapping. Detailed architectural planning deferred pending target site specifications.
 
 8. Maintenance & Modularization: Domain Separation & Legacy Monolith Splits (`scripts/modular_audit.py`) [DEFERRED / OPPORTUNISTIC]
-   - *Purpose*: Keep grandfathered legacy monoliths cataloged by blast-radius tier. Priority 1 (8.1) is recommended for its high testability and multi-plugin ROI; Priorities 2–3 (8.2–8.3) remain deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features (see `AGENTS.md` Section 10).
+   - *Purpose*: Keep grandfathered legacy monoliths cataloged by blast-radius tier. Priority 1 (8.1) is recommended for its high testability and multi-plugin ROI; Priorities 2–3 (8.2–8.3) remain deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features (see `AGENTS.md` §4 & `scripts/agent_rules/modularity_and_workflows.md`).
    [ ] 8.1 Priority 1 — Safest High-Payoff Splits (Low Blast Radius) [RECOMMENDED]:
      * [ ] `plugins/wordpress/client.py` (~2,185 lines): Separate REST API client/credentials, HTML/Gutenberg formatting, `execute_wordpress_upload()`, and Qt settings UI behind a `client.py` facade.
      * [ ] `export/dialog.py` (~1,809 lines): Extract destination page builders and export execution coordinator out of `UnifiedExportDialog`.
@@ -153,4 +153,4 @@ DETAILED MILESTONE SPECIFICATIONS
 8. MAINTENANCE & MODULARIZATION: DOMAIN SEPARATION & LEGACY MONOLITH SPLITS:
 - Purpose: Keep grandfathered legacy monoliths cataloged by blast-radius tier — Priority 1 (8.1) is recommended for high testability and multi-plugin ROI, while Priorities 2–3 (8.2–8.3) stay deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features.
 - Target Release: 8.1 Recommended (next maintenance window); 8.2–8.3 Deferred / Opportunistic
-- Technical References: `scripts/modular_audit.py`, `AGENTS.md` (Section 10).
+- Technical References: `scripts/modular_audit.py`, `AGENTS.md` §4, `scripts/agent_rules/modularity_and_workflows.md`.

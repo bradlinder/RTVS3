@@ -10,7 +10,7 @@
 1. **Read-only audit first:** Do **not** modify any workspace source files until findings are verified and the user approves fixes.
 2. **Stubs & symbol index first:** Consult [`.codemaps/INDEX.md`](file:///d:/rtvs3/.codemaps/INDEX.md) and module `.pyi` stubs before targeted `read_file(StartLine, EndLine)` reads. Never ingest whole large files.
 3. **Do not duplicate existing static gates:** [`scripts/dev_check.py`](file:///d:/rtvs3/scripts/dev_check.py) already enforces syntax, `.pyi` sync, orphan-window flashes, `MainWindow`/mixin contracts, `QDialog` `QThread` teardown (`closeEvent` + `reject`/`done`), `QPixmap.scaled` null guards, Windows `CREATE_NO_WINDOW`, and responsive layout/clipping checks (`scripts/layout_audit.py`). Focus on **gaps** beyond those checks.
-4. **Follow [`AGENTS.md`](file:///d:/rtvs3/AGENTS.md) §9 & §11** throughout.
+4. **Follow [`AGENTS.md`](AGENTS.md) §7 & [`scripts/agent_rules/audit_rubric.md`](agent_rules/audit_rubric.md)** throughout.
 
 ---
 
