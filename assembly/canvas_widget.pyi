@@ -105,6 +105,9 @@ class StoryBuilderWorkspace(QWidget):
     def apply_preferences(self, re_render: bool=...) -> None:
         ...
 
+    def refresh_transcript_display(self) -> None:
+        ...
+
     def has_pending_text_undo(self) -> bool:
         ...
 

@@ -91,6 +91,9 @@ class MediaBatchMixin:
     def restore_last_opened(self):
         ...
 
+    def _sync_story_builder_transcript_display(self):
+        ...
+
     def toggle_speaker_labels(self, checked):
         ...
 

@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from PySide6.QtCore import QByteArray, QMimeData, QRectF, QSettings, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QColor, QFont, QKeySequence, QPainter, QTextBlockFormat, QTextCharFormat, QTextCursor, QTextDocument, QTextFormat
 from PySide6.QtWidgets import QInputDialog, QMenu, QTextEdit, QWidget
-from core_utils import get_active_theme_mode
+from core_utils import format_time, get_active_theme_mode
 from speaker_palette import SpeakerColorAssigner
 from spellcheck_helper import OfflineSpellChecker, SpellIssue, ignore_word_for_session
 from spellcheck_widgets import SpellCheckHighlighter, add_word_to_glossary, register_spellcheck_refresh_hook
@@ -21,7 +21,7 @@ from .silence_ops import capture_hidden_silence_anchors, format_silence_duration
 from .trim_engine import ensure_clip_words, reconcile_runs_to_clips
 _ROLE_ACCENT_COLORS: Dict[str, QColor] = ...
 
-def _fmt_ts(seconds: float) -> str:
+def _fmt_ts(seconds: float, *, include_millis: bool=...) -> str:
     ...
 
 def _plain_narration_format(clip_id: str=...) -> QTextCharFormat:
@@ -39,7 +39,7 @@ def _header_block_format() -> QTextBlockFormat:
 def _continuation_block_format() -> QTextBlockFormat:
     ...
 
-def _auto_paragraph_block_format() -> QTextBlockFormat:
+def _auto_paragraph_block_format(show_timestamps: bool=...) -> QTextBlockFormat:
     ...
 
 def _load_standard_paragraph_settings() -> Tuple[int, float]:
@@ -98,6 +98,9 @@ class StoryScriptDocumentEdit(QTextEdit):
         ...
 
     def _resolve_paragraph_settings(self) -> Tuple[int, float, Optional[str]]:
+        ...
+
+    def _resolve_display_flags(self) -> Tuple[bool, bool, bool, bool]:
         ...
 
     def set_show_source_times(self, enabled: bool) -> None:

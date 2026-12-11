@@ -465,8 +465,9 @@ class DiagnosticAssemblyModelClipboardTestsMixin:
                 ed.set_playing_clip_id(ws.get_project().clips[1].id)
                 assert ed._playing_clip_id == ws.get_project().clips[1].id
 
-                # Speaker-change-only headers: 2 consecutive clips by same speaker -> 1 header;
-                # adding a 2nd speaker -> 2 headers
+                # Speaker-change headers vs. timestamp-only continuation headers:
+                # 2 consecutive clips by same speaker -> block 0 shows speaker, block 1 shows timestamp only;
+                # adding a 2nd speaker -> block 2 shows speaker
                 spk_a1 = AssemblyClip(
                     clip_type="audio", source_audio=str(moved_wav), source_audio_abs=str(moved_wav),
                     start=1.0, end=2.0, speaker="Kimberlei Davis", text="Quote one.",
@@ -480,8 +481,10 @@ class DiagnosticAssemblyModelClipboardTestsMixin:
                     start=5.0, end=6.0, speaker="Coltrane", text="Quote three.",
                 )
                 ed.load_clips([spk_a1, spk_a2, spk_b])
-                assert len(ed._header_entries) == 2, f"Expected 2 speaker-change headers, got {len(ed._header_entries)}"
+                spk_headers = [b for b, e in sorted(ed._header_entries.items()) if e.get("show_speaker")]
+                assert spk_headers == [0, 2], f"Expected speaker-change headers on [0, 2], got {spk_headers}"
                 assert 0 in ed._header_entries and ed._header_entries[0]["speaker"] == "Kimberlei Davis"
+                assert 1 in ed._header_entries and ed._header_entries[1].get("show_speaker") is False
                 assert 2 in ed._header_entries and ed._header_entries[2]["speaker"] == "Coltrane"
             finally:
                 ws.cleanup()

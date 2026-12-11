@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.91-beta
+- **Improved — Story Builder Paragraph Timestamps Match Standard View**:
+  - Same-speaker continuation paragraphs in Story Builder now display clickable paragraph-start timestamps above each paragraph (without repeating the speaker name), seeking playback directly to that paragraph's start position.
+  - Paragraph timestamps now match Standard View's clean `MM:SS` / `HH:MM:SS` format without square brackets, use bold theme-aware styling, and automatically follow the *View → Transcript* and *Preferences* toggles for **Show Timestamps**, **Show Milliseconds in Timestamps**, **Show Speaker Labels**, and **Colorize Speaker Labels**.
+
 ## v3.12.90-beta
 - **Improved — Story Builder Paragraph Breaks Match Standard View**:
   - Opening a full transcript in Story Builder now carries over your manual paragraph breaks, speaker assignments (including unassigned continuation segments), and segments without word-level timestamps so paragraphs break in the same places as in Standard View.

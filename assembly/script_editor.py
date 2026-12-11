@@ -24,7 +24,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QInputDialog, QMenu, QTextEdit, QWidget
 
-from core_utils import get_active_theme_mode
+from core_utils import format_time, get_active_theme_mode
 from speaker_palette import SpeakerColorAssigner
 from spellcheck_helper import OfflineSpellChecker, SpellIssue, ignore_word_for_session
 from spellcheck_widgets import (
@@ -110,14 +110,8 @@ _ROLE_ACCENT_COLORS: Dict[str, QColor] = {
 _HEADER_TOP_MARGIN = 28.0
 
 
-def _fmt_ts(seconds: float) -> str:
-    total = max(0.0, float(seconds or 0.0))
-    hours = int(total // 3600)
-    minutes = int((total % 3600) // 60)
-    secs = total % 60.0
-    if hours > 0:
-        return f"{hours:02d}:{minutes:02d}:{secs:04.1f}"
-    return f"{minutes:02d}:{secs:04.1f}"
+def _fmt_ts(seconds: float, *, include_millis: bool = False) -> str:
+    return format_time(seconds, include_millis=include_millis)
 
 
 def _plain_narration_format(clip_id: str = "") -> QTextCharFormat:
@@ -184,9 +178,9 @@ def _continuation_block_format() -> QTextBlockFormat:
     return bf
 
 
-def _auto_paragraph_block_format() -> QTextBlockFormat:
+def _auto_paragraph_block_format(show_timestamps: bool = True) -> QTextBlockFormat:
     bf = _continuation_block_format()
-    bf.setTopMargin(12.0)
+    bf.setTopMargin(_HEADER_TOP_MARGIN if show_timestamps else 12.0)
     bf.setProperty(PROP_AUTO_PARA_BREAK, True)
     return bf
 
@@ -450,6 +444,40 @@ class StoryScriptDocumentEdit(QTextEdit):
                 lang = str(raw_lang).strip() or None
         return (min_words, sil_thresh, lang)
 
+    def _resolve_display_flags(self) -> Tuple[bool, bool, bool, bool]:
+        """Resolve Standard View transcript display flags (timestamps, millis, speaker labels, colorize)."""
+        show_ts = True
+        show_ms = False
+        show_spk = True
+        colorize_spk = True
+        try:
+            from prs_shared import INTERNAL_APP_ID
+
+            s = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
+            show_ts = str(s.value("show_timestamps", "true")).lower() in {"1", "true", "yes"}
+            show_ms = str(s.value("show_milliseconds", "false")).lower() in {"1", "true", "yes"}
+            show_spk = str(s.value("show_speaker_labels", "true")).lower() in {"1", "true", "yes"}
+            colorize_spk = str(s.value("colorize_speaker_labels", "true")).lower() in {"1", "true", "yes"}
+        except Exception:
+            pass
+
+        win = None
+        if hasattr(self, "window"):
+            try:
+                win = self.window()
+            except Exception:
+                win = None
+        if win is not None:
+            if hasattr(win, "show_timestamps"):
+                show_ts = bool(getattr(win, "show_timestamps"))
+            if hasattr(win, "show_milliseconds"):
+                show_ms = bool(getattr(win, "show_milliseconds"))
+            if hasattr(win, "show_speaker_labels"):
+                show_spk = bool(getattr(win, "show_speaker_labels"))
+            if hasattr(win, "colorize_speaker_labels"):
+                colorize_spk = bool(getattr(win, "colorize_speaker_labels"))
+        return (show_ts, show_ms, show_spk, colorize_spk)
+
     def set_show_source_times(self, enabled: bool) -> None:
         self._show_source_times = bool(enabled)
         self._rebuild_header_entries(self.reconcile_to_clips())
@@ -613,7 +641,8 @@ class StoryScriptDocumentEdit(QTextEdit):
         for entry in self._header_entries.values():
             cid = entry.get("clip_id")
             if cid in self._preview_offset_map:
-                entry["preview_start"] = self._preview_offset_map[cid][0]
+                word_off = float(entry.get("clip_word_offset", 0.0) or 0.0)
+                entry["preview_start"] = self._preview_offset_map[cid][0] + word_off
             else:
                 entry["preview_start"] = None
         self.viewport().update()
@@ -839,51 +868,105 @@ class StoryScriptDocumentEdit(QTextEdit):
             blk_num = block.blockNumber()
             it = block.begin()
             first_audio_cid: Optional[str] = None
+            first_word_start: Optional[float] = None
+            fallback_audio_cid: Optional[str] = None
+            fallback_word_start: Optional[float] = None
             is_silence_blk = False
             has_text = bool(block.text().strip())
             while not it.atEnd():
                 frag = it.fragment()
                 if frag.isValid() and frag.text().strip():
-                    if bool(frag.charFormat().property(PROP_IS_SILENCE)):
+                    fmt = frag.charFormat()
+                    if bool(fmt.property(PROP_IS_SILENCE)):
                         is_silence_blk = True
                         break
-                    if bool(frag.charFormat().property(PROP_IS_AUDIO)):
-                        first_audio_cid = str(frag.charFormat().property(PROP_CLIP_ID) or "")
-                        break
+                    if bool(fmt.property(PROP_IS_AUDIO)):
+                        cid_val = str(fmt.property(PROP_CLIP_ID) or "")
+                        ws_prop = fmt.property(PROP_WORD_START)
+                        ws_val = float(ws_prop) if ws_prop is not None else None
+                        if not bool(fmt.property(PROP_IS_SOFT_CUT)):
+                            first_audio_cid = cid_val
+                            first_word_start = ws_val
+                            break
+                        if fallback_audio_cid is None:
+                            fallback_audio_cid = cid_val
+                            fallback_word_start = ws_val
                 it += 1
 
-            if is_silence_blk or bool(block.blockFormat().property(PROP_AUTO_PARA_BREAK)):
+            if first_audio_cid is None and fallback_audio_cid is not None:
+                first_audio_cid = fallback_audio_cid
+                first_word_start = fallback_word_start
+
+            if is_silence_blk:
                 block = block.next()
                 continue
 
-            if first_audio_cid and first_audio_cid not in seen_audio_blocks:
-                seen_audio_blocks.add(first_audio_cid)
+            is_auto_para = bool(block.blockFormat().property(PROP_AUTO_PARA_BREAK))
+
+            if first_audio_cid:
                 clip = audio_clip_map.get(first_audio_cid)
                 if clip is not None:
                     spk_label = clip.speaker or "Speaker"
                     cur_key = (True, spk_label.strip().lower())
-                    if last_speaker_key is None or cur_key != last_speaker_key or self._show_source_times:
+                    word_off = (
+                        max(0.0, float(first_word_start) - float(clip.effective_start))
+                        if first_word_start is not None
+                        else 0.0
+                    )
+                    para_asm_start = clip_start_times.get(first_audio_cid, 0.0) + word_off
+                    para_src_start = (
+                        float(first_word_start)
+                        if first_word_start is not None
+                        else float(clip.effective_start)
+                    )
+                    p_clip_start = self._preview_offset_map.get(first_audio_cid, (None, None))[0]
+                    para_preview_start = (p_clip_start + word_off) if p_clip_start is not None else None
+
+                    if is_auto_para:
                         entries[blk_num] = {
                             "clip_id": first_audio_cid,
+                            "clip_word_offset": word_off,
                             "is_audio": True,
-                            "assembly_start": clip_start_times.get(first_audio_cid, 0.0),
-                            "source_start": clip.effective_start,
+                            "show_speaker": False,
+                            "is_continuation": True,
+                            "assembly_start": para_asm_start,
+                            "source_start": para_src_start,
                             "source_end": clip.effective_end,
                             "speaker": spk_label,
                             "track_role": clip.track_role,
-                            "preview_start": self._preview_offset_map.get(first_audio_cid, (None, None))[0],
+                            "preview_start": para_preview_start,
                         }
-                    last_speaker_key = cur_key
+                    elif first_audio_cid not in seen_audio_blocks:
+                        seen_audio_blocks.add(first_audio_cid)
+                        is_speaker_change = last_speaker_key is None or cur_key != last_speaker_key
+                        entries[blk_num] = {
+                            "clip_id": first_audio_cid,
+                            "clip_word_offset": word_off,
+                            "is_audio": True,
+                            "show_speaker": bool(is_speaker_change),
+                            "is_continuation": not bool(is_speaker_change),
+                            "assembly_start": para_asm_start,
+                            "source_start": para_src_start,
+                            "source_end": clip.effective_end,
+                            "speaker": spk_label,
+                            "track_role": clip.track_role,
+                            "preview_start": para_preview_start,
+                        }
+                        last_speaker_key = cur_key
             elif has_text and not first_audio_cid:
                 nar_clip = next(narration_iter, None)
                 asm_start = narration_times[nar_idx] if nar_idx < len(narration_times) else 0.0
                 nar_idx += 1
                 spk_label = nar_clip.speaker if nar_clip and nar_clip.speaker else "Narration"
                 cur_key = (False, spk_label.strip().lower())
-                if last_speaker_key is None or cur_key != last_speaker_key:
+                is_speaker_change = last_speaker_key is None or cur_key != last_speaker_key
+                if is_speaker_change:
                     entries[blk_num] = {
                         "clip_id": nar_clip.id if nar_clip else "",
+                        "clip_word_offset": 0.0,
                         "is_audio": False,
+                        "show_speaker": True,
+                        "is_continuation": False,
                         "assembly_start": asm_start,
                         "source_start": 0.0,
                         "source_end": 0.0,
@@ -907,13 +990,23 @@ class StoryScriptDocumentEdit(QTextEdit):
         scroll_y = self.verticalScrollBar().value()
         vp_w = self.viewport().width()
 
-        ts_font = QFont("Segoe UI", 9)
+        show_ts, show_ms, show_spk, colorize_spk = self._resolve_display_flags()
+        ts_font = QFont("Segoe UI", 9, QFont.Weight.Bold)
         spk_font = QFont("Segoe UI", 9, QFont.Weight.Bold)
         src_font = QFont("Segoe UI", 8)
         theme_mode = get_active_theme_mode("dark")
         is_dark = theme_mode == "dark"
         is_hc = theme_mode == "high_contrast"
-        assigner = SpeakerColorAssigner()
+        if theme_mode == "light":
+            time_color = QColor("#545b66")
+            default_spk_color = QColor("#205493")
+        elif is_hc:
+            time_color = QColor("#ffff00")
+            default_spk_color = QColor("#00ffff")
+        else:
+            time_color = QColor("#8b949e")
+            default_spk_color = QColor("#58a6ff")
+        assigner = SpeakerColorAssigner() if colorize_spk else None
         self._speaker_color_assigner = assigner
 
         block = self.document().begin()
@@ -927,48 +1020,71 @@ class StoryScriptDocumentEdit(QTextEdit):
                 y_header_base = int(y_text_top - 7)
                 if -24 <= y_header_base <= self.viewport().height() + 24:
                     x = int(rect.left())
-                    is_playing = bool(self._playing_clip_id and entry["clip_id"] == self._playing_clip_id)
+                    is_cont = bool(entry.get("is_continuation", False))
+                    show_entry_speaker = bool(entry.get("show_speaker", True)) and (
+                        show_spk or not entry["is_audio"]
+                    )
+                    is_playing = bool(
+                        not is_cont
+                        and self._playing_clip_id
+                        and entry["clip_id"] == self._playing_clip_id
+                    )
                     if is_playing:
                         painter.fillRect(
                             QRectF(max(0, x - 4), y_header_base - 14, vp_w - x, 18),
                             QColor(74, 144, 226, 48),
                         )
 
-                    ts_str = f"[{_fmt_ts(entry['assembly_start'])}] "
-                    painter.setFont(ts_font)
-                    painter.setPen(QColor("#8b949e"))
-                    ts_w = painter.fontMetrics().horizontalAdvance(ts_str)
-                    entry["ts_rect"] = QRectF(x, y_text_top - _HEADER_TOP_MARGIN, ts_w, _HEADER_TOP_MARGIN)
-                    painter.drawText(x, y_header_base, ts_str)
-                    x += ts_w
-
-                    if entry["is_audio"]:
-                        spk_label_key = str(entry.get("speaker") or entry.get("track_role") or "Speaker")
-                        accent = QColor(assigner.get_hex(spk_label_key, dark_mode=is_dark, high_contrast=is_hc))
+                    if show_ts:
+                        ts_str = f"{_fmt_ts(entry['assembly_start'], include_millis=show_ms)} "
+                        painter.setFont(ts_font)
+                        painter.setPen(time_color)
+                        ts_w = painter.fontMetrics().horizontalAdvance(ts_str)
+                        entry["ts_rect"] = QRectF(x, y_text_top - _HEADER_TOP_MARGIN, ts_w, _HEADER_TOP_MARGIN)
+                        painter.drawText(x, y_header_base, ts_str)
+                        x += ts_w
                     else:
-                        accent = _ROLE_ACCENT_COLORS.get(entry["track_role"], QColor("#3fb950"))
+                        entry.pop("ts_rect", None)
 
-                    spk_font_use = QFont(spk_font)
-                    if not entry["is_audio"]:
-                        spk_font_use.setItalic(True)
-                    elif self._hovered_speaker_block == blk_num:
-                        spk_font_use.setUnderline(True)
-                    painter.setFont(spk_font_use)
-                    painter.setPen(accent)
-                    spk_str = (
-                        str(entry["speaker"])
-                        if entry["is_audio"]
-                        else f"{entry['speaker']} (Script — unrecorded)"
-                    )
-                    spk_w = painter.fontMetrics().horizontalAdvance(spk_str)
-                    entry["speaker_rect"] = QRectF(x, y_text_top - _HEADER_TOP_MARGIN, spk_w, _HEADER_TOP_MARGIN)
-                    painter.drawText(x, y_header_base, spk_str)
-                    x += spk_w
+                    if show_entry_speaker:
+                        if entry["is_audio"]:
+                            if assigner is not None:
+                                spk_label_key = str(entry.get("speaker") or entry.get("track_role") or "Speaker")
+                                accent = QColor(assigner.get_hex(spk_label_key, dark_mode=is_dark, high_contrast=is_hc))
+                            else:
+                                accent = default_spk_color
+                        else:
+                            accent = _ROLE_ACCENT_COLORS.get(entry["track_role"], QColor("#3fb950"))
+
+                        spk_font_use = QFont(spk_font)
+                        if not entry["is_audio"]:
+                            spk_font_use.setItalic(True)
+                        elif self._hovered_speaker_block == blk_num:
+                            spk_font_use.setUnderline(True)
+                        painter.setFont(spk_font_use)
+                        painter.setPen(accent)
+                        spk_str = (
+                            str(entry["speaker"])
+                            if entry["is_audio"]
+                            else f"{entry['speaker']} (Script — unrecorded)"
+                        )
+                        spk_w = painter.fontMetrics().horizontalAdvance(spk_str)
+                        entry["speaker_rect"] = QRectF(x, y_text_top - _HEADER_TOP_MARGIN, spk_w, _HEADER_TOP_MARGIN)
+                        painter.drawText(x, y_header_base, spk_str)
+                        x += spk_w
+                    else:
+                        entry.pop("speaker_rect", None)
 
                     if self._show_source_times and entry["is_audio"]:
-                        src_str = f"  (src {_fmt_ts(entry['source_start'])}-{_fmt_ts(entry['source_end'])})"
+                        if is_cont:
+                            src_str = f" (src {_fmt_ts(entry['source_start'], include_millis=show_ms)})"
+                        else:
+                            src_str = (
+                                f"  (src {_fmt_ts(entry['source_start'], include_millis=show_ms)}"
+                                f"-{_fmt_ts(entry['source_end'], include_millis=show_ms)})"
+                            )
                         painter.setFont(src_font)
-                        painter.setPen(QColor("#8b949e"))
+                        painter.setPen(time_color)
                         painter.drawText(x, y_header_base, src_str)
                 else:
                     entry.pop("ts_rect", None)
@@ -997,7 +1113,8 @@ class StoryScriptDocumentEdit(QTextEdit):
                     ts_rect = entry.get("ts_rect")
                     if ts_rect is not None and ts_rect.contains(click_x, click_y):
                         return (blk_num, entry, "timestamp")
-                    return (blk_num, entry, "header")
+                    if spk_rect is not None or ts_rect is not None or self._show_source_times:
+                        return (blk_num, entry, "header")
             block = block.next()
         return None
 
@@ -1087,8 +1204,9 @@ class StoryScriptDocumentEdit(QTextEdit):
 
     def _insert_clips_into_cursor(self, cursor: QTextCursor, clips: Sequence[AssemblyClip]) -> None:
         plain_fmt = _plain_narration_format()
+        show_ts, _show_ms, _show_spk, _col_spk = self._resolve_display_flags()
         header_bf = _header_block_format()
-        auto_para_bf = _auto_paragraph_block_format()
+        auto_para_bf = _auto_paragraph_block_format(show_timestamps=show_ts)
         sil_bf = _silence_block_format()
         min_words_para, sil_thresh_para, lang_para = self._resolve_paragraph_settings()
 

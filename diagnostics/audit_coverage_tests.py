@@ -1324,3 +1324,18 @@ class DiagnosticAuditCoverageTestsMixin:
         assert _rst90["sb_copy_timestamp_mode"] == "follow_view"
         assert _rst90["sb_source_file_indicator_mode"] == "auto"
 
+        # v3.12.91: Story Builder timestamp formatting matches Standard View (MM:SS / HH:MM:SS, optional millis)
+        from assembly.script_editor import (
+            _fmt_ts as _sb_fmt_ts91,
+            _HEADER_TOP_MARGIN as _SB_HDR_MARGIN91,
+            _auto_paragraph_block_format as _sb_auto_para_bf91,
+        )
+        assert _sb_fmt_ts91(0.0) == "00:00", f"Expected '00:00', got {_sb_fmt_ts91(0.0)!r}"
+        assert _sb_fmt_ts91(69.7) == "01:09", f"Expected '01:09', got {_sb_fmt_ts91(69.7)!r}"
+        assert _sb_fmt_ts91(3661.4) == "01:01:01", f"Expected '01:01:01', got {_sb_fmt_ts91(3661.4)!r}"
+        assert _sb_fmt_ts91(69.75, include_millis=True) == "01:09.750"
+        assert _sb_auto_para_bf91(show_timestamps=True) is not None
+        assert _sb_auto_para_bf91(show_timestamps=False) is not None
+        assert _SB_HDR_MARGIN91 >= 24.0
+
+

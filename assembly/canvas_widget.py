@@ -1162,6 +1162,19 @@ class StoryBuilderWorkspace(QWidget):
             self._preview_session.clear_cache()
         if re_render and (new_fade != old_fade or new_pps != old_pps) and self._preview_wav_path:
             self.schedule_preview_render(delay_ms=0)
+        if re_render:
+            self.refresh_transcript_display()
+
+    def refresh_transcript_display(self) -> None:
+        """Reload Story Builder script headers/margins when transcript display flags change."""
+        if not getattr(self, "_project", None):
+            return
+        if self._project.clips:
+            self.script_editor.load_clips(self._project.clips, preserve_cursor_scroll=True)
+            if self._preview_offsets:
+                self.script_editor.set_preview_offsets(self._preview_offsets)
+        else:
+            self.script_editor.viewport().update()
 
     # ------------------------------------------------------------------
     # Dedicated Snapshot Undo / Redo Engine

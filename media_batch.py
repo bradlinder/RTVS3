@@ -1056,12 +1056,18 @@ class MediaBatchMixin:
         except Exception as exc:
             self.log_activity(f"[STARTUP] Could not restore last project: {exc}", mark_dirty=False)
 
+    def _sync_story_builder_transcript_display(self):
+        sb = getattr(self, "story_builder_workspace", None)
+        if sb is not None and hasattr(sb, "refresh_transcript_display"):
+            sb.refresh_transcript_display()
+
     def toggle_speaker_labels(self, checked):
         self.show_speaker_labels = bool(checked)
         self.settings_store.setValue("show_speaker_labels", self.show_speaker_labels)
         if hasattr(self, "colorize_speaker_labels_action"):
             self.colorize_speaker_labels_action.setEnabled(self.show_speaker_labels)
         self.render_transcript()
+        self._sync_story_builder_transcript_display()
 
     def toggle_colorize_speaker_labels(self, checked):
         self.colorize_speaker_labels = bool(checked)
@@ -1071,6 +1077,7 @@ class MediaBatchMixin:
             self.colorize_speaker_labels_action.setChecked(self.colorize_speaker_labels)
             self.colorize_speaker_labels_action.blockSignals(False)
         self.render_transcript()
+        self._sync_story_builder_transcript_display()
 
     def toggle_timestamps(self, checked):
         self.show_timestamps = bool(checked)
@@ -1080,6 +1087,7 @@ class MediaBatchMixin:
             self.show_timestamps_action.setChecked(self.show_timestamps)
             self.show_timestamps_action.blockSignals(False)
         self.render_transcript()
+        self._sync_story_builder_transcript_display()
 
     def toggle_milliseconds(self, checked):
         self.show_milliseconds = bool(checked)
@@ -1089,6 +1097,7 @@ class MediaBatchMixin:
             self.show_milliseconds_action.setChecked(self.show_milliseconds)
             self.show_milliseconds_action.blockSignals(False)
         self.render_transcript()
+        self._sync_story_builder_transcript_display()
 
     def toggle_waveform_view(self, checked):
         if getattr(self, "_is_assembly_mode", lambda: False)():
