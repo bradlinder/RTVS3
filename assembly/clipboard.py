@@ -141,6 +141,14 @@ def _resolve_segment_speaker(
     end_sec: float,
 ) -> str:
     """Resolve display speaker label for a transcript segment or time range."""
+    if seg_idx is not None and isinstance(seg, dict) and hasattr(main_win, "get_effective_speaker_name"):
+        try:
+            eff_name = str(main_win.get_effective_speaker_name(seg_idx, seg) or "").strip()
+            if eff_name:
+                return eff_name
+        except Exception:
+            pass
+
     raw_spk = None
     overrides = getattr(main_win, "segment_speaker_overrides", None)
     if isinstance(overrides, dict) and seg_idx is not None:
@@ -418,18 +426,44 @@ def extract_full_transcript_clips(
         return []
 
     turns: List[Dict[str, Any]] = []
+    curr_speaker_name = ""
     for idx, seg in enumerate(segments):
         if not isinstance(seg, dict):
             continue
         seg_s = max(0.0, float(seg.get("start", 0.0) or 0.0))
         seg_e = max(seg_s, float(seg.get("end", seg_s) or seg_s))
         seg_spk = _resolve_segment_speaker(main_win, idx, seg, seg_s, seg_e)
-        seg_words = [dict(w) for w in (seg.get("words") or []) if isinstance(w, dict)]
+        # Match Standard View's speaker inheritance across unassigned/empty segments
+        if not seg_spk and curr_speaker_name:
+            seg_spk = curr_speaker_name
+        elif seg_spk:
+            curr_speaker_name = seg_spk
+
+        seg_words = [
+            dict(w)
+            for w in (seg.get("words") or [])
+            if isinstance(w, dict) and str(w.get("word") if w.get("word") is not None else w.get("text", "")).strip()
+        ]
         seg_text = str(seg.get("text") or "").strip()
+        if not seg_words and seg_text:
+            raw_tokens = seg_text.split()
+            n_toks = len(raw_tokens)
+            span = max(0.0, seg_e - seg_s)
+            step = (span / n_toks) if n_toks > 0 else 0.0
+            seg_words = [
+                {
+                    "word": tok,
+                    "start": round(seg_s + (i * step), 4),
+                    "end": round(seg_s + ((i + 1) * step), 4),
+                }
+                for i, tok in enumerate(raw_tokens)
+            ]
         if not seg_text and seg_words:
             seg_text = " ".join(str(w.get("word") or w.get("text") or "").strip() for w in seg_words).strip()
         if not seg_text and seg_e <= seg_s:
             continue
+        if seg.get("manual_paragraph_break") and seg_words:
+            seg_words[0]["manual_paragraph_break"] = True
         turns.append(
             {
                 "speaker": seg_spk,

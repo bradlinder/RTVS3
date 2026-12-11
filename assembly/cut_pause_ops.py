@@ -353,45 +353,62 @@ def compute_auto_paragraph_break_indices(
     min_words: int = 65,
     silence_threshold: float = 3.0,
     initial_word_count: int = 0,
+    language: Optional[str] = None,
+    trailing_same_speaker_words: int = 0,
+    prev_word: Optional[Dict[str, Any]] = None,
 ) -> set[int]:
     """Return word indices where a new visual paragraph should begin within a same-speaker turn.
 
     Mirrors Standard Window's exact paragraph-breaking rules (`transcript_story.py`):
-    - Breaks only at natural sentence boundaries (`is_sentence_end`)
+    - Honors explicit `manual_paragraph_break` flags on words
+    - Breaks only at natural sentence boundaries (`is_sentence_end(..., language=language)`)
     - Breaks on major silence (`time_gap >= max(2.5, silence_threshold)`) at sentence end
     - Breaks when `word_count >= min_words` at sentence end, unless breaking would leave an
-      orphan fragment (`< 25` remaining words while `word_count < min_words * 2`)
+      orphan fragment (`< 25` remaining words in the speaker turn while `word_count < min_words * 2`)
+    - Evaluates clip seams (`i == 0`) when `prev_word` is supplied for inline-continuation clips
     """
     n = len(words)
-    if n < 2:
+    if n == 0:
         return set()
     min_w = max(10, int(min_words or 65))
     major_sil_sec = max(2.5, float(silence_threshold or 3.0))
+    trailing = max(0, int(trailing_same_speaker_words or 0))
 
     breaks: set[int] = set()
     curr_count = max(0, int(initial_word_count or 0))
     for i in range(n):
-        if i == 0:
-            curr_count += 1
-            continue
-        prev_w = words[i - 1]
         cur_w = words[i]
+        if i == 0:
+            if prev_word is None:
+                if curr_count > 0 and bool(cur_w.get("manual_paragraph_break")):
+                    breaks.add(0)
+                    curr_count = 1
+                else:
+                    curr_count += 1
+                continue
+            prev_w = prev_word
+        else:
+            prev_w = words[i - 1]
+
         prev_tok = str(prev_w.get("word") or "")
         cur_tok = str(cur_w.get("word") or "")
-        prev_ended = bool(prev_tok) and is_sentence_end(prev_tok, next_word=cur_tok)
+        prev_ended = bool(prev_tok) and is_sentence_end(prev_tok, next_word=cur_tok, language=language)
         time_gap = float(cur_w.get("start", 0.0) or 0.0) - float(prev_w.get("end", 0.0) or 0.0)
         major_silence = time_gap >= major_sil_sec
+        manual_break = bool(cur_w.get("manual_paragraph_break"))
 
-        rem_words = n - i
+        rem_words = (n - i) + trailing
         leave_orphan = False
         if curr_count >= min_w and prev_ended:
             if 0 < rem_words < 25 and curr_count < (min_w * 2):
                 leave_orphan = True
 
-        should_break = (major_silence and prev_ended) or (
-            curr_count >= min_w and prev_ended and not leave_orphan
+        should_break = (
+            manual_break
+            or (major_silence and prev_ended)
+            or (curr_count >= min_w and prev_ended and not leave_orphan)
         )
-        if should_break:
+        if should_break and curr_count > 0:
             breaks.add(i)
             curr_count = 1
         else:

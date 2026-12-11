@@ -370,6 +370,68 @@ def build_story_builder_tab(
 
     tab_layout.addWidget(script_group)
 
+    # 4. Copy, Paste & Source Attribution
+    copy_group = QGroupBox("Copy, Paste && Source Attribution")
+    copy_layout = QVBoxLayout(copy_group)
+    copy_layout.setSpacing(8)
+
+    copy_del_row = QHBoxLayout()
+    copy_del_lbl = QLabel("When copying deleted text:")
+    copy_del_combo = QComboBox()
+    copy_del_combo.addItem("Omit deleted text (Default)", "omit")
+    copy_del_combo.addItem("Follow 'Show Deleted Cuts' view", "follow_view")
+    copy_del_combo.addItem("Always include as strikethrough", "strikethrough")
+    cd_idx = copy_del_combo.findData(prefs.get("sb_copy_deleted_cuts_mode", "omit"))
+    if cd_idx >= 0:
+        copy_del_combo.setCurrentIndex(cd_idx)
+    copy_del_combo.setToolTip(
+        "Controls whether non-destructive deleted (soft-cut) text is omitted or included as strikethrough "
+        "when copying from Story Builder into Word, Google Docs, or another editor."
+    )
+    copy_del_row.addWidget(copy_del_lbl)
+    copy_del_row.addWidget(copy_del_combo, 1)
+    copy_layout.addLayout(copy_del_row)
+    live_widgets["sb_copy_deleted_cuts_mode_combo"] = copy_del_combo
+
+    copy_ts_row = QHBoxLayout()
+    copy_ts_lbl = QLabel("Time markers in copied text:")
+    copy_ts_combo = QComboBox()
+    copy_ts_combo.addItem("Follow current view (Default)", "follow_view")
+    copy_ts_combo.addItem("Always use assembled story time", "assembled")
+    copy_ts_combo.addItem("Always use original source time", "source")
+    copy_ts_combo.addItem("Include both assembled and source time", "both")
+    ct_idx = copy_ts_combo.findData(prefs.get("sb_copy_timestamp_mode", "follow_view"))
+    if ct_idx >= 0:
+        copy_ts_combo.setCurrentIndex(ct_idx)
+    copy_ts_combo.setToolTip(
+        "Chooses whether timestamps in copied Story Builder text reflect the assembled story timeline, "
+        "the original recording timecode, both, or whatever is currently shown in Story Builder."
+    )
+    copy_ts_row.addWidget(copy_ts_lbl)
+    copy_ts_row.addWidget(copy_ts_combo, 1)
+    copy_layout.addLayout(copy_ts_row)
+    live_widgets["sb_copy_timestamp_mode_combo"] = copy_ts_combo
+
+    src_ind_row = QHBoxLayout()
+    src_ind_lbl = QLabel("Source file indicators:")
+    src_ind_combo = QComboBox()
+    src_ind_combo.addItem("Auto — only when multiple source files are used (Default)", "auto")
+    src_ind_combo.addItem("Always show source file names", "always")
+    src_ind_combo.addItem("Never show source file names", "never")
+    si_idx = src_ind_combo.findData(prefs.get("sb_source_file_indicator_mode", "auto"))
+    if si_idx >= 0:
+        src_ind_combo.setCurrentIndex(si_idx)
+    src_ind_combo.setToolTip(
+        "Default rule for showing the originating audio filename alongside speaker labels "
+        "in Story Builder transcripts and copied text."
+    )
+    src_ind_row.addWidget(src_ind_lbl)
+    src_ind_row.addWidget(src_ind_combo, 1)
+    copy_layout.addLayout(src_ind_row)
+    live_widgets["sb_source_file_indicator_mode_combo"] = src_ind_combo
+
+    tab_layout.addWidget(copy_group)
+
     add_custom_defaults_btn(tab_layout, STORY_BUILDER_NAME, ["story_builder"])
     tab_layout.addStretch()
     return page

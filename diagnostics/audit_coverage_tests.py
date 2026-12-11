@@ -1207,3 +1207,120 @@ class DiagnosticAuditCoverageTestsMixin:
         assert len({c.id for c in _uniq89}) == 3, f"v3.12.89: expected 3 unique clip IDs, got {[c.id for c in _uniq89]}"
         assert _uniq89[0].id == "dup_id" and _uniq89[2].id != "dup_id"
         assert _uniq89[0].start == 0.0 and _uniq89[2].start == 56.0
+
+        # v3.12.90: Story Builder paragraph-break parity & clipboard/source-attribution preferences
+        from assembly.cut_pause_ops import compute_auto_paragraph_break_indices as _capbi90
+        from assembly.preferences import (
+            load_story_builder_prefs as _load_sbp90,
+            save_story_builder_prefs as _save_sbp90,
+            reset_story_builder_prefs as _reset_sbp90,
+        )
+
+        # 1. Manual paragraph breaks, empty-speaker inheritance, and wordless-segment fallback
+        _host90 = type("_H90", (), {
+            "audio_file": str(Path("sample.wav")),
+            "project_file": None,
+            "duration": 20.0,
+            "transcript": {
+                "segments": [
+                    {
+                        "start": 0.0,
+                        "end": 2.0,
+                        "speaker": "Host",
+                        "text": "First sentence here.",
+                        "words": [
+                            {"word": "First", "start": 0.0, "end": 0.6},
+                            {"word": "sentence", "start": 0.7, "end": 1.3},
+                            {"word": "here.", "start": 1.4, "end": 2.0},
+                        ],
+                    },
+                    {
+                        "start": 2.2,
+                        "end": 4.0,
+                        "speaker": "",
+                        "text": "Unassigned continuation words.",
+                        "words": [],
+                        "manual_paragraph_break": True,
+                    },
+                ]
+            },
+        })()
+        _clips90 = _ext_clips_76(_host90, preserve_non_speech=True)
+        _speech90 = [c for c in _clips90 if c.speaker == "Host"]
+        assert len(_speech90) == 1, f"Expected unassigned segment to inherit Host into 1 clip, got {len(_speech90)}"
+        assert len(_speech90[0].words) == 6, f"Expected 6 words (including wordless segment fallback), got {len(_speech90[0].words)}"
+        assert _speech90[0].words[3].get("manual_paragraph_break") is True, "Manual paragraph break was not forwarded to clip word"
+        _roundtrip90 = _AC82.from_dict(_speech90[0].to_dict())
+        assert _roundtrip90.words[3].get("manual_paragraph_break") is True, "Manual paragraph break lost in AssemblyClip round-trip"
+
+        # 2. Manual break, seam break (i==0 with prev_word), and contiguous-turn orphan lookahead
+        _b_manual90 = _capbi90(_roundtrip90.words, min_words=65, silence_threshold=3.0)
+        assert 3 in _b_manual90, f"Expected manual paragraph break at word 3, got {_b_manual90}"
+
+        _prev_end90 = {"word": "Done.", "start": 9.0, "end": 9.5}
+        _next_clip_words90 = [{"word": f"w{i}", "start": 10.0 + i * 0.2, "end": 10.1 + i * 0.2} for i in range(10)]
+        # Without trailing_same_speaker_words (10 < 25), orphan guard holds back break at seam i=0
+        _b_seam_hold90 = _capbi90(
+            _next_clip_words90,
+            min_words=10,
+            silence_threshold=3.0,
+            initial_word_count=12,
+            prev_word=_prev_end90,
+            trailing_same_speaker_words=0,
+        )
+        assert 0 not in _b_seam_hold90, f"Expected orphan guard to suppress seam break, got {_b_seam_hold90}"
+        # With trailing_same_speaker_words=20 (total 30 >= 25), seam break fires at i=0
+        _b_seam_fire90 = _capbi90(
+            _next_clip_words90,
+            min_words=10,
+            silence_threshold=3.0,
+            initial_word_count=12,
+            prev_word=_prev_end90,
+            trailing_same_speaker_words=20,
+        )
+        assert 0 in _b_seam_fire90, f"Expected seam break at word 0 with contiguous lookahead, got {_b_seam_fire90}"
+
+        # 3. AssemblyProject paragraph settings round-trip
+        _ap90 = _AP87(title="Parity", min_words_per_paragraph=40, silence_threshold=2.8, transcript_language="es")
+        _ap90_rt = _AP87.from_dict(_ap90.to_dict())
+        assert _ap90_rt.min_words_per_paragraph == 40
+        assert _ap90_rt.silence_threshold == 2.8
+        assert _ap90_rt.transcript_language == "es"
+
+        # 4. Story Builder clipboard & source-attribution preferences persistence + validation + reset
+        class _MemSettings90:
+            def __init__(self):
+                self._d = {}
+            def value(self, k, default=None):
+                return self._d.get(k, default)
+            def setValue(self, k, v):
+                self._d[k] = v
+            def sync(self):
+                pass
+
+        _ms90 = _MemSettings90()
+        _def90 = _load_sbp90(_ms90)
+        assert _def90["sb_copy_deleted_cuts_mode"] == "omit"
+        assert _def90["sb_copy_timestamp_mode"] == "follow_view"
+        assert _def90["sb_source_file_indicator_mode"] == "auto"
+
+        _saved90 = _save_sbp90(
+            {
+                "sb_copy_deleted_cuts_mode": "strikethrough",
+                "sb_copy_timestamp_mode": "both",
+                "sb_source_file_indicator_mode": "always",
+            },
+            settings_store=_ms90,
+        )
+        assert _saved90["sb_copy_deleted_cuts_mode"] == "strikethrough"
+        assert _saved90["sb_copy_timestamp_mode"] == "both"
+        assert _saved90["sb_source_file_indicator_mode"] == "always"
+
+        _ms90.setValue("sb_copy_deleted_cuts_mode", "bogus_value")
+        assert _load_sbp90(_ms90)["sb_copy_deleted_cuts_mode"] == "omit"
+
+        _rst90 = _reset_sbp90(_ms90)
+        assert _rst90["sb_copy_deleted_cuts_mode"] == "omit"
+        assert _rst90["sb_copy_timestamp_mode"] == "follow_view"
+        assert _rst90["sb_source_file_indicator_mode"] == "auto"
+

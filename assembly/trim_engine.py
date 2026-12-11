@@ -268,13 +268,14 @@ def reconcile_runs_to_clips(
                     }
                 )
             char_pos = w_end_c
-            words_list.append(
-                {
-                    "word": w_clean,
-                    "start": round(float(tok["word_start"]), 4),
-                    "end": round(float(tok["word_end"]), 4),
-                }
-            )
+            w_entry: Dict[str, Any] = {
+                "word": w_clean,
+                "start": round(float(tok["word_start"]), 4),
+                "end": round(float(tok["word_end"]), 4),
+            }
+            if tok.get("manual_paragraph_break"):
+                w_entry["manual_paragraph_break"] = True
+            words_list.append(w_entry)
         if not words_list:
             return
 
@@ -364,6 +365,7 @@ def reconcile_runs_to_clips(
         we = float(run.get("word_end", ws) or ws)
         is_sc = bool(run.get("is_soft_cut", False))
         auto_para = bool(run.get("auto_para_break", False))
+        manual_para = bool(run.get("manual_paragraph_break", False))
         r_style = _run_style(run)
 
         same_logical_block = (
@@ -381,13 +383,21 @@ def reconcile_runs_to_clips(
             audio_group["block_idx"] = blk
             if w_idx == audio_group["last_word_idx"] and audio_group["tokens"]:
                 audio_group["tokens"][-1]["text"] += text
+                if manual_para:
+                    audio_group["tokens"][-1]["manual_paragraph_break"] = True
             else:
-                audio_group["tokens"].append({"text": text, "word_start": ws, "word_end": we, "style": r_style})
+                tok_entry: Dict[str, Any] = {"text": text, "word_start": ws, "word_end": we, "style": r_style}
+                if manual_para:
+                    tok_entry["manual_paragraph_break"] = True
+                audio_group["tokens"].append(tok_entry)
                 audio_group["last_word_idx"] = w_idx
         else:
             prev_blk = audio_group["block_idx"] if audio_group is not None else last_audio_blk
             _flush_audio()
             same_line_cont = bool(prev_blk is not None and blk == prev_blk)
+            tok_entry = {"text": text, "word_start": ws, "word_end": we, "style": r_style}
+            if manual_para:
+                tok_entry["manual_paragraph_break"] = True
             audio_group = {
                 "clip_id": cid,
                 "block_idx": blk,
@@ -395,7 +405,7 @@ def reconcile_runs_to_clips(
                 "inline_continuation": same_line_cont,
                 "first_word_idx": w_idx,
                 "last_word_idx": w_idx,
-                "tokens": [{"text": text, "word_start": ws, "word_end": we, "style": r_style}],
+                "tokens": [tok_entry],
             }
         last_audio_blk = blk
 

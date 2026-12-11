@@ -181,6 +181,8 @@ def _sanitize_words(words: Any) -> List[Dict[str, Any]]:
             pass
         if item.get("speaker"):
             entry["speaker"] = str(item["speaker"])
+        if item.get("manual_paragraph_break"):
+            entry["manual_paragraph_break"] = True
         cleaned.append(entry)
     return cleaned
 
@@ -496,6 +498,9 @@ class AssemblyProject:
     preview_normalize_loudness: bool = False
     target_lufs: float = -16.0
     clip_lufs_cache: Dict[str, float] = field(default_factory=dict)
+    min_words_per_paragraph: Optional[int] = None
+    silence_threshold: Optional[float] = None
+    transcript_language: Optional[str] = None
 
     def __post_init__(self) -> None:
         self.title = str(self.title or "").strip()
@@ -510,6 +515,19 @@ class AssemblyProject:
         except (TypeError, ValueError):
             self.target_lufs = -16.0
         self.clip_lufs_cache = dict(self.clip_lufs_cache) if isinstance(self.clip_lufs_cache, dict) else {}
+        if self.min_words_per_paragraph is not None:
+            try:
+                self.min_words_per_paragraph = max(10, int(self.min_words_per_paragraph))
+            except (TypeError, ValueError):
+                self.min_words_per_paragraph = None
+        if self.silence_threshold is not None:
+            try:
+                self.silence_threshold = max(0.5, float(self.silence_threshold))
+            except (TypeError, ValueError):
+                self.silence_threshold = None
+        if self.transcript_language is not None:
+            lang_clean = str(self.transcript_language).strip()
+            self.transcript_language = lang_clean if lang_clean else None
 
     def total_duration(self) -> float:
         """Compute total broadcast runtime in seconds across all clips and placeholders."""
@@ -647,6 +665,12 @@ class AssemblyProject:
             payload["target_lufs"] = self.target_lufs
         if self.clip_lufs_cache:
             payload["clip_lufs_cache"] = {str(k): round(float(v), 2) for k, v in self.clip_lufs_cache.items()}
+        if self.min_words_per_paragraph is not None:
+            payload["min_words_per_paragraph"] = int(self.min_words_per_paragraph)
+        if self.silence_threshold is not None:
+            payload["silence_threshold"] = round(float(self.silence_threshold), 3)
+        if self.transcript_language:
+            payload["transcript_language"] = str(self.transcript_language)
         return payload
 
     @classmethod
@@ -678,6 +702,9 @@ class AssemblyProject:
             preview_normalize_loudness=bool(data.get("preview_normalize_loudness", False)),
             target_lufs=float(data.get("target_lufs", -16.0) if data.get("target_lufs") is not None else -16.0),
             clip_lufs_cache=dict(data.get("clip_lufs_cache")) if isinstance(data.get("clip_lufs_cache"), dict) else {},
+            min_words_per_paragraph=data.get("min_words_per_paragraph"),
+            silence_threshold=data.get("silence_threshold"),
+            transcript_language=data.get("transcript_language"),
         )
 
 

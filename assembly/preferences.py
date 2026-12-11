@@ -17,6 +17,9 @@ from prs_shared import INTERNAL_APP_ID, safe_filename
 VALID_DRAG_CUT_MODES = ("safer", "immediate", "disabled")
 VALID_WAVEFORM_PPS = (80, 160)
 VALID_SIDE_BY_SIDE_RATIOS = ("50_50", "60_40", "40_60")
+VALID_COPY_DELETED_CUTS_MODES = ("omit", "follow_view", "strikethrough")
+VALID_COPY_TIMESTAMP_MODES = ("follow_view", "assembled", "source", "both")
+VALID_SOURCE_FILE_INDICATOR_MODES = ("auto", "always", "never")
 
 STORY_BUILDER_PREF_DEFAULTS: Dict[str, Any] = {
     "sb_enable_split_delete": True,
@@ -49,6 +52,9 @@ STORY_BUILDER_PREF_DEFAULTS: Dict[str, Any] = {
     "sb_follow_playhead": True,
     "sb_font_scale_pct": 100,
     "sb_filename_suffix": "_edit",
+    "sb_copy_deleted_cuts_mode": "omit",
+    "sb_copy_timestamp_mode": "follow_view",
+    "sb_source_file_indicator_mode": "auto",
 }
 
 PRESET_FILENAME_SUFFIXES = ("_edit", "_story", "_cut", "_script", "_assembly", "")
@@ -276,6 +282,25 @@ def load_story_builder_prefs(settings_store: Any = None) -> Dict[str, Any]:
     if ratio not in VALID_SIDE_BY_SIDE_RATIOS:
         ratio = d["sb_side_by_side_ratio"]
 
+    copy_del_mode = str(
+        store.value("sb_copy_deleted_cuts_mode", d["sb_copy_deleted_cuts_mode"]) or d["sb_copy_deleted_cuts_mode"]
+    ).strip().lower()
+    if copy_del_mode not in VALID_COPY_DELETED_CUTS_MODES:
+        copy_del_mode = d["sb_copy_deleted_cuts_mode"]
+
+    copy_ts_mode = str(
+        store.value("sb_copy_timestamp_mode", d["sb_copy_timestamp_mode"]) or d["sb_copy_timestamp_mode"]
+    ).strip().lower()
+    if copy_ts_mode not in VALID_COPY_TIMESTAMP_MODES:
+        copy_ts_mode = d["sb_copy_timestamp_mode"]
+
+    src_ind_mode = str(
+        store.value("sb_source_file_indicator_mode", d["sb_source_file_indicator_mode"])
+        or d["sb_source_file_indicator_mode"]
+    ).strip().lower()
+    if src_ind_mode not in VALID_SOURCE_FILE_INDICATOR_MODES:
+        src_ind_mode = d["sb_source_file_indicator_mode"]
+
     return {
         "sb_enable_split_delete": _to_bool(store.value("sb_enable_split_delete", d["sb_enable_split_delete"]), d["sb_enable_split_delete"]),
         "sb_drag_cut_mode": drag_mode,
@@ -356,6 +381,9 @@ def load_story_builder_prefs(settings_store: Any = None) -> Dict[str, Any]:
         "sb_filename_suffix": sanitize_filename_suffix(
             store.value("sb_filename_suffix", d["sb_filename_suffix"])
         ),
+        "sb_copy_deleted_cuts_mode": copy_del_mode,
+        "sb_copy_timestamp_mode": copy_ts_mode,
+        "sb_source_file_indicator_mode": src_ind_mode,
     }
 
 
@@ -430,6 +458,9 @@ __all__ = [
     "VALID_DRAG_CUT_MODES",
     "VALID_WAVEFORM_PPS",
     "VALID_SIDE_BY_SIDE_RATIOS",
+    "VALID_COPY_DELETED_CUTS_MODES",
+    "VALID_COPY_TIMESTAMP_MODES",
+    "VALID_SOURCE_FILE_INDICATOR_MODES",
     "parse_silence_duration_input",
     "resolve_story_builder_default_save_path",
     "load_story_builder_prefs",

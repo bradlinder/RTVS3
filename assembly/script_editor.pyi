@@ -30,7 +30,7 @@ def _plain_narration_format(clip_id: str=...) -> QTextCharFormat:
 def _apply_emphasis_to_char_format(fmt: QTextCharFormat, *, bold: bool=..., italic: bool=..., underline: bool=..., highlight: str=...) -> QTextCharFormat:
     ...
 
-def _audio_word_format(clip_id: str, word_idx: int, word_start: float, word_end: float) -> QTextCharFormat:
+def _audio_word_format(clip_id: str, word_idx: int, word_start: float, word_end: float, *, manual_paragraph_break: bool=...) -> QTextCharFormat:
     ...
 
 def _header_block_format() -> QTextBlockFormat:
@@ -92,6 +92,12 @@ class StoryScriptDocumentEdit(QTextEdit):
 
     @property
     def _gutter_entries(self) -> Dict[int, Dict[str, Any]]:
+        ...
+
+    def set_paragraph_rules(self, *, min_words: Optional[int]=..., silence_threshold: Optional[float]=..., language: Optional[str]=...) -> None:
+        ...
+
+    def _resolve_paragraph_settings(self) -> Tuple[int, float, Optional[str]]:
         ...
 
     def set_show_source_times(self, enabled: bool) -> None:

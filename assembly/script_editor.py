@@ -99,6 +99,7 @@ PROP_PAUSE_START = _USER_PROP_BASE + 110
 PROP_PAUSE_END = _USER_PROP_BASE + 111
 PROP_AUTO_PARA_BREAK = _USER_PROP_BASE + 112
 PROP_HIGHLIGHT_NAME = _USER_PROP_BASE + 113
+PROP_MANUAL_PARA_BREAK = _USER_PROP_BASE + 114
 
 _ROLE_ACCENT_COLORS: Dict[str, QColor] = {
     TRACK_ROLE_INTERVIEW: QColor("#58a6ff"),
@@ -155,6 +156,8 @@ def _audio_word_format(
     word_idx: int,
     word_start: float,
     word_end: float,
+    *,
+    manual_paragraph_break: bool = False,
 ) -> QTextCharFormat:
     fmt = QTextCharFormat()
     fmt.setProperty(PROP_IS_AUDIO, True)
@@ -162,6 +165,8 @@ def _audio_word_format(
     fmt.setProperty(PROP_WORD_IDX, int(word_idx))
     fmt.setProperty(PROP_WORD_START, float(word_start))
     fmt.setProperty(PROP_WORD_END, float(word_end))
+    if manual_paragraph_break:
+        fmt.setProperty(PROP_MANUAL_PARA_BREAK, True)
     return fmt
 
 
@@ -357,6 +362,9 @@ class StoryScriptDocumentEdit(QTextEdit):
         self._spell_main_window: Any = None
         self._spellchecker: Optional[OfflineSpellChecker] = None
         self._spell_highlighter: Optional[StoryScriptSpellHighlighter] = None
+        self._para_min_words: Optional[int] = None
+        self._para_silence_threshold: Optional[float] = None
+        self._para_language: Optional[str] = None
 
         self.setAcceptRichText(False)
         self.viewport().setMouseTracking(True)
@@ -390,6 +398,58 @@ class StoryScriptDocumentEdit(QTextEdit):
     # ------------------------------------------------------------------
     # Inline Painted Headers & Click-to-Seek
     # ------------------------------------------------------------------
+    def set_paragraph_rules(
+        self,
+        *,
+        min_words: Optional[int] = None,
+        silence_threshold: Optional[float] = None,
+        language: Optional[str] = None,
+    ) -> None:
+        """Configure live/project paragraph-break thresholds and language to match Standard View."""
+        self._para_min_words = max(10, int(min_words)) if min_words is not None else None
+        self._para_silence_threshold = max(0.5, float(silence_threshold)) if silence_threshold is not None else None
+        lang_clean = str(language).strip() if language is not None else ""
+        self._para_language = lang_clean if lang_clean else None
+
+    def _resolve_paragraph_settings(self) -> Tuple[int, float, Optional[str]]:
+        """Resolve effective (min_words, silence_threshold, language) preferring project/window over QSettings."""
+        q_min_words, q_sil_thresh = _load_standard_paragraph_settings()
+        win = self._spell_main_window
+        if win is None:
+            try:
+                win = self.window()
+            except Exception:
+                win = None
+
+        min_words = self._para_min_words
+        if min_words is None and win is not None:
+            raw_mw = getattr(win, "min_words_per_paragraph", None)
+            if raw_mw is not None:
+                try:
+                    min_words = max(10, int(raw_mw))
+                except (TypeError, ValueError):
+                    min_words = None
+        if min_words is None:
+            min_words = q_min_words
+
+        sil_thresh = self._para_silence_threshold
+        if sil_thresh is None and win is not None:
+            raw_st = getattr(win, "silence_threshold", None)
+            if raw_st is not None:
+                try:
+                    sil_thresh = max(0.5, float(raw_st))
+                except (TypeError, ValueError):
+                    sil_thresh = None
+        if sil_thresh is None:
+            sil_thresh = q_sil_thresh
+
+        lang = self._para_language
+        if lang is None and win is not None:
+            raw_lang = getattr(win, "language", None)
+            if raw_lang:
+                lang = str(raw_lang).strip() or None
+        return (min_words, sil_thresh, lang)
+
     def set_show_source_times(self, enabled: bool) -> None:
         self._show_source_times = bool(enabled)
         self._rebuild_header_entries(self.reconcile_to_clips())
@@ -1030,13 +1090,56 @@ class StoryScriptDocumentEdit(QTextEdit):
         header_bf = _header_block_format()
         auto_para_bf = _auto_paragraph_block_format()
         sil_bf = _silence_block_format()
-        min_words_para, sil_thresh_para = _load_standard_paragraph_settings()
+        min_words_para, sil_thresh_para, lang_para = self._resolve_paragraph_settings()
+
+        clip_list = list(clips)
+        n_clips = len(clip_list)
+        precomputed_words: List[List[Dict[str, Any]]] = [
+            ensure_clip_words(c) if (c.is_audio and not bool(getattr(c, "is_soft_cut", False))) else []
+            for c in clip_list
+        ]
+
+        # Precompute trailing same-speaker word counts across contiguous inline-continuation audio clips
+        # so orphan-sentence prevention (< 25 remaining words) looks ahead across the whole speaker turn.
+        trailing_turn_words: List[int] = [0] * n_clips
+        for idx in range(n_clips):
+            c = clip_list[idx]
+            if not c.is_audio or bool(getattr(c, "is_soft_cut", False)):
+                continue
+            key_i = (
+                str(c.speaker or "").strip().lower(),
+                str(c.source_audio_abs or c.source_audio or "").strip().lower(),
+            )
+            rem_total = 0
+            for j in range(idx + 1, n_clips):
+                nxt = clip_list[j]
+                if bool(getattr(nxt, "is_soft_cut", False)):
+                    # Soft-cut clips do not contribute spoken words; if inline, turn continues after them
+                    nxt_key = (
+                        str(nxt.speaker or "").strip().lower(),
+                        str(nxt.source_audio_abs or nxt.source_audio or "").strip().lower(),
+                    )
+                    if nxt_key == key_i and bool(getattr(nxt, "inline_continuation", False)):
+                        continue
+                    break
+                if not nxt.is_audio:
+                    break
+                nxt_key = (
+                    str(nxt.speaker or "").strip().lower(),
+                    str(nxt.source_audio_abs or nxt.source_audio or "").strip().lower(),
+                )
+                if nxt_key == key_i and bool(getattr(nxt, "inline_continuation", False)):
+                    rem_total += max(1, len(precomputed_words[j]))
+                else:
+                    break
+            trailing_turn_words[idx] = rem_total
 
         inserted_any = False
         prev_inline_key: Optional[Tuple[str, str]] = None
+        prev_audio_word: Optional[Dict[str, Any]] = None
         para_word_count = 0
 
-        for clip in clips:
+        for clip_idx, clip in enumerate(clip_list):
             cur_spk_key = str(clip.speaker or "").strip().lower()
             cur_src_key = str(clip.source_audio_abs or clip.source_audio or "").strip().lower()
             is_inline_cont = bool(getattr(clip, "inline_continuation", False))
@@ -1055,9 +1158,11 @@ class StoryScriptDocumentEdit(QTextEdit):
                 elif inserted_any:
                     cursor.insertBlock(header_bf, plain_fmt)
                     para_word_count = 0
+                    prev_audio_word = None
                 else:
                     cursor.setBlockFormat(header_bf)
                     para_word_count = 0
+                    prev_audio_word = None
                 words = ensure_clip_words(clip)
                 cid = self._register_clip_meta(clip, words)
                 if not words:
@@ -1083,6 +1188,7 @@ class StoryScriptDocumentEdit(QTextEdit):
                 dur = clip.duration()
                 cursor.insertText(format_silence_marker(dur), _silence_marker_format(clip.id, dur))
                 prev_inline_key = None
+                prev_audio_word = None
                 para_word_count = 0
                 inserted_any = True
                 continue
@@ -1093,15 +1199,7 @@ class StoryScriptDocumentEdit(QTextEdit):
                     and (cur_spk_key, cur_src_key) == prev_inline_key
                     and is_inline_cont
                 )
-                if stay_inline:
-                    cursor.insertText(" ", plain_fmt)
-                elif inserted_any:
-                    cursor.insertBlock(header_bf, plain_fmt)
-                    para_word_count = 0
-                else:
-                    cursor.setBlockFormat(header_bf)
-                    para_word_count = 0
-                words = ensure_clip_words(clip)
+                words = precomputed_words[clip_idx]
                 cid = self._register_clip_meta(clip, words)
                 pause_by_idx: Dict[int, Dict[str, Any]] = {}
                 if self._show_long_pauses and len(words) >= 2:
@@ -1111,8 +1209,27 @@ class StoryScriptDocumentEdit(QTextEdit):
                     words,
                     min_words=min_words_para,
                     silence_threshold=sil_thresh_para,
-                    initial_word_count=para_word_count,
+                    initial_word_count=para_word_count if stay_inline else 0,
+                    language=lang_para,
+                    trailing_same_speaker_words=trailing_turn_words[clip_idx],
+                    prev_word=prev_audio_word if stay_inline else None,
                 )
+                seam_break = stay_inline and (0 in auto_breaks)
+                if stay_inline:
+                    if seam_break:
+                        cursor.insertBlock(auto_para_bf, plain_fmt)
+                        para_word_count = 0
+                    else:
+                        cursor.insertText(" ", plain_fmt)
+                elif inserted_any:
+                    cursor.insertBlock(header_bf, plain_fmt)
+                    para_word_count = 0
+                    prev_audio_word = None
+                else:
+                    cursor.setBlockFormat(header_bf)
+                    para_word_count = 0
+                    prev_audio_word = None
+
                 fmt_spans = normalize_format_spans(getattr(clip, "formatting", []) or [])
                 if not words:
                     w_fmt = _audio_word_format(cid, 0, clip.start, clip.end)
@@ -1127,10 +1244,11 @@ class StoryScriptDocumentEdit(QTextEdit):
                         )
                     cursor.insertText(clip.text or "(audio)", w_fmt)
                     para_word_count += 1
+                    prev_audio_word = {"word": clip.text or "", "start": clip.start, "end": clip.end}
                 else:
                     char_off = 0
                     for w_idx, w in enumerate(words):
-                        if w_idx in auto_breaks:
+                        if w_idx > 0 and w_idx in auto_breaks:
                             cursor.insertBlock(auto_para_bf, plain_fmt)
                             para_word_count = 0
                         elif w_idx > 0:
@@ -1138,7 +1256,11 @@ class StoryScriptDocumentEdit(QTextEdit):
                         w_str = str(w["word"])
                         w_mid = char_off + max(0, len(w_str) // 2)
                         fmt = _audio_word_format(
-                            cid, w_idx, float(w.get("start", clip.start)), float(w.get("end", clip.end))
+                            cid,
+                            w_idx,
+                            float(w.get("start", clip.start)),
+                            float(w.get("end", clip.end)),
+                            manual_paragraph_break=bool(w.get("manual_paragraph_break", False)),
                         )
                         for sp in fmt_spans:
                             if sp["start"] <= w_mid < sp["end"]:
@@ -1160,6 +1282,7 @@ class StoryScriptDocumentEdit(QTextEdit):
                                 str(p_info["label"]),
                                 _pause_badge_format(cid, float(p_info["gap_start"]), float(p_info["gap_end"])),
                             )
+                    prev_audio_word = words[-1]
                 prev_inline_key = (cur_spk_key, cur_src_key)
             else:
                 if inserted_any:
@@ -1182,6 +1305,7 @@ class StoryScriptDocumentEdit(QTextEdit):
                         )
                         cursor.insertText(nr["text"], n_fmt)
                 prev_inline_key = None
+                prev_audio_word = None
                 para_word_count = 0
             inserted_any = True
         cursor.setCharFormat(plain_fmt)
@@ -1326,6 +1450,7 @@ class StoryScriptDocumentEdit(QTextEdit):
                                     "is_audio": True,
                                     "is_soft_cut": bool(fmt.property(PROP_IS_SOFT_CUT)),
                                     "auto_para_break": is_auto_para,
+                                    "manual_paragraph_break": bool(fmt.property(PROP_MANUAL_PARA_BREAK)),
                                     "text": sub_text,
                                     "block_idx": blk_idx,
                                     "clip_id": str(fmt.property(PROP_CLIP_ID) or ""),

@@ -881,6 +881,18 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                     )
                 if "sb_follow_playhead_chk" in live_widgets:
                     sb_payload["sb_follow_playhead"] = live_widgets["sb_follow_playhead_chk"].isChecked()
+                if "sb_copy_deleted_cuts_mode_combo" in live_widgets:
+                    sb_payload["sb_copy_deleted_cuts_mode"] = str(
+                        live_widgets["sb_copy_deleted_cuts_mode_combo"].currentData() or "omit"
+                    )
+                if "sb_copy_timestamp_mode_combo" in live_widgets:
+                    sb_payload["sb_copy_timestamp_mode"] = str(
+                        live_widgets["sb_copy_timestamp_mode_combo"].currentData() or "follow_view"
+                    )
+                if "sb_source_file_indicator_mode_combo" in live_widgets:
+                    sb_payload["sb_source_file_indicator_mode"] = str(
+                        live_widgets["sb_source_file_indicator_mode_combo"].currentData() or "auto"
+                    )
                 save_story_builder_prefs(sb_payload, settings_store=self.settings_store)
                 if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
                     if hasattr(self.story_builder_workspace, "apply_preferences"):

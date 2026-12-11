@@ -629,6 +629,18 @@ class PreferencesResetMixin:
                 )
             if "sb_follow_playhead_chk" in lw and lw["sb_follow_playhead_chk"]:
                 lw["sb_follow_playhead_chk"].setChecked(bool(sb_def.get("sb_follow_playhead", True)))
+            if "sb_copy_deleted_cuts_mode_combo" in lw and lw["sb_copy_deleted_cuts_mode_combo"]:
+                idx_cd = lw["sb_copy_deleted_cuts_mode_combo"].findData(sb_def.get("sb_copy_deleted_cuts_mode", "omit"))
+                if idx_cd >= 0:
+                    lw["sb_copy_deleted_cuts_mode_combo"].setCurrentIndex(idx_cd)
+            if "sb_copy_timestamp_mode_combo" in lw and lw["sb_copy_timestamp_mode_combo"]:
+                idx_ct = lw["sb_copy_timestamp_mode_combo"].findData(sb_def.get("sb_copy_timestamp_mode", "follow_view"))
+                if idx_ct >= 0:
+                    lw["sb_copy_timestamp_mode_combo"].setCurrentIndex(idx_ct)
+            if "sb_source_file_indicator_mode_combo" in lw and lw["sb_source_file_indicator_mode_combo"]:
+                idx_si = lw["sb_source_file_indicator_mode_combo"].findData(sb_def.get("sb_source_file_indicator_mode", "auto"))
+                if idx_si >= 0:
+                    lw["sb_source_file_indicator_mode_combo"].setCurrentIndex(idx_si)
             if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
                 if hasattr(self.story_builder_workspace, "apply_preferences"):
                     self.story_builder_workspace.apply_preferences()

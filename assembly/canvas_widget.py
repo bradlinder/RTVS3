@@ -965,6 +965,12 @@ class StoryBuilderWorkspace(QWidget):
             self.find_count_label.setText("0 / 0")
             self.act_show_source_times.setChecked(bool(self._sb_prefs.get("sb_default_show_source_times", False)))
             self.script_editor.set_narration_wpm(self._project.narration_wpm)
+            if hasattr(self.script_editor, "set_paragraph_rules"):
+                self.script_editor.set_paragraph_rules(
+                    min_words=getattr(self._project, "min_words_per_paragraph", None),
+                    silence_threshold=getattr(self._project, "silence_threshold", None),
+                    language=getattr(self._project, "transcript_language", None),
+                )
             self.script_editor.load_clips(self._project.clips)
         finally:
             self._syncing = False

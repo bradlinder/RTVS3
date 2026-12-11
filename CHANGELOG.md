@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.12.90-beta
+- **Improved — Story Builder Paragraph Breaks Match Standard View**:
+  - Opening a full transcript in Story Builder now carries over your manual paragraph breaks, speaker assignments (including unassigned continuation segments), and segments without word-level timestamps so paragraphs break in the same places as in Standard View.
+  - Story Builder now uses the project's live paragraph word-count threshold, silence threshold, and transcript language for automatic paragraph breaks, and looks ahead across consecutive same-speaker clips to avoid awkward short orphan lines.
+- **Added — Story Builder Copy, Paste & Source Attribution Preferences**:
+  - Added a new **Copy, Paste & Source Attribution** section in *Preferences → Story Builder* (in both English and Spanish, with full Reset support) so you can configure how deleted cuts are handled when copying text, whether copied timestamps follow the current view, assembled story time, original source time, or both, and when source file names should be shown on multi-file stories.
+
 ## v3.12.89-beta
 - **Fixed — Story Builder Duplicate `clip.id` on Mid-Clip Soft-Cut Deletion Breaking Click-to-Seek & Word Highlighting (`assembly/script_editor.py`, `assembly/canvas_widget.py`)**:
   - Added `StoryScriptDocumentEdit.ensure_unique_clip_ids()` and applied it in `delete_selection_as_soft_cut()`, `reconcile_to_clips()`, and `set_project()`, eliminating duplicate `clip.id` collisions between the left and right halves of a clip split around struck-through/deleted words (which previously overwrote `_preview_offset_map` / `_clip_eff_start_map`, broke click-to-seek before and after the cut, and caused live word highlighting to jump back to earlier words).

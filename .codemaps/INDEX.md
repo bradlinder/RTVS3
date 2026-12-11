@@ -1,28 +1,28 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-10 13:53:32 | Total Files: 254
+> Generated: 2026-12-11 12:20:21 | Total Files: 254
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 798 | Radio & TV Segmenter — v3.12.89-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 798 | Radio & TV Segmenter — v3.12.90-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
 | `assembly/background_worker.py` | 317 | assembly/background_worker.py — Background QThread Worker... | `StoryBuilderExportWorker`, `ClipWaveformPeaksWorker`, `ClipAuditionRenderWorker`, `LoudnessProbeWorker` *(+1 more)* |
-| `assembly/canvas_widget.py` | 3912 | assembly/canvas_widget.py — Single-Document Word-Processo... | `StoryBuilderWorkspace`, `format_broadcast_runtime()` |
-| `assembly/clipboard.py` | 650 | assembly/clipboard.py — Dual-Format OS Clipboard & Smart ... | `build_clip_from_transcript_selection()`, `extract_clips_from_main_window()`, `extract_clip_from_main_window()`, `extract_full_transcript_clips()` *(+6 more)* |
-| `assembly/cut_pause_ops.py` | 422 | assembly/cut_pause_ops.py — Headless Soft-Cut & Long-Paus... | `count_soft_cuts()`, `capture_hidden_soft_cut_anchors()`, `reinterleave_hidden_soft_cuts()`, `soft_cut_clip_by_id()` *(+9 more)* |
+| `assembly/canvas_widget.py` | 3918 | assembly/canvas_widget.py — Single-Document Word-Processo... | `StoryBuilderWorkspace`, `format_broadcast_runtime()` |
+| `assembly/clipboard.py` | 684 | assembly/clipboard.py — Dual-Format OS Clipboard & Smart ... | `build_clip_from_transcript_selection()`, `extract_clips_from_main_window()`, `extract_clip_from_main_window()`, `extract_full_transcript_clips()` *(+6 more)* |
+| `assembly/cut_pause_ops.py` | 439 | assembly/cut_pause_ops.py — Headless Soft-Cut & Long-Paus... | `count_soft_cuts()`, `capture_hidden_soft_cut_anchors()`, `reinterleave_hidden_soft_cuts()`, `soft_cut_clip_by_id()` *(+9 more)* |
 | `assembly/export_dialog.py` | 365 | assembly/export_dialog.py — Story Builder Export Dialog. | `StoryBuilderExportDialog` |
 | `assembly/exporter.py` | 766 | assembly/exporter.py — Headless Story Builder Multi-Track... | `build_rough_cut_ffmpeg_command()`, `export_assembly_rough_cut_audio()`, `export_assembly_reaper_rpp()`, `export_assembly_edl()` *(+4 more)* |
-| `assembly/model.py` | 722 | assembly/model.py — Headless Story Builder / Assembly Pro... | `AssemblyClip`, `AssemblySourceRef`, `AssemblyProject`, `story_builder_title_tag()` *(+4 more)* |
+| `assembly/model.py` | 749 | assembly/model.py — Headless Story Builder / Assembly Pro... | `AssemblyClip`, `AssemblySourceRef`, `AssemblyProject`, `story_builder_title_tag()` *(+4 more)* |
 | `assembly/peak_slicer.py` | 215 | assembly/peak_slicer.py — Headless Source-File Waveform P... | `SourcePeakCache`, `slice_assembly_peaks_from_sources()` |
-| `assembly/preferences.py` | 441 | assembly/preferences.py — Headless Story Builder Preferen... | `sanitize_filename_suffix()`, `apply_story_builder_filename_suffix()`, `resolve_story_builder_default_save_path()`, `parse_silence_duration_input()` *(+6 more)* |
+| `assembly/preferences.py` | 472 | assembly/preferences.py — Headless Story Builder Preferen... | `sanitize_filename_suffix()`, `apply_story_builder_filename_suffix()`, `resolve_story_builder_default_save_path()`, `parse_silence_duration_input()` *(+6 more)* |
 | `assembly/preview_renderer.py` | 701 | assembly/preview_renderer.py — Background FFmpeg Stitched... | `AssemblyPreviewSession`, `AssemblyPreviewRenderWorker`, `recommended_preview_peak_bins()`, `resolve_playable_preview_segments()` *(+4 more)* |
 | `assembly/reaper_sync.py` | 868 | assembly/reaper_sync.py — Headless Scoped Editorial Round... | `DivergenceWarning`, `EditorialReconcileResult`, `get_reaper_editorial_push_paths()`, `get_reaper_editorial_pull_paths()` *(+9 more)* |
-| `assembly/script_editor.py` | 2214 | assembly/script_editor.py — Descript-Style Single-Documen... | `StoryScriptSpellHighlighter`, `StoryScriptDocumentEdit` |
+| `assembly/script_editor.py` | 2339 | assembly/script_editor.py — Descript-Style Single-Documen... | `StoryScriptSpellHighlighter`, `StoryScriptDocumentEdit` |
 | `assembly/script_ergonomics.py` | 502 | assembly/script_ergonomics.py — Headless Script Editor Er... | `clamp_font_scale_pct()`, `font_pt_for_scale()`, `format_font_scale_label()`, `parse_font_scale_label()` *(+7 more)* |
 | `assembly/script_formatting.py` | 463 | assembly/script_formatting.py — Headless Broadcast Script... | `sanitize_highlight_name()`, `normalize_format_spans()`, `split_text_into_styled_runs()`, `toggle_format_on_spans()` *(+5 more)* |
 | `assembly/silence_ops.py` | 261 | assembly/silence_ops.py — Headless Story Builder Silence ... | `format_silence_duration()`, `format_silence_marker()`, `insert_silence_at_timeline_time()`, `replace_time_range_with_silence()` *(+4 more)* |
@@ -31,7 +31,7 @@
 | `assembly/standard_flatten.py` | 329 | assembly/standard_flatten.py — Headless Story Builder → S... | `build_standard_project_from_assembly()`, `flatten_assembly_to_standard_project()` |
 | `assembly/streaming_player.py` | 909 | assembly/streaming_player.py — On-Demand Streaming PCM Pl... | `StreamingTimelineBuffer`, `StoryBuilderStreamPlayer`, `build_atempo_filter_chain()`, `synthesize_silence_pcm16()` *(+4 more)* |
 | `assembly/trim_dialog.py` | 424 | assembly/trim_dialog.py — Visual Mini-Waveform Trimmer Di... | `_TrimWaveformCanvas`, `ClipTrimDialog` |
-| `assembly/trim_engine.py` | 970 | assembly/trim_engine.py — Headless Word-Level Trimming, C... | `ensure_clip_words()`, `trim_or_split_clip_by_word_indices()`, `split_clip_at_word_index()`, `reconcile_runs_to_clips()` *(+8 more)* |
+| `assembly/trim_engine.py` | 980 | assembly/trim_engine.py — Headless Word-Level Trimming, C... | `ensure_clip_words()`, `trim_or_split_clip_by_word_indices()`, `split_clip_at_word_index()`, `reconcile_runs_to_clips()` *(+8 more)* |
 | `assembly/undo_stack.py` | 88 | assembly/undo_stack.py — Dedicated Snapshot-Based Undo/Re... | `StoryBuilderClipsCommand`, `compress_clips_snapshot()`, `decompress_clips_snapshot()`, `serialize_clips_snapshot()` *(+1 more)* |
 | `audio_normalization.py` | 500 | Radio & TV Story Segmenter — Audio Loudness Probing & Nor... | `LoudnessReport`, `parse_ebur128_summary()`, `probe_media_duration_seconds()`, `probe_media_loudness()` *(+2 more)* |
 | `audio_normalization_worker.py` | 89 | Background QThread worker for non-blocking EBU R128 loudn... | `AudioLoudnessProbeWorker` |
@@ -62,7 +62,7 @@
 | `diagnostic_wordpress_tests.py` | 109 | Diagnostic tests for WordPress PublishPress Author mappin... | `DiagnosticWordPressTestsMixin` |
 | `diagnostics/__init__.py` | 28 | Modular diagnostic test mixin components for the RTVS Tes... | - |
 | `diagnostics/assembly_model_clipboard_tests.py` | 1533 | Diagnostic tests for Milestone 4.1: Story Builder Model, ... | `_MockMimeData`, `_MockClipboard`, `_StubStatusBar`, `DiagnosticAssemblyModelClipboardTestsMixin` |
-| `diagnostics/audit_coverage_tests.py` | 1209 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
+| `diagnostics/audit_coverage_tests.py` | 1326 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
 | `diagnostics/batch_export_tests.py` | 559 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
 | `diagnostics/cloud_storage_tests.py` | 736 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
 | `diagnostics/desktop_runtime_tests.py` | 443 | Desktop-runtime diagnostic tests requiring real PySide6, ... | `DiagnosticDesktopRuntimeTestsMixin` |
@@ -152,11 +152,11 @@
 | `plugins/youtube/yt_dlp_runner.py` | 902 | Headless yt-dlp runtime provisioner, URL parser, metadata... | `extract_youtube_id_strict()`, `normalize_quality_preset()`, `normalize_cookie_browser()`, `get_format_selector_for_preset()` *(+18 more)* |
 | `plugins/youtube/yt_import_dialog.py` | 828 | Qt Dialogs for importing existing YouTube videos, re-down... | `LoadYouTubeEpisodeDialog`, `populate_project_from_youtube_import()`, `open_yt_dlp_updater_dialog()`, `prompt_load_youtube_episode_dialog()` *(+1 more)* |
 | `plugins/youtube/yt_import_workers.py` | 269 | Background QThread workers for yt-dlp provisioning, YouTu... | `YtDlpInstallWorker`, `YouTubeProbeWorker`, `YouTubeDownloadWorker`, `YtDlpVersionWorker` |
-| `preferences_dialog.py` | 1052 | Radio & TV Story Segmenter — Preferences Modal Dialog. | `PreferencesDialogMixin` |
-| `preferences_reset.py` | 793 | Radio & TV Story Segmenter — Preferences Reset & Factory ... | `RestoreSelectedSettingsDialog`, `PreferencesResetMixin` |
+| `preferences_dialog.py` | 1064 | Radio & TV Story Segmenter — Preferences Modal Dialog. | `PreferencesDialogMixin` |
+| `preferences_reset.py` | 805 | Radio & TV Story Segmenter — Preferences Reset & Factory ... | `RestoreSelectedSettingsDialog`, `PreferencesResetMixin` |
 | `preferences_reset_dialog.py` | 642 | Radio & TV Segmenter — Preferences reset and factory defa... | `RestoreSelectedSettingsDialog`, `PreferencesResetMixin` |
 | `preferences_tab_daw.py` | 329 | preferences_tab_daw.py — External Audio & Video Editors P... | `build_external_editors_tab()` |
-| `preferences_tab_story_builder.py` | 375 | preferences_tab_story_builder.py — Story Builder Preferen... | `build_story_builder_tab()` |
+| `preferences_tab_story_builder.py` | 437 | preferences_tab_story_builder.py — Story Builder Preferen... | `build_story_builder_tab()` |
 | `preferences_tabs_core.py` | 671 | Radio & TV Story Segmenter — Preferences Modal Core Tab B... | `build_general_tab()`, `build_shortcuts_tab()`, `build_audio_hardware_tab()`, `build_updates_tab()` *(+2 more)* |
 | `preferences_tabs_media.py` | 731 | Radio & TV Story Segmenter — Preferences Modal Media & Wo... | `build_playback_timeline_tab()`, `build_detection_tab()`, `build_batch_tab()`, `build_cleanup_tab()` *(+1 more)* |
 | `preview_manager.py` | 270 | AI Studio Web Preview Manager for Radio & TV Story Segmen... | `get_project_version()`, `restore_preview()`, `sync_version()`, `main()` |
@@ -164,7 +164,7 @@
 | `processing.py` | 1318 | Radio & TV Segmenter v3.3.29 — processing responsibilities. | `RuntimeSetupWorker`, `ProcessingMixin` |
 | `project_data_purge_dialog.py` | 169 | Modal dialog allowing users to selectively clear/purge pr... | `ProjectDataPurgeDialog` |
 | `project_export.py` | 487 | Radio & TV Story Segmenter — Unified Project & Media Expo... | `ProjectExportMixin` |
-| `project_lifecycle.py` | 1700 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
+| `project_lifecycle.py` | 1710 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
 | `project_serialization.py` | 126 | Radio & TV Segmenter — Project file serialization and saf... | `sanitize_project_data_for_storage()`, `serialize_rtvs_project()`, `deserialize_rtvs_project()`, `read_rtvs_project_file()` *(+1 more)* |
 | `project_state_mixin.py` | 374 | Radio & TV Story Segmenter — Project State, Undo/Redo & P... | `ProjectStateMixin` |
 | `prs_shared.py` | 1538 |  | `ProjectMetadataDict`, `ResizableTextEdit`, `CollapsibleSection`, `ExportDialog` *(+9 more)* |
@@ -233,13 +233,13 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 950 | Radio & TV Segmenter v3.12.89-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 950 | Radio & TV Segmenter v3.12.90-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
 | `translation.py` | 1028 | Radio & TV Segmenter — Local Translation Mixin. | `TranslationEnvSetupWorker`, `TranslationMixin` |
 | `ui_dialog_launchers.py` | 418 | Dialog launchers and external modal helpers for Radio & T... | `UiDialogLaunchersMixin` |
-| `ui_i18n.py` | 526 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
+| `ui_i18n.py` | 541 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
 | `ui_layout.py` | 1241 | Radio & TV Segmenter — UI Layout & Menu Construction Mixin. | `UiLayoutMixin` |
 | `ui_menus.py` | 1432 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
 | `ui_responsive.py` | 135 | Responsive Qt layout utilities (FlowLayout & narrow-windo... | `FlowLayout` |
@@ -265,7 +265,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (798 lines)
-*Radio & TV Segmenter — v3.12.89-beta*
+*Radio & TV Segmenter — v3.12.90-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–653):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L406]
@@ -335,9 +335,9 @@
   - `cancel(self)` [L298-L299]
   - `run(self)` [L301-L317]
 
-### `assembly/canvas_widget.py` (3912 lines)
+### `assembly/canvas_widget.py` (3918 lines)
 *assembly/canvas_widget.py — Single-Document Word-Processor Story Builder Workspace.*
-- **class `StoryBuilderWorkspace(QWidget)`** (lines 153–3912):
+- **class `StoryBuilderWorkspace(QWidget)`** (lines 153–3918):
   *Single-document Word-processor Story Builder workspace inside MainWindow.*
   - `__init__(self, parent)` [L160-L233]
   - `_build_ui(self)` [L238-L754]
@@ -348,176 +348,176 @@
   - `_on_workspace_paste_shortcut(self)` [L883-L891]
   - `block_count(self)` [L897-L898]
   - `_audio_signature(self, clips)` [L900-L918]
-  - `set_project(self, project, base_dir)` [L920-L980]
-  - `_set_loading_indicator(self, active, status_text)` [L982-L988] — *Show or hide the slim indeterminate loading progress bar in the preview transport bar.*
-  - `get_project(self)` [L990-L991]
-  - `set_project_base_dir(self, base_dir)` [L993-L995]
-  - `cleanup(self)` [L997-L1010]
-  - `_on_toggle_source_bin(self, visible)` [L1012-L1013]
-  - `get_view_panel_states(self)` [L1015-L1027] — *Return current visibility states for all toggleable Story Builder UI panels.*
-  - `set_view_panel_visible(self, panel_key, visible, *, persist)` [L1029-L1085] — *Show or hide a Story Builder panel (`timeline`, `transport`, `inspector`, `source_bin`, `waveform`, `silence_markers`, `deleted_cuts`, `long_pauses`, `follow_playhead`).*
-  - `_apply_saved_view_panel_states(self)` [L1087-L1105]
-  - `_on_title_edited(self, text)` [L1107-L1111]
-  - `apply_preferences(self, re_render)` [L1113-L1158] — *Reload Story Builder preferences from QSettings and apply live to timeline and renderer.*
-  - `has_pending_text_undo(self)` [L1163-L1166]
-  - `_sync_undo_buttons(self)` [L1168-L1178]
-  - `flush_pending_text_undo(self, description)` [L1180-L1195]
-  - `commit_clips_edit(self, new_clips, description, *, reload_editor, immediate_render)` [L1197-L1246] — *Atomically commit a clip-list mutation onto the dedicated Story Builder QUndoStack.*
-  - `_apply_undo_snapshot(self, clips)` [L1248-L1273]
-  - `undo(self)` [L1275-L1280]
-  - `redo(self)` [L1282-L1286]
-  - `_on_document_reconciled(self, clips)` [L1288-L1308]
-  - `_on_active_clip_changed(self, info)` [L1310-L1370]
-  - `_on_ctx_role_changed(self, role)` [L1372-L1375]
-  - `_on_clip_role_change_requested(self, clip_id, role)` [L1377-L1389]
-  - `_on_ctx_speaker_changed(self, text)` [L1391-L1395]
-  - `_on_ctx_padding_changed(self, _val)` [L1397-L1413]
-  - `_on_ctx_fades_changed(self)` [L1415-L1437]
-  - `_on_ctx_open_source(self)` [L1439-L1441]
-  - `_on_ctx_rename_speaker(self)` [L1443-L1445]
-  - `_on_speaker_relabel_requested(self, clip_id, current_speaker, preset_new)` [L1447-L1474]
-  - `refresh_spellcheck(self)` [L1476-L1489] — *Synchronize Story Builder title and script offline spellcheckers with Glossary & project speakers.*
-  - `open_find_bar(self)` [L1491-L1493]
-  - `set_script_search_query(self, query, *, case_sensitive, whole_word, preserve_index, sync_find_input)` [L1495-L1519]
-  - `_on_search_text_changed(self, text)` [L1521-L1527]
-  - `_on_search_return_pressed(self)` [L1529-L1537] — *Exit the search box on Enter and focus the timeline so Space toggles play/pause.*
-  - `find_in_script(self, forward)` [L1539-L1549]
-  - `replace_current_in_script(self, query, replacement, *, case_sensitive, whole_word, preserve_case, occurrence_index)` [L1551-L1600] — *Replace a single script match via atomic QUndoStack commit while preserving timing.*
-  - `replace_all_in_script(self, query, replacement, *, case_sensitive, whole_word, preserve_case, include_speakers)` [L1602-L1638] — *Replace all script matches across active clips in one atomic QUndoStack step.*
-  - `handle_copy_action(self)` [L1640-L1646]
-  - `handle_escape_action(self)` [L1648-L1661]
-  - `set_follow_playhead(self, enabled, *, persist)` [L1663-L1664]
-  - `set_script_font_scale_pct(self, scale_pct, *, persist)` [L1666-L1679]
-  - `_on_font_size_combo_changed(self, label)` [L1681-L1683]
-  - `adjust_script_font_size(self, delta)` [L1685-L1688]
-  - `reset_script_font_size(self)` [L1690-L1691]
-  - `_on_editor_open_source(self, clip_id, word_start)` [L1693-L1707]
-  - `_update_runtime_and_missing_indicators(self, *, check_media)` [L1709-L1715]
-  - `paste_from_clipboard(self, clipboard)` [L1720-L1733]
-  - `add_narration_card(self, text)` [L1735-L1743]
-  - `open_export_dialog(self)` [L1745-L1755]
-  - `open_as_standard_project_dialog(self)` [L1757-L1772]
-  - `_open_flattened_standard_project(self, project_path)` [L1774-L1777]
-  - `open_in_reaper(self)` [L1779-L1801]
-  - `push_dialogue_to_reaper(self)` [L1803-L1837] — *Write a scoped dialogue-only push payload for REAPER's Lua sync script.*
-  - `pull_editorial_from_reaper(self)` [L1839-L1880] — *Import a scoped dialogue editorial cut from REAPER into Story Builder (undoable).*
-  - `install_reaper_lua_scripts(self)` [L1882-L1886] — *Install or refresh all bundled RTVS3 REAPER Lua ReaScripts.*
-  - `toggle_reaper_live_sync(self, enabled)` [L1888-L1898] — *Enable or disable read-only live playhead & word-click mirroring with REAPER.*
-  - `_emit_reaper_seek_for_timeline_pos(self, seek_sec)` [L1900-L1913] — *Emit a read-only seek command to REAPER matching `seek_sec` in Story Builder.*
-  - `_poll_reaper_live_playhead(self)` [L1915-L1964] — *Poll REAPER's live playhead snapshot and highlight the matching word in Story Builder.*
-  - `_refresh_source_list(self)` [L1969-L1976]
-  - `_on_source_selection_changed(self, row)` [L1978-L1979]
-  - `add_source_project_dialog(self)` [L1981-L1993]
-  - `add_source_project_path(self, proj_path)` [L1995-L2006]
-  - `import_marked_segments_from_selected_source(self)` [L2008-L2012]
-  - `import_marked_segments_from_source(self, source_ref)` [L2014-L2024]
-  - `import_full_transcript_from_source(self, source_ref)` [L2026-L2045]
-  - `_show_source_context_menu(self, pos)` [L2047-L2069]
-  - `_open_source_ref(self, src)` [L2071-L2076]
-  - `_remove_source_row(self, row)` [L2078-L2082]
-  - `prompt_relink_missing_media(self)` [L2084-L2119]
-  - `schedule_preview_render(self, delay_ms)` [L2124-L2130]
-  - `_cancel_active_render(self, *, wait_ms)` [L2132-L2149]
-  - `_start_preview_render(self)` [L2151-L2267]
-  - `_sync_narration_markers(self, offsets)` [L2269-L2279]
-  - `_on_toggle_source_times(self, checked)` [L2281-L2282]
-  - `_on_gutter_clip_clicked(self, _clip_id, preview_start)` [L2284-L2285]
-  - `_can_play_preview(self)` [L2287-L2290]
-  - `_active_playback_duration_sec(self)` [L2292-L2297]
-  - `_on_word_clicked(self, seek_sec)` [L2299-L2322]
-  - `_nudge_playhead(self, delta_sec)` [L2324-L2334]
-  - `_clear_timeline_selection(self)` [L2336-L2341]
-  - `_on_speed_changed(self, text)` [L2343-L2349]
-  - `_on_waveform_selection_changed(self, sel_s, sel_e)` [L2351-L2358]
-  - `_on_timeline_story_clicked(self, story_idx)` [L2360-L2370]
-  - `_on_timeline_delete_key(self)` [L2372-L2398]
-  - `split_clip_at_playhead(self, split_time_sec)` [L2400-L2420] — *Split the audio clip under the playhead (or `split_time_sec`) into two editable clips.*
-  - `delete_selected_timeline_clip(self, clip_id)` [L2422-L2456] — *Delete the currently selected clip from the timeline (with optional confirmation).*
-  - `restore_soft_cut(self, clip_id)` [L2458-L2464] — *Restore a single non-destructive soft-cut clip back into active playback.*
-  - `permanently_remove_soft_cut(self, clip_id)` [L2466-L2471] — *Permanently remove a single soft-cut clip from the project.*
-  - `trim_long_pause(self, clip_id, gap_start, gap_end)` [L2473-L2486] — *One-click trim an inline long inter-word pause down to the configured target duration.*
-  - `shorten_all_long_pauses(self)` [L2488-L2503] — *Batch-shorten all inter-word pauses above the configured threshold in one undoable step.*
-  - `heal_split_at(self, left_clip_id, right_clip_id)` [L2505-L2511] — *Non-destructively merge two contiguous same-source split clips back into one clip.*
-  - `_on_editor_silence_clips_committed(self, new_clips, description)` [L2513-L2518]
-  - `_prompt_custom_silence_duration(self, initial_sec, title)` [L2520-L2530]
-  - `insert_silence_at_timeline(self, insert_time_sec, duration_sec)` [L2532-L2545]
-  - `replace_timeline_selection_with_silence(self, sel_start, sel_end)` [L2547-L2563]
-  - `replace_timeline_clip_with_silence(self, clip_id)` [L2565-L2580]
-  - `resize_silence_clip_prompt(self, clip_id)` [L2582-L2605]
-  - `_show_timeline_context_menu(self, global_pos, click_time, clip_idx)` [L2607-L2740]
-  - `_cancel_loudness_probe_worker(self)` [L2745-L2769]
-  - `_cancel_room_tone_decode_worker(self)` [L2771-L2800]
-  - `_on_room_tone_decoded(self, spec_key, pcm)` [L2802-L2816]
-  - `_sync_audio_polish_to_player(self)` [L2818-L2864] — *Apply current project Room Tone PCM and Target LUFS gain map to live playback.*
-  - `capture_room_tone_from_timeline(self, anchor_sec)` [L2866-L2917] — *Capture a 0.2s–10.0s room-tone sample from the highlighted timeline range or playhead.*
-  - `set_room_tone_enabled(self, enabled)` [L2919-L2925]
-  - `clear_room_tone(self)` [L2927-L2934]
-  - `set_preview_loudness_enabled(self, enabled)` [L2936-L2943]
-  - `set_target_lufs(self, lufs)` [L2945-L2948]
-  - `prompt_custom_target_lufs(self)` [L2950-L2964]
-  - `measure_project_loudness(self, *, force)` [L2966-L2982]
-  - `_on_loudness_probe_finished(self, lufs_map)` [L2984-L2994]
-  - `_on_loudness_probe_failed(self, err)` [L2996-L2998]
-  - `_show_audio_polish_menu(self)` [L3000-L3054]
-  - `set_comments_panel_visible(self, visible)` [L3059-L3067]
-  - `_refresh_comments_panel(self)` [L3069-L3075]
-  - `add_comment_from_selection(self)` [L3077-L3104] — *Open Standard View's CommentEditorDialog to attach a range-anchored Producer Note.*
-  - `add_comment_to_clip(self, clip_id, comment_text, *, selected_text, start_char, end_char, author)` [L3106-L3146] — *Attach a range-anchored comment to the matching clip in one undoable step.*
-  - `_on_comment_card_clicked(self, start_sec, item_idx)` [L3148-L3155]
-  - `_edit_comment_by_panel_index(self, item_idx)` [L3157-L3191]
-  - `_delete_comment_by_panel_index(self, item_idx)` [L3193-L3214]
-  - `_build_colored_timeline_stories(self, clips, offsets)` [L3216-L3247]
-  - `_open_story_builder_preferences(self)` [L3249-L3252]
-  - `_apply_optimistic_timeline_update(self, new_clips, *, removed_range, zeroed_range, inserted_silence, edge_edit, zero_extend)` [L3254-L3372] — *Immediately update timeline blocks and splice local waveform peaks so edits feel instant.*
-  - `_on_cut_selection_btn_clicked(self)` [L3374-L3380]
-  - `_on_waveform_cut_selection(self, sel_start, sel_end)` [L3382-L3390]
-  - `_on_timeline_story_double_clicked(self, story_idx)` [L3392-L3401]
-  - `_cancel_edge_peaks_worker(self)` [L3403-L3414]
-  - `_on_edge_peaks_ready(self, token, peaks)` [L3416-L3435]
-  - `_on_timeline_edge_drag_started(self, clip_idx, edge_side)` [L3437-L3512]
-  - `_on_timeline_edge_trimmed(self, clip_idx, edge_side, delta_sec)` [L3514-L3572]
-  - `play_active_clip(self)` [L3574-L3590]
-  - `play_around_edit(self, anchor_sec)` [L3592-L3621] — *Audition ~1.75s before and after the current edit boundary or playhead (`Shift+Space`).*
-  - `open_trim_dialog(self)` [L3623-L3653]
-  - `_on_preview_render_finished(self, token, wav_path, offsets, peaks)` [L3655-L3747]
-  - `_on_preview_media_status_changed(self, status)` [L3749-L3767]
-  - `_on_preview_render_failed(self, token, error_msg)` [L3769-L3773]
-  - `toggle_preview_playback(self)` [L3775-L3805]
-  - `pause_preview_playback(self)` [L3807-L3812]
-  - `seek_preview_relative(self, delta_sec)` [L3814-L3823]
-  - `stop_preview_playback(self)` [L3825-L3827]
-  - `_on_stream_fallback_requested(self, reason)` [L3829-L3834]
-  - `_on_stream_state_changed(self, is_playing)` [L3836-L3840]
-  - `_on_stream_duration_changed(self, duration_ms)` [L3842-L3849]
-  - `_on_stream_position_changed(self, position_ms)` [L3851-L3854]
-  - `_on_preview_state_changed(self, state)` [L3856-L3864]
-  - `_on_preview_duration_changed(self, duration_ms)` [L3866-L3873]
-  - `_on_preview_position_changed(self, position_ms)` [L3875-L3885]
-  - `_sync_ui_to_playback_position(self, position_ms, duration_ms)` [L3887-L3912]
+  - `set_project(self, project, base_dir)` [L920-L986]
+  - `_set_loading_indicator(self, active, status_text)` [L988-L994] — *Show or hide the slim indeterminate loading progress bar in the preview transport bar.*
+  - `get_project(self)` [L996-L997]
+  - `set_project_base_dir(self, base_dir)` [L999-L1001]
+  - `cleanup(self)` [L1003-L1016]
+  - `_on_toggle_source_bin(self, visible)` [L1018-L1019]
+  - `get_view_panel_states(self)` [L1021-L1033] — *Return current visibility states for all toggleable Story Builder UI panels.*
+  - `set_view_panel_visible(self, panel_key, visible, *, persist)` [L1035-L1091] — *Show or hide a Story Builder panel (`timeline`, `transport`, `inspector`, `source_bin`, `waveform`, `silence_markers`, `deleted_cuts`, `long_pauses`, `follow_playhead`).*
+  - `_apply_saved_view_panel_states(self)` [L1093-L1111]
+  - `_on_title_edited(self, text)` [L1113-L1117]
+  - `apply_preferences(self, re_render)` [L1119-L1164] — *Reload Story Builder preferences from QSettings and apply live to timeline and renderer.*
+  - `has_pending_text_undo(self)` [L1169-L1172]
+  - `_sync_undo_buttons(self)` [L1174-L1184]
+  - `flush_pending_text_undo(self, description)` [L1186-L1201]
+  - `commit_clips_edit(self, new_clips, description, *, reload_editor, immediate_render)` [L1203-L1252] — *Atomically commit a clip-list mutation onto the dedicated Story Builder QUndoStack.*
+  - `_apply_undo_snapshot(self, clips)` [L1254-L1279]
+  - `undo(self)` [L1281-L1286]
+  - `redo(self)` [L1288-L1292]
+  - `_on_document_reconciled(self, clips)` [L1294-L1314]
+  - `_on_active_clip_changed(self, info)` [L1316-L1376]
+  - `_on_ctx_role_changed(self, role)` [L1378-L1381]
+  - `_on_clip_role_change_requested(self, clip_id, role)` [L1383-L1395]
+  - `_on_ctx_speaker_changed(self, text)` [L1397-L1401]
+  - `_on_ctx_padding_changed(self, _val)` [L1403-L1419]
+  - `_on_ctx_fades_changed(self)` [L1421-L1443]
+  - `_on_ctx_open_source(self)` [L1445-L1447]
+  - `_on_ctx_rename_speaker(self)` [L1449-L1451]
+  - `_on_speaker_relabel_requested(self, clip_id, current_speaker, preset_new)` [L1453-L1480]
+  - `refresh_spellcheck(self)` [L1482-L1495] — *Synchronize Story Builder title and script offline spellcheckers with Glossary & project speakers.*
+  - `open_find_bar(self)` [L1497-L1499]
+  - `set_script_search_query(self, query, *, case_sensitive, whole_word, preserve_index, sync_find_input)` [L1501-L1525]
+  - `_on_search_text_changed(self, text)` [L1527-L1533]
+  - `_on_search_return_pressed(self)` [L1535-L1543] — *Exit the search box on Enter and focus the timeline so Space toggles play/pause.*
+  - `find_in_script(self, forward)` [L1545-L1555]
+  - `replace_current_in_script(self, query, replacement, *, case_sensitive, whole_word, preserve_case, occurrence_index)` [L1557-L1606] — *Replace a single script match via atomic QUndoStack commit while preserving timing.*
+  - `replace_all_in_script(self, query, replacement, *, case_sensitive, whole_word, preserve_case, include_speakers)` [L1608-L1644] — *Replace all script matches across active clips in one atomic QUndoStack step.*
+  - `handle_copy_action(self)` [L1646-L1652]
+  - `handle_escape_action(self)` [L1654-L1667]
+  - `set_follow_playhead(self, enabled, *, persist)` [L1669-L1670]
+  - `set_script_font_scale_pct(self, scale_pct, *, persist)` [L1672-L1685]
+  - `_on_font_size_combo_changed(self, label)` [L1687-L1689]
+  - `adjust_script_font_size(self, delta)` [L1691-L1694]
+  - `reset_script_font_size(self)` [L1696-L1697]
+  - `_on_editor_open_source(self, clip_id, word_start)` [L1699-L1713]
+  - `_update_runtime_and_missing_indicators(self, *, check_media)` [L1715-L1721]
+  - `paste_from_clipboard(self, clipboard)` [L1726-L1739]
+  - `add_narration_card(self, text)` [L1741-L1749]
+  - `open_export_dialog(self)` [L1751-L1761]
+  - `open_as_standard_project_dialog(self)` [L1763-L1778]
+  - `_open_flattened_standard_project(self, project_path)` [L1780-L1783]
+  - `open_in_reaper(self)` [L1785-L1807]
+  - `push_dialogue_to_reaper(self)` [L1809-L1843] — *Write a scoped dialogue-only push payload for REAPER's Lua sync script.*
+  - `pull_editorial_from_reaper(self)` [L1845-L1886] — *Import a scoped dialogue editorial cut from REAPER into Story Builder (undoable).*
+  - `install_reaper_lua_scripts(self)` [L1888-L1892] — *Install or refresh all bundled RTVS3 REAPER Lua ReaScripts.*
+  - `toggle_reaper_live_sync(self, enabled)` [L1894-L1904] — *Enable or disable read-only live playhead & word-click mirroring with REAPER.*
+  - `_emit_reaper_seek_for_timeline_pos(self, seek_sec)` [L1906-L1919] — *Emit a read-only seek command to REAPER matching `seek_sec` in Story Builder.*
+  - `_poll_reaper_live_playhead(self)` [L1921-L1970] — *Poll REAPER's live playhead snapshot and highlight the matching word in Story Builder.*
+  - `_refresh_source_list(self)` [L1975-L1982]
+  - `_on_source_selection_changed(self, row)` [L1984-L1985]
+  - `add_source_project_dialog(self)` [L1987-L1999]
+  - `add_source_project_path(self, proj_path)` [L2001-L2012]
+  - `import_marked_segments_from_selected_source(self)` [L2014-L2018]
+  - `import_marked_segments_from_source(self, source_ref)` [L2020-L2030]
+  - `import_full_transcript_from_source(self, source_ref)` [L2032-L2051]
+  - `_show_source_context_menu(self, pos)` [L2053-L2075]
+  - `_open_source_ref(self, src)` [L2077-L2082]
+  - `_remove_source_row(self, row)` [L2084-L2088]
+  - `prompt_relink_missing_media(self)` [L2090-L2125]
+  - `schedule_preview_render(self, delay_ms)` [L2130-L2136]
+  - `_cancel_active_render(self, *, wait_ms)` [L2138-L2155]
+  - `_start_preview_render(self)` [L2157-L2273]
+  - `_sync_narration_markers(self, offsets)` [L2275-L2285]
+  - `_on_toggle_source_times(self, checked)` [L2287-L2288]
+  - `_on_gutter_clip_clicked(self, _clip_id, preview_start)` [L2290-L2291]
+  - `_can_play_preview(self)` [L2293-L2296]
+  - `_active_playback_duration_sec(self)` [L2298-L2303]
+  - `_on_word_clicked(self, seek_sec)` [L2305-L2328]
+  - `_nudge_playhead(self, delta_sec)` [L2330-L2340]
+  - `_clear_timeline_selection(self)` [L2342-L2347]
+  - `_on_speed_changed(self, text)` [L2349-L2355]
+  - `_on_waveform_selection_changed(self, sel_s, sel_e)` [L2357-L2364]
+  - `_on_timeline_story_clicked(self, story_idx)` [L2366-L2376]
+  - `_on_timeline_delete_key(self)` [L2378-L2404]
+  - `split_clip_at_playhead(self, split_time_sec)` [L2406-L2426] — *Split the audio clip under the playhead (or `split_time_sec`) into two editable clips.*
+  - `delete_selected_timeline_clip(self, clip_id)` [L2428-L2462] — *Delete the currently selected clip from the timeline (with optional confirmation).*
+  - `restore_soft_cut(self, clip_id)` [L2464-L2470] — *Restore a single non-destructive soft-cut clip back into active playback.*
+  - `permanently_remove_soft_cut(self, clip_id)` [L2472-L2477] — *Permanently remove a single soft-cut clip from the project.*
+  - `trim_long_pause(self, clip_id, gap_start, gap_end)` [L2479-L2492] — *One-click trim an inline long inter-word pause down to the configured target duration.*
+  - `shorten_all_long_pauses(self)` [L2494-L2509] — *Batch-shorten all inter-word pauses above the configured threshold in one undoable step.*
+  - `heal_split_at(self, left_clip_id, right_clip_id)` [L2511-L2517] — *Non-destructively merge two contiguous same-source split clips back into one clip.*
+  - `_on_editor_silence_clips_committed(self, new_clips, description)` [L2519-L2524]
+  - `_prompt_custom_silence_duration(self, initial_sec, title)` [L2526-L2536]
+  - `insert_silence_at_timeline(self, insert_time_sec, duration_sec)` [L2538-L2551]
+  - `replace_timeline_selection_with_silence(self, sel_start, sel_end)` [L2553-L2569]
+  - `replace_timeline_clip_with_silence(self, clip_id)` [L2571-L2586]
+  - `resize_silence_clip_prompt(self, clip_id)` [L2588-L2611]
+  - `_show_timeline_context_menu(self, global_pos, click_time, clip_idx)` [L2613-L2746]
+  - `_cancel_loudness_probe_worker(self)` [L2751-L2775]
+  - `_cancel_room_tone_decode_worker(self)` [L2777-L2806]
+  - `_on_room_tone_decoded(self, spec_key, pcm)` [L2808-L2822]
+  - `_sync_audio_polish_to_player(self)` [L2824-L2870] — *Apply current project Room Tone PCM and Target LUFS gain map to live playback.*
+  - `capture_room_tone_from_timeline(self, anchor_sec)` [L2872-L2923] — *Capture a 0.2s–10.0s room-tone sample from the highlighted timeline range or playhead.*
+  - `set_room_tone_enabled(self, enabled)` [L2925-L2931]
+  - `clear_room_tone(self)` [L2933-L2940]
+  - `set_preview_loudness_enabled(self, enabled)` [L2942-L2949]
+  - `set_target_lufs(self, lufs)` [L2951-L2954]
+  - `prompt_custom_target_lufs(self)` [L2956-L2970]
+  - `measure_project_loudness(self, *, force)` [L2972-L2988]
+  - `_on_loudness_probe_finished(self, lufs_map)` [L2990-L3000]
+  - `_on_loudness_probe_failed(self, err)` [L3002-L3004]
+  - `_show_audio_polish_menu(self)` [L3006-L3060]
+  - `set_comments_panel_visible(self, visible)` [L3065-L3073]
+  - `_refresh_comments_panel(self)` [L3075-L3081]
+  - `add_comment_from_selection(self)` [L3083-L3110] — *Open Standard View's CommentEditorDialog to attach a range-anchored Producer Note.*
+  - `add_comment_to_clip(self, clip_id, comment_text, *, selected_text, start_char, end_char, author)` [L3112-L3152] — *Attach a range-anchored comment to the matching clip in one undoable step.*
+  - `_on_comment_card_clicked(self, start_sec, item_idx)` [L3154-L3161]
+  - `_edit_comment_by_panel_index(self, item_idx)` [L3163-L3197]
+  - `_delete_comment_by_panel_index(self, item_idx)` [L3199-L3220]
+  - `_build_colored_timeline_stories(self, clips, offsets)` [L3222-L3253]
+  - `_open_story_builder_preferences(self)` [L3255-L3258]
+  - `_apply_optimistic_timeline_update(self, new_clips, *, removed_range, zeroed_range, inserted_silence, edge_edit, zero_extend)` [L3260-L3378] — *Immediately update timeline blocks and splice local waveform peaks so edits feel instant.*
+  - `_on_cut_selection_btn_clicked(self)` [L3380-L3386]
+  - `_on_waveform_cut_selection(self, sel_start, sel_end)` [L3388-L3396]
+  - `_on_timeline_story_double_clicked(self, story_idx)` [L3398-L3407]
+  - `_cancel_edge_peaks_worker(self)` [L3409-L3420]
+  - `_on_edge_peaks_ready(self, token, peaks)` [L3422-L3441]
+  - `_on_timeline_edge_drag_started(self, clip_idx, edge_side)` [L3443-L3518]
+  - `_on_timeline_edge_trimmed(self, clip_idx, edge_side, delta_sec)` [L3520-L3578]
+  - `play_active_clip(self)` [L3580-L3596]
+  - `play_around_edit(self, anchor_sec)` [L3598-L3627] — *Audition ~1.75s before and after the current edit boundary or playhead (`Shift+Space`).*
+  - `open_trim_dialog(self)` [L3629-L3659]
+  - `_on_preview_render_finished(self, token, wav_path, offsets, peaks)` [L3661-L3753]
+  - `_on_preview_media_status_changed(self, status)` [L3755-L3773]
+  - `_on_preview_render_failed(self, token, error_msg)` [L3775-L3779]
+  - `toggle_preview_playback(self)` [L3781-L3811]
+  - `pause_preview_playback(self)` [L3813-L3818]
+  - `seek_preview_relative(self, delta_sec)` [L3820-L3829]
+  - `stop_preview_playback(self)` [L3831-L3833]
+  - `_on_stream_fallback_requested(self, reason)` [L3835-L3840]
+  - `_on_stream_state_changed(self, is_playing)` [L3842-L3846]
+  - `_on_stream_duration_changed(self, duration_ms)` [L3848-L3855]
+  - `_on_stream_position_changed(self, position_ms)` [L3857-L3860]
+  - `_on_preview_state_changed(self, state)` [L3862-L3870]
+  - `_on_preview_duration_changed(self, duration_ms)` [L3872-L3879]
+  - `_on_preview_position_changed(self, position_ms)` [L3881-L3891]
+  - `_sync_ui_to_playback_position(self, position_ms, duration_ms)` [L3893-L3918]
 - **Functions**:
   - `format_broadcast_runtime(seconds)` [L142-L150] — *Format duration in seconds as MM:SS.d or HH:MM:SS.d.*
 
-### `assembly/clipboard.py` (650 lines)
+### `assembly/clipboard.py` (684 lines)
 *assembly/clipboard.py — Dual-Format OS Clipboard & Smart Paste Engine.*
 - **Functions**:
   - `_format_timestamp_short(seconds)` [L32-L39]
   - `build_clip_from_transcript_selection(*, source_audio, start, end, text, speaker, words, source_project, track_role, pad_in, pad_out)` [L42-L74] — *Create a self-contained AssemblyClip from a standard project's transcript selection.*
   - `_norm_tok(tok)` [L77-L78]
   - `_align_words_to_plain_text(candidate_words, plain_text, st, en)` [L81-L133] — *Align `candidate_words` strictly to the user's highlighted `plain_text`.*
-  - `_resolve_segment_speaker(main_win, seg_idx, seg, start_sec, end_sec)` [L136-L165] — *Resolve display speaker label for a transcript segment or time range.*
-  - `_group_speaker_turns_into_clips(turns, *, source_audio, source_project, track_role)` [L168-L233] — *Merge contiguous same-speaker segments into one AssemblyClip per speaker turn.*
-  - `extract_clips_from_main_window(main_win, start_sec, end_sec, plain_text)` [L236-L362] — *Build one or more AssemblyClips from a standard-project selection, preserving speaker turns.*
-  - `extract_clip_from_main_window(main_win, start_sec, end_sec, plain_text)` [L365-L373] — *Build an AssemblyClip from a standard-project selection (single-clip compatibility wrapper).*
-  - `_make_non_speech_audio_clip(source_audio, source_project, start_sec, end_sec, label)` [L376-L397]
-  - `extract_full_transcript_clips(main_win, *, preserve_non_speech)` [L400-L494] — *Convert the entire active transcript into contiguous speaker-turn AssemblyClips.*
-  - `format_clips_as_plain_text(clips)` [L497-L511] — *Format clips as clean plain text for pasting into external editors.*
-  - `serialize_clips_payload(clips)` [L514-L521] — *Serialize one or more AssemblyClip objects into UTF-8 JSON bytes for the custom MIME type.*
-  - `deserialize_clips_payload(raw)` [L524-L558] — *Parse UTF-8 JSON bytes/string from `application/x-rtvs-clip+json` into AssemblyClip list.*
-  - `parse_clipboard_content(mime_bytes, plain_text, default_wpm)` [L561-L590] — *Smart-paste resolver returning `(clips, source_kind)`.*
-  - `copy_clips_to_clipboard(clips, clipboard)` [L593-L613] — *Write clips to the OS clipboard in both `text/plain` and `application/x-rtvs-clip+json`.*
-  - `paste_clips_from_clipboard(clipboard, default_wpm)` [L616-L650] — *Read clips from the OS clipboard using Smart Paste.*
+  - `_resolve_segment_speaker(main_win, seg_idx, seg, start_sec, end_sec)` [L136-L173] — *Resolve display speaker label for a transcript segment or time range.*
+  - `_group_speaker_turns_into_clips(turns, *, source_audio, source_project, track_role)` [L176-L241] — *Merge contiguous same-speaker segments into one AssemblyClip per speaker turn.*
+  - `extract_clips_from_main_window(main_win, start_sec, end_sec, plain_text)` [L244-L370] — *Build one or more AssemblyClips from a standard-project selection, preserving speaker turns.*
+  - `extract_clip_from_main_window(main_win, start_sec, end_sec, plain_text)` [L373-L381] — *Build an AssemblyClip from a standard-project selection (single-clip compatibility wrapper).*
+  - `_make_non_speech_audio_clip(source_audio, source_project, start_sec, end_sec, label)` [L384-L405]
+  - `extract_full_transcript_clips(main_win, *, preserve_non_speech)` [L408-L528] — *Convert the entire active transcript into contiguous speaker-turn AssemblyClips.*
+  - `format_clips_as_plain_text(clips)` [L531-L545] — *Format clips as clean plain text for pasting into external editors.*
+  - `serialize_clips_payload(clips)` [L548-L555] — *Serialize one or more AssemblyClip objects into UTF-8 JSON bytes for the custom MIME type.*
+  - `deserialize_clips_payload(raw)` [L558-L592] — *Parse UTF-8 JSON bytes/string from `application/x-rtvs-clip+json` into AssemblyClip list.*
+  - `parse_clipboard_content(mime_bytes, plain_text, default_wpm)` [L595-L624] — *Smart-paste resolver returning `(clips, source_kind)`.*
+  - `copy_clips_to_clipboard(clips, clipboard)` [L627-L647] — *Write clips to the OS clipboard in both `text/plain` and `application/x-rtvs-clip+json`.*
+  - `paste_clips_from_clipboard(clipboard, default_wpm)` [L650-L684] — *Read clips from the OS clipboard using Smart Paste.*
 
-### `assembly/cut_pause_ops.py` (422 lines)
+### `assembly/cut_pause_ops.py` (439 lines)
 *assembly/cut_pause_ops.py — Headless Soft-Cut & Long-Pause Pacing Operations.*
 - **Public Exports (`__all__`)**: DEFAULT_LONG_PAUSE_THRESHOLD_SEC, DEFAULT_LONG_PAUSE_TARGET_SEC, MIN_LONG_PAUSE_THRESHOLD_SEC, MAX_LONG_PAUSE_THRESHOLD_SEC, MIN_LONG_PAUSE_TARGET_SEC, MAX_LONG_PAUSE_TARGET_SEC, count_soft_cuts, capture_hidden_soft_cut_anchors, reinterleave_hidden_soft_cuts, soft_cut_clip_by_id, restore_soft_cut_clip, permanently_remove_soft_cut_clip, purge_all_soft_cuts, format_pause_badge, detect_long_pauses_in_clip, detect_all_long_pauses, trim_single_pause_in_clips, shorten_all_long_pauses_in_clips, compute_auto_paragraph_break_indices
 - **Functions**:
@@ -534,7 +534,7 @@
   - `detect_all_long_pauses(clips, threshold_sec)` [L216-L224] — *Detect all long pauses across all active audio clips in the story.*
   - `trim_single_pause_in_clips(clips, clip_id, gap_start, gap_end, target_sec)` [L227-L302] — *Shorten a single inter-word pause `[gap_start, gap_end]` down to `target_sec`.*
   - `shorten_all_long_pauses_in_clips(clips, threshold_sec, target_sec)` [L305-L344] — *Batch-shorten all detected long pauses >= `threshold_sec` down to `target_sec`.*
-  - `compute_auto_paragraph_break_indices(words, *, min_words, silence_threshold, initial_word_count)` [L350-L399] — *Return word indices where a new visual paragraph should begin within a same-speaker turn.*
+  - `compute_auto_paragraph_break_indices(words, *, min_words, silence_threshold, initial_word_count, language, trailing_same_speaker_words, prev_word)` [L350-L416] — *Return word indices where a new visual paragraph should begin within a same-speaker turn.*
 
 ### `assembly/export_dialog.py` (365 lines)
 *assembly/export_dialog.py — Story Builder Export Dialog.*
@@ -572,38 +572,38 @@
   - `export_assembly_script_docx(project, output_path, *, base_dir)` [L642-L717] — *Export a formatted printable broadcast script `.docx` with emphasis formatting and native Word comments.*
   - `export_assembly_script_pdf(project, output_path, *, base_dir)` [L720-L766] — *Export a formatted printable broadcast script `.pdf` preserving emphasis formatting and producer notes.*
 
-### `assembly/model.py` (722 lines)
+### `assembly/model.py` (749 lines)
 *assembly/model.py — Headless Story Builder / Assembly Project Data Model.*
-- **class `AssemblyClip`** (lines 189–435):
+- **class `AssemblyClip`** (lines 191–437):
   *A single clip or Narration/Script card stored by value in an Assembly project.*
-  - `__post_init__(self)` [L216-L272]
-  - `make_silence(cls, duration_sec, *, clip_id)` [L275-L295] — *Create a first-class silence clip with the requested duration in seconds.*
-  - `is_audio(self)` [L298-L300] — *True when this clip references playable source audio.*
-  - `is_silence(self)` [L303-L305] — *True when this clip represents an intentional silence/pause gap.*
-  - `is_narration_placeholder(self)` [L308-L310] — *True when this item is an unrecorded Narration / Script text card.*
-  - `effective_start(self)` [L313-L315] — *Start time in source media including lead-in trim/padding (negative trims inward).*
-  - `effective_end(self)` [L318-L322] — *End time in source media including lead-out trim/padding (negative trims inward).*
-  - `duration(self, narration_wpm)` [L324-L334] — *Return this clip's broadcast duration in seconds.*
-  - `resolve_audio_path(self, base_dir)` [L336-L340] — *Resolve this clip's source audio file to an existing Path, or None if missing.*
-  - `resolve_project_path(self, base_dir)` [L342-L346] — *Resolve this clip's optional source `.rtvs` project path.*
-  - `to_dict(self, base_dir)` [L348-L398] — *Serialize clip by value with portable relative + absolute paths.*
-  - `from_dict(cls, data)` [L401-L435] — *Deserialize an AssemblyClip from a dictionary.*
-- **class `AssemblySourceRef`** (lines 439–481):
+  - `__post_init__(self)` [L218-L274]
+  - `make_silence(cls, duration_sec, *, clip_id)` [L277-L297] — *Create a first-class silence clip with the requested duration in seconds.*
+  - `is_audio(self)` [L300-L302] — *True when this clip references playable source audio.*
+  - `is_silence(self)` [L305-L307] — *True when this clip represents an intentional silence/pause gap.*
+  - `is_narration_placeholder(self)` [L310-L312] — *True when this item is an unrecorded Narration / Script text card.*
+  - `effective_start(self)` [L315-L317] — *Start time in source media including lead-in trim/padding (negative trims inward).*
+  - `effective_end(self)` [L320-L324] — *End time in source media including lead-out trim/padding (negative trims inward).*
+  - `duration(self, narration_wpm)` [L326-L336] — *Return this clip's broadcast duration in seconds.*
+  - `resolve_audio_path(self, base_dir)` [L338-L342] — *Resolve this clip's source audio file to an existing Path, or None if missing.*
+  - `resolve_project_path(self, base_dir)` [L344-L348] — *Resolve this clip's optional source `.rtvs` project path.*
+  - `to_dict(self, base_dir)` [L350-L400] — *Serialize clip by value with portable relative + absolute paths.*
+  - `from_dict(cls, data)` [L403-L437] — *Deserialize an AssemblyClip from a dictionary.*
+- **class `AssemblySourceRef`** (lines 441–483):
   *Reference to a source `.rtvs` project or media file attached to the Source Bin.*
-  - `resolve_project_path(self, base_dir)` [L448-L449]
-  - `resolve_audio_path(self, base_dir)` [L451-L452]
-  - `to_dict(self, base_dir)` [L454-L469]
-  - `from_dict(cls, data)` [L472-L481]
-- **class `AssemblyProject`** (lines 485–681):
+  - `resolve_project_path(self, base_dir)` [L450-L451]
+  - `resolve_audio_path(self, base_dir)` [L453-L454]
+  - `to_dict(self, base_dir)` [L456-L471]
+  - `from_dict(cls, data)` [L474-L483]
+- **class `AssemblyProject`** (lines 487–708):
   *Container for a Story Builder (`"project_type": "assembly"`) project.*
-  - `__post_init__(self)` [L500-L512]
-  - `total_duration(self)` [L514-L516] — *Compute total broadcast runtime in seconds across all clips and placeholders.*
-  - `insert_clips(self, clips, index)` [L518-L528] — *Insert one or more clips at `index` (or append if None) and return inserted list.*
-  - `find_missing_media(self, base_dir)` [L530-L554] — *Return unique missing audio media references across all audio clips.*
-  - `relink_media(self, old_path, new_path, base_dir)` [L556-L593] — *Relink all clips and source references matching `old_path` to `new_path`.*
-  - `relink_media_in_directory(self, search_dir, base_dir)` [L595-L622] — *Attempt to auto-relink missing media files by matching filename in `search_dir`.*
-  - `to_dict(self, base_dir)` [L624-L650] — *Serialize the assembly project payload for embedding in `.rtvs`.*
-  - `from_dict(cls, data)` [L653-L681] — *Deserialize an AssemblyProject from an `.rtvs` `"assembly"` dictionary.*
+  - `__post_init__(self)` [L505-L530]
+  - `total_duration(self)` [L532-L534] — *Compute total broadcast runtime in seconds across all clips and placeholders.*
+  - `insert_clips(self, clips, index)` [L536-L546] — *Insert one or more clips at `index` (or append if None) and return inserted list.*
+  - `find_missing_media(self, base_dir)` [L548-L572] — *Return unique missing audio media references across all audio clips.*
+  - `relink_media(self, old_path, new_path, base_dir)` [L574-L611] — *Relink all clips and source references matching `old_path` to `new_path`.*
+  - `relink_media_in_directory(self, search_dir, base_dir)` [L613-L640] — *Attempt to auto-relink missing media files by matching filename in `search_dir`.*
+  - `to_dict(self, base_dir)` [L642-L674] — *Serialize the assembly project payload for embedding in `.rtvs`.*
+  - `from_dict(cls, data)` [L677-L708] — *Deserialize an AssemblyProject from an `.rtvs` `"assembly"` dictionary.*
 - **Functions**:
   - `story_builder_title_tag()` [L43-L45] — *Return the bracketed window-title indicator for Story Builder mode.*
   - `_new_clip_id()` [L48-L49]
@@ -612,8 +612,8 @@
   - `make_portable_path(path_value, base_dir)` [L80-L104] — *Return `(portable_rel_or_abs, resolved_abs)` for a file path.*
   - `resolve_portable_path(rel_or_abs, abs_fallback, base_dir)` [L107-L146] — *Resolve a stored relative/absolute path pair to an existing filesystem Path.*
   - `estimate_reading_duration(text, wpm)` [L149-L158] — *Estimate spoken broadcast reading duration in seconds from script text.*
-  - `_sanitize_words(words)` [L161-L185] — *Normalize word-level timing entries for reliable serialization and trimming.*
-  - `validate_assembly_payload(payload)` [L684-L722] — *Validate an `"assembly"` dictionary inside an `.rtvs` project before save/load.*
+  - `_sanitize_words(words)` [L161-L187] — *Normalize word-level timing entries for reliable serialization and trimming.*
+  - `validate_assembly_payload(payload)` [L711-L749] — *Validate an `"assembly"` dictionary inside an `.rtvs` project before save/load.*
 
 ### `assembly/peak_slicer.py` (215 lines)
 *assembly/peak_slicer.py — Headless Source-File Waveform Peak Slicer for Story Builder.*
@@ -628,24 +628,24 @@
   - `_resample_peaks(peaks, target_bins)` [L23-L43] — *Downsample or upsample a peak sequence into `target_bins` via max-pooling / nearest-neighbor.*
   - `slice_assembly_peaks_from_sources(clips, *, base_dir, peak_cache, target_bins, precomputed_segments, precomputed_offsets)` [L117-L209] — *Build Story Builder timeline peaks directly by slicing cached source `.peaks` envelopes.*
 
-### `assembly/preferences.py` (441 lines)
+### `assembly/preferences.py` (472 lines)
 *assembly/preferences.py — Headless Story Builder Preferences Store & Defaults.*
-- **Public Exports (`__all__`)**: STORY_BUILDER_PREF_DEFAULTS, VALID_DRAG_CUT_MODES, VALID_WAVEFORM_PPS, VALID_SIDE_BY_SIDE_RATIOS, parse_silence_duration_input, resolve_story_builder_default_save_path, load_story_builder_prefs, save_story_builder_prefs, reset_story_builder_prefs, set_story_builder_view_pref, set_story_builder_font_scale_pct, side_by_side_left_fraction
+- **Public Exports (`__all__`)**: STORY_BUILDER_PREF_DEFAULTS, VALID_DRAG_CUT_MODES, VALID_WAVEFORM_PPS, VALID_SIDE_BY_SIDE_RATIOS, VALID_COPY_DELETED_CUTS_MODES, VALID_COPY_TIMESTAMP_MODES, VALID_SOURCE_FILE_INDICATOR_MODES, parse_silence_duration_input, resolve_story_builder_default_save_path, load_story_builder_prefs, save_story_builder_prefs, reset_story_builder_prefs, set_story_builder_view_pref, set_story_builder_font_scale_pct, side_by_side_left_fraction
 - **Functions**:
-  - `sanitize_filename_suffix(raw)` [L57-L65] — *Sanitize a configurable Story Builder filename suffix (empty string disables suffixing).*
-  - `apply_story_builder_filename_suffix(stem, suffix)` [L68-L76] — *Append `suffix` to `stem` if non-empty and not already present (case-insensitive).*
-  - `resolve_story_builder_default_save_path(asm_project, *, default_dir, sb_suffix, suggested_stem, audio_file, prefer_unique_name, is_cache_path_fn)` [L79-L203] — *Resolve the pre-filled Save dialog path for a new or unsaved Story Builder project.*
-  - `_to_bool(val, default)` [L206-L216]
-  - `_to_int(val, default, lo, hi)` [L219-L223]
-  - `_to_float(val, default, lo, hi)` [L226-L230]
-  - `parse_silence_duration_input(raw_text)` [L233-L253] — *Parse user-entered silence duration in seconds or milliseconds (e.g. '0.5', '0.75s', '250ms').*
-  - `_get_store(settings_store)` [L256-L259]
-  - `load_story_builder_prefs(settings_store)` [L262-L359] — *Read and validate all Story Builder preferences from QSettings.*
-  - `save_story_builder_prefs(prefs, settings_store)` [L362-L377] — *Validate and persist Story Builder preferences to QSettings.*
-  - `reset_story_builder_prefs(settings_store)` [L380-L382] — *Restore all Story Builder preferences to factory defaults.*
-  - `set_story_builder_view_pref(key, visible, settings_store)` [L385-L405] — *Persist a single Story Builder panel or toggle flag to QSettings.*
-  - `set_story_builder_font_scale_pct(scale_pct, settings_store)` [L408-L415] — *Validate and persist the Story Builder script font scale percentage.*
-  - `side_by_side_left_fraction(ratio_key)` [L418-L425] — *Return the left-window width fraction for Story Builder Side-by-Side tiling.*
+  - `sanitize_filename_suffix(raw)` [L63-L71] — *Sanitize a configurable Story Builder filename suffix (empty string disables suffixing).*
+  - `apply_story_builder_filename_suffix(stem, suffix)` [L74-L82] — *Append `suffix` to `stem` if non-empty and not already present (case-insensitive).*
+  - `resolve_story_builder_default_save_path(asm_project, *, default_dir, sb_suffix, suggested_stem, audio_file, prefer_unique_name, is_cache_path_fn)` [L85-L209] — *Resolve the pre-filled Save dialog path for a new or unsaved Story Builder project.*
+  - `_to_bool(val, default)` [L212-L222]
+  - `_to_int(val, default, lo, hi)` [L225-L229]
+  - `_to_float(val, default, lo, hi)` [L232-L236]
+  - `parse_silence_duration_input(raw_text)` [L239-L259] — *Parse user-entered silence duration in seconds or milliseconds (e.g. '0.5', '0.75s', '250ms').*
+  - `_get_store(settings_store)` [L262-L265]
+  - `load_story_builder_prefs(settings_store)` [L268-L387] — *Read and validate all Story Builder preferences from QSettings.*
+  - `save_story_builder_prefs(prefs, settings_store)` [L390-L405] — *Validate and persist Story Builder preferences to QSettings.*
+  - `reset_story_builder_prefs(settings_store)` [L408-L410] — *Restore all Story Builder preferences to factory defaults.*
+  - `set_story_builder_view_pref(key, visible, settings_store)` [L413-L433] — *Persist a single Story Builder panel or toggle flag to QSettings.*
+  - `set_story_builder_font_scale_pct(scale_pct, settings_store)` [L436-L443] — *Validate and persist the Story Builder script font scale percentage.*
+  - `side_by_side_left_fraction(ratio_key)` [L446-L453] — *Return the left-window width fraction for Story Builder Side-by-Side tiling.*
 
 ### `assembly/preview_renderer.py` (701 lines)
 *assembly/preview_renderer.py — Background FFmpeg Stitched Audio Preview Worker.*
@@ -696,97 +696,99 @@
   - `load_reaper_live_playhead(custom_paths, *, max_age_sec, since_mtime)` [L753-L789] — *Load the newest REAPER live playhead snapshot, or None if unavailable/stale/unchanged.*
   - `resolve_live_playhead_target(project, playhead_payload, preview_offsets)` [L792-L867] — *Map a REAPER live playhead payload to `(clip_id, source_sec, timeline_sec)` without mutating state.*
 
-### `assembly/script_editor.py` (2214 lines)
+### `assembly/script_editor.py` (2339 lines)
 *assembly/script_editor.py — Descript-Style Single-Document Word-Processor Editor.*
-- **class `StoryScriptSpellHighlighter(SpellCheckHighlighter)`** (lines 271–303):
+- **class `StoryScriptSpellHighlighter(SpellCheckHighlighter)`** (lines 276–308):
   *Offline spellcheck highlighter that skips soft-cut, silence, and pause-badge spans.*
-  - `highlightBlock(self, text)` [L274-L303]
-- **class `StoryScriptDocumentEdit(QTextEdit)`** (lines 306–2214):
+  - `highlightBlock(self, text)` [L279-L308]
+- **class `StoryScriptDocumentEdit(QTextEdit)`** (lines 311–2339):
   *Single-document Word-processor editor with inline painted [timestamp] Speaker headers.*
-  - `__init__(self, parent)` [L330-L374]
-  - `_apply_root_frame_margins(self)` [L376-L383]
-  - `_gutter_entries(self)` [L386-L388] — *Backward-compatible alias for tests inspecting header entries.*
-  - `set_show_source_times(self, enabled)` [L393-L396]
-  - `set_silence_preferences(self, *, default_silence_sec, delete_replace_with_silence)` [L398-L407]
-  - `set_show_silence_markers(self, enabled)` [L409-L415]
-  - `set_show_deleted_cuts(self, enabled)` [L417-L423]
-  - `set_show_long_pauses(self, enabled)` [L425-L431]
-  - `set_long_pause_preferences(self, *, threshold_sec, target_sec)` [L433-L449]
-  - `set_narration_wpm(self, wpm)` [L451-L454]
-  - `set_follow_playhead(self, enabled)` [L456-L457]
-  - `set_font_scale_pct(self, scale_pct)` [L459-L466]
-  - `get_font_scale_pct(self)` [L468-L469]
-  - `_init_spellchecker(self)` [L471-L478]
-  - `refresh_spellcheck(self, main_window, clips, added_word)` [L480-L517]
-  - `_is_non_editable_marker_pos(self, pos)` [L519-L527]
-  - `_replace_spell_issue(self, block_pos, issue, replacement)` [L529-L542]
-  - `active_search_match_index(self)` [L544-L545]
-  - `set_preview_offsets(self, offsets)` [L547-L559]
-  - `set_playing_clip_id(self, clip_id)` [L561-L565]
-  - `_refresh_extra_selections(self)` [L567-L571]
-  - `ensure_unique_clip_ids(clips)` [L574-L590] — *Guarantee every clip in `clips` carries a distinct ID (preventing dict overwrites on split/soft-cut).*
-  - `sync_clip_eff_starts(self, clips)` [L592-L597] — *Keep per-clip effective start map aligned with active clips after text edits.*
-  - `_seek_time_for_doc_pos(self, pos)` [L599-L611]
-  - `_apply_active_search_match(self)` [L613-L646]
-  - `set_search_query(self, query, *, case_sensitive, whole_word, preserve_index)` [L648-L682]
-  - `step_search_match(self, delta)` [L684-L689]
-  - `clear_search(self)` [L691-L695]
-  - `highlight_playing_word(self, clip_id, source_sec, *, auto_scroll)` [L697-L751] — *Highlight the currently spoken word during playback using a non-mutating ExtraSelection.*
-  - `_rebuild_header_entries(self, clips)` [L753-L838]
-  - `paintEvent(self, event)` [L840-L916]
-  - `_hit_test_header(self, pt)` [L918-L942] — *Return `(block_num, entry, zone)` where zone is `'speaker'`, `'timestamp'`, or `'header'`.*
-  - `enterEvent(self, event)` [L944-L946]
-  - `mouseMoveEvent(self, event)` [L948-L958]
-  - `mousePressEvent(self, event)` [L960-L980]
-  - `mouseReleaseEvent(self, event)` [L982-L1002]
-  - `_register_clip_meta(self, clip, words)` [L1007-L1026]
-  - `_insert_clips_into_cursor(self, cursor, clips)` [L1028-L1187]
-  - `load_clips(self, clips, *, preserve_cursor_scroll, target_pos)` [L1189-L1248]
-  - `insert_clips_at_cursor(self, clips, cursor)` [L1250-L1261]
-  - `replace_clips_undoable(self, clips)` [L1263-L1279] — *Replace the document contents in a single undoable edit block (for waveform cuts).*
-  - `extract_runs_from_range(self, start_pos, end_pos)` [L1284-L1356]
-  - `reconcile_to_clips(self)` [L1358-L1367]
-  - `_on_contents_changed(self)` [L1369-L1375]
-  - `_char_format_at(self, pos)` [L1380-L1390]
-  - `_is_cursor_inside_audio(self, cur)` [L1392-L1412]
-  - `split_audio_at_cursor(self)` [L1414-L1427]
-  - `undo(self)` [L1429-L1433]
-  - `redo(self)` [L1435-L1439]
-  - `selected_audio_duration(self)` [L1441-L1454] — *Compute the exact audio duration (in seconds) of the currently selected words.*
-  - `insert_silence_at_cursor(self, duration_sec)` [L1456-L1496] — *Insert a silence block of `duration_sec` at the current script cursor position.*
-  - `delete_selection_replace_with_silence(self)` [L1498-L1506] — *Delete the selected words/phrases and replace them with exact-duration silence.*
-  - `delete_selection_as_soft_cut(self)` [L1508-L1551] — *Convert selected active audio words into non-destructive soft-cuts (`is_soft_cut=True`).*
-  - `_merge_selection_emphasis(self, fmt, desc)` [L1556-L1569]
-  - `toggle_selection_bold(self)` [L1571-L1577]
-  - `toggle_selection_italic(self)` [L1579-L1584]
-  - `toggle_selection_underline(self)` [L1586-L1591]
-  - `apply_selection_highlight(self, color_name)` [L1593-L1606]
-  - `clear_selection_formatting(self)` [L1608-L1616] — *Clear bold, italic, underline, and highlight formatting on the active selection.*
-  - `get_selection_comment_anchor(self)` [L1618-L1652] — *Return `{clip_id, selected_text, start_char, end_char}` for the active selection or cursor block.*
-  - `scroll_to_clip_id(self, clip_id)` [L1654-L1672] — *Move the cursor and scroll smoothly to the first fragment belonging to `clip_id`.*
-  - `_prompt_custom_silence_and_insert(self)` [L1674-L1685]
-  - `keyPressEvent(self, event)` [L1687-L1772]
-  - `createMimeDataFromSelection(self)` [L1777-L1790]
-  - `insertFromMimeData(self, source)` [L1792-L1813]
-  - `active_audio_info(self)` [L1818-L1832]
-  - `_on_cursor_position_changed(self)` [L1834-L1835]
-  - `update_clip_metadata(self, clip_id, *, track_role, speaker, pad_in, pad_out)` [L1837-L1859]
-  - `rename_speaker_all(self, old_speaker, new_speaker)` [L1861-L1875] — *Rename all audio clips matching `old_speaker` (or active clip if blank) to `new_speaker`.*
-  - `_prompt_rename_speaker(self, clip_id, current_speaker)` [L1877-L1888]
-  - `contextMenuEvent(self, event)` [L1890-L2214]
+  - `__init__(self, parent)` [L335-L382]
+  - `_apply_root_frame_margins(self)` [L384-L391]
+  - `_gutter_entries(self)` [L394-L396] — *Backward-compatible alias for tests inspecting header entries.*
+  - `set_paragraph_rules(self, *, min_words, silence_threshold, language)` [L401-L412] — *Configure live/project paragraph-break thresholds and language to match Standard View.*
+  - `_resolve_paragraph_settings(self)` [L414-L451] — *Resolve effective (min_words, silence_threshold, language) preferring project/window over QSettings.*
+  - `set_show_source_times(self, enabled)` [L453-L456]
+  - `set_silence_preferences(self, *, default_silence_sec, delete_replace_with_silence)` [L458-L467]
+  - `set_show_silence_markers(self, enabled)` [L469-L475]
+  - `set_show_deleted_cuts(self, enabled)` [L477-L483]
+  - `set_show_long_pauses(self, enabled)` [L485-L491]
+  - `set_long_pause_preferences(self, *, threshold_sec, target_sec)` [L493-L509]
+  - `set_narration_wpm(self, wpm)` [L511-L514]
+  - `set_follow_playhead(self, enabled)` [L516-L517]
+  - `set_font_scale_pct(self, scale_pct)` [L519-L526]
+  - `get_font_scale_pct(self)` [L528-L529]
+  - `_init_spellchecker(self)` [L531-L538]
+  - `refresh_spellcheck(self, main_window, clips, added_word)` [L540-L577]
+  - `_is_non_editable_marker_pos(self, pos)` [L579-L587]
+  - `_replace_spell_issue(self, block_pos, issue, replacement)` [L589-L602]
+  - `active_search_match_index(self)` [L604-L605]
+  - `set_preview_offsets(self, offsets)` [L607-L619]
+  - `set_playing_clip_id(self, clip_id)` [L621-L625]
+  - `_refresh_extra_selections(self)` [L627-L631]
+  - `ensure_unique_clip_ids(clips)` [L634-L650] — *Guarantee every clip in `clips` carries a distinct ID (preventing dict overwrites on split/soft-cut).*
+  - `sync_clip_eff_starts(self, clips)` [L652-L657] — *Keep per-clip effective start map aligned with active clips after text edits.*
+  - `_seek_time_for_doc_pos(self, pos)` [L659-L671]
+  - `_apply_active_search_match(self)` [L673-L706]
+  - `set_search_query(self, query, *, case_sensitive, whole_word, preserve_index)` [L708-L742]
+  - `step_search_match(self, delta)` [L744-L749]
+  - `clear_search(self)` [L751-L755]
+  - `highlight_playing_word(self, clip_id, source_sec, *, auto_scroll)` [L757-L811] — *Highlight the currently spoken word during playback using a non-mutating ExtraSelection.*
+  - `_rebuild_header_entries(self, clips)` [L813-L898]
+  - `paintEvent(self, event)` [L900-L976]
+  - `_hit_test_header(self, pt)` [L978-L1002] — *Return `(block_num, entry, zone)` where zone is `'speaker'`, `'timestamp'`, or `'header'`.*
+  - `enterEvent(self, event)` [L1004-L1006]
+  - `mouseMoveEvent(self, event)` [L1008-L1018]
+  - `mousePressEvent(self, event)` [L1020-L1040]
+  - `mouseReleaseEvent(self, event)` [L1042-L1062]
+  - `_register_clip_meta(self, clip, words)` [L1067-L1086]
+  - `_insert_clips_into_cursor(self, cursor, clips)` [L1088-L1311]
+  - `load_clips(self, clips, *, preserve_cursor_scroll, target_pos)` [L1313-L1372]
+  - `insert_clips_at_cursor(self, clips, cursor)` [L1374-L1385]
+  - `replace_clips_undoable(self, clips)` [L1387-L1403] — *Replace the document contents in a single undoable edit block (for waveform cuts).*
+  - `extract_runs_from_range(self, start_pos, end_pos)` [L1408-L1481]
+  - `reconcile_to_clips(self)` [L1483-L1492]
+  - `_on_contents_changed(self)` [L1494-L1500]
+  - `_char_format_at(self, pos)` [L1505-L1515]
+  - `_is_cursor_inside_audio(self, cur)` [L1517-L1537]
+  - `split_audio_at_cursor(self)` [L1539-L1552]
+  - `undo(self)` [L1554-L1558]
+  - `redo(self)` [L1560-L1564]
+  - `selected_audio_duration(self)` [L1566-L1579] — *Compute the exact audio duration (in seconds) of the currently selected words.*
+  - `insert_silence_at_cursor(self, duration_sec)` [L1581-L1621] — *Insert a silence block of `duration_sec` at the current script cursor position.*
+  - `delete_selection_replace_with_silence(self)` [L1623-L1631] — *Delete the selected words/phrases and replace them with exact-duration silence.*
+  - `delete_selection_as_soft_cut(self)` [L1633-L1676] — *Convert selected active audio words into non-destructive soft-cuts (`is_soft_cut=True`).*
+  - `_merge_selection_emphasis(self, fmt, desc)` [L1681-L1694]
+  - `toggle_selection_bold(self)` [L1696-L1702]
+  - `toggle_selection_italic(self)` [L1704-L1709]
+  - `toggle_selection_underline(self)` [L1711-L1716]
+  - `apply_selection_highlight(self, color_name)` [L1718-L1731]
+  - `clear_selection_formatting(self)` [L1733-L1741] — *Clear bold, italic, underline, and highlight formatting on the active selection.*
+  - `get_selection_comment_anchor(self)` [L1743-L1777] — *Return `{clip_id, selected_text, start_char, end_char}` for the active selection or cursor block.*
+  - `scroll_to_clip_id(self, clip_id)` [L1779-L1797] — *Move the cursor and scroll smoothly to the first fragment belonging to `clip_id`.*
+  - `_prompt_custom_silence_and_insert(self)` [L1799-L1810]
+  - `keyPressEvent(self, event)` [L1812-L1897]
+  - `createMimeDataFromSelection(self)` [L1902-L1915]
+  - `insertFromMimeData(self, source)` [L1917-L1938]
+  - `active_audio_info(self)` [L1943-L1957]
+  - `_on_cursor_position_changed(self)` [L1959-L1960]
+  - `update_clip_metadata(self, clip_id, *, track_role, speaker, pad_in, pad_out)` [L1962-L1984]
+  - `rename_speaker_all(self, old_speaker, new_speaker)` [L1986-L2000] — *Rename all audio clips matching `old_speaker` (or active clip if blank) to `new_speaker`.*
+  - `_prompt_rename_speaker(self, clip_id, current_speaker)` [L2002-L2013]
+  - `contextMenuEvent(self, event)` [L2015-L2339]
 - **Functions**:
-  - `_fmt_ts(seconds)` [L112-L119]
-  - `_plain_narration_format(clip_id)` [L122-L127]
-  - `_apply_emphasis_to_char_format(fmt, *, bold, italic, underline, highlight)` [L130-L150]
-  - `_audio_word_format(clip_id, word_idx, word_start, word_end)` [L153-L165]
-  - `_header_block_format()` [L168-L172]
-  - `_continuation_block_format()` [L175-L179]
-  - `_auto_paragraph_block_format()` [L182-L186]
-  - `_load_standard_paragraph_settings()` [L189-L206] — *Read Standard Window's paragraph-break thresholds from QSettings (with safe defaults).*
-  - `_silence_marker_format(clip_id, duration_sec)` [L209-L223]
-  - `_silence_block_format()` [L226-L230]
-  - `_soft_cut_word_format(clip_id, word_idx, word_start, word_end)` [L233-L249]
-  - `_pause_badge_format(clip_id, gap_start, gap_end)` [L252-L268]
+  - `_fmt_ts(seconds)` [L113-L120]
+  - `_plain_narration_format(clip_id)` [L123-L128]
+  - `_apply_emphasis_to_char_format(fmt, *, bold, italic, underline, highlight)` [L131-L151]
+  - `_audio_word_format(clip_id, word_idx, word_start, word_end, *, manual_paragraph_break)` [L154-L170]
+  - `_header_block_format()` [L173-L177]
+  - `_continuation_block_format()` [L180-L184]
+  - `_auto_paragraph_block_format()` [L187-L191]
+  - `_load_standard_paragraph_settings()` [L194-L211] — *Read Standard Window's paragraph-break thresholds from QSettings (with safe defaults).*
+  - `_silence_marker_format(clip_id, duration_sec)` [L214-L228]
+  - `_silence_block_format()` [L231-L235]
+  - `_soft_cut_word_format(clip_id, word_idx, word_start, word_end)` [L238-L254]
+  - `_pause_badge_format(clip_id, gap_start, gap_end)` [L257-L273]
 
 ### `assembly/script_ergonomics.py` (502 lines)
 *assembly/script_ergonomics.py — Headless Script Editor Ergonomics Helpers.*
@@ -954,23 +956,23 @@
   - `done(self, result)` [L410-L416]
   - `closeEvent(self, event)` [L418-L424]
 
-### `assembly/trim_engine.py` (970 lines)
+### `assembly/trim_engine.py` (980 lines)
 *assembly/trim_engine.py — Headless Word-Level Trimming, Clip Splitting & Document Reconciler.*
 - **Functions**:
   - `_new_id()` [L30-L31]
   - `ensure_clip_words(clip)` [L34-L81] — *Return a clean list of per-word timing dicts covering `clip.text` within `[start, end]`.*
   - `trim_or_split_clip_by_word_indices(clip, kept_indices)` [L84-L148] — *Return 0, 1 (edge-trimmed), or N (mid-split) AssemblyClips for the surviving word indices.*
   - `split_clip_at_word_index(clip, split_index)` [L151-L164] — *Split an audio clip into `(left_clip, right_clip)` at `split_index`.*
-  - `reconcile_runs_to_clips(runs, clip_meta_registry)` [L167-L404] — *Compile flat document runs from `QTextDocument` into an ordered `List[AssemblyClip]`.*
-  - `cut_time_range_from_clips(clips, preview_offsets, cut_start, cut_end)` [L407-L589] — *Remove a highlighted `[cut_start, cut_end]` span on the stitched preview waveform.*
-  - `extend_or_trim_clip_edge(clip, edge_side, delta_sec, *, base_dir, min_source_start, max_source_duration, recover_text)` [L592-L674] — *Trim inward or extend outward a clip's `start` or `end` edge non-destructively.*
-  - `apply_trim_padding_to_clip(clip, pad_in, pad_out, *, base_dir, recover_text)` [L677-L745] — *Apply `pad_in` / `pad_out` from the visual Trim Audio dialog and synchronize script text/words.*
-  - `split_clip_at_timeline_time(clips, preview_offsets, split_time_sec)` [L748-L846] — *Split the audio clip spanning `split_time_sec` on the stitched preview timeline into two clips.*
-  - `delete_clip_by_id(clips, clip_id)` [L849-L854] — *Return a new clip list with the clip matching `clip_id` removed.*
-  - `_normalized_audio_key(clip)` [L857-L864]
-  - `are_contiguous_split_clips(left, right, tol_sec)` [L867-L878] — *Return True when two audio clips come from the same source and meet with no deleted gap.*
-  - `adjacent_same_source_extend_limit(clips, preview_offsets, clip_idx, edge_side)` [L881-L919] — *Return max safe outward extension (in seconds) before overlapping an adjacent same-source clip.*
-  - `heal_split_between_clips(clips, left_clip_id, right_clip_id, *, tol_sec)` [L922-L970] — *Non-destructively merge two adjacent contiguous split clips back into a single clip.*
+  - `reconcile_runs_to_clips(runs, clip_meta_registry)` [L167-L414] — *Compile flat document runs from `QTextDocument` into an ordered `List[AssemblyClip]`.*
+  - `cut_time_range_from_clips(clips, preview_offsets, cut_start, cut_end)` [L417-L599] — *Remove a highlighted `[cut_start, cut_end]` span on the stitched preview waveform.*
+  - `extend_or_trim_clip_edge(clip, edge_side, delta_sec, *, base_dir, min_source_start, max_source_duration, recover_text)` [L602-L684] — *Trim inward or extend outward a clip's `start` or `end` edge non-destructively.*
+  - `apply_trim_padding_to_clip(clip, pad_in, pad_out, *, base_dir, recover_text)` [L687-L755] — *Apply `pad_in` / `pad_out` from the visual Trim Audio dialog and synchronize script text/words.*
+  - `split_clip_at_timeline_time(clips, preview_offsets, split_time_sec)` [L758-L856] — *Split the audio clip spanning `split_time_sec` on the stitched preview timeline into two clips.*
+  - `delete_clip_by_id(clips, clip_id)` [L859-L864] — *Return a new clip list with the clip matching `clip_id` removed.*
+  - `_normalized_audio_key(clip)` [L867-L874]
+  - `are_contiguous_split_clips(left, right, tol_sec)` [L877-L888] — *Return True when two audio clips come from the same source and meet with no deleted gap.*
+  - `adjacent_same_source_extend_limit(clips, preview_offsets, clip_idx, edge_side)` [L891-L929] — *Return max safe outward extension (in seconds) before overlapping an adjacent same-source clip.*
+  - `heal_split_between_clips(clips, left_clip_id, right_clip_id, *, tol_sec)` [L932-L980] — *Non-destructively merge two adjacent contiguous split clips back into a single clip.*
 
 ### `assembly/undo_stack.py` (88 lines)
 *assembly/undo_stack.py — Dedicated Snapshot-Based Undo/Redo Stack for Story Builder.*
@@ -1404,7 +1406,7 @@
   *Validates Milestone 4.1 headless model, clipboard, and .rtvs serialization.*
   - `_test_story_builder_model_dual_format_clipboard_and_rtvs_serialization(self, item)` [L56-L1533]
 
-### `diagnostics/audit_coverage_tests.py` (1209 lines)
+### `diagnostics/audit_coverage_tests.py` (1326 lines)
 *Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.*
 - **class `_InMemorySettingsStore`** (lines 12–38):
   *Minimal QSettings-compatible in-memory store for headless Preferences reset verification.*
@@ -1413,12 +1415,12 @@
   - `setValue(self, key, val)` [L31-L32]
   - `contains(self, key)` [L34-L35]
   - `remove(self, key)` [L37-L38]
-- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–1209):
+- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–1325):
   *Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.*
   - `_test_preferences_reset_and_static_wiring_contracts(self, item)` [L44-L116] — *Verify Tier 1 QSettings/worker static audits and PreferencesResetMixin scoped category resets.*
   - `_test_ai_benchmark_engine_and_hardware_estimation_models(self, item)` [L118-L164] — *Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models.*
   - `_test_worker_constructors_and_dialog_launcher_contracts(self, item)` [L166-L247] — *Verify previously-untested QThread worker constructors and dialog launcher module imports cleanly.*
-  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L1209] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
+  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L1325] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
 
 ### `diagnostics/batch_export_tests.py` (559 lines)
 *Batch processing, drag-and-drop ingestion, PDF, and DAW export structure tests.*
@@ -2981,13 +2983,13 @@
   - `__init__(self, bin_path, parent)` [L251-L253]
   - `run(self)` [L255-L261]
 
-### `preferences_dialog.py` (1052 lines)
+### `preferences_dialog.py` (1064 lines)
 *Radio & TV Story Segmenter — Preferences Modal Dialog.*
-- **class `PreferencesDialogMixin(PreferencesResetMixin)`** (lines 34–1052):
+- **class `PreferencesDialogMixin(PreferencesResetMixin)`** (lines 34–1064):
   *Provides the main open_preferences_dialog method and settings persistence.*
-  - `open_preferences_dialog(self, initial_category, modal)` [L37-L1052] — *Open the multi-category Preferences dialog as a non-modal floating inspector.*
+  - `open_preferences_dialog(self, initial_category, modal)` [L37-L1064] — *Open the multi-category Preferences dialog as a non-modal floating inspector.*
 
-### `preferences_reset.py` (793 lines)
+### `preferences_reset.py` (805 lines)
 *Radio & TV Story Segmenter — Preferences Reset & Factory Defaults Engine.*
 - **class `RestoreSelectedSettingsDialog(QDialog)`** (lines 21–166):
   *Presents users with a list of customizable settings that can be restored to defaults.*
@@ -2995,10 +2997,10 @@
   - `_select_all(self)` [L129-L131]
   - `_deselect_all(self)` [L133-L135]
   - `_handle_reset(self)` [L137-L166]
-- **class `PreferencesResetMixin`** (lines 169–793):
+- **class `PreferencesResetMixin`** (lines 169–805):
   *Provides methods for resetting settings to defaults across all app categories.*
-  - `apply_settings_reset(self, selected_ids, live_widgets)` [L172-L782] — *Apply factory default settings to the requested categories and update live widgets if present.*
-  - `open_restore_system_defaults_dialog(self)` [L784-L793] — *Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center.*
+  - `apply_settings_reset(self, selected_ids, live_widgets)` [L172-L794] — *Apply factory default settings to the requested categories and update live widgets if present.*
+  - `open_restore_system_defaults_dialog(self)` [L796-L805] — *Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center.*
 
 ### `preferences_reset_dialog.py` (642 lines)
 *Radio & TV Segmenter — Preferences reset and factory default restore engine.*
@@ -3018,11 +3020,11 @@
 - **Functions**:
   - `build_external_editors_tab(win, dialog, live_widgets, add_custom_defaults_btn)` [L26-L329] — *Construct the External Audio & Video Editors preferences tab.*
 
-### `preferences_tab_story_builder.py` (375 lines)
+### `preferences_tab_story_builder.py` (437 lines)
 *preferences_tab_story_builder.py — Story Builder Preferences Tab.*
 - **Functions**:
   - `_shortcut_suffix(win, action_id)` [L28-L37] — *Return ' (Key)' for the user's currently assigned shortcut, or '' if unbound.*
-  - `build_story_builder_tab(win, dialog, live_widgets, add_custom_defaults_btn)` [L40-L375] — *Construct the Story Builder preferences tab.*
+  - `build_story_builder_tab(win, dialog, live_widgets, add_custom_defaults_btn)` [L40-L437] — *Construct the Story Builder preferences tab.*
 
 ### `preferences_tabs_core.py` (671 lines)
 *Radio & TV Story Segmenter — Preferences Modal Core Tab Builders.*
@@ -3118,39 +3120,39 @@
   - `resolve_project_media(self, project_file, audio_reference, audio_file_abs)` [L205-L263] — *Resolves portable or absolute project media reference with security extension validation.*
   - `closeEvent(self, event)` [L265-L487] — *MainWindow close event handling shutdown, worker cancellation, and QSettings sync.*
 
-### `project_lifecycle.py` (1700 lines)
+### `project_lifecycle.py` (1710 lines)
 *Radio & TV Story Segmenter — Project Lifecycle & Persistence Management.*
 - **Public Exports (`__all__`)**: ProjectLifecycleMixin, ProjectDataPurgeDialog
-- **class `ProjectLifecycleMixin`** (lines 65–1696):
+- **class `ProjectLifecycleMixin`** (lines 65–1706):
   *Provides project lifecycle and persistence methods for MainWindow.*
   - `close_project(self, prompt, confirm_if_open)` [L68-L247]
   - `new_project(self)` [L249-L251]
   - `_schedule_new_story_builder_save_prompt(self, delay_ms)` [L253-L277] — *Schedule a Save dialog for a newly created unsaved Story Builder project.*
   - `new_story_builder_project(self, prompt, prompt_save)` [L279-L320] — *Close any open project (prompting to save/close) and enter Story Builder mode.*
-  - `edit_full_transcript_in_story_builder(self, prompt, open_in_new_window, preserve_non_speech)` [L322-L552] — *Send the active standard project's complete transcript into Story Builder split by speaker turns.*
-  - `on_assembly_project_loaded(self, project_path)` [L554-L564] — *Bind a loaded AssemblyProject into the Story Builder workspace and show it.*
-  - `_on_story_builder_modified(self, reason)` [L566-L579] — *Sync duration and dirty/autosave state when the Story Builder workspace changes.*
-  - `open_source_at_timestamp(self, target_path, start_seconds)` [L581-L587] — *Open a clip's source project or audio file in a new window at the given timestamp.*
-  - `open_story_builder_side_by_side(self)` [L589-L615] — *Snap current window to the left half of its screen and open Story Builder on the right.*
-  - `load_story_builder_handoff(self, handoff_path)` [L617-L679] — *Load an unsaved Story Builder project handed off from another window via a temp JSON file.*
-  - `open_new_window(self, story_builder, open_file, seek_seconds, window_geometry, story_builder_handoff)` [L681-L715] — *Launch a new independent application window in a separate process.*
-  - `project_audio_reference(self)` [L717-L725]
-  - `project_data(self)` [L727-L780]
-  - `_write_project_file(self, file_path)` [L782-L865] — *Writes project state dictionary directly to disk.*
-  - `prepare_export_directories(self, target_base_dir, default_name, prompt_user)` [L867-L928] — *Resolves project export subfolders (Transcripts, Media).*
-  - `get_default_save_directory(self)` [L930-L943] — *Returns target base directory based on preferences and loaded media.*
-  - `validate_project_data(self, data)` [L945-L1008] — *Return a list of structural project-data problems before saving.*
-  - `save_project_as(self, *, dialog_title, prefer_unique_name)` [L1010-L1092]
-  - `schedule_project_save(self, delay_ms)` [L1094-L1114] — *Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects.*
-  - `_run_debounced_save(self)` [L1116-L1122]
-  - `cancel_pending_project_save(self)` [L1124-L1129] — *Cancel any queued debounced save timer without writing to disk.*
-  - `flush_pending_project_save(self)` [L1131-L1140] — *Immediately execute any pending debounced project save.*
-  - `save_project(self, force, *, prompt_ingest)` [L1142-L1296]
-  - `open_backup_restore_dialog(self)` [L1298-L1305] — *Opens the unified Backup & Restore Center dialog.*
-  - `load_project_file(self, filename, prompt, preserve_media, preloaded_data)` [L1307-L1535]
-  - `load_project(self, filename)` [L1537-L1551]
-  - `open_purge_project_data_dialog(self)` [L1553-L1565] — *Open the modal dialog allowing users to selectively wipe project data.*
-  - `purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)` [L1567-L1696] — *Selectively wipe project components while preserving user undo history.*
+  - `edit_full_transcript_in_story_builder(self, prompt, open_in_new_window, preserve_non_speech)` [L322-L562] — *Send the active standard project's complete transcript into Story Builder split by speaker turns.*
+  - `on_assembly_project_loaded(self, project_path)` [L564-L574] — *Bind a loaded AssemblyProject into the Story Builder workspace and show it.*
+  - `_on_story_builder_modified(self, reason)` [L576-L589] — *Sync duration and dirty/autosave state when the Story Builder workspace changes.*
+  - `open_source_at_timestamp(self, target_path, start_seconds)` [L591-L597] — *Open a clip's source project or audio file in a new window at the given timestamp.*
+  - `open_story_builder_side_by_side(self)` [L599-L625] — *Snap current window to the left half of its screen and open Story Builder on the right.*
+  - `load_story_builder_handoff(self, handoff_path)` [L627-L689] — *Load an unsaved Story Builder project handed off from another window via a temp JSON file.*
+  - `open_new_window(self, story_builder, open_file, seek_seconds, window_geometry, story_builder_handoff)` [L691-L725] — *Launch a new independent application window in a separate process.*
+  - `project_audio_reference(self)` [L727-L735]
+  - `project_data(self)` [L737-L790]
+  - `_write_project_file(self, file_path)` [L792-L875] — *Writes project state dictionary directly to disk.*
+  - `prepare_export_directories(self, target_base_dir, default_name, prompt_user)` [L877-L938] — *Resolves project export subfolders (Transcripts, Media).*
+  - `get_default_save_directory(self)` [L940-L953] — *Returns target base directory based on preferences and loaded media.*
+  - `validate_project_data(self, data)` [L955-L1018] — *Return a list of structural project-data problems before saving.*
+  - `save_project_as(self, *, dialog_title, prefer_unique_name)` [L1020-L1102]
+  - `schedule_project_save(self, delay_ms)` [L1104-L1124] — *Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects.*
+  - `_run_debounced_save(self)` [L1126-L1132]
+  - `cancel_pending_project_save(self)` [L1134-L1139] — *Cancel any queued debounced save timer without writing to disk.*
+  - `flush_pending_project_save(self)` [L1141-L1150] — *Immediately execute any pending debounced project save.*
+  - `save_project(self, force, *, prompt_ingest)` [L1152-L1306]
+  - `open_backup_restore_dialog(self)` [L1308-L1315] — *Opens the unified Backup & Restore Center dialog.*
+  - `load_project_file(self, filename, prompt, preserve_media, preloaded_data)` [L1317-L1545]
+  - `load_project(self, filename)` [L1547-L1561]
+  - `open_purge_project_data_dialog(self)` [L1563-L1575] — *Open the modal dialog allowing users to selectively wipe project data.*
+  - `purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)` [L1577-L1706] — *Selectively wipe project components while preserving user undo history.*
 
 ### `project_serialization.py` (126 lines)
 *Radio & TV Segmenter — Project file serialization and safe decompression.*
@@ -4688,7 +4690,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (950 lines)
-*Radio & TV Segmenter v3.12.89-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.90-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–949):
   - `render_transcript(self)` [L64-L493]
@@ -4807,13 +4809,13 @@
   - `open_wordpress_publish_dialog(self, story)` [L389-L405] — *Open the WordPress direct publish dialog from the WordPress plugin.*
   - `open_loudness_normalization_dialog(self)` [L407-L416] — *Open the Audio Loudness Normalization & Telemetry modal dialog.*
 
-### `ui_i18n.py` (526 lines)
+### `ui_i18n.py` (541 lines)
 *Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.*
 - **Functions**:
-  - `normalize_ui_language(lang)` [L370-L373] — *Normalize any UI language code to 'en' or 'es'.*
-  - `get_ui_language(obj)` [L376-L393] — *Resolve active UI language ('en' or 'es') from widget ancestry or QSettings.*
-  - `tr_ui(text, lang)` [L396-L408] — *Translate a known UI string into the target UI language ('en' or 'es').*
-  - `localize_widget_tree(root, lang)` [L411-L526] — *Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es').*
+  - `normalize_ui_language(lang)` [L385-L388] — *Normalize any UI language code to 'en' or 'es'.*
+  - `get_ui_language(obj)` [L391-L408] — *Resolve active UI language ('en' or 'es') from widget ancestry or QSettings.*
+  - `tr_ui(text, lang)` [L411-L423] — *Translate a known UI string into the target UI language ('en' or 'es').*
+  - `localize_widget_tree(root, lang)` [L426-L541] — *Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es').*
 
 ### `ui_layout.py` (1241 lines)
 *Radio & TV Segmenter — UI Layout & Menu Construction Mixin.*

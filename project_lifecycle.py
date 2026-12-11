@@ -448,6 +448,13 @@ class ProjectLifecycleMixin:
                 )
             )
 
+        live_min_words = (
+            getattr(self, "min_words_per_paragraph", None)
+            or getattr(getattr(self, "transcript_view", None), "min_words_per_paragraph", None)
+        )
+        live_sil_thresh = getattr(self, "silence_threshold", None)
+        live_lang = getattr(self, "language", None)
+
         new_asm_project = AssemblyProject(
             title=title,
             clips=clips,
@@ -455,6 +462,9 @@ class ProjectLifecycleMixin:
             narration_wpm=float(sb_prefs["sb_default_wpm"]),
             id3_tags=serialized_id3,
             target_lufs=float(sb_prefs.get("sb_default_target_lufs", -16.0)),
+            min_words_per_paragraph=live_min_words,
+            silence_threshold=live_sil_thresh,
+            transcript_language=live_lang,
         )
 
         use_new_win = (
