@@ -1101,6 +1101,24 @@ SHORTCUT_DEFINITIONS: List[ShortcutDef] = [
         description="Reset Story Builder timeline zoom so the entire story fits in view",
         is_custom_event=True,
     ),
+    ShortcutDef(
+        action_id="sb_correct_words",
+        name="Story Builder: Correct Word(s) (Preserve Audio)",
+        category="Story Builder",
+        default_seq="Alt+E",
+        default_mac="Alt+E",
+        description="Edit misspelled words or punctuation in the Story Builder transcript without disturbing audio timing",
+        is_custom_event=True,
+    ),
+    ShortcutDef(
+        action_id="sb_split_audio_narration",
+        name="Story Builder: Split Audio & Insert Narration Break",
+        category="Story Builder",
+        default_seq="Ctrl+Return",
+        default_mac="Meta+Return",
+        description="Split the audio clip at the script cursor and insert a blank Narration/Script line",
+        is_custom_event=True,
+    ),
 
     # -------------------------------------------------------------
     # Help & Diagnostics

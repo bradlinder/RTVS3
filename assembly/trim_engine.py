@@ -59,6 +59,8 @@ def ensure_clip_words(clip: AssemblyClip) -> List[Dict[str, Any]]:
             entry: Dict[str, Any] = {"word": w_text, "start": round(ws, 4), "end": round(we, 4)}
             if raw.get("speaker"):
                 entry["speaker"] = str(raw["speaker"])
+            if raw.get("manual_paragraph_break"):
+                entry["manual_paragraph_break"] = True
             timed.append(entry)
         if timed:
             return timed
@@ -978,3 +980,60 @@ def heal_split_between_clips(
         formatting=m_fmt,
     )
     return clip_list[:left_idx] + [merged] + clip_list[right_idx + 1 :]
+
+
+def correct_clip_word_span(
+    clip: AssemblyClip,
+    start_word_idx: int,
+    end_word_idx: int,
+    replacement_text: str,
+) -> AssemblyClip:
+    """Update displayed transcript text for `words[start_word_idx..end_word_idx]` without disturbing audio timing.
+
+    Preserves `clip.id`, `clip.start`, `clip.end`, padding, speaker, formatting, comments, and all
+    surrounding word timestamps; distributes the original span's `[span_start, span_end]` window
+    proportionally across replacement tokens when the word count changes.
+    """
+    if not clip.is_audio:
+        return clip
+    words = [dict(w) for w in (clip.words if clip.words else ensure_clip_words(clip))]
+    n = len(words)
+    if n == 0:
+        return clip
+    s_idx = max(0, min(n - 1, int(start_word_idx)))
+    e_idx = max(s_idx, min(n - 1, int(end_word_idx)))
+    new_tokens = re.findall(r"\S+", str(replacement_text or "").strip())
+    if not new_tokens:
+        return clip
+
+    span_start = float(words[s_idx].get("start", clip.start))
+    span_end = max(span_start, float(words[e_idx].get("end", span_start)))
+    had_manual_break = bool(words[s_idx].get("manual_paragraph_break", False))
+    orig_speaker = words[s_idx].get("speaker")
+
+    span_dur = max(0.0, span_end - span_start)
+    weights = [max(1, len(tok)) for tok in new_tokens]
+    total_w = float(sum(weights))
+    cursor = span_start
+    replacement_words: List[Dict[str, Any]] = []
+    for idx_t, (tok, w_len) in enumerate(zip(new_tokens, weights)):
+        piece = (span_dur * (w_len / total_w)) if total_w > 0 else 0.0
+        nxt = span_end if idx_t == len(new_tokens) - 1 else min(span_end, cursor + piece)
+        entry: Dict[str, Any] = {
+            "word": tok,
+            "start": round(cursor, 4),
+            "end": round(nxt, 4),
+        }
+        if orig_speaker:
+            entry["speaker"] = orig_speaker
+        if idx_t == 0 and had_manual_break:
+            entry["manual_paragraph_break"] = True
+        replacement_words.append(entry)
+        cursor = nxt
+
+    merged_words = words[:s_idx] + replacement_words + words[e_idx + 1 :]
+    new_text = " ".join(str(w.get("word") or "") for w in merged_words if str(w.get("word") or "").strip())
+    d = clip.to_dict()
+    d["words"] = merged_words
+    d["text"] = new_text
+    return AssemblyClip.from_dict(d)

@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.12.96-beta
+- **Added — Story Builder "Correct Word(s)" Text Fix (Preserves Audio Timing)**: Added a dedicated **Correct Word(s)...** action (`Alt+E` or right-click menu) in Story Builder so fixing misspelled names or punctuation updates displayed transcript text without splitting the clip or disturbing audio timing, with full single-keystroke Undo support.
+- **Improved — Manual Paragraph Break (`Enter`) vs. Audio Split / Narration Break (`Ctrl+Enter`)**: Pressing `Enter` inside spoken text in Story Builder now inserts a visual paragraph break without splitting the speaker turn or creating an extra timeline seam (matching Standard View), while `Ctrl+Enter` explicitly splits the audio clip and inserts a blank Narration/Script line. Both actions are customizable in **Customize Keyboard Shortcuts**.
+
 ## v3.12.95-beta
 - **Improved — Continuous Mirrored Highlight Spans in Story Builder**: Dragging a time range on the Story Builder waveform now merges contiguous matched words within each paragraph into a single continuous highlight bar (bridging the spaces between words) for visual parity with selecting text directly in the transcript.
 

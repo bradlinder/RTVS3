@@ -19,7 +19,7 @@ from .preferences import parse_silence_duration_input
 from .script_ergonomics import DEFAULT_FONT_SCALE_PCT, clamp_font_scale_pct, collect_story_builder_allowlist_words, font_pt_for_scale
 from .script_formatting import HIGHLIGHT_PALETTE, VALID_HIGHLIGHT_COLORS, normalize_format_spans, sanitize_highlight_name, split_text_into_styled_runs
 from .silence_ops import capture_hidden_silence_anchors, format_silence_duration, format_silence_marker, reinterleave_hidden_silences
-from .trim_engine import ensure_clip_words, reconcile_runs_to_clips
+from .trim_engine import correct_clip_word_span, ensure_clip_words, reconcile_runs_to_clips
 _ROLE_ACCENT_COLORS: Dict[str, QColor] = ...
 
 def _fmt_ts(seconds: float, *, include_millis: bool=...) -> str:
@@ -248,6 +248,12 @@ class StoryScriptDocumentEdit(QTextEdit):
         ...
 
     def _is_cursor_inside_audio(self, cur: QTextCursor) -> bool:
+        ...
+
+    def insert_manual_paragraph_break_at_cursor(self) -> bool:
+        ...
+
+    def correct_selected_words(self, replacement_text: Optional[str]=...) -> bool:
         ...
 
     def split_audio_at_cursor(self) -> bool:

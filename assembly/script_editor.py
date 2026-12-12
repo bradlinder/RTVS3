@@ -80,7 +80,7 @@ from .silence_ops import (
     format_silence_marker,
     reinterleave_hidden_silences,
 )
-from .trim_engine import ensure_clip_words, reconcile_runs_to_clips
+from .trim_engine import correct_clip_word_span, ensure_clip_words, reconcile_runs_to_clips
 
 try:
     _ = QTextFormat.Property.UserProperty + 0
@@ -1553,7 +1553,7 @@ class StoryScriptDocumentEdit(QTextEdit):
                 else:
                     char_off = 0
                     for w_idx, w in enumerate(words):
-                        if w_idx > 0 and w_idx in auto_breaks:
+                        if w_idx > 0 and (w_idx in auto_breaks or bool(w.get("manual_paragraph_break", False))):
                             cursor.insertBlock(auto_para_bf, plain_fmt)
                             para_word_count = 0
                         elif w_idx > 0:
@@ -1842,6 +1842,114 @@ class StoryScriptDocumentEdit(QTextEdit):
             for p in range(pos, blk_end)
         )
         return has_left and has_right
+
+    def insert_manual_paragraph_break_at_cursor(self) -> bool:
+        """Insert a visual manual paragraph break at the cursor without splitting the audio clip."""
+        cur = self.textCursor()
+        if cur.hasSelection() or not self._is_cursor_inside_audio(cur):
+            return False
+        pos = cur.position()
+        next_cf = self._char_format_at(pos)
+        if next_cf is None or not bool(next_cf.property(PROP_IS_AUDIO)):
+            # Step past a single space between words so the break attaches to the next spoken word
+            if self._char_format_at(pos + 1) is not None and bool(self._char_format_at(pos + 1).property(PROP_IS_AUDIO)):
+                pos += 1
+                next_cf = self._char_format_at(pos)
+        if next_cf is None or not bool(next_cf.property(PROP_IS_AUDIO)) or bool(next_cf.property(PROP_IS_SOFT_CUT)):
+            return False
+
+        target_cid = str(next_cf.property(PROP_CLIP_ID) or "")
+        target_widx = int(next_cf.property(PROP_WORD_IDX) or 0)
+        if not target_cid:
+            return False
+
+        clips = self.reconcile_to_clips()
+        changed = False
+        new_clips: List[AssemblyClip] = []
+        for cl in clips:
+            if cl.id == target_cid and cl.is_audio and not bool(getattr(cl, "is_soft_cut", False)):
+                words = [dict(w) for w in (cl.words if cl.words else ensure_clip_words(cl))]
+                if 0 < target_widx < len(words):
+                    words[target_widx]["manual_paragraph_break"] = True
+                    d = cl.to_dict()
+                    d["words"] = words
+                    new_clips.append(AssemblyClip.from_dict(d))
+                    changed = True
+                    continue
+            new_clips.append(cl)
+        if not changed:
+            return False
+        self.load_clips(new_clips, preserve_cursor_scroll=True, target_pos=pos)
+        self.silence_clips_committed.emit(new_clips, "Insert paragraph break")
+        return True
+
+    def correct_selected_words(self, replacement_text: Optional[str] = None) -> bool:
+        """Correct misspelled words or punctuation in-place without disturbing audio timing."""
+        cur = self.textCursor()
+        doc = self.document()
+        if cur.hasSelection():
+            s_pos, e_pos = cur.selectionStart(), cur.selectionEnd()
+        else:
+            p = cur.position()
+            cf = self._char_format_at(p)
+            if cf is None or not bool(cf.property(PROP_IS_AUDIO)):
+                p = max(0, p - 1)
+                cf = self._char_format_at(p)
+            if cf is None or not bool(cf.property(PROP_IS_AUDIO)) or bool(cf.property(PROP_IS_SOFT_CUT)):
+                return False
+            s_pos, e_pos = p, p + 1
+
+        target_cid = ""
+        word_indices: List[int] = []
+        block = doc.findBlock(s_pos)
+        while block.isValid() and block.position() < e_pos:
+            it = block.begin()
+            while not it.atEnd():
+                frag = it.fragment()
+                if frag.isValid():
+                    f_s = frag.position()
+                    f_e = f_s + frag.length()
+                    if f_e > s_pos and f_s < e_pos:
+                        fmt = frag.charFormat()
+                        if bool(fmt.property(PROP_IS_AUDIO)) and not bool(fmt.property(PROP_IS_SOFT_CUT)):
+                            cid = str(fmt.property(PROP_CLIP_ID) or "")
+                            if not target_cid:
+                                target_cid = cid
+                            if cid == target_cid:
+                                word_indices.append(int(fmt.property(PROP_WORD_IDX) or 0))
+                it += 1
+            block = block.next()
+
+        if not target_cid or not word_indices:
+            return False
+
+        clips = self.reconcile_to_clips()
+        target_clip = next((c for c in clips if c.id == target_cid and c.is_audio), None)
+        if target_clip is None:
+            return False
+        words = list(target_clip.words) if target_clip.words else ensure_clip_words(target_clip)
+        s_idx = max(0, min(len(words) - 1, min(word_indices)))
+        e_idx = max(s_idx, min(len(words) - 1, max(word_indices)))
+        orig_phrase = " ".join(str(w.get("word") or "") for w in words[s_idx : e_idx + 1]).strip()
+
+        if replacement_text is None:
+            new_txt, ok = QInputDialog.getText(
+                self,
+                "Correct Word(s)",
+                "Edit displayed transcript text (audio timing is preserved):",
+                text=orig_phrase,
+            )
+            if not ok or not str(new_txt or "").strip() or str(new_txt).strip() == orig_phrase:
+                return False
+            replacement_text = str(new_txt).strip()
+
+        updated_clip = correct_clip_word_span(target_clip, s_idx, e_idx, replacement_text)
+        if updated_clip.text == target_clip.text:
+            return False
+        new_clips = [updated_clip if c.id == target_cid else c for c in clips]
+        self.load_clips(new_clips, preserve_cursor_scroll=True, target_pos=s_pos)
+        self.silence_clips_committed.emit(new_clips, "Correct word(s)")
+        return True
 
     def split_audio_at_cursor(self) -> bool:
         cur = self.textCursor()
@@ -2180,7 +2288,12 @@ class StoryScriptDocumentEdit(QTextEdit):
 
         if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
             if not cur.hasSelection() and self._is_cursor_inside_audio(cur):
-                self.split_audio_at_cursor()
+                if mods & Qt.KeyboardModifier.ControlModifier:
+                    self.split_audio_at_cursor()
+                else:
+                    if not self.insert_manual_paragraph_break_at_cursor():
+                        self.split_audio_at_cursor()
+                event.accept()
                 return
             super().keyPressEvent(event)
             c = self.textCursor()
@@ -2356,6 +2469,23 @@ class StoryScriptDocumentEdit(QTextEdit):
             click_cur = self.cursorForPosition(event.pos())
             click_pos = click_cur.position()
             click_cf = self._char_format_at(click_pos) or self._char_format_at(click_pos - 1)
+            if (
+                click_cf is not None
+                and bool(click_cf.property(PROP_IS_AUDIO))
+                and not bool(click_cf.property(PROP_IS_SOFT_CUT))
+                and not bool(click_cf.property(PROP_IS_SILENCE))
+                and not bool(click_cf.property(PROP_IS_PAUSE_BADGE))
+            ):
+                first_act_cw = menu.actions()[0] if menu.actions() else None
+                correct_act = QAction("Correct Word(s)... (Alt+E)", menu)
+                correct_act.triggered.connect(lambda _chk=False: self.correct_selected_words())
+                if first_act_cw is not None:
+                    menu.insertAction(first_act_cw, correct_act)
+                    menu.insertSeparator(first_act_cw)
+                else:
+                    menu.addAction(correct_act)
+                    menu.addSeparator()
+
             if click_cf is not None and bool(click_cf.property(PROP_IS_SOFT_CUT)):
                 sc_cid = str(click_cf.property(PROP_CLIP_ID) or "")
                 if sc_cid:

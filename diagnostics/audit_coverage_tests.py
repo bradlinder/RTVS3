@@ -1483,4 +1483,42 @@ class DiagnosticAuditCoverageTestsMixin:
             assert _ed94.set_waveform_mirrored_range(None, None, auto_scroll=False) == 0
             _ed94.deleteLater()
 
+        # v3.12.96: Milestone 5.1 Correct Word(s) (preserves audio timing) & Manual Paragraph Break vs Audio Split
+        from assembly.trim_engine import correct_clip_word_span as _ccws96
+        _c96 = _AC82(
+            id="c96",
+            source_audio="ep.wav",
+            source_audio_abs="ep.wav",
+            start=10.0,
+            end=16.0,
+            speaker="Host",
+            text="Hello rocky and chops",
+            words=[
+                {"word": "Hello", "start": 10.0, "end": 11.2},
+                {"word": "rocky", "start": 11.4, "end": 12.6, "manual_paragraph_break": True},
+                {"word": "and", "start": 12.7, "end": 13.4},
+                {"word": "chops", "start": 13.6, "end": 16.0},
+            ],
+        )
+        _fixed96 = _ccws96(_c96, 1, 3, "Rucky and Chops League")
+        assert _fixed96.id == "c96" and _fixed96.start == 10.0 and _fixed96.end == 16.0
+        assert _fixed96.text == "Hello Rucky and Chops League"
+        assert _fixed96.words[0]["start"] == 10.0 and _fixed96.words[0]["end"] == 11.2
+        assert _fixed96.words[1]["start"] == 11.4 and _fixed96.words[1].get("manual_paragraph_break") is True
+        assert _fixed96.words[-1]["end"] == 16.0
+        assert "sb_correct_words" in _SC_MAP93 and "sb_split_audio_narration" in _SC_MAP93
+        if _app_m31 is not None and _QThread_68.currentThread() == _app_m31.thread():
+            from PySide6.QtGui import QTextCursor as _QTC96
+            _ed96 = _SSDE92()
+            _ed96.load_clips([_c96])
+            _txt96 = _ed96.toPlainText()
+            _cur96 = _ed96.textCursor()
+            _cur96.setPosition(_txt96.index("and"))
+            _ed96.setTextCursor(_cur96)
+            assert _ed96.insert_manual_paragraph_break_at_cursor() is True
+            _rec96 = _ed96.reconcile_to_clips()
+            assert len(_rec96) == 1, f"Manual paragraph break must not split audio clip, got {len(_rec96)} clips"
+            assert _rec96[0].words[2].get("manual_paragraph_break") is True
+            _ed96.deleteLater()
+
 

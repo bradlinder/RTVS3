@@ -852,6 +852,14 @@ class StoryBuilderWorkspace(QWidget):
         self._sc_replace_with_silence.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_replace_with_silence.activated.connect(self.replace_selected_with_silence)
 
+        self._sc_correct_words = QShortcut(QKeySequence("Alt+E"), self)
+        self._sc_correct_words.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_correct_words.activated.connect(lambda: self.script_editor.correct_selected_words())
+
+        self._sc_split_audio_narration = QShortcut(QKeySequence("Ctrl+Return"), self.script_editor)
+        self._sc_split_audio_narration.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_split_audio_narration.activated.connect(self.script_editor.split_audio_at_cursor)
+
         # Focused timeline-only shortcuts (never interfere with typing in transcript)
         self._sc_tl_split = QShortcut(QKeySequence(Qt.Key.Key_S), self.preview_timeline)
         self._sc_tl_split.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
@@ -940,6 +948,8 @@ class StoryBuilderWorkspace(QWidget):
             ("sb_jump_start", self._sc_jump_start),
             ("sb_jump_end", self._sc_jump_end),
             ("sb_zoom_fit", self._sc_zoom_fit),
+            ("sb_correct_words", self._sc_correct_words),
+            ("sb_split_audio_narration", self._sc_split_audio_narration),
         ]
         for action_id, sc_obj in bindings:
             seq_str = str(mgr.get_current_shortcut(action_id) or "").strip()

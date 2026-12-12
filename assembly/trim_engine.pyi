@@ -48,3 +48,6 @@ def adjacent_same_source_extend_limit(clips: Sequence[AssemblyClip], preview_off
 
 def heal_split_between_clips(clips: Sequence[AssemblyClip], left_clip_id: str, right_clip_id: str, *, tol_sec: float=...) -> List[AssemblyClip]:
     ...
+
+def correct_clip_word_span(clip: AssemblyClip, start_word_idx: int, end_word_idx: int, replacement_text: str) -> AssemblyClip:
+    ...
