@@ -780,6 +780,7 @@ class StoryScriptDocumentEdit(QTextEdit):
         first_cur: Optional[QTextCursor] = None
         block = doc.begin()
         while block.isValid():
+            blk_runs: List[Tuple[int, int]] = []
             it = block.begin()
             while not it.atEnd():
                 frag = it.fragment()
@@ -792,16 +793,24 @@ class StoryScriptDocumentEdit(QTextEdit):
                             ws = float(fmt.property(PROP_WORD_START) or 0.0)
                             we = float(fmt.property(PROP_WORD_END) or ws)
                             if we >= win[0] - 0.02 and ws <= win[1] + 0.02:
-                                sel = QTextEdit.ExtraSelection()
-                                cur = QTextCursor(doc)
-                                cur.setPosition(frag.position())
-                                cur.setPosition(frag.position() + frag.length(), QTextCursor.MoveMode.KeepAnchor)
-                                sel.cursor = cur
-                                sel.format.setBackground(bg_color)
-                                new_sels.append(sel)
-                                if first_cur is None:
-                                    first_cur = cur
+                                f_s = frag.position()
+                                f_e = f_s + frag.length()
+                                # Merge contiguous matched words (bridging spaces between words) for parity with text drag
+                                if blk_runs and f_s <= blk_runs[-1][1] + 2:
+                                    blk_runs[-1] = (blk_runs[-1][0], max(blk_runs[-1][1], f_e))
+                                else:
+                                    blk_runs.append((f_s, f_e))
                 it += 1
+            for r_s, r_e in blk_runs:
+                sel = QTextEdit.ExtraSelection()
+                cur = QTextCursor(doc)
+                cur.setPosition(r_s)
+                cur.setPosition(r_e, QTextCursor.MoveMode.KeepAnchor)
+                sel.cursor = cur
+                sel.format.setBackground(bg_color)
+                new_sels.append(sel)
+                if first_cur is None:
+                    first_cur = cur
             block = block.next()
 
         self._waveform_mirror_sels = new_sels

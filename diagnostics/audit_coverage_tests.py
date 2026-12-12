@@ -1476,9 +1476,10 @@ class DiagnosticAuditCoverageTestsMixin:
             assert _rng94 is not None and abs(_rng94[0] - 1.5) < 0.05 and abs(_rng94[1] - 4.4) < 0.05, (
                 f"Expected mirrored timeline range ~(1.5, 4.4), got {_rng94}"
             )
-            # Direction 2: Waveform selection (3.0, 6.0) -> highlights matching script words ("gamma", "delta")
+            # Direction 2: Waveform selection (3.0, 6.0) -> highlights matching script words as one continuous span ("gamma delta")
             _cnt94 = _ed94.set_waveform_mirrored_range(3.0, 6.0, auto_scroll=False)
-            assert _cnt94 >= 2, f"Expected >=2 mirrored word highlights, got {_cnt94}"
+            assert _cnt94 == 1, f"Expected 1 merged continuous mirrored span, got {_cnt94}"
+            assert _ed94._waveform_mirror_sels[0].cursor.selectedText() == "gamma delta"
             assert _ed94.set_waveform_mirrored_range(None, None, auto_scroll=False) == 0
             _ed94.deleteLater()
 

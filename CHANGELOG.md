@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.12.95-beta
+- **Improved — Continuous Mirrored Highlight Spans in Story Builder**: Dragging a time range on the Story Builder waveform now merges contiguous matched words within each paragraph into a single continuous highlight bar (bridging the spaces between words) for visual parity with selecting text directly in the transcript.
+
 ## v3.12.94-beta
 - **Added — Live Text-to-Waveform Selection Mirroring in Story Builder**: Highlighting words in the Story Builder transcript now shades the exact corresponding time span on the waveform timeline so breaths and syllable boundaries are immediately visible before cutting, and dragging a time selection on the waveform softly highlights and scrolls to the matching words in the transcript.
 

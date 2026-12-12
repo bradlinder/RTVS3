@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-12 17:56:27 | Total Files: 254
+> Generated: 2026-12-12 18:05:16 | Total Files: 254
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 798 | Radio & TV Segmenter — v3.12.94-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 798 | Radio & TV Segmenter — v3.12.95-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -22,7 +22,7 @@
 | `assembly/preferences.py` | 486 | assembly/preferences.py — Headless Story Builder Preferen... | `sanitize_filename_suffix()`, `apply_story_builder_filename_suffix()`, `resolve_story_builder_default_save_path()`, `parse_silence_duration_input()` *(+7 more)* |
 | `assembly/preview_renderer.py` | 704 | assembly/preview_renderer.py — Background FFmpeg Stitched... | `AssemblyPreviewSession`, `AssemblyPreviewRenderWorker`, `recommended_preview_peak_bins()`, `resolve_playable_preview_segments()` *(+4 more)* |
 | `assembly/reaper_sync.py` | 868 | assembly/reaper_sync.py — Headless Scoped Editorial Round... | `DivergenceWarning`, `EditorialReconcileResult`, `get_reaper_editorial_push_paths()`, `get_reaper_editorial_pull_paths()` *(+9 more)* |
-| `assembly/script_editor.py` | 2658 | assembly/script_editor.py — Descript-Style Single-Documen... | `StoryScriptSpellHighlighter`, `StoryScriptDocumentEdit` |
+| `assembly/script_editor.py` | 2667 | assembly/script_editor.py — Descript-Style Single-Documen... | `StoryScriptSpellHighlighter`, `StoryScriptDocumentEdit` |
 | `assembly/script_ergonomics.py` | 502 | assembly/script_ergonomics.py — Headless Script Editor Er... | `clamp_font_scale_pct()`, `font_pt_for_scale()`, `format_font_scale_label()`, `parse_font_scale_label()` *(+7 more)* |
 | `assembly/script_formatting.py` | 463 | assembly/script_formatting.py — Headless Broadcast Script... | `sanitize_highlight_name()`, `normalize_format_spans()`, `split_text_into_styled_runs()`, `toggle_format_on_spans()` *(+5 more)* |
 | `assembly/silence_ops.py` | 261 | assembly/silence_ops.py — Headless Story Builder Silence ... | `format_silence_duration()`, `format_silence_marker()`, `insert_silence_at_timeline_time()`, `replace_time_range_with_silence()` *(+4 more)* |
@@ -62,7 +62,7 @@
 | `diagnostic_wordpress_tests.py` | 109 | Diagnostic tests for WordPress PublishPress Author mappin... | `DiagnosticWordPressTestsMixin` |
 | `diagnostics/__init__.py` | 28 | Modular diagnostic test mixin components for the RTVS Tes... | - |
 | `diagnostics/assembly_model_clipboard_tests.py` | 1536 | Diagnostic tests for Milestone 4.1: Story Builder Model, ... | `_MockMimeData`, `_MockClipboard`, `_StubStatusBar`, `DiagnosticAssemblyModelClipboardTestsMixin` |
-| `diagnostics/audit_coverage_tests.py` | 1485 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
+| `diagnostics/audit_coverage_tests.py` | 1486 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
 | `diagnostics/batch_export_tests.py` | 559 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
 | `diagnostics/cloud_storage_tests.py` | 736 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
 | `diagnostics/desktop_runtime_tests.py` | 443 | Desktop-runtime diagnostic tests requiring real PySide6, ... | `DiagnosticDesktopRuntimeTestsMixin` |
@@ -233,7 +233,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 950 | Radio & TV Segmenter v3.12.94-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 950 | Radio & TV Segmenter v3.12.95-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -265,7 +265,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (798 lines)
-*Radio & TV Segmenter — v3.12.94-beta*
+*Radio & TV Segmenter — v3.12.95-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–653):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L406]
@@ -714,12 +714,12 @@
   - `load_reaper_live_playhead(custom_paths, *, max_age_sec, since_mtime)` [L753-L789] — *Load the newest REAPER live playhead snapshot, or None if unavailable/stale/unchanged.*
   - `resolve_live_playhead_target(project, playhead_payload, preview_offsets)` [L792-L867] — *Map a REAPER live playhead payload to `(clip_id, source_sec, timeline_sec)` without mutating state.*
 
-### `assembly/script_editor.py` (2658 lines)
+### `assembly/script_editor.py` (2667 lines)
 *assembly/script_editor.py — Descript-Style Single-Document Word-Processor Editor.*
 - **class `StoryScriptSpellHighlighter(SpellCheckHighlighter)`** (lines 272–304):
   *Offline spellcheck highlighter that skips soft-cut, silence, and pause-badge spans.*
   - `highlightBlock(self, text)` [L275-L304]
-- **class `StoryScriptDocumentEdit(QTextEdit)`** (lines 307–2658):
+- **class `StoryScriptDocumentEdit(QTextEdit)`** (lines 307–2667):
   *Single-document Word-processor editor with inline painted [timestamp] Speaker headers.*
   - `__init__(self, parent)` [L331-L382]
   - `_apply_root_frame_margins(self)` [L384-L391]
@@ -749,57 +749,57 @@
   - `set_playing_clip_id(self, clip_id)` [L682-L686]
   - `_refresh_extra_selections(self)` [L688-L694]
   - `selected_timeline_range(self)` [L696-L738] — *Map the currently selected audio words in the script editor to `(timeline_start, timeline_end)`.*
-  - `set_waveform_mirrored_range(self, tl_start, tl_end, *, auto_scroll)` [L740-L815] — *Highlight script words matching a waveform time selection using non-mutating ExtraSelections.*
-  - `ensure_unique_clip_ids(clips)` [L818-L834] — *Guarantee every clip in `clips` carries a distinct ID (preventing dict overwrites on split/soft-cut).*
-  - `sync_clip_eff_starts(self, clips)` [L836-L841] — *Keep per-clip effective start map aligned with active clips after text edits.*
-  - `_seek_time_for_doc_pos(self, pos)` [L843-L855]
-  - `_apply_active_search_match(self)` [L857-L890]
-  - `set_search_query(self, query, *, case_sensitive, whole_word, preserve_index)` [L892-L926]
-  - `step_search_match(self, delta)` [L928-L933]
-  - `clear_search(self)` [L935-L939]
-  - `highlight_playing_word(self, clip_id, source_sec, *, auto_scroll)` [L941-L995] — *Highlight the currently spoken word during playback using a non-mutating ExtraSelection.*
-  - `_rebuild_header_entries(self, clips)` [L997-L1143]
-  - `paintEvent(self, event)` [L1145-L1270]
-  - `_hit_test_header(self, pt)` [L1272-L1297] — *Return `(block_num, entry, zone)` where zone is `'speaker'`, `'timestamp'`, or `'header'`.*
-  - `enterEvent(self, event)` [L1299-L1301]
-  - `mouseMoveEvent(self, event)` [L1303-L1313]
-  - `mousePressEvent(self, event)` [L1315-L1335]
-  - `mouseReleaseEvent(self, event)` [L1337-L1357]
-  - `_register_clip_meta(self, clip, words)` [L1362-L1381]
-  - `_insert_clips_into_cursor(self, cursor, clips)` [L1383-L1607]
-  - `load_clips(self, clips, *, preserve_cursor_scroll, target_pos)` [L1609-L1669]
-  - `insert_clips_at_cursor(self, clips, cursor)` [L1671-L1682]
-  - `replace_clips_undoable(self, clips)` [L1684-L1701] — *Replace the document contents in a single undoable edit block (for waveform cuts).*
-  - `extract_runs_from_range(self, start_pos, end_pos)` [L1706-L1779]
-  - `reconcile_to_clips(self)` [L1781-L1790]
-  - `_on_contents_changed(self)` [L1792-L1798]
-  - `_char_format_at(self, pos)` [L1803-L1813]
-  - `_is_cursor_inside_audio(self, cur)` [L1815-L1835]
-  - `split_audio_at_cursor(self)` [L1837-L1850]
-  - `undo(self)` [L1852-L1856]
-  - `redo(self)` [L1858-L1862]
-  - `selected_audio_duration(self)` [L1864-L1877] — *Compute the exact audio duration (in seconds) of the currently selected words.*
-  - `insert_silence_at_cursor(self, duration_sec)` [L1879-L1919] — *Insert a silence block of `duration_sec` at the current script cursor position.*
-  - `delete_selection_replace_with_silence(self)` [L1921-L1929] — *Delete the selected words/phrases and replace them with exact-duration silence.*
-  - `delete_selection_as_soft_cut(self)` [L1931-L1974] — *Convert selected active audio words into non-destructive soft-cuts (`is_soft_cut=True`).*
-  - `_merge_selection_emphasis(self, fmt, desc)` [L1979-L1992]
-  - `toggle_selection_bold(self)` [L1994-L2000]
-  - `toggle_selection_italic(self)` [L2002-L2007]
-  - `toggle_selection_underline(self)` [L2009-L2014]
-  - `apply_selection_highlight(self, color_name)` [L2016-L2029]
-  - `clear_selection_formatting(self)` [L2031-L2039] — *Clear bold, italic, underline, and highlight formatting on the active selection.*
-  - `get_selection_comment_anchor(self)` [L2041-L2075] — *Return `{clip_id, selected_text, start_char, end_char}` for the active selection or cursor block.*
-  - `scroll_to_clip_id(self, clip_id)` [L2077-L2095] — *Move the cursor and scroll smoothly to the first fragment belonging to `clip_id`.*
-  - `_prompt_custom_silence_and_insert(self)` [L2097-L2108]
-  - `keyPressEvent(self, event)` [L2110-L2196]
-  - `createMimeDataFromSelection(self)` [L2201-L2234]
-  - `insertFromMimeData(self, source)` [L2236-L2257]
-  - `active_audio_info(self)` [L2262-L2276]
-  - `_on_cursor_position_changed(self)` [L2278-L2279]
-  - `update_clip_metadata(self, clip_id, *, track_role, speaker, pad_in, pad_out)` [L2281-L2303]
-  - `rename_speaker_all(self, old_speaker, new_speaker)` [L2305-L2319] — *Rename all audio clips matching `old_speaker` (or active clip if blank) to `new_speaker`.*
-  - `_prompt_rename_speaker(self, clip_id, current_speaker)` [L2321-L2332]
-  - `contextMenuEvent(self, event)` [L2334-L2658]
+  - `set_waveform_mirrored_range(self, tl_start, tl_end, *, auto_scroll)` [L740-L824] — *Highlight script words matching a waveform time selection using non-mutating ExtraSelections.*
+  - `ensure_unique_clip_ids(clips)` [L827-L843] — *Guarantee every clip in `clips` carries a distinct ID (preventing dict overwrites on split/soft-cut).*
+  - `sync_clip_eff_starts(self, clips)` [L845-L850] — *Keep per-clip effective start map aligned with active clips after text edits.*
+  - `_seek_time_for_doc_pos(self, pos)` [L852-L864]
+  - `_apply_active_search_match(self)` [L866-L899]
+  - `set_search_query(self, query, *, case_sensitive, whole_word, preserve_index)` [L901-L935]
+  - `step_search_match(self, delta)` [L937-L942]
+  - `clear_search(self)` [L944-L948]
+  - `highlight_playing_word(self, clip_id, source_sec, *, auto_scroll)` [L950-L1004] — *Highlight the currently spoken word during playback using a non-mutating ExtraSelection.*
+  - `_rebuild_header_entries(self, clips)` [L1006-L1152]
+  - `paintEvent(self, event)` [L1154-L1279]
+  - `_hit_test_header(self, pt)` [L1281-L1306] — *Return `(block_num, entry, zone)` where zone is `'speaker'`, `'timestamp'`, or `'header'`.*
+  - `enterEvent(self, event)` [L1308-L1310]
+  - `mouseMoveEvent(self, event)` [L1312-L1322]
+  - `mousePressEvent(self, event)` [L1324-L1344]
+  - `mouseReleaseEvent(self, event)` [L1346-L1366]
+  - `_register_clip_meta(self, clip, words)` [L1371-L1390]
+  - `_insert_clips_into_cursor(self, cursor, clips)` [L1392-L1616]
+  - `load_clips(self, clips, *, preserve_cursor_scroll, target_pos)` [L1618-L1678]
+  - `insert_clips_at_cursor(self, clips, cursor)` [L1680-L1691]
+  - `replace_clips_undoable(self, clips)` [L1693-L1710] — *Replace the document contents in a single undoable edit block (for waveform cuts).*
+  - `extract_runs_from_range(self, start_pos, end_pos)` [L1715-L1788]
+  - `reconcile_to_clips(self)` [L1790-L1799]
+  - `_on_contents_changed(self)` [L1801-L1807]
+  - `_char_format_at(self, pos)` [L1812-L1822]
+  - `_is_cursor_inside_audio(self, cur)` [L1824-L1844]
+  - `split_audio_at_cursor(self)` [L1846-L1859]
+  - `undo(self)` [L1861-L1865]
+  - `redo(self)` [L1867-L1871]
+  - `selected_audio_duration(self)` [L1873-L1886] — *Compute the exact audio duration (in seconds) of the currently selected words.*
+  - `insert_silence_at_cursor(self, duration_sec)` [L1888-L1928] — *Insert a silence block of `duration_sec` at the current script cursor position.*
+  - `delete_selection_replace_with_silence(self)` [L1930-L1938] — *Delete the selected words/phrases and replace them with exact-duration silence.*
+  - `delete_selection_as_soft_cut(self)` [L1940-L1983] — *Convert selected active audio words into non-destructive soft-cuts (`is_soft_cut=True`).*
+  - `_merge_selection_emphasis(self, fmt, desc)` [L1988-L2001]
+  - `toggle_selection_bold(self)` [L2003-L2009]
+  - `toggle_selection_italic(self)` [L2011-L2016]
+  - `toggle_selection_underline(self)` [L2018-L2023]
+  - `apply_selection_highlight(self, color_name)` [L2025-L2038]
+  - `clear_selection_formatting(self)` [L2040-L2048] — *Clear bold, italic, underline, and highlight formatting on the active selection.*
+  - `get_selection_comment_anchor(self)` [L2050-L2084] — *Return `{clip_id, selected_text, start_char, end_char}` for the active selection or cursor block.*
+  - `scroll_to_clip_id(self, clip_id)` [L2086-L2104] — *Move the cursor and scroll smoothly to the first fragment belonging to `clip_id`.*
+  - `_prompt_custom_silence_and_insert(self)` [L2106-L2117]
+  - `keyPressEvent(self, event)` [L2119-L2205]
+  - `createMimeDataFromSelection(self)` [L2210-L2243]
+  - `insertFromMimeData(self, source)` [L2245-L2266]
+  - `active_audio_info(self)` [L2271-L2285]
+  - `_on_cursor_position_changed(self)` [L2287-L2288]
+  - `update_clip_metadata(self, clip_id, *, track_role, speaker, pad_in, pad_out)` [L2290-L2312]
+  - `rename_speaker_all(self, old_speaker, new_speaker)` [L2314-L2328] — *Rename all audio clips matching `old_speaker` (or active clip if blank) to `new_speaker`.*
+  - `_prompt_rename_speaker(self, clip_id, current_speaker)` [L2330-L2341]
+  - `contextMenuEvent(self, event)` [L2343-L2667]
 - **Functions**:
   - `_fmt_ts(seconds, *, include_millis)` [L115-L116]
   - `_plain_narration_format(clip_id)` [L119-L124]
@@ -1432,7 +1432,7 @@
   *Validates Milestone 4.1 headless model, clipboard, and .rtvs serialization.*
   - `_test_story_builder_model_dual_format_clipboard_and_rtvs_serialization(self, item)` [L56-L1536]
 
-### `diagnostics/audit_coverage_tests.py` (1485 lines)
+### `diagnostics/audit_coverage_tests.py` (1486 lines)
 *Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.*
 - **class `_InMemorySettingsStore`** (lines 12–38):
   *Minimal QSettings-compatible in-memory store for headless Preferences reset verification.*
@@ -1441,12 +1441,12 @@
   - `setValue(self, key, val)` [L31-L32]
   - `contains(self, key)` [L34-L35]
   - `remove(self, key)` [L37-L38]
-- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–1483):
+- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–1484):
   *Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.*
   - `_test_preferences_reset_and_static_wiring_contracts(self, item)` [L44-L116] — *Verify Tier 1 QSettings/worker static audits and PreferencesResetMixin scoped category resets.*
   - `_test_ai_benchmark_engine_and_hardware_estimation_models(self, item)` [L118-L164] — *Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models.*
   - `_test_worker_constructors_and_dialog_launcher_contracts(self, item)` [L166-L247] — *Verify previously-untested QThread worker constructors and dialog launcher module imports cleanly.*
-  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L1483] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
+  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L1484] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
 
 ### `diagnostics/batch_export_tests.py` (559 lines)
 *Batch processing, drag-and-drop ingestion, PDF, and DAW export structure tests.*
@@ -4718,7 +4718,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (950 lines)
-*Radio & TV Segmenter v3.12.94-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.95-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–949):
   - `render_transcript(self)` [L64-L493]
