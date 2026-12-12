@@ -2495,7 +2495,7 @@ class StoryScriptDocumentEdit(QTextEdit):
                 and not bool(click_cf.property(PROP_IS_PAUSE_BADGE))
             ):
                 first_act_cw = menu.actions()[0] if menu.actions() else None
-                correct_act = QAction("Correct Word(s)... (Alt+E)", menu)
+                correct_act = QAction("Correct Word(s)... (Alt+W)", menu)
 
                 def _on_ctx_correct(_chk=False, p=click_pos):
                     if not self.textCursor().hasSelection():

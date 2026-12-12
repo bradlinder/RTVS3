@@ -852,7 +852,7 @@ class StoryBuilderWorkspace(QWidget):
         self._sc_replace_with_silence.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_replace_with_silence.activated.connect(self.replace_selected_with_silence)
 
-        self._sc_correct_words = QShortcut(QKeySequence("Alt+E"), self)
+        self._sc_correct_words = QShortcut(QKeySequence("Alt+W"), self)
         self._sc_correct_words.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_correct_words.activated.connect(lambda: self.script_editor.correct_selected_words())
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.12.99-beta
+- **Fixed — Story Builder "Correct Word(s)" Default Shortcut (`Alt+W`)**: Changed the default shortcut for **Correct Word(s)...** from `Alt+E` to `Alt+W` so it no longer conflicts with Windows' native `Alt+E` mnemonic for the top **Edit** menu.
+
 ## v3.12.98-beta
 - **Fixed — Story Builder Word Highlight Lagging One Word Behind Cursor**: Tightened active-word timestamp matching so clicking a word in the Story Builder transcript highlights that exact word rather than matching the previous word's trailing 50 ms tolerance window, and ensured right-clicking a word with **Correct Word(s)...** targets the clicked word directly even without a prior left-click.
 

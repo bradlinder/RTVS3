@@ -228,7 +228,7 @@ EN_TO_ES: Dict[str, str] = {
     "Unmute Clip": "Quitar silencio del clip",
     "Replace with Silence": "Reemplazar con silencio",
     "Correct Word(s)": "Corregir palabra(s)",
-    "Correct Word(s)... (Alt+E)": "Corregir palabra(s)... (Alt+E)",
+    "Correct Word(s)... (Alt+W)": "Corregir palabra(s)... (Alt+W)",
     "Edit displayed transcript text (audio timing is preserved):": "Editar texto mostrado de la transcripción (se conserva el tiempo de audio):",
     "Follow Playhead (Ctrl+F12)": "Seguir cabezal (Ctrl+F12)",
     "Comments Sidebar (Ctrl+Alt+C)": "Panel de comentarios (Ctrl+Alt+C)",
