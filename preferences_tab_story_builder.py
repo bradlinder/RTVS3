@@ -195,14 +195,24 @@ def build_story_builder_tab(
     audio_layout = QVBoxLayout(audio_group)
     audio_layout.setSpacing(8)
 
+    auto_xfade_chk = QCheckBox("Apply automatic short crossfades at cuts (recommended)")
+    auto_xfade_chk.setChecked(bool(prefs.get("sb_auto_crossfade_cuts", True)))
+    auto_xfade_chk.setToolTip(
+        "Automatically apply a short equal-power crossfade at adjacent audio cuts to prevent clicks and pops."
+    )
+    audio_layout.addWidget(auto_xfade_chk)
+    live_widgets["sb_auto_crossfade_cuts_chk"] = auto_xfade_chk
+
     fade_row = QHBoxLayout()
-    fade_lbl = QLabel("Seam micro-fade duration:")
+    fade_lbl = QLabel("Cut crossfade duration:")
     fade_spin = QSpinBox()
-    fade_spin.setRange(0, 100)
+    fade_spin.setRange(5, 100)
     fade_spin.setSingleStep(5)
     fade_spin.setSuffix(" ms")
-    fade_spin.setValue(int(prefs["sb_micro_fade_ms"]))
-    fade_spin.setToolTip("Short fade-in/out applied at clip boundaries to prevent clicks (0 ms = hard butt-cut).")
+    fade_spin.setValue(max(5, int(prefs["sb_micro_fade_ms"] or 15)))
+    fade_spin.setEnabled(auto_xfade_chk.isChecked())
+    auto_xfade_chk.toggled.connect(fade_spin.setEnabled)
+    fade_spin.setToolTip("Short equal-power crossfade applied at clip boundaries to prevent clicks (default: 15 ms).")
     fade_row.addWidget(fade_lbl)
     fade_row.addWidget(fade_spin)
     fade_row.addStretch(1)

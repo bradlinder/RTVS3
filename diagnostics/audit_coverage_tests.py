@@ -1400,4 +1400,47 @@ class DiagnosticAuditCoverageTestsMixin:
         )
         assert "um deleted" in _p_strike92 and "<s " in _h_strike92 and "[00:10]" in _p_strike92
 
+        # v3.12.93: Milestone 5.5 (edit-point jump & loop), 5.6 (auto cut crossfades), 5.3 (Mute Clip & shortcuts)
+        from assembly.canvas_widget import compute_adjacent_edit_point as _adj_pt93
+        from assembly.preferences import effective_story_builder_cut_fade_ms as _eff_fade93
+        from assembly.preview_renderer import resolve_playable_preview_segments as _res_seg93
+        from assembly.streaming_player import StoryBuilderStreamPlayer as _SP93
+        from shortcuts.schema import SHORTCUT_DEFINITIONS as _SC_REG93
+        _SC_MAP93 = {s.action_id for s in _SC_REG93}
+
+        # 5.5: Adjacent edit-point math & loop toggle
+        _offs93 = [
+            {"clip_id": "a", "timeline_start": 0.0, "timeline_end": 4.0},
+            {"clip_id": "b", "timeline_start": 4.0, "timeline_end": 11.5},
+            {"clip_id": "c", "timeline_start": 11.5, "timeline_end": 20.0},
+        ]
+        assert _adj_pt93(_offs93, 5.0, -1) == 4.0
+        assert _adj_pt93(_offs93, 4.0, -1) == 0.0
+        assert _adj_pt93(_offs93, 4.0, 1) == 11.5
+        assert _adj_pt93(_offs93, 12.0, 1) == 20.0
+        _sp93 = _SP93()
+        assert _sp93.is_loop_enabled() is False
+        _sp93.set_loop_enabled(True)
+        assert _sp93.is_loop_enabled() is True
+
+        # 5.6: Automatic cut crossfade preference defaults ON (15ms) and returns 0 when toggled off
+        assert _eff_fade93({"sb_auto_crossfade_cuts": True, "sb_micro_fade_ms": 15}) == 15
+        assert _eff_fade93({"sb_auto_crossfade_cuts": False, "sb_micro_fade_ms": 15}) == 0
+
+        # 5.3: Non-destructive Mute Clip serialization, silence-slot preview resolution & audio signature invalidation
+        _c93_m = _AC82(id="c93_m", source_audio="ep.wav", source_audio_abs="ep.wav", start=0.0, end=5.0, is_muted=True)
+        _c93_rt = _AC82.from_dict(_c93_m.to_dict())
+        assert _c93_rt.is_muted is True
+        _segs93, _poffs93 = _res_seg93([_c93_rt])
+        assert len(_segs93) == 1 and _segs93[0]["is_silence"] is True and _segs93[0]["is_muted"] is True
+        assert abs(_poffs93[0]["timeline_end"] - 5.0) < 1e-3
+        _c93_unmuted = _AC82(id="c93_m", source_audio="ep.wav", source_audio_abs="ep.wav", start=0.0, end=5.0, is_muted=False)
+        assert _SBW._audio_signature(None, [_c93_m]) != _SBW._audio_signature(None, [_c93_unmuted])
+        for _sid93 in (
+            "sb_jump_prev_edit", "sb_jump_next_edit", "sb_toggle_loop",
+            "sb_jump_start", "sb_jump_end", "sb_zoom_fit",
+            "sb_toggle_mute_clip", "sb_replace_with_silence",
+        ):
+            assert _sid93 in _SC_MAP93, f"Missing Milestone 5 shortcut in schema: {_sid93}"
+
 

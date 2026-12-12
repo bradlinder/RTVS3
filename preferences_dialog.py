@@ -831,6 +831,11 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                     "sb_drag_cut_mode": str(live_widgets["sb_drag_cut_mode_combo"].currentData() or "safer"),
                     "sb_enable_edge_drag": live_widgets["sb_enable_edge_drag_chk"].isChecked(),
                     "sb_confirm_clip_delete": live_widgets["sb_confirm_clip_delete_chk"].isChecked(),
+                    "sb_auto_crossfade_cuts": (
+                        live_widgets["sb_auto_crossfade_cuts_chk"].isChecked()
+                        if "sb_auto_crossfade_cuts_chk" in live_widgets
+                        else True
+                    ),
                     "sb_micro_fade_ms": int(live_widgets["sb_micro_fade_ms_spin"].value()),
                     "sb_auto_recover_text": live_widgets["sb_auto_recover_text_chk"].isChecked(),
                     "sb_waveform_pps": int(live_widgets["sb_waveform_pps_combo"].currentData() or 160),

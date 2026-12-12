@@ -15,6 +15,7 @@ Strictly headless audio/worker layer: zero Qt GUI widget imports.
 """
 from __future__ import annotations
 
+import math
 import os
 import struct
 import subprocess
@@ -123,10 +124,12 @@ def apply_boundary_fades_pcm16(
 
         arr = np.frombuffer(pcm[:usable], dtype="<i2").astype(np.float32).reshape(-1, ch).copy()
         if in_frames > 0:
-            ramp_in = np.linspace(0.0, 1.0, in_frames, endpoint=False, dtype=np.float32)[:, None]
+            t_in = np.linspace(0.0, 0.5 * math.pi, in_frames, endpoint=False, dtype=np.float32)
+            ramp_in = np.sin(t_in)[:, None]
             arr[:in_frames] *= ramp_in
         if out_frames > 0:
-            ramp_out = np.linspace(1.0, 0.0, out_frames, endpoint=False, dtype=np.float32)[:, None]
+            t_out = np.linspace(0.0, 0.5 * math.pi, out_frames, endpoint=False, dtype=np.float32)
+            ramp_out = np.cos(t_out)[:, None]
             arr[-out_frames:] *= ramp_out
         return np.clip(np.rint(arr), -32768, 32767).astype("<i2").tobytes()
     except Exception:
@@ -134,14 +137,14 @@ def apply_boundary_fades_pcm16(
         vals = list(struct.unpack(f"<{n_samp}h", pcm[:usable]))
         if in_frames > 0:
             for f in range(in_frames):
-                gain = f / float(in_frames)
+                gain = math.sin((f / float(in_frames)) * 0.5 * math.pi)
                 base = f * ch
                 for c_i in range(ch):
                     vals[base + c_i] = int(round(vals[base + c_i] * gain))
         if out_frames > 0:
             start_f = n_frames - out_frames
             for i in range(out_frames):
-                gain = (out_frames - i) / float(out_frames)
+                gain = math.cos((i / float(out_frames)) * 0.5 * math.pi)
                 base = (start_f + i) * ch
                 for c_i in range(ch):
                     vals[base + c_i] = int(round(vals[base + c_i] * gain))
@@ -657,6 +660,7 @@ class StoryBuilderStreamPlayer(QObject):
         self._stop_at_sec: Optional[float] = None
         self._playback_rate: float = 1.0
         self._playing: bool = False
+        self._loop_enabled: bool = False
 
         self._sink = None
         self._buffer: Optional[StreamingTimelineBuffer] = None
@@ -700,6 +704,12 @@ class StoryBuilderStreamPlayer(QObject):
 
     def playbackRate(self) -> float:
         return float(self._playback_rate)
+
+    def is_loop_enabled(self) -> bool:
+        return bool(self._loop_enabled)
+
+    def set_loop_enabled(self, enabled: bool) -> None:
+        self._loop_enabled = bool(enabled)
 
     def set_audio_polish(
         self,
@@ -865,6 +875,14 @@ class StoryBuilderStreamPlayer(QObject):
             if sink_state in ("IdleState", "StoppedState"):
                 buf_drained = True
         if cur_sec >= limit_sec - 0.015 or buf_drained:
+            if self._loop_enabled and self._duration_ms > 0:
+                loop_start = self._play_start_sec
+                loop_end = self._stop_at_sec
+                if loop_end is None or loop_end <= loop_start + 0.05:
+                    loop_start = 0.0
+                    loop_end = None
+                self.play(start_sec=loop_start, stop_at_sec=loop_end)
+                return
             self._stop_at_sec = None
             self._teardown_sink(emit_state=True)
 

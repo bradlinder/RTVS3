@@ -1,6 +1,7 @@
 # streaming_player.pyi — Typing and Interface Stub for streaming_player
 from __future__ import annotations
 from __future__ import annotations
+import math
 import os
 import struct
 import subprocess
@@ -91,6 +92,12 @@ class StoryBuilderStreamPlayer(QObject):
         ...
 
     def playbackRate(self) -> float:
+        ...
+
+    def is_loop_enabled(self) -> bool:
+        ...
+
+    def set_loop_enabled(self, enabled: bool) -> None:
         ...
 
     def set_audio_polish(self, *, room_tone_pcm: Optional[bytes]=..., per_file_gain_db: Optional[Dict[str, float]]=...) -> None:

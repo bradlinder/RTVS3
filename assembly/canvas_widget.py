@@ -61,6 +61,7 @@ from .model import (
     resolve_portable_path,
 )
 from .preferences import (
+    effective_story_builder_cut_fade_ms,
     load_story_builder_prefs,
     parse_silence_duration_input,
     set_story_builder_font_scale_pct,
@@ -137,6 +138,31 @@ from .undo_stack import (
     StoryBuilderClipsCommand,
     serialize_clips_snapshot,
 )
+
+
+def compute_adjacent_edit_point(
+    offsets: Sequence[Dict[str, Any]],
+    current_sec: float,
+    direction: int,
+    *,
+    epsilon: float = 0.05,
+) -> Optional[float]:
+    """Return the previous (`direction < 0`) or next (`direction > 0`) clip boundary / edit point."""
+    pts: set[float] = {0.0}
+    for off in (offsets or []):
+        if isinstance(off, dict):
+            pts.add(max(0.0, float(off.get("timeline_start", 0.0) or 0.0)))
+            pts.add(max(0.0, float(off.get("timeline_end", 0.0) or 0.0)))
+    ordered = sorted(pts)
+    if not ordered:
+        return None
+    cur = max(0.0, float(current_sec or 0.0))
+    eps = max(0.005, float(epsilon or 0.05))
+    if int(direction) < 0:
+        earlier = [t for t in ordered if t < cur - eps]
+        return earlier[-1] if earlier else ordered[0]
+    later = [t for t in ordered if t > cur + eps]
+    return later[0] if later else ordered[-1]
 
 
 def format_broadcast_runtime(seconds: float) -> str:
@@ -790,6 +816,39 @@ class StoryBuilderWorkspace(QWidget):
         self._sc_escape.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_escape.activated.connect(self.handle_escape_action)
 
+        # Milestone 5.5 DAW navigation & playback shortcuts + Milestone 5.3 mute/silence shortcuts
+        self._sc_jump_prev_edit = QShortcut(QKeySequence("Alt+Left"), self)
+        self._sc_jump_prev_edit.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_jump_prev_edit.activated.connect(self.jump_to_previous_edit_point)
+
+        self._sc_jump_next_edit = QShortcut(QKeySequence("Alt+Right"), self)
+        self._sc_jump_next_edit.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_jump_next_edit.activated.connect(self.jump_to_next_edit_point)
+
+        self._sc_toggle_loop = QShortcut(QKeySequence("Ctrl+L"), self)
+        self._sc_toggle_loop.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_toggle_loop.activated.connect(self.toggle_loop_playback)
+
+        self._sc_jump_start = QShortcut(QKeySequence("Ctrl+Home"), self)
+        self._sc_jump_start.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_jump_start.activated.connect(self.jump_to_story_start)
+
+        self._sc_jump_end = QShortcut(QKeySequence("Ctrl+End"), self)
+        self._sc_jump_end.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_jump_end.activated.connect(self.jump_to_story_end)
+
+        self._sc_zoom_fit = QShortcut(QKeySequence("Ctrl+Shift+0"), self)
+        self._sc_zoom_fit.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_zoom_fit.activated.connect(self.zoom_timeline_to_fit)
+
+        self._sc_toggle_mute_clip = QShortcut(QKeySequence("Alt+M"), self)
+        self._sc_toggle_mute_clip.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_toggle_mute_clip.activated.connect(self.toggle_mute_selected_clip)
+
+        self._sc_replace_with_silence = QShortcut(QKeySequence("Ctrl+Shift+Delete"), self)
+        self._sc_replace_with_silence.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_replace_with_silence.activated.connect(self.replace_selected_with_silence)
+
         # Focused timeline-only shortcuts (never interfere with typing in transcript)
         self._sc_tl_split = QShortcut(QKeySequence(Qt.Key.Key_S), self.preview_timeline)
         self._sc_tl_split.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
@@ -827,6 +886,22 @@ class StoryBuilderWorkspace(QWidget):
         self._sc_tl_sright.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_tl_sright.activated.connect(lambda: self._nudge_playhead(5.0))
 
+        self._sc_tl_home = QShortcut(QKeySequence(Qt.Key.Key_Home), self.preview_timeline)
+        self._sc_tl_home.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_tl_home.activated.connect(self.jump_to_story_start)
+
+        self._sc_tl_end = QShortcut(QKeySequence(Qt.Key.Key_End), self.preview_timeline)
+        self._sc_tl_end.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_tl_end.activated.connect(self.jump_to_story_end)
+
+        self._sc_tl_fit = QShortcut(QKeySequence(Qt.Key.Key_0), self.preview_timeline)
+        self._sc_tl_fit.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_tl_fit.activated.connect(self.zoom_timeline_to_fit)
+
+        self._sc_tl_mute = QShortcut(QKeySequence(Qt.Key.Key_M), self.preview_timeline)
+        self._sc_tl_mute.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_tl_mute.activated.connect(self.toggle_mute_selected_clip)
+
     def _shortcut_label(self, action_id: str, default_label: str = "") -> str:
         val = self._live_shortcut_labels.get(action_id)
         if val is None:
@@ -854,6 +929,14 @@ class StoryBuilderWorkspace(QWidget):
             ("sb_split_playhead", self._sc_tl_split),
             ("sb_cut_selection", self._sc_tl_shift_del),
             ("sb_delete_clip", self._sc_tl_del),
+            ("sb_replace_with_silence", self._sc_replace_with_silence),
+            ("sb_toggle_mute_clip", self._sc_toggle_mute_clip),
+            ("sb_jump_prev_edit", self._sc_jump_prev_edit),
+            ("sb_jump_next_edit", self._sc_jump_next_edit),
+            ("sb_toggle_loop", self._sc_toggle_loop),
+            ("sb_jump_start", self._sc_jump_start),
+            ("sb_jump_end", self._sc_jump_end),
+            ("sb_zoom_fit", self._sc_zoom_fit),
         ]
         for action_id, sc_obj in bindings:
             seq_str = str(mgr.get_current_shortcut(action_id) or "").strip()
@@ -919,6 +1002,7 @@ class StoryBuilderWorkspace(QWidget):
                     round(float(getattr(c, "fade_in", 0.0) or 0.0), 3),
                     round(float(getattr(c, "fade_out", 0.0) or 0.0), 3),
                     str(getattr(c, "fade_curve", "linear") or "linear"),
+                    bool(getattr(c, "is_muted", False)),
                 ))
             elif c.is_silence:
                 sig.append(("silence", c.id, round(c.duration(), 3)))
@@ -1127,7 +1211,7 @@ class StoryBuilderWorkspace(QWidget):
 
     def apply_preferences(self, re_render: bool = True) -> None:
         """Reload Story Builder preferences from QSettings and apply live to timeline and renderer."""
-        old_fade = int(self._sb_prefs.get("sb_micro_fade_ms", 15))
+        old_fade = effective_story_builder_cut_fade_ms(self._sb_prefs)
         old_pps = int(self._sb_prefs.get("sb_waveform_pps", 160))
         old_wpm = float(self._sb_prefs.get("sb_default_wpm", 150.0))
         self._sb_prefs = load_story_builder_prefs()
@@ -1170,7 +1254,7 @@ class StoryBuilderWorkspace(QWidget):
         else:
             self.script_editor.set_narration_wpm(self._project.narration_wpm)
 
-        new_fade = int(self._sb_prefs["sb_micro_fade_ms"])
+        new_fade = effective_story_builder_cut_fade_ms(self._sb_prefs)
         new_pps = int(self._sb_prefs["sb_waveform_pps"])
         if new_fade != old_fade:
             self._preview_session.clear_cache()
@@ -2216,7 +2300,7 @@ class StoryBuilderWorkspace(QWidget):
             return
 
         # Configure instant on-demand streaming PCM player immediately (zero wait even on 60+ min timelines)
-        fade_ms_pref = int(self._sb_prefs.get("sb_micro_fade_ms", 15))
+        fade_ms_pref = effective_story_builder_cut_fade_ms(self._sb_prefs)
         self._preview_offsets = list(offsets)
         self.script_editor.set_preview_offsets(self._preview_offsets)
         total_dur_now = float(offsets[-1]["timeline_end"]) if offsets else 0.0
@@ -2391,6 +2475,51 @@ class StoryBuilderWorkspace(QWidget):
         target_sec = max(0.0, min(dur_sec, cur_sec + delta_sec))
         self._on_word_clicked(target_sec)
 
+    def _current_playhead_sec(self) -> float:
+        if self._use_streaming and self._stream_player.is_available():
+            return self._stream_player.position() / 1000.0
+        if self._player.duration() > 0:
+            return self._player.position() / 1000.0
+        return float(self.preview_timeline.canvas.position or 0.0)
+
+    def jump_to_previous_edit_point(self) -> Optional[float]:
+        target = compute_adjacent_edit_point(self._preview_offsets, self._current_playhead_sec(), -1)
+        if target is not None:
+            self._on_word_clicked(target)
+        return target
+
+    def jump_to_next_edit_point(self) -> Optional[float]:
+        target = compute_adjacent_edit_point(self._preview_offsets, self._current_playhead_sec(), 1)
+        if target is not None:
+            self._on_word_clicked(target)
+        return target
+
+    def jump_to_story_start(self) -> None:
+        self._on_word_clicked(0.0)
+
+    def jump_to_story_end(self) -> None:
+        dur_sec = self._active_playback_duration_sec()
+        if dur_sec > 0.0:
+            self._on_word_clicked(dur_sec)
+
+    def zoom_timeline_to_fit(self) -> None:
+        c = self.preview_timeline.canvas
+        c.zoom_level = 1.0
+        c.scroll_offset = 0.0
+        c.clamp_scroll_offset()
+        c.pixmap_dirty = True
+        c.zoomChanged.emit()
+        c.update()
+        self.preview_timeline.update_scrollbar_range()
+
+    def toggle_loop_playback(self) -> bool:
+        new_state = not bool(self._stream_player.is_loop_enabled())
+        self._stream_player.set_loop_enabled(new_state)
+        self._loop_playback_enabled = new_state
+        if hasattr(self, "preview_status_label"):
+            self.preview_status_label.setText("Loop playback ON" if new_state else "Loop playback OFF")
+        return new_state
+
     def _clear_timeline_selection(self) -> None:
         c = self.preview_timeline.canvas
         c.selection_start = None
@@ -2476,6 +2605,43 @@ class StoryBuilderWorkspace(QWidget):
         self._apply_optimistic_timeline_update(new_clips)
         self.commit_clips_edit(new_clips, "Split clip at playhead", immediate_render=True)
         return True
+
+    def toggle_mute_selected_clip(self, clip_id: Optional[str] = None) -> bool:
+        """Non-destructively mute or unmute the selected audio clip while keeping its timeline slot."""
+        target_cid = str(clip_id or self._selected_timeline_clip_id or self._active_clip_id or "")
+        if not target_cid:
+            return False
+        target_clip = next((c for c in self._project.clips if c.id == target_cid and c.is_audio), None)
+        if target_clip is None:
+            return False
+        new_muted = not bool(getattr(target_clip, "is_muted", False))
+        new_clips: List[AssemblyClip] = []
+        for cl in self._project.clips:
+            if cl.id == target_cid:
+                d = cl.to_dict()
+                d["is_muted"] = new_muted
+                new_clips.append(AssemblyClip.from_dict(d))
+            else:
+                new_clips.append(cl)
+        desc = "Mute clip" if new_muted else "Unmute clip"
+        self.commit_clips_edit(new_clips, desc, immediate_render=True)
+        return True
+
+    def replace_selected_with_silence(self) -> bool:
+        """Replace the active script text selection or selected timeline clip/range with silence."""
+        if self.script_editor.hasFocus() and self.script_editor.textCursor().hasSelection():
+            return self.script_editor.delete_selection_replace_with_silence()
+        c = self.preview_timeline.canvas
+        if c.selection_start is not None and c.selection_end is not None:
+            s_t, e_t = min(float(c.selection_start), float(c.selection_end)), max(float(c.selection_start), float(c.selection_end))
+            if e_t > s_t + 0.02:
+                self.replace_timeline_selection_with_silence(s_t, e_t)
+                self._clear_timeline_selection()
+                return True
+        target_cid = str(self._selected_timeline_clip_id or self._active_clip_id or "")
+        if target_cid:
+            return bool(self.replace_clip_with_silence(target_cid))
+        return False
 
     def delete_selected_timeline_clip(self, clip_id: Optional[str] = None) -> bool:
         """Delete the currently selected clip from the timeline (with optional confirmation)."""
@@ -2772,6 +2938,12 @@ class StoryBuilderWorkspace(QWidget):
                 trim_act = QAction("Trim Audio...", menu)
                 trim_act.triggered.connect(lambda _chk=False, c_id=cid: (setattr(self, "_active_clip_id", c_id), self.open_trim_dialog()))
                 menu.addAction(trim_act)
+
+                is_muted_now = bool(getattr(clicked_clip, "is_muted", False))
+                mute_lbl = "Unmute Clip" if is_muted_now else "Mute Clip"
+                mute_act = QAction(f"{mute_lbl}{self._shortcut_suffix('sb_toggle_mute_clip', 'Alt+M')}", menu)
+                mute_act.triggered.connect(lambda _chk=False, c_id=cid: self.toggle_mute_selected_clip(c_id))
+                menu.addAction(mute_act)
 
                 rep_clip_act = QAction(
                     f"Replace Clip with Silence ({format_silence_duration(clicked_clip.duration(narration_wpm=self._project.narration_wpm))})",
@@ -3292,10 +3464,17 @@ class StoryBuilderWorkspace(QWidget):
                 st.sb_speaker_color = "#64748b"
                 st.sb_contiguous_right = False
             else:
-                lbl = (cl.speaker or cl.track_role) if cl is not None else "Clip"
+                is_muted = bool(cl is not None and getattr(cl, "is_muted", False))
+                base_lbl = (cl.speaker or cl.track_role) if cl is not None else "Clip"
+                lbl = f"[Muted] {base_lbl}" if is_muted else base_lbl
                 st = Story(start=float(off["timeline_start"]), end=float(off["timeline_end"]), title=lbl)
                 st.sb_is_silence = False
-                st.sb_speaker_color = assigner.get_hex(lbl, dark_mode=is_dark, high_contrast=is_hc)
+                st.sb_is_muted = is_muted
+                st.sb_speaker_color = (
+                    "#64748b"
+                    if is_muted
+                    else assigner.get_hex(base_lbl, dark_mode=is_dark, high_contrast=is_hc)
+                )
                 if idx_o + 1 < len(offsets):
                     nxt_cid = str(offsets[idx_o + 1].get("clip_id") or "")
                     st.sb_contiguous_right = are_contiguous_split_clips(cl, clip_map.get(nxt_cid))

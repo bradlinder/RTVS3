@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.93-beta
+- **Added — Story Builder DAW Navigation & Loop Playback Shortcuts**: Added customizable keyboard shortcuts for **Jump to Previous / Next Edit Point** (`Alt+Left` / `Alt+Right`), **Toggle Loop Playback** (`Ctrl+L`), **Jump to Story Start / End** (`Ctrl+Home` / `Ctrl+End`, plus `Home` / `End` when the timeline is focused), and **Zoom Timeline to Fit Story** (`Ctrl+Shift+0`, plus `0` on the focused timeline).
+- **Improved — Automatic Equal-Power Short Crossfades at Cuts (Enabled by Default)**: Added an **Apply automatic short crossfades at cuts** toggle (enabled by default at 15 ms) in **Preferences → Story Builder** with Spanish localization and Reset support, upgraded boundary micro-fades to smooth equal-power curves to eliminate clicks and pops across cuts.
+- **Added — Non-Destructive Mute Clip & Consistent Delete / Replace-with-Silence Shortcuts**: Added a **Mute Clip / Unmute Clip** toggle (`Alt+M`, `M` on the focused timeline, and right-click menu) that silences a clip in preview and export while keeping its timeline slot intact with dimmed `[Muted]` styling, and standardized **Shift+Delete** (`Ctrl+Shift+Delete` globally) to replace selected words or clips with matching-duration silence across both the script editor and timeline.
+
 ## v3.12.92-beta
 - **Added — Independent Story Builder Windows on Windows**: Closing the parent Standard View window no longer closes open Story Builder or secondary application windows; spawned windows now break cleanly out of the parent's Windows Job Object (with automatic fallback in restricted environments).
 - **Added — Story Builder Source File Name Indicators & `Display` Menu Toggle**: Added **Show Source File Names** to Story Builder's `Display` menu (automatically enabled when a story uses two or more source audio files under the default `Auto` preference), displaying middle-elided source filenames in transcript headers across Dark, Light, and High-Contrast themes as well as in copied text.

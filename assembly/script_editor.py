@@ -2033,7 +2033,8 @@ class StoryScriptDocumentEdit(QTextEdit):
             and cur.hasSelection()
             and not (mods & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier))
         ):
-            if self._delete_replace_with_silence:
+            want_silence = bool(mods & Qt.KeyboardModifier.ShiftModifier) or bool(self._delete_replace_with_silence)
+            if want_silence:
                 if self.selected_audio_duration() >= MIN_SILENCE_DURATION:
                     if self.delete_selection_replace_with_silence():
                         event.accept()

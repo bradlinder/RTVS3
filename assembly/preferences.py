@@ -27,6 +27,7 @@ STORY_BUILDER_PREF_DEFAULTS: Dict[str, Any] = {
     "sb_enable_edge_drag": True,
     "sb_confirm_clip_delete": False,
     "sb_ruler_only_seek": False,
+    "sb_auto_crossfade_cuts": True,
     "sb_micro_fade_ms": 15,
     "sb_default_target_lufs": -16.0,
     "sb_auto_recover_text": True,
@@ -307,6 +308,10 @@ def load_story_builder_prefs(settings_store: Any = None) -> Dict[str, Any]:
         "sb_enable_edge_drag": _to_bool(store.value("sb_enable_edge_drag", d["sb_enable_edge_drag"]), d["sb_enable_edge_drag"]),
         "sb_confirm_clip_delete": _to_bool(store.value("sb_confirm_clip_delete", d["sb_confirm_clip_delete"]), d["sb_confirm_clip_delete"]),
         "sb_ruler_only_seek": _to_bool(store.value("sb_ruler_only_seek", d["sb_ruler_only_seek"]), d["sb_ruler_only_seek"]),
+        "sb_auto_crossfade_cuts": _to_bool(
+            store.value("sb_auto_crossfade_cuts", d["sb_auto_crossfade_cuts"]),
+            d["sb_auto_crossfade_cuts"],
+        ),
         "sb_micro_fade_ms": _to_int(store.value("sb_micro_fade_ms", d["sb_micro_fade_ms"]), d["sb_micro_fade_ms"], 0, 100),
         "sb_default_target_lufs": round(
             _to_float(store.value("sb_default_target_lufs", d["sb_default_target_lufs"]), d["sb_default_target_lufs"], -30.0, -8.0),
@@ -405,6 +410,14 @@ def save_story_builder_prefs(prefs: Dict[str, Any], settings_store: Any = None) 
     return load_story_builder_prefs(store)
 
 
+def effective_story_builder_cut_fade_ms(prefs: Optional[Dict[str, Any]] = None) -> int:
+    """Return effective automatic cut crossfade duration in ms (0 when disabled)."""
+    p = prefs if isinstance(prefs, dict) else STORY_BUILDER_PREF_DEFAULTS
+    if not bool(p.get("sb_auto_crossfade_cuts", True)):
+        return 0
+    return max(0, min(100, int(p.get("sb_micro_fade_ms", 15) or 0)))
+
+
 def reset_story_builder_prefs(settings_store: Any = None) -> Dict[str, Any]:
     """Restore all Story Builder preferences to factory defaults."""
     return save_story_builder_prefs(dict(STORY_BUILDER_PREF_DEFAULTS), settings_store=settings_store)
@@ -466,6 +479,7 @@ __all__ = [
     "load_story_builder_prefs",
     "save_story_builder_prefs",
     "reset_story_builder_prefs",
+    "effective_story_builder_cut_fade_ms",
     "set_story_builder_view_pref",
     "set_story_builder_font_scale_pct",
     "side_by_side_left_fraction",

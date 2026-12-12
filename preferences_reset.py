@@ -583,6 +583,8 @@ class PreferencesResetMixin:
                 lw["sb_confirm_clip_delete_chk"].setChecked(bool(sb_def["sb_confirm_clip_delete"]))
             if "sb_ruler_only_seek_chk" in lw and lw["sb_ruler_only_seek_chk"]:
                 lw["sb_ruler_only_seek_chk"].setChecked(bool(sb_def.get("sb_ruler_only_seek", False)))
+            if "sb_auto_crossfade_cuts_chk" in lw and lw["sb_auto_crossfade_cuts_chk"]:
+                lw["sb_auto_crossfade_cuts_chk"].setChecked(bool(sb_def.get("sb_auto_crossfade_cuts", True)))
             if "sb_micro_fade_ms_spin" in lw and lw["sb_micro_fade_ms_spin"]:
                 lw["sb_micro_fade_ms_spin"].setValue(int(sb_def["sb_micro_fade_ms"]))
             if "sb_default_target_lufs_spin" in lw and lw["sb_default_target_lufs_spin"]:

@@ -18,7 +18,7 @@ from transcript_story import Story
 from .clipboard import paste_clips_from_clipboard
 from .export_dialog import StoryBuilderExportDialog
 from .model import CLIP_TYPE_NARRATION, MAX_SILENCE_DURATION, MIN_SILENCE_DURATION, SILENCE_DURATION_PRESETS, STORY_BUILDER_NAME, TRACK_ROLE_NARRATION, VALID_TRACK_ROLES, AssemblyClip, AssemblyProject, AssemblySourceRef, resolve_portable_path
-from .preferences import load_story_builder_prefs, parse_silence_duration_input, set_story_builder_font_scale_pct, set_story_builder_view_pref
+from .preferences import effective_story_builder_cut_fade_ms, load_story_builder_prefs, parse_silence_duration_input, set_story_builder_font_scale_pct, set_story_builder_view_pref
 from .preview_renderer import AssemblyPreviewRenderWorker, AssemblyPreviewSession, resolve_playable_preview_segments
 from .script_editor import StoryScriptDocumentEdit
 from .script_ergonomics import DEFAULT_FONT_SCALE_PCT, FONT_SCALE_PRESETS, clamp_font_scale_pct, format_font_scale_label, parse_font_scale_label, replace_all_in_clips, replace_occurrence_in_clips, step_font_scale_pct
@@ -35,6 +35,9 @@ from .audio_polish import LUFS_PRESETS, build_per_file_gain_map, decode_room_ton
 from .background_worker import ClipWaveformPeaksWorker, LoudnessProbeWorker, RoomToneDecodeWorker
 from .trim_engine import adjacent_same_source_extend_limit, apply_trim_padding_to_clip, are_contiguous_split_clips, cut_time_range_from_clips, delete_clip_by_id, extend_or_trim_clip_edge, heal_split_between_clips, split_clip_at_timeline_time
 from .undo_stack import StoryBuilderClipsCommand, serialize_clips_snapshot
+
+def compute_adjacent_edit_point(offsets: Sequence[Dict[str, Any]], current_sec: float, direction: int, *, epsilon: float=...) -> Optional[float]:
+    ...
 
 def format_broadcast_runtime(seconds: float) -> str:
     ...
@@ -315,6 +318,27 @@ class StoryBuilderWorkspace(QWidget):
     def _nudge_playhead(self, delta_sec: float) -> None:
         ...
 
+    def _current_playhead_sec(self) -> float:
+        ...
+
+    def jump_to_previous_edit_point(self) -> Optional[float]:
+        ...
+
+    def jump_to_next_edit_point(self) -> Optional[float]:
+        ...
+
+    def jump_to_story_start(self) -> None:
+        ...
+
+    def jump_to_story_end(self) -> None:
+        ...
+
+    def zoom_timeline_to_fit(self) -> None:
+        ...
+
+    def toggle_loop_playback(self) -> bool:
+        ...
+
     def _clear_timeline_selection(self) -> None:
         ...
 
@@ -331,6 +355,12 @@ class StoryBuilderWorkspace(QWidget):
         ...
 
     def split_clip_at_playhead(self, split_time_sec: Optional[float]=...) -> bool:
+        ...
+
+    def toggle_mute_selected_clip(self, clip_id: Optional[str]=...) -> bool:
+        ...
+
+    def replace_selected_with_silence(self) -> bool:
         ...
 
     def delete_selected_timeline_clip(self, clip_id: Optional[str]=...) -> bool:

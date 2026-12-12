@@ -211,6 +211,7 @@ class AssemblyClip:
     estimated_duration: Optional[float] = None
     notes: str = ""
     is_soft_cut: bool = False
+    is_muted: bool = False
     inline_continuation: bool = False
     comments: List[Dict[str, Any]] = field(default_factory=list)
     formatting: List[Dict[str, Any]] = field(default_factory=list)
@@ -385,6 +386,7 @@ class AssemblyClip:
             "estimated_duration": self.estimated_duration,
             "notes": self.notes,
             "is_soft_cut": bool(self.is_soft_cut),
+            "is_muted": bool(self.is_muted),
             "inline_continuation": bool(self.inline_continuation),
         }
         if self.fade_in > 0.0:
@@ -431,6 +433,7 @@ class AssemblyClip:
             estimated_duration=data.get("estimated_duration"),
             notes=str(data.get("notes") or ""),
             is_soft_cut=bool(data.get("is_soft_cut", False)),
+            is_muted=bool(data.get("is_muted", False)),
             inline_continuation=bool(data.get("inline_continuation", False)),
             comments=data.get("comments") if isinstance(data.get("comments"), list) else [],
             formatting=data.get("formatting") if isinstance(data.get("formatting"), list) else [],

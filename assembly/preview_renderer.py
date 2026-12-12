@@ -65,7 +65,8 @@ def resolve_playable_preview_segments(
     for clip in clips:
         if bool(getattr(clip, "is_soft_cut", False)):
             continue
-        if clip.is_silence or (include_narration_silence and getattr(clip, "is_narration_placeholder", False)):
+        is_muted_audio = bool(clip.is_audio and getattr(clip, "is_muted", False))
+        if clip.is_silence or is_muted_audio or (include_narration_silence and getattr(clip, "is_narration_placeholder", False)):
             dur_s = clip.duration(narration_wpm=narration_wpm) if getattr(clip, "is_narration_placeholder", False) else clip.duration()
             if dur_s < _MIN_CLIP_DURATION:
                 continue
@@ -74,6 +75,7 @@ def resolve_playable_preview_segments(
                 {
                     "clip_id": clip.id,
                     "is_silence": True,
+                    "is_muted": is_muted_audio,
                     "is_narration_placeholder": is_narr,
                     "path": None,
                     "start": 0.0,
@@ -85,6 +87,7 @@ def resolve_playable_preview_segments(
                 {
                     "clip_id": clip.id,
                     "is_silence": True,
+                    "is_muted": is_muted_audio,
                     "is_narration_placeholder": is_narr,
                     "timeline_start": round(cursor, 4),
                     "timeline_end": round(cursor + dur_s, 4),
