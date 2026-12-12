@@ -221,6 +221,7 @@ EN_TO_ES: Dict[str, str] = {
     "Show Long-Pause Indicators": "Mostrar indicadores de pausas largas",
     "Show Deleted Cuts (Strikethrough)": "Mostrar cortes eliminados (tachado)",
     "Show Source Times": "Mostrar tiempos de origen",
+    "Show Source File Names": "Mostrar nombres de archivo de origen",
     "Follow Playhead (Ctrl+F12)": "Seguir cabezal (Ctrl+F12)",
     "Comments Sidebar (Ctrl+Alt+C)": "Panel de comentarios (Ctrl+Alt+C)",
     "Shorten All Long Pauses...": "Acortar todas las pausas largas...",

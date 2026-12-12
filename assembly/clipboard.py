@@ -528,6 +528,220 @@ def extract_full_transcript_clips(
     return full_clips
 
 
+def _format_clipboard_ts(seconds: float, *, include_millis: bool = False) -> str:
+    total = max(0.0, float(seconds or 0.0))
+    hours = int(total // 3600)
+    minutes = int((total % 3600) // 60)
+    secs = total % 60.0
+    if include_millis:
+        if hours > 0:
+            return f"[{hours:02d}:{minutes:02d}:{secs:06.3f}]"
+        return f"[{minutes:02d}:{secs:06.3f}]"
+    if hours > 0:
+        return f"[{hours:02d}:{minutes:02d}:{int(secs):02d}]"
+    return f"[{minutes:02d}:{int(secs):02d}]"
+
+
+def _render_formatted_clip_text_html(text: str, formatting: Optional[Sequence[Dict[str, Any]]] = None) -> str:
+    """Render clip text with inline bold/italic/underline/highlight spans as clean light-mode HTML."""
+    import html as _html
+
+    raw = str(text or "")
+    if not raw:
+        return ""
+    spans = [s for s in (formatting or []) if isinstance(s, dict)]
+    if not spans:
+        return _html.escape(raw).replace("\n", "<br>")
+
+    n = len(raw)
+    boundaries = {0, n}
+    for sp in spans:
+        try:
+            s = max(0, min(n, int(sp.get("start", 0))))
+            e = max(s, min(n, int(sp.get("end", 0))))
+            if e > s:
+                boundaries.add(s)
+                boundaries.add(e)
+        except (TypeError, ValueError):
+            continue
+    pts = sorted(boundaries)
+    out: List[str] = []
+    for i in range(len(pts) - 1):
+        seg_s, seg_e = pts[i], pts[i + 1]
+        if seg_e <= seg_s:
+            continue
+        chunk_html = _html.escape(raw[seg_s:seg_e]).replace("\n", "<br>")
+        is_b = is_i = is_u = False
+        hl_color = ""
+        for sp in spans:
+            try:
+                sp_s = int(sp.get("start", 0))
+                sp_e = int(sp.get("end", 0))
+            except (TypeError, ValueError):
+                continue
+            if sp_s <= seg_s and seg_e <= sp_e:
+                if sp.get("bold"):
+                    is_b = True
+                if sp.get("italic"):
+                    is_i = True
+                if sp.get("underline"):
+                    is_u = True
+                if sp.get("highlight"):
+                    hl_color = str(sp.get("highlight") or "").strip()
+        if is_b:
+            chunk_html = f"<b>{chunk_html}</b>"
+        if is_i:
+            chunk_html = f"<i>{chunk_html}</i>"
+        if is_u:
+            chunk_html = f"<u>{chunk_html}</u>"
+        if hl_color:
+            chunk_html = f'<span style="background-color:{_html.escape(hl_color)};color:#000000;">{chunk_html}</span>'
+        out.append(chunk_html)
+    return "".join(out)
+
+
+def format_clips_for_clipboard(
+    clips: Sequence[AssemblyClip],
+    *,
+    show_timestamps: bool = True,
+    show_millis: bool = False,
+    show_speakers: bool = True,
+    colorize_speakers: bool = True,
+    show_source_times: bool = False,
+    show_source_file_names: bool = False,
+    show_deleted_cuts: bool = False,
+    copy_deleted_cuts_mode: str = "omit",
+    copy_timestamp_mode: str = "follow_view",
+    preview_offset_map: Optional[Dict[str, tuple[float, float]]] = None,
+) -> tuple[str, str]:
+    """Format Story Builder clips as `(plain_text, rich_html)` matching Standard Mode clipboard rules.
+
+    Produces clean light-mode HTML (`#000000` body text, `#545b66` muted timestamps, bold speaker
+    labels, inline bold/italic/underline/highlight/strikethrough) ready for Word and Google Docs.
+    """
+    import html as _html
+    from speaker_palette import SpeakerColorAssigner
+
+    del_mode = str(copy_deleted_cuts_mode or "omit").strip().lower()
+    include_soft_cuts = (del_mode == "strikethrough") or (del_mode == "follow_view" and bool(show_deleted_cuts))
+    ts_mode = str(copy_timestamp_mode or "follow_view").strip().lower()
+    offsets = preview_offset_map or {}
+    assigner = SpeakerColorAssigner() if colorize_speakers else None
+
+    plain_paras: List[str] = []
+    html_paras: List[str] = []
+
+    cur_plain_parts: List[str] = []
+    cur_html_parts: List[str] = []
+    cur_header_plain = ""
+    cur_header_html = ""
+    last_speaker_key: Optional[tuple] = None
+    running_asm_sec = 0.0
+
+    def _flush_para() -> None:
+        nonlocal cur_plain_parts, cur_html_parts, cur_header_plain, cur_header_html
+        body_plain = " ".join(p for p in cur_plain_parts if p).strip()
+        body_html = " ".join(p for p in cur_html_parts if p).strip()
+        if body_plain or body_html:
+            if cur_header_plain:
+                plain_paras.append(f"{cur_header_plain}\n{body_plain}".strip())
+            else:
+                plain_paras.append(body_plain)
+            if cur_header_html:
+                html_paras.append(
+                    f'<p style="margin:0 0 10px 0;color:#000000;font-family:\'Segoe UI\',Arial,sans-serif;font-size:11pt;">'
+                    f'{cur_header_html}<br>{body_html}</p>'
+                )
+            else:
+                html_paras.append(
+                    f'<p style="margin:0 0 10px 0;color:#000000;font-family:\'Segoe UI\',Arial,sans-serif;font-size:11pt;">'
+                    f'{body_html}</p>'
+                )
+        cur_plain_parts = []
+        cur_html_parts = []
+        cur_header_plain = ""
+        cur_header_html = ""
+
+    for clip in (clips or []):
+        is_cut = bool(getattr(clip, "is_soft_cut", False))
+        if clip.is_silence:
+            running_asm_sec += clip.duration()
+            continue
+        if is_cut and not include_soft_cuts:
+            continue
+
+        text = str(clip.text or "").strip()
+        if not text:
+            if not is_cut and clip.is_audio:
+                running_asm_sec += clip.duration()
+            continue
+
+        asm_start = offsets[clip.id][0] if clip.id in offsets else running_asm_sec
+        src_start = float(clip.effective_start) if clip.is_audio else 0.0
+        if not is_cut and clip.is_audio:
+            running_asm_sec += clip.duration()
+
+        spk_label = str(clip.speaker or "").strip()
+        cur_key = (bool(clip.is_audio), spk_label.lower())
+        is_inline = bool(getattr(clip, "inline_continuation", False)) and bool(cur_plain_parts) and (cur_key == last_speaker_key)
+
+        if not is_inline:
+            _flush_para()
+            hdr_plain_bits: List[str] = []
+            hdr_html_bits: List[str] = []
+
+            if show_timestamps and clip.is_audio:
+                if ts_mode == "both":
+                    ts_p = f"{_format_clipboard_ts(asm_start, include_millis=show_millis)} (src {_format_clipboard_ts(src_start, include_millis=show_millis)[1:-1]})"
+                elif ts_mode == "source" or (ts_mode == "follow_view" and show_source_times):
+                    ts_p = _format_clipboard_ts(src_start, include_millis=show_millis)
+                else:
+                    ts_p = _format_clipboard_ts(asm_start, include_millis=show_millis)
+                hdr_plain_bits.append(ts_p)
+                hdr_html_bits.append(f'<span style="color:#545b66;font-weight:bold;">{_html.escape(ts_p)}</span>')
+
+            if show_speakers and spk_label:
+                spk_color = (
+                    assigner.get_hex(spk_label, dark_mode=False, high_contrast=False)
+                    if assigner is not None
+                    else "#205493"
+                )
+                hdr_plain_bits.append(f"{spk_label}:")
+                hdr_html_bits.append(f'<span style="color:{spk_color};font-weight:bold;">{_html.escape(spk_label)}</span>')
+
+            if show_source_file_names and clip.is_audio:
+                raw_src = str(clip.source_audio_abs or clip.source_audio or "").strip()
+                if raw_src:
+                    src_name = Path(raw_src).name
+                    hdr_plain_bits.append(f"[{src_name}]")
+                    hdr_html_bits.append(f'<span style="color:#545b66;font-size:9pt;">&middot; {_html.escape(src_name)}</span>')
+
+            cur_header_plain = " ".join(hdr_plain_bits)
+            cur_header_html = " ".join(hdr_html_bits)
+            last_speaker_key = cur_key
+
+        if is_cut:
+            cur_plain_parts.append(text)
+            cur_html_parts.append(f'<s style="color:#64748b;">{_html.escape(text)}</s>')
+        else:
+            cur_plain_parts.append(text)
+            cur_html_parts.append(_render_formatted_clip_text_html(text, getattr(clip, "formatting", None)))
+
+    _flush_para()
+
+    plain_out = "\n\n".join(plain_paras)
+    if html_paras:
+        html_out = (
+            '<!DOCTYPE html><html><head><meta charset="utf-8"></head>'
+            '<body style="color:#000000;background-color:#ffffff;">'
+            + "".join(html_paras)
+            + "</body></html>"
+        )
+    else:
+        html_out = ""
+    return (plain_out, html_out)
+
+
 def format_clips_as_plain_text(clips: Sequence[AssemblyClip]) -> str:
     """Format clips as clean plain text for pasting into external editors."""
     blocks: List[str] = []

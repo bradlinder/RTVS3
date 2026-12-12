@@ -613,6 +613,13 @@ class StoryBuilderWorkspace(QWidget):
         self.act_show_source_times.toggled.connect(self._on_toggle_source_times)
         self.script_display_menu.addAction(self.act_show_source_times)
 
+        self.act_show_source_file_names = QAction("Show Source File Names", self.script_display_menu)
+        self.act_show_source_file_names.setCheckable(True)
+        self.act_show_source_file_names.setChecked(False)
+        self.act_show_source_file_names.toggled.connect(self._on_toggle_source_file_names)
+        self.script_display_menu.addAction(self.act_show_source_file_names)
+        self._source_file_names_user_override: Optional[bool] = None
+
         self.act_follow_playhead = QAction("Follow Playhead (Ctrl+F12)", self.script_display_menu)
         self.act_follow_playhead.setCheckable(True)
         self.act_follow_playhead.setChecked(True)
@@ -964,6 +971,7 @@ class StoryBuilderWorkspace(QWidget):
             self._search_whole_word = False
             self.find_count_label.setText("0 / 0")
             self.act_show_source_times.setChecked(bool(self._sb_prefs.get("sb_default_show_source_times", False)))
+            self._source_file_names_user_override = None
             self.script_editor.set_narration_wpm(self._project.narration_wpm)
             if hasattr(self.script_editor, "set_paragraph_rules"):
                 self.script_editor.set_paragraph_rules(
@@ -972,6 +980,7 @@ class StoryBuilderWorkspace(QWidget):
                     language=getattr(self._project, "transcript_language", None),
                 )
             self.script_editor.load_clips(self._project.clips)
+            self._sync_source_file_names_visibility()
         finally:
             self._syncing = False
         self._committed_clips_snapshot = serialize_clips_snapshot(self._project.clips)
@@ -1132,6 +1141,11 @@ class StoryBuilderWorkspace(QWidget):
             threshold_sec=float(self._sb_prefs.get("sb_long_pause_threshold_sec", 1.0)),
             target_sec=float(self._sb_prefs.get("sb_long_pause_target_sec", 0.35)),
         )
+        self.script_editor.set_clipboard_preferences(
+            copy_deleted_cuts_mode=str(self._sb_prefs.get("sb_copy_deleted_cuts_mode", "omit")),
+            copy_timestamp_mode=str(self._sb_prefs.get("sb_copy_timestamp_mode", "follow_view")),
+        )
+        self._sync_source_file_names_visibility()
 
         c = self.preview_timeline.canvas
         c.sb_enable_edge_drag = bool(self._sb_prefs["sb_enable_edge_drag"])
@@ -1249,6 +1263,7 @@ class StoryBuilderWorkspace(QWidget):
         )
         self._sync_undo_buttons()
         self._update_runtime_and_missing_indicators()
+        self._sync_source_file_names_visibility()
         self._refresh_comments_panel()
         self.project_modified.emit(description)
 
@@ -1279,6 +1294,7 @@ class StoryBuilderWorkspace(QWidget):
 
         self._sync_undo_buttons()
         self._update_runtime_and_missing_indicators()
+        self._sync_source_file_names_visibility()
         self._refresh_comments_panel()
         self.project_modified.emit("Undo/Redo story edit")
 
@@ -2299,6 +2315,29 @@ class StoryBuilderWorkspace(QWidget):
 
     def _on_toggle_source_times(self, checked: bool) -> None:
         self.script_editor.set_show_source_times(checked)
+
+    def _on_toggle_source_file_names(self, checked: bool) -> None:
+        self._source_file_names_user_override = bool(checked)
+        self.script_editor.set_show_source_file_names(bool(checked))
+
+    def _sync_source_file_names_visibility(self) -> None:
+        if self._source_file_names_user_override is not None:
+            show_names = bool(self._source_file_names_user_override)
+        else:
+            mode = str(self._sb_prefs.get("sb_source_file_indicator_mode", "auto") or "auto").strip().lower()
+            if mode == "always":
+                show_names = True
+            elif mode == "never":
+                show_names = False
+            else:
+                show_names = self.script_editor.count_distinct_source_files(self._project.clips) >= 2
+        if hasattr(self, "act_show_source_file_names"):
+            self.act_show_source_file_names.blockSignals(True)
+            try:
+                self.act_show_source_file_names.setChecked(show_names)
+            finally:
+                self.act_show_source_file_names.blockSignals(False)
+        self.script_editor.set_show_source_file_names(show_names)
 
     def _on_gutter_clip_clicked(self, _clip_id: str, preview_start: float) -> None:
         self._on_word_clicked(preview_start)

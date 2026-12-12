@@ -1338,4 +1338,66 @@ class DiagnosticAuditCoverageTestsMixin:
         assert _sb_auto_para_bf91(show_timestamps=False) is not None
         assert _SB_HDR_MARGIN91 >= 24.0
 
+        # v3.12.92: Milestone 4.5 (independent window breakaway fallback), 4.4 (multi-source count) & 4.3 (rich HTML clipboard)
+        import subprocess as _sp92
+        import process_lifecycle as _pl92
+        from assembly.clipboard import format_clips_for_clipboard as _fmt_cb92
+        from assembly.script_editor import StoryScriptDocumentEdit as _SSDE92
+
+        # 4.5: spawn_independent_process retries cleanly without CREATE_BREAKAWAY_FROM_JOB on WinError 5
+        _orig_popen92 = _sp92.Popen
+        _popen_flags92 = []
+        def _mock_popen92(cmd, **kw):
+            _popen_flags92.append(kw.get("creationflags", 0))
+            if len(_popen_flags92) == 1 and sys.platform == "win32":
+                err = PermissionError("Access is denied")
+                err.winerror = 5
+                raise err
+            return type("_P92", (), {})()
+        _sp92.Popen = _mock_popen92
+        try:
+            assert _pl92.spawn_independent_process(["dummy.exe", "--new-window"], cwd=".") is True
+            if sys.platform == "win32":
+                assert len(_popen_flags92) == 2
+                _brk92 = int(getattr(_sp92, "CREATE_BREAKAWAY_FROM_JOB", 0x01000000))
+                assert (_popen_flags92[0] & _brk92) != 0 and (_popen_flags92[1] & _brk92) == 0
+        finally:
+            _sp92.Popen = _orig_popen92
+
+        # 4.4: count_distinct_source_files ignores soft-cuts & detects multi-source stories
+        _c92_1 = _AC82(
+            id="c92_1", source_audio="InterviewA.mp3", source_audio_abs="/tmp/InterviewA.mp3",
+            start=10.0, end=15.0, speaker="Host", text="Hello world",
+            formatting=[{"start": 0, "end": 5, "bold": True, "highlight": "#fef08a"}],
+        )
+        _c92_cut = _AC82(
+            id="c92_cut", source_audio="InterviewA.mp3", source_audio_abs="/tmp/InterviewA.mp3",
+            start=15.0, end=17.0, speaker="Host", text="um deleted", is_soft_cut=True, inline_continuation=True,
+        )
+        _c92_2 = _AC82(
+            id="c92_2", source_audio="InterviewB.wav", source_audio_abs="/tmp/InterviewB.wav",
+            start=30.0, end=35.0, speaker="Guest", text="Second file",
+        )
+        assert _SSDE92.count_distinct_source_files([_c92_1, _c92_cut]) == 1
+        assert _SSDE92.count_distinct_source_files([_c92_1, _c92_cut, _c92_2]) == 2
+
+        # 4.3: format_clips_for_clipboard emits clean light-mode HTML, honors deleted/timestamp/source-file prefs
+        _p_omit92, _h_omit92 = _fmt_cb92(
+            [_c92_1, _c92_cut, _c92_2],
+            show_source_file_names=True,
+            copy_deleted_cuts_mode="omit",
+            copy_timestamp_mode="both",
+            preview_offset_map={"c92_1": (0.0, 5.0), "c92_2": (5.0, 10.0)},
+        )
+        assert "um deleted" not in _p_omit92 and "um deleted" not in _h_omit92
+        assert "InterviewA.mp3" in _p_omit92 and "InterviewB.wav" in _h_omit92
+        assert "[00:00] (src 00:10)" in _p_omit92
+        assert "<b>Hello</b>" in _h_omit92 and "#fef08a" in _h_omit92 and "color:#000000" in _h_omit92
+        _p_strike92, _h_strike92 = _fmt_cb92(
+            [_c92_1, _c92_cut],
+            copy_deleted_cuts_mode="strikethrough",
+            copy_timestamp_mode="source",
+        )
+        assert "um deleted" in _p_strike92 and "<s " in _h_strike92 and "[00:10]" in _p_strike92
+
 

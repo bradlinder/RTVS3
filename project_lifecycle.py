@@ -718,8 +718,13 @@ class ProjectLifecycleMixin:
         if open_file:
             args.append(str(open_file))
         work_dir = str(Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent)
-        res = QProcess.startDetached(program, args, work_dir)
-        started = bool(res[0]) if isinstance(res, tuple) else bool(res)
+        started = False
+        if sys.platform == "win32":
+            from process_lifecycle import spawn_independent_process
+            started = spawn_independent_process([program, *args], cwd=work_dir)
+        if not started:
+            res = QProcess.startDetached(program, args, work_dir)
+            started = bool(res[0]) if isinstance(res, tuple) else bool(res)
         if not started and hasattr(self, "statusBar"):
             self.statusBar().showMessage("Could not launch a new window.")
         return started

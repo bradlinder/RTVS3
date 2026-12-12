@@ -2,6 +2,7 @@
 from __future__ import annotations
 from __future__ import annotations
 import uuid
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 from PySide6.QtCore import QByteArray, QMimeData, QRectF, QSettings, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QColor, QFont, QKeySequence, QPainter, QTextBlockFormat, QTextCharFormat, QTextCursor, QTextDocument, QTextFormat
@@ -11,7 +12,7 @@ from speaker_palette import SpeakerColorAssigner
 from spellcheck_helper import OfflineSpellChecker, SpellIssue, ignore_word_for_session
 from spellcheck_widgets import SpellCheckHighlighter, add_word_to_glossary, register_spellcheck_refresh_hook
 from ui_window_helpers import get_adaptive_ibeam_cursor
-from .clipboard import RTVS_CLIP_MIME_TYPE, format_clips_as_plain_text, parse_clipboard_content, serialize_clips_payload
+from .clipboard import RTVS_CLIP_MIME_TYPE, format_clips_as_plain_text, format_clips_for_clipboard, parse_clipboard_content, serialize_clips_payload
 from .model import DEFAULT_NARRATION_WPM, DEFAULT_SILENCE_DURATION, MIN_SILENCE_DURATION, SILENCE_DURATION_PRESETS, TRACK_ROLE_INTERVIEW, TRACK_ROLE_NARRATION, TRACK_ROLE_NAT_SOUND, VALID_TRACK_ROLES, AssemblyClip
 from .cut_pause_ops import DEFAULT_LONG_PAUSE_TARGET_SEC, DEFAULT_LONG_PAUSE_THRESHOLD_SEC, capture_hidden_soft_cut_anchors, compute_auto_paragraph_break_indices, detect_long_pauses_in_clip, reinterleave_hidden_soft_cuts
 from .preferences import parse_silence_duration_input
@@ -104,6 +105,16 @@ class StoryScriptDocumentEdit(QTextEdit):
         ...
 
     def set_show_source_times(self, enabled: bool) -> None:
+        ...
+
+    def set_show_source_file_names(self, enabled: bool) -> None:
+        ...
+
+    def set_clipboard_preferences(self, *, copy_deleted_cuts_mode: Optional[str]=..., copy_timestamp_mode: Optional[str]=...) -> None:
+        ...
+
+    @staticmethod
+    def count_distinct_source_files(clips: Sequence[AssemblyClip]) -> int:
         ...
 
     def set_silence_preferences(self, *, default_silence_sec: Optional[float]=..., delete_replace_with_silence: Optional[bool]=...) -> None:

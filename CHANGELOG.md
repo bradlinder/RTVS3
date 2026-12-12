@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.92-beta
+- **Added — Independent Story Builder Windows on Windows**: Closing the parent Standard View window no longer closes open Story Builder or secondary application windows; spawned windows now break cleanly out of the parent's Windows Job Object (with automatic fallback in restricted environments).
+- **Added — Story Builder Source File Name Indicators & `Display` Menu Toggle**: Added **Show Source File Names** to Story Builder's `Display` menu (automatically enabled when a story uses two or more source audio files under the default `Auto` preference), displaying middle-elided source filenames in transcript headers across Dark, Light, and High-Contrast themes as well as in copied text.
+- **Added — Rich HTML Copy/Paste Parity in Story Builder**: Copying selected text in Story Builder now emits clean light-mode HTML alongside plain text and clip data—preserving bold/italic/underline/highlight formatting, speaker label colors, muted timestamps, and respecting your preferences for copied deleted text, timestamp basis, and source file names when pasting into Word or Google Docs.
+
 ## v3.12.91-beta
 - **Improved — Story Builder Paragraph Timestamps Match Standard View**:
   - Same-speaker continuation paragraphs in Story Builder now display clickable paragraph-start timestamps above each paragraph (without repeating the speaker name), seeking playback directly to that paragraph's start position.

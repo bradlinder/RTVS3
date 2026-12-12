@@ -184,6 +184,69 @@ def terminate_all_registered_processes():
     _REGISTERED_PROCESSES.clear()
 
 
+def spawn_independent_process(cmd, cwd=None) -> bool:
+    """Spawn a detached, independent GUI/application process that outlives the parent window.
+
+    On Windows, RTVS attaches itself to a Job Object with ``JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE |
+    JOB_OBJECT_LIMIT_BREAKAWAY_OK`` so background workers (FFmpeg/ASR/diarization) are cleaned up
+    when the app exits. Secondary application windows (such as Story Builder launched from Standard
+    View) MUST break out of that Job Object via ``CREATE_BREAKAWAY_FROM_JOB`` so closing the parent
+    window does not kill them. Falls back cleanly if an outer enterprise/IDE Job Object denies
+    breakaway (``WinError 5``).
+    """
+    import subprocess
+
+    cmd_list = [str(part) for part in (cmd or [])]
+    if not cmd_list:
+        return False
+
+    if sys.platform == "win32":
+        breakaway_flag = int(getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0x01000000))
+        new_group_flag = int(getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200))
+        detached_flag = int(getattr(subprocess, "DETACHED_PROCESS", 0x00000008))
+        creationflags = breakaway_flag | new_group_flag
+        if getattr(sys, "frozen", False):
+            creationflags |= detached_flag
+        try:
+            subprocess.Popen(
+                cmd_list,
+                cwd=cwd,
+                creationflags=creationflags,
+                close_fds=True,
+                shell=False,
+            )
+            return True
+        except OSError as exc:
+            win_err = getattr(exc, "winerror", None)
+            is_access_denied = isinstance(exc, PermissionError) or win_err == 5
+            if is_access_denied and (creationflags & breakaway_flag):
+                fallback_flags = (creationflags & ~breakaway_flag) | new_group_flag
+                try:
+                    subprocess.Popen(
+                        cmd_list,
+                        cwd=cwd,
+                        creationflags=fallback_flags,
+                        close_fds=True,
+                        shell=False,
+                    )
+                    return True
+                except OSError:
+                    return False
+            return False
+
+    try:
+        subprocess.Popen(
+            cmd_list,
+            cwd=cwd,
+            start_new_session=True,
+            close_fds=True,
+            shell=False,
+        )
+        return True
+    except OSError:
+        return False
+
+
 # Initialize Job Object isolation on Windows as early as possible
 try:
     init_child_process_job_isolation()

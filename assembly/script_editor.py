@@ -7,6 +7,7 @@ painted `[timestamp] Speaker` headers above each paragraph.
 from __future__ import annotations
 
 import uuid
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from PySide6.QtCore import QByteArray, QMimeData, QRectF, QSettings, Qt, QTimer, Signal
@@ -36,6 +37,7 @@ from ui_window_helpers import get_adaptive_ibeam_cursor
 from .clipboard import (
     RTVS_CLIP_MIME_TYPE,
     format_clips_as_plain_text,
+    format_clips_for_clipboard,
     parse_clipboard_content,
     serialize_clips_payload,
 )
@@ -331,6 +333,9 @@ class StoryScriptDocumentEdit(QTextEdit):
         self._clip_meta: Dict[str, Dict[str, Any]] = {}
         self._reconciling = False
         self._show_source_times = False
+        self._show_source_file_names: bool = False
+        self._copy_deleted_cuts_mode: str = "omit"
+        self._copy_timestamp_mode: str = "follow_view"
         self._show_silence_markers: bool = True
         self._show_deleted_cuts: bool = False
         self._show_long_pauses: bool = True
@@ -482,6 +487,32 @@ class StoryScriptDocumentEdit(QTextEdit):
         self._show_source_times = bool(enabled)
         self._rebuild_header_entries(self.reconcile_to_clips())
         self.viewport().update()
+
+    def set_show_source_file_names(self, enabled: bool) -> None:
+        self._show_source_file_names = bool(enabled)
+        self.viewport().update()
+
+    def set_clipboard_preferences(
+        self,
+        *,
+        copy_deleted_cuts_mode: Optional[str] = None,
+        copy_timestamp_mode: Optional[str] = None,
+    ) -> None:
+        if copy_deleted_cuts_mode is not None:
+            self._copy_deleted_cuts_mode = str(copy_deleted_cuts_mode or "omit").strip().lower()
+        if copy_timestamp_mode is not None:
+            self._copy_timestamp_mode = str(copy_timestamp_mode or "follow_view").strip().lower()
+
+    @staticmethod
+    def count_distinct_source_files(clips: Sequence[AssemblyClip]) -> int:
+        """Count distinct audio source files referenced by active (non-soft-cut) clips."""
+        seen: set[str] = set()
+        for c in (clips or []):
+            if c.is_audio and not bool(getattr(c, "is_soft_cut", False)):
+                raw = str(c.source_audio_abs or c.source_audio or "").strip()
+                if raw:
+                    seen.add(raw.replace("\\", "/").lower())
+        return len(seen)
 
     def set_silence_preferences(
         self,
@@ -922,6 +953,11 @@ class StoryScriptDocumentEdit(QTextEdit):
                     p_clip_start = self._preview_offset_map.get(first_audio_cid, (None, None))[0]
                     para_preview_start = (p_clip_start + word_off) if p_clip_start is not None else None
 
+                    src_file_name = ""
+                    raw_src_path = str(clip.source_audio_abs or clip.source_audio or "").strip()
+                    if raw_src_path:
+                        src_file_name = Path(raw_src_path).name
+
                     if is_auto_para:
                         entries[blk_num] = {
                             "clip_id": first_audio_cid,
@@ -932,6 +968,7 @@ class StoryScriptDocumentEdit(QTextEdit):
                             "assembly_start": para_asm_start,
                             "source_start": para_src_start,
                             "source_end": clip.effective_end,
+                            "source_file_name": src_file_name,
                             "speaker": spk_label,
                             "track_role": clip.track_role,
                             "preview_start": para_preview_start,
@@ -948,6 +985,7 @@ class StoryScriptDocumentEdit(QTextEdit):
                             "assembly_start": para_asm_start,
                             "source_start": para_src_start,
                             "source_end": clip.effective_end,
+                            "source_file_name": src_file_name,
                             "speaker": spk_label,
                             "track_role": clip.track_role,
                             "preview_start": para_preview_start,
@@ -1086,6 +1124,22 @@ class StoryScriptDocumentEdit(QTextEdit):
                         painter.setFont(src_font)
                         painter.setPen(time_color)
                         painter.drawText(x, y_header_base, src_str)
+                        x += painter.fontMetrics().horizontalAdvance(src_str)
+
+                    if self._show_source_file_names and entry["is_audio"] and not is_cont:
+                        src_fname = str(entry.get("source_file_name") or "").strip()
+                        avail_w = int(vp_w - x - 14)
+                        if src_fname and avail_w >= 48:
+                            painter.setFont(src_font)
+                            painter.setPen(time_color)
+                            sep = "  ·  " if (show_ts or show_entry_speaker or self._show_source_times) else ""
+                            sep_w = painter.fontMetrics().horizontalAdvance(sep)
+                            elided_name = painter.fontMetrics().elidedText(
+                                src_fname,
+                                Qt.TextElideMode.ElideMiddle,
+                                max(24, avail_w - sep_w),
+                            )
+                            painter.drawText(x, y_header_base, f"{sep}{elided_name}")
                 else:
                     entry.pop("ts_rect", None)
                     entry.pop("speaker_rect", None)
@@ -1113,7 +1167,7 @@ class StoryScriptDocumentEdit(QTextEdit):
                     ts_rect = entry.get("ts_rect")
                     if ts_rect is not None and ts_rect.contains(click_x, click_y):
                         return (blk_num, entry, "timestamp")
-                    if spk_rect is not None or ts_rect is not None or self._show_source_times:
+                    if spk_rect is not None or ts_rect is not None or self._show_source_times or self._show_source_file_names:
                         return (blk_num, entry, "header")
             block = block.next()
         return None
@@ -2024,12 +2078,32 @@ class StoryScriptDocumentEdit(QTextEdit):
             return mime
 
         runs = self.extract_runs_from_range(cur.selectionStart(), cur.selectionEnd())
-        clips = [c for c in reconcile_runs_to_clips(runs, self._clip_meta) if not getattr(c, "is_soft_cut", False)]
-        if any(c.is_audio for c in clips):
-            mime.setText(format_clips_as_plain_text(clips) or cur.selectedText().replace("\u2029", "\n"))
-            mime.setData(RTVS_CLIP_MIME_TYPE, QByteArray(serialize_clips_payload(clips)))
+        all_clips = reconcile_runs_to_clips(runs, self._clip_meta)
+        active_clips = [c for c in all_clips if not getattr(c, "is_soft_cut", False)]
+        show_ts, show_ms, show_spk, colorize_spk = self._resolve_display_flags()
+        plain_out, html_out = format_clips_for_clipboard(
+            all_clips,
+            show_timestamps=show_ts,
+            show_millis=show_ms,
+            show_speakers=show_spk,
+            colorize_speakers=colorize_spk,
+            show_source_times=self._show_source_times,
+            show_source_file_names=self._show_source_file_names,
+            show_deleted_cuts=self._show_deleted_cuts,
+            copy_deleted_cuts_mode=self._copy_deleted_cuts_mode,
+            copy_timestamp_mode=self._copy_timestamp_mode,
+            preview_offset_map=self._preview_offset_map,
+        )
+        fallback_plain = cur.selectedText().replace("\u2029", "\n")
+        if any(c.is_audio for c in active_clips):
+            mime.setText(plain_out or format_clips_as_plain_text(active_clips) or fallback_plain)
+            if html_out:
+                mime.setHtml(html_out)
+            mime.setData(RTVS_CLIP_MIME_TYPE, QByteArray(serialize_clips_payload(active_clips)))
         else:
-            mime.setText(cur.selectedText().replace("\u2029", "\n"))
+            mime.setText(plain_out or fallback_plain)
+            if html_out:
+                mime.setHtml(html_out)
         return mime
 
     def insertFromMimeData(self, source: QMimeData) -> None:
