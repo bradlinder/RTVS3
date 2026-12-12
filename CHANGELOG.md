@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.12.98-beta
+- **Fixed — Story Builder Word Highlight Lagging One Word Behind Cursor**: Tightened active-word timestamp matching so clicking a word in the Story Builder transcript highlights that exact word rather than matching the previous word's trailing 50 ms tolerance window, and ensured right-clicking a word with **Correct Word(s)...** targets the clicked word directly even without a prior left-click.
+
 ## v3.12.97-beta
 - **Improved — Reorganized Tools Menu Grouping**: Grouped the **Tools** menu into four clearer functional sections: (1) **Processing Pipeline** (including **Batch Processing...**), (2) **Workspace Handoff** (**Edit Full Transcript in Story Builder** / **Export to Standard Project...**), (3) **Speakers, Audio & Metadata** (**Voice Profile Tools**, **Normalize Audio Loudness...**, **ID3 Tag Editor...**), and (4) **Maintenance & Extensions** (**Media & Cache Maintenance**, **Manage Plugins & Add-ons...**).
 

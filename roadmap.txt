@@ -38,11 +38,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.12.96-beta — Milestone 5.1: Story Builder "Correct Word(s)" & Manual Paragraph Break vs. Audio Split (`assembly/trim_engine.py`, `assembly/script_editor.py`, `assembly/canvas_widget.py`, `shortcuts/schema.py`, `ui_i18n.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.96-beta]
-   [x] 1.1 Added `correct_clip_word_span()` / `correct_selected_words()` (`Alt+E` + context menu), preserved `manual_paragraph_break` in `ensure_clip_words()`, separated `Enter` (manual visual paragraph break) from `Ctrl+Enter` (`split_audio_at_cursor()`), and registered both editable shortcuts in `shortcuts/schema.py` (Completed in v3.12.96-beta).
+1. Immediate Predecessor Release: v3.12.97-beta — Tools Menu Functional Reorganization (`ui_menus.py`) [x] [COMPLETED in v3.12.97-beta]
+   [x] 1.1 Reorganized `Tools` menu into four logical sections: Processing Pipeline (with Batch Processing), Workspace Handoff (Edit Full Transcript in Story Builder / Export to Standard Project), Speakers/Audio/Metadata, and Maintenance & Extensions (Completed in v3.12.97-beta).
 
-2. Active Release: v3.12.97-beta — Tools Menu Functional Reorganization (`ui_menus.py`) [x] [COMPLETED in v3.12.97-beta]
-   [x] 2.1 Reorganized `Tools` menu into four logical sections: Processing Pipeline (with Batch Processing), Workspace Handoff (Edit Full Transcript in Story Builder / Export to Standard Project), Speakers/Audio/Metadata, and Maintenance & Extensions (Completed in v3.12.97-beta).
+2. Active Release: v3.12.98-beta — Story Builder Exact Word-Highlight & Right-Click Correction Targeting (`assembly/script_editor.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.98-beta]
+   [x] 2.1 Tightened `highlight_playing_word()` to prefer exact `[ws, we)` containment and closest-distance fallback over first-match 50 ms end-slop, and snapped right-click **Correct Word(s)...** to `click_pos` when no selection is active (Completed in v3.12.98-beta).
 
 3. Planned Performance & Async Milestones: WordPress Async UI/Uploads & Multi-Hour Audio Streaming [-] [IN-PROGRESS]
    [x] 3.1 WordPress Async UI & Upload Refactor (`plugins/wordpress/wp_tab_widget.py`, `plugins/wordpress/wp_publish_dialog.py`, `plugins/wordpress/client.py`, `plugins/wordpress/export_destination.py`, `plugins/wordpress/wp_workers.py`) [COMPLETED in v3.12.67-beta]:

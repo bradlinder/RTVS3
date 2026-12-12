@@ -1519,6 +1519,26 @@ class DiagnosticAuditCoverageTestsMixin:
             _rec96 = _ed96.reconcile_to_clips()
             assert len(_rec96) == 1, f"Manual paragraph break must not split audio clip, got {len(_rec96)} clips"
             assert _rec96[0].words[2].get("manual_paragraph_break") is True
+            # v3.12.98: Clicking/highlighting word start within 50ms of previous word's end must highlight clicked word, not previous word
+            _c98 = _AC82(
+                id="c98",
+                source_audio="ep.wav",
+                source_audio_abs="ep.wav",
+                start=405.5,
+                end=407.0,
+                speaker="Host",
+                text="mean, that's",
+                words=[
+                    {"word": "mean,", "start": 405.50, "end": 406.08},
+                    {"word": "that's", "start": 406.10, "end": 406.80},
+                ],
+            )
+            _ed96.load_clips([_c98])
+            _ed96.highlight_playing_word("c98", 406.10, auto_scroll=False)
+            assert _ed96._playing_word_sel is not None
+            assert _ed96._playing_word_sel.cursor.selectedText() == "that's", (
+                f"Expected 'that\\'s', got {_ed96._playing_word_sel.cursor.selectedText()!r}"
+            )
             _ed96.deleteLater()
 
 

@@ -962,12 +962,13 @@ class StoryScriptDocumentEdit(QTextEdit):
                 self._refresh_extra_selections()
             return
 
-        # Fast-path O(1) cache check: skip full-document scan & repaint while still on the same word
+        # Fast-path O(1) cache check: skip full-document scan & repaint while still strictly inside the same word
         cached = getattr(self, "_last_playing_word_bounds", None)
-        if cached is not None and cached[0] == clip_id and cached[1] - 0.05 <= source_sec <= cached[2] + 0.05:
+        if cached is not None and cached[0] == clip_id and cached[1] <= source_sec < cached[2]:
             return
 
         doc = self.document()
+        best_match: Optional[Tuple[float, int, int, float, float]] = None
         block = doc.begin()
         while block.isValid():
             it = block.begin()
@@ -975,29 +976,46 @@ class StoryScriptDocumentEdit(QTextEdit):
                 frag = it.fragment()
                 if frag.isValid():
                     fmt = frag.charFormat()
-                    if bool(fmt.property(PROP_IS_AUDIO)) and str(fmt.property(PROP_CLIP_ID) or "") == clip_id:
+                    if (
+                        bool(fmt.property(PROP_IS_AUDIO))
+                        and not bool(fmt.property(PROP_IS_SOFT_CUT))
+                        and str(fmt.property(PROP_CLIP_ID) or "") == clip_id
+                    ):
                         ws = float(fmt.property(PROP_WORD_START) or 0.0)
                         we = float(fmt.property(PROP_WORD_END) or ws)
+                        if ws <= source_sec < we or (we <= ws + 1e-4 and abs(source_sec - ws) <= 0.015):
+                            best_match = (0.0, frag.position(), frag.length(), ws, we)
+                            break
                         if ws - 0.05 <= source_sec <= we + 0.05:
-                            self._last_playing_word_bounds = (clip_id, ws, we)
-                            sel = QTextEdit.ExtraSelection()
-                            cur = QTextCursor(doc)
-                            cur.setPosition(frag.position())
-                            cur.setPosition(frag.position() + frag.length(), QTextCursor.MoveMode.KeepAnchor)
-                            sel.cursor = cur
-                            sel.format.setBackground(QColor(88, 166, 255, 64))
-                            self._playing_word_sel = sel
-                            self._refresh_extra_selections()
-                            if auto_scroll and self._follow_playhead:
-                                # Gently auto-scroll to keep the spoken word visible during active playback
-                                c_rect = self.cursorRect(cur)
-                                vp_rect = self.viewport().rect()
-                                if c_rect.top() < vp_rect.top() + 24 or c_rect.bottom() > vp_rect.bottom() - 24:
-                                    sb = self.verticalScrollBar()
-                                    sb.setValue(sb.value() + c_rect.center().y() - vp_rect.center().y())
-                            return
+                            dist = abs(source_sec - ws) if source_sec < ws else abs(source_sec - we)
+                            if best_match is None or dist < best_match[0] or (
+                                abs(dist - best_match[0]) <= 1e-6 and ws > best_match[3]
+                            ):
+                                best_match = (dist, frag.position(), frag.length(), ws, we)
                 it += 1
+            if best_match is not None and best_match[0] == 0.0:
+                break
             block = block.next()
+
+        if best_match is not None:
+            _, f_pos, f_len, ws, we = best_match
+            self._last_playing_word_bounds = (clip_id, ws, we)
+            sel = QTextEdit.ExtraSelection()
+            cur = QTextCursor(doc)
+            cur.setPosition(f_pos)
+            cur.setPosition(f_pos + f_len, QTextCursor.MoveMode.KeepAnchor)
+            sel.cursor = cur
+            sel.format.setBackground(QColor(88, 166, 255, 64))
+            self._playing_word_sel = sel
+            self._refresh_extra_selections()
+            if auto_scroll and self._follow_playhead:
+                # Gently auto-scroll to keep the spoken word visible during active playback
+                c_rect = self.cursorRect(cur)
+                vp_rect = self.viewport().rect()
+                if c_rect.top() < vp_rect.top() + 24 or c_rect.bottom() > vp_rect.bottom() - 24:
+                    sb = self.verticalScrollBar()
+                    sb.setValue(sb.value() + c_rect.center().y() - vp_rect.center().y())
+            return
         self._last_playing_word_bounds = None
         if self._playing_word_sel is not None:
             self._playing_word_sel = None
@@ -2478,7 +2496,15 @@ class StoryScriptDocumentEdit(QTextEdit):
             ):
                 first_act_cw = menu.actions()[0] if menu.actions() else None
                 correct_act = QAction("Correct Word(s)... (Alt+E)", menu)
-                correct_act.triggered.connect(lambda _chk=False: self.correct_selected_words())
+
+                def _on_ctx_correct(_chk=False, p=click_pos):
+                    if not self.textCursor().hasSelection():
+                        c_move = self.textCursor()
+                        c_move.setPosition(p)
+                        self.setTextCursor(c_move)
+                    self.correct_selected_words()
+
+                correct_act.triggered.connect(_on_ctx_correct)
                 if first_act_cw is not None:
                     menu.insertAction(first_act_cw, correct_act)
                     menu.insertSeparator(first_act_cw)
