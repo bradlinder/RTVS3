@@ -938,10 +938,45 @@ class UiMenusMixin:
         self.transcribe_diarize_detect_action.triggered.connect(self.start_full_auto_pipeline)
         tools_menu.addAction(self.transcribe_diarize_detect_action)
 
+        batch_act = QAction("&Batch Processing...", self)
+        batch_act.setShortcut(platform_seq("Ctrl+Shift+B"))
+        batch_act.triggered.connect(self.open_batch_processing_dialog)
+        self.batch_file_action = batch_act
+        self.batch_process_action = batch_act
+        self.batch_processing_action = batch_act
+        tools_menu.addAction(batch_act)
+
         tools_menu.addSeparator()
 
         # ==========================================
-        # Voice Profile Tools Submenu
+        # Workspace Handoff (Story Builder <-> Standard View)
+        # ==========================================
+        tools_menu.addAction(self.edit_full_transcript_sb_action)
+
+        open_std_act = QAction("Export to &Standard Project...", self)
+        open_std_act.setToolTip(
+            "Render stitched master audio and create a Standard .rtvs project with remapped transcript & speakers"
+        )
+        open_std_act.setStatusTip(
+            "Render the Story Builder timeline to a new Standard .rtvs project (no re-transcription needed)"
+        )
+        open_std_act.triggered.connect(
+            lambda _checked=False: (
+                self.story_builder_workspace.open_as_standard_project_dialog()
+                if self._is_assembly_mode()
+                and hasattr(self.story_builder_workspace, "open_as_standard_project_dialog")
+                else None
+            )
+        )
+        open_std_act.setVisible(False)
+        open_std_act.setEnabled(False)
+        self.open_as_standard_project_action = open_std_act
+        tools_menu.addAction(open_std_act)
+
+        tools_menu.addSeparator()
+
+        # ==========================================
+        # Speakers, Audio & Metadata Tools
         # ==========================================
         self.voice_tools_menu = tools_menu.addMenu("&Voice Profile Tools")
 
@@ -977,38 +1012,6 @@ class UiMenusMixin:
         self.manage_voice_profiles_action.triggered.connect(lambda: getattr(self, "open_manage_voice_profiles_dialog", lambda: None)())
         self.voice_tools_menu.addAction(self.manage_voice_profiles_action)
 
-        tools_menu.addAction(self.edit_full_transcript_sb_action)
-
-        open_std_act = QAction("Export to &Standard Project...", self)
-        open_std_act.setToolTip(
-            "Render stitched master audio and create a Standard .rtvs project with remapped transcript & speakers"
-        )
-        open_std_act.setStatusTip(
-            "Render the Story Builder timeline to a new Standard .rtvs project (no re-transcription needed)"
-        )
-        open_std_act.triggered.connect(
-            lambda _checked=False: (
-                self.story_builder_workspace.open_as_standard_project_dialog()
-                if self._is_assembly_mode()
-                and hasattr(self.story_builder_workspace, "open_as_standard_project_dialog")
-                else None
-            )
-        )
-        open_std_act.setVisible(False)
-        open_std_act.setEnabled(False)
-        self.open_as_standard_project_action = open_std_act
-        tools_menu.addAction(open_std_act)
-
-        batch_act = QAction("&Batch Processing...", self)
-        batch_act.setShortcut(platform_seq("Ctrl+Shift+B"))
-        batch_act.triggered.connect(self.open_batch_processing_dialog)
-        self.batch_file_action = batch_act
-        self.batch_process_action = batch_act
-        self.batch_processing_action = batch_act
-        tools_menu.addAction(batch_act)
-
-        tools_menu.addSeparator()
-
         self.normalize_loudness_action = QAction("&Normalize Audio Loudness...", self)
         self.normalize_loudness_action.setShortcut(platform_seq("Ctrl+Alt+N"))
         self.normalize_loudness_action.setToolTip("Inspect and normalize audio loudness metrics (LUFS, LRA, True Peak) with live gain preview.")
@@ -1022,6 +1025,11 @@ class UiMenusMixin:
         self.id3_editor_action.triggered.connect(lambda: self.open_id3_tag_editor())
         tools_menu.addAction(self.id3_editor_action)
 
+        tools_menu.addSeparator()
+
+        # ==========================================
+        # Maintenance & Extensions
+        # ==========================================
         maintenance_menu = tools_menu.addMenu("Media && Cache Maintenance")
         self.media_maintenance_menu = maintenance_menu
 
@@ -1048,8 +1056,6 @@ class UiMenusMixin:
         self.manage_cached_media_action.setStatusTip("Inspect, cap, and clear cached YouTube and WordPress remote downloads.")
         self.manage_cached_media_action.triggered.connect(self.open_manage_cached_media_dialog)
         maintenance_menu.addAction(self.manage_cached_media_action)
-
-        tools_menu.addSeparator()
 
         self.manage_plugins_action = QAction("&Manage Plugins && Add-ons...", self)
         self.manage_plugins_action.setShortcut(platform_seq("Ctrl+Shift+X"))

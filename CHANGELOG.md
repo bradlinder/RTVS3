@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.12.97-beta
+- **Improved — Reorganized Tools Menu Grouping**: Grouped the **Tools** menu into four clearer functional sections: (1) **Processing Pipeline** (including **Batch Processing...**), (2) **Workspace Handoff** (**Edit Full Transcript in Story Builder** / **Export to Standard Project...**), (3) **Speakers, Audio & Metadata** (**Voice Profile Tools**, **Normalize Audio Loudness...**, **ID3 Tag Editor...**), and (4) **Maintenance & Extensions** (**Media & Cache Maintenance**, **Manage Plugins & Add-ons...**).
+
 ## v3.12.96-beta
 - **Added — Story Builder "Correct Word(s)" Text Fix (Preserves Audio Timing)**: Added a dedicated **Correct Word(s)...** action (`Alt+E` or right-click menu) in Story Builder so fixing misspelled names or punctuation updates displayed transcript text without splitting the clip or disturbing audio timing, with full single-keystroke Undo support.
 - **Improved — Manual Paragraph Break (`Enter`) vs. Audio Split / Narration Break (`Ctrl+Enter`)**: Pressing `Enter` inside spoken text in Story Builder now inserts a visual paragraph break without splitting the speaker turn or creating an extra timeline seam (matching Standard View), while `Ctrl+Enter` explicitly splits the audio clip and inserts a blank Narration/Script line. Both actions are customizable in **Customize Keyboard Shortcuts**.
