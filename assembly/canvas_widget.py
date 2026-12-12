@@ -728,6 +728,9 @@ class StoryBuilderWorkspace(QWidget):
         self.script_editor = StoryScriptDocumentEdit(self.script_pane)
         self.script_editor.document_reconciled.connect(self._on_document_reconciled)
         self.script_editor.active_clip_changed.connect(self._on_active_clip_changed)
+        self.script_editor.selectionChanged.connect(self._on_script_selection_changed)
+        self._mirroring_selection: bool = False
+        self._waveform_selection_from_script: bool = False
         self.script_editor.open_source_requested.connect(self._on_editor_open_source)
         self.script_editor.gutter_clip_clicked.connect(self._on_gutter_clip_clicked)
         self.script_editor.word_clicked.connect(self._on_word_clicked)
@@ -2521,6 +2524,7 @@ class StoryBuilderWorkspace(QWidget):
         return new_state
 
     def _clear_timeline_selection(self) -> None:
+        self._waveform_selection_from_script = False
         c = self.preview_timeline.canvas
         c.selection_start = None
         c.selection_end = None
@@ -2535,7 +2539,32 @@ class StoryBuilderWorkspace(QWidget):
         except (TypeError, ValueError):
             pass
 
+    def _on_script_selection_changed(self) -> None:
+        if self._mirroring_selection or self._syncing:
+            return
+        rng = self.script_editor.selected_timeline_range()
+        c = self.preview_timeline.canvas
+        self._mirroring_selection = True
+        try:
+            if rng is not None:
+                c.selection_start, c.selection_end = rng
+                self._waveform_selection_from_script = True
+                c.update()
+                self.cut_selection_btn.setEnabled(True)
+                self.script_editor.set_waveform_mirrored_range(None, None, auto_scroll=False)
+            elif self._waveform_selection_from_script:
+                c.selection_start = None
+                c.selection_end = None
+                self._waveform_selection_from_script = False
+                c.update()
+                self.cut_selection_btn.setEnabled(False)
+        finally:
+            self._mirroring_selection = False
+
     def _on_waveform_selection_changed(self, sel_s, sel_e) -> None:
+        if self._mirroring_selection:
+            return
+        self._waveform_selection_from_script = False
         valid = sel_s is not None and sel_e is not None and float(sel_e) > float(sel_s) + 0.02
         self.cut_selection_btn.setEnabled(valid)
         if valid:
@@ -2543,6 +2572,17 @@ class StoryBuilderWorkspace(QWidget):
             self._selected_timeline_clip_id = None
             self.preview_timeline.canvas.selected_story_indices = []
             self.delete_clip_btn.setEnabled(False)
+            self._mirroring_selection = True
+            try:
+                self.script_editor.set_waveform_mirrored_range(float(sel_s), float(sel_e))
+            finally:
+                self._mirroring_selection = False
+        else:
+            self._mirroring_selection = True
+            try:
+                self.script_editor.set_waveform_mirrored_range(None, None, auto_scroll=False)
+            finally:
+                self._mirroring_selection = False
 
     def _on_timeline_story_clicked(self, story_idx: int) -> None:
         if 0 <= story_idx < len(self._preview_offsets):

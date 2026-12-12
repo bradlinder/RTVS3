@@ -345,6 +345,9 @@ class StoryBuilderWorkspace(QWidget):
     def _on_speed_changed(self, text: str) -> None:
         ...
 
+    def _on_script_selection_changed(self) -> None:
+        ...
+
     def _on_waveform_selection_changed(self, sel_s, sel_e) -> None:
         ...
 

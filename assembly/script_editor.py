@@ -352,6 +352,7 @@ class StoryScriptDocumentEdit(QTextEdit):
         self._hovered_speaker_block: Optional[int] = None
         self._speaker_color_assigner = SpeakerColorAssigner()
         self._playing_word_sel: Optional[QTextEdit.ExtraSelection] = None
+        self._waveform_mirror_sels: List[QTextEdit.ExtraSelection] = []
         self._search_sels: List[QTextEdit.ExtraSelection] = []
         self._search_matches: List[Tuple[int, int]] = []
         self._search_index: int = -1
@@ -686,9 +687,132 @@ class StoryScriptDocumentEdit(QTextEdit):
 
     def _refresh_extra_selections(self) -> None:
         sels: List[QTextEdit.ExtraSelection] = list(self._search_sels)
+        if self._waveform_mirror_sels:
+            sels.extend(self._waveform_mirror_sels)
         if self._playing_word_sel is not None:
             sels.append(self._playing_word_sel)
         self.setExtraSelections(sels)
+
+    def selected_timeline_range(self) -> Optional[Tuple[float, float]]:
+        """Map the currently selected audio words in the script editor to `(timeline_start, timeline_end)`."""
+        cur = self.textCursor()
+        if not cur.hasSelection() or not self._preview_offset_map:
+            return None
+        s_pos = cur.selectionStart()
+        e_pos = cur.selectionEnd()
+        if e_pos <= s_pos:
+            return None
+
+        min_tl: Optional[float] = None
+        max_tl: Optional[float] = None
+        doc = self.document()
+        block = doc.findBlock(s_pos)
+        while block.isValid() and block.position() < e_pos:
+            it = block.begin()
+            while not it.atEnd():
+                frag = it.fragment()
+                if frag.isValid():
+                    f_s = frag.position()
+                    f_e = f_s + frag.length()
+                    if f_e > s_pos and f_s < e_pos:
+                        fmt = frag.charFormat()
+                        if bool(fmt.property(PROP_IS_AUDIO)) and not bool(fmt.property(PROP_IS_SOFT_CUT)):
+                            cid = str(fmt.property(PROP_CLIP_ID) or "")
+                            if cid in self._preview_offset_map:
+                                p_start, p_end = self._preview_offset_map[cid]
+                                eff_start = self._clip_eff_start_map.get(
+                                    cid, float(self._clip_meta.get(cid, {}).get("orig_start", 0.0))
+                                )
+                                ws = float(fmt.property(PROP_WORD_START) or eff_start)
+                                we = float(fmt.property(PROP_WORD_END) or ws)
+                                tl_s = max(p_start, min(p_end, p_start + max(0.0, ws - eff_start)))
+                                tl_e = max(tl_s, min(p_end, p_start + max(0.0, we - eff_start)))
+                                if min_tl is None or tl_s < min_tl:
+                                    min_tl = tl_s
+                                if max_tl is None or tl_e > max_tl:
+                                    max_tl = tl_e
+                it += 1
+            block = block.next()
+        if min_tl is not None and max_tl is not None and max_tl > min_tl + 0.01:
+            return (round(min_tl, 4), round(max_tl, 4))
+        return None
+
+    def set_waveform_mirrored_range(
+        self,
+        tl_start: Optional[float],
+        tl_end: Optional[float],
+        *,
+        auto_scroll: bool = True,
+    ) -> int:
+        """Highlight script words matching a waveform time selection using non-mutating ExtraSelections."""
+        if tl_start is None or tl_end is None or float(tl_end) <= float(tl_start) + 0.02 or not self._preview_offset_map:
+            if self._waveform_mirror_sels:
+                self._waveform_mirror_sels = []
+                self._refresh_extra_selections()
+            return 0
+
+        s_tl = min(float(tl_start), float(tl_end))
+        e_tl = max(float(tl_start), float(tl_end))
+        clip_src_windows: Dict[str, Tuple[float, float]] = {}
+        for cid, (p_start, p_end) in self._preview_offset_map.items():
+            ov_s = max(s_tl, p_start)
+            ov_e = min(e_tl, p_end)
+            if ov_e > ov_s + 0.005:
+                eff_s = self._clip_eff_start_map.get(cid, float(self._clip_meta.get(cid, {}).get("orig_start", 0.0)))
+                clip_src_windows[cid] = (eff_s + (ov_s - p_start), eff_s + (ov_e - p_start))
+
+        if not clip_src_windows:
+            if self._waveform_mirror_sels:
+                self._waveform_mirror_sels = []
+                self._refresh_extra_selections()
+            return 0
+
+        theme_mode = get_active_theme_mode("dark")
+        if theme_mode == "light":
+            bg_color = QColor(14, 165, 233, 64)
+        elif theme_mode == "high_contrast":
+            bg_color = QColor(0, 255, 255, 96)
+        else:
+            bg_color = QColor(45, 212, 191, 68)
+
+        doc = self.document()
+        new_sels: List[QTextEdit.ExtraSelection] = []
+        first_cur: Optional[QTextCursor] = None
+        block = doc.begin()
+        while block.isValid():
+            it = block.begin()
+            while not it.atEnd():
+                frag = it.fragment()
+                if frag.isValid():
+                    fmt = frag.charFormat()
+                    if bool(fmt.property(PROP_IS_AUDIO)) and not bool(fmt.property(PROP_IS_SOFT_CUT)):
+                        cid = str(fmt.property(PROP_CLIP_ID) or "")
+                        win = clip_src_windows.get(cid)
+                        if win is not None:
+                            ws = float(fmt.property(PROP_WORD_START) or 0.0)
+                            we = float(fmt.property(PROP_WORD_END) or ws)
+                            if we >= win[0] - 0.02 and ws <= win[1] + 0.02:
+                                sel = QTextEdit.ExtraSelection()
+                                cur = QTextCursor(doc)
+                                cur.setPosition(frag.position())
+                                cur.setPosition(frag.position() + frag.length(), QTextCursor.MoveMode.KeepAnchor)
+                                sel.cursor = cur
+                                sel.format.setBackground(bg_color)
+                                new_sels.append(sel)
+                                if first_cur is None:
+                                    first_cur = cur
+                it += 1
+            block = block.next()
+
+        self._waveform_mirror_sels = new_sels
+        self._refresh_extra_selections()
+        if auto_scroll and first_cur is not None:
+            c_rect = self.cursorRect(first_cur)
+            vp_rect = self.viewport().rect()
+            if c_rect.top() < vp_rect.top() + 24 or c_rect.bottom() > vp_rect.bottom() - 24:
+                sb = self.verticalScrollBar()
+                sb.setValue(sb.value() + c_rect.center().y() - vp_rect.center().y())
+        return len(new_sels)
 
     @staticmethod
     def ensure_unique_clip_ids(clips: Sequence[AssemblyClip]) -> List[AssemblyClip]:
@@ -1498,6 +1622,7 @@ class StoryScriptDocumentEdit(QTextEdit):
             saved_pos = cur_now.selectionStart() if cur_now.hasSelection() else cur_now.position()
         else:
             saved_pos = 0
+        self._waveform_mirror_sels = []
         self._hidden_silence_anchors = (
             capture_hidden_silence_anchors(clips) if not self._show_silence_markers else []
         )
@@ -1558,6 +1683,7 @@ class StoryScriptDocumentEdit(QTextEdit):
 
     def replace_clips_undoable(self, clips: Sequence[AssemblyClip]) -> None:
         """Replace the document contents in a single undoable edit block (for waveform cuts)."""
+        self._waveform_mirror_sels = []
         self._hidden_silence_anchors = (
             capture_hidden_silence_anchors(clips) if not self._show_silence_markers else []
         )

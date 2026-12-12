@@ -1443,4 +1443,43 @@ class DiagnosticAuditCoverageTestsMixin:
         ):
             assert _sid93 in _SC_MAP93, f"Missing Milestone 5 shortcut in schema: {_sid93}"
 
+        # v3.12.94: Milestone 5.4 Live Text-to-Waveform Selection Mirroring (both directions, loop-free)
+        if _app_m31 is not None and _QThread_68.currentThread() == _app_m31.thread():
+            from PySide6.QtGui import QTextCursor as _QTC94
+            _ed94 = _SSDE92()
+            _c94 = _AC82(
+                id="c94",
+                source_audio="ep.wav",
+                source_audio_abs="ep.wav",
+                start=10.0,
+                end=16.0,
+                speaker="Host",
+                text="Alpha beta gamma delta",
+                words=[
+                    {"word": "Alpha", "start": 10.0, "end": 11.2},
+                    {"word": "beta", "start": 11.5, "end": 12.8},
+                    {"word": "gamma", "start": 13.0, "end": 14.4},
+                    {"word": "delta", "start": 14.6, "end": 16.0},
+                ],
+            )
+            _ed94.load_clips([_c94])
+            _ed94.set_preview_offsets([{"clip_id": "c94", "timeline_start": 0.0, "timeline_end": 6.0}])
+            # Direction 1: Script selection ("beta gamma") -> timeline range (1.5, 4.4)
+            _full_txt94 = _ed94.toPlainText()
+            _idx_beta = _full_txt94.index("beta")
+            _idx_gamma_end = _full_txt94.index("gamma") + len("gamma")
+            _cur94 = _ed94.textCursor()
+            _cur94.setPosition(_idx_beta)
+            _cur94.setPosition(_idx_gamma_end, _QTC94.MoveMode.KeepAnchor)
+            _ed94.setTextCursor(_cur94)
+            _rng94 = _ed94.selected_timeline_range()
+            assert _rng94 is not None and abs(_rng94[0] - 1.5) < 0.05 and abs(_rng94[1] - 4.4) < 0.05, (
+                f"Expected mirrored timeline range ~(1.5, 4.4), got {_rng94}"
+            )
+            # Direction 2: Waveform selection (3.0, 6.0) -> highlights matching script words ("gamma", "delta")
+            _cnt94 = _ed94.set_waveform_mirrored_range(3.0, 6.0, auto_scroll=False)
+            assert _cnt94 >= 2, f"Expected >=2 mirrored word highlights, got {_cnt94}"
+            assert _ed94.set_waveform_mirrored_range(None, None, auto_scroll=False) == 0
+            _ed94.deleteLater()
+
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.12.94-beta
+- **Added — Live Text-to-Waveform Selection Mirroring in Story Builder**: Highlighting words in the Story Builder transcript now shades the exact corresponding time span on the waveform timeline so breaths and syllable boundaries are immediately visible before cutting, and dragging a time selection on the waveform softly highlights and scrolls to the matching words in the transcript.
+
 ## v3.12.93-beta
 - **Added — Story Builder DAW Navigation & Loop Playback Shortcuts**: Added customizable keyboard shortcuts for **Jump to Previous / Next Edit Point** (`Alt+Left` / `Alt+Right`), **Toggle Loop Playback** (`Ctrl+L`), **Jump to Story Start / End** (`Ctrl+Home` / `Ctrl+End`, plus `Home` / `End` when the timeline is focused), and **Zoom Timeline to Fit Story** (`Ctrl+Shift+0`, plus `0` on the focused timeline).
 - **Improved — Automatic Equal-Power Short Crossfades at Cuts (Enabled by Default)**: Added an **Apply automatic short crossfades at cuts** toggle (enabled by default at 15 ms) in **Preferences → Story Builder** with Spanish localization and Reset support, upgraded boundary micro-fades to smooth equal-power curves to eliminate clicks and pops across cuts.
