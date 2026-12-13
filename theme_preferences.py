@@ -595,6 +595,9 @@ class ThemePreferencesMixin:
                 self.timeline.canvas.pixmap_dirty = True
                 self.timeline.canvas.update()
 
+        if hasattr(self, "_style_word_count_status_button"):
+            self._style_word_count_status_button(mode)
+
         # Update OS title bar caption attributes and collapsible section styling across all open windows and dialogs
         from core_utils import apply_window_titlebar_theme
         try:

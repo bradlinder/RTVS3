@@ -1436,6 +1436,8 @@ class MediaBatchMixin:
                 except Exception:
                     pass
         self.update_story_segment_terminology()
+        if hasattr(self, "update_word_count_status_bar"):
+            self.update_word_count_status_bar()
 
     def update_story_segment_terminology(self):
         """Update all user-facing labels and tooltips using active vocabulary settings."""

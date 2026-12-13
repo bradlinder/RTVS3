@@ -38,11 +38,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.12.98-beta — Story Builder Exact Word-Highlight & Right-Click Correction Targeting (`assembly/script_editor.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.98-beta]
-   [x] 1.1 Tightened `highlight_playing_word()` to prefer exact `[ws, we)` containment and closest-distance fallback over first-match 50 ms end-slop, and snapped right-click **Correct Word(s)...** to `click_pos` when no selection is active (Completed in v3.12.98-beta).
+1. Immediate Predecessor Release: v3.12.99-beta — Story Builder "Correct Word(s)" Mnemonic-Free Default Shortcut (`shortcuts/schema.py`, `assembly/canvas_widget.py`, `assembly/script_editor.py`, `ui_i18n.py`) [x] [COMPLETED in v3.12.99-beta]
+   [x] 1.1 Rebound `sb_correct_words` default shortcut from `Alt+E` (intercepted by `&Edit` menu mnemonic on Windows) to `Alt+W` (Completed in v3.12.99-beta).
 
-2. Active Release: v3.12.99-beta — Story Builder "Correct Word(s)" Mnemonic-Free Default Shortcut (`shortcuts/schema.py`, `assembly/canvas_widget.py`, `assembly/script_editor.py`, `ui_i18n.py`) [x] [COMPLETED in v3.12.99-beta]
-   [x] 2.1 Rebound `sb_correct_words` default shortcut from `Alt+E` (intercepted by `&Edit` menu mnemonic on Windows) to `Alt+W` (Completed in v3.12.99-beta).
+2. Active Release: v3.12.100-beta — Word Count & Timing for Standard View & Story Builder (`word_count_stats.py`, `word_count_dialog.py`, `ui_dialog_launchers.py`, `ui_layout.py`, `ui_menus.py`, `shortcuts/schema.py`, `ui_i18n.py`) [x] [COMPLETED in v3.12.100-beta]
+   [x] 2.1 Added headless `word_count_stats.py` and modal `WordCountDialog` (`Tools → Word Count & Timing...`, customizable `Ctrl+Shift+M` shortcut) plus a clickable, debounced status-bar word count readout (`View → Show Word Count` persisted toggle) showing live active words at rest and exact audio duration / WPM read-time on text selection, with full EN/ES i18n and regression tests (Completed in v3.12.100-beta).
 
 3. Planned Performance & Async Milestones: WordPress Async UI/Uploads & Multi-Hour Audio Streaming [-] [IN-PROGRESS]
    [x] 3.1 WordPress Async UI & Upload Refactor (`plugins/wordpress/wp_tab_widget.py`, `plugins/wordpress/wp_publish_dialog.py`, `plugins/wordpress/client.py`, `plugins/wordpress/export_destination.py`, `plugins/wordpress/wp_workers.py`) [COMPLETED in v3.12.67-beta]:

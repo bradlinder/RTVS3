@@ -72,8 +72,15 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         from assembly.canvas_widget import StoryBuilderWorkspace
         self.story_builder_workspace = StoryBuilderWorkspace(self.workspace_stack)
         self.story_builder_workspace.project_modified.connect(
-            lambda reason: getattr(self, "_on_story_builder_modified", lambda _r: None)(reason)
+            lambda reason: (
+                getattr(self, "_on_story_builder_modified", lambda _r: None)(reason),
+                getattr(self, "schedule_word_count_update", lambda _d=120: None)(120),
+            )
         )
+        if hasattr(self.story_builder_workspace, "script_editor"):
+            self.story_builder_workspace.script_editor.selectionChanged.connect(
+                lambda: getattr(self, "schedule_word_count_update", lambda _d=80: None)(80)
+            )
         self.story_builder_workspace.open_source_requested.connect(
             lambda path, sec: getattr(self, "open_source_at_timestamp", lambda _p, _s: None)(path, sec)
         )
@@ -830,8 +837,26 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         self.story_list.exportStoryWordPressRequested.connect(lambda: self.open_unified_export_dialog(initial_dest="wordpress"))
         self.story_list.filesDropped.connect(lambda paths: getattr(self, "load_media_file", lambda p: None)(paths[0]) if paths else None)
 
-        # Initialize status bar
-        self.statusBar().showMessage("Ready")
+        # Connect live transcript selection updates to status-bar word count readout
+        if hasattr(self, "transcript_view") and hasattr(self.transcript_view, "selectionChanged"):
+            self.transcript_view.selectionChanged.connect(
+                lambda: getattr(self, "schedule_word_count_update", lambda _d=80: None)(80)
+            )
+
+        # Initialize status bar with quiet, clickable word count readout
+        sb = self.statusBar()
+        sb.showMessage("Ready")
+        self.word_count_status_btn = QPushButton("", self)
+        self.word_count_status_btn.setFlat(True)
+        self.word_count_status_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.word_count_status_btn.setToolTip("Word Count & Timing — click for full breakdown")
+        self.word_count_status_btn.clicked.connect(
+            lambda _chk=False: getattr(self, "open_word_count_dialog", lambda: None)()
+        )
+        self.word_count_status_btn.setVisible(False)
+        sb.addPermanentWidget(self.word_count_status_btn)
+        if hasattr(self, "_style_word_count_status_button"):
+            self._style_word_count_status_button()
 
         # Update terminology (Story vs. Segment) based on initial detection mode
         if hasattr(self, "update_story_segment_terminology"):

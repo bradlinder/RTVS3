@@ -415,4 +415,174 @@ class UiDialogLaunchersMixin:
             pass
         dlg.exec()
 
+    def _style_word_count_status_button(self, mode: Optional[str] = None) -> None:
+        """Apply subtle, theme-aware styling to the clickable status-bar word count readout."""
+        btn = getattr(self, "word_count_status_btn", None)
+        if btn is None:
+            return
+        theme = mode or getattr(self, "theme_mode", "dark") or "dark"
+        if theme == "light":
+            fg = "#475569"
+            hover_bg = "rgba(30, 41, 59, 0.08)"
+            hover_fg = "#0f172a"
+        elif theme == "high_contrast":
+            fg = "#ffff00"
+            hover_bg = "#222222"
+            hover_fg = "#ffffff"
+        else:
+            fg = "#9aa4b2"
+            hover_bg = "rgba(255, 255, 255, 0.08)"
+            hover_fg = "#f0f0f0"
+        btn.setStyleSheet(
+            f"QPushButton {{ background: transparent; border: none; color: {fg}; "
+            f"padding: 1px 8px; font-size: 11px; font-weight: 500; }}"
+            f"QPushButton:hover {{ background: {hover_bg}; color: {hover_fg}; border-radius: 3px; }}"
+        )
+
+    def compute_active_word_count_summary(self):
+        """Compute live WordCountSummary for whichever workspace mode (Standard or Story Builder) is active."""
+        from word_count_stats import (
+            compute_standard_word_stats,
+            compute_story_builder_word_stats,
+        )
+
+        is_sb = (
+            getattr(self, "project_type", "standard") == "assembly"
+            and getattr(self, "story_builder_workspace", None) is not None
+        )
+        if is_sb:
+            ws = self.story_builder_workspace
+            proj = ws.get_project() if hasattr(ws, "get_project") else getattr(self, "assembly_project", None)
+            clips = list(getattr(proj, "clips", []) or []) if proj is not None else []
+            wpm = float(getattr(proj, "narration_wpm", 150.0) or 150.0) if proj is not None else 150.0
+            sel_runs = None
+            sel_tl_range = None
+            ed = getattr(ws, "script_editor", None)
+            if ed is not None:
+                try:
+                    cur = ed.textCursor()
+                    if cur.hasSelection():
+                        sel_runs = ed.extract_runs_from_range(cur.selectionStart(), cur.selectionEnd())
+                        if hasattr(ed, "selected_timeline_range"):
+                            sel_tl_range = ed.selected_timeline_range()
+                except Exception:
+                    sel_runs = None
+                    sel_tl_range = None
+            return compute_story_builder_word_stats(
+                clips,
+                narration_wpm=wpm,
+                selection_runs=sel_runs,
+                selection_timeline_range=sel_tl_range,
+            )
+
+        # Standard View
+        tv = getattr(self, "transcript_view", None)
+        sel_bounds = None
+        sel_text = ""
+        cmap = None
+        if tv is not None:
+            cmap = getattr(tv, "char_timestamp_map", None)
+            try:
+                cur = tv.textCursor()
+                if cur.hasSelection():
+                    sel_bounds = (cur.selectionStart(), cur.selectionEnd())
+                    sel_text = cur.selectedText() or ""
+            except Exception:
+                sel_bounds = None
+                sel_text = ""
+
+        active_story = None
+        stories = getattr(self, "stories", None) or []
+        sel_indices = getattr(self, "current_selected_story_indices", None) or []
+        if sel_indices and 0 <= sel_indices[0] < len(stories):
+            active_story = stories[sel_indices[0]]
+
+        speaker_resolver = getattr(self, "get_effective_speaker_name", None)
+        return compute_standard_word_stats(
+            getattr(self, "transcript", None),
+            speaker_resolver=speaker_resolver,
+            char_timestamp_map=cmap,
+            selection_bounds=sel_bounds,
+            selected_plain_text=sel_text,
+            active_story=active_story,
+            fallback_duration=float(getattr(self, "duration", 0.0) or 0.0),
+        )
+
+    def schedule_word_count_update(self, delay_ms: int = 120) -> None:
+        """Debounce status-bar word count refreshes during selection dragging or typing."""
+        if getattr(self, "_is_closing", False):
+            return
+        if not getattr(self, "show_word_count", True):
+            btn = getattr(self, "word_count_status_btn", None)
+            if btn is not None and btn.isVisible():
+                btn.setVisible(False)
+            return
+        if delay_ms <= 0:
+            self.update_word_count_status_bar()
+            return
+        from PySide6.QtCore import QTimer
+        timer = getattr(self, "_word_count_timer", None)
+        if timer is None:
+            timer = QTimer(self)
+            timer.setSingleShot(True)
+            timer.timeout.connect(self.update_word_count_status_bar)
+            self._word_count_timer = timer
+        timer.start(max(10, int(delay_ms)))
+
+    def update_word_count_status_bar(self) -> None:
+        """Refresh the compact clickable status-bar word count readout."""
+        btn = getattr(self, "word_count_status_btn", None)
+        if btn is None:
+            return
+        if not getattr(self, "show_word_count", True):
+            btn.setVisible(False)
+            return
+        try:
+            from word_count_stats import format_status_bar_word_count
+            try:
+                from ui_i18n import get_ui_language
+                ui_lang = get_ui_language(self)
+            except Exception:
+                ui_lang = "en"
+            summary = self.compute_active_word_count_summary()
+            label = format_status_bar_word_count(summary, lang=ui_lang)
+        except Exception:
+            label = ""
+        if label:
+            btn.setText(label)
+            btn.setVisible(True)
+        else:
+            btn.setText("")
+            btn.setVisible(False)
+
+    def toggle_word_count(self, checked: bool) -> None:
+        """Toggle live status-bar word count visibility and persist the setting."""
+        self.show_word_count = bool(checked)
+        if hasattr(self, "settings_store") and self.settings_store is not None:
+            self.settings_store.setValue("show_word_count", "true" if self.show_word_count else "false")
+        act = getattr(self, "show_word_count_action", None)
+        if act is not None and act.isChecked() != self.show_word_count:
+            act.blockSignals(True)
+            act.setChecked(self.show_word_count)
+            act.blockSignals(False)
+        self.update_word_count_status_bar()
+
+    def open_word_count_dialog(self) -> None:
+        """Open the Word Count & Timing breakdown dialog for the active mode."""
+        from word_count_dialog import WordCountDialog
+        summary = self.compute_active_word_count_summary()
+        dlg = WordCountDialog(summary, parent=self)
+        try:
+            from ui_i18n import get_ui_language, localize_widget_tree
+            localize_widget_tree(dlg, get_ui_language(self))
+        except Exception:
+            pass
+        if os.environ.get("RTVS_TEST_MODE"):
+            dlg.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
+            dlg.show()
+            dlg.close()
+            return
+        dlg.exec()
+
+
 

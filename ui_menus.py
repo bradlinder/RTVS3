@@ -261,6 +261,8 @@ class UiMenusMixin:
                     self.video_preview_action.setVisible(True)
                 if hasattr(self, "_transcript_submenu") and self._transcript_submenu is not None:
                     self._transcript_submenu.menuAction().setVisible(True)
+            if hasattr(self, "schedule_word_count_update"):
+                self.schedule_word_count_update(0)
         except RuntimeError:
             pass
 
@@ -866,6 +868,14 @@ class UiMenusMixin:
         self.lang_action_group.addAction(self.lang_split_action)
         self.language_display_menu.addAction(self.lang_split_action)
 
+        self.show_word_count_action = QAction("Show &Word Count", self, checkable=True)
+        self.show_word_count_action.setChecked(getattr(self, "show_word_count", True))
+        self.show_word_count_action.setToolTip("Show live word count and selection duration in the bottom status bar")
+        self.show_word_count_action.toggled.connect(
+            lambda checked: getattr(self, "toggle_word_count", lambda _c: None)(checked)
+        )
+        view_menu.addAction(self.show_word_count_action)
+
         view_menu.addSeparator()
 
         theme_menu = view_menu.addMenu("&Theme")
@@ -1024,6 +1034,15 @@ class UiMenusMixin:
         self.id3_editor_action.setShortcut(platform_seq("Ctrl+Shift+I"))
         self.id3_editor_action.triggered.connect(lambda: self.open_id3_tag_editor())
         tools_menu.addAction(self.id3_editor_action)
+
+        self.word_count_action = QAction("&Word Count && Timing...", self)
+        self.word_count_action.setShortcut(platform_seq("Ctrl+Shift+M"))
+        self.word_count_action.setToolTip("Inspect word count, selection duration, script breakdown, and per-speaker totals")
+        self.word_count_action.setStatusTip("Inspect word count, selection duration, script breakdown, and per-speaker totals")
+        self.word_count_action.triggered.connect(
+            lambda _chk=False: getattr(self, "open_word_count_dialog", lambda: None)()
+        )
+        tools_menu.addAction(self.word_count_action)
 
         tools_menu.addSeparator()
 

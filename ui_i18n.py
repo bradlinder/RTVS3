@@ -91,6 +91,7 @@ EN_TO_ES: Dict[str, str] = {
     "Show Silence &Markers": "Mostrar &marcadores de silencio",
     "Show Long-&Pause Indicators": "Mostrar indicadores de &pausas largas",
     "Show &Deleted Cuts (Strikethrough)": "Mostrar cortes &eliminados (tachado)",
+    "Show &Word Count": "Mostrar &conteo de palabras",
     "&Dark": "&Oscuro",
     "&Light": "&Claro",
     "&High Contrast": "&Alto contraste",
@@ -123,6 +124,7 @@ EN_TO_ES: Dict[str, str] = {
     "&Normalize Audio Loudness...": "&Normalizar sonoridad de audio...",
     "&Manage Plugins && Add-ons...": "Administrar &complementos y extensiones...",
     "ID3 &Tag Editor...": "Editor de &etiquetas ID3...",
+    "&Word Count && Timing...": "&Conteo de palabras y tiempos...",
 
     # --- Settings Menu Actions ---
     "&Preferences...": "&Preferencias...",
@@ -376,6 +378,32 @@ EN_TO_ES: Dict[str, str] = {
     "Search shortcuts by action name, key, or category...": "Buscar atajos por acción, tecla o categoría...",
     "Find in transcript...": "Buscar en la transcripción...",
     "Search script...": "Buscar en el guion...",
+
+    # --- Word Count & Timing Dialog ---
+    "Word Count & Timing": "Conteo de palabras y tiempos",
+    "Selection": "Selección",
+    "Full Transcript": "Transcripción completa",
+    "Selected Segment": "Segmento seleccionado",
+    "Story Builder Script": "Guion del Constructor de notas",
+    "Words:": "Palabras:",
+    "Characters:": "Caracteres:",
+    "Paragraphs:": "Párrafos:",
+    "Duration:": "Duración:",
+    "Total Duration:": "Duración total:",
+    "Active Words:": "Palabras activas:",
+    "Audio Clips:": "Clips de audio:",
+    "Written Narration:": "Narración escrita:",
+    "Inserted Silence:": "Silencio insertado:",
+    "Muted Clips (Excluded):": "Clips silenciados (excluidos):",
+    "Deleted Cuts (Excluded):": "Cortes eliminados (excluidos):",
+    "Total Runtime:": "Duración total del guion:",
+    "By Speaker": "Por locutor",
+    "Speaker": "Locutor",
+    "Words": "Palabras",
+    "Time": "Tiempo",
+    "Share": "Proporción",
+    "Copy Summary": "Copiar resumen",
+    "Copied": "Copiado",
 }
 
 # Build strict reverse mapping for collision-free ES -> EN switching.

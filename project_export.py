@@ -427,6 +427,7 @@ class ProjectExportMixin(
                 "_extra_selections_timer",
                 "_progress_tick_timer",
                 "_debounced_save_timer",
+                "_word_count_timer",
             ):
                 t_obj = getattr(self, t_name, None)
                 if t_obj is not None and hasattr(t_obj, "stop"):

@@ -367,6 +367,15 @@ SHORTCUT_DEFINITIONS: List[ShortcutDef] = [
         description="Analyze and normalize broadcast loudness according to EBU R128 / ITU BS.1770",
         attr_name="normalize_loudness_action",
     ),
+    ShortcutDef(
+        action_id="word_count_timing",
+        name="Word Count & Timing...",
+        category="AI Pipeline & Tools",
+        default_seq="Ctrl+Shift+M",
+        default_mac="Meta+Shift+M",
+        description="Inspect word counts, selection duration, script breakdown, and per-speaker totals",
+        attr_name="word_count_action",
+    ),
 
     # -------------------------------------------------------------
     # Panels & Views

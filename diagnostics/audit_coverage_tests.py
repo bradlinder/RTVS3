@@ -1541,4 +1541,126 @@ class DiagnosticAuditCoverageTestsMixin:
             )
             _ed96.deleteLater()
 
+        # v3.12.100: Word Count & Timing (Standard View + Story Builder + status bar + dialog + shortcut)
+        from word_count_stats import (
+            compute_standard_word_stats as _csws100,
+            compute_story_builder_word_stats as _csbws100,
+            format_status_bar_word_count as _fsbwc100,
+        )
+        from word_count_dialog import build_plain_text_stats_report as _bptsr100
+        import ui_i18n as _i18n100
+
+        # 1. Standard View stats, speaker breakdown, active segment, and char_timestamp_map selection
+        _tr100 = {
+            "segments": [
+                {
+                    "start": 0.0,
+                    "end": 6.0,
+                    "speaker": "Host",
+                    "text": "Good morning Philadelphia, welcome back.",
+                    "words": [
+                        {"word": "Good", "start": 0.0, "end": 0.5},
+                        {"word": "morning", "start": 0.5, "end": 1.2},
+                        {"word": "Philadelphia,", "start": 1.2, "end": 2.4},
+                        {"word": "welcome", "start": 2.5, "end": 3.4},
+                        {"word": "back.", "start": 3.4, "end": 6.0},
+                    ],
+                },
+                {
+                    "start": 6.5,
+                    "end": 12.5,
+                    "speaker": "Guest",
+                    "text": "Thank you for having me today.",
+                    "manual_paragraph_break": True,
+                    "words": [
+                        {"word": "Thank", "start": 6.5, "end": 7.0},
+                        {"word": "you", "start": 7.0, "end": 7.4},
+                        {"word": "for", "start": 7.4, "end": 7.8},
+                        {"word": "having", "start": 7.8, "end": 8.6},
+                        {"word": "me", "start": 8.6, "end": 9.1},
+                        {"word": "today.", "start": 9.1, "end": 12.5},
+                    ],
+                },
+            ]
+        }
+        # Real char_timestamp_map tuple format from transcript_story.py: (c_start, c_end, w_start, w_end, seg_idx, word_idx)
+        _cmap100 = [
+            (12, 19, 2.5, 3.4, 0, 3),
+            (20, 25, 3.4, 6.0, 0, 4),
+        ]
+        _std100 = _csws100(
+            _tr100,
+            char_timestamp_map=_cmap100,
+            selection_bounds=(0, 25),
+            selected_plain_text="00:00 Host: welcome back.",
+            active_story={"title": "Intro", "start": 0.0, "end": 6.2},
+            fallback_duration=15.0,
+        )
+        assert _std100.total_words == 11, f"Expected 11 words, got {_std100.total_words}"
+        assert _std100.total_paragraphs == 2, f"Expected 2 paragraphs, got {_std100.total_paragraphs}"
+        assert abs(_std100.total_duration_sec - 15.0) < 1e-3
+        assert _std100.active_segment_words == 5 and _std100.active_segment_title == "Intro"
+        assert _std100.selection is not None and _std100.selection.words == 2
+        assert abs(_std100.selection.duration_sec - 3.5) < 1e-3 and _std100.selection.is_estimated is False
+        assert _std100.speaker_breakdown[0].speaker == "Guest" and _std100.speaker_breakdown[0].words == 6
+        assert _std100.speaker_breakdown[1].speaker == "Host" and _std100.speaker_breakdown[1].words == 5
+        assert "2 words · 0:03.5 selected" == _fsbwc100(_std100, lang="en")
+        assert "2 palabras · 0:03.5 seleccionadas" == _fsbwc100(_std100, lang="es")
+
+        # At-rest status-bar readout (no selection)
+        _std100_rest = _csws100(_tr100, fallback_duration=15.0)
+        assert _fsbwc100(_std100_rest, lang="en") == "11 words"
+        assert _fsbwc100(_std100_rest, lang="es") == "11 palabras"
+
+        # 2. Story Builder stats: audio + narration + silence + muted + soft-cut + [Non-Speech Audio]
+        _sb_clips100 = [
+            _AC82(id="a1", source_audio="ep.wav", source_audio_abs="ep.wav", start=0.0, end=4.0, speaker="Host", text="Hello radio listeners today."),
+            _AC82(id="n1", clip_type="narration", speaker="Narration", text=" ".join(["word"] * 30)),
+            _AC82(id="s1", clip_type="silence", start=0.0, end=1.5),
+            _AC82(id="m1", source_audio="ep.wav", source_audio_abs="ep.wav", start=5.0, end=8.0, speaker="Host", text="Muted clip text", is_muted=True),
+            _AC82(id="d1", source_audio="ep.wav", source_audio_abs="ep.wav", start=9.0, end=11.0, speaker="Host", text="Deleted filler words", is_soft_cut=True),
+            _AC82(id="ns1", source_audio="ep.wav", source_audio_abs="ep.wav", start=12.0, end=14.0, speaker="Audio / Music", text="[Non-Speech Audio]"),
+        ]
+        _sb100 = _csbws100(
+            _sb_clips100,
+            narration_wpm=150.0,
+            selection_runs=[
+                {"is_audio": False, "text": " ".join(["word"] * 15)},
+                {"is_audio": True, "is_soft_cut": True, "text": "Deleted filler words", "clip_id": "d1", "word_start": 9.0, "word_end": 11.0},
+            ],
+        )
+        assert _sb100.audio_words == 4 and abs(_sb100.audio_duration_sec - 6.0) < 1e-3  # a1 (4s) + ns1 (2s), non-speech text excluded
+        assert _sb100.narration_words == 30 and abs(_sb100.narration_duration_sec - 12.0) < 1e-3
+        assert abs(_sb100.silence_duration_sec - 1.5) < 1e-3
+        assert _sb100.muted_words == 3 and abs(_sb100.muted_duration_sec - 3.0) < 1e-3
+        assert _sb100.soft_cut_words == 3 and abs(_sb100.soft_cut_duration_sec - 2.0) < 1e-3
+        assert _sb100.total_words == 34  # 4 audio + 30 narration (muted, soft-cut, non-speech excluded)
+        assert _sb100.selection is not None and _sb100.selection.words == 15 and _sb100.selection.is_estimated is True
+        assert abs(_sb100.selection.duration_sec - 6.0) < 1e-3
+        assert _fsbwc100(_sb100, lang="en") == "15 words · ~0:06.0 read"
+        assert _fsbwc100(_sb100, lang="es") == "15 palabras · ~0:06.0 lectura"
+
+        # Audio fragment selection from extract_runs_from_range() schema
+        _sb100_aud = _csbws100(
+            _sb_clips100,
+            narration_wpm=150.0,
+            selection_runs=[
+                {"is_audio": True, "is_soft_cut": False, "clip_id": "a1", "text": "Hello ", "word_start": 0.2, "word_end": 0.8},
+                {"is_audio": True, "is_soft_cut": False, "clip_id": "a1", "text": "radio", "word_start": 0.8, "word_end": 1.7},
+            ],
+        )
+        assert _sb100_aud.selection is not None and _sb100_aud.selection.words == 2
+        assert abs(_sb100_aud.selection.duration_sec - 1.5) < 1e-3 and _sb100_aud.selection.is_estimated is False
+        assert _fsbwc100(_sb100_aud, lang="en") == "2 words · 0:01.5 selected"
+
+        # 3. Plain-text summary report, shortcut schema registration, and EN/ES i18n parity
+        _rep100 = _bptsr100(_sb100)
+        assert "Story Builder — Word Count & Timing" in _rep100 and "Written Narration: 30 words" in _rep100
+        _wc_sc100 = [s for s in _SC_REG93 if s.action_id == "word_count_timing"]
+        assert len(_wc_sc100) == 1 and _wc_sc100[0].default_seq == "Ctrl+Shift+M" and _wc_sc100[0].attr_name == "word_count_action"
+        assert _i18n100.tr_ui("Show &Word Count", "es") == "Mostrar &conteo de palabras"
+        assert _i18n100.tr_ui("&Word Count && Timing...", "es") == "&Conteo de palabras y tiempos..."
+        assert _i18n100.tr_ui("Mostrar &conteo de palabras", "en") == "Show &Word Count"
+
+
 

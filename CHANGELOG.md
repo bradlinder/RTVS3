@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.100-beta
+- **Added — Word Count & Timing (Standard View & Story Builder)**:
+  - Added a live, clickable word count indicator in the bottom status bar (enabled by default, toggleable anytime via **View → Show Word Count**). At rest it displays total active words (avoiding duplicating runtime already shown above); whenever you highlight text, it automatically expands to show the selected word count alongside its exact spoken audio duration (or estimated read time for written narration).
+  - Added a **Tools → Word Count & Timing...** dialog (`Ctrl+Shift+M`, customizable in **Customize Keyboard Shortcuts**) showing selection details, full transcript or Story Builder script breakdowns (Audio Clips, Written Narration read time, Inserted Silence, excluded Muted Clips and Deleted Cuts), a per-speaker breakdown table with word share percentages, and a one-click **Copy Summary** button, with full English and Spanish localization.
+
 ## v3.12.99-beta
 - **Fixed — Story Builder "Correct Word(s)" Default Shortcut (`Alt+W`)**: Changed the default shortcut for **Correct Word(s)...** from `Alt+E` to `Alt+W` so it no longer conflicts with Windows' native `Alt+E` mnemonic for the top **Edit** menu.
 

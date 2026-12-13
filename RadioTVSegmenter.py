@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.12.99-beta
+"""Radio & TV Segmenter — v3.12.100-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -560,6 +560,7 @@ class MainWindow(
         self.show_speaker_labels = str(s.value("show_speaker_labels", "true")).lower() in {"1", "true", "yes"}
         self.colorize_speaker_labels = str(s.value("colorize_speaker_labels", "true")).lower() in {"1", "true", "yes"}
         self.show_comment_highlights = str(s.value("show_comment_highlights", "true")).lower() in {"1", "true", "yes"}
+        self.show_word_count = str(s.value("show_word_count", "true")).lower() in {"1", "true", "yes"}
         try:
             self.min_words_per_paragraph = int(s.value("min_words_per_paragraph", 65) or 65)
         except Exception:
