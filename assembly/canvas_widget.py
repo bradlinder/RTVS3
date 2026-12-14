@@ -17,6 +17,7 @@ from PySide6.QtCore import Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QKeySequence, QShortcut, QUndoStack
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PySide6.QtWidgets import (
+    QApplication,
     QCheckBox,
     QComboBox,
     QDialog,
@@ -132,6 +133,7 @@ from .trim_engine import (
     delete_clip_by_id,
     extend_or_trim_clip_edge,
     heal_split_between_clips,
+    move_clip_in_sequence,
     split_clip_at_timeline_time,
 )
 from .undo_stack import (
@@ -744,6 +746,9 @@ class StoryBuilderWorkspace(QWidget):
         self.script_editor.clip_trim_requested.connect(
             lambda cid: (setattr(self, "_active_clip_id", cid), self.open_trim_dialog())
         )
+        self.script_editor.clip_move_requested.connect(
+            lambda cid, direction: self.move_selected_clip(direction, clip_id=cid)
+        )
         self.script_editor.silence_clips_committed.connect(self._on_editor_silence_clips_committed)
         self.script_editor.toggle_silence_markers_requested.connect(
             lambda checked: self.set_view_panel_visible("silence_markers", bool(checked), persist=True)
@@ -790,10 +795,22 @@ class StoryBuilderWorkspace(QWidget):
         self.comments_panel.setVisible(False)
 
     def _setup_shortcuts(self) -> None:
-        # Route workspace-level Ctrl+V only when focus is outside QLineEdit/QTextEdit
+        # Route workspace-level Ctrl+V / Ctrl+X cleanly respecting QLineEdit & script editor focus
         self._sc_paste = QShortcut(QKeySequence.StandardKey.Paste, self)
         self._sc_paste.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_paste.activated.connect(self._on_workspace_paste_shortcut)
+
+        self._sc_cut_clip = QShortcut(platform_seq("Ctrl+X"), self)
+        self._sc_cut_clip.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_cut_clip.activated.connect(self._on_workspace_cut_shortcut)
+
+        self._sc_move_clip_earlier = QShortcut(QKeySequence("Alt+Up"), self)
+        self._sc_move_clip_earlier.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_move_clip_earlier.activated.connect(self.move_selected_clip_earlier)
+
+        self._sc_move_clip_later = QShortcut(QKeySequence("Alt+Down"), self)
+        self._sc_move_clip_later.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_move_clip_later.activated.connect(self.move_selected_clip_later)
 
         self._sc_play_pause = QShortcut(QKeySequence("Ctrl+Space"), self)
         self._sc_play_pause.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
@@ -950,6 +967,9 @@ class StoryBuilderWorkspace(QWidget):
             ("sb_zoom_fit", self._sc_zoom_fit),
             ("sb_correct_words", self._sc_correct_words),
             ("sb_split_audio_narration", self._sc_split_audio_narration),
+            ("sb_cut_clip", self._sc_cut_clip),
+            ("sb_move_clip_earlier", self._sc_move_clip_earlier),
+            ("sb_move_clip_later", self._sc_move_clip_later),
         ]
         for action_id, sc_obj in bindings:
             seq_str = str(mgr.get_current_shortcut(action_id) or "").strip()
@@ -992,6 +1012,17 @@ class StoryBuilderWorkspace(QWidget):
             focused.paste()
             return
         self.paste_from_clipboard()
+
+    def _on_workspace_cut_shortcut(self) -> None:
+        focused = self.focusWidget()
+        if isinstance(focused, QLineEdit):
+            focused.cut()
+            return
+        if focused is self.script_editor:
+            if self.script_editor.textCursor().hasSelection():
+                self.script_editor.cut()
+            return
+        self.cut_selected_clip()
 
     # ------------------------------------------------------------------
     # Project Binding & Reconciliation
@@ -2729,6 +2760,66 @@ class StoryBuilderWorkspace(QWidget):
         self.commit_clips_edit(new_clips, "Delete clip", immediate_render=True)
         return True
 
+    def cut_selected_clip(self, clip_id: Optional[str] = None) -> bool:
+        """Cut the active selection or clip to clipboard (dual-format payload) with single-step Undo/Redo."""
+        if clip_id is None and self.script_editor.hasFocus() and self.script_editor.textCursor().hasSelection():
+            return self.script_editor.cut_selection_to_clipboard()
+        target_cid = str(clip_id or self._selected_timeline_clip_id or self._active_clip_id or "")
+        if not target_cid:
+            return False
+        target_clip = next((c for c in self._project.clips if c.id == target_cid), None)
+        if target_clip is None or bool(getattr(target_clip, "is_soft_cut", False)):
+            return False
+
+        mime = self.script_editor.build_mime_data_for_clips([target_clip], force_clip_mime=True)
+        cb = QApplication.clipboard()
+        if cb is not None:
+            cb.setMimeData(mime)
+
+        del_range = None
+        for off in self._preview_offsets:
+            if str(off.get("clip_id") or "") == target_cid:
+                del_range = (float(off["timeline_start"]), float(off["timeline_end"]))
+                break
+
+        if target_clip.is_audio:
+            new_clips = soft_cut_clip_by_id(self._project.clips, target_cid)
+        else:
+            new_clips = delete_clip_by_id(self._project.clips, target_cid)
+        self._selected_timeline_clip_id = None
+        self.preview_timeline.canvas.selected_story_indices = []
+        self.delete_clip_btn.setEnabled(False)
+        self._apply_optimistic_timeline_update(new_clips, removed_range=del_range)
+        self.commit_clips_edit(new_clips, "Cut clip", immediate_render=True)
+        return True
+
+    def move_selected_clip(self, direction: int, clip_id: Optional[str] = None) -> bool:
+        """Reorder the selected or active clip one active slot earlier (`-1`) or later (`+1`)."""
+        target_cid = str(clip_id or self._selected_timeline_clip_id or self._active_clip_id or "")
+        if not target_cid:
+            return False
+        new_clips, moved = move_clip_in_sequence(self._project.clips, target_cid, direction)
+        if not moved:
+            return False
+        self._selected_timeline_clip_id = target_cid
+        self._active_clip_id = target_cid
+        desc = "Move clip earlier" if int(direction) < 0 else "Move clip later"
+        self._apply_optimistic_timeline_update(new_clips)
+        self.commit_clips_edit(new_clips, desc, immediate_render=True)
+        # Keep moved clip highlighted on the timeline for consecutive Alt+Up / Alt+Down steps
+        for idx_o, off in enumerate(self._preview_offsets):
+            if str(off.get("clip_id") or "") == target_cid:
+                self.preview_timeline.canvas.selected_story_indices = [idx_o]
+                self.preview_timeline.canvas.update()
+                break
+        return True
+
+    def move_selected_clip_earlier(self) -> bool:
+        return self.move_selected_clip(-1)
+
+    def move_selected_clip_later(self) -> bool:
+        return self.move_selected_clip(1)
+
     def restore_soft_cut(self, clip_id: str) -> bool:
         """Restore a single non-destructive soft-cut clip back into active playback."""
         new_clips = restore_soft_cut_clip(self._project.clips, clip_id, auto_heal=True)
@@ -2976,6 +3067,15 @@ class StoryBuilderWorkspace(QWidget):
                 rsz_act = QAction(f"Resize Silence ({format_silence_duration(clicked_clip.duration())})...", menu)
                 rsz_act.triggered.connect(lambda _chk=False, c_id=cid: self.resize_silence_clip_prompt(c_id))
                 menu.addAction(rsz_act)
+                move_e_act = QAction(f"Move Clip Earlier{self._shortcut_suffix('sb_move_clip_earlier', 'Alt+Up')}", menu)
+                move_e_act.triggered.connect(lambda _chk=False, c_id=cid: self.move_selected_clip(-1, clip_id=c_id))
+                menu.addAction(move_e_act)
+                move_l_act = QAction(f"Move Clip Later{self._shortcut_suffix('sb_move_clip_later', 'Alt+Down')}", menu)
+                move_l_act.triggered.connect(lambda _chk=False, c_id=cid: self.move_selected_clip(1, clip_id=c_id))
+                menu.addAction(move_l_act)
+                cut_c_act = QAction(f"Cut Clip{self._shortcut_suffix('sb_cut_clip', 'Ctrl+X')}", menu)
+                cut_c_act.triggered.connect(lambda _chk=False, c_id=cid: self.cut_selected_clip(c_id))
+                menu.addAction(cut_c_act)
                 if split_on:
                     del_sil_act = QAction(f"Delete Silence{self._shortcut_suffix('sb_delete_clip', 'Del')}", menu)
                     del_sil_act.triggered.connect(lambda _chk=False, c_id=cid: self.delete_selected_timeline_clip(c_id))
@@ -2994,6 +3094,18 @@ class StoryBuilderWorkspace(QWidget):
                 mute_act = QAction(f"{mute_lbl}{self._shortcut_suffix('sb_toggle_mute_clip', 'Alt+M')}", menu)
                 mute_act.triggered.connect(lambda _chk=False, c_id=cid: self.toggle_mute_selected_clip(c_id))
                 menu.addAction(mute_act)
+
+                move_e_act = QAction(f"Move Clip Earlier{self._shortcut_suffix('sb_move_clip_earlier', 'Alt+Up')}", menu)
+                move_e_act.triggered.connect(lambda _chk=False, c_id=cid: self.move_selected_clip(-1, clip_id=c_id))
+                menu.addAction(move_e_act)
+
+                move_l_act = QAction(f"Move Clip Later{self._shortcut_suffix('sb_move_clip_later', 'Alt+Down')}", menu)
+                move_l_act.triggered.connect(lambda _chk=False, c_id=cid: self.move_selected_clip(1, clip_id=c_id))
+                menu.addAction(move_l_act)
+
+                cut_c_act = QAction(f"Cut Clip{self._shortcut_suffix('sb_cut_clip', 'Ctrl+X')}", menu)
+                cut_c_act.triggered.connect(lambda _chk=False, c_id=cid: self.cut_selected_clip(c_id))
+                menu.addAction(cut_c_act)
 
                 rep_clip_act = QAction(
                     f"Replace Clip with Silence ({format_silence_duration(clicked_clip.duration(narration_wpm=self._project.narration_wpm))})",

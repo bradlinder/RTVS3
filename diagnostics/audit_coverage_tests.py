@@ -1662,5 +1662,64 @@ class DiagnosticAuditCoverageTestsMixin:
         assert _i18n100.tr_ui("&Word Count && Timing...", "es") == "&Conteo de palabras y tiempos..."
         assert _i18n100.tr_ui("Mostrar &conteo de palabras", "en") == "Show &Word Count"
 
+        # v3.12.101: Milestone 5.2 (non-drag) — True Cut Clip (Ctrl+X) & Move Clip Earlier/Later (Alt+Up/Alt+Down)
+        from assembly.trim_engine import move_clip_in_sequence as _mv101
+        from assembly.clipboard import (
+            RTVS_CLIP_MIME_TYPE as _MIME101,
+            parse_clipboard_content as _parse_cb101,
+        )
+
+        _c101_a = _AC82(id="a", source_audio="ep.wav", source_audio_abs="ep.wav", start=0.0, end=3.0, speaker="Host", text="First clip")
+        _c101_sc = _AC82(id="sc", source_audio="ep.wav", source_audio_abs="ep.wav", start=3.0, end=4.0, speaker="Host", text="Deleted filler", is_soft_cut=True)
+        _c101_b = _AC82(id="b", source_audio="ep.wav", source_audio_abs="ep.wav", start=4.0, end=8.0, speaker="Guest", text="Second clip", inline_continuation=True)
+        _c101_c = _AC82(id="c", clip_type="narration", speaker="Narration", text="Bridge line")
+
+        # Move B earlier across hidden soft-cut SC -> [B, A, SC, C], clearing inline_continuation
+        _seq_up, _ok_up = _mv101([_c101_a, _c101_sc, _c101_b, _c101_c], "b", -1)
+        assert _ok_up is True
+        assert [c.id for c in _seq_up] == ["b", "a", "sc", "c"], f"Unexpected order: {[c.id for c in _seq_up]}"
+        assert _seq_up[0].inline_continuation is False
+
+        # Boundary no-op: moving first active clip B earlier does nothing
+        _seq_noop1, _ok_noop1 = _mv101(_seq_up, "b", -1)
+        assert _ok_noop1 is False and [c.id for c in _seq_noop1] == ["b", "a", "sc", "c"]
+
+        # Move A later across hidden soft-cut SC past C -> [B, SC, C, A]
+        _seq_dn, _ok_dn = _mv101(_seq_up, "a", 1)
+        assert _ok_dn is True
+        assert [c.id for c in _seq_dn] == ["b", "sc", "c", "a"], f"Unexpected order: {[c.id for c in _seq_dn]}"
+
+        # Boundary no-op: moving last active clip A later or moving soft-cut SC does nothing
+        assert _mv101(_seq_dn, "a", 1)[1] is False
+        assert _mv101(_seq_dn, "sc", -1)[1] is False
+
+        # Registered editable shortcuts & EN/ES i18n parity
+        for _sid101, _def_seq101 in (
+            ("sb_cut_clip", "Ctrl+X"),
+            ("sb_move_clip_earlier", "Alt+Up"),
+            ("sb_move_clip_later", "Alt+Down"),
+        ):
+            _matches101 = [s for s in _SC_REG93 if s.action_id == _sid101]
+            assert len(_matches101) == 1 and _matches101[0].default_seq == _def_seq101, (
+                f"Expected {_sid101} -> {_def_seq101}, got {_matches101}"
+            )
+        assert _i18n100.tr_ui("Cut Clip", "es") == "Cortar clip"
+        assert _i18n100.tr_ui("Move Clip Earlier", "es") == "Mover clip antes"
+        assert _i18n100.tr_ui("Move Clip Later", "es") == "Mover clip después"
+        assert _i18n100.tr_ui("Mover clip antes", "en") == "Move Clip Earlier"
+
+        # Live Qt script-editor Cut dual-format payload + soft-cut verification (when on GUI thread)
+        if _app_m31 is not None and _QThread_68.currentThread() == _app_m31.thread():
+            from PySide6.QtGui import QTextCursor as _QTC101
+            _ed101 = _SSDE92()
+            _ed101.load_clips([_c101_a, _c101_b])
+            _mime101 = _ed101.build_mime_data_for_clips([_c101_b], force_clip_mime=True)
+            assert _mime101.hasText() and _mime101.hasHtml() and _mime101.hasFormat(_MIME101)
+            _raw101 = bytes(_mime101.data(_MIME101).data())
+            _parsed101, _kind101 = _parse_cb101(mime_bytes=_raw101, plain_text=_mime101.text())
+            assert _kind101 == "rtvs_clip" and len(_parsed101) == 1 and _parsed101[0].start == 4.0 and _parsed101[0].inline_continuation is False
+            _ed101.deleteLater()
+
+
 
 

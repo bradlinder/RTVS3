@@ -23,7 +23,7 @@ from PySide6.QtGui import (
     QTextDocument,
     QTextFormat,
 )
-from PySide6.QtWidgets import QInputDialog, QMenu, QTextEdit, QWidget
+from PySide6.QtWidgets import QApplication, QInputDialog, QMenu, QTextEdit, QWidget
 
 from core_utils import format_time, get_active_theme_mode
 from speaker_palette import SpeakerColorAssigner
@@ -327,6 +327,7 @@ class StoryScriptDocumentEdit(QTextEdit):
     pause_trim_requested = Signal(str, float, float)
     shorten_all_pauses_requested = Signal()
     add_comment_requested = Signal()
+    clip_move_requested = Signal(str, int)
 
     def __init__(self, parent: Optional[QWidget] = None):
         super().__init__(parent)
@@ -2063,7 +2064,7 @@ class StoryScriptDocumentEdit(QTextEdit):
             return False
         return self.insert_silence_at_cursor(dur)
 
-    def delete_selection_as_soft_cut(self) -> bool:
+    def delete_selection_as_soft_cut(self, desc: str = "Cut selected words") -> bool:
         """Convert selected active audio words into non-destructive soft-cuts (`is_soft_cut=True`)."""
         cur = self.textCursor()
         if not cur.hasSelection():
@@ -2105,7 +2106,7 @@ class StoryScriptDocumentEdit(QTextEdit):
         merged = self.ensure_unique_clip_ids(merged)
 
         self.load_clips(merged, preserve_cursor_scroll=True, target_pos=s_pos)
-        self.silence_clips_committed.emit(merged, "Cut selected words")
+        self.silence_clips_committed.emit(merged, desc)
         return True
 
     # ------------------------------------------------------------------
@@ -2338,14 +2339,20 @@ class StoryScriptDocumentEdit(QTextEdit):
     # ------------------------------------------------------------------
     # Dual-Format Clipboard
     # ------------------------------------------------------------------
-    def createMimeDataFromSelection(self) -> QMimeData:
-        cur = self.textCursor()
+    def build_mime_data_for_clips(
+        self,
+        clips: Sequence[AssemblyClip],
+        *,
+        fallback_plain: str = "",
+        force_clip_mime: bool = False,
+    ) -> QMimeData:
+        """Build dual-format clipboard payload (`text/plain`, light-mode `text/html`, and RTVS clip JSON)."""
         mime = QMimeData()
-        if not cur.hasSelection():
+        all_clips = list(clips or [])
+        if not all_clips:
+            if fallback_plain:
+                mime.setText(fallback_plain)
             return mime
-
-        runs = self.extract_runs_from_range(cur.selectionStart(), cur.selectionEnd())
-        all_clips = reconcile_runs_to_clips(runs, self._clip_meta)
         active_clips = [c for c in all_clips if not getattr(c, "is_soft_cut", False)]
         show_ts, show_ms, show_spk, colorize_spk = self._resolve_display_flags()
         plain_out, html_out = format_clips_for_clipboard(
@@ -2361,17 +2368,64 @@ class StoryScriptDocumentEdit(QTextEdit):
             copy_timestamp_mode=self._copy_timestamp_mode,
             preview_offset_map=self._preview_offset_map,
         )
-        fallback_plain = cur.selectedText().replace("\u2029", "\n")
-        if any(c.is_audio for c in active_clips):
-            mime.setText(plain_out or format_clips_as_plain_text(active_clips) or fallback_plain)
+        if active_clips and (force_clip_mime or any(c.is_audio for c in active_clips)):
+            clean_payload_clips: List[AssemblyClip] = []
+            for c in active_clips:
+                if bool(getattr(c, "inline_continuation", False)):
+                    d = c.to_dict()
+                    d["inline_continuation"] = False
+                    clean_payload_clips.append(AssemblyClip.from_dict(d))
+                else:
+                    clean_payload_clips.append(c)
+            mime.setText(plain_out or format_clips_as_plain_text(clean_payload_clips) or fallback_plain)
             if html_out:
                 mime.setHtml(html_out)
-            mime.setData(RTVS_CLIP_MIME_TYPE, QByteArray(serialize_clips_payload(active_clips)))
+            mime.setData(RTVS_CLIP_MIME_TYPE, QByteArray(serialize_clips_payload(clean_payload_clips)))
         else:
             mime.setText(plain_out or fallback_plain)
             if html_out:
                 mime.setHtml(html_out)
         return mime
+
+    def createMimeDataFromSelection(self) -> QMimeData:
+        cur = self.textCursor()
+        if not cur.hasSelection():
+            return QMimeData()
+
+        runs = self.extract_runs_from_range(cur.selectionStart(), cur.selectionEnd())
+        all_clips = reconcile_runs_to_clips(runs, self._clip_meta)
+        fallback_plain = cur.selectedText().replace("\u2029", "\n")
+        return self.build_mime_data_for_clips(all_clips, fallback_plain=fallback_plain)
+
+    def cut_selection_to_clipboard(self) -> bool:
+        """Copy dual-format clip payload (plain + HTML + RTVS audio clip JSON) and cleanly remove/soft-cut selection."""
+        cur = self.textCursor()
+        if not cur.hasSelection():
+            return False
+        mime = self.createMimeDataFromSelection()
+        cb = QApplication.clipboard()
+        if cb is not None:
+            cb.setMimeData(mime)
+
+        # If selection includes spoken audio, soft-cut cleanly (with unified Undo/Redo)
+        if self.delete_selection_as_soft_cut(desc="Cut selection"):
+            return True
+
+        # Pure narration / silence selection: remove and commit cleanly for single-step Undo/Redo
+        self._reconciling = True
+        try:
+            cur.removeSelectedText()
+            self.setTextCursor(cur)
+            new_clips = self.reconcile_to_clips()
+        finally:
+            self._reconciling = False
+        self.silence_clips_committed.emit(new_clips, "Cut selection")
+        return True
+
+    def cut(self) -> None:  # type: ignore[override]
+        """Override QTextEdit.cut() so both Ctrl+X and context-menu Cut preserve dual-format clip payloads."""
+        if not self.cut_selection_to_clipboard():
+            super().cut()
 
     def insertFromMimeData(self, source: QMimeData) -> None:
         if source is None:
@@ -2764,6 +2818,15 @@ class StoryScriptDocumentEdit(QTextEdit):
                 split_act = QAction("Split Clip Here (Insert Narration)", clip_target_menu)
                 split_act.triggered.connect(self.split_audio_at_cursor)
                 clip_target_menu.addAction(split_act)
+
+            clip_target_menu.addSeparator()
+            move_up_act = QAction("Move Clip Earlier\tAlt+Up", clip_target_menu)
+            move_up_act.triggered.connect(lambda _chk=False, c=cid: self.clip_move_requested.emit(c, -1))
+            clip_target_menu.addAction(move_up_act)
+
+            move_dn_act = QAction("Move Clip Later\tAlt+Down", clip_target_menu)
+            move_dn_act.triggered.connect(lambda _chk=False, c=cid: self.clip_move_requested.emit(c, 1))
+            clip_target_menu.addAction(move_dn_act)
 
         if header_entry is None:
             sil_pauses_menu = menu.addMenu("Silence && Pauses")

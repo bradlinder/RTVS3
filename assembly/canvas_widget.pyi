@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from PySide6.QtCore import Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QKeySequence, QShortcut, QUndoStack
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
-from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QProgressBar, QPushButton, QSplitter, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QProgressBar, QPushButton, QSplitter, QVBoxLayout, QWidget
 from core_utils import get_active_theme_mode
 from prs_shared import ffmpeg_path, platform_seq
 from shortcuts.schema import format_sequence_display
@@ -33,7 +33,7 @@ from ui_responsive import FlowLayout
 from .script_formatting import HIGHLIGHT_PALETTE, VALID_HIGHLIGHT_COLORS, build_comments_panel_items, new_comment_id, normalize_clip_comments
 from .audio_polish import LUFS_PRESETS, build_per_file_gain_map, decode_room_tone_sample_pcm16, resolve_room_tone_spec
 from .background_worker import ClipWaveformPeaksWorker, LoudnessProbeWorker, RoomToneDecodeWorker
-from .trim_engine import adjacent_same_source_extend_limit, apply_trim_padding_to_clip, are_contiguous_split_clips, cut_time_range_from_clips, delete_clip_by_id, extend_or_trim_clip_edge, heal_split_between_clips, split_clip_at_timeline_time
+from .trim_engine import adjacent_same_source_extend_limit, apply_trim_padding_to_clip, are_contiguous_split_clips, cut_time_range_from_clips, delete_clip_by_id, extend_or_trim_clip_edge, heal_split_between_clips, move_clip_in_sequence, split_clip_at_timeline_time
 from .undo_stack import StoryBuilderClipsCommand, serialize_clips_snapshot
 
 def compute_adjacent_edit_point(offsets: Sequence[Dict[str, Any]], current_sec: float, direction: int, *, epsilon: float=...) -> Optional[float]:
@@ -66,6 +66,9 @@ class StoryBuilderWorkspace(QWidget):
         ...
 
     def _on_workspace_paste_shortcut(self) -> None:
+        ...
+
+    def _on_workspace_cut_shortcut(self) -> None:
         ...
 
     @property
@@ -367,6 +370,18 @@ class StoryBuilderWorkspace(QWidget):
         ...
 
     def delete_selected_timeline_clip(self, clip_id: Optional[str]=...) -> bool:
+        ...
+
+    def cut_selected_clip(self, clip_id: Optional[str]=...) -> bool:
+        ...
+
+    def move_selected_clip(self, direction: int, clip_id: Optional[str]=...) -> bool:
+        ...
+
+    def move_selected_clip_earlier(self) -> bool:
+        ...
+
+    def move_selected_clip_later(self) -> bool:
         ...
 
     def restore_soft_cut(self, clip_id: str) -> bool:

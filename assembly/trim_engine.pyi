@@ -51,3 +51,6 @@ def heal_split_between_clips(clips: Sequence[AssemblyClip], left_clip_id: str, r
 
 def correct_clip_word_span(clip: AssemblyClip, start_word_idx: int, end_word_idx: int, replacement_text: str) -> AssemblyClip:
     ...
+
+def move_clip_in_sequence(clips: Sequence[AssemblyClip], clip_id: str, direction: int) -> Tuple[List[AssemblyClip], bool]:
+    ...

@@ -1037,3 +1037,58 @@ def correct_clip_word_span(
     d["words"] = merged_words
     d["text"] = new_text
     return AssemblyClip.from_dict(d)
+
+
+def move_clip_in_sequence(
+    clips: Sequence[AssemblyClip],
+    clip_id: str,
+    direction: int,
+) -> Tuple[List[AssemblyClip], bool]:
+    """Move an active (non-soft-cut) clip one active slot earlier (`direction < 0`) or later (`direction > 0`).
+
+    Skips over hidden soft-cut clips so each keypress visibly reorders the story sequence,
+    and clears `inline_continuation` on the moved clip and displaced neighbor so speaker
+    headers remain accurate after reordering.
+    """
+    clip_list = list(clips)
+    cid = str(clip_id or "")
+    step = -1 if int(direction) < 0 else (1 if int(direction) > 0 else 0)
+    if not cid or step == 0 or len(clip_list) < 2:
+        return clip_list, False
+
+    src_idx = next((i for i, c in enumerate(clip_list) if c.id == cid), None)
+    if src_idx is None or bool(getattr(clip_list[src_idx], "is_soft_cut", False)):
+        return clip_list, False
+
+    # Find nearest active (non-soft-cut) neighbor in the requested direction
+    target_idx: Optional[int] = None
+    probe = src_idx + step
+    while 0 <= probe < len(clip_list):
+        if not bool(getattr(clip_list[probe], "is_soft_cut", False)):
+            target_idx = probe
+            break
+        probe += step
+    if target_idx is None:
+        return clip_list, False
+
+    def _clear_inline(clip_obj: AssemblyClip) -> AssemblyClip:
+        if not bool(getattr(clip_obj, "inline_continuation", False)):
+            return clip_obj
+        d = clip_obj.to_dict()
+        d["inline_continuation"] = False
+        return AssemblyClip.from_dict(d)
+
+    moved_clip = _clear_inline(clip_list[src_idx])
+    clip_list[target_idx] = _clear_inline(clip_list[target_idx])
+
+    if step < 0:
+        clip_list.pop(src_idx)
+        clip_list.insert(target_idx, moved_clip)
+    else:
+        clip_list.pop(src_idx)
+        # After popping src_idx (< target_idx), target_idx shifted left by 1,
+        # so inserting at target_idx places moved_clip immediately AFTER the displaced neighbor.
+        clip_list.insert(target_idx, moved_clip)
+
+    return clip_list, True
+

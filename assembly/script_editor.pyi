@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 from PySide6.QtCore import QByteArray, QMimeData, QRectF, QSettings, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QColor, QFont, QKeySequence, QPainter, QTextBlockFormat, QTextCharFormat, QTextCursor, QTextDocument, QTextFormat
-from PySide6.QtWidgets import QInputDialog, QMenu, QTextEdit, QWidget
+from PySide6.QtWidgets import QApplication, QInputDialog, QMenu, QTextEdit, QWidget
 from core_utils import format_time, get_active_theme_mode
 from speaker_palette import SpeakerColorAssigner
 from spellcheck_helper import OfflineSpellChecker, SpellIssue, ignore_word_for_session
@@ -84,6 +84,7 @@ class StoryScriptDocumentEdit(QTextEdit):
     pause_trim_requested = ...
     shorten_all_pauses_requested = ...
     add_comment_requested = ...
+    clip_move_requested = ...
 
     def __init__(self, parent: Optional[QWidget]=...):
         ...
@@ -274,7 +275,7 @@ class StoryScriptDocumentEdit(QTextEdit):
     def delete_selection_replace_with_silence(self) -> bool:
         ...
 
-    def delete_selection_as_soft_cut(self) -> bool:
+    def delete_selection_as_soft_cut(self, desc: str=...) -> bool:
         ...
 
     def _merge_selection_emphasis(self, fmt: QTextCharFormat, desc: str) -> bool:
@@ -307,7 +308,16 @@ class StoryScriptDocumentEdit(QTextEdit):
     def keyPressEvent(self, event) -> None:
         ...
 
+    def build_mime_data_for_clips(self, clips: Sequence[AssemblyClip], *, fallback_plain: str=..., force_clip_mime: bool=...) -> QMimeData:
+        ...
+
     def createMimeDataFromSelection(self) -> QMimeData:
+        ...
+
+    def cut_selection_to_clipboard(self) -> bool:
+        ...
+
+    def cut(self) -> None:
         ...
 
     def insertFromMimeData(self, source: QMimeData) -> None:

@@ -1128,6 +1128,33 @@ SHORTCUT_DEFINITIONS: List[ShortcutDef] = [
         description="Split the audio clip at the script cursor and insert a blank Narration/Script line",
         is_custom_event=True,
     ),
+    ShortcutDef(
+        action_id="sb_cut_clip",
+        name="Story Builder: Cut Clip / Selection",
+        category="Story Builder",
+        default_seq="Ctrl+X",
+        default_mac="Meta+X",
+        description="Copy the selected Story Builder clip or text selection (with full audio payload) to the clipboard and cleanly remove it",
+        is_custom_event=True,
+    ),
+    ShortcutDef(
+        action_id="sb_move_clip_earlier",
+        name="Story Builder: Move Clip Earlier",
+        category="Story Builder",
+        default_seq="Alt+Up",
+        default_mac="Alt+Up",
+        description="Move the active or selected Story Builder clip one position earlier in the story",
+        is_custom_event=True,
+    ),
+    ShortcutDef(
+        action_id="sb_move_clip_later",
+        name="Story Builder: Move Clip Later",
+        category="Story Builder",
+        default_seq="Alt+Down",
+        default_mac="Alt+Down",
+        description="Move the active or selected Story Builder clip one position later in the story",
+        is_custom_event=True,
+    ),
 
     # -------------------------------------------------------------
     # Help & Diagnostics

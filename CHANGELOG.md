@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.12.101-beta
+- **Added — Story Builder True Cut Clip (`Ctrl+X`)**: Pressing `Ctrl+X` (or choosing **Cut** / **Cut Clip** from the transcript or timeline right-click menu) now copies the full audio clip payload alongside formatted rich HTML and plain text to the clipboard while cleanly removing or soft-cutting the selection in a single undoable step—so cutting and pasting quotes or clips inside Story Builder preserves audio timing, speaker labels, and formatting, while pasting into Word or Google Docs retains clean light-mode text.
+- **Added — Story Builder Move Clip Earlier / Later (`Alt+Up` / `Alt+Down`)**: Added customizable keyboard shortcuts and context-menu actions (**Move Clip Earlier** / **Move Clip Later**) in both the script editor and waveform timeline to reorder audio, narration, and silence clips across the story sequence (automatically skipping over hidden deleted cuts and keeping the moved clip selected for consecutive moves), with single-keystroke Undo/Redo and English/Spanish localization.
+
 ## v3.12.100-beta
 - **Added — Word Count & Timing (Standard View & Story Builder)**:
   - Added a live, clickable word count indicator in the bottom status bar (enabled by default, toggleable anytime via **View → Show Word Count**). At rest it displays total active words (avoiding duplicating runtime already shown above); whenever you highlight text, it automatically expands to show the selected word count alongside its exact spoken audio duration (or estimated read time for written narration).
