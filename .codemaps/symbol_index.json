@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-14 11:52:18",
-  "total_files": 256,
+  "generated_at": "2026-12-14 14:43:47",
+  "total_files": 257,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 799,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.105-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.106-beta",
       "exports": null,
       "classes": [
         {
@@ -7338,7 +7338,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 2021,
+      "lines": 2020,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -7390,7 +7390,7 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 2017,
+          "end_line": 2016,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
@@ -7418,7 +7418,7 @@
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
               "start_line": 249,
-              "end_line": 2017,
+              "end_line": 2016,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -21739,9 +21739,74 @@
         }
       ]
     },
+    "scripts/static_audit_rules_ext.py": {
+      "path": "scripts/static_audit_rules_ext.py",
+      "lines": 235,
+      "summary": "Extended static reliability & security AST gates for scripts/static_wiring_audits.py.",
+      "exports": null,
+      "classes": [],
+      "functions": [
+        {
+          "name": "check_packaging_pyside6_and_lazy_imports",
+          "sig": "check_packaging_pyside6_and_lazy_imports(root_dir, trees)",
+          "start_line": 21,
+          "end_line": 81,
+          "doc": "Verify every PySide6.Qt* import and lazily imported local UI module is registered for frozen builds."
+        },
+        {
+          "name": "check_bare_worker_finished_disconnect",
+          "sig": "check_bare_worker_finished_disconnect(root_dir, trees)",
+          "start_line": 84,
+          "end_line": 116,
+          "doc": "Catch bare worker.finished.disconnect() in files that also wire worker.finished -> thread.quit."
+        },
+        {
+          "name": "check_wordpress_safe_redirect_requests",
+          "sig": "check_wordpress_safe_redirect_requests(root_dir)",
+          "start_line": 119,
+          "end_line": 140,
+          "doc": "Ensure WordPressClient uses _get_request/_post_request/_post_multipart instead of bare requests.get/post."
+        },
+        {
+          "name": "check_embedded_cleanup_propagation",
+          "sig": "check_embedded_cleanup_propagation(root_dir)",
+          "start_line": 143,
+          "end_line": 158,
+          "doc": "Verify known dialogs hosting embedded WordPress tabs/pages propagate .cleanup() on close/done."
+        },
+        {
+          "name": "check_story_builder_muted_exporter_parity",
+          "sig": "check_story_builder_muted_exporter_parity(root_dir)",
+          "start_line": 161,
+          "end_line": 182,
+          "doc": "Verify every Story Builder exporter in assembly/exporter.py handles clip.is_muted."
+        },
+        {
+          "name": "check_close_event_is_closing_reset",
+          "sig": "check_close_event_is_closing_reset(root_dir, trees)",
+          "start_line": 185,
+          "end_line": 204,
+          "doc": "Verify closeEvent() resets self._is_closing = False before any event.ignore() after setting it True."
+        },
+        {
+          "name": "check_aligned_pcm_frombuffer",
+          "sig": "check_aligned_pcm_frombuffer(root_dir, trees)",
+          "start_line": 207,
+          "end_line": 221,
+          "doc": "Verify np.frombuffer(raw, dtype=np.int16|float32) in worker pipe loops has sample-width alignment."
+        },
+        {
+          "name": "run_extended_static_audit_rules",
+          "sig": "run_extended_static_audit_rules(root_dir, trees)",
+          "start_line": 224,
+          "end_line": 235,
+          "doc": "Run all 7 extended static audit rules and return a list of violation strings (empty = all pass)."
+        }
+      ]
+    },
     "scripts/static_wiring_audits.py": {
       "path": "scripts/static_wiring_audits.py",
-      "lines": 944,
+      "lines": 996,
       "summary": "scripts/static_wiring_audits.py - High-signal AST static wiring audits for Tier 1 pre-flight checks.",
       "exports": null,
       "classes": [],
@@ -21799,43 +21864,57 @@
           "name": "check_static_reliability_invariants",
           "sig": "check_static_reliability_invariants(root_dir)",
           "start_line": 342,
-          "end_line": 489,
+          "end_line": 506,
           "doc": "Deterministic checks for recurring reliability regressions:"
         },
         {
           "name": "check_class_self_getattr_contracts",
           "sig": "check_class_self_getattr_contracts(root_dir)",
-          "start_line": 492,
-          "end_line": 600,
+          "start_line": 509,
+          "end_line": 617,
           "doc": "Flag `getattr(self, '_attr', ...)` on concrete non-mixin classes when `_attr` is never assigned."
         },
         {
           "name": "check_dialog_qthread_teardown",
           "sig": "check_dialog_qthread_teardown(root_dir)",
-          "start_line": 603,
-          "end_line": 705,
+          "start_line": 620,
+          "end_line": 722,
           "doc": "Verify every QDialog that owns QThread worker attributes cleans up all of them across close/reject/accept."
         },
         {
           "name": "check_menu_button_double_arrows",
           "sig": "check_menu_button_double_arrows(root_dir)",
-          "start_line": 708,
-          "end_line": 740,
+          "start_line": 725,
+          "end_line": 757,
           "doc": "Flag widgets that attach a QMenu via setMenu() while also embedding a literal dropdown arrow glyph (\u25be/\u25bc/\u2304) in setText()."
         },
         {
           "name": "check_qthread_signal_shadow_and_gui_gil",
           "sig": "check_qthread_signal_shadow_and_gui_gil(root_dir)",
-          "start_line": 743,
-          "end_line": 801,
+          "start_line": 760,
+          "end_line": 818,
           "doc": "Flag QThread subclasses that shadow QThread.finished with `finished = Signal(...)`,"
         },
         {
           "name": "check_function_scope_undefined_names",
           "sig": "check_function_scope_undefined_names(root_dir)",
-          "start_line": 804,
-          "end_line": 941,
+          "start_line": 821,
+          "end_line": 958,
           "doc": "Use Python's stdlib symtable to detect undefined names inside functions/methods"
+        },
+        {
+          "name": "check_assembly_clip_reconcile_parity",
+          "sig": "check_assembly_clip_reconcile_parity(root_dir)",
+          "start_line": 961,
+          "end_line": 971,
+          "doc": "Verify persisted AssemblyClip fields stay synced between _register_clip_meta and reconcile_runs_to_clips."
+        },
+        {
+          "name": "check_signal_bool_signature_traps",
+          "sig": "check_signal_bool_signature_traps(root_dir, trees)",
+          "start_line": 974,
+          "end_line": 993,
+          "doc": "Catch .triggered.connect(self.m) / .clicked.connect(self.m) bindings passing Qt bool into non-bool first args."
         }
       ]
     },
@@ -27574,7 +27653,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.12.105-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.106-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-14 11:52:18 | Total Files: 256
+> Generated: 2026-12-14 14:43:47 | Total Files: 257
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 799 | Radio & TV Segmenter — v3.12.105-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 799 | Radio & TV Segmenter — v3.12.106-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -62,7 +62,7 @@
 | `diagnostic_wordpress_tests.py` | 109 | Diagnostic tests for WordPress PublishPress Author mappin... | `DiagnosticWordPressTestsMixin` |
 | `diagnostics/__init__.py` | 28 | Modular diagnostic test mixin components for the RTVS Tes... | - |
 | `diagnostics/assembly_model_clipboard_tests.py` | 1536 | Diagnostic tests for Milestone 4.1: Story Builder Model, ... | `_MockMimeData`, `_MockClipboard`, `_StubStatusBar`, `DiagnosticAssemblyModelClipboardTestsMixin` |
-| `diagnostics/audit_coverage_tests.py` | 2021 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
+| `diagnostics/audit_coverage_tests.py` | 2020 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
 | `diagnostics/batch_export_tests.py` | 559 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
 | `diagnostics/cloud_storage_tests.py` | 736 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
 | `diagnostics/desktop_runtime_tests.py` | 443 | Desktop-runtime diagnostic tests requiring real PySide6, ... | `DiagnosticDesktopRuntimeTestsMixin` |
@@ -184,7 +184,8 @@
 | `scripts/layout_audit.py` | 562 | Responsive Layout, DPI Scaling & Text-Clipping Audit Engi... | `check_responsive_layout_static()`, `check_live_responsive_layout_e2e()`, `main()` |
 | `scripts/log_summary.py` | 150 | log_summary.py — Compact Error & Exception Extraction Engine | `is_project_frame()`, `extract_log_summary()`, `main()` |
 | `scripts/modular_audit.py` | 771 | scripts/modular_audit.py — AST Decomposition Suggester & ... | `ModuleStructure`, `DecompositionPlan`, `scan_repository()`, `print_audit_report()` *(+4 more)* |
-| `scripts/static_wiring_audits.py` | 944 | scripts/static_wiring_audits.py - High-signal AST static ... | `check_qsettings_key_parity()`, `check_worker_and_dialog_call_signatures()`, `check_mainwindow_getattr_contracts()`, `check_static_reliability_invariants()` *(+5 more)* |
+| `scripts/static_audit_rules_ext.py` | 235 | Extended static reliability & security AST gates for scri... | `check_packaging_pyside6_and_lazy_imports()`, `check_bare_worker_finished_disconnect()`, `check_wordpress_safe_redirect_requests()`, `check_embedded_cleanup_propagation()` *(+4 more)* |
+| `scripts/static_wiring_audits.py` | 996 | scripts/static_wiring_audits.py - High-signal AST static ... | `check_qsettings_key_parity()`, `check_worker_and_dialog_call_signatures()`, `check_mainwindow_getattr_contracts()`, `check_static_reliability_invariants()` *(+7 more)* |
 | `scripts/sync_embedded_guides.py` | 102 | Synchronize embedded_guides.py from docs/guides/*.md (Eng... | `build_embedded_guides_source()`, `main()` |
 | `sentence_boundaries.py` | 140 | Context-aware sentence-boundary and abbreviation detectio... | `is_ambiguous_abbreviation()`, `is_non_terminal_abbreviation()`, `is_sentence_end()` |
 | `shortcuts/__init__.py` | 26 | shortcuts package — Modular Keyboard Shortcuts Management... | - |
@@ -233,7 +234,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 969 | Radio & TV Segmenter v3.12.105-beta — transcript story re... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 969 | Radio & TV Segmenter v3.12.106-beta — transcript story re... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -267,7 +268,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (799 lines)
-*Radio & TV Segmenter — v3.12.105-beta*
+*Radio & TV Segmenter — v3.12.106-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–654):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L406]
@@ -1452,7 +1453,7 @@
   *Validates Milestone 4.1 headless model, clipboard, and .rtvs serialization.*
   - `_test_story_builder_model_dual_format_clipboard_and_rtvs_serialization(self, item)` [L56-L1536]
 
-### `diagnostics/audit_coverage_tests.py` (2021 lines)
+### `diagnostics/audit_coverage_tests.py` (2020 lines)
 *Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.*
 - **class `_InMemorySettingsStore`** (lines 12–38):
   *Minimal QSettings-compatible in-memory store for headless Preferences reset verification.*
@@ -1461,12 +1462,12 @@
   - `setValue(self, key, val)` [L31-L32]
   - `contains(self, key)` [L34-L35]
   - `remove(self, key)` [L37-L38]
-- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–2017):
+- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–2016):
   *Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.*
   - `_test_preferences_reset_and_static_wiring_contracts(self, item)` [L44-L116] — *Verify Tier 1 QSettings/worker static audits and PreferencesResetMixin scoped category resets.*
   - `_test_ai_benchmark_engine_and_hardware_estimation_models(self, item)` [L118-L164] — *Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models.*
   - `_test_worker_constructors_and_dialog_launcher_contracts(self, item)` [L166-L247] — *Verify previously-untested QThread worker constructors and dialog launcher module imports cleanly.*
-  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L2017] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
+  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L2016] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
 
 ### `diagnostics/batch_export_tests.py` (559 lines)
 *Batch processing, drag-and-drop ingestion, PDF, and DAW export structure tests.*
@@ -3792,7 +3793,19 @@
   - `print_srp_report(results, strict)` [L611-L655] — *Prints a structured terminal report for Single Responsibility & Domain Separation.*
   - `main()` [L658-L767]
 
-### `scripts/static_wiring_audits.py` (944 lines)
+### `scripts/static_audit_rules_ext.py` (235 lines)
+*Extended static reliability & security AST gates for scripts/static_wiring_audits.py.*
+- **Functions**:
+  - `check_packaging_pyside6_and_lazy_imports(root_dir, trees)` [L21-L81] — *Verify every PySide6.Qt* import and lazily imported local UI module is registered for frozen builds.*
+  - `check_bare_worker_finished_disconnect(root_dir, trees)` [L84-L116] — *Catch bare worker.finished.disconnect() in files that also wire worker.finished -> thread.quit.*
+  - `check_wordpress_safe_redirect_requests(root_dir)` [L119-L140] — *Ensure WordPressClient uses _get_request/_post_request/_post_multipart instead of bare requests.get/post.*
+  - `check_embedded_cleanup_propagation(root_dir)` [L143-L158] — *Verify known dialogs hosting embedded WordPress tabs/pages propagate .cleanup() on close/done.*
+  - `check_story_builder_muted_exporter_parity(root_dir)` [L161-L182] — *Verify every Story Builder exporter in assembly/exporter.py handles clip.is_muted.*
+  - `check_close_event_is_closing_reset(root_dir, trees)` [L185-L204] — *Verify closeEvent() resets self._is_closing = False before any event.ignore() after setting it True.*
+  - `check_aligned_pcm_frombuffer(root_dir, trees)` [L207-L221] — *Verify np.frombuffer(raw, dtype=np.int16|float32) in worker pipe loops has sample-width alignment.*
+  - `run_extended_static_audit_rules(root_dir, trees)` [L224-L235] — *Run all 7 extended static audit rules and return a list of violation strings (empty = all pass).*
+
+### `scripts/static_wiring_audits.py` (996 lines)
 *scripts/static_wiring_audits.py - High-signal AST static wiring audits for Tier 1 pre-flight checks.*
 - **Functions**:
   - `_iter_prod_files(root_dir)` [L32-L56] — *Return all production Python source files (excluding tests, scripts, caches, builds).*
@@ -3802,12 +3815,14 @@
   - `check_worker_and_dialog_call_signatures(root_dir)` [L152-L229] — *Verify every QThread/Worker/QDialog/QMainWindow instantiation matches its __init__ signature.*
   - `_is_mainwin_expr(node)` [L256-L266]
   - `check_mainwindow_getattr_contracts(root_dir)` [L269-L322] — *Flag `getattr(main_win, '<literal>', ...)` calls referencing attributes never defined on MainWindow/mixins.*
-  - `check_static_reliability_invariants(root_dir)` [L342-L489] — *Deterministic checks for recurring reliability regressions:*
-  - `check_class_self_getattr_contracts(root_dir)` [L492-L600] — *Flag `getattr(self, '_attr', ...)` on concrete non-mixin classes when `_attr` is never assigned.*
-  - `check_dialog_qthread_teardown(root_dir)` [L603-L705] — *Verify every QDialog that owns QThread worker attributes cleans up all of them across close/reject/accept.*
-  - `check_menu_button_double_arrows(root_dir)` [L708-L740] — *Flag widgets that attach a QMenu via setMenu() while also embedding a literal dropdown arrow glyph (▾/▼/⌄) in setText().*
-  - `check_qthread_signal_shadow_and_gui_gil(root_dir)` [L743-L801] — *Flag QThread subclasses that shadow QThread.finished with `finished = Signal(...)`,*
-  - `check_function_scope_undefined_names(root_dir)` [L804-L941] — *Use Python's stdlib symtable to detect undefined names inside functions/methods*
+  - `check_static_reliability_invariants(root_dir)` [L342-L506] — *Deterministic checks for recurring reliability regressions:*
+  - `check_class_self_getattr_contracts(root_dir)` [L509-L617] — *Flag `getattr(self, '_attr', ...)` on concrete non-mixin classes when `_attr` is never assigned.*
+  - `check_dialog_qthread_teardown(root_dir)` [L620-L722] — *Verify every QDialog that owns QThread worker attributes cleans up all of them across close/reject/accept.*
+  - `check_menu_button_double_arrows(root_dir)` [L725-L757] — *Flag widgets that attach a QMenu via setMenu() while also embedding a literal dropdown arrow glyph (▾/▼/⌄) in setText().*
+  - `check_qthread_signal_shadow_and_gui_gil(root_dir)` [L760-L818] — *Flag QThread subclasses that shadow QThread.finished with `finished = Signal(...)`,*
+  - `check_function_scope_undefined_names(root_dir)` [L821-L958] — *Use Python's stdlib symtable to detect undefined names inside functions/methods*
+  - `check_assembly_clip_reconcile_parity(root_dir)` [L961-L971] — *Verify persisted AssemblyClip fields stay synced between _register_clip_meta and reconcile_runs_to_clips.*
+  - `check_signal_bool_signature_traps(root_dir, trees)` [L974-L993] — *Catch .triggered.connect(self.m) / .clicked.connect(self.m) bindings passing Qt bool into non-bool first args.*
 
 ### `scripts/sync_embedded_guides.py` (102 lines)
 *Synchronize embedded_guides.py from docs/guides/*.md (English) and docs/guides/es/*.md (Spanish).*
@@ -4752,7 +4767,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (969 lines)
-*Radio & TV Segmenter v3.12.105-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.106-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–968):
   - `render_transcript(self)` [L64-L497]

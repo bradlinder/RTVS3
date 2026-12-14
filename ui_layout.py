@@ -58,6 +58,41 @@ from core_utils import make_dialog_maximizable
 from ui_menus import PersistentMenu, UiMenusMixin
 from ui_dialog_launchers import UiDialogLaunchersMixin
 
+class _LeftWordCountStatusBar(QStatusBar):
+    """QStatusBar that pins the clickable word-count readout on the far left
+    (directly beneath the transcript) while displaying showMessage() text cleanly
+    to its right without hiding or overlapping the readout."""
+
+    def __init__(self, word_count_btn: QPushButton, parent=None):
+        super().__init__(parent)
+        self._wc_btn = word_count_btn
+        self._msg_label = QLabel("", self)
+        self._msg_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self._msg_label.setContentsMargins(6, 0, 4, 0)
+        self._msg_timer = QTimer(self)
+        self._msg_timer.setSingleShot(True)
+        self._msg_timer.timeout.connect(self.clearMessage)
+        self.addPermanentWidget(self._wc_btn, 0)
+        self.addPermanentWidget(self._msg_label, 1)
+
+    def showMessage(self, text: str, timeout: int = 0) -> None:
+        self._msg_timer.stop()
+        msg = str(text or "")
+        self._msg_label.setText(msg)
+        self.messageChanged.emit(msg)
+        if timeout and int(timeout) > 0:
+            self._msg_timer.start(int(timeout))
+
+    def clearMessage(self) -> None:
+        self._msg_timer.stop()
+        if self._msg_label.text():
+            self._msg_label.setText("")
+            self.messageChanged.emit("")
+
+    def currentMessage(self) -> str:
+        return self._msg_label.text()
+
+
 class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
     """Mixin class providing UI construction, menu assembly, and UI event binding."""
     def build_ui(self):
@@ -843,9 +878,7 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
                 lambda: getattr(self, "schedule_word_count_update", lambda _d=80: None)(80)
             )
 
-        # Initialize status bar with quiet, clickable word count readout
-        sb = self.statusBar()
-        sb.showMessage("Ready")
+        # Initialize status bar with quiet, clickable word count readout pinned on the left (under transcript)
         self.word_count_status_btn = QPushButton("", self)
         self.word_count_status_btn.setFlat(True)
         self.word_count_status_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -854,7 +887,9 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
             lambda _chk=False: getattr(self, "open_word_count_dialog", lambda: None)()
         )
         self.word_count_status_btn.setVisible(False)
-        sb.addPermanentWidget(self.word_count_status_btn)
+        sb = _LeftWordCountStatusBar(self.word_count_status_btn, self)
+        self.setStatusBar(sb)
+        sb.showMessage("Ready")
         if hasattr(self, "_style_word_count_status_button"):
             self._style_word_count_status_button()
 

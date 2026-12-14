@@ -16,6 +16,20 @@ from core_utils import make_dialog_maximizable
 from ui_menus import PersistentMenu, UiMenusMixin
 from ui_dialog_launchers import UiDialogLaunchersMixin
 
+class _LeftWordCountStatusBar(QStatusBar):
+
+    def __init__(self, word_count_btn: QPushButton, parent=...):
+        ...
+
+    def showMessage(self, text: str, timeout: int=...) -> None:
+        ...
+
+    def clearMessage(self) -> None:
+        ...
+
+    def currentMessage(self) -> str:
+        ...
+
 class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
 
     def build_ui(self):

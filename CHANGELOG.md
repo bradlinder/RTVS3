@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.12.106-beta
+- **Improved — Left-Aligned Status-Bar Word Count Readout**: Moved the clickable live word count readout to the left side of the bottom status bar (directly beneath the transcript in Standard View and script in Story Builder), with status messages displayed cleanly to its right so the readout stays visible at all times.
+
 ## v3.12.105-beta
 - **Improved — Story Builder Selection-Aware Clip Seam Priority**: When a clip is selected on the Story Builder timeline, dragging its left or right border now prioritizes that clip's own edges across the seam so extending a clip leftward never accidentally trims the preceding clip, with a softer translucent extension preview overlay.
 - **Improved — Media, Waveform & Speaker Detection Performance & Thread Safety**:
