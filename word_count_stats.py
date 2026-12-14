@@ -435,7 +435,10 @@ def compute_story_builder_word_stats(
     summary.muted_duration_sec = round(summary.muted_duration_sec, 2)
     summary.soft_cut_duration_sec = round(summary.soft_cut_duration_sec, 2)
     summary.total_duration_sec = round(
-        summary.audio_duration_sec + summary.narration_duration_sec + summary.silence_duration_sec,
+        summary.audio_duration_sec
+        + summary.narration_duration_sec
+        + summary.silence_duration_sec
+        + summary.muted_duration_sec,
         2,
     )
 

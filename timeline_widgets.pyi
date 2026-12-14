@@ -89,6 +89,9 @@ class TimelineCanvas(QWidget):
     def cancel_sb_reorder_drag(self) -> bool:
         ...
 
+    def cancel_active_drags(self) -> bool:
+        ...
+
     def focusOutEvent(self, event):
         ...
 

@@ -316,6 +316,7 @@ class ProjectStateMixin:
         if before_state == after_state:
             return
         self.undo_stack.push(ProjectStateCommand(self, before_state, after_state, description))
+        self._transcript_edit_baseline = after_state
         if hasattr(self, "_notify_floating_dialogs"):
             self._notify_floating_dialogs()
 

@@ -416,7 +416,7 @@ class ModelCleanupDialog(QDialog):
         worker = getattr(self, "_remove_worker", None)
         if worker is not None:
             try:
-                worker.finished.disconnect()
+                worker.finished.disconnect(self._on_remove_finished)
             except Exception:
                 pass
         thread = getattr(self, "_remove_thread", None)

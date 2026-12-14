@@ -1,5 +1,44 @@
 # Changelog
 
+## v3.12.105-beta
+- **Improved — Story Builder Selection-Aware Clip Seam Priority**: When a clip is selected on the Story Builder timeline, dragging its left or right border now prioritizes that clip's own edges across the seam so extending a clip leftward never accidentally trims the preceding clip, with a softer translucent extension preview overlay.
+- **Improved — Media, Waveform & Speaker Detection Performance & Thread Safety**:
+  - Added odd-byte alignment carryover and clean pipe/thread teardown on cancellation in waveform generation so partial pipe reads never abort waveform rendering.
+  - Cached compliant loudness-probe results so media that does not need normalization is not repeatedly re-probed during load, waveform refresh, and speaker detection.
+  - Replaced the quadratic transcript-to-window embedding assignment loop after speaker detection with a linear sorted-window sweep for much faster completion on multi-hour episodes, added a re-entrancy guard against accidental double-clicks when starting speaker detection, and synchronized worker JSON progress output under a thread lock.
+  - Updated automatic story detection to use the bundled FFmpeg binary and honor cancellation, and prevented stale thumbnail workers from painting onto document-only sessions.
+- **Fixed — Cache Protection, Model Cleanup, Glossary, Backup & Plugin Dialog Teardown**:
+  - Protected actively open video project thumbnail caches during **Clear Temporary Cache...** and included legacy top-level waveform peak cache files in cleanup.
+  - Fixed closing **Manage AI Models** during model removal so background cleanup threads exit promptly without freezing or leaking.
+  - Fixed **Backup & Restore** to update the in-memory glossary immediately on restore; fixed **Custom Vocabulary / Glossary** new-row editing under active sorting, atomic export writes, and case-sensitive import deduplication.
+  - Ensured **Plugins Manager** and **Browse GitHub Plugins** disconnect completion signals when closed mid-operation, synchronized the **View** menu when loading Story Builder projects, and fixed voice-profile speaker label lookup.
+
+## v3.12.104-beta
+- **Improved — Story Builder Editing, Waveform Reordering & Performance**:
+  - Reordering clips via drag-and-drop or `Alt+Up`/`Alt+Down` now immediately reorders the displayed waveform peaks without waiting for re-rendering.
+  - Fixed Story Builder clip-edge extension waveform previews so ghost extension peaks and adjacent-clip clamps display reliably.
+  - Fixed `Alt+W` (**Correct Word(s)...**) so it only triggers when the script editor is focused (not while typing in title, search, or speaker fields) and automatically shifts subsequent formatting highlights and producer comment positions when replacement text changes length.
+  - Fixed manual paragraph breaks (`Enter`) on inline pause badges and continuation clips, prevented duplicate producer comments when splitting audio clips, and resolved `Esc` shortcut ambiguity in Story Builder.
+  - Reduced UI lag on long transcripts by caching display settings during script repaints, debouncing live waveform-to-text selection mirroring during drags, and debouncing speaker-label edits.
+  - Included muted clip time slots in Story Builder's total broadcast runtime under **Word Count & Timing...** so it matches the timeline duration.
+- **Improved — Core UI Menus, Shortcuts & Timeline Reliability**:
+  - Fixed menu actions (**Preferences**, **Export Project Archive**, **Auto-Detect Stories**, **Regenerate Video Thumbnails**, and **User Guide**) so Qt's internal menu toggle state is never passed as a dialog argument.
+  - Updated timeline focus-loss, hide, and `Esc` handling to cancel any active edge-trim, range-selection, fade, or pan drag cleanly, and throttled Story Builder edge-trim dragging to 60 FPS.
+  - Updated Standard View Edit Mode typing to refresh the live status-bar word count, allowed `Shift++` zoom-in when the timeline is unfocused, preserved inline text `Ctrl+Z`/`Ctrl+Y` inside story title/time fields before falling through to project undo, and clamped story selection indices after undoing/redoing story edits.
+- **Fixed — Export Dialog, Story Slicing, DOCX & Subtitle Hygiene**:
+  - Ensured embedded export plugin tabs stay open until the Export dialog finishes reading export settings.
+  - Clipped exported story transcripts and subtitles strictly to each story's start/end boundaries so out-of-range words no longer leak into individual story exports.
+  - Prevented orphaned comments and stripped illegal XML control characters in `.docx` exports, and collapsed blank lines / escaped `-->` in `.srt`/`.vtt` subtitles.
+
+## v3.12.103-beta
+- **Fixed — Story Builder Mute & Fade Preservation During Script Editing**: Editing text in the Story Builder script editor no longer unmutes muted clips or clears per-clip fade-in/fade-out durations and curves.
+- **Fixed — Muted Clips in Story Builder Exports**: Muted Story Builder clips now export as muted items in REAPER timelines and are excluded from audible EDL/FCPXML tracks and printable DOCX/PDF/plain-text broadcast scripts.
+- **Fixed — Voice Profile Matching Crash**: Fixed an error that interrupted voice profile matching when *"add matched audio sample(s)"* was checked.
+- **Fixed — Transcript & Story Undo Consistency**: Undoing a transcript text edit in Standard View no longer reverts story segment edits made in between.
+- **Fixed — Project Loading, Pipeline Restart & Window Close Safeguards**: Validating a project file before opening no longer alters the currently open transcript if loading fails or is cancelled; malformed speaker override keys no longer interrupt loading; restarting transcription cleanly resets transcript state; and cancelling a window close while background tasks are stopping no longer leaves auto-save or single-instance window handoff disabled.
+- **Fixed — WordPress Redirect Security & Embedded Dialog Cleanup**: Routed WordPress connection tests, category/author lookups, canonical URL discovery, and raw media uploads through safe redirect handling that prevents cross-domain credential leakage and POST-to-GET downgrades; ensured Story Metadata and Preferences dialogs cleanly shut down embedded WordPress background workers when closed.
+- **Fixed — Frozen Installer Packaging Parity**: Added missing network and lazily loaded dialog modules (`Word Count & Timing`, `Story Metadata`, `Clear / Purge Project Data`) to the frozen installer packaging list.
+
 ## v3.12.102-beta
 - **Added — Story Builder Direct Timeline Clip Drag-to-Reorder with Live Ghost & Transcript Preview**: Drag any clip's top label strip on the Story Builder waveform timeline (or hold `Alt` and drag anywhere on the clip) to reorder clips directly in the story sequence. While dragging, a semi-transparent ghost copy of the clip's waveform follows your cursor, a blue vertical insertion indicator snaps to the target drop point (with gentle edge auto-scroll when zoomed in), and the transcript panel mirrors the pending move with a dimmed source clip and horizontal insertion bar. Pressing `Esc` or switching focus cancels cleanly, edge-trim handles automatically adapt on narrow clips, and releasing commits the move in a single undoable step.
 - **Fixed — "Edit Full Transcript in Story Builder" Launch Progress Indicator**: The progress bar and busy status message in the parent window now stay active until the new Story Builder window has actually loaded the transcript (with a 15-second safety timeout), rather than stopping early after a fixed 1.2-second timer.

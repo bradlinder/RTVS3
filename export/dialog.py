@@ -1800,8 +1800,8 @@ class UnifiedExportDialog(QDialog):
 
     def done(self, r: int):
         self._persist_plugin_draft_states()
-        self._cleanup_embedded_plugin_tabs()
         super().done(r)
+        self._cleanup_embedded_plugin_tabs()
 
     def closeEvent(self, event):
         """Persist draft edits and propagate close to embedded plugin tabs so workers/temp files clean up."""

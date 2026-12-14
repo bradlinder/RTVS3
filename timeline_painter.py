@@ -597,8 +597,8 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
                     elif is_ext:
                         zw = max(2, abs(x_target - x_edge))
                         zx = x_edge if e_side == "end" else max(0, x_edge - zw)
-                        painter.fillRect(zx, y0, zw, h_body, QColor(24, 26, 32, 220))
-                        painter.fillRect(zx, y0, zw, h_body, QColor(80, 184, 122, 58))
+                        painter.fillRect(zx, y0, zw, h_body, QColor(24, 26, 32, 145))
+                        painter.fillRect(zx, y0, zw, h_body, QColor(80, 184, 122, 68))
                         peaks = getattr(canvas, "_sb_preview_peaks", []) or []
                         span = float(getattr(canvas, "_sb_preview_span_sec", 0.0) or 0.0)
                         if peaks and span > 0.0:

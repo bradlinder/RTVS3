@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter v3.12.102-beta — transcript story responsibilities.
+"""Radio & TV Segmenter v3.12.105-beta — transcript story responsibilities.
 
 Methods intentionally retain the MainWindow-facing API so behavior remains
 maintaining the established MainWindow-facing API while responsibilities are isolated.
@@ -753,13 +753,24 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
             if getattr(self, "_pending_transcript_edit_before", None) is None:
                 baseline = getattr(self, "_transcript_edit_baseline", None)
                 if baseline is not None:
-                    self._pending_transcript_edit_before = baseline
+                    # Sync stories from live state so undoing a transcript edit never reverts intervening story edits
+                    synced_baseline = dict(baseline)
+                    if hasattr(self, "_capture_project_state"):
+                        try:
+                            live_state = self._capture_project_state()
+                            if isinstance(live_state, dict) and "stories" in live_state:
+                                synced_baseline["stories"] = live_state["stories"]
+                        except Exception:
+                            pass
+                    self._pending_transcript_edit_before = synced_baseline
 
             timer = getattr(self, "_transcript_undo_timer", None)
             if timer is not None:
                 timer.start()
 
             self.mark_project_dirty()
+            if hasattr(self, "schedule_word_count_update"):
+                self.schedule_word_count_update()
 
     def transcript_clicked(self, url):
         text = url.toString()
@@ -854,6 +865,8 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
                             s.pop("comment_end_time", None)
 
             self.mark_project_dirty()
+            if hasattr(self, "schedule_word_count_update"):
+                self.schedule_word_count_update()
             if hasattr(self, "transcript_view"):
                 self.transcript_view.update_extra_selections()
             if hasattr(self, "comments_panel"):
@@ -924,6 +937,8 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
             seg.pop("comment_start_time", None)
             seg.pop("comment_end_time", None)
             self.mark_project_dirty()
+            if hasattr(self, "schedule_word_count_update"):
+                self.schedule_word_count_update()
             if hasattr(self, "transcript_view"):
                 self.transcript_view.update_extra_selections()
             if hasattr(self, "comments_panel"):

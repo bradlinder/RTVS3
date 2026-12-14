@@ -339,11 +339,13 @@ class ProjectExportMixin(
                     "Processing Still Running",
                     "A local processing task is still shutting down. The application was not closed to prevent data loss or a thread crash.\n\nPlease wait a few seconds and try closing again."
                 )
+                self._is_closing = False
                 event.ignore()
                 return
         except Exception as exc:
             if hasattr(self, "log_activity"):
                 self.log_activity(f"[WARNING] Processing cleanup failed: {exc}", mark_dirty=False)
+            self._is_closing = False
             event.ignore()
             return
 
@@ -366,6 +368,7 @@ class ProjectExportMixin(
                     "Waveform Still Running",
                     "The waveform worker is still shutting down. The application was not closed to prevent a thread crash.\n\nPlease wait a few seconds and try closing again."
                 )
+                self._is_closing = False
                 event.ignore()
                 return
         except Exception as exc:
@@ -411,6 +414,7 @@ class ProjectExportMixin(
                     )
                 except Exception:
                     pass
+                self._is_closing = False
                 event.ignore()
                 return
         except Exception:

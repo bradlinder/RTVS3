@@ -185,9 +185,12 @@ class StoryAutoDetectWorker(QObject):
             except Exception:
                 # Fallback to FFmpeg decode if soundfile cannot read container/codec
                 try:
+                    if self.isInterruptionRequested():
+                        return
                     import subprocess
                     import numpy as np
-                    ffmpeg_bin = shutil.which("ffmpeg") or "ffmpeg"
+                    from core_utils import ffmpeg_path
+                    ffmpeg_bin = ffmpeg_path() or shutil.which("ffmpeg") or "ffmpeg"
                     cmd = [
                         ffmpeg_bin, "-y", "-v", "error",
                         "-i", str(self.audio_file),
@@ -197,9 +200,13 @@ class StoryAutoDetectWorker(QObject):
                     ]
                     flags = subprocess.CREATE_NO_WINDOW if sys.platform == 'win32' else 0
                     p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=flags)
+                    if self.isInterruptionRequested():
+                        return
                     if p.returncode == 0 and len(p.stdout) > 0:
-                        audio_data = np.frombuffer(p.stdout, dtype=np.float32)
-                        sample_rate = 16000
+                        usable_len = (len(p.stdout) // 4) * 4
+                        if usable_len > 0:
+                            audio_data = np.frombuffer(p.stdout[:usable_len], dtype=np.float32)
+                            sample_rate = 16000
                 except Exception:
                     pass
 
@@ -813,13 +820,31 @@ class WaveformWorker(QObject):
             last_progress_count = 0
             expected_total_peaks = int(duration * effective_pps) if (duration and duration > 0) else 0
 
-            while True:
-                if self._cancel_event.is_set():
+            leftover_byte = b""
+
+            def _cleanup_cancelled_process():
+                try:
+                    process.kill()
+                except Exception:
+                    pass
+                try:
+                    process.wait(timeout=2)
+                except Exception:
+                    pass
+                for stream in (process.stdout, process.stderr):
                     try:
-                        process.kill()
+                        if stream is not None:
+                            stream.close()
                     except Exception:
                         pass
-                    process.wait()
+                try:
+                    stderr_thread.join(timeout=1.0)
+                except Exception:
+                    pass
+
+            while True:
+                if self._cancel_event.is_set():
+                    _cleanup_cancelled_process()
                     self.finished.emit([], True)
                     return
 
@@ -828,13 +853,18 @@ class WaveformWorker(QObject):
                     break
 
                 if self._cancel_event.is_set():
-                    try:
-                        process.kill()
-                    except Exception:
-                        pass
-                    process.wait()
+                    _cleanup_cancelled_process()
                     self.finished.emit([], True)
                     return
+
+                if leftover_byte:
+                    raw = leftover_byte + raw
+                    leftover_byte = b""
+                if len(raw) & 1:
+                    leftover_byte = raw[-1:]
+                    raw = raw[:-1]
+                if not raw:
+                    continue
 
                 if HAVE_NUMPY and np is not None:
                     chunk = np.frombuffer(raw, dtype=np.int16)

@@ -285,11 +285,15 @@ class PlaybackControllerMixin:
                     getattr(self, "title_input", None),
                 )
                 if focused_widget in story_inputs and focused_widget is not None:
-                    if hasattr(focused_widget, "isModified") and focused_widget.isModified():
-                        self.update_selected_story()
                     is_redo = bool(
                         key == Qt.Key.Key_Y or (event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
                     )
+                    if is_redo and hasattr(focused_widget, "isRedoAvailable") and focused_widget.isRedoAvailable():
+                        return super().eventFilter(watched, event)
+                    if (not is_redo) and hasattr(focused_widget, "isUndoAvailable") and focused_widget.isUndoAvailable():
+                        return super().eventFilter(watched, event)
+                    if hasattr(focused_widget, "isModified") and focused_widget.isModified():
+                        self.update_selected_story()
                     if is_redo:
                         if hasattr(self, "undo_stack") and self.undo_stack.canRedo():
                             self.undo_stack.redo()
@@ -440,6 +444,11 @@ class PlaybackControllerMixin:
         mods_val &= ~Qt.KeyboardModifier.KeypadModifier.value
 
         seq_clean = seq_str.strip().lower()
+        only_shift = bool(
+            mods_val == (Qt.KeyboardModifier.ShiftModifier.value if hasattr(Qt.KeyboardModifier.ShiftModifier, "value") else int(Qt.KeyboardModifier.ShiftModifier))
+        )
+        if (not mods or only_shift) and seq_clean in ("+", "plus", "=") and key in (Qt.Key.Key_Plus, Qt.Key.Key_Equal):
+            return True
         if not mods:
             if seq_clean in ("space", "") and key == Qt.Key.Key_Space:
                 return True

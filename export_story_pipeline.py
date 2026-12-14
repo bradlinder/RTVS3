@@ -148,7 +148,33 @@ class ExportStoryPipelineMixin:
 
             story_slug = safe_filename(story.title) if getattr(story, "title", None) else f"Story_{idx + 1:02d}"
             story_base = f"{doc_base}_{idx + 1:02d}_{story_slug}" if getattr(story, "title", None) else f"{doc_base}_{idx + 1:02d}"
-            segments = self.transcript_for_range(story.start, story.end)
+            raw_segments = self.transcript_for_range(story.start, story.end)
+            st_lo = float(getattr(story, "start", 0.0) or 0.0)
+            st_hi = float(getattr(story, "end", 0.0) or 0.0)
+            segments = []
+            for seg in raw_segments or []:
+                if not isinstance(seg, dict):
+                    continue
+                seg_words = seg.get("words")
+                if isinstance(seg_words, list) and seg_words and st_hi > st_lo:
+                    clipped_words = []
+                    for w in seg_words:
+                        if not isinstance(w, dict):
+                            continue
+                        ws = float(w.get("start", seg.get("start", st_lo)) or 0.0)
+                        we = float(w.get("end", ws) or ws)
+                        if we > st_lo and ws < st_hi:
+                            clipped_words.append(w)
+                    if not clipped_words:
+                        continue
+                    seg_copy = dict(seg)
+                    seg_copy["words"] = clipped_words
+                    seg_copy["text"] = " ".join(str(w.get("word") or w.get("text") or "").strip() for w in clipped_words if str(w.get("word") or w.get("text") or "").strip())
+                    seg_copy["start"] = max(st_lo, float(clipped_words[0].get("start", st_lo) or st_lo))
+                    seg_copy["end"] = min(st_hi, float(clipped_words[-1].get("end", st_hi) or st_hi))
+                    segments.append(seg_copy)
+                else:
+                    segments.append(seg)
 
             for lang_code, suffix in languages_to_export:
                 file_base = f"{story_base}{suffix}"

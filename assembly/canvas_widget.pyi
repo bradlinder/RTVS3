@@ -150,6 +150,9 @@ class StoryBuilderWorkspace(QWidget):
     def _on_ctx_speaker_changed(self, text: str) -> None:
         ...
 
+    def _flush_ctx_speaker_change(self) -> None:
+        ...
+
     def _on_ctx_padding_changed(self, _val: float) -> None:
         ...
 
@@ -354,6 +357,9 @@ class StoryBuilderWorkspace(QWidget):
     def _on_waveform_selection_changed(self, sel_s, sel_e) -> None:
         ...
 
+    def _flush_waveform_mirror_selection(self) -> None:
+        ...
+
     def _on_timeline_story_clicked(self, story_idx: int) -> None:
         ...
 
@@ -495,7 +501,7 @@ class StoryBuilderWorkspace(QWidget):
     def _open_story_builder_preferences(self) -> None:
         ...
 
-    def _apply_optimistic_timeline_update(self, new_clips: List[AssemblyClip], *, removed_range: Optional[tuple]=..., zeroed_range: Optional[tuple]=..., inserted_silence: Optional[tuple]=..., edge_edit: Optional[tuple]=..., zero_extend: bool=...) -> None:
+    def _apply_optimistic_timeline_update(self, new_clips: List[AssemblyClip], *, removed_range: Optional[tuple]=..., zeroed_range: Optional[tuple]=..., inserted_silence: Optional[tuple]=..., edge_edit: Optional[tuple]=..., zero_extend: bool=..., reordered: bool=...) -> None:
         ...
 
     def _on_cut_selection_btn_clicked(self) -> None:

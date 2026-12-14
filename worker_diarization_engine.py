@@ -58,13 +58,19 @@ def set_emit_callback(fn: Callable[..., None]):
     _EMIT_FN = fn
 
 
+_EMIT_LOCK = threading.Lock()
+
+
 def _emit(message_type: str, **payload):
     if _EMIT_FN is not None:
-        _EMIT_FN(message_type, **payload)
+        with _EMIT_LOCK:
+            _EMIT_FN(message_type, **payload)
     else:
         message = {"type": message_type, **payload}
-        sys.stdout.buffer.write((json.dumps(message, ensure_ascii=False) + "\n").encode("utf-8"))
-        sys.stdout.buffer.flush()
+        encoded = (json.dumps(message, ensure_ascii=False) + "\n").encode("utf-8")
+        with _EMIT_LOCK:
+            sys.stdout.buffer.write(encoded)
+            sys.stdout.buffer.flush()
 
 
 def _safe_tensor_from_numpy(arr):

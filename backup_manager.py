@@ -24,7 +24,7 @@ except ImportError:
         from prs_shared import INTERNAL_APP_ID, make_dialog_maximizable, PROJECT_VERSION
     except Exception:
         INTERNAL_APP_ID = "RadioTVStorySegmenter"
-        PROJECT_VERSION = "3.12.102-beta"
+        PROJECT_VERSION = "3.12.105-beta"
         def make_dialog_maximizable(dlg): pass
 
 logger = logging.getLogger(__name__)
@@ -327,6 +327,10 @@ def apply_backup_payload(
         except Exception:
             pass
         if main_window is not None:
+            try:
+                main_window.glossary = [dict(e) for e in glossary if isinstance(e, dict)]
+            except Exception:
+                pass
             if hasattr(main_window, "apply_glossary_to_whisper_context"):
                 try:
                     main_window.apply_glossary_to_whisper_context()

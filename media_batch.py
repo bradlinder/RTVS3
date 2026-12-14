@@ -294,7 +294,9 @@ class MediaBatchMixin:
             self.log_activity(f"[MEDIA] Loaded {len(items)} cached video thumbnails ({eff_density}).", mark_dirty=False)
 
     def _video_thumbnails_finished(self, items, req_key=None):
-        if req_key is not None and self.audio_file:
+        if req_key is not None:
+            if not self.audio_file:
+                return
             try:
                 cur_media = str(Path(self.audio_file).resolve())
             except Exception:

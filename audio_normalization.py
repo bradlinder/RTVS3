@@ -461,6 +461,25 @@ def get_effective_audio_for_processing(
     if not enabled:
         return path_obj
 
+    # Fast-path cache for already-probed compliant media so repeated calls never re-run FFmpeg
+    cache_key = None
+    try:
+        st = path_obj.stat()
+        cache_key = (
+            str(path_obj),
+            int(st.st_size),
+            int(getattr(st, "st_mtime_ns", int(st.st_mtime * 1e9))),
+            round(float(target_lufs), 2),
+            round(float(quiet_threshold_lufs), 2),
+            round(float(quiet_threshold_dbfs), 2),
+        )
+    except OSError:
+        cache_key = None
+
+    compliant_cache = globals().setdefault("_LOUDNESS_COMPLIANT_CACHE", {})
+    if cache_key is not None and cache_key in compliant_cache:
+        return path_obj
+
     report = probe_media_loudness(
         path_obj,
         target_lufs=target_lufs,
@@ -477,6 +496,11 @@ def get_effective_audio_for_processing(
         quiet_threshold_dbfs=quiet_threshold_dbfs,
         cache_dir_override=cache_dir_override,
     )
+
+    if cache_key is not None and sidecar == path_obj:
+        if len(compliant_cache) >= 128:
+            compliant_cache.clear()
+        compliant_cache[cache_key] = True
 
     if project_metadata is not None and isinstance(project_metadata, dict):
         norm_info = project_metadata.setdefault("audio_normalization", {})

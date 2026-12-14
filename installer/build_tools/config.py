@@ -15,7 +15,7 @@ UV_URLS = {
 }
 
 # Only the PySide6 submodules this app actually imports
-PYSIDE6_USED_SUBMODULES = ["QtCore", "QtGui", "QtWidgets", "QtMultimedia", "QtMultimediaWidgets"]
+PYSIDE6_USED_SUBMODULES = ["QtCore", "QtGui", "QtWidgets", "QtMultimedia", "QtMultimediaWidgets", "QtNetwork"]
 PYSIDE6_EXCLUDES = [
     "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.QtWebEngineQuick",
     "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtQuick3D", "PySide6.QtQuickWidgets",
@@ -140,6 +140,10 @@ HIDDEN_IMPORTS = [
     "id3_editor",
     "speaker_name_cleanup_dialog",
     "speaker_profiles_dialog",
+    "story_metadata_dialog",
+    "project_data_purge_dialog",
+    "word_count_stats",
+    "word_count_dialog",
     "user_guide_dialog",
     "embedded_guides",
     "reaper_launcher",

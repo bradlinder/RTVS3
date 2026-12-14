@@ -376,14 +376,28 @@ class WordPressClient:
             self._discover_canonical_base()
 
     def _discover_canonical_base(self) -> None:
-        """Pre-detect canonical site URL and REST base to prevent redirect failures."""
+        """Pre-detect canonical site URL and REST base to prevent redirect failures without leaking credentials."""
         if os.environ.get("RTVS_TEST_MODE") or "example.com" in self.site_url.lower():
             return
         import requests
+        import urllib.parse
         try:
-            resp = requests.get(f"{self.site_url}/wp-json/wp/v2/", auth=self._get_auth(), timeout=5, allow_redirects=True)
-            if resp.status_code == 200 and resp.url:
-                base = resp.url.rstrip("/")
+            current_url = f"{self.site_url}/wp-json/wp/v2/"
+            current_auth = self._get_auth()
+            resp = None
+            for _ in range(5):
+                resp = requests.get(current_url, auth=current_auth, timeout=5, allow_redirects=False)
+                if resp.status_code in (301, 302, 303, 307, 308) and "Location" in resp.headers:
+                    next_url = resp.headers["Location"]
+                    if not next_url.startswith(("http://", "https://")):
+                        next_url = urllib.parse.urljoin(current_url, next_url)
+                    if not self._is_safe_redirect(current_url, next_url):
+                        current_auth = None
+                    current_url = next_url
+                    continue
+                break
+            if resp is not None and resp.status_code == 200 and current_url:
+                base = current_url.rstrip("/")
                 if base.endswith("/wp-json/wp/v2"):
                     self.api_base = base
                     self.site_url = base[:-14].rstrip("/")
@@ -506,7 +520,7 @@ class WordPressClient:
         last_text = ""
         for url in endpoints:
             try:
-                resp = requests.get(url, auth=self._get_auth(), timeout=12)
+                resp = self._get_request(url, timeout=12)
                 if resp.status_code == 200:
                     user_data = resp.json()
                     name = user_data.get("name", self.username)
@@ -531,7 +545,7 @@ class WordPressClient:
         params = {"per_page": 100, "_fields": "id,name,slug,parent"}
         for url in endpoints:
             try:
-                resp = requests.get(url, auth=self._get_auth(), params=params, timeout=15)
+                resp = self._get_request(url, params=params, timeout=15)
                 if resp.status_code == 200:
                     return resp.json()
             except Exception:
@@ -577,9 +591,8 @@ class WordPressClient:
         # PublishPress Authors is the authoritative source.
         try:
             for page in range(1, 11):
-                resp = requests.get(
+                resp = self._get_request(
                     f"{self.site_url}/wp-json/publishpress-authors/v1/authors",
-                    auth=self._get_auth(),
                     params={"per_page": 100, "page": page}, timeout=15,
                 )
                 if resp.status_code != 200:
@@ -601,8 +614,8 @@ class WordPressClient:
         if not authors:
             for taxonomy in ("author", "ppma_author"):
                 try:
-                    resp = requests.get(
-                        f"{self.api_base}/{taxonomy}", auth=self._get_auth(),
+                    resp = self._get_request(
+                        f"{self.api_base}/{taxonomy}",
                         params={"per_page": 100}, timeout=15,
                     )
                     if resp.status_code == 200:
@@ -619,8 +632,8 @@ class WordPressClient:
         # Final fallback for standard sites without PublishPress Authors.
         if not authors:
             try:
-                resp = requests.get(
-                    f"{self.api_base}/users", auth=self._get_auth(),
+                resp = self._get_request(
+                    f"{self.api_base}/users",
                     params={"per_page": 100, "_fields": "id,name,slug"}, timeout=15,
                 )
                 if resp.status_code == 200:
@@ -679,26 +692,42 @@ class WordPressClient:
             except Exception as exc:
                 errors.append(f"multipart {url} exception: {exc}")
 
-            # Raw upload fallback
+            # Raw upload fallback (manual redirect handling preserves POST body & strips cross-domain auth)
             try:
+                import urllib.parse
                 headers = {
                     "Content-Disposition": f'attachment; filename="{upload_filename}"',
                     "Content-Type": mime_type,
                     "Content-Length": str(path.stat().st_size),
                     "Accept": "application/json",
                 }
-                with open(path, "rb") as f:
-                    resp = requests.post(
-                        url,
-                        auth=self._get_auth(),
-                        data=f,
-                        headers=headers,
-                        timeout=180,
-                    )
-                if resp.status_code in (200, 201):
+                raw_url = url
+                raw_auth = self._get_auth()
+                resp = None
+                for _ in range(5):
+                    with open(path, "rb") as f:
+                        resp = requests.post(
+                            raw_url,
+                            auth=raw_auth,
+                            data=f,
+                            headers=headers,
+                            timeout=180,
+                            allow_redirects=False,
+                        )
+                    if resp.status_code in (301, 302, 303, 307, 308) and "Location" in resp.headers:
+                        next_url = resp.headers["Location"]
+                        if not next_url.startswith(("http://", "https://")):
+                            next_url = urllib.parse.urljoin(raw_url, next_url)
+                        if not self._is_safe_redirect(raw_url, next_url):
+                            raw_auth = None
+                        raw_url = next_url
+                        continue
+                    break
+                if resp is not None and resp.status_code in (200, 201):
                     uploaded_item = resp.json()
                     break
-                errors.append(f"raw {url} HTTP {resp.status_code}: {resp.text[:300]}")
+                if resp is not None:
+                    errors.append(f"raw {raw_url} HTTP {resp.status_code}: {resp.text[:300]}")
             except Exception as exc:
                 errors.append(f"raw {url} exception: {exc}")
 

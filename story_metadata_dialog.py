@@ -308,9 +308,29 @@ class StoryMetadataDialog(QDialog):
         if event.type() == QEvent.Type.WindowActivate:
             self.refresh_from_main_window()
 
+    def _cleanup_tab_widget(self) -> None:
+        tw = getattr(self, "tab_widget", None)
+        if tw is None:
+            return
+        if hasattr(tw, "cleanup") and callable(tw.cleanup):
+            tw.cleanup()
+        if hasattr(tw, "close"):
+            tw.close()
+
     def done(self, r: int):
         try:
             self.save_all_to_project()
         except Exception:
             pass
+        try:
+            self._cleanup_tab_widget()
+        except Exception:
+            pass
         super().done(r)
+
+    def closeEvent(self, event):
+        try:
+            self._cleanup_tab_widget()
+        except Exception:
+            pass
+        super().closeEvent(event)

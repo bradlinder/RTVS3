@@ -257,9 +257,9 @@ class ManageVoiceProfilesDialog(QDialog):
 
         for idx, s in enumerate(segs):
             raw_spk = None
-            if hasattr(self.main_win, "get_effective_speaker_for_segment"):
+            if hasattr(self.main_win, "get_effective_speaker_name"):
                 try:
-                    raw_spk = self.main_win.get_effective_speaker_for_segment(idx)
+                    raw_spk = self.main_win.get_effective_speaker_name(idx, s)
                 except Exception:
                     raw_spk = None
             if not raw_spk:
@@ -389,7 +389,7 @@ class ManageVoiceProfilesDialog(QDialog):
                         name=prof.name,
                         vector=blended,
                         sample_count=prof.sample_count + len(new_embs),
-                        profile_id=prof.profile_id,
+                        profile_id=prof.id,
                     )
                     self._populate_table()
 

@@ -456,20 +456,27 @@ class StoryScriptDocumentEdit(QTextEdit):
 
     def _resolve_display_flags(self) -> Tuple[bool, bool, bool, bool]:
         """Resolve Standard View transcript display flags (timestamps, millis, speaker labels, colorize)."""
-        show_ts = True
-        show_ms = False
-        show_spk = True
-        colorize_spk = True
-        try:
-            from prs_shared import INTERNAL_APP_ID
+        import time as _t_df
+        now_m = _t_df.monotonic()
+        cached_qs = getattr(self, "_cached_qsettings_display_flags", None)
+        if cached_qs is not None and (now_m - cached_qs[0]) < 1.0:
+            show_ts, show_ms, show_spk, colorize_spk = cached_qs[1]
+        else:
+            show_ts = True
+            show_ms = False
+            show_spk = True
+            colorize_spk = True
+            try:
+                from prs_shared import INTERNAL_APP_ID
 
-            s = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
-            show_ts = str(s.value("show_timestamps", "true")).lower() in {"1", "true", "yes"}
-            show_ms = str(s.value("show_milliseconds", "false")).lower() in {"1", "true", "yes"}
-            show_spk = str(s.value("show_speaker_labels", "true")).lower() in {"1", "true", "yes"}
-            colorize_spk = str(s.value("colorize_speaker_labels", "true")).lower() in {"1", "true", "yes"}
-        except Exception:
-            pass
+                s = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
+                show_ts = str(s.value("show_timestamps", "true")).lower() in {"1", "true", "yes"}
+                show_ms = str(s.value("show_milliseconds", "false")).lower() in {"1", "true", "yes"}
+                show_spk = str(s.value("show_speaker_labels", "true")).lower() in {"1", "true", "yes"}
+                colorize_spk = str(s.value("colorize_speaker_labels", "true")).lower() in {"1", "true", "yes"}
+            except Exception:
+                pass
+            self._cached_qsettings_display_flags = (now_m, (show_ts, show_ms, show_spk, colorize_spk))
 
         win = None
         if hasattr(self, "window"):
@@ -1551,6 +1558,10 @@ class StoryScriptDocumentEdit(QTextEdit):
             "track_role": clip.track_role,
             "pad_in": clip.pad_in,
             "pad_out": clip.pad_out,
+            "fade_in": float(getattr(clip, "fade_in", 0.0) or 0.0),
+            "fade_out": float(getattr(clip, "fade_out", 0.0) or 0.0),
+            "fade_curve": str(getattr(clip, "fade_curve", "linear") or "linear"),
+            "is_muted": bool(getattr(clip, "is_muted", False)),
             "orig_word_count": len(words),
             "orig_start": clip.start,
             "orig_end": clip.end,
@@ -2023,13 +2034,28 @@ class StoryScriptDocumentEdit(QTextEdit):
         if cur.hasSelection() or not self._is_cursor_inside_audio(cur):
             return False
         pos = cur.position()
+        blk_end = cur.block().position() + cur.block().length() - 1
         next_cf = self._char_format_at(pos)
-        if next_cf is None or not bool(next_cf.property(PROP_IS_AUDIO)):
-            # Step past a single space between words so the break attaches to the next spoken word
-            if self._char_format_at(pos + 1) is not None and bool(self._char_format_at(pos + 1).property(PROP_IS_AUDIO)):
-                pos += 1
-                next_cf = self._char_format_at(pos)
-        if next_cf is None or not bool(next_cf.property(PROP_IS_AUDIO)) or bool(next_cf.property(PROP_IS_SOFT_CUT)):
+        # Step past spaces and inline pause badges so the break attaches to the next spoken word
+        probe = pos
+        while probe < blk_end:
+            cf_p = self._char_format_at(probe)
+            if (
+                cf_p is not None
+                and bool(cf_p.property(PROP_IS_AUDIO))
+                and not bool(cf_p.property(PROP_IS_PAUSE_BADGE))
+                and not bool(cf_p.property(PROP_IS_SOFT_CUT))
+            ):
+                pos = probe
+                next_cf = cf_p
+                break
+            probe += 1
+        if (
+            next_cf is None
+            or not bool(next_cf.property(PROP_IS_AUDIO))
+            or bool(next_cf.property(PROP_IS_PAUSE_BADGE))
+            or bool(next_cf.property(PROP_IS_SOFT_CUT))
+        ):
             return False
 
         target_cid = str(next_cf.property(PROP_CLIP_ID) or "")
@@ -2047,6 +2073,15 @@ class StoryScriptDocumentEdit(QTextEdit):
                     words[target_widx]["manual_paragraph_break"] = True
                     d = cl.to_dict()
                     d["words"] = words
+                    new_clips.append(AssemblyClip.from_dict(d))
+                    changed = True
+                    continue
+                if target_widx == 0 and bool(getattr(cl, "inline_continuation", False)):
+                    d = cl.to_dict()
+                    d["inline_continuation"] = False
+                    if words:
+                        words[0]["manual_paragraph_break"] = True
+                        d["words"] = words
                     new_clips.append(AssemblyClip.from_dict(d))
                     changed = True
                     continue

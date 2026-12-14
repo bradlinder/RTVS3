@@ -1834,12 +1834,17 @@ class DiagnosticAuditCoverageTestsMixin:
             assert _tc102._sb_reorder_drag is None and _hover_ev102[-1] == (-1, -1)
 
             # Proportional narrow-clip trim threshold: 16px clip center (x=8) is NOT swallowed by edge trim
+            _tc102.selected_story_indices = []
             _tc102.stories = [
                 _Story77(start=0.0, end=1.6, title="Narrow"),
                 _Story77(start=1.6, end=30.0, title="Wide"),
             ]
             assert _tc102._sb_find_clip_edge(8.0, 300) is None, "Narrow clip center should remain draggable"
             assert _tc102._sb_find_clip_edge(1.0, 300) == (0, "start")
+            # Selection-aware seam priority: with Clip 1 selected, 2px left of seam (x=14) grabs Clip 1 'start', not Clip 0 'end'
+            _tc102.selected_story_indices = [1]
+            assert _tc102._sb_find_clip_edge(14.0, 300) == (1, "start"), "Selected clip left border must win over preceding clip end"
+            _tc102.selected_story_indices = []
 
             # Zoomed-timeline edge auto-scroll tick shifts scroll_offset
             _tc102.zoom_level = 3.0
@@ -1884,6 +1889,131 @@ class DiagnosticAuditCoverageTestsMixin:
                 assert _FakeHandoffHost102().load_story_builder_handoff(str(_hp102)) is True
                 assert _existed_during_load102 == [True], "Handoff file should stay present until set_project() finishes"
                 assert not _hp102.exists(), "Handoff file must be unlinked after load_story_builder_handoff()"
+
+        # v3.12.103: Wave A P0 audit hotfixes (mute/fade reconciliation, muted exports, packaging, project load safety)
+        from assembly.exporter import (
+            export_assembly_edl as _exp_edl103,
+            export_assembly_fcpxml as _exp_fcp103,
+            export_assembly_reaper_rpp as _exp_rpp103,
+            format_broadcast_script_lines as _fmt_script103,
+        )
+        from installer.build_tools.config import (
+            HIDDEN_IMPORTS as _HI103,
+            PYSIDE6_USED_SUBMODULES as _QT_SUB103,
+        )
+
+        # P0-4: QtNetwork & lazy UI modules present in frozen build config
+        assert "QtNetwork" in _QT_SUB103, "QtNetwork missing from PYSIDE6_USED_SUBMODULES"
+        for _mod103 in ("word_count_stats", "word_count_dialog", "story_metadata_dialog", "project_data_purge_dialog"):
+            assert _mod103 in _HI103, f"Missing hidden import in installer config: {_mod103}"
+
+        # P0-5: Muted clips must not export as audible audio or spoken script lines
+        _c103_live = _AC82(id="live103", source_audio="ep.wav", source_audio_abs="ep.wav", start=0.0, end=4.0, speaker="Host", text="Audible line", fade_in=0.25, fade_out=0.5, fade_curve="exponential")
+        _c103_muted = _AC82(id="muted103", source_audio="ep.wav", source_audio_abs="ep.wav", start=4.0, end=8.0, speaker="Guest", text="Secret muted line", is_muted=True, fade_in=0.3, fade_out=0.4, fade_curve="logarithmic")
+        _proj103 = _AP87(title="MuteTest", clips=[_c103_live, _c103_muted])
+        _script_lines103 = "\n".join(_fmt_script103(_proj103))
+        assert "Audible line" in _script_lines103 and "Secret muted line" not in _script_lines103
+        with _tf_68.TemporaryDirectory(prefix="rtvs_p05_103_") as _td103:
+            _rpp103 = _exp_rpp103(_proj103, Path(_td103) / "out.rpp").read_text(encoding="utf-8")
+            assert "MUTE 1" in _rpp103, "Muted clip missing MUTE 1 in REAPER export"
+            _edl103 = _exp_edl103(_proj103, Path(_td103) / "out.edl").read_text(encoding="utf-8")
+            assert "MUTED CLIP" in _edl103 and _edl103.count("001  ") == 1 and "002  " not in _edl103
+            _fcp103 = _exp_fcp103(_proj103, Path(_td103) / "out.fcpxml").read_text(encoding="utf-8")
+            assert "Audible line" in _fcp103 and "Secret muted line" not in _fcp103
+
+        # P0-6: validate_project_data must not mutate live self.transcript
+        class _ValHost103(_PLM_68):
+            def __init__(self):
+                self.transcript = {"segments": [{"start": 0.0, "end": 1.0, "text": "Keep me"}]}
+        _vh103 = _ValHost103()
+        _vh103.validate_project_data({"duration": 5.0, "transcript": [{"start": 0.0, "end": 2.0, "text": "Other"}]})
+        assert _vh103.transcript["segments"][0]["text"] == "Keep me", "validate_project_data mutated live self.transcript"
+
+        # P0-1: Story Builder reconciliation preserves is_muted, fade_in, fade_out, fade_curve
+        if _app_m31 is not None and _QThread_68.currentThread() == _app_m31.thread():
+            _ed103 = _SSDE92()
+            _ed103.load_clips([_c103_live, _c103_muted])
+            _rec103 = _ed103.reconcile_to_clips()
+            assert len(_rec103) == 2
+            assert abs(_rec103[0].fade_in - 0.25) < 1e-3 and abs(_rec103[0].fade_out - 0.5) < 1e-3 and _rec103[0].fade_curve == "exponential"
+            assert _rec103[1].is_muted is True and abs(_rec103[1].fade_in - 0.3) < 1e-3 and _rec103[1].fade_curve == "logarithmic"
+            _ed103.deleteLater()
+
+        # v3.12.104: Wave B reliability & performance fixes (span remapping, subtitle hygiene, muted runtime, timeline forwarding)
+        from export.subtitles import format_subtitles as _fmt_sub104
+
+        # P1-4: correct_clip_word_span remaps formatting & comment char offsets when text length changes
+        _c104_fmt = _AC82(
+            id="c104",
+            source_audio="ep.wav",
+            source_audio_abs="ep.wav",
+            start=0.0,
+            end=4.0,
+            speaker="Host",
+            text="Hi world today",
+            words=[
+                {"word": "Hi", "start": 0.0, "end": 1.0},
+                {"word": "world", "start": 1.1, "end": 2.5},
+                {"word": "today", "start": 2.6, "end": 4.0},
+            ],
+            formatting=[{"start": 9, "end": 14, "bold": True}],  # "today"
+            comments=[{"text": "Note", "start_char": 9, "end_char": 14}],
+        )
+        _c104_fixed = _ccws96(_c104_fmt, 0, 0, "Greetings")  # +7 chars ("Hi" -> "Greetings")
+        assert _c104_fixed.text == "Greetings world today"
+        assert _c104_fixed.formatting[0]["start"] == 16 and _c104_fixed.formatting[0]["end"] == 21
+        assert _c104_fixed.comments[0]["start_char"] == 16 and _c104_fixed.comments[0]["end_char"] == 21
+
+        # P1-18: format_subtitles collapses blank lines and escapes "-->" in WebVTT
+        _vtt104 = _fmt_sub104([{"start": 0.0, "end": 2.0, "text": "Line A\n\nLine B --> C", "speaker": "Host"}], fmt="vtt")
+        assert "Line A\nLine B --&gt; C" in _vtt104 and "\n\nLine B" not in _vtt104
+
+        # P2-9: Story Builder Word Count total_duration_sec includes muted_duration_sec (matches timeline slot)
+        assert abs(_sb100.total_duration_sec - (_sb100.audio_duration_sec + _sb100.narration_duration_sec + _sb100.silence_duration_sec + _sb100.muted_duration_sec)) < 1e-3
+
+        # P1-2 & P2-1: TimelineWidget.set_sb_edge_preview_data forwards to canvas & cancel_active_drags clears edge/pan drags
+        if _app_m31 is not None and _QThread_68.currentThread() == _app_m31.thread():
+            from timeline_widgets import TimelineWidget as _TW104
+            _tw104 = _TW104()
+            _tw104.set_sb_edge_preview_data([0.2, 0.8], 2.0, [], 1.0, 3.0, max_extend_sec=1.5)
+            assert _tw104.canvas._sb_preview_peaks == [0.2, 0.8] and _tw104.canvas._sb_max_extend_sec == 1.5
+            _tw104.canvas._sb_edge_drag = (0, "end", 50.0)
+            _tw104.canvas.is_panning = True
+            assert _tw104.canvas.cancel_active_drags() is True
+            assert _tw104.canvas._sb_edge_drag is None and _tw104.canvas.is_panning is False
+            _tw104.deleteLater()
+
+        # v3.12.105: Wave C thread-safety, cache-protection & backup/glossary sync fixes
+        import worker_diarization_engine as _wde105
+        from cache_manager import (
+            purge_caches as _purge105,
+            register_active_thumbnail_dir as _reg_th105,
+            unregister_active_thumbnail_dir as _unreg_th105,
+        )
+        assert hasattr(_wde105, "_EMIT_LOCK"), "worker_diarization_engine must guard stdout writes with _EMIT_LOCK"
+
+        # P1-14: purge_caches must NOT delete an actively registered thumbnail directory
+        with _tf_68.TemporaryDirectory(prefix="rtvs_cache_guard105_") as _td105:
+            _proj105 = Path(_td105)
+            _active_th105 = _proj105 / ".cache" / "thumbnails" / "active_vid"
+            _stale_th105 = _proj105 / ".cache" / "thumbnails" / "stale_vid"
+            _active_th105.mkdir(parents=True)
+            _stale_th105.mkdir(parents=True)
+            (_active_th105 / "f1.jpg").write_bytes(b"active")
+            (_stale_th105 / "f2.jpg").write_bytes(b"stale")
+            _reg_th105(_active_th105)
+            try:
+                _purge105(
+                    clear_thumbnails=True,
+                    clear_waveforms=False,
+                    clear_audio_extracts=False,
+                    project_dirs=[_proj105],
+                    include_global_caches=False,
+                )
+            finally:
+                _unreg_th105(_active_th105)
+            assert (_active_th105 / "f1.jpg").is_file(), "Active thumbnail directory was deleted by purge_caches()"
+            assert not (_stale_th105 / "f2.jpg").is_file(), "Stale thumbnail file was not purged"
 
 
 

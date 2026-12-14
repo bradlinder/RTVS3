@@ -296,13 +296,31 @@ class TimelineCanvas(QWidget):
         self.update()
 
     def _sb_find_clip_edge(self, pos_x: float, width: int) -> Optional[Tuple[int, str]]:
-        """Disambiguate side-of-seam edge: left of seam = Clip A 'end', right of seam = Clip B 'start'.
+        """Disambiguate clip edge hitboxes, prioritizing the currently selected clip's edges.
 
-        Proportionally scales the trim zone on narrow clips (`<= 32 px` wide) so the clip center
-        remains clickable/draggable for clip reordering without requiring `Alt`.
+        When a clip is selected, its left/right borders take priority across `±thresh` so
+        grabbing the selected clip's left border to extend it never accidentally trims the
+        preceding clip's end. Otherwise falls back to side-of-seam disambiguation:
+        left of seam = Clip A 'end', right of seam = Clip B 'start'.
         """
         if not self.stories or width <= 0:
             return None
+        sel_indices = getattr(self, "selected_story_indices", None) or []
+        if len(sel_indices) == 1:
+            s_idx = int(sel_indices[0])
+            if 0 <= s_idx < len(self.stories):
+                st_sel = self.stories[s_idx]
+                x_l = self.time_to_x(st_sel.start, width)
+                x_r = self.time_to_x(st_sel.end, width)
+                clip_w = max(0.0, x_r - x_l)
+                thresh = min(8.0, clip_w * 0.25)
+                if thresh > 0.0:
+                    dist_l = abs(pos_x - x_l)
+                    dist_r = abs(pos_x - x_r)
+                    if dist_l <= thresh and dist_l <= dist_r:
+                        return (s_idx, "start")
+                    if dist_r <= thresh:
+                        return (s_idx, "end")
         for idx, st in enumerate(self.stories):
             x_l = self.time_to_x(st.start, width)
             x_r = self.time_to_x(st.end, width)
@@ -424,14 +442,36 @@ class TimelineCanvas(QWidget):
         self.update()
         return True
 
+    def cancel_active_drags(self) -> bool:
+        """Cancel any active timeline drag/pan/trim/reorder state safely (e.g. on focus loss or hide)."""
+        cancelled = self.cancel_sb_reorder_drag()
+        if self._sb_edge_drag is not None:
+            self._sb_edge_drag = None
+            self._sb_edge_drag_delta = 0.0
+            self._sb_preview_peaks = []
+            self._sb_preview_segments = []
+            cancelled = True
+        if self.is_right_dragging or self.active_edge_target or self.active_fade_target or self.is_panning or self.is_left_down or self.is_scrubbing:
+            self.is_right_dragging = False
+            self.active_selection_handle = None
+            self.active_edge_target = None
+            self.active_fade_target = None
+            self.is_panning = False
+            self.is_left_down = False
+            self.is_scrubbing = False
+            cancelled = True
+        if cancelled:
+            self.unsetCursor()
+            QToolTip.hideText()
+            self.update()
+        return cancelled
+
     def focusOutEvent(self, event):
-        if getattr(self, "story_builder_mode", False):
-            self.cancel_sb_reorder_drag()
+        self.cancel_active_drags()
         super().focusOutEvent(event)
 
     def hideEvent(self, event):
-        if getattr(self, "story_builder_mode", False):
-            self.cancel_sb_reorder_drag()
+        self.cancel_active_drags()
         super().hideEvent(event)
 
     def leaveEvent(self, event):
@@ -840,6 +880,7 @@ class TimelineCanvas(QWidget):
             or (self.is_left_down and self.is_scrubbing)
             or self.active_fade_target
             or self.active_edge_target
+            or self._sb_edge_drag is not None
             or self._sb_reorder_drag is not None
         )
 
@@ -1283,7 +1324,10 @@ class TimelineCanvas(QWidget):
                     main_win._trigger_redo()
                     event.accept()
                     return
-            if event.key() == Qt.Key.Key_Escape and self.cancel_sb_reorder_drag():
+            if event.key() == Qt.Key.Key_Escape and (
+                self.cancel_sb_reorder_drag()
+                or (self._sb_edge_drag is not None and self.cancel_active_drags())
+            ):
                 event.accept()
                 return
             if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace, Qt.Key.Key_Escape):
@@ -1462,23 +1506,43 @@ class TimelineWidget(QWidget):
         eff_end: float,
         max_extend_sec: Optional[float] = None,
     ):
-        """Store decoded handle peaks, source segments, and optional same-source outward clamp."""
-        self._sb_preview_peaks = list(peaks or [])
-        self._sb_preview_span_sec = max(0.0, float(span_sec or 0.0))
-        self._sb_preview_segments = list(segments or [])
-        self._sb_preview_eff_start = float(eff_start or 0.0)
-        self._sb_preview_eff_end = float(eff_end or 0.0)
-        self._sb_max_extend_sec = None if max_extend_sec is None else max(0.0, float(max_extend_sec))
-        self.update()
+        """Forward decoded handle peaks, source segments, and outward clamp to the inner TimelineCanvas."""
+        if hasattr(self, "canvas") and hasattr(self.canvas, "set_sb_edge_preview_data"):
+            self.canvas.set_sb_edge_preview_data(
+                peaks,
+                span_sec,
+                segments,
+                eff_start,
+                eff_end,
+                max_extend_sec=max_extend_sec,
+            )
 
     def _sb_find_clip_edge(self, pos_x: float, width: int) -> Optional[Tuple[int, str]]:
-        """Disambiguate side-of-seam edge: left of seam = Clip A 'end', right of seam = Clip B 'start'.
+        """Disambiguate clip edge hitboxes, prioritizing the currently selected clip's edges.
 
-        Proportionally scales the trim zone on narrow clips (`<= 32 px` wide) so the clip center
-        remains clickable/draggable for clip reordering without requiring `Alt`.
+        When a clip is selected, its left/right borders take priority across `±thresh` so
+        grabbing the selected clip's left border to extend it never accidentally trims the
+        preceding clip's end. Otherwise falls back to side-of-seam disambiguation:
+        left of seam = Clip A 'end', right of seam = Clip B 'start'.
         """
         if not self.stories or width <= 0:
             return None
+        sel_indices = getattr(self, "selected_story_indices", None) or []
+        if len(sel_indices) == 1:
+            s_idx = int(sel_indices[0])
+            if 0 <= s_idx < len(self.stories):
+                st_sel = self.stories[s_idx]
+                x_l = self.time_to_x(st_sel.start, width)
+                x_r = self.time_to_x(st_sel.end, width)
+                clip_w = max(0.0, x_r - x_l)
+                thresh = min(8.0, clip_w * 0.25)
+                if thresh > 0.0:
+                    dist_l = abs(pos_x - x_l)
+                    dist_r = abs(pos_x - x_r)
+                    if dist_l <= thresh and dist_l <= dist_r:
+                        return (s_idx, "start")
+                    if dist_r <= thresh:
+                        return (s_idx, "end")
         for idx, st in enumerate(self.stories):
             x_l = self.time_to_x(st.start, width)
             x_r = self.time_to_x(st.end, width)

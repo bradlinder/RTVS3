@@ -6,6 +6,7 @@ and live transcript normalization with undo safety.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any, Optional
 
@@ -225,10 +226,12 @@ class GlossaryDialog(QDialog):
             "do_not_translate": dnt_val,
             "match_case": mc_val,
         })
+        new_item = self.table.item(row, 0)
         self.table.setSortingEnabled(True)
-        self.table.setCurrentCell(row, 0)
-        if not source_val and not preferred_val:
-            self.table.editItem(self.table.item(row, 0))
+        target_row = self.table.row(new_item) if new_item is not None else row
+        self.table.setCurrentCell(target_row, 0)
+        if not source_val and not preferred_val and new_item is not None:
+            self.table.editItem(new_item)
 
     def remove_rows(self):
         selected_rows = sorted({idx.row() for idx in self.table.selectionModel().selectedRows()}, reverse=True)
@@ -418,8 +421,14 @@ class GlossaryDialog(QDialog):
                 content = export_glossary_to_csv(entries)
             else:
                 content = export_glossary_to_json(entries)
-            with open(file_path, "w", encoding="utf-8") as f:
+            from core_utils import safe_replace
+            target_p = Path(file_path)
+            tmp_p = target_p.with_suffix(target_p.suffix + ".tmp")
+            with open(tmp_p, "w", encoding="utf-8") as f:
                 f.write(content)
+                f.flush()
+                os.fsync(f.fileno())
+            safe_replace(tmp_p, target_p)
             QMessageBox.information(
                 self,
                 "Exportación completada" if self.is_es else "Export Complete",
@@ -458,17 +467,16 @@ class GlossaryDialog(QDialog):
                 return
 
             existing = self.get_current_table_entries()
-            existing_keys = {
-                (e["source"].casefold(), e["preferred"].casefold(), e.get("match_case", False))
-                for e in existing
-            }
+            def _entry_key(item: dict) -> tuple:
+                mc = bool(item.get("match_case", False))
+                s_val = str(item.get("source", ""))
+                p_val = str(item.get("preferred", ""))
+                return (s_val if mc else s_val.casefold(), p_val if mc else p_val.casefold(), mc)
+
+            existing_keys = {_entry_key(e) for e in existing}
             added = 0
             for entry in imported:
-                key = (
-                    str(entry.get("source", "")).casefold(),
-                    str(entry.get("preferred", "")).casefold(),
-                    bool(entry.get("match_case", False)),
-                )
+                key = _entry_key(entry)
                 if key not in existing_keys:
                     existing_keys.add(key)
                     existing.append(entry)

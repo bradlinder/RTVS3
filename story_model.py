@@ -196,31 +196,33 @@ class SetStoriesCommand(QUndoCommand):
         self.old_stories = [Story.from_dict(s.to_dict()) for s in old_stories]
         self.new_stories = [Story.from_dict(s.to_dict()) for s in new_stories]
 
-    def undo(self):
-        self.main_window.stories = [Story.from_dict(s.to_dict()) for s in self.old_stories]
+    def _apply_stories_state(self, stories_snapshot, reason: str):
+        self.main_window.stories = [Story.from_dict(s.to_dict()) for s in stories_snapshot]
+        n = len(self.main_window.stories)
+        cur_sel = list(getattr(self.main_window, "current_selected_story_indices", []) or [])
+        clamped_sel = [i for i in cur_sel if 0 <= i < n]
+        self.main_window.current_selected_story_indices = clamped_sel
         self.main_window.refresh_story_list()
+        if hasattr(self.main_window, "on_story_selected"):
+            try:
+                self.main_window.on_story_selected()
+            except Exception:
+                pass
         if hasattr(self.main_window, "timeline"):
             self.main_window.timeline.set_stories(self.main_window.stories, self.main_window.current_selected_story_indices)
             self.main_window.timeline.update()
         if hasattr(self.main_window, "mark_project_dirty"):
-            self.main_window.mark_project_dirty("Undo story changes")
+            self.main_window.mark_project_dirty(reason)
         if hasattr(self.main_window, "schedule_project_save"):
             self.main_window.schedule_project_save()
         elif getattr(self.main_window, "project_file", None) and hasattr(self.main_window, "save_project"):
             self.main_window.save_project(force=True)
 
+    def undo(self):
+        self._apply_stories_state(self.old_stories, "Undo story changes")
+
     def redo(self):
-        self.main_window.stories = [Story.from_dict(s.to_dict()) for s in self.new_stories]
-        self.main_window.refresh_story_list()
-        if hasattr(self.main_window, "timeline"):
-            self.main_window.timeline.set_stories(self.main_window.stories, self.main_window.current_selected_story_indices)
-            self.main_window.timeline.update()
-        if hasattr(self.main_window, "mark_project_dirty"):
-            self.main_window.mark_project_dirty("Redo story changes")
-        if hasattr(self.main_window, "schedule_project_save"):
-            self.main_window.schedule_project_save()
-        elif getattr(self.main_window, "project_file", None) and hasattr(self.main_window, "save_project"):
-            self.main_window.save_project(force=True)
+        self._apply_stories_state(self.new_stories, "Redo story changes")
 
 
 class StoryBoundaryChangeCommand(QUndoCommand):

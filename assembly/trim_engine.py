@@ -302,6 +302,10 @@ def reconcile_runs_to_clips(
 
         pad_in = float(meta.get("pad_in", 0.0) or 0.0) if first_idx == 0 else 0.0
         pad_out = float(meta.get("pad_out", 0.0) or 0.0) if (orig_count > 0 and last_idx == orig_count - 1) else 0.0
+        fade_in = float(meta.get("fade_in", 0.0) or 0.0) if first_idx == 0 else 0.0
+        fade_out = float(meta.get("fade_out", 0.0) or 0.0) if (orig_count > 0 and last_idx == orig_count - 1) else 0.0
+        fade_curve = str(meta.get("fade_curve", "linear") or "linear")
+        is_muted = bool(meta.get("is_muted", False))
 
         cid = orig_id if orig_id and orig_id not in used_clip_ids else _new_id()
         used_clip_ids.add(cid)
@@ -323,10 +327,14 @@ def reconcile_runs_to_clips(
                 track_role=str(meta.get("track_role") or TRACK_ROLE_INTERVIEW),
                 pad_in=pad_in,
                 pad_out=pad_out,
+                fade_in=fade_in,
+                fade_out=fade_out,
+                fade_curve=fade_curve,
                 notes=str(meta.get("notes") or ""),
                 is_soft_cut=bool(grp.get("is_soft_cut", False)),
+                is_muted=is_muted,
                 inline_continuation=bool(grp.get("inline_continuation", False)),
-                comments=[dict(c) for c in (meta.get("comments") or []) if isinstance(c, dict)],
+                comments=[dict(c) for c in (meta.get("comments") or []) if isinstance(c, dict)] if first_idx == 0 else [],
                 formatting=normalize_format_spans(raw_audio_spans, text_len=len(joined_text)),
             )
         )
@@ -1031,11 +1039,59 @@ def correct_clip_word_span(
         replacement_words.append(entry)
         cursor = nxt
 
+    # Compute original & replacement char offsets so formatting spans and comments stay aligned
+    orig_prefix = " ".join(str(w.get("word") or "") for w in words[:s_idx] if str(w.get("word") or "").strip())
+    orig_span = " ".join(str(w.get("word") or "") for w in words[s_idx : e_idx + 1] if str(w.get("word") or "").strip())
+    new_span = " ".join(new_tokens)
+    orig_char_start = (len(orig_prefix) + 1) if orig_prefix else 0
+    orig_char_end = orig_char_start + len(orig_span)
+    char_delta = len(new_span) - len(orig_span)
+
     merged_words = words[:s_idx] + replacement_words + words[e_idx + 1 :]
     new_text = " ".join(str(w.get("word") or "") for w in merged_words if str(w.get("word") or "").strip())
     d = clip.to_dict()
     d["words"] = merged_words
     d["text"] = new_text
+
+    if char_delta != 0:
+        new_len = len(new_text)
+        def _remap_span(st_i: int, en_i: int) -> Tuple[int, int]:
+            if en_i <= orig_char_start:
+                return st_i, en_i
+            if st_i >= orig_char_end:
+                return max(0, min(new_len, st_i + char_delta)), max(0, min(new_len, en_i + char_delta))
+            ns = st_i if st_i <= orig_char_start else orig_char_start
+            ne = max(ns, min(new_len, en_i + char_delta))
+            return ns, ne
+
+        remapped_fmt = []
+        for sp in d.get("formatting") or []:
+            if not isinstance(sp, dict):
+                continue
+            sp2 = dict(sp)
+            try:
+                ns, ne = _remap_span(int(sp2.get("start", 0)), int(sp2.get("end", 0)))
+                if ne > ns:
+                    sp2["start"], sp2["end"] = ns, ne
+                    remapped_fmt.append(sp2)
+            except (TypeError, ValueError):
+                remapped_fmt.append(sp2)
+        d["formatting"] = remapped_fmt
+
+        remapped_cmts = []
+        for cm in d.get("comments") or []:
+            if not isinstance(cm, dict):
+                continue
+            cm2 = dict(cm)
+            if "start_char" in cm2 and "end_char" in cm2:
+                try:
+                    ns, ne = _remap_span(int(cm2["start_char"]), int(cm2["end_char"]))
+                    cm2["start_char"], cm2["end_char"] = ns, ne
+                except (TypeError, ValueError):
+                    pass
+            remapped_cmts.append(cm2)
+        d["comments"] = remapped_cmts
+
     return AssemblyClip.from_dict(d)
 
 

@@ -838,6 +838,7 @@ class StoryBuilderWorkspace(QWidget):
         self._sc_escape = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
         self._sc_escape.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_escape.activated.connect(self.handle_escape_action)
+        self._sc_escape.activatedAmbiguously.connect(self.handle_escape_action)
 
         # Milestone 5.5 DAW navigation & playback shortcuts + Milestone 5.3 mute/silence shortcuts
         self._sc_jump_prev_edit = QShortcut(QKeySequence("Alt+Left"), self)
@@ -872,7 +873,7 @@ class StoryBuilderWorkspace(QWidget):
         self._sc_replace_with_silence.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_replace_with_silence.activated.connect(self.replace_selected_with_silence)
 
-        self._sc_correct_words = QShortcut(QKeySequence("Alt+W"), self)
+        self._sc_correct_words = QShortcut(QKeySequence("Alt+W"), self.script_editor)
         self._sc_correct_words.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_correct_words.activated.connect(lambda: self.script_editor.correct_selected_words())
 
@@ -1557,8 +1558,25 @@ class StoryBuilderWorkspace(QWidget):
     def _on_ctx_speaker_changed(self, text: str) -> None:
         if self._syncing or not self._active_clip_id:
             return
-        self.script_editor.update_clip_metadata(self._active_clip_id, speaker=text)
-        self.refresh_spellcheck()
+        self._pending_ctx_speaker_edit = (str(self._active_clip_id), str(text))
+        timer = getattr(self, "_ctx_speaker_debounce_timer", None)
+        if timer is None:
+            timer = QTimer(self)
+            timer.setSingleShot(True)
+            timer.setInterval(250)
+            timer.timeout.connect(self._flush_ctx_speaker_change)
+            self._ctx_speaker_debounce_timer = timer
+        timer.start()
+
+    def _flush_ctx_speaker_change(self) -> None:
+        pending = getattr(self, "_pending_ctx_speaker_edit", None)
+        self._pending_ctx_speaker_edit = None
+        if not pending or self._syncing:
+            return
+        cid, text = pending
+        if cid:
+            self.script_editor.update_clip_metadata(cid, speaker=text)
+            self.refresh_spellcheck()
 
     def _on_ctx_padding_changed(self, _val: float) -> None:
         if self._syncing or not self._active_clip_id:
@@ -2616,17 +2634,35 @@ class StoryBuilderWorkspace(QWidget):
             self._selected_timeline_clip_id = None
             self.preview_timeline.canvas.selected_story_indices = []
             self.delete_clip_btn.setEnabled(False)
-            self._mirroring_selection = True
-            try:
-                self.script_editor.set_waveform_mirrored_range(float(sel_s), float(sel_e))
-            finally:
-                self._mirroring_selection = False
+            self._pending_wf_mirror_range = (float(sel_s), float(sel_e))
+            timer = getattr(self, "_wf_mirror_timer", None)
+            if timer is None:
+                timer = QTimer(self)
+                timer.setSingleShot(True)
+                timer.setInterval(60)
+                timer.timeout.connect(self._flush_waveform_mirror_selection)
+                self._wf_mirror_timer = timer
+            timer.start()
         else:
+            self._pending_wf_mirror_range = None
+            timer = getattr(self, "_wf_mirror_timer", None)
+            if timer is not None and timer.isActive():
+                timer.stop()
             self._mirroring_selection = True
             try:
                 self.script_editor.set_waveform_mirrored_range(None, None, auto_scroll=False)
             finally:
                 self._mirroring_selection = False
+
+    def _flush_waveform_mirror_selection(self) -> None:
+        rng = getattr(self, "_pending_wf_mirror_range", None)
+        if not rng:
+            return
+        self._mirroring_selection = True
+        try:
+            self.script_editor.set_waveform_mirrored_range(rng[0], rng[1])
+        finally:
+            self._mirroring_selection = False
 
     def _on_timeline_story_clicked(self, story_idx: int) -> None:
         if 0 <= story_idx < len(self._preview_offsets):
@@ -2807,7 +2843,7 @@ class StoryBuilderWorkspace(QWidget):
         self._selected_timeline_clip_id = target_cid
         self._active_clip_id = target_cid
         desc = "Move clip earlier" if int(direction) < 0 else "Move clip later"
-        self._apply_optimistic_timeline_update(new_clips)
+        self._apply_optimistic_timeline_update(new_clips, reordered=True)
         self.commit_clips_edit(new_clips, desc, immediate_render=True)
         # Keep moved clip highlighted on the timeline for consecutive Alt+Up / Alt+Down steps
         for idx_o, off in enumerate(self._preview_offsets):
@@ -2879,7 +2915,7 @@ class StoryBuilderWorkspace(QWidget):
             return False
         self._selected_timeline_clip_id = target_cid
         self._active_clip_id = target_cid
-        self._apply_optimistic_timeline_update(new_clips)
+        self._apply_optimistic_timeline_update(new_clips, reordered=True)
         self.commit_clips_edit(new_clips, "Reorder clip", immediate_render=True)
         for idx_o, off in enumerate(self._preview_offsets):
             if str(off.get("clip_id") or "") == target_cid:
@@ -3727,6 +3763,7 @@ class StoryBuilderWorkspace(QWidget):
         inserted_silence: Optional[tuple] = None,
         edge_edit: Optional[tuple] = None,
         zero_extend: bool = False,
+        reordered: bool = False,
     ) -> None:
         """Immediately update timeline blocks and splice local waveform peaks so edits feel instant."""
         if removed_range is not None:
@@ -3742,6 +3779,7 @@ class StoryBuilderWorkspace(QWidget):
         c = self.preview_timeline.canvas
         old_dur = max(0.05, float(c.duration or 0.05))
         old_peaks = list(c.waveform_peaks or [])
+        old_offsets = list(self._preview_offsets or [])
         prev_pos = float(c.position or 0.0)
         prev_zoom = float(c.zoom_level or 1.0)
         prev_vis_dur = float(c.visible_duration()) if prev_zoom > 1.0 else 0.0
@@ -3756,7 +3794,27 @@ class StoryBuilderWorkspace(QWidget):
         new_peaks = old_peaks
         if old_peaks:
             n_old = len(old_peaks)
-            if zeroed_range is not None:
+            if reordered and old_offsets and new_offsets:
+                old_slices = {}
+                for o_off in old_offsets:
+                    cid_o = str(o_off.get("clip_id") or "")
+                    if not cid_o:
+                        continue
+                    i0 = max(0, min(n_old, int(round((float(o_off["timeline_start"]) / old_dur) * n_old))))
+                    i1 = max(i0, min(n_old, int(round((float(o_off["timeline_end"]) / old_dur) * n_old))))
+                    old_slices[cid_o] = old_peaks[i0:i1]
+                rebuilt: List[float] = []
+                for n_off in new_offsets:
+                    cid_n = str(n_off.get("clip_id") or "")
+                    seg_p = old_slices.get(cid_n)
+                    if seg_p is not None:
+                        rebuilt.extend(seg_p)
+                    else:
+                        seg_dur = max(0.0, float(n_off["timeline_end"]) - float(n_off["timeline_start"]))
+                        rebuilt.extend([0.0] * max(1, int(round((seg_dur / old_dur) * n_old))))
+                if rebuilt:
+                    new_peaks = rebuilt
+            elif zeroed_range is not None:
                 zs, ze = min(zeroed_range), max(zeroed_range)
                 i0 = max(0, min(n_old, int(round((zs / old_dur) * n_old))))
                 i1 = max(i0, min(n_old, int(round((ze / old_dur) * n_old))))

@@ -1044,6 +1044,15 @@ class PreferencesDialogMixin(PreferencesResetMixin):
         def _on_finished(_code: int = 0):
             if getattr(self, "_active_preferences_dialog", None) is dialog:
                 self._active_preferences_dialog = None
+            for idx_p in range(stack.count()):
+                page = stack.widget(idx_p)
+                inner = page.widget() if isinstance(page, QScrollArea) else page
+                if inner is None:
+                    continue
+                if hasattr(inner, "cleanup") and callable(inner.cleanup):
+                    inner.cleanup()
+                if inner is page_wp and hasattr(inner, "close"):
+                    inner.close()
 
         dialog.finished.connect(_on_finished)
 

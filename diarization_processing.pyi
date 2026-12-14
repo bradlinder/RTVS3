@@ -20,6 +20,9 @@ class DiarizationProcessingMixin:
     def start_diarization(self):
         ...
 
+    def _start_diarization_body(self):
+        ...
+
     def on_diarization_output(self, force_flush=...):
         ...
 

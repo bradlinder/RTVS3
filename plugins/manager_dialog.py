@@ -593,7 +593,7 @@ class PluginManagerDialog(QDialog):
             if worker is None:
                 continue
             setattr(self, attr, None)
-            for sig_name in ("finished", "progress"):
+            for sig_name in ("finished", "completed", "progress"):
                 sig = getattr(worker, sig_name, None)
                 if sig is not None:
                     try:

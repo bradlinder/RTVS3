@@ -95,6 +95,17 @@ class DiarizationProcessingMixin:
             self.diarization_error("No audio file is loaded.")
             return
 
+        if self.diarization_process is not None or getattr(self, "_diarization_starting", False):
+            self.log_activity("[SPEAKER DETECT] A job is already running.")
+            return
+
+        self._diarization_starting = True
+        try:
+            self._start_diarization_body()
+        finally:
+            self._diarization_starting = False
+
+    def _start_diarization_body(self):
         self._diarization_source_media = str(Path(self.audio_file).resolve()) if getattr(self, "audio_file", None) else None
 
         # Stop background thumbnail and waveform workers during heavy ML tasks to free CPU/disk I/O
@@ -556,10 +567,27 @@ class DiarizationProcessingMixin:
         self.diarization = result
         self.processing_status["diarization"] = True
 
-        # Map acoustic embeddings to transcript segments
+        # Map acoustic embeddings to transcript segments (O((T + W) log W) via sorted window sweep)
         if isinstance(self.transcript, dict) and "segments" in self.transcript:
             window_segs = result.get("window_embeddings", []) if isinstance(result, dict) else []
             diar_segs = result.get("segments", []) if isinstance(result, dict) else []
+            prepared_windows = []
+            if window_segs:
+                try:
+                    import numpy as np
+                    for w_item in window_segs:
+                        if "embedding" not in w_item:
+                            continue
+                        w_st = float(w_item.get("start", 0.0))
+                        w_en = float(w_item.get("end", w_st))
+                        if w_en > w_st:
+                            prepared_windows.append((w_st, w_en, np.array(w_item["embedding"], dtype=np.float32)))
+                    prepared_windows.sort(key=lambda item: item[0])
+                except Exception:
+                    prepared_windows = []
+
+            w_cursor = 0
+            n_win = len(prepared_windows)
             for t_idx, t_seg in enumerate(self.transcript["segments"]):
                 t_st = float(t_seg.get("start", 0.0))
                 t_en = float(t_seg.get("end", t_st))
@@ -568,24 +596,31 @@ class DiarizationProcessingMixin:
                 best_emb = None
 
                 # First, try matching against fine-grained window embeddings
-                if window_segs:
+                if prepared_windows:
                     try:
                         import numpy as np
+                        while w_cursor < n_win and prepared_windows[w_cursor][1] <= t_st:
+                            w_cursor += 1
+                        # Back up slightly if transcript segments aren't strictly monotonic
+                        if w_cursor > 0 and prepared_windows[w_cursor - 1][1] > t_st:
+                            while w_cursor > 0 and prepared_windows[w_cursor - 1][1] > t_st:
+                                w_cursor -= 1
                         overlapping_embs = []
                         weights = []
-                        for w_item in window_segs:
-                            w_st = float(w_item.get("start", 0.0))
-                            w_en = float(w_item.get("end", w_st))
-                            ov = max(0.0, min(t_en, w_en) - max(t_st, w_st))
-                            if ov > 0 and "embedding" in w_item:
-                                overlapping_embs.append(np.array(w_item["embedding"], dtype=np.float32))
+                        j = w_cursor
+                        while j < n_win and prepared_windows[j][0] < t_en:
+                            w_st, w_en, w_arr = prepared_windows[j]
+                            ov = min(t_en, w_en) - max(t_st, w_st)
+                            if ov > 0.0:
+                                overlapping_embs.append(w_arr)
                                 weights.append(ov)
+                            j += 1
 
                         if overlapping_embs:
-                            weights = np.array(weights, dtype=np.float32)
-                            sum_w = np.sum(weights)
+                            weights_arr = np.array(weights, dtype=np.float32)
+                            sum_w = np.sum(weights_arr)
                             if sum_w > 0:
-                                weighted_emb = np.sum([e * w for e, w in zip(overlapping_embs, weights)], axis=0) / sum_w
+                                weighted_emb = np.sum([e * w for e, w in zip(overlapping_embs, weights_arr)], axis=0) / sum_w
                                 norm = np.linalg.norm(weighted_emb)
                                 if norm > 0:
                                     weighted_emb = weighted_emb / norm

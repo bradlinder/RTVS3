@@ -8,6 +8,7 @@ Provides formatting and file generation for:
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
@@ -200,6 +201,14 @@ def format_subtitles(
 
         if not text:
             continue
+
+        # Collapse blank lines so multi-paragraph cues never break SRT/WebVTT block delimiters
+        text = re.sub(r"\r\n?|\n", "\n", text)
+        text = re.sub(r"\n{2,}", "\n", text).strip()
+        if not text:
+            continue
+        if is_vtt and "-->" in text:
+            text = text.replace("-->", "--&gt;")
 
         if include_speakers and spk:
             text = f"{spk}: {text}"

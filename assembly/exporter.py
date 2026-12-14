@@ -466,10 +466,11 @@ def export_assembly_reaper_rpp(
                     title=item_name,
                     source_file=src_str,
                     source_type=_reaper_source_type(src_path),
-                    fade_in=0.015,
-                    fade_out=0.015,
+                    fade_in=max(0.015, float(getattr(clip, "fade_in", 0.0) or 0.0)),
+                    fade_out=max(0.015, float(getattr(clip, "fade_out", 0.0) or 0.0)),
                     fade_in_curve=1,
                     fade_out_curve=1,
+                    is_muted=bool(getattr(clip, "is_muted", False)),
                     color_val=spk_color_val,
                     take_markers=take_markers,
                     clip_id=clip.id if embed_clip_ids else "",
@@ -509,6 +510,10 @@ def export_assembly_edl(
             lines.append(f"* NARRATION PLACEHOLDER @ {_format_tc_smpte(entry['timeline_start'])}: {clip.text[:80]}")
             lines.append("")
             continue
+        if bool(getattr(clip, "is_muted", False)):
+            lines.append(f"* MUTED CLIP @ {_format_tc_smpte(entry['timeline_start'])} - {_format_tc_smpte(entry['timeline_end'])}")
+            lines.append("")
+            continue
         src_path = entry["resolved_audio"] or Path(clip.source_audio_abs or clip.source_audio)
         reel = src_path.stem[:8].upper() or "AX"
         src_in = _format_tc_smpte(entry["source_in"])
@@ -545,7 +550,7 @@ def export_assembly_fcpxml(
     # Assign lanes sequentially per non-empty speaker/track group
     track_lanes: Dict[str, int] = {}
     for entry in entries:
-        if entry["clip"].is_audio:
+        if entry["clip"].is_audio and not bool(getattr(entry["clip"], "is_muted", False)):
             t_name = _speaker_track_name(entry["clip"])
             if t_name not in track_lanes:
                 track_lanes[t_name] = len(track_lanes) + 1
@@ -555,7 +560,7 @@ def export_assembly_fcpxml(
     asset_xml: List[str] = []
     for entry in entries:
         clip: AssemblyClip = entry["clip"]
-        if not clip.is_audio:
+        if not clip.is_audio or bool(getattr(clip, "is_muted", False)):
             continue
         src_path = entry["resolved_audio"] or Path(clip.source_audio_abs or clip.source_audio)
         key = str(src_path)
@@ -571,7 +576,7 @@ def export_assembly_fcpxml(
     clip_xml: List[str] = []
     for entry in entries:
         clip = entry["clip"]
-        if not clip.is_audio:
+        if not clip.is_audio or bool(getattr(clip, "is_muted", False)):
             continue
         src_path = entry["resolved_audio"] or Path(clip.source_audio_abs or clip.source_audio)
         aid = asset_ids[str(src_path)]
@@ -624,7 +629,7 @@ def format_broadcast_script_lines(project: AssemblyProject, base_dir: Optional[P
     ]
     idx = 0
     for clip in project.clips:
-        if clip.is_silence or bool(getattr(clip, "is_soft_cut", False)):
+        if clip.is_silence or bool(getattr(clip, "is_soft_cut", False)) or bool(getattr(clip, "is_muted", False)):
             continue
         idx += 1
         dur = _format_runtime_hms(clip.duration(narration_wpm=project.narration_wpm))
@@ -664,7 +669,7 @@ def export_assembly_script_docx(
 
     idx = 0
     for clip in project.clips:
-        if clip.is_silence or bool(getattr(clip, "is_soft_cut", False)):
+        if clip.is_silence or bool(getattr(clip, "is_soft_cut", False)) or bool(getattr(clip, "is_muted", False)):
             continue
         idx += 1
         dur = _format_runtime_hms(clip.duration(narration_wpm=project.narration_wpm))
@@ -734,7 +739,7 @@ def export_assembly_script_pdf(
     writer.add_header(title, f"Total Broadcast Runtime: {_format_runtime_hms(project.total_duration())}")
     idx = 0
     for clip in project.clips:
-        if clip.is_silence or bool(getattr(clip, "is_soft_cut", False)):
+        if clip.is_silence or bool(getattr(clip, "is_soft_cut", False)) or bool(getattr(clip, "is_muted", False)):
             continue
         idx += 1
         dur = _format_runtime_hms(clip.duration(narration_wpm=project.narration_wpm))

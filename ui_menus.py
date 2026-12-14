@@ -537,7 +537,7 @@ class UiMenusMixin:
 
         self.export_zip_action = QAction("Export &Project Archive (.zip)...", self)
         self.export_zip_action.setShortcut(platform_seq("Ctrl+Shift+E"))
-        self.export_zip_action.triggered.connect(self.export_project_archive)
+        self.export_zip_action.triggered.connect(lambda _checked=False: self.export_project_archive())
         more_export_menu.addAction(self.export_zip_action)
 
         copy_yt_act = QAction("Copy &YouTube Chapters to Clipboard", self)
@@ -926,7 +926,7 @@ class UiMenusMixin:
         self.auto_detect_action = QAction(f"&{vocab.detect_action}...", self)
         self.auto_detect_action.setShortcut(platform_seq("Ctrl+Shift+A"))
         self.auto_detect_action.setEnabled(False)
-        self.auto_detect_action.triggered.connect(self.start_auto_detect_stories)
+        self.auto_detect_action.triggered.connect(lambda _checked=False: self.start_auto_detect_stories())
         tools_menu.addAction(self.auto_detect_action)
 
         self.translate_action = QAction("&Translate...", self)
@@ -1061,7 +1061,7 @@ class UiMenusMixin:
         self.regen_thumbnails_action = QAction("Regenerate Video &Thumbnails", self)
         self.regen_thumbnails_action.setShortcut(platform_seq("Ctrl+Shift+T"))
         self.regen_thumbnails_action.setEnabled(False)
-        self.regen_thumbnails_action.triggered.connect(self.regenerate_video_thumbnails)
+        self.regen_thumbnails_action.triggered.connect(lambda _checked=False: self.regenerate_video_thumbnails())
         maintenance_menu.addAction(self.regen_thumbnails_action)
 
         maintenance_menu.addSeparator()
@@ -1089,7 +1089,7 @@ class UiMenusMixin:
         pref_act = QAction("&Preferences...", self)
         # Ctrl+P on Windows/Linux, Cmd+P on macOS (platform_seq automatically adapts Meta/Ctrl)
         pref_act.setShortcut(platform_seq("Ctrl+P"))
-        pref_act.triggered.connect(self.open_preferences_dialog)
+        pref_act.triggered.connect(lambda _checked=False: self.open_preferences_dialog())
         self.pref_action = pref_act
         settings_menu.addAction(pref_act)
 
@@ -1159,7 +1159,7 @@ class UiMenusMixin:
 
         guide_act = QAction("&User Guides && Documentation...", self)
         guide_act.setShortcut(platform_seq("Shift+F2"))
-        guide_act.triggered.connect(self.open_user_documentation)
+        guide_act.triggered.connect(lambda _checked=False: self.open_user_documentation())
         self.user_guide_action = guide_act
         help_menu.addAction(guide_act)
 

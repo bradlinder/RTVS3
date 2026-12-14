@@ -10,6 +10,7 @@ comments/annotations compatible with LibreOffice Writer, Microsoft Word, and Goo
 from __future__ import annotations
 
 import io
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -206,20 +207,19 @@ def inject_native_comments_to_docx(
                 for p_idx, p in enumerate(paragraphs):
                     if p_idx in comments_map and comments_map[p_idx]:
                         for c_item in comments_map[p_idx]:
-                            c_text = c_item.get("text", "").strip()
+                            c_text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", str(c_item.get("text", ""))).strip()
                             if not c_text:
                                 continue
-                            sel_text = c_item.get("selected_text", "").strip()
-                            c_author = c_item.get("author") or author
+                            runs = p.findall(f"{{{W_NS}}}r")
+                            if not runs:
+                                continue
+                            sel_text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", str(c_item.get("selected_text", ""))).strip()
+                            c_author = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", str(c_item.get("author") or author))
                             cid = str(comment_id_counter)
                             comment_id_counter += 1
 
                             iso_now = c_item.get("date") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
                             comments_xml_entries.append((cid, c_text, iso_now, c_author))
-
-                            runs = p.findall(f"{{{W_NS}}}r")
-                            if not runs:
-                                continue
 
                             # Try anchoring to exact selected_text if present in paragraph
                             anchored = False

@@ -997,7 +997,7 @@ class ProcessingMixin(
                     self.set_tools_actions_enabled(True)
                     return
                 if choice == "start_over":
-                    self.transcript = []
+                    self.transcript = None
                     self.processing_status["transcription"] = False
             self.start_transcription()
         elif kind == "diarization":

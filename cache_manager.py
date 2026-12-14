@@ -301,6 +301,7 @@ def _walk_cache_tree(
     delete: bool = False,
     remove_root: bool = False,
     cancel_check=None,
+    skip_dirs: set[str] | None = None,
 ) -> tuple[int, int]:
     """Iterative os.scandir() walker that counts or deletes matching files, returning (count, bytes)."""
     count = 0
@@ -308,6 +309,10 @@ def _walk_cache_tree(
     root_str = str(root_dir)
     if not os.path.isdir(root_str):
         return 0, 0
+    norm_skips = {os.path.normcase(os.path.abspath(d)) for d in (skip_dirs or set()) if d}
+    if norm_skips and os.path.normcase(os.path.abspath(root_str)) in norm_skips:
+        return 0, 0
+    skipped_any = False
     stack = [root_str]
     while stack:
         if cancel_check is not None and cancel_check():
@@ -321,6 +326,9 @@ def _walk_cache_tree(
                         return count, total_bytes
                     try:
                         if entry.is_dir(follow_symlinks=False):
+                            if norm_skips and os.path.normcase(os.path.abspath(entry.path)) in norm_skips:
+                                skipped_any = True
+                                continue
                             if recursive:
                                 stack.append(entry.path)
                         elif entry.is_file(follow_symlinks=False):
@@ -344,7 +352,7 @@ def _walk_cache_tree(
                         pass
         except Exception:
             pass
-    if delete and remove_root and (cancel_check is None or not cancel_check()):
+    if delete and remove_root and not skipped_any and (cancel_check is None or not cancel_check()):
         shutil.rmtree(root_dir, ignore_errors=True)
     return count, total_bytes
 
@@ -577,10 +585,18 @@ def purge_caches(
             if t_cand not in thumb_locations:
                 thumb_locations.append(t_cand)
 
+        active_thumb_dirs = get_active_thumbnail_dirs()
         for thumb_dir in thumb_locations:
             if _cancelled():
                 return freed_files, freed_bytes
-            cnt, bts = _walk_cache_tree(thumb_dir, recursive=True, delete=True, remove_root=True, cancel_check=_cancelled)
+            cnt, bts = _walk_cache_tree(
+                thumb_dir,
+                recursive=True,
+                delete=True,
+                remove_root=True,
+                cancel_check=_cancelled,
+                skip_dirs=active_thumb_dirs,
+            )
             freed_files += cnt
             freed_bytes += bts
 
@@ -598,6 +614,11 @@ def purge_caches(
             if _cancelled():
                 return freed_files, freed_bytes
             cnt, bts = _walk_cache_tree(peaks_dir, suffix=".peaks", recursive=True, delete=True, remove_root=True, cancel_check=_cancelled)
+            freed_files += cnt
+            freed_bytes += bts
+
+        if include_global_caches and not _cancelled():
+            cnt, bts = _walk_cache_tree(get_app_data_dir() / "cache", suffix=".peaks", recursive=False, delete=True, remove_root=False, cancel_check=_cancelled)
             freed_files += cnt
             freed_bytes += bts
 

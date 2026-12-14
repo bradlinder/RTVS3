@@ -37,7 +37,7 @@ def _norm_dedup_key(path_str: str) -> str:
 def _resolve_local_search_dirs(raw_dirs, skip_network: bool=..., cancel_check=...) -> list[Path]:
     ...
 
-def _walk_cache_tree(root_dir: Path, suffix: str | None=..., recursive: bool=..., seen: set[str] | None=..., delete: bool=..., remove_root: bool=..., cancel_check=...) -> tuple[int, int]:
+def _walk_cache_tree(root_dir: Path, suffix: str | None=..., recursive: bool=..., seen: set[str] | None=..., delete: bool=..., remove_root: bool=..., cancel_check=..., skip_dirs: set[str] | None=...) -> tuple[int, int]:
     ...
 
 def collect_settings_project_dirs() -> list:

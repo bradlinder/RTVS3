@@ -630,6 +630,8 @@ class ProjectLifecycleMixin:
             self.mark_project_dirty(reason=reason or None)
         else:
             self.project_dirty = True
+            if hasattr(self, "_sync_view_menu_for_mode"):
+                self._sync_view_menu_for_mode()
             if hasattr(self, "update_window_title"):
                 self.update_window_title()
 
@@ -1025,20 +1027,14 @@ class ProjectLifecycleMixin:
             if isinstance(transcript, list):
                 transcript = {"segments": transcript}
                 data["transcript"] = transcript
-                if hasattr(self, "transcript"):
-                    self.transcript = transcript
             elif not isinstance(transcript, dict):
                 transcript = {"segments": []}
                 data["transcript"] = transcript
-                if hasattr(self, "transcript"):
-                    self.transcript = transcript
 
             segments = transcript.get("segments")
             if not isinstance(segments, list):
                 transcript["segments"] = []
                 data["transcript"] = transcript
-                if hasattr(self, "transcript"):
-                    self.transcript = transcript
                 segments = []
 
             if not isinstance(segments, list):
@@ -1158,6 +1154,8 @@ class ProjectLifecycleMixin:
             self.mark_project_dirty(reason=None)
         else:
             self.project_dirty = True
+            if hasattr(self, "_sync_view_menu_for_mode"):
+                self._sync_view_menu_for_mode()
             if hasattr(self, "update_window_title"):
                 self.update_window_title()
         if not getattr(self, "project_file", None):
@@ -1328,6 +1326,8 @@ class ProjectLifecycleMixin:
                 pass
             self.project_dirty = False
             self._remember_saved_project(str(self.project_file))
+            if hasattr(self, "_sync_view_menu_for_mode"):
+                self._sync_view_menu_for_mode()
             if hasattr(self, "update_window_title"):
                 self.update_window_title()
             saved_time = QTime.currentTime().toString("hh:mm:ss A")
@@ -1429,6 +1429,8 @@ class ProjectLifecycleMixin:
             self.project_dirty = False
             if hasattr(self, "on_assembly_project_loaded"):
                 self.on_assembly_project_loaded(project_path)
+            if hasattr(self, "_sync_view_menu_for_mode"):
+                self._sync_view_menu_for_mode()
             if hasattr(self, "update_window_title"):
                 self.update_window_title()
             self._remember_saved_project(str(project_path))
@@ -1491,9 +1493,14 @@ class ProjectLifecycleMixin:
         raw_spk_names = data.get("speaker_names")
         self.speaker_names = {k: str(v) for k, v in (raw_spk_names if isinstance(raw_spk_names, dict) else {}).items()}
         raw_seg_overrides = data.get("segment_speaker_overrides")
-        self.segment_speaker_overrides = {
-            int(k): str(v) for k, v in (raw_seg_overrides if isinstance(raw_seg_overrides, dict) else {}).items()
-        }
+        parsed_seg_overrides = {}
+        if isinstance(raw_seg_overrides, dict):
+            for k, v in raw_seg_overrides.items():
+                try:
+                    parsed_seg_overrides[int(k)] = str(v)
+                except (TypeError, ValueError):
+                    continue
+        self.segment_speaker_overrides = parsed_seg_overrides
         raw_translations = data.get("translations")
         self.translations = raw_translations if isinstance(raw_translations, dict) else {}
         default_lang_mode = self.source_language_code() if hasattr(self, "source_language_code") else "en"
