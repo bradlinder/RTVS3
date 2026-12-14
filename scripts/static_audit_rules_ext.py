@@ -1,0 +1,235 @@
+"""Extended static reliability & security AST gates for scripts/static_wiring_audits.py.
+
+Keeps scripts/static_wiring_audits.py under the 1,000-line ceiling while enforcing
+permanent regression gates promoted from deep codebase audits:
+1. PySide6 submodule & lazy-import packaging parity (installer/build_tools/config.py)
+2. Bare worker.finished.disconnect() trap (severs worker.finished -> thread.quit)
+3. WordPressClient direct requests.get/post bypass guard (safe redirect / auth hygiene)
+4. Embedded widget .cleanup() propagation on host QDialogs
+5. Story Builder is_muted exporter parity (assembly/exporter.py)
+6. closeEvent() _is_closing reset before event.ignore()
+7. Unaligned np.frombuffer(raw, dtype=np.int16|float32) on subprocess pipe reads
+"""
+from __future__ import annotations
+
+import ast
+import re
+from pathlib import Path
+from typing import Any, Dict, List, Set, Tuple
+
+
+def check_packaging_pyside6_and_lazy_imports(root_dir: Path, trees: Dict[Any, ast.AST]) -> Tuple[bool, str]:
+    """Verify every PySide6.Qt* import and lazily imported local UI module is registered for frozen builds."""
+    cfg_p = root_dir / "installer" / "build_tools" / "config.py"
+    if not cfg_p.is_file():
+        return True, "installer config absent"
+    cfg_t = ast.parse(cfg_p.read_text(encoding="utf-8"))
+    used_subs: Set[str] = set()
+    hidden_imports: Set[str] = set()
+    for n in ast.walk(cfg_t):
+        if isinstance(n, ast.Assign):
+            for tgt in n.targets:
+                if isinstance(tgt, ast.Name) and isinstance(n.value, (ast.List, ast.Tuple, ast.Set)):
+                    vals = {e.value for e in n.value.elts if isinstance(e, ast.Constant) and isinstance(e.value, str)}
+                    if tgt.id == "PYSIDE6_USED_SUBMODULES":
+                        used_subs.update(vals)
+                    elif tgt.id == "HIDDEN_IMPORTS":
+                        hidden_imports.update(vals)
+
+    violations: List[str] = []
+    # 1. Every PySide6.Qt* submodule imported in production code must be in PYSIDE6_USED_SUBMODULES
+    found_qt_subs: Set[str] = set()
+    for rel, tree in trees.items():
+        rel_s = rel.as_posix() if hasattr(rel, "as_posix") else str(rel)
+        if rel_s.startswith(("plugins/", "installer/")):
+            continue
+        for n in ast.walk(tree):
+            if isinstance(n, ast.ImportFrom) and n.module and n.module.startswith("PySide6.Qt"):
+                found_qt_subs.add(n.module.split(".", 1)[1])
+    missing_qt = sorted(s for s in found_qt_subs if s not in used_subs)
+    if missing_qt:
+        violations.append(f"installer/build_tools/config.py PYSIDE6_USED_SUBMODULES missing: {missing_qt}")
+
+    # 2. Function-level lazy imports of local top-level dialog/feature modules in key entrypoints
+    local_py_stems = {p.stem for p in root_dir.glob("*.py")}
+    top_level_imported: Set[str] = set()
+    for rel, tree in trees.items():
+        for n in getattr(tree, "body", []):
+            if isinstance(n, ast.Import):
+                for a in n.names:
+                    top_level_imported.add(a.name.split(".")[0])
+            elif isinstance(n, ast.ImportFrom) and n.module:
+                top_level_imported.add(n.module.split(".")[0])
+
+    lazy_entrypoints = ("ui_dialog_launchers.py", "ui_menus.py", "RadioTVSegmenter.py")
+    dev_only_excluded = {"test_runner"}
+    missing_lazy: Set[str] = set()
+    for ep in lazy_entrypoints:
+        ep_p = root_dir / ep
+        if not ep_p.is_file():
+            continue
+        ep_t = ast.parse(ep_p.read_text(encoding="utf-8"))
+        for fn in (n for n in ast.walk(ep_t) if isinstance(n, ast.FunctionDef)):
+            for sub in ast.walk(fn):
+                if isinstance(sub, ast.ImportFrom) and sub.module and sub.level == 0:
+                    mod = sub.module.split(".")[0]
+                    if mod in local_py_stems and mod not in top_level_imported and mod not in hidden_imports and mod not in dev_only_excluded:
+                        missing_lazy.add(mod)
+    if missing_lazy:
+        violations.append(f"installer/build_tools/config.py HIDDEN_IMPORTS missing lazy local modules: {sorted(missing_lazy)}")
+
+    return (False, "; ".join(violations)) if violations else (True, "Packaging PySide6 & lazy-import parity verified")
+
+
+def check_bare_worker_finished_disconnect(root_dir: Path, trees: Dict[Any, ast.AST]) -> Tuple[bool, str]:
+    """Catch bare worker.finished.disconnect() in files that also wire worker.finished -> thread.quit."""
+    violations: List[str] = []
+    for rel, tree in trees.items():
+        rel_s = rel.as_posix() if hasattr(rel, "as_posix") else str(rel)
+        has_quit_wire = False
+        bare_disconnects: List[int] = []
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute):
+                if (
+                    n.func.attr == "connect"
+                    and isinstance(n.func.value, ast.Attribute)
+                    and n.func.value.attr == "finished"
+                    and n.args
+                    and isinstance(n.args[0], ast.Attribute)
+                    and n.args[0].attr == "quit"
+                ):
+                    has_quit_wire = True
+                elif (
+                    n.func.attr == "disconnect"
+                    and not n.args
+                    and not n.keywords
+                    and isinstance(n.func.value, ast.Attribute)
+                    and n.func.value.attr == "finished"
+                    and isinstance(n.func.value.value, ast.Name)
+                    and "worker" in n.func.value.value.id.lower()
+                ):
+                    bare_disconnects.append(n.lineno)
+        if has_quit_wire and bare_disconnects:
+            violations.append(
+                f"{rel_s}:L{bare_disconnects[0]} bare worker.finished.disconnect() severs worker.finished->thread.quit"
+            )
+    return (False, "; ".join(violations[:10])) if violations else (True, "Zero bare worker.finished.disconnect() traps")
+
+
+def check_wordpress_safe_redirect_requests(root_dir: Path) -> Tuple[bool, str]:
+    """Ensure WordPressClient uses _get_request/_post_request/_post_multipart instead of bare requests.get/post."""
+    wp_p = root_dir / "plugins" / "wordpress" / "client.py"
+    if not wp_p.is_file():
+        return True, "WordPress client absent"
+    tree = ast.parse(wp_p.read_text(encoding="utf-8"))
+    allowed_methods = {"_discover_canonical_base", "_get_request", "_post_request", "_post_multipart", "upload_media"}
+    violations: List[str] = []
+    for cls in (n for n in ast.walk(tree) if isinstance(n, ast.ClassDef) and n.name == "WordPressClient"):
+        for fn in (b for b in cls.body if isinstance(b, ast.FunctionDef) and b.name not in allowed_methods):
+            for sub in ast.walk(fn):
+                if (
+                    isinstance(sub, ast.Call)
+                    and isinstance(sub.func, ast.Attribute)
+                    and sub.func.attr in ("get", "post")
+                    and isinstance(sub.func.value, ast.Name)
+                    and sub.func.value.id == "requests"
+                ):
+                    violations.append(
+                        f"plugins/wordpress/client.py:{sub.lineno} WordPressClient.{fn.name}() uses raw requests.{sub.func.attr}()"
+                    )
+    return (False, "; ".join(violations[:10])) if violations else (True, "WordPressClient redirect-safe request routing verified")
+
+
+def check_embedded_cleanup_propagation(root_dir: Path) -> Tuple[bool, str]:
+    """Verify known dialogs hosting embedded WordPress tabs/pages propagate .cleanup() on close/done."""
+    checks = [
+        ("story_metadata_dialog.py", "cleanup"),
+        ("preferences_dialog.py", "cleanup"),
+        ("export/dialog.py", "_cleanup_embedded_plugin_tabs"),
+    ]
+    violations: List[str] = []
+    for rel, token in checks:
+        p = root_dir / rel
+        if not p.is_file():
+            continue
+        src = p.read_text(encoding="utf-8", errors="ignore")
+        if token not in src:
+            violations.append(f"{rel}: missing embedded widget cleanup call ('{token}')")
+    return (False, "; ".join(violations)) if violations else (True, "Embedded plugin widget cleanup propagation verified")
+
+
+def check_story_builder_muted_exporter_parity(root_dir: Path) -> Tuple[bool, str]:
+    """Verify every Story Builder exporter in assembly/exporter.py handles clip.is_muted."""
+    exp_p = root_dir / "assembly" / "exporter.py"
+    if not exp_p.is_file():
+        return True, "assembly/exporter.py absent"
+    src = exp_p.read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    targets = {
+        "export_assembly_reaper_rpp",
+        "export_assembly_edl",
+        "export_assembly_fcpxml",
+        "format_broadcast_script_lines",
+        "export_assembly_script_docx",
+        "export_assembly_script_pdf",
+    }
+    violations: List[str] = []
+    for n in tree.body:
+        if isinstance(n, ast.FunctionDef) and n.name in targets:
+            seg = ast.get_source_segment(src, n) or ""
+            if "is_muted" not in seg:
+                violations.append(f"assembly/exporter.py:{n.lineno} {n.name}() does not check clip.is_muted")
+    return (False, "; ".join(violations)) if violations else (True, "Story Builder muted-clip exporter parity verified")
+
+
+def check_close_event_is_closing_reset(root_dir: Path, trees: Dict[Any, ast.AST]) -> Tuple[bool, str]:
+    """Verify closeEvent() resets self._is_closing = False before any event.ignore() after setting it True."""
+    violations: List[str] = []
+    for rel, tree in trees.items():
+        rel_s = rel.as_posix() if hasattr(rel, "as_posix") else str(rel)
+        for n in ast.walk(tree):
+            if isinstance(n, ast.FunctionDef) and n.name == "closeEvent":
+                src_p = root_dir / rel
+                src = src_p.read_text(encoding="utf-8", errors="ignore")
+                fn_src = ast.get_source_segment(src, n) or ""
+                if "self._is_closing = True" not in fn_src or "event.ignore()" not in fn_src:
+                    continue
+                first_true = fn_src.find("self._is_closing = True")
+                for m in re.finditer(r"event\.ignore\(\)", fn_src):
+                    if m.start() > first_true:
+                        preceding = fn_src[max(first_true, m.start() - 160):m.start()]
+                        if "self._is_closing = False" not in preceding:
+                            violations.append(f"{rel_s}:{n.lineno} closeEvent() calls event.ignore() without resetting self._is_closing = False")
+                            break
+    return (False, "; ".join(violations)) if violations else (True, "closeEvent() _is_closing reset guards verified")
+
+
+def check_aligned_pcm_frombuffer(root_dir: Path, trees: Dict[Any, ast.AST]) -> Tuple[bool, str]:
+    """Verify np.frombuffer(raw, dtype=np.int16|float32) in worker pipe loops has sample-width alignment."""
+    violations: List[str] = []
+    for rel, tree in trees.items():
+        rel_s = rel.as_posix() if hasattr(rel, "as_posix") else str(rel)
+        if "worker" not in rel_s.lower():
+            continue
+        src = (root_dir / rel).read_text(encoding="utf-8", errors="ignore")
+        for n in ast.walk(tree):
+            if isinstance(n, ast.FunctionDef) and n.name == "run":
+                fn_src = ast.get_source_segment(src, n) or ""
+                if "stdout.read(" in fn_src and "np.frombuffer(" in fn_src and ("int16" in fn_src or "float32" in fn_src):
+                    if not any(tok in fn_src for tok in ("leftover_byte", "& 1", "% 2", "// 2", "// 4")):
+                        violations.append(f"{rel_s}:{n.lineno} run() calls np.frombuffer on stdout.read() without byte-alignment guard")
+    return (False, "; ".join(violations)) if violations else (True, "Worker PCM pipe np.frombuffer alignment verified")
+
+
+def run_extended_static_audit_rules(root_dir: Path, trees: Dict[Any, ast.AST]) -> List[str]:
+    """Run all 7 extended static audit rules and return a list of violation strings (empty = all pass)."""
+    checks = (
+        check_packaging_pyside6_and_lazy_imports(root_dir, trees),
+        check_bare_worker_finished_disconnect(root_dir, trees),
+        check_wordpress_safe_redirect_requests(root_dir),
+        check_embedded_cleanup_propagation(root_dir),
+        check_story_builder_muted_exporter_parity(root_dir),
+        check_close_event_is_closing_reset(root_dir, trees),
+        check_aligned_pcm_frombuffer(root_dir, trees),
+    )
+    return [msg for ok, msg in checks if not ok]

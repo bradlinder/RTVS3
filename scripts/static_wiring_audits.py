@@ -484,9 +484,26 @@ def check_static_reliability_invariants(root_dir: Path) -> Tuple[bool, str]:
     if not fn_undef_ok:
         violations.append(fn_undef_msg)
 
+    # 14. AssemblyClip reconciliation field parity (_register_clip_meta <-> reconcile_runs_to_clips)
+    ac_ok, ac_msg = check_assembly_clip_reconcile_parity(root_dir)
+    if not ac_ok:
+        violations.append(ac_msg)
+
+    # 15. QAction.triggered(bool) / clicked(bool) signature-trap check
+    sig_ok, sig_msg = check_signal_bool_signature_traps(root_dir, trees=trees)
+    if not sig_ok:
+        violations.append(sig_msg)
+
+    # 16. Extended audit gates (packaging parity, bare disconnect, WP redirects, embedded cleanup, mute export, closeEvent, PCM alignment)
+    try:
+        from scripts.static_audit_rules_ext import run_extended_static_audit_rules
+    except ImportError:
+        from static_audit_rules_ext import run_extended_static_audit_rules
+    violations.extend(run_extended_static_audit_rules(root_dir, trees))
+
     if violations:
         return False, "; ".join(violations[:12])
-    return True, f"Verified {len(trees)} modules (imports, Qt APIs, shortcut IDs, trim metadata, packaging parity, MainWindow/self getattr contracts, QDialog teardown, menu-arrow, subprocess, QThread & frozen-CLI guards)"
+    return True, f"Verified {len(trees)} modules (imports, Qt APIs, shortcut IDs, trim metadata, packaging parity, MainWindow/self getattr contracts, QDialog teardown, menu-arrow, subprocess, QThread, frozen-CLI, clip-reconcile, signal-bool & extended audit guards)"
 
 
 def check_class_self_getattr_contracts(root_dir: Path) -> Tuple[bool, str]:
@@ -939,6 +956,41 @@ def check_function_scope_undefined_names(root_dir: Path) -> Tuple[bool, str]:
     if violations:
         return False, "; ".join(violations[:15])
     return True, "Verified 0 function-scope undefined names across all production modules"
+
+
+def check_assembly_clip_reconcile_parity(root_dir: Path) -> Tuple[bool, str]:
+    """Verify persisted AssemblyClip fields stay synced between _register_clip_meta and reconcile_runs_to_clips."""
+    req = ("is_muted", "fade_in", "fade_out", "fade_curve", "pad_in", "pad_out", "notes", "comments", "speaker", "track_role")
+    se_p, te_p = root_dir / "assembly" / "script_editor.py", root_dir / "assembly" / "trim_engine.py"
+    if not (se_p.is_file() and te_p.is_file()):
+        return True, "Assembly modules absent"
+    se_t, te_t = ast.parse(se_p.read_text(encoding="utf-8")), ast.parse(te_p.read_text(encoding="utf-8"))
+    meta_keys = {k.value for n in ast.walk(se_t) if isinstance(n, ast.FunctionDef) and n.name == "_register_clip_meta" for sub in ast.walk(n) if isinstance(sub, ast.Dict) for k in sub.keys if isinstance(k, ast.Constant) and isinstance(k.value, str)}
+    rec_kws = {kw.arg for n in ast.walk(te_t) if isinstance(n, ast.FunctionDef) and n.name == "reconcile_runs_to_clips" for sub in ast.walk(n) if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name) and sub.func.id == "AssemblyClip" for kw in sub.keywords if kw.arg}
+    miss_m, miss_r = [f for f in req if f not in meta_keys], [f for f in req if f not in rec_kws]
+    return (False, f"AssemblyClip reconcile parity mismatch: _register_clip_meta missing {miss_m}, reconcile_runs_to_clips missing {miss_r}") if (miss_m or miss_r) else (True, "AssemblyClip reconciliation field parity verified")
+
+
+def check_signal_bool_signature_traps(root_dir: Path, trees: Optional[Dict[Any, Any]] = None) -> Tuple[bool, str]:
+    """Catch .triggered.connect(self.m) / .clicked.connect(self.m) bindings passing Qt bool into non-bool first args."""
+    trees = trees if trees is not None else _parse_prod_trees(root_dir)
+    ok_args = {"checked", "_checked", "state", "enabled", "value", "silent", "qdate"}
+    methods: Dict[str, List[Tuple[str, str, int, str, Optional[str]]]] = {}
+    for rel, tree in trees.items():
+        for cls in (n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)):
+            for fn in (b for b in cls.body if isinstance(b, ast.FunctionDef) and len(b.args.args) >= 2 and b.args.args[0].arg == "self"):
+                d_idx = len(fn.args.args) - len(fn.args.defaults)
+                dval = ast.unparse(fn.args.defaults[1 - d_idx]) if 1 >= d_idx else None
+                methods.setdefault(fn.name, []).append((cls.name, str(rel), fn.lineno, fn.args.args[1].arg, dval))
+    bad: List[str] = []
+    for rel, tree in trees.items():
+        for cls in (n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)):
+            for n in ast.walk(cls):
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "connect" and isinstance(n.func.value, ast.Attribute) and n.func.value.attr in ("triggered", "clicked") and n.args and isinstance(n.args[0], ast.Attribute) and isinstance(n.args[0].value, ast.Name) and n.args[0].value.id == "self":
+                    for mcls, mrel, mln, arg1, dval in methods.get(n.args[0].attr, []):
+                        if ((mcls == cls.name) or (cls.name == "UiMenusMixin" and mcls.endswith("Mixin"))) and arg1 not in ok_args and dval not in ("True", "False"):
+                            bad.append(f"{rel}:{n.lineno} .{n.func.value.attr}.connect(self.{n.args[0].attr}) -> {mrel}:{mln}({arg1}={dval})")
+    return (False, "Qt signal bool-arg traps: " + "; ".join(bad[:10])) if bad else (True, "Zero Qt triggered/clicked bool-arg traps verified")
 
 
 

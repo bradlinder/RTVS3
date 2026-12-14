@@ -49,3 +49,9 @@ def check_qthread_signal_shadow_and_gui_gil(root_dir: Path) -> Tuple[bool, str]:
 
 def check_function_scope_undefined_names(root_dir: Path) -> Tuple[bool, str]:
     ...
+
+def check_assembly_clip_reconcile_parity(root_dir: Path) -> Tuple[bool, str]:
+    ...
+
+def check_signal_bool_signature_traps(root_dir: Path, trees: Optional[Dict[Any, Any]]=...) -> Tuple[bool, str]:
+    ...
