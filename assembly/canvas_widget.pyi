@@ -33,7 +33,7 @@ from ui_responsive import FlowLayout
 from .script_formatting import HIGHLIGHT_PALETTE, VALID_HIGHLIGHT_COLORS, build_comments_panel_items, new_comment_id, normalize_clip_comments
 from .audio_polish import LUFS_PRESETS, build_per_file_gain_map, decode_room_tone_sample_pcm16, resolve_room_tone_spec
 from .background_worker import ClipWaveformPeaksWorker, LoudnessProbeWorker, RoomToneDecodeWorker
-from .trim_engine import adjacent_same_source_extend_limit, apply_trim_padding_to_clip, are_contiguous_split_clips, cut_time_range_from_clips, delete_clip_by_id, extend_or_trim_clip_edge, heal_split_between_clips, move_clip_in_sequence, split_clip_at_timeline_time
+from .trim_engine import adjacent_same_source_extend_limit, apply_trim_padding_to_clip, are_contiguous_split_clips, cut_time_range_from_clips, delete_clip_by_id, extend_or_trim_clip_edge, heal_split_between_clips, move_clip_in_sequence, reorder_clip_to_slot, split_clip_at_timeline_time
 from .undo_stack import StoryBuilderClipsCommand, serialize_clips_snapshot
 
 def compute_adjacent_edit_point(offsets: Sequence[Dict[str, Any]], current_sec: float, direction: int, *, epsilon: float=...) -> Optional[float]:
@@ -382,6 +382,12 @@ class StoryBuilderWorkspace(QWidget):
         ...
 
     def move_selected_clip_later(self) -> bool:
+        ...
+
+    def _on_timeline_clip_reorder_hover(self, src_idx: int, target_slot: int) -> None:
+        ...
+
+    def _on_timeline_clip_reordered(self, src_idx: int, target_slot: int) -> bool:
         ...
 
     def restore_soft_cut(self, clip_id: str) -> bool:

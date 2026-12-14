@@ -483,9 +483,15 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
                     badge_h = max(14.0, min(18.0, float(fm.height()) + 2.0))
                     badge_rect = QRectF(rect_start + left_inset, canvas.RULER_HEIGHT + 5.0, badge_w, badge_h)
 
+                    is_hover_reorder = (
+                        getattr(canvas, "_sb_hover_reorder_idx", None) == index
+                        and getattr(canvas, "_sb_reorder_drag", None) is None
+                    )
                     bg_c = QColor(canvas.tokens.color(canvas.tokens.bg_surface))
-                    bg_c.setAlpha(215 if is_selected else 185)
-                    if sb_hex:
+                    bg_c.setAlpha(240 if is_hover_reorder else (215 if is_selected else 185))
+                    if is_hover_reorder:
+                        border_c = QColor("#58a6ff")
+                    elif sb_hex:
                         border_c = QColor(str(sb_hex))
                         border_c.setAlpha(220 if is_selected else 145)
                     else:
@@ -493,7 +499,7 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
                         border_c.setAlpha(185)
 
                     painter.setBrush(bg_c)
-                    painter.setPen(QPen(border_c, 1.0))
+                    painter.setPen(QPen(border_c, 1.75 if is_hover_reorder else 1.0))
                     painter.drawRoundedRect(badge_rect, 2.5, 2.5)
 
                     painter.setPen(canvas.tokens.color(canvas.tokens.status_banner_text))
@@ -613,3 +619,140 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
                         painter.setPen(QPen(QColor("#50B87A"), 1.5, Qt.PenStyle.DashLine))
                         painter.drawLine(x_target, y0, x_target, height - 2)
                         painter.drawText(zx + 4, y0 + 14, f"+{abs(delta):.2f}s")
+
+        reorder_drag = getattr(canvas, "_sb_reorder_drag", None)
+        if reorder_drag is not None and canvas.stories:
+            src_idx, target_slot = reorder_drag
+            y0 = float(canvas.RULER_HEIGHT)
+            h_body = max(8.0, float(height) - y0)
+            painter.save()
+            try:
+                if 0 <= src_idx < len(canvas.stories):
+                    src_st = canvas.stories[src_idx]
+                    sx0_raw = float(canvas.time_to_x(src_st.start, width))
+                    sx1_raw = float(canvas.time_to_x(src_st.end, width))
+                    sx0 = max(0.0, sx0_raw)
+                    sx1 = min(float(width), sx1_raw)
+                    if sx1 > sx0:
+                        # Dim original clip slot so it visibly looks "picked up"
+                        painter.fillRect(QRectF(sx0, y0, sx1 - sx0, h_body), QColor(15, 23, 42, 110))
+                        painter.setPen(QPen(QColor("#58a6ff"), 1.5, Qt.PenStyle.DashLine))
+                        painter.setBrush(Qt.BrushStyle.NoBrush)
+                        painter.drawRect(QRectF(sx0 + 0.5, y0 + 0.5, max(1.0, sx1 - sx0 - 1.0), max(1.0, h_body - 1.0)))
+
+                    # Translucent cursor-following ghost waveform clip preview (DPR-safe)
+                    ghost_w = max(36.0, min(float(width) * 0.65, max(1.0, sx1_raw - sx0_raw)))
+                    grab_off = min(ghost_w, max(0.0, float(getattr(canvas, "_sb_reorder_grab_offset_x", 0.0) or 0.0)))
+                    cursor_x_drag = float(getattr(canvas, "_sb_reorder_cursor_x", sx0_raw) or 0.0)
+                    ghost_x = max(-ghost_w * 0.5, min(float(width) - ghost_w * 0.5, cursor_x_drag - grab_off))
+                    ghost_rect = QRectF(ghost_x, y0 + 1.0, ghost_w, max(8.0, h_body - 2.0))
+
+                    painter.save()
+                    try:
+                        painter.setOpacity(0.58)
+                        src_hex = getattr(src_st, "sb_speaker_color", None)
+                        ghost_accent = QColor(str(src_hex)) if src_hex else QColor("#58a6ff")
+                        ghost_bg = QColor(canvas.tokens.color(canvas.tokens.bg_surface))
+                        painter.fillRect(ghost_rect, ghost_bg)
+
+                        wf_pm = getattr(canvas, "waveform_pixmap", None)
+                        if wf_pm is not None and not wf_pm.isNull() and sx1 > sx0:
+                            dpr = float(wf_pm.devicePixelRatio() or 1.0)
+                            pm_w = float(wf_pm.width())
+                            pm_h = float(wf_pm.height())
+                            src_px_x = max(0.0, min(pm_w - 1.0, sx0 * dpr))
+                            src_px_w = max(1.0, min(pm_w - src_px_x, (sx1 - sx0) * dpr))
+                            if pm_h > 0.0 and src_px_w > 0.0:
+                                painter.drawPixmap(ghost_rect, wf_pm, QRectF(src_px_x, 0.0, src_px_w, pm_h))
+
+                        tint = QColor(ghost_accent)
+                        tint.setAlpha(48)
+                        painter.fillRect(ghost_rect, tint)
+                        painter.fillRect(QRectF(ghost_rect.left(), ghost_rect.top(), ghost_rect.width(), 3.0), ghost_accent)
+                        painter.setPen(QPen(QColor("#58a6ff"), 1.5))
+                        painter.setBrush(Qt.BrushStyle.NoBrush)
+                        painter.drawRoundedRect(ghost_rect, 3.0, 3.0)
+
+                        ghost_lbl = resolve_story_builder_clip_label(src_st)
+                        if ghost_lbl and ghost_rect.width() >= 28.0:
+                            g_font = canvas.font()
+                            g_font.setPointSize(8)
+                            g_font.setBold(True)
+                            painter.setFont(g_font)
+                            fm_g = painter.fontMetrics()
+                            max_gw = max(12, int(ghost_rect.width() - 16.0))
+                            elide_enum = getattr(Qt, "TextElideMode", None)
+                            shown_g = fm_g.elidedText(ghost_lbl, elide_enum.ElideRight, max_gw) if (hasattr(fm_g, "elidedText") and elide_enum is not None) else ghost_lbl
+                            pill_w = min(ghost_rect.width() - 8.0, float(fm_g.horizontalAdvance(shown_g)) + 10.0)
+                            pill_h = max(14.0, min(18.0, float(fm_g.height()) + 2.0))
+                            pill_rect = QRectF(ghost_rect.left() + 4.0, ghost_rect.top() + 5.0, max(16.0, pill_w), pill_h)
+                            painter.setBrush(QColor(canvas.tokens.color(canvas.tokens.bg_surface)))
+                            painter.setPen(QPen(ghost_accent, 1.0))
+                            painter.drawRoundedRect(pill_rect, 2.5, 2.5)
+                            painter.setPen(canvas.tokens.color(canvas.tokens.status_banner_text))
+                            painter.drawText(
+                                QRectF(pill_rect.left() + 5.0, pill_rect.top(), max(1.0, pill_rect.width() - 10.0), pill_rect.height()),
+                                Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                                shown_g,
+                            )
+                    finally:
+                        painter.restore()
+
+                if target_slot <= 0:
+                    ins_t = float(canvas.stories[0].start)
+                elif target_slot >= len(canvas.stories):
+                    ins_t = float(canvas.stories[-1].end)
+                else:
+                    ins_t = float(canvas.stories[target_slot].start)
+                ins_x = max(3.0, min(float(width) - 3.0, float(canvas.time_to_x(ins_t, width))))
+
+                is_noop = target_slot in (src_idx, src_idx + 1)
+                if is_noop:
+                    painter.setPen(QPen(QColor(148, 163, 184, 180), 2.0, Qt.PenStyle.DashLine))
+                    painter.drawLine(QPointF(ins_x, y0), QPointF(ins_x, float(height)))
+                else:
+                    src_dur = (
+                        max(0.0, float(canvas.stories[src_idx].end) - float(canvas.stories[src_idx].start))
+                        if 0 <= src_idx < len(canvas.stories)
+                        else 0.0
+                    )
+                    if target_slot < src_idx:
+                        land_start_t = ins_t
+                        land_end_t = ins_t + src_dur
+                    else:
+                        land_end_t = ins_t
+                        land_start_t = max(0.0, ins_t - src_dur)
+
+                    raw_s_x = float(canvas.time_to_x(land_start_t, width))
+                    raw_e_x = float(canvas.time_to_x(land_end_t, width))
+                    span_x0 = max(0.0, min(float(width), raw_s_x))
+                    span_x1 = max(0.0, min(float(width), raw_e_x))
+
+                    accent = QColor("#58a6ff")
+                    if span_x1 > span_x0:
+                        painter.fillRect(QRectF(span_x0, y0, span_x1 - span_x0, h_body), QColor(88, 166, 255, 28))
+
+                    def _draw_blue_marker(mx: float) -> None:
+                        clamped_x = max(2.0, min(float(width) - 2.0, mx))
+                        painter.fillRect(QRectF(clamped_x - 1.5, y0, 3.0, h_body), accent)
+                        painter.setPen(Qt.PenStyle.NoPen)
+                        painter.setBrush(accent)
+                        top_tri = QPainterPath()
+                        top_tri.moveTo(clamped_x - 5.5, y0)
+                        top_tri.lineTo(clamped_x + 5.5, y0)
+                        top_tri.lineTo(clamped_x, y0 + 6.5)
+                        top_tri.closeSubpath()
+                        painter.drawPath(top_tri)
+                        bot_tri = QPainterPath()
+                        bot_tri.moveTo(clamped_x - 5.5, float(height))
+                        bot_tri.lineTo(clamped_x + 5.5, float(height))
+                        bot_tri.lineTo(clamped_x, float(height) - 6.5)
+                        bot_tri.closeSubpath()
+                        painter.drawPath(bot_tri)
+
+                    if -4.0 <= raw_s_x <= float(width) + 4.0:
+                        _draw_blue_marker(raw_s_x)
+                    if -4.0 <= raw_e_x <= float(width) + 4.0 and abs(raw_e_x - raw_s_x) >= 3.0:
+                        _draw_blue_marker(raw_e_x)
+            finally:
+                painter.restore()

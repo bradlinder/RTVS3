@@ -36,12 +36,22 @@ El panel izquierdo **Bandeja de fuentes** administra todos los proyectos fuente 
 
 En el Constructor de notas, cada palabra está vinculada a sus milisegundos exactos en el audio original:
 
-- **Cortar selección (`Supr` / `Cortar selección`)**: Selecciona palabras, muletillas o frases enteras y córtalas. Los cortes son **no destructivos** (cortes suaves): si activas **Mostrar cortes eliminados (tachado)** en el menú **Visualización**, el texto eliminado sigue visible en gris tachado y puedes restaurarlo en cualquier momento.
+- **Corregir palabras vs. salto de párrafo vs. dividir audio**:
+  - Selecciona cualquier palabra o frase y pulsa **`Alt+W`** (o clic derecho **Corregir palabra(s)...**) para corregir errores tipográficos sin dividir el clip ni alterar los tiempos del audio.
+  - Pulsa **`Enter`** (o **`Shift+Enter`**) para insertar un **salto de párrafo manual** sin dividir el clip de audio subyacente.
+  - Pulsa **`Ctrl+Enter`** cuando desees **Dividir clip de audio / Insertar narración** explícitamente para escribir una entradilla o puente entre dos clips.
+- **Cortar clip (`Ctrl+X`), Eliminar (`Supr`), Reemplazar con silencio (`Shift+Supr`) y Silenciar clip (`Alt+M`)**:
+  - Pulsa **`Ctrl+X`** (o clic derecho **Cortar / Cortar clip**) para copiar el texto con formato (listo para Word o Google Docs) junto con los metadatos de audio del clip mientras aplicas un corte suave o eliminas narración/silencio en un solo paso deshacible.
+  - Pulsa **`Supr`** para aplicar un corte suave (no destructivo) en rizo, o **`Shift+Supr`** (`Ctrl+Shift+Supr` a nivel global) para reemplazar la selección por silencio de igual duración. Si activas **Mostrar cortes eliminados (tachado)** (`Ctrl+Alt+D`) en el menú **Visualización**, podrás restaurar cualquier corte individual en cualquier momento.
+  - Pulsa **`Alt+M`** (o **`M`** en la línea de tiempo, o clic derecho **Silenciar clip**) para silenciar un clip de forma no destructiva en la vista previa y exportación manteniendo su espacio en la línea de tiempo (`[Muted]`).
 - **Dividir en el cabezal (`S` / `Dividir`)**: Divide un clip en dos bloques independientes para reordenarlos o insertar narración entre ellos.
-- **Reordenar clips (`Subir` / `Bajar` o arrastrar)**: Mueve bloques de declaraciones o intervenciones de locutores hacia arriba o hacia abajo en el guion; el audio previsualizado se actualiza al instante.
-- **Recortar audio (`Recortar audio...`)**: Abre el recortador fino de forma de onda del clip seleccionado para ajustar con precisión los bordes de entrada y salida (ideal para respiraciones o inicios bruscos).
+- **Reordenar clips (teclado y arrastre en la línea de tiempo)**:
+  - Usa **`Alt+Arriba`** / **`Alt+Abajo`** (o clic derecho **Mover clip antes / después**) para mover el clip activo en la secuencia.
+  - En la línea de tiempo, **arrastra la barra superior de etiqueta de cualquier clip** (o mantén **`Alt` y arrastra cualquier parte del clip**) para reordenarlo directamente; una guía vertical azul muestra el punto exacto de inserción (pulsa **`Esc`** para cancelar).
+- **Espejo en vivo entre texto y forma de onda**: Al seleccionar palabras en el guion se sombrea automáticamente el tramo exacto en la línea de tiempo, y al arrastrar una selección en la forma de onda se resaltan al instante las palabras correspondientes en el guion.
+- **Recortar bordes en la línea de tiempo (`Recortar audio...`)**: Arrastra los bordes de cualquier clip hacia adentro para recortar o hacia afuera para recuperar audio y texto circundante, o abre el recortador fino de forma de onda.
 - **Insertar silencio / tono de sala**: Haz clic derecho en el guion y selecciona **Insertar silencio aquí** para añadir una pausa natural (`0.3s`, `0.5s`, `1.0s` o personalizada).
-- **Indicadores de pausas largas y acortamiento automático**: Activa **Mostrar indicadores de pausas largas** para detectar silencios incómodos dentro de una entrevista, y usa **Acortar todas las pausas largas...** para compactarlos automáticamente en todo el reportaje.
+- **Indicadores de pausas largas y acortamiento automático**: Activa **Mostrar indicadores de pausas largas** (`Ctrl+Shift+P`) para detectar silencios incómodos dentro de una entrevista, y usa **Acortar todas las pausas largas...** (`Ctrl+Alt+P`) para compactarlos automáticamente en todo el reportaje.
 
 ---
 
@@ -53,14 +63,16 @@ Prepara guiones listos para locución en cabina o revisión editorial directamen
 
 - **Formato enriquecido**: Aplica **Negrita (`Ctrl+B`)**, *Cursiva (`Ctrl+I`)*, Subrayado (`Ctrl+U`) y **Resaltado en colores** (paleta rápida desde el menú **Resaltar**) para distinguir locuciones en off, entradillas, cortes de voz y énfasis de lectura.
 - **Panel lateral de comentarios (`Ctrl+Alt+C`)**: Selecciona cualquier frase para añadir **Notas de producción** (por ejemplo, indicaciones de música, verificación de datos o peticiones de edición). Los comentarios aparecen anclados al texto y se exportan intactos a Word y PDF.
-- **Visualización personalizable (`Visualización`)**: Activa o desactiva **Mostrar marcadores de silencio**, **Mostrar cortes eliminados (tachado)**, **Mostrar tiempos de origen** y **Seguir cabezal de reproducción (`Ctrl+F12`)**.
+- **Visualización personalizable (`Visualización`)**: Activa o desactiva **Mostrar marcadores de silencio**, **Mostrar cortes eliminados (tachado)**, **Mostrar tiempos de origen**, **Mostrar nombres de archivos fuente** (activado automáticamente en piezas con múltiples fuentes) y **Seguir cabezal de reproducción (`Ctrl+F12`)**.
+- **Conteo de palabras y tiempos (`Ctrl+Shift+M`)**: Abre **Herramientas > Conteo de palabras y tiempos...** (o haz clic en el contador de la barra de estado mediante **Ver > Mostrar conteo de palabras**) para ver palabras habladas, narración escrita, tiempo estimado de lectura y duración exacta de la selección.
 
 ---
 
 ## 5. Previsualización de audio y pulido automático (Audio Polish)
 
 Escucha el montaje completo de tu reportaje en tiempo real sin esperar una renderización externa:
-- **Reproducir vista previa / Detener / Audicionar edición**: Escucha transiciones exactas alrededor de un corte (*Audicionar edición* reproduce unos segundos antes y después de la unión para comprobar que el empalme suena natural).
+- **Reproducir vista previa, bucle y navegación DAW**: Pulsa **`Ctrl+Espacio`** (o **`Espacio`** en la línea de tiempo) para reproducir/pausar, **`Shift+Espacio`** para **Audicionar edición** alrededor de un corte, y **`Ctrl+L`** para activar o desactivar la **Reproducción en bucle**. Salta entre puntos de edición con **`Alt+Izquierda`** / **`Alt+Derecha`**, ve al inicio o final del reportaje con **`Ctrl+Inicio`** / **`Ctrl+Fin`** (`Inicio` / `Fin` en la línea de tiempo), y ajusta el zoom al reportaje completo con **`Ctrl+Shift+0`** (`0` en la línea de tiempo). Todos los atajos pueden personalizarse en **Configuración > Personalizar atajos de teclado...** (**`F8`**).
+- **Fundidos cruzados automáticos en cortes**: Activados de forma predeterminada (`15 ms` con curva suave de potencia constante) para evitar clics audibles en cada empalme; configurables en **Configuración > Preferencias... > Constructor de notas**.
 - **Menú Pulido de audio (`Audio Polish`)**:
   - **Capturar muestra de tono de sala aquí**: Toma un breve fragmento de ambiente silencioso de tu grabación y activa **Usar relleno de tono de sala para pausas** para que los silencios insertados suenen naturales en lugar de un vacío digital artificial.
   - **Previsualizar nivelación LUFS objetivo**: Aplica nivelación automática **EBU R128** por clip en tiempo real para que entrevistas grabadas a distinto volumen suenen equilibradas (elige tu objetivo en **Sonoridad objetivo**, por ejemplo `-16 LUFS` para pódcast o `-23/-24 LUFS` para radio/TV).

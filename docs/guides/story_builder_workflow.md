@@ -36,10 +36,20 @@ The Story Builder script behaves like a continuous broadcast word processor—lo
 
 ![Story Builder Formatting, Soft-Cuts & Producer Comments](../images/story_builder_formatting_and_comments.png)
 
-- **Inline word edits & non-destructive Soft-Cuts**:
-  - Typing inside an audio clip fixes transcript typos without breaking audio timing.
-  - Selecting and deleting words trims the audio **inline without creating unwanted line breaks** (press **Enter** explicitly when you want a new paragraph or Narration bridge).
-  - Deleted words and timeline clips are stored as non-destructive **Strikethrough Soft-Cuts** (zero runtime, excluded from playback, copy/paste, and exports). Toggle **View > Show Deleted Cuts (Strikethrough)** (`Ctrl+Alt+D`, or **Display > Show Deleted Cuts**) to reveal dimmed strikethrough text, then right-click any individual cut to **Restore Cut** (with automatic split healing) or **Permanently Remove Cut** without undoing later edits.
+- **Correcting words vs. paragraph breaks vs. splitting audio**:
+  - Highlight any word or phrase and press **`Alt+W`** (or right-click **Correct Word(s)...**) to fix transcript spelling or phrasing without splitting the clip or disturbing audio timing.
+  - Press **`Enter`** (or **`Shift+Enter`**) to insert a **Manual Paragraph Break** without splitting the underlying audio clip.
+  - Press **`Ctrl+Enter`** when you want to explicitly **Split Audio Clip / Insert Narration Break** so you can type a written narration bridge between two audio clips.
+- **Inline word edits, Cut (`Ctrl+X`) & non-destructive Soft-Cuts**:
+  - Selecting and deleting words trims the audio **inline without creating unwanted line breaks**.
+  - Press **`Ctrl+X`** (or right-click **Cut / Cut Clip**) to copy both formatted text (for Word or Google Docs) and clip audio metadata while soft-cutting the audio clip or removing narration/silence in a single undo step.
+  - Deleted words and timeline clips are stored as non-destructive **Strikethrough Soft-Cuts** (zero runtime, excluded from playback and exports). Toggle **View > Show Deleted Cuts (Strikethrough)** (`Ctrl+Alt+D`, or **Display > Show Deleted Cuts**) to reveal dimmed strikethrough text, then right-click any individual cut to **Restore Cut** (with automatic split healing) or **Permanently Remove Cut** without undoing later edits.
+- **Reordering clips (keyboard & timeline drag-to-reorder)**:
+  - Press **`Alt+Up`** / **`Alt+Down`** (or right-click **Move Clip Earlier / Later**) to shift the active clip earlier or later in the story sequence.
+  - On the timeline, **drag a clip's top label header** (or hold **`Alt` and drag anywhere on the clip**) to reorder it directly; a blue vertical insertion indicator shows the exact drop point (press **`Esc`** to cancel).
+- **Rich copy/paste & multi-source indicators**:
+  - Copying from Story Builder (`Ctrl+C` / `Ctrl+X`) emits clean light-mode formatting for Word and Google Docs alongside clip audio metadata. Configure whether deleted cuts or source/story timestamps are included under **Settings > Preferences... > Story Builder**.
+  - Toggle **Display > Show Source File Names** to display source filenames in clip headers (enabled automatically on multi-source stories under the default *Auto* setting).
 - **Inline Long-Pause Indicators & Silence Pacing**:
   - Inter-word pauses longer than your configured threshold (default `1.0s`) appear as subtle clickable badges (e.g. `[1.8s]`). **Left-click** any badge to trim that pause down to a natural target breath (`0.35s` default), or run **Shorten All Long Pauses...** (`Ctrl+Alt+P` / **Display** menu) to tighten every long pause in one undoable pass.
   - Toggle badges with `Ctrl+Shift+P` or **Display > Show Long-Pause Indicators**. You can also insert exact silence blocks (`[0.5s silence]`) or replace deleted words with exact-duration silence via right-click **Silence & Pauses**.
@@ -59,10 +69,18 @@ The Story Builder script behaves like a continuous broadcast word processor—lo
 
 Story Builder uses an **on-demand streaming PCM playback engine** (with automatic stitched-WAV fallback) so you can hit play immediately—even on 30–60+ minute multi-source assemblies—without waiting for a full render:
 
-- **Play / Pause**: Press **`Ctrl+Space`** anywhere in Story Builder, or click the timeline and press **`Space`** (if a range is highlighted, `Space` plays just that range).
+- **Play / Pause & Loop**: Press **`Ctrl+Space`** anywhere in Story Builder, or click the timeline and press **`Space`** (if a range is highlighted, `Space` plays just that range). Press **`Ctrl+L`** to toggle **Loop Playback**.
 - **Play Around Edit (`Shift+Space`)**: Click **Audition Edit** or press **`Shift+Space`** to automatically play ~1.75 s before through ~1.75 s after your latest cut, trim, split, or playhead position.
-- **Split (`S`) & Ripple-Snap Delete (`Delete`)**: Press **`S`** to split at the playhead; select a clip and press **`Delete`** to soft-cut it (the playhead automatically ripple-snaps to the splice seam so `Shift+Space` auditions right across the cut).
-- **NLE Clip-Edge Dragging & Range Cuts**: Drag any clip edge inward to trim or outward to recover surrounding audio (with green ghost waveform and automatic transcript recovery). Drag-highlight across silence and press **`Shift+Delete`** (or click **Cut Selection**) to remove the span.
+- **DAW Timeline Navigation & Zoom**: Jump between clip boundaries with **`Alt+Left`** / **`Alt+Right`** (**Previous / Next Edit Point**), jump to the start or end of the story with **`Ctrl+Home`** / **`Ctrl+End`** (or **`Home`** / **`End`** on the timeline), and fit the entire story in view with **`Ctrl+Shift+0`** (or **`0`** on the timeline).
+- **Split (`S`), Ripple Delete (`Delete`), Replace with Silence (`Shift+Delete`) & Mute Clip (`Alt+M`)**:
+  - Press **`S`** to split at the playhead.
+  - Press **`Delete`** to ripple soft-cut a selected clip or range (the playhead snaps to the splice seam so `Shift+Space` auditions right across the cut).
+  - Press **`Shift+Delete`** (or **`Ctrl+Shift+Delete`** globally) to replace the selected span with matching-duration silence instead of rippling.
+  - Press **`Alt+M`** (or **`M`** on the timeline, or right-click **Mute Clip**) to non-destructively silence a clip in preview and export while keeping its timeline slot (`[Muted]`).
+- **Live Text-to-Waveform Selection Mirroring**: Highlighting words in the script automatically shades the matching range on the waveform timeline, and dragging a selection on the waveform highlights the corresponding words in the script.
+- **NLE Clip-Edge Dragging & Direct Reordering**: Drag any clip edge inward to trim or outward to recover surrounding audio (with green ghost waveform and automatic transcript recovery). Drag a clip's top label strip—or hold **`Alt`** and drag anywhere on the clip—to move it to a new slot on the timeline.
+- **Word Count & Timing (`Ctrl+Shift+M`)**: Open **Tools > Word Count & Timing...** (or click the live status-bar word count readout toggled via **View > Show Word Count**) to inspect spoken audio words, written narration words, estimated read time, and exact selection duration.
+- **Customizable Shortcuts**: Every Story Builder editing, navigation, and playback action can be customized in **Settings > Customize Keyboard Shortcuts...** (**`F8`**).
 - **Audio Polish — Room Tone Fill & Target LUFS Leveling**:
   - Click **Audio Polish** on the transport bar (or right-click an audio clip on the timeline):
   - **Capture Room Tone Sample** (`Ctrl+Alt+R`): Captures a 0.2–10 s quiet room-tone sample from your timeline selection (or 2 s at the playhead) and seamlessly loops it with crossfaded seams to fill inserted silence pauses instead of digital-zero (`-∞ dBFS`) dropouts.
@@ -75,8 +93,8 @@ Story Builder uses an **on-demand streaming PCM playback engine** (with automati
 Open **Settings > Preferences... > Story Builder** to configure:
 
 - **Timeline Editing & Safety**: Split/Delete enablement, Drag-Highlight Cut mode (*Safer*, *Immediate*, or *Disabled*), clip-edge dragging, delete confirmation, **Move playhead only when clicking the top time ruler**, default silence duration, replace-with-silence default, and marker visibility (**Silence Markers**, **Deleted Cuts**, **Long-Pause Indicators** with custom threshold & trim target).
-- **Audio Preview & Polish**: Seam micro-fade duration (`0–100 ms`), **Default target loudness (LUFS)** (`-30.0` to `-8.0 LUFS`), automatic text recovery on clip extension, and waveform resolution (`160` or `80` peaks/sec).
-- **Script & Window Defaults**: Default Narration WPM (`80–260`), **Show Source Times**, **Follow Playhead**, **Open 'Edit Full Transcript in Story Builder' in a new window**, and **Side-by-Side** split ratio.
+- **Audio Preview & Polish**: **Apply automatic short crossfades at cuts** (enabled by default at `15 ms` using smooth equal-power curves to prevent clicks at edit seams), seam crossfade duration (`0–100 ms`), **Default target loudness (LUFS)** (`-30.0` to `-8.0 LUFS`), automatic text recovery on clip extension, and waveform resolution (`160` or `80` peaks/sec).
+- **Clipboard, Source Indicators & Script Defaults**: Copied deleted-cut handling (*Omit*, *Strikethrough*, or *Plain text*), copied timestamp basis (*Follow View*, *Story*, *Source*, or *Both*), **Source file indicators** (*Auto*, *Always*, or *Never*), default Narration WPM (`80–260`), **Show Source Times**, **Follow Playhead**, **Open 'Edit Full Transcript in Story Builder' in a new window**, and **Side-by-Side** split ratio.
 
 ---
 

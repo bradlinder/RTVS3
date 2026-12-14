@@ -54,3 +54,6 @@ def correct_clip_word_span(clip: AssemblyClip, start_word_idx: int, end_word_idx
 
 def move_clip_in_sequence(clips: Sequence[AssemblyClip], clip_id: str, direction: int) -> Tuple[List[AssemblyClip], bool]:
     ...
+
+def reorder_clip_to_slot(clips: Sequence[AssemblyClip], clip_id: str, target_timeline_slot: int, timeline_clip_ids: Optional[Sequence[str]]=...) -> Tuple[List[AssemblyClip], bool]:
+    ...

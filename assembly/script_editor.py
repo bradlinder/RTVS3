@@ -10,13 +10,14 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from PySide6.QtCore import QByteArray, QMimeData, QRectF, QSettings, Qt, QTimer, Signal
+from PySide6.QtCore import QByteArray, QMimeData, QPointF, QRectF, QSettings, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QAction,
     QColor,
     QFont,
     QKeySequence,
     QPainter,
+    QPen,
     QTextBlockFormat,
     QTextCharFormat,
     QTextCursor,
@@ -354,6 +355,8 @@ class StoryScriptDocumentEdit(QTextEdit):
         self._speaker_color_assigner = SpeakerColorAssigner()
         self._playing_word_sel: Optional[QTextEdit.ExtraSelection] = None
         self._waveform_mirror_sels: List[QTextEdit.ExtraSelection] = []
+        self._reorder_drag_sels: List[QTextEdit.ExtraSelection] = []
+        self._reorder_drop_preview: Optional[Dict[str, Any]] = None
         self._search_sels: List[QTextEdit.ExtraSelection] = []
         self._search_matches: List[Tuple[int, int]] = []
         self._search_index: int = -1
@@ -690,9 +693,111 @@ class StoryScriptDocumentEdit(QTextEdit):
         sels: List[QTextEdit.ExtraSelection] = list(self._search_sels)
         if self._waveform_mirror_sels:
             sels.extend(self._waveform_mirror_sels)
+        if self._reorder_drag_sels:
+            sels.extend(self._reorder_drag_sels)
         if self._playing_word_sel is not None:
             sels.append(self._playing_word_sel)
         self.setExtraSelections(sels)
+
+    def set_reorder_drop_preview(
+        self,
+        src_clip_id: Optional[str],
+        anchor_clip_id: Optional[str],
+        *,
+        place_after: bool = False,
+        src_label: str = "",
+        is_noop: bool = False,
+        auto_scroll: bool = True,
+    ) -> bool:
+        """Show or clear a paint-only reorder drop preview (dimmed source + horizontal seam bar)."""
+        src_cid = str(src_clip_id or "")
+        if not src_cid:
+            changed = bool(self._reorder_drag_sels or self._reorder_drop_preview is not None)
+            self._reorder_drag_sels = []
+            self._reorder_drop_preview = None
+            if changed:
+                self._refresh_extra_selections()
+                self.viewport().update()
+            return False
+
+        anchor_cid = str(anchor_clip_id or "")
+        doc = self.document()
+        src_start: Optional[int] = None
+        src_end: Optional[int] = None
+        anchor_blk_num: Optional[int] = None
+
+        block = doc.begin()
+        while block.isValid():
+            blk_num = block.blockNumber()
+            hdr = self._header_entries.get(blk_num)
+            blk_cids = set()
+            if hdr is not None and hdr.get("clip_id"):
+                blk_cids.add(str(hdr["clip_id"]))
+            it = block.begin()
+            while not it.atEnd():
+                frag = it.fragment()
+                if frag.isValid():
+                    cid_f = str(frag.charFormat().property(PROP_CLIP_ID) or "")
+                    if cid_f:
+                        blk_cids.add(cid_f)
+                        if cid_f == src_cid:
+                            fp0 = frag.position()
+                            fp1 = fp0 + frag.length()
+                            src_start = fp0 if src_start is None else min(src_start, fp0)
+                            src_end = fp1 if src_end is None else max(src_end, fp1)
+                it += 1
+            if anchor_cid and anchor_cid in blk_cids:
+                if place_after:
+                    anchor_blk_num = blk_num
+                elif anchor_blk_num is None:
+                    anchor_blk_num = blk_num
+            block = block.next()
+
+        new_sels: List[QTextEdit.ExtraSelection] = []
+        if src_start is not None and src_end is not None and src_end > src_start:
+            sel = QTextEdit.ExtraSelection()
+            c = QTextCursor(doc)
+            c.setPosition(src_start)
+            c.setPosition(src_end, QTextCursor.MoveMode.KeepAnchor)
+            sel.cursor = c
+            fmt = QTextCharFormat()
+            fmt.setBackground(QColor(88, 166, 255, 42))
+            fmt.setForeground(QColor("#94a3b8"))
+            sel.format = fmt
+            new_sels.append(sel)
+
+        self._reorder_drag_sels = new_sels
+        if anchor_blk_num is not None:
+            clean_lbl = str(src_label or "").strip()
+            pill_text = (
+                "Current position"
+                if is_noop
+                else (f"Move {clean_lbl} here" if clean_lbl else "Drop clip here")
+            )
+            self._reorder_drop_preview = {
+                "block_num": int(anchor_blk_num),
+                "edge": "after" if place_after else "before",
+                "label": pill_text,
+                "is_noop": bool(is_noop),
+            }
+            if auto_scroll:
+                t_blk = doc.findBlockByNumber(int(anchor_blk_num))
+                if t_blk.isValid():
+                    layout = doc.documentLayout()
+                    sb = self.verticalScrollBar()
+                    if layout is not None and sb is not None:
+                        rect = layout.blockBoundingRect(t_blk)
+                        y_target = rect.bottom() if place_after else max(0.0, rect.top() - _HEADER_TOP_MARGIN)
+                        vp_h = float(self.viewport().height())
+                        cur_top = float(sb.value())
+                        if y_target < cur_top + 16.0 or y_target > cur_top + max(32.0, vp_h - 24.0):
+                            sb.setValue(max(sb.minimum(), min(sb.maximum(), int(y_target - vp_h * 0.35))))
+        else:
+            self._reorder_drop_preview = None
+
+        self._refresh_extra_selections()
+        self.viewport().update()
+        return self._reorder_drop_preview is not None
 
     def selected_timeline_range(self) -> Optional[Tuple[float, float]]:
         """Map the currently selected audio words in the script editor to `(timeline_start, timeline_end)`."""
@@ -1172,7 +1277,7 @@ class StoryScriptDocumentEdit(QTextEdit):
 
     def paintEvent(self, event) -> None:
         super().paintEvent(event)
-        if not self._header_entries:
+        if not self._header_entries and self._reorder_drop_preview is None:
             return
 
         painter = QPainter(self.viewport())
@@ -1296,6 +1401,52 @@ class StoryScriptDocumentEdit(QTextEdit):
                     entry.pop("ts_rect", None)
                     entry.pop("speaker_rect", None)
             block = block.next()
+
+        if self._reorder_drop_preview is not None:
+            info = self._reorder_drop_preview
+            t_blk = self.document().findBlockByNumber(int(info.get("block_num", -1)))
+            if t_blk.isValid():
+                rect = layout.blockBoundingRect(t_blk)
+                edge = str(info.get("edge") or "before")
+                if edge == "after":
+                    line_y = float(rect.bottom()) - float(scroll_y) + 4.0
+                else:
+                    hdr_pad = (_HEADER_TOP_MARGIN - 4.0) if (t_blk.blockNumber() in self._header_entries) else 2.0
+                    line_y = float(rect.top()) - float(scroll_y) - hdr_pad
+                vp_h = float(self.viewport().height())
+                if -24.0 <= line_y <= vp_h + 24.0:
+                    y_draw = max(4.0, min(vp_h - 4.0, line_y))
+                    x0 = 10.0
+                    x1 = max(x0 + 24.0, float(vp_w) - 14.0)
+                    is_noop = bool(info.get("is_noop", False))
+                    painter.save()
+                    try:
+                        if is_noop:
+                            painter.setPen(QPen(QColor(148, 163, 184, 190), 2.0, Qt.PenStyle.DashLine))
+                            painter.drawLine(QPointF(x0, y_draw), QPointF(x1, y_draw))
+                        else:
+                            accent = QColor("#58a6ff")
+                            painter.fillRect(QRectF(x0, y_draw - 1.5, x1 - x0, 3.0), accent)
+                            painter.setBrush(accent)
+                            painter.setPen(Qt.PenStyle.NoPen)
+                            painter.drawEllipse(QPointF(x0, y_draw), 3.5, 3.5)
+                        pill_txt = str(info.get("label") or "").strip()
+                        if pill_txt:
+                            p_font = QFont("Segoe UI", 8, QFont.Weight.Bold)
+                            painter.setFont(p_font)
+                            fm_p = painter.fontMetrics()
+                            pw = float(fm_p.horizontalAdvance(pill_txt)) + 14.0
+                            ph = max(16.0, float(fm_p.height()) + 4.0)
+                            px = max(x0 + 8.0, x1 - pw)
+                            py = max(2.0, min(vp_h - ph - 2.0, y_draw - ph * 0.5))
+                            pill_rect = QRectF(px, py, pw, ph)
+                            painter.setBrush(QColor("#1e293b") if not is_noop else QColor("#334155"))
+                            painter.setPen(QPen(QColor("#58a6ff") if not is_noop else QColor("#94a3b8"), 1.0))
+                            painter.drawRoundedRect(pill_rect, 3.5, 3.5)
+                            painter.setPen(QColor("#f8fafc"))
+                            painter.drawText(pill_rect, Qt.AlignmentFlag.AlignCenter, pill_txt)
+                    finally:
+                        painter.restore()
 
     def _hit_test_header(self, pt) -> Optional[Tuple[int, Dict[str, Any], str]]:
         """Return `(block_num, entry, zone)` where zone is `'speaker'`, `'timestamp'`, or `'header'`."""
@@ -1651,6 +1802,8 @@ class StoryScriptDocumentEdit(QTextEdit):
         else:
             saved_pos = 0
         self._waveform_mirror_sels = []
+        self._reorder_drag_sels = []
+        self._reorder_drop_preview = None
         self._hidden_silence_anchors = (
             capture_hidden_silence_anchors(clips) if not self._show_silence_markers else []
         )
@@ -1712,6 +1865,8 @@ class StoryScriptDocumentEdit(QTextEdit):
     def replace_clips_undoable(self, clips: Sequence[AssemblyClip]) -> None:
         """Replace the document contents in a single undoable edit block (for waveform cuts)."""
         self._waveform_mirror_sels = []
+        self._reorder_drag_sels = []
+        self._reorder_drop_preview = None
         self._hidden_silence_anchors = (
             capture_hidden_silence_anchors(clips) if not self._show_silence_markers else []
         )

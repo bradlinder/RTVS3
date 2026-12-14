@@ -86,8 +86,11 @@ class TimelineCanvas(QWidget):
     storyContextMenuRequested = Signal(object, float, int)
     storyEdgeDragStarted = Signal(int, str)
     storyEdgeTrimmed = Signal(int, str, float)
+    storyClipReordered = Signal(int, int)
+    storyClipReorderHoverChanged = Signal(int, int)
 
     RULER_HEIGHT = 24
+    SB_CLIP_HEADER_HEIGHT = 24
     EDGE_HANDLE_THRESHOLD = 8
     CURSOR_GRAB_THRESHOLD = 12
     DRAG_PIXEL_THRESHOLD = 5
@@ -121,6 +124,15 @@ class TimelineCanvas(QWidget):
         self._sb_hover_edge = None
         self._sb_edge_drag = None
         self._sb_edge_drag_delta = 0.0
+        self._sb_reorder_candidate = None
+        self._sb_reorder_drag = None
+        self._sb_hover_reorder_idx = None
+        self._sb_reorder_cursor_x = 0.0
+        self._sb_reorder_grab_offset_x = 0.0
+        self._sb_reorder_autoscroll_dir = 0
+        self._sb_reorder_autoscroll_timer = QTimer(self)
+        self._sb_reorder_autoscroll_timer.setInterval(30)
+        self._sb_reorder_autoscroll_timer.timeout.connect(self._on_sb_reorder_autoscroll_tick)
         self._sb_preview_peaks = []
         self._sb_preview_span_sec = 0.0
         self._sb_last_preview_peaks = []
@@ -284,18 +296,151 @@ class TimelineCanvas(QWidget):
         self.update()
 
     def _sb_find_clip_edge(self, pos_x: float, width: int) -> Optional[Tuple[int, str]]:
-        """Disambiguate side-of-seam edge: left of seam = Clip A 'end', right of seam = Clip B 'start'."""
+        """Disambiguate side-of-seam edge: left of seam = Clip A 'end', right of seam = Clip B 'start'.
+
+        Proportionally scales the trim zone on narrow clips (`<= 32 px` wide) so the clip center
+        remains clickable/draggable for clip reordering without requiring `Alt`.
+        """
         if not self.stories or width <= 0:
             return None
-        thresh = 8.0
         for idx, st in enumerate(self.stories):
             x_l = self.time_to_x(st.start, width)
             x_r = self.time_to_x(st.end, width)
+            clip_w = max(0.0, x_r - x_l)
+            thresh = min(8.0, clip_w * 0.25)
+            if thresh <= 0.0:
+                continue
             if x_r - thresh <= pos_x < x_r:
                 return (idx, "end")
             if x_l <= pos_x <= x_l + thresh:
                 return (idx, "start")
         return None
+
+    def _sb_find_clip_reorder_target(
+        self,
+        pos_x: float,
+        pos_y: float,
+        width: int,
+        *,
+        force_alt: bool = False,
+    ) -> Optional[int]:
+        """Return the Story Builder clip index eligible for drag-to-reorder at `(pos_x, pos_y)`.
+
+        Triggers on the top clip header/badge strip (`RULER_HEIGHT < y <= RULER_HEIGHT + SB_CLIP_HEADER_HEIGHT`)
+        or anywhere in the clip body when `Alt` is held (`force_alt=True`).
+        """
+        if not getattr(self, "story_builder_mode", False) or len(self.stories) < 2 or width <= 0:
+            return None
+        if pos_y <= self.RULER_HEIGHT:
+            return None
+        if not force_alt:
+            if pos_y > self.RULER_HEIGHT + self.SB_CLIP_HEADER_HEIGHT:
+                return None
+            if getattr(self, "show_audio_fades", False) and self.find_fade_handle_at_pos(pos_x, pos_y, width):
+                return None
+        t = max(0.0, min(self.duration, self.x_to_time(pos_x, width)))
+        return self.find_story_at_time(t)
+
+    def _sb_compute_reorder_slot(self, pos_x: float, width: int) -> int:
+        """Compute the nearest 0..N insertion boundary slot for `pos_x` using clip midpoints."""
+        if not self.stories or width <= 0:
+            return 0
+        for idx, st in enumerate(self.stories):
+            mid_x = self.time_to_x((float(st.start) + float(st.end)) * 0.5, width)
+            if pos_x < mid_x:
+                return idx
+        return len(self.stories)
+
+    def _sb_format_reorder_tooltip(self, src_idx: int, target_slot: int) -> str:
+        """Build a concise user-facing tooltip for an active clip reorder drag."""
+        src_lbl = getattr(self.stories[src_idx], "title", "Clip") if 0 <= src_idx < len(self.stories) else "Clip"
+        if target_slot in (src_idx, src_idx + 1):
+            return f"Release to keep {src_lbl} here"
+        if target_slot <= 0:
+            return f"Move {src_lbl} to start"
+        if target_slot >= len(self.stories):
+            return f"Move {src_lbl} to end"
+        tgt_lbl = getattr(self.stories[target_slot], "title", "Clip")
+        return f"Move {src_lbl} before {tgt_lbl}"
+
+    def _update_sb_reorder_autoscroll(self, pos_x: float, width: int) -> None:
+        """Start or stop gentle horizontal edge auto-scroll when dragging a clip on a zoomed timeline."""
+        if self._sb_reorder_drag is None or self.zoom_level <= 1.001 or width <= 0:
+            self._sb_reorder_autoscroll_dir = 0
+            if self._sb_reorder_autoscroll_timer.isActive():
+                self._sb_reorder_autoscroll_timer.stop()
+            return
+        edge_zone = 24.0
+        if pos_x < edge_zone:
+            new_dir = -1
+        elif pos_x > float(width) - edge_zone:
+            new_dir = 1
+        else:
+            new_dir = 0
+        self._sb_reorder_autoscroll_dir = new_dir
+        if new_dir != 0:
+            if not self._sb_reorder_autoscroll_timer.isActive():
+                self._sb_reorder_autoscroll_timer.start()
+        elif self._sb_reorder_autoscroll_timer.isActive():
+            self._sb_reorder_autoscroll_timer.stop()
+
+    def _on_sb_reorder_autoscroll_tick(self) -> None:
+        """Advance viewport scroll smoothly while dragging a clip near the left/right edge."""
+        if self._sb_reorder_drag is None or self._sb_reorder_autoscroll_dir == 0 or self.zoom_level <= 1.001:
+            self._sb_reorder_autoscroll_dir = 0
+            if self._sb_reorder_autoscroll_timer.isActive():
+                self._sb_reorder_autoscroll_timer.stop()
+            return
+        prev_off = float(self.scroll_offset)
+        step_sec = max(0.05, float(self.visible_duration()) * 0.035)
+        self.scroll_offset = prev_off + (self._sb_reorder_autoscroll_dir * step_sec)
+        self.clamp_scroll_offset()
+        if abs(float(self.scroll_offset) - prev_off) < 1e-6:
+            return
+        src_idx, old_slot = self._sb_reorder_drag
+        new_slot = self._sb_compute_reorder_slot(self._sb_reorder_cursor_x, self.width())
+        self._sb_reorder_drag = (src_idx, new_slot)
+        if new_slot != old_slot:
+            self.storyClipReorderHoverChanged.emit(src_idx, new_slot)
+        self.update()
+
+    def cancel_sb_reorder_drag(self) -> bool:
+        """Cancel any active or pending Story Builder clip reorder drag and reset visual state."""
+        had_drag = self._sb_reorder_drag is not None or self._sb_reorder_candidate is not None
+        self._sb_reorder_autoscroll_dir = 0
+        if self._sb_reorder_autoscroll_timer.isActive():
+            self._sb_reorder_autoscroll_timer.stop()
+        if not had_drag:
+            return False
+        was_active = self._sb_reorder_drag is not None
+        self._sb_reorder_drag = None
+        self._sb_reorder_candidate = None
+        self.is_left_down = False
+        self._sb_did_drag = False
+        self.unsetCursor()
+        QToolTip.hideText()
+        if was_active:
+            self.storyClipReorderHoverChanged.emit(-1, -1)
+        self.update()
+        return True
+
+    def focusOutEvent(self, event):
+        if getattr(self, "story_builder_mode", False):
+            self.cancel_sb_reorder_drag()
+        super().focusOutEvent(event)
+
+    def hideEvent(self, event):
+        if getattr(self, "story_builder_mode", False):
+            self.cancel_sb_reorder_drag()
+        super().hideEvent(event)
+
+    def leaveEvent(self, event):
+        if getattr(self, "story_builder_mode", False) and self._sb_hover_reorder_idx is not None:
+            self._sb_hover_reorder_idx = None
+            if self._sb_reorder_drag is None and self._sb_edge_drag is None:
+                self.unsetCursor()
+            self.update()
+        super().leaveEvent(event)
 
     def mouseDoubleClickEvent(self, event):
         if getattr(self, "story_builder_mode", False) and event.button() == Qt.MouseButton.LeftButton:
@@ -557,6 +702,7 @@ class TimelineCanvas(QWidget):
     def mousePressEvent(self, event):
         self.setFocus()
         pos_x = event.position().x()
+        pos_y = event.position().y()
         width = self.width()
 
         if event.button() == Qt.MouseButton.MiddleButton:
@@ -635,18 +781,28 @@ class TimelineCanvas(QWidget):
         if event.button() == Qt.MouseButton.LeftButton:
             time = max(0, min(self.duration, self.x_to_time(pos_x, width)))
             if getattr(self, "story_builder_mode", False):
-                edge = self._sb_find_clip_edge(pos_x, width) if getattr(self, "sb_enable_edge_drag", True) else None
+                is_alt = bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)
+                edge = (
+                    self._sb_find_clip_edge(pos_x, width)
+                    if (getattr(self, "sb_enable_edge_drag", True) and not is_alt)
+                    else None
+                )
                 if edge is not None:
                     self._sb_preview_peaks = []
                     self._sb_preview_span_sec = 0.0
                     self._sb_preview_segments = []
                     self._sb_edge_drag = (edge[0], edge[1], pos_x)
                     self._sb_edge_drag_delta = 0.0
+                    self._sb_reorder_candidate = None
+                    self._sb_reorder_drag = None
                     self.setCursor(Qt.CursorShape.SizeHorCursor)
                     self.storyEdgeDragStarted.emit(edge[0], edge[1])
                     self.update()
                     event.accept()
                     return
+                reorder_idx = self._sb_find_clip_reorder_target(pos_x, pos_y, width, force_alt=is_alt)
+                self._sb_reorder_candidate = (reorder_idx, pos_x) if reorder_idx is not None else None
+                self._sb_reorder_drag = None
                 in_ruler = event.position().y() <= self.RULER_HEIGHT
                 ruler_only = bool(getattr(self, "sb_ruler_only_seek", False))
                 self._sb_click_in_ruler = in_ruler
@@ -655,7 +811,7 @@ class TimelineCanvas(QWidget):
                 self._sb_did_drag = False
                 self.is_left_down = True
                 self.is_scrubbing = False
-                if (not ruler_only) or in_ruler:
+                if ((not ruler_only) or in_ruler) and not is_alt:
                     self.position = time
                     self.positionClicked.emit(time)
                 self.update()
@@ -684,6 +840,7 @@ class TimelineCanvas(QWidget):
             or (self.is_left_down and self.is_scrubbing)
             or self.active_fade_target
             or self.active_edge_target
+            or self._sb_reorder_drag is not None
         )
 
         if is_active_drag:
@@ -751,7 +908,45 @@ class TimelineCanvas(QWidget):
                 self.update()
                 event.accept()
                 return
+            if self._sb_reorder_drag is not None:
+                src_idx, old_slot = self._sb_reorder_drag
+                self._sb_reorder_cursor_x = float(pos_x)
+                target_slot = self._sb_compute_reorder_slot(pos_x, width)
+                self._sb_reorder_drag = (src_idx, target_slot)
+                if target_slot != old_slot:
+                    self.storyClipReorderHoverChanged.emit(src_idx, target_slot)
+                self._update_sb_reorder_autoscroll(pos_x, width)
+                tip = self._sb_format_reorder_tooltip(src_idx, target_slot)
+                QToolTip.showText(event.globalPosition().toPoint(), tip, self)
+                self.update()
+                event.accept()
+                return
             if self.is_left_down:
+                if self._sb_reorder_candidate is not None:
+                    cand_idx, cand_x = self._sb_reorder_candidate
+                    if abs(pos_x - cand_x) >= self.DRAG_PIXEL_THRESHOLD:
+                        target_slot = self._sb_compute_reorder_slot(pos_x, width)
+                        if 0 <= cand_idx < len(self.stories):
+                            src_left_x = float(self.time_to_x(self.stories[cand_idx].start, width))
+                            self._sb_reorder_grab_offset_x = max(0.0, float(cand_x) - src_left_x)
+                        else:
+                            self._sb_reorder_grab_offset_x = 0.0
+                        self._sb_reorder_cursor_x = float(pos_x)
+                        self._sb_reorder_drag = (cand_idx, target_slot)
+                        self._sb_reorder_candidate = None
+                        self._sb_did_drag = True
+                        if self.selection_start is not None or self.selection_end is not None:
+                            self.selection_start = None
+                            self.selection_end = None
+                            self.selectionRangeChanged.emit(None, None)
+                        self.setCursor(Qt.CursorShape.ClosedHandCursor)
+                        self.storyClipReorderHoverChanged.emit(cand_idx, target_slot)
+                        self._update_sb_reorder_autoscroll(pos_x, width)
+                        tip = self._sb_format_reorder_tooltip(cand_idx, target_slot)
+                        QToolTip.showText(event.globalPosition().toPoint(), tip, self)
+                        self.update()
+                    event.accept()
+                    return
                 if (
                     getattr(self, "sb_drag_cut_mode", "safer") != "disabled"
                     and self._sb_drag_start_x is not None
@@ -765,10 +960,12 @@ class TimelineCanvas(QWidget):
                     self.update()
                 event.accept()
                 return
+            pos_y_sb = event.position().y()
             hover = self._sb_find_clip_edge(pos_x, width)
             if hover != self._sb_hover_edge:
                 self._sb_hover_edge = hover
                 if hover is not None:
+                    self._sb_hover_reorder_idx = None
                     self.setCursor(Qt.CursorShape.SizeHorCursor)
                     h_idx, h_side = hover
                     lbl = getattr(self.stories[h_idx], "title", "Clip") if 0 <= h_idx < len(self.stories) else "Clip"
@@ -777,6 +974,20 @@ class TimelineCanvas(QWidget):
                 else:
                     self.unsetCursor()
                 self.update()
+            if hover is None:
+                reorder_hover = self._sb_find_clip_reorder_target(pos_x, pos_y_sb, width, force_alt=False)
+                if reorder_hover != self._sb_hover_reorder_idx:
+                    self._sb_hover_reorder_idx = reorder_hover
+                    if reorder_hover is not None:
+                        self.setCursor(Qt.CursorShape.OpenHandCursor)
+                        lbl = getattr(self.stories[reorder_hover], "title", "Clip") if 0 <= reorder_hover < len(self.stories) else "Clip"
+                        QToolTip.showText(event.globalPosition().toPoint(), f"Drag to reorder {lbl}", self)
+                    else:
+                        self.unsetCursor()
+                    self.update()
+                if reorder_hover is not None:
+                    event.accept()
+                    return
 
         if self.is_panning:
             dx = pos_x - self.pan_start_x
@@ -985,7 +1196,25 @@ class TimelineCanvas(QWidget):
                     self.storyEdgeTrimmed.emit(e_idx, e_side, delta)
                 event.accept()
                 return
+            if getattr(self, "story_builder_mode", False) and self._sb_reorder_drag is not None:
+                src_idx, target_slot = self._sb_reorder_drag
+                self._sb_reorder_autoscroll_dir = 0
+                if self._sb_reorder_autoscroll_timer.isActive():
+                    self._sb_reorder_autoscroll_timer.stop()
+                self._sb_reorder_drag = None
+                self._sb_reorder_candidate = None
+                self.is_left_down = False
+                self._sb_did_drag = False
+                self.unsetCursor()
+                QToolTip.hideText()
+                self.storyClipReorderHoverChanged.emit(-1, -1)
+                self.update()
+                if target_slot not in (src_idx, src_idx + 1):
+                    self.storyClipReordered.emit(src_idx, target_slot)
+                event.accept()
+                return
             if getattr(self, "story_builder_mode", False) and self.is_left_down:
+                self._sb_reorder_candidate = None
                 self.is_left_down = False
                 ruler_only = bool(getattr(self, "sb_ruler_only_seek", False))
                 in_ruler = bool(getattr(self, "_sb_click_in_ruler", True))
@@ -1054,6 +1283,9 @@ class TimelineCanvas(QWidget):
                     main_win._trigger_redo()
                     event.accept()
                     return
+            if event.key() == Qt.Key.Key_Escape and self.cancel_sb_reorder_drag():
+                event.accept()
+                return
             if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace, Qt.Key.Key_Escape):
                 super().keyPressEvent(event)
                 return
@@ -1207,6 +1439,8 @@ class TimelineWidget(QWidget):
         self.storyContextMenuRequested = self.canvas.storyContextMenuRequested
         self.storyEdgeDragStarted = self.canvas.storyEdgeDragStarted
         self.storyEdgeTrimmed = self.canvas.storyEdgeTrimmed
+        self.storyClipReordered = self.canvas.storyClipReordered
+        self.storyClipReorderHoverChanged = self.canvas.storyClipReorderHoverChanged
 
         self.is_internal_scrollbar_update = False
         self.update_scrollbar_range()
@@ -1238,13 +1472,20 @@ class TimelineWidget(QWidget):
         self.update()
 
     def _sb_find_clip_edge(self, pos_x: float, width: int) -> Optional[Tuple[int, str]]:
-        """Disambiguate side-of-seam edge: left of seam = Clip A 'end', right of seam = Clip B 'start'."""
+        """Disambiguate side-of-seam edge: left of seam = Clip A 'end', right of seam = Clip B 'start'.
+
+        Proportionally scales the trim zone on narrow clips (`<= 32 px` wide) so the clip center
+        remains clickable/draggable for clip reordering without requiring `Alt`.
+        """
         if not self.stories or width <= 0:
             return None
-        thresh = 8.0
         for idx, st in enumerate(self.stories):
             x_l = self.time_to_x(st.start, width)
             x_r = self.time_to_x(st.end, width)
+            clip_w = max(0.0, x_r - x_l)
+            thresh = min(8.0, clip_w * 0.25)
+            if thresh <= 0.0:
+                continue
             if x_r - thresh <= pos_x < x_r:
                 return (idx, "end")
             if x_l <= pos_x <= x_l + thresh:

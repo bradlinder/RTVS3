@@ -1720,6 +1720,171 @@ class DiagnosticAuditCoverageTestsMixin:
             assert _kind101 == "rtvs_clip" and len(_parsed101) == 1 and _parsed101[0].start == 4.0 and _parsed101[0].inline_continuation is False
             _ed101.deleteLater()
 
+        # v3.12.102: Milestone 5.2 (timeline drag-to-reorder) — reorder_clip_to_slot & live TimelineCanvas hitboxes
+        from assembly.trim_engine import reorder_clip_to_slot as _reorder102
+        _c102_1 = _AC82(id="c1", source_audio="ep.wav", source_audio_abs="ep.wav", start=0.0, end=5.0, speaker="Host", text="One")
+        _c102_sc = _AC82(id="sc", source_audio="ep.wav", source_audio_abs="ep.wav", start=5.0, end=6.0, speaker="Host", text="Cut", is_soft_cut=True)
+        _c102_2 = _AC82(id="c2", source_audio="ep.wav", source_audio_abs="ep.wav", start=6.0, end=11.0, speaker="Guest", text="Two", inline_continuation=True)
+        _c102_nar = _AC82(id="nar", clip_type="narration", speaker="Narration", text="Bridge")
+        _c102_3 = _AC82(id="c3", source_audio="ep.wav", source_audio_abs="ep.wav", start=11.0, end=16.0, speaker="Host", text="Three", inline_continuation=True)
+        _base102 = [_c102_1, _c102_sc, _c102_2, _c102_nar, _c102_3]
+        _tids102 = ["c1", "c2", "c3"]
+
+        # Move c3 (slot 2) to slot 0 (start) -> c3 before c1, clearing inline_continuation on c3
+        _r_start102, _ok_s102 = _reorder102(_base102, "c3", 0, timeline_clip_ids=_tids102)
+        assert _ok_s102 is True
+        assert [c.id for c in _r_start102] == ["c3", "c1", "sc", "c2", "nar"], f"Unexpected order: {[c.id for c in _r_start102]}"
+        assert _r_start102[0].inline_continuation is False
+
+        # Move c1 (slot 0) to slot 3 (end, after c3) -> [sc, c2, nar, c3, c1]
+        _r_end102, _ok_e102 = _reorder102(_base102, "c1", 3, timeline_clip_ids=_tids102)
+        assert _ok_e102 is True
+        assert [c.id for c in _r_end102] == ["sc", "c2", "nar", "c3", "c1"], f"Unexpected order: {[c.id for c in _r_end102]}"
+        # Displaced follower c2 must have inline_continuation cleared
+        assert _r_end102[1].inline_continuation is False
+
+        # No-op slots: moving c2 (slot 1) to slot 1 or slot 2 does nothing
+        assert _reorder102(_base102, "c2", 1, timeline_clip_ids=_tids102)[1] is False
+        assert _reorder102(_base102, "c2", 2, timeline_clip_ids=_tids102)[1] is False
+
+        # Live Qt TimelineCanvas hitbox, drag-to-reorder, edge-trim priority, Alt+drag, Escape cancel & paint check
+        if _app_m31 is not None and _QThread_68.currentThread() == _app_m31.thread():
+            from PySide6.QtCore import QEvent as _QE102, QPointF as _QPF102, Qt as _Qt102
+            from PySide6.QtGui import QKeyEvent as _QKE102, QMouseEvent as _QME102, QPixmap as _QPM102
+            from timeline_widgets import TimelineCanvas as _TC102
+
+            _tc102 = _TC102()
+            _tc102.resize(300, 120)
+            _tc102.story_builder_mode = True
+            _tc102.duration = 30.0
+            _tc102.stories = [
+                _Story77(start=0.0, end=10.0, title="Host"),
+                _Story77(start=10.0, end=20.0, title="Guest"),
+                _Story77(start=20.0, end=30.0, title="Reporter"),
+            ]
+            _reorders102 = []
+            _clicks102 = []
+            _tc102.storyClipReordered.connect(lambda s, t: _reorders102.append((s, t)))
+            _tc102.storyClicked.connect(lambda idx: _clicks102.append(idx))
+
+            def _me102(ev_type, x, y, btn=_Qt102.MouseButton.LeftButton, mods=_Qt102.KeyboardModifier.NoModifier):
+                btns = btn if ev_type != _QE102.Type.MouseButtonRelease else _Qt102.MouseButton.NoButton
+                return _QME102(ev_type, _QPF102(float(x), float(y)), _QPF102(float(x), float(y)), btn, btns, mods)
+
+            # 1. Header strip drag on Clip 0 (x=50, y=34) -> past Clip 2 midpoint (x=275) -> emits (0, 3)
+            _tc102.mousePressEvent(_me102(_QE102.Type.MouseButtonPress, 50, 34))
+            _tc102.mouseMoveEvent(_me102(_QE102.Type.MouseMove, 275, 34))
+            assert _tc102._sb_reorder_drag == (0, 3), f"Expected active reorder drag (0, 3), got {_tc102._sb_reorder_drag}"
+            # Verify paint path renders insertion indicator cleanly with no exception
+            _pm102 = _QPM102(300, 120)
+            _tc102.render(_pm102)
+            _tc102.mouseReleaseEvent(_me102(_QE102.Type.MouseButtonRelease, 275, 34))
+            assert _reorders102 == [(0, 3)], f"Expected [(0, 3)], got {_reorders102}"
+
+            # 2. Plain click on header strip (no drag >= 5px) selects clip and does NOT reorder
+            _reorders102.clear()
+            _clicks102.clear()
+            _tc102.mousePressEvent(_me102(_QE102.Type.MouseButtonPress, 150, 34))
+            _tc102.mouseReleaseEvent(_me102(_QE102.Type.MouseButtonRelease, 151, 34))
+            assert _reorders102 == [] and _clicks102 == [1], f"Plain header click failed: reorders={_reorders102}, clicks={_clicks102}"
+
+            # 3. Edge-trim hitbox near seam (x=99, y=34) still wins over reorder drag
+            _tc102.mousePressEvent(_me102(_QE102.Type.MouseButtonPress, 99, 34))
+            assert _tc102._sb_edge_drag is not None and _tc102._sb_reorder_candidate is None
+            _tc102.mouseReleaseEvent(_me102(_QE102.Type.MouseButtonRelease, 99, 34))
+
+            # 4. Lower waveform body (y=80) normal left-drag creates selection range, NOT reorder
+            _tc102.mousePressEvent(_me102(_QE102.Type.MouseButtonPress, 40, 80))
+            _tc102.mouseMoveEvent(_me102(_QE102.Type.MouseMove, 120, 80))
+            assert _tc102._sb_reorder_drag is None and _tc102.selection_start is not None and _tc102.selection_end is not None
+            _tc102.mouseReleaseEvent(_me102(_QE102.Type.MouseButtonRelease, 120, 80))
+
+            # 5. Alt + Left-drag in lower waveform body (y=80) starts clip reorder drag
+            _reorders102.clear()
+            _tc102.mousePressEvent(_me102(_QE102.Type.MouseButtonPress, 250, 80, mods=_Qt102.KeyboardModifier.AltModifier))
+            _tc102.mouseMoveEvent(_me102(_QE102.Type.MouseMove, 20, 80, mods=_Qt102.KeyboardModifier.AltModifier))
+            assert _tc102._sb_reorder_drag == (2, 0), f"Expected Alt+drag (2, 0), got {_tc102._sb_reorder_drag}"
+            _tc102.mouseReleaseEvent(_me102(_QE102.Type.MouseButtonRelease, 20, 80, mods=_Qt102.KeyboardModifier.AltModifier))
+            assert _reorders102 == [(2, 0)], f"Expected Alt+drag emit [(2, 0)], got {_reorders102}"
+
+            # 6. Escape cancels active reorder drag without emitting
+            _reorders102.clear()
+            _tc102.mousePressEvent(_me102(_QE102.Type.MouseButtonPress, 50, 34))
+            _tc102.mouseMoveEvent(_me102(_QE102.Type.MouseMove, 220, 34))
+            assert _tc102._sb_reorder_drag == (0, 2), f"Expected (0, 2), got {_tc102._sb_reorder_drag}"
+            _tc102.keyPressEvent(_QKE102(_QE102.Type.KeyPress, _Qt102.Key.Key_Escape, _Qt102.KeyboardModifier.NoModifier))
+            assert _tc102._sb_reorder_drag is None
+            _tc102.mouseReleaseEvent(_me102(_QE102.Type.MouseButtonRelease, 220, 34))
+            assert _reorders102 == []
+
+            # 7. DPR-safe ghost waveform paint (1.5x), hover signal, focusOut cancel, narrow-clip center & edge auto-scroll
+            from PySide6.QtGui import QFocusEvent as _QFE102
+            _hover_ev102 = []
+            _tc102.storyClipReorderHoverChanged.connect(lambda s, t: _hover_ev102.append((s, t)))
+            _wf_pm102 = _QPM102(450, 144)
+            _wf_pm102.setDevicePixelRatio(1.5)
+            _wf_pm102.fill(_Qt102.GlobalColor.darkGray)
+            _tc102.waveform_pixmap = _wf_pm102
+            _tc102.mousePressEvent(_me102(_QE102.Type.MouseButtonPress, 50, 34))
+            _tc102.mouseMoveEvent(_me102(_QE102.Type.MouseMove, 220, 34))
+            assert _hover_ev102 and _hover_ev102[-1] == (0, 2), f"Expected hover (0, 2), got {_hover_ev102}"
+            _tc102.render(_pm102)
+            # Focus loss cancels drag cleanly and emits (-1, -1)
+            _tc102.focusOutEvent(_QFE102(_QE102.Type.FocusOut))
+            assert _tc102._sb_reorder_drag is None and _hover_ev102[-1] == (-1, -1)
+
+            # Proportional narrow-clip trim threshold: 16px clip center (x=8) is NOT swallowed by edge trim
+            _tc102.stories = [
+                _Story77(start=0.0, end=1.6, title="Narrow"),
+                _Story77(start=1.6, end=30.0, title="Wide"),
+            ]
+            assert _tc102._sb_find_clip_edge(8.0, 300) is None, "Narrow clip center should remain draggable"
+            assert _tc102._sb_find_clip_edge(1.0, 300) == (0, "start")
+
+            # Zoomed-timeline edge auto-scroll tick shifts scroll_offset
+            _tc102.zoom_level = 3.0
+            _tc102.scroll_offset = 0.0
+            _tc102._sb_reorder_drag = (0, 1)
+            _tc102._sb_reorder_cursor_x = 295.0
+            _tc102._update_sb_reorder_autoscroll(295.0, 300)
+            assert _tc102._sb_reorder_autoscroll_dir == 1
+            _tc102._on_sb_reorder_autoscroll_tick()
+            assert _tc102.scroll_offset > 0.0, "Zoomed edge auto-scroll did not advance scroll_offset"
+            _tc102.cancel_sb_reorder_drag()
+            _tc102.deleteLater()
+
+            # 8. Transcript paint-only reorder insertion preview & clean clear
+            _ed102 = _SSDE92()
+            _ed102.resize(360, 220)
+            _ed102.load_clips([_c102_1, _c102_2, _c102_3])
+            assert _ed102.set_reorder_drop_preview("c1", "c3", place_after=False, src_label="Host", auto_scroll=False) is True
+            assert len(_ed102._reorder_drag_sels) == 1 and _ed102._reorder_drop_preview is not None
+            _ed_pm102 = _QPM102(360, 220)
+            _ed102.render(_ed_pm102)
+            assert _ed102.set_reorder_drop_preview(None, None) is False
+            assert _ed102._reorder_drag_sels == [] and _ed102._reorder_drop_preview is None
+            _ed102.deleteLater()
+
+            # 9. Story Builder handoff file is unlinked only AFTER set_project() completes
+            with _tf_68.TemporaryDirectory(prefix="rtvs_sb_handoff102_") as _td102:
+                _hp102 = Path(_td102) / "handoff.json"
+                _hp102.write_text(_json_68.dumps(_AP87(title="Handoff", clips=[_c102_1]).to_dict()), encoding="utf-8")
+                _existed_during_load102 = []
+
+                class _FakeHandoffHost102(_PLM_68):
+                    def __init__(self):
+                        self.story_builder_workspace = type(
+                            "_SBWS102",
+                            (),
+                            {"set_project": lambda _s, _p, base_dir=None: _existed_during_load102.append(_hp102.exists())},
+                        )()
+                    def statusBar(self):
+                        return type("_SB", (), {"showMessage": lambda *_a: None})()
+
+                assert _FakeHandoffHost102().load_story_builder_handoff(str(_hp102)) is True
+                assert _existed_during_load102 == [True], "Handoff file should stay present until set_project() finishes"
+                assert not _hp102.exists(), "Handoff file must be unlinked after load_story_builder_handoff()"
+
 
 
 

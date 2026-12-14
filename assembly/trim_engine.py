@@ -1092,3 +1092,83 @@ def move_clip_in_sequence(
 
     return clip_list, True
 
+
+def reorder_clip_to_slot(
+    clips: Sequence[AssemblyClip],
+    clip_id: str,
+    target_timeline_slot: int,
+    timeline_clip_ids: Optional[Sequence[str]] = None,
+) -> Tuple[List[AssemblyClip], bool]:
+    """Reorder an active clip to a specific 0..N insertion slot among timeline clips.
+
+    `target_timeline_slot` is an insertion gap index in `[0, len(visible_ids)]`:
+    - `0` inserts before the first timeline clip.
+    - `k` inserts immediately before `visible_ids[k]`.
+    - `len(visible_ids)` inserts immediately after the last timeline clip.
+
+    Preserves relative positions of hidden soft-cut and narration clips, and clears
+    `inline_continuation` on the moved clip and affected adjacent active clips so
+    speaker headers remain accurate after reordering.
+    """
+    clip_list = list(clips)
+    cid = str(clip_id or "")
+    if not cid or len(clip_list) < 2:
+        return clip_list, False
+
+    if timeline_clip_ids is not None:
+        visible_ids = [str(x or "") for x in timeline_clip_ids if str(x or "")]
+    else:
+        visible_ids = [
+            c.id
+            for c in clip_list
+            if not bool(getattr(c, "is_soft_cut", False))
+            and (bool(getattr(c, "is_audio", False)) or bool(getattr(c, "is_silence", False)))
+        ]
+
+    if cid not in visible_ids or len(visible_ids) < 2:
+        return clip_list, False
+
+    src_visible_idx = visible_ids.index(cid)
+    slot = max(0, min(len(visible_ids), int(target_timeline_slot)))
+    if slot in (src_visible_idx, src_visible_idx + 1):
+        return clip_list, False
+
+    src_idx = next((i for i, c in enumerate(clip_list) if c.id == cid), None)
+    if src_idx is None or bool(getattr(clip_list[src_idx], "is_soft_cut", False)):
+        return clip_list, False
+
+    def _clear_inline(clip_obj: AssemblyClip) -> AssemblyClip:
+        if not bool(getattr(clip_obj, "inline_continuation", False)):
+            return clip_obj
+        d = clip_obj.to_dict()
+        d["inline_continuation"] = False
+        return AssemblyClip.from_dict(d)
+
+    # Track clips whose immediate predecessor changes so their speaker header refreshes
+    affected_ids = set()
+    if src_visible_idx + 1 < len(visible_ids):
+        affected_ids.add(visible_ids[src_visible_idx + 1])
+    if slot < len(visible_ids):
+        affected_ids.add(visible_ids[slot])
+
+    moved_clip = _clear_inline(clip_list.pop(src_idx))
+
+    if slot >= len(visible_ids):
+        anchor_id = visible_ids[-1]
+        anchor_idx = next((i for i, c in enumerate(clip_list) if c.id == anchor_id), len(clip_list) - 1)
+        insert_idx = anchor_idx + 1
+    else:
+        anchor_id = visible_ids[slot]
+        anchor_idx = next((i for i, c in enumerate(clip_list) if c.id == anchor_id), len(clip_list))
+        insert_idx = anchor_idx
+
+    clip_list.insert(insert_idx, moved_clip)
+
+    if affected_ids:
+        for i, c in enumerate(clip_list):
+            if c.id in affected_ids:
+                clip_list[i] = _clear_inline(c)
+
+    return clip_list, True
+
+

@@ -480,7 +480,7 @@ class ProjectLifecycleMixin:
             if hasattr(self, "statusBar"):
                 self.statusBar().showMessage(
                     f"Opening {STORY_BUILDER_NAME} window ({len(clips)} speaker turn(s))...",
-                    4000,
+                    15000,
                 )
             if not os.environ.get("RTVS_TEST_MODE"):
                 try:
@@ -496,8 +496,12 @@ class ProjectLifecycleMixin:
             handoff_payload = new_asm_project.to_dict(base_dir=None)
             handoff_path.write_text(json.dumps(handoff_payload, ensure_ascii=False), encoding="utf-8")
             launched = self.open_new_window(story_builder_handoff=str(handoff_path))
-            if not os.environ.get("RTVS_TEST_MODE"):
-                def _clear_launch_busy():
+            if not launched:
+                try:
+                    handoff_path.unlink(missing_ok=True)
+                except Exception:
+                    pass
+                if not os.environ.get("RTVS_TEST_MODE"):
                     try:
                         _QApp.restoreOverrideCursor()
                     except Exception:
@@ -508,17 +512,58 @@ class ProjectLifecycleMixin:
                             self.progress.hide()
                     except Exception:
                         pass
-                try:
-                    QTimer.singleShot(1200 if launched else 0, _clear_launch_busy)
-                except Exception:
-                    _clear_launch_busy()
-            if not launched:
-                try:
-                    handoff_path.unlink(missing_ok=True)
-                except Exception:
-                    pass
                 return False
-            if hasattr(self, "statusBar"):
+
+            if not os.environ.get("RTVS_TEST_MODE"):
+                import time as _time_sb
+                _deadline = _time_sb.monotonic() + 15.0
+                _prev_poll = getattr(self, "_sb_handoff_poll_timer", None)
+                if _prev_poll is not None:
+                    try:
+                        _prev_poll.stop()
+                        _prev_poll.deleteLater()
+                    except Exception:
+                        pass
+
+                _poll_timer = QTimer(self) if hasattr(self, "thread") else QTimer()
+                _poll_timer.setInterval(150)
+                self._sb_handoff_poll_timer = _poll_timer
+
+                def _finish_launch_busy(timed_out: bool = False):
+                    try:
+                        _poll_timer.stop()
+                        _poll_timer.deleteLater()
+                    except Exception:
+                        pass
+                    if getattr(self, "_sb_handoff_poll_timer", None) is _poll_timer:
+                        self._sb_handoff_poll_timer = None
+                    try:
+                        _QApp.restoreOverrideCursor()
+                    except Exception:
+                        pass
+                    try:
+                        if hasattr(self, "progress") and self.progress is not None:
+                            self.progress.setRange(0, 100)
+                            self.progress.hide()
+                    except Exception:
+                        pass
+                    if hasattr(self, "statusBar"):
+                        msg = (
+                            f"Launched {STORY_BUILDER_NAME} window ({len(clips)} speaker turn(s))."
+                            if timed_out
+                            else f"Opened full transcript ({len(clips)} speaker turn(s)) in a new {STORY_BUILDER_NAME} window."
+                        )
+                        self.statusBar().showMessage(msg, 5000)
+
+                def _poll_handoff_consumed():
+                    if not handoff_path.exists():
+                        _finish_launch_busy(timed_out=False)
+                    elif _time_sb.monotonic() >= _deadline:
+                        _finish_launch_busy(timed_out=True)
+
+                _poll_timer.timeout.connect(_poll_handoff_consumed)
+                _poll_timer.start()
+            elif hasattr(self, "statusBar"):
                 self.statusBar().showMessage(
                     f"Opened full transcript ({len(clips)} speaker turn(s)) in a new {STORY_BUILDER_NAME} window.",
                     5000,
@@ -630,40 +675,41 @@ class ProjectLifecycleMixin:
         if not p.is_file():
             return False
         try:
-            raw = json.loads(p.read_text(encoding="utf-8"))
-            asm_proj = AssemblyProject.from_dict(raw)
-        except Exception as exc:
-            if hasattr(self, "statusBar"):
-                self.statusBar().showMessage(f"Could not load {STORY_BUILDER_NAME} handoff: {exc}", 5000)
-            return False
+            try:
+                raw = json.loads(p.read_text(encoding="utf-8"))
+                asm_proj = AssemblyProject.from_dict(raw)
+            except Exception as exc:
+                if hasattr(self, "statusBar"):
+                    self.statusBar().showMessage(f"Could not load {STORY_BUILDER_NAME} handoff: {exc}", 5000)
+                return False
+
+            self.project_file = None
+            self.project_type = PROJECT_TYPE_ASSEMBLY
+            self.assembly_project = asm_proj
+            self.duration = asm_proj.total_duration()
+            self.project_dirty = True
+
+            if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
+                self.story_builder_workspace.set_project(self.assembly_project, base_dir=None)
+            if hasattr(self, "workspace_stack") and self.workspace_stack is not None:
+                self.workspace_stack.setCurrentIndex(1)
+            if hasattr(self, "save_action"):
+                self.save_action.setEnabled(True)
+            if hasattr(self, "save_as_action"):
+                self.save_as_action.setEnabled(True)
+            if hasattr(self, "quick_save_button"):
+                self.quick_save_button.setEnabled(True)
+            if hasattr(self, "set_tools_actions_enabled"):
+                self.set_tools_actions_enabled(True)
+            if hasattr(self, "_sync_undo_redo_actions"):
+                self._sync_undo_redo_actions()
+            if hasattr(self, "_sync_view_menu_for_mode"):
+                self._sync_view_menu_for_mode()
         finally:
             try:
                 p.unlink(missing_ok=True)
             except Exception:
                 pass
-
-        self.project_file = None
-        self.project_type = PROJECT_TYPE_ASSEMBLY
-        self.assembly_project = asm_proj
-        self.duration = asm_proj.total_duration()
-        self.project_dirty = True
-
-        if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
-            self.story_builder_workspace.set_project(self.assembly_project, base_dir=None)
-        if hasattr(self, "workspace_stack") and self.workspace_stack is not None:
-            self.workspace_stack.setCurrentIndex(1)
-        if hasattr(self, "save_action"):
-            self.save_action.setEnabled(True)
-        if hasattr(self, "save_as_action"):
-            self.save_as_action.setEnabled(True)
-        if hasattr(self, "quick_save_button"):
-            self.quick_save_button.setEnabled(True)
-        if hasattr(self, "set_tools_actions_enabled"):
-            self.set_tools_actions_enabled(True)
-        if hasattr(self, "_sync_undo_redo_actions"):
-            self._sync_undo_redo_actions()
-        if hasattr(self, "_sync_view_menu_for_mode"):
-            self._sync_view_menu_for_mode()
         if hasattr(self, "update_window_title"):
             self.update_window_title()
         if not os.environ.get("RTVS_TEST_MODE"):

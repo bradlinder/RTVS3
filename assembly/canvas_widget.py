@@ -134,6 +134,7 @@ from .trim_engine import (
     extend_or_trim_clip_edge,
     heal_split_between_clips,
     move_clip_in_sequence,
+    reorder_clip_to_slot,
     split_clip_at_timeline_time,
 )
 from .undo_stack import (
@@ -434,6 +435,8 @@ class StoryBuilderWorkspace(QWidget):
         self.preview_timeline.storyContextMenuRequested.connect(self._show_timeline_context_menu)
         self.preview_timeline.storyEdgeDragStarted.connect(self._on_timeline_edge_drag_started)
         self.preview_timeline.storyEdgeTrimmed.connect(self._on_timeline_edge_trimmed)
+        self.preview_timeline.storyClipReordered.connect(self._on_timeline_clip_reordered)
+        self.preview_timeline.storyClipReorderHoverChanged.connect(self._on_timeline_clip_reorder_hover)
         root_layout.addWidget(self.preview_timeline)
 
         # 3. Slim Contextual Clip Bar (tracks active cursor clip)
@@ -2819,6 +2822,71 @@ class StoryBuilderWorkspace(QWidget):
 
     def move_selected_clip_later(self) -> bool:
         return self.move_selected_clip(1)
+
+    def _on_timeline_clip_reorder_hover(self, src_idx: int, target_slot: int) -> None:
+        """Mirror an active timeline clip reorder drag as a paint-only seam preview in the transcript."""
+        editor = getattr(self, "script_editor", None)
+        if editor is None or not hasattr(editor, "set_reorder_drop_preview"):
+            return
+        offsets = list(self._preview_offsets or [])
+        if src_idx < 0 or target_slot < 0 or not (0 <= int(src_idx) < len(offsets)):
+            editor.set_reorder_drop_preview(None, None)
+            return
+        src_cid = str(offsets[int(src_idx)].get("clip_id") or "")
+        if not src_cid:
+            editor.set_reorder_drop_preview(None, None)
+            return
+        clip_map = {c.id: c for c in self._project.clips}
+        src_clip = clip_map.get(src_cid)
+        src_label = ""
+        if src_clip is not None:
+            src_label = (
+                f"Silence"
+                if src_clip.is_silence
+                else str(src_clip.speaker or src_clip.track_role or "Clip")
+            )
+        if int(target_slot) >= len(offsets):
+            anchor_cid = str(offsets[-1].get("clip_id") or "")
+            place_after = True
+        else:
+            anchor_cid = str(offsets[int(target_slot)].get("clip_id") or "")
+            place_after = False
+        is_noop = int(target_slot) in (int(src_idx), int(src_idx) + 1)
+        editor.set_reorder_drop_preview(
+            src_cid,
+            anchor_cid,
+            place_after=place_after,
+            src_label=src_label,
+            is_noop=is_noop,
+        )
+
+    def _on_timeline_clip_reordered(self, src_idx: int, target_slot: int) -> bool:
+        """Commit a direct timeline clip drag-to-reorder operation as a single undo step."""
+        offsets = list(self._preview_offsets or [])
+        if not (0 <= int(src_idx) < len(offsets)):
+            return False
+        timeline_clip_ids = [str(off.get("clip_id") or "") for off in offsets]
+        target_cid = timeline_clip_ids[int(src_idx)]
+        if not target_cid:
+            return False
+        new_clips, moved = reorder_clip_to_slot(
+            self._project.clips,
+            target_cid,
+            int(target_slot),
+            timeline_clip_ids=timeline_clip_ids,
+        )
+        if not moved:
+            return False
+        self._selected_timeline_clip_id = target_cid
+        self._active_clip_id = target_cid
+        self._apply_optimistic_timeline_update(new_clips)
+        self.commit_clips_edit(new_clips, "Reorder clip", immediate_render=True)
+        for idx_o, off in enumerate(self._preview_offsets):
+            if str(off.get("clip_id") or "") == target_cid:
+                self.preview_timeline.canvas.selected_story_indices = [idx_o]
+                self.preview_timeline.canvas.update()
+                break
+        return True
 
     def restore_soft_cut(self, clip_id: str) -> bool:
         """Restore a single non-destructive soft-cut clip back into active playback."""
