@@ -92,12 +92,12 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 
 6. Planned Feature Milestone: REAPER Processed Audio Round-Trip & Non-Destructive Audio Replacement (`reaper_launcher.py`, `reaper_bridge.py`, `export/rpp_writer.py`, `scripts/reaper/rtvs_reaper_dock.lua`, `project_lifecycle.py`, `media_batch.py`) [PLANNED] [NOT STARTED]
    [ ] 6.1 Non-Destructive **Replace Audio File (Keep Transcript & Stories)** & **Revert to Original Audio** (`project_lifecycle.py`, `media_batch.py`, `ui_menus.py`):
-     * Swap `audio_file` to a processed audio render while preserving transcript words, speakers, comments, stories, and metadata; persist `original_audio_file` in `.rtvs` for one-click revert and undo safety.
+     * Swap `audio_file` to a processed audio render while preserving transcript words, speakers, comments, stories, and metadata; persist optional `original_audio_file` in `.rtvs` (defaulting cleanly to `None` when absent in existing projects) for one-click revert and undo safety.
      * Release active `QMediaPlayer` handles cleanly before swapping and regenerate waveform peak caches asynchronously.
-     * Video-source protection: when replacing audio on a video project (`.mp4`/`.mov`), preserve the video stream (remux via FFmpeg `-c:v copy` or maintain a separate `processed_audio_override`) so video preview, frame grabs, and video/YouTube exports remain intact.
+     * Video-source protection: when replacing audio on a video project (`.mp4`/`.mov`), preserve the video stream by remuxing via FFmpeg `-c:v copy` (encoding audio to AAC/container-compatible audio) into a new sibling video file rather than introducing a split `processed_audio_override` path, so video preview, thumbnails, frame grabs, and WordPress/YouTube exports continue working seamlessly through a single `audio_file`.
    [ ] 6.2 Pre-Configured `.rpp` Render Target & Extension-Agnostic Auto-Detect (`export/rpp_writer.py`, `reaper_launcher.py`, `reaper_bridge.py`):
      * Pre-populate REAPER's `<RENDER_CFG` / `RENDER_FILE` / `RENDER_PATTERN` / `RENDER_BOUNDSFLAG` inside companion `.rpp` files (defaulting to lossless 24-bit WAV — with optional FLAC/MP3 preference — in `<project>/Media/<stem>_reaper_processed` across exact `0:00` → original duration bounds) so REAPER's native `File -> Render...` works seamlessly while letting users change format or loudness settings before rendering.
-     * Watch for `<stem>_reaper_processed.*` (`.wav`, `.flac`, `.mp3`, `.m4a`, `.aiff`, `.ogg`, `.opus`) and IPC handoff payloads (`reaper_processed_audio.json`) on window focus / lightweight `mtime` poll, prompting with a non-intrusive confirmation before applying.
+     * Watch for `<stem>_reaper_processed.*` (`.wav`, `.flac`, `.mp3`, `.m4a`, `.aiff`, `.ogg`, `.opus`) and IPC handoff payloads (`reaper_processed_audio.json`) on window focus / lightweight `mtime` poll, short-circuiting immediately when no project/media is active, never blocking `WindowActivate`, and remembering seen/dismissed `(path, mtime)` pairs so switching windows never re-prompts repeatedly.
    [ ] 6.3 Optional One-Click REAPER Action & Dock Button (`scripts/reaper/rtvs_reaper_dock.lua`, `scripts/reaper/rtvs_reaper_return_audio.lua`):
      * Add a **Render & Return Audio to RTVS** button to the existing `RTVS3` Dock panel and a bundled ReaScript for REAPER's Actions list (snapping/restoring REAPER render settings cleanly without modifying `reaper-menu.ini`).
    [ ] 6.4 Timing Alignment, Identity & File-Lock Safeguards (`reaper_bridge.py`, `project_lifecycle.py`):
@@ -159,6 +159,7 @@ DETAILED MILESTONE SPECIFICATIONS
 
 6. PLANNED FEATURE MILESTONE: REAPER PROCESSED AUDIO ROUND-TRIP & NON-DESTRUCTIVE AUDIO REPLACEMENT:
 - Purpose: Enable a seamless "Send to REAPER -> apply EQ/compression/noise reduction -> return processed audio to RTVS" workflow without losing transcripts, speaker labels, comments, stories, or video streams. Defaults to lossless WAV (or optional FLAC) for the intermediate REAPER render so final MP3 encoding occurs once during RTVS/WordPress export.
+- Blast-Radius Safeguards: Keep `.rtvs` `original_audio_file` strictly optional (`None` default for existing projects), remux replaced audio on video projects via FFmpeg `-c:v copy` into a single sibling video file (no split `processed_audio_override` paths), and keep the `WindowActivate` render check strictly non-blocking with short-circuiting and `(path, mtime)` dismissal tracking.
 - Target Release: Dedicated future milestone (best verified in Antigravity with live REAPER + FFmpeg installed).
 - Technical References: `reaper_launcher.py`, `reaper_bridge.py`, `export/rpp_writer.py`, `scripts/reaper/rtvs_reaper_dock.lua`, `project_lifecycle.py`, `media_batch.py`.
 
