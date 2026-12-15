@@ -40,10 +40,10 @@ RTVS3 automatically detects standard REAPER installations on Windows, macOS, and
 
 ## 1b. Scoped Editorial Round-Trip Sync & Live Playhead Companion (Story Builder)
 
-In **Story Builder** (or via **Tools > REAPER Sync** in the main menu bar), click **REAPER Sync** for non-destructive dialogue-only round-tripping:
+In **Story Builder** (via the **`REAPER`** dropdown on the top header bar, or **`Tools > REAPER Sync`** in the main menu bar), you have non-destructive dialogue-only round-tripping:
 - **Push Dialogue Update to REAPER (`Alt+Shift+U`)** (run `rtvs_reaper_sync_dialogue.lua` / `Alt+Shift+U` in REAPER): Updates or appends only RTVS-managed dialogue items (`[RTVS_CLIP_ID:...]`) without disturbing music beds, SFX tracks, FX chains, sends, or envelopes.
-- **Pull Editorial Cut from REAPER (`Alt+Shift+B`)** (run `rtvs_reaper_pull_editorial.lua` / `Alt+Shift+B` in REAPER first): Imports dialogue trims, splits, reorders, deletions, and silence gaps back into Story Builder (undoable with `Ctrl+Z`), automatically re-syncing transcript text to source timestamps while flagging glued, time-stretched, pitch-shifted, or reversed items safely.
-- **Live Playhead Sync (`Alt+Shift+L`)**: Toggle **Live Playhead Sync** in Story Builder (or **Tools > REAPER Sync**) and press `Alt+Shift+L` in REAPER for fast, read-only cursor & word-click mirroring (the Story Builder button turns green when active, and REAPER shows a brief on/off tooltip and toolbar toggle state). Use **Pull Editorial Cut (`Alt+Shift+B`)** whenever you're ready to import a batch of REAPER edits cleanly into Story Builder.
+- **Pull Editorial Cut from REAPER (`Alt+Shift+B`)** (run `rtvs_reaper_pull_editorial.lua` / `Alt+Shift+B` in REAPER first): Imports dialogue trims, splits, reorders, deletions, and silence gaps back into Story Builder (undoable with `Ctrl+Z`), automatically re-syncing transcript text to source timestamps while preserving clip fades/mutes and flagging glued, time-stretched, pitch-shifted, or reversed items safely.
+- **Live Playhead Sync (`Alt+Shift+L`)**: Toggle **Live Playhead Sync** in Story Builder (or **Tools > REAPER Sync**) and press `Alt+Shift+L` in REAPER for fast, read-only cursor & word-click mirroring (REAPER displays a brief ON/OFF cursor tooltip and toolbar toggle state). Use **Pull Editorial Cut (`Alt+Shift+B`)** whenever you're ready to import a batch of REAPER edits cleanly into Story Builder.
 
 ---
 
@@ -58,7 +58,7 @@ If you clean, level, denoise, or master your episode's audio in REAPER (or anoth
 3. **Automatic Detection on Return**: When you switch back to RTVS3, it detects the newly rendered processed audio and offers a one-click swap that preserves your transcript, word timestamps, speaker labels, and story boundaries.
    - **Duration Safeguards**: Matches within `0.15s` swap seamlessly; small reverb/limiter tails (`0.15s–2.0s`) show a gentle confirmation; large timing shifts (`> 2.0s`) block automatic swapping so your transcript timestamps never drift out of sync.
    - **Video Project Protection**: If your project's original media is a video file (`.mp4`, `.mov`, `.mkv`, etc.), RTVS3 automatically remuxes the processed audio with the original video stream (`-c:v copy`) into a new sibling video file so video preview, thumbnails, and video exports keep working.
-   - **Manual Replace & Non-Destructive Revert**: You can swap in processed audio from *any* external editor at any time via **File > Replace Audio File (Keep Transcript & Stories)...**, and restore the untouched original media anytime via **File > Revert to Original Audio**.
+   - **Manual Replace & Non-Destructive Revert**: You can swap in processed audio from *any* external editor at any time via **Tools > Replace Audio File (Keep Transcript & Stories)... (`Alt+Shift+A`)**, and restore the untouched original media anytime via **Tools > Revert to Original Audio (`Alt+Shift+O`)** (both shortcuts are editable in **Customize Keyboard Shortcuts**).
 
 ---
 
@@ -200,13 +200,17 @@ The companion script tracks what RTVS3 itself wrote to each clip so your own edi
 
 If you have the free **ReaImGui** extension installed in REAPER (available via ReaPack):
 
-1. In REAPER, run **`Script: rtvs_reaper_dock.lua`**.
+1. In REAPER, press **`Alt+Shift+D`** (or run **`Script: RTVS3: Open Transcript Dock`**).
 2. Dock the floating panel anywhere in your REAPER workspace (for example, beside the Mixer or below the Track Control Panel).
 3. **Features of the Dock**:
-   - **Real-Time Segment Browser**: Lists all segments from your active RTVS3 project with durations. Click **Insert** to place any segment at the REAPER edit cursor.
-   - **Transcript Search**: Type any word or phrase to filter spoken lines across the episode and click **Insert** to drop that exact quote onto the timeline.
-   - **Paste Copied Clip**: One-click button to paste the latest copied selection.
-   - **Sync Trimmed Clips**: Immediately refreshes all trimmed or split clips on the timeline.
+   - **Real-Time Word-Level Highlighting & Follow Playhead**: As REAPER plays or scrubs, the active spoken segment highlights in sky blue with the exact current word highlighted in amber. Keep **Follow Playhead** checked to automatically scroll the active line into view during playback.
+   - **Jump & Active Playback Seeking**: Click **Jump** next to any story or transcript segment to move REAPER's edit cursor straight to that moment (working on both full episodes and rearranged Story Builder cuts). If REAPER is already playing, playback immediately seeks to the new section.
+   - **Spacebar Play/Pause**: Press **Space** anytime the Dock is focused (outside the search filter box) to play or pause REAPER.
+   - **Real-Time Segment Browser & Search**: Filter stories and spoken lines via **Filter Stories & Transcript**, then click **Insert** to place any story or quote at the REAPER edit cursor.
+   - **Paste Copied Clip at Edit Cursor**: One-click button to paste your latest `Ctrl+C` selection from RTVS3.
+   - **Sync Trimmed Clips**: Manually refreshes Item Notes, Take Names, and Take Markers across all RTVS3 clips on the timeline (already runs automatically every 0.5 seconds while the Dock is open).
+   - **Refresh Sidecar**: Immediately reloads RTVS3's latest transcript index and copied clip cue from disk.
+   - **Render & Return Audio to RTVS**: One-click button to render processed audio back into your RTVS3 project's `Media/` folder and notify RTVS3.
 
 ---
 
@@ -231,9 +235,9 @@ If you edit in a DAW or video editor other than REAPER:
 ### Q: How do I view Item Notes in REAPER?
 - Right-click any media item in REAPER and select **Item notes**, or enable **Media item buttons: Notes** under REAPER's **Options > Preferences > Appearance > Media**.
 
-### Q: Why does the dock say "ReaImGui extension is not installed"?
-- `rtvs_reaper_dock.lua` requires the free ReaImGui extension. In REAPER, go to **Extensions > ReaPack > Browse packages**, search for `ReaImGui`, install it, and restart REAPER.
-- Note: The main paste script (`rtvs_reaper_companion.lua`) requires **no** extra extensions and works on any standard REAPER installation out of the box.
+### Q: Why does the dock say "ReaImGui extension is not installed" (or why don't I see an Extensions menu in REAPER)?
+- REAPER only displays the top-level **Extensions** menu once a native extension (such as **ReaPack** or **ReaImGui**) is installed. To use the dockable browser (`rtvs_reaper_dock.lua`), install ReaPack, restart REAPER, go to **Extensions > ReaPack > Browse packages**, install `ReaImGui`, and restart REAPER.
+- Note: Every other RTVS3 REAPER script — including **Render & Return Audio to RTVS (`Alt+Shift+R`)**, **Paste Latest Clip (`Alt+Shift+V`)**, **Pull Editorial Cut (`Alt+Shift+B`)**, **Sync Dialogue Update (`Alt+Shift+U`)**, and **Live Playhead Sync (`Alt+Shift+L`)** — requires **no** extra extensions and works on stock REAPER out of the box.
 
 ### Q: Can I use both REAPER integration and the universal WAV clipboard?
 - Yes. Use **Ctrl+C** for REAPER (and normal text copying) and **Ctrl+Shift+C** whenever you want a standalone WAV file clip for Audition, Premiere, Resolve, or File Explorer.

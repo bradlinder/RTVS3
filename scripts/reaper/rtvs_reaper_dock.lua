@@ -466,13 +466,15 @@ function Dock.draw_contents(ctx)
         reaper.ImGui_Separator(ctx)
     end
 
-    -- Search Filter Input + Follow Playhead Toggle
+    -- Search Filter Input + Follow Playhead Toggle (separate row so checkbox label never clips)
+    if reaper.ImGui_SetNextItemWidth then
+        reaper.ImGui_SetNextItemWidth(ctx, -180)
+    end
     local changed, new_q = reaper.ImGui_InputText(ctx, "Filter Stories & Transcript", Dock.search_query)
     if changed then
         Dock.search_query = new_q
     end
     if reaper.ImGui_Checkbox then
-        reaper.ImGui_SameLine(ctx)
         local chk_chg, chk_val = reaper.ImGui_Checkbox(ctx, "Follow Playhead", Dock.follow_playhead)
         if chk_chg then
             Dock.follow_playhead = chk_val

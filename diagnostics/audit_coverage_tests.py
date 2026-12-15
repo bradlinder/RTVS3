@@ -2283,7 +2283,15 @@ class DiagnosticAuditCoverageTestsMixin:
             assert _pull_res109.clips[1].is_muted is True and _pull_res109.clips[1].inline_continuation is True
 
             # P0-1: write_reaper_transcript_index_for_assembly reads actual AssemblyClip attributes
-            _sb_idx_paths109 = _write_sb_idx109(_AProj109(title="SBIdx", clips=[_muted_c109]))
+            # Isolate IPC output path so running tests never overwrites the user's live REAPER Dock sidecar
+            import reaper_bridge as _rb109
+            _orig_idx_paths109 = _rb109.get_reaper_index_paths
+            _tmp_idx109 = _td109_p / "test_latest_transcript_index.json"
+            _rb109.get_reaper_index_paths = lambda: [_tmp_idx109]
+            try:
+                _sb_idx_paths109 = _write_sb_idx109(_AProj109(title="SBIdx", clips=[_muted_c109]))
+            finally:
+                _rb109.get_reaper_index_paths = _orig_idx_paths109
             assert _sb_idx_paths109, "Expected assembly transcript index to be written"
             _sb_idx_data109 = json.loads(_sb_idx_paths109[0].read_text(encoding="utf-8"))
             assert _sb_idx_data109["source_media_path"].lower().endswith("episode.wav")

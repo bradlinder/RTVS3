@@ -40,10 +40,10 @@ RTVS3 detecta automáticamente las instalaciones estándar de REAPER en Windows,
 
 ## 1b. Sincronización editorial bidireccional y cabezal en vivo (Constructor de notas)
 
-En el **Constructor de notas** (o desde **Herramientas > Sincronización REAPER** en la barra de menús), haz clic en **REAPER Sync** para sincronizar solo el diálogo de forma no destructiva:
+En el **Constructor de notas** (mediante el menú desplegable **`REAPER`** en la barra superior o **`Herramientas > Sincronización REAPER`** en la barra de menús), dispones de sincronización bidireccional solo de diálogo sin alterar la mezcla:
 - **Enviar actualización de diálogo a REAPER (`Alt+Shift+U`)** (ejecuta `rtvs_reaper_sync_dialogue.lua` / `Alt+Shift+U` en REAPER): Actualiza o añade únicamente ítems de diálogo gestionados por RTVS (`[RTVS_CLIP_ID:...]`) sin alterar camas musicales, efectos, cadenas FX, envíos ni envolventes.
-- **Importar corte editorial desde REAPER (`Alt+Shift+B`)** (ejecuta primero `rtvs_reaper_pull_editorial.lua` / `Alt+Shift+B` en REAPER): Importa recortes, divisiones, reordenamientos, eliminaciones y pausas de silencio al Constructor de notas (deshacible con `Ctrl+Z`), resincronizando el texto de la transcripción a los códigos de tiempo originales y marcando de forma segura ítems pegados (*glued*), estirados en tiempo, alterados en tono o invertidos.
-- **Sincronización de cabezal en vivo (`Alt+Shift+L`)**: Activa **Live Playhead Sync** en el Constructor de notas (o **Herramientas > Sincronización REAPER**) y presiona `Alt+Shift+L` en REAPER para espejar el cursor y los clics en palabras de solo lectura (el botón se pone verde cuando está activo y REAPER muestra una etiqueta breve de encendido/apagado). Usa **Importar corte editorial (`Alt+Shift+B`)** cuando quieras importar tus ediciones de REAPER al Constructor de notas.
+- **Importar corte editorial desde REAPER (`Alt+Shift+B`)** (ejecuta primero `rtvs_reaper_pull_editorial.lua` / `Alt+Shift+B` en REAPER): Importa recortes, divisiones, reordenamientos, eliminaciones y pausas de silencio al Constructor de notas (deshacible con `Ctrl+Z`), resincronizando el texto de la transcripción a los códigos de tiempo originales, conservando fundidos y estados silenciados, y marcando de forma segura ítems pegados (*glued*), estirados en tiempo, alterados en tono o invertidos.
+- **Sincronización de cabezal en vivo (`Alt+Shift+L`)**: Activa **Live Playhead Sync** en el Constructor de notas (o **Herramientas > Sincronización REAPER**) y presiona `Alt+Shift+L` en REAPER para espejar el cursor y los clics en palabras en modo solo lectura (REAPER muestra una etiqueta breve de encendido/apagado). Usa **Importar corte editorial (`Alt+Shift+B`)** cuando quieras importar tus ediciones de REAPER al Constructor de notas.
 
 ---
 
@@ -58,7 +58,7 @@ Si limpias, nivelas, reduces ruido o masterizas el audio de tu episodio en REAPE
 3. **Detección automática al volver**: Al regresar a la ventana de RTVS3, la aplicación detecta el audio procesado y ofrece reemplazarlo en un clic conservando tu transcripción, tiempos por palabra, etiquetas de locutores y límites de notas.
    - **Protección de duración**: Las diferencias dentro de `0.15s` se aplican de inmediato; pequeñas colas de reverberación o limitador (`0.15s–2.0s`) muestran una confirmación; los desfases grandes (`> 2.0s`) bloquean el reemplazo automático para proteger la sincronización de la transcripción.
    - **Protección de proyectos de video**: Si el archivo original es un video (`.mp4`, `.mov`, `.mkv`, etc.), RTVS3 vuelve a multiplexar automáticamente el audio procesado con el flujo de video original (`-c:v copy`) en un nuevo archivo hermano para que la vista previa de video, las miniaturas y las exportaciones sigan funcionando.
-   - **Reemplazo manual y reversión no destructiva**: Puedes importar audio procesado desde *cualquier* editor externo en cualquier momento con **Archivo > Reemplazar archivo de audio (conservar transcripción y notas)...**, y restaurar el archivo original intacto con **Archivo > Revertir al audio original**.
+   - **Reemplazo manual y reversión no destructiva**: Puedes importar audio procesado desde *cualquier* editor externo en cualquier momento con **Herramientas > Reemplazar archivo de audio (conservar transcripción y notas)... (`Alt+Shift+A`)**, y restaurar el archivo original intacto con **Herramientas > Revertir al audio original (`Alt+Shift+O`)** (ambos atajos son personalizables en **Personalizar atajos de teclado**).
 
 ---
 
@@ -200,13 +200,17 @@ El script complementario recuerda exactamente lo que RTVS3 escribió en cada cli
 
 Si tienes instalada la extensión gratuita **ReaImGui** en REAPER (disponible mediante ReaPack):
 
-1. En REAPER, ejecuta **`Script: rtvs_reaper_dock.lua`**.
+1. En REAPER, presiona **`Alt+Shift+D`** (o ejecuta **`Script: RTVS3: Open Transcript Dock`**).
 2. Acopla el panel flotante en cualquier zona de tu espacio de trabajo de REAPER (por ejemplo, junto al mezclador o debajo del panel de pistas).
 3. **Funciones del panel acoplable**:
-   - **Explorador de segmentos en tiempo real**: Lista todos los segmentos de tu proyecto activo de RTVS3 con sus duraciones. Haz clic en **Insert** para colocar cualquier segmento en el cursor de edición de REAPER.
-   - **Búsqueda en la transcripción**: Escribe cualquier palabra o frase para filtrar las líneas habladas del episodio y haz clic en **Insert** para colocar esa cita exacta en la línea de tiempo.
-   - **Pegar clip copiado**: Botón de un clic para pegar la última selección copiada.
-   - **Sincronizar clips recortados**: Actualiza inmediatamente todos los clips recortados o divididos en la línea de tiempo.
+   - **Resaltado palabra por palabra en tiempo real y Follow Playhead**: Mientras REAPER reproduce o mueve el cabezal, el segmento activo se resalta en azul cielo y la palabra exacta que suena en ámbar. Mantén marcado **Follow Playhead** para desplazar automáticamente la línea activa a la vista.
+   - **Jump con salto inmediato de reproducción**: Haz clic en **Jump** junto a cualquier nota o segmento para mover el cursor de edición de REAPER directamente a ese momento (funciona tanto en episodios completos como en montajes reordenados del Constructor de notas). Si REAPER está reproduciendo, la reproducción salta de inmediato a la nueva sección.
+   - **Barra espaciadora para reproducir/pausar**: Presiona **Espacio** cuando el panel esté enfocado (fuera del cuadro de búsqueda) para iniciar o detener la reproducción en REAPER.
+   - **Explorador de segmentos y búsqueda**: Filtra notas y líneas habladas en **Filter Stories & Transcript**, y haz clic en **Insert** para colocar cualquier cita en el cursor de edición de REAPER.
+   - **Paste Copied Clip at Edit Cursor**: Botón de un clic para pegar tu última selección copiada con `Ctrl+C` desde RTVS3.
+   - **Sync Trimmed Clips**: Actualiza manualmente las Item Notes, nombres de toma y marcadores de todos los clips RTVS3 en la línea de tiempo (ya se ejecuta automáticamente cada 0.5 segundos mientras el panel está abierto).
+   - **Refresh Sidecar**: Recarga inmediatamente desde disco el índice de transcripción y el último clip copiado de RTVS3.
+   - **Render & Return Audio to RTVS**: Botón de un clic para renderizar el audio procesado de vuelta a la carpeta `Media/` de tu proyecto y notificar a RTVS3.
 
 ---
 
@@ -231,9 +235,9 @@ Si editas en un DAW o editor de video distinto de REAPER:
 ### P: ¿Cómo veo las Item Notes en REAPER?
 - Haz clic derecho sobre cualquier ítem multimedia en REAPER y elige **Item notes**, o activa **Media item buttons: Notes** en **Options > Preferences > Appearance > Media** de REAPER.
 
-### P: ¿Por qué el panel acoplable dice "ReaImGui extension is not installed"?
-- `rtvs_reaper_dock.lua` requiere la extensión gratuita ReaImGui. En REAPER, ve a **Extensions > ReaPack > Browse packages**, busca `ReaImGui`, instálalo y reinicia REAPER.
-- Nota: El script principal de pegado (`rtvs_reaper_companion.lua`) **no** requiere extensiones adicionales y funciona de inmediato en cualquier instalación estándar de REAPER.
+### P: ¿Por qué el panel acoplable dice "ReaImGui extension is not installed" (o por qué no veo el menú Extensions en REAPER)?
+- REAPER solo muestra el menú superior **Extensions** después de instalar una extensión nativa (como **ReaPack** o **ReaImGui**). Para usar el panel acoplable (`rtvs_reaper_dock.lua`), instala ReaPack, reinicia REAPER, ve a **Extensions > ReaPack > Browse packages**, instala `ReaImGui` y reinicia REAPER.
+- Nota: Todos los demás scripts de RTVS3 —incluyendo **Render & Return Audio to RTVS (`Alt+Shift+R`)**, **Paste Latest Clip (`Alt+Shift+V`)**, **Pull Editorial Cut (`Alt+Shift+B`)**, **Sync Dialogue Update (`Alt+Shift+U`)** y **Live Playhead Sync (`Alt+Shift+L`)**— **no** requieren extensiones adicionales y funcionan de inmediato en cualquier instalación estándar de REAPER.
 
 ### P: ¿Puedo usar a la vez la integración con REAPER y el portapapeles universal WAV?
 - Sí. Usa **Ctrl+C** para REAPER (y copiado normal de texto) y **Ctrl+Shift+C** cuando quieras un archivo WAV independiente para Audition, Premiere, Resolve o el Explorador de archivos.
