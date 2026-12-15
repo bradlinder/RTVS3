@@ -56,6 +56,11 @@ EN_TO_ES: Dict[str, str] = {
     "Re-download Archived Source Media...": "Volver a descargar medio de origen archivado...",
     "No Recent Projects": "Sin proyectos recientes",
     "E&xit": "&Salir",
+    "E&xit (Close All Windows)": "&Salir (cerrar todas las ventanas)",
+    "Exit (Close All Windows)": "Salir (cerrar todas las ventanas)",
+    "Close &Window": "Cerrar &ventana",
+    "Close Window": "Cerrar ventana",
+    "Close All &Windows": "Cerrar todas las &ventanas",
 
     # --- Edit Menu Actions ---
     "&Undo": "&Deshacer",

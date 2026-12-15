@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.12.110-beta
+"""Radio & TV Segmenter — v3.12.111-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -305,6 +305,19 @@ class MainWindow(
 
         self.find_dialog = None
 
+        self._window_close_listener = None
+        if not os.environ.get("RTVS_TEST_MODE"):
+            try:
+                from window_ipc import WindowCloseListener
+
+                self._window_close_listener = WindowCloseListener(
+                    self._on_external_close_requested,
+                    parent=self,
+                )
+                self._window_close_listener.start()
+            except Exception:
+                self._window_close_listener = None
+
         QApplication.instance().installEventFilter(self)
 
         # Initialize persistent settings before any component that reads them.
@@ -609,6 +622,27 @@ class MainWindow(
             self.transcript_view.transcript_auto_scroll = self.transcript_auto_scroll
         if hasattr(self, "statusBar") and self.statusBar():
             self.statusBar().showMessage(f"Transcript Auto-Scroll: {'On' if self.transcript_auto_scroll else 'Off'}", 2000)
+
+    def _on_external_close_requested(self):
+        """Handle a graceful Close All Windows broadcast from a sibling RTVS3 window."""
+        if getattr(self, "_is_closing", False):
+            return
+        try:
+            if getattr(self, "project_dirty", False):
+                self.raise_()
+                self.activateWindow()
+        except Exception:
+            pass
+        self.close()
+
+    def close_all_windows(self):
+        """Gracefully close all open RTVS3 windows (each runs its own unsaved-changes check)."""
+        try:
+            from window_ipc import close_all_rtvs_windows
+
+            close_all_rtvs_windows(self)
+        except Exception:
+            self.close()
 
     def changeEvent(self, event):
         """Handle window state and activation changes safely."""

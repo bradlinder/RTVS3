@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.12.111-beta
+- **Added — Context-Aware Multi-Window Exit (`Close Window` & `Exit (Close All Windows)`)**:
+  - When a single RTVS3 window is open, the **File** menu stays clean with **Exit** (`Ctrl+Q`).
+  - When two or more RTVS3 windows are open, the **File** menu automatically shows **Close Window** (`Ctrl+Shift+W`, closing only the active window) right above **Exit (Close All Windows)** (`Ctrl+Q`, gracefully closing every open window while letting each window bring itself forward to prompt for unsaved changes or active jobs).
+  - Rebound **Regenerate Waveform** to `Ctrl+Alt+Shift+W` so `Ctrl+Shift+W` matches standard desktop conventions for closing a window (all shortcuts remain customizable in **Customize Keyboard Shortcuts**, localized in English and Spanish).
+
 ## v3.12.110-beta
 - **Improved — Streamlined Story Builder Header Bar**: Consolidated the top bar into clean **Export** (*Export Story...*, *Export to Standard Project...*) and **REAPER** (*Send to REAPER*, *Push*, *Pull*, *Live Playhead Sync*, *Install REAPER Lua Scripts...*) dropdown menus, removed the redundant *Paste Clip* button, and auto-hid *Relink Media...* unless media files are actually missing so the bar stays on a single clean row even when tiled side-by-side.
 - **Added — Real-Time Word-Level Highlighting, Spacebar Transport & Follow Playhead in REAPER Transcript Dock**: Added live word-by-word highlighting on the active spoken segment, a **Follow Playhead** auto-scroll toggle, Spacebar Play/Pause while the Dock is focused (preserving Space in the search box), and immediate playback seeking when clicking **Jump** during active REAPER playback (working on both full episodes and rearranged Story Builder cuts).

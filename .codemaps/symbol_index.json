@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-15 14:49:05",
-  "total_files": 259,
+  "generated_at": "2026-12-15 15:20:28",
+  "total_files": 260,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
-      "lines": 802,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.110-beta",
+      "lines": 836,
+      "summary": "Radio & TV Segmenter \u2014 v3.12.111-beta",
       "exports": null,
       "classes": [
         {
@@ -23,70 +23,84 @@
             "QMainWindow"
           ],
           "start_line": 175,
-          "end_line": 657,
+          "end_line": 691,
           "doc": "Main application window for Radio & TV Segmenter.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self)",
               "start_line": 193,
-              "end_line": 406,
+              "end_line": 419,
               "doc": ""
             },
             {
               "name": "_setup_shortcuts_and_actions",
               "sig": "_setup_shortcuts_and_actions(self)",
-              "start_line": 408,
-              "end_line": 474,
+              "start_line": 421,
+              "end_line": 487,
               "doc": "Register customizable QShortcut and QAction objects on MainWindow."
             },
             {
               "name": "handle_external_open_request",
               "sig": "handle_external_open_request(self, file_path)",
-              "start_line": 476,
-              "end_line": 501,
+              "start_line": 489,
+              "end_line": 514,
               "doc": "Called when another instance attempts to open a project file in single-instance mode."
             },
             {
               "name": "load_persistent_settings",
               "sig": "load_persistent_settings(self)",
-              "start_line": 503,
-              "end_line": 599,
+              "start_line": 516,
+              "end_line": 612,
               "doc": "Loads all persistent user preferences from QSettings into MainWindow attributes."
             },
             {
               "name": "toggle_transcript_auto_scroll",
               "sig": "toggle_transcript_auto_scroll(self, checked)",
-              "start_line": 601,
-              "end_line": 611,
+              "start_line": 614,
+              "end_line": 624,
               "doc": "Toggle transcript auto-scrolling during playback and persist setting."
+            },
+            {
+              "name": "_on_external_close_requested",
+              "sig": "_on_external_close_requested(self)",
+              "start_line": 626,
+              "end_line": 636,
+              "doc": "Handle a graceful Close All Windows broadcast from a sibling RTVS3 window."
+            },
+            {
+              "name": "close_all_windows",
+              "sig": "close_all_windows(self)",
+              "start_line": 638,
+              "end_line": 645,
+              "doc": "Gracefully close all open RTVS3 windows (each runs its own unsaved-changes check)."
             },
             {
               "name": "changeEvent",
               "sig": "changeEvent(self, event)",
-              "start_line": 613,
-              "end_line": 623,
+              "start_line": 647,
+              "end_line": 657,
               "doc": "Handle window state and activation changes safely."
             },
             {
               "name": "dragEnterEvent",
               "sig": "dragEnterEvent(self, event)",
-              "start_line": 625,
-              "end_line": 632,
+              "start_line": 659,
+              "end_line": 666,
               "doc": ""
             },
             {
               "name": "dragMoveEvent",
               "sig": "dragMoveEvent(self, event)",
-              "start_line": 634,
-              "end_line": 641,
+              "start_line": 668,
+              "end_line": 675,
               "doc": ""
             },
             {
               "name": "dropEvent",
               "sig": "dropEvent(self, event)",
-              "start_line": 643,
-              "end_line": 657,
+              "start_line": 677,
+              "end_line": 691,
               "doc": ""
             }
           ]
@@ -96,8 +110,8 @@
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 660,
-          "end_line": 798,
+          "start_line": 694,
+          "end_line": 832,
           "doc": ""
         }
       ]
@@ -7473,7 +7487,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 2332,
+      "lines": 2364,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -7525,7 +7539,7 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 2328,
+          "end_line": 2360,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
@@ -7553,7 +7567,7 @@
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
               "start_line": 249,
-              "end_line": 2328,
+              "end_line": 2360,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -10668,7 +10682,7 @@
     },
     "installer/build_tools/config.py": {
       "path": "installer/build_tools/config.py",
-      "lines": 243,
+      "lines": 244,
       "summary": "Build configuration constants and CLI argument parser.",
       "exports": null,
       "classes": [],
@@ -10676,8 +10690,8 @@
         {
           "name": "parse_build_args",
           "sig": "parse_build_args()",
-          "start_line": 168,
-          "end_line": 243,
+          "start_line": 169,
+          "end_line": 244,
           "doc": "Parse build target, plugin selection, installer, and version CLI flags."
         }
       ]
@@ -17785,7 +17799,7 @@
     },
     "project_export.py": {
       "path": "project_export.py",
-      "lines": 510,
+      "lines": 517,
       "summary": "Radio & TV Story Segmenter \u2014 Unified Project & Media Export Facade.",
       "exports": null,
       "classes": [
@@ -17799,7 +17813,7 @@
             "ProjectLifecycleMixin"
           ],
           "start_line": 87,
-          "end_line": 510,
+          "end_line": 517,
           "doc": "Unified application export mixin composed of focused export sub-mixins.",
           "methods": [
             {
@@ -17827,7 +17841,7 @@
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
               "start_line": 265,
-              "end_line": 510,
+              "end_line": 517,
               "doc": "MainWindow close event handling shutdown, worker cancellation, and QSettings sync."
             }
           ]
@@ -20365,7 +20379,7 @@
     },
     "reaper_bridge.py": {
       "path": "reaper_bridge.py",
-      "lines": 1153,
+      "lines": 1165,
       "summary": "reaper_bridge.py \u2014 REAPER DAW Companion Bridge & Inter-Process Cue Emitter.",
       "exports": null,
       "classes": [],
@@ -20451,70 +20465,70 @@
           "name": "write_reaper_transcript_index_for_assembly",
           "sig": "write_reaper_transcript_index_for_assembly(project, *, project_file, include_notes)",
           "start_line": 673,
-          "end_line": 763,
+          "end_line": 775,
           "doc": "Emit a transcript index for a Story Builder assembly project so the REAPER Dock populates immediately."
         },
         {
           "name": "write_reaper_sidecar_cue",
           "sig": "write_reaper_sidecar_cue(payload)",
-          "start_line": 766,
-          "end_line": 785,
+          "start_line": 778,
+          "end_line": 797,
           "doc": "Atomically write the cue payload JSON to all IPC sidecar locations."
         },
         {
           "name": "attach_reaper_cue_to_mimedata",
           "sig": "attach_reaper_cue_to_mimedata(mime_data, payload)",
-          "start_line": 788,
-          "end_line": 799,
+          "start_line": 800,
+          "end_line": 811,
           "doc": "Encode cue payload as UTF-8 JSON into QMimeData and write atomic IPC sidecar."
         },
         {
           "name": "get_default_reaper_scripts_dir",
           "sig": "get_default_reaper_scripts_dir()",
-          "start_line": 802,
-          "end_line": 816,
+          "start_line": 814,
+          "end_line": 828,
           "doc": "Return the standard platform-specific default REAPER Scripts/RTVS3 directory."
         },
         {
           "name": "get_bundled_lua_scripts",
           "sig": "get_bundled_lua_scripts()",
-          "start_line": 819,
-          "end_line": 849,
+          "start_line": 831,
+          "end_line": 861,
           "doc": "Find the bundled RTVS3 ReaScript Lua files across source and frozen bundles."
         },
         {
           "name": "resolve_reaper_scripts_target_dir",
           "sig": "resolve_reaper_scripts_target_dir(selected_dir)",
-          "start_line": 852,
-          "end_line": 860,
+          "start_line": 864,
+          "end_line": 872,
           "doc": "Resolve a user-chosen REAPER resource or Scripts directory into the final RTVS3 script folder."
         },
         {
           "name": "install_reaper_scripts_to_resource_path",
           "sig": "install_reaper_scripts_to_resource_path(parent_widget, target_dir)",
-          "start_line": 863,
-          "end_line": 969,
+          "start_line": 875,
+          "end_line": 981,
           "doc": "Copy the RTVS3 ReaScript companion and dock scripts to the REAPER Scripts directory."
         },
         {
           "name": "render_temp_daw_wav_clip",
           "sig": "render_temp_daw_wav_clip(main_win, start_sec, end_sec, title)",
-          "start_line": 972,
-          "end_line": 1016,
+          "start_line": 984,
+          "end_line": 1028,
           "doc": "Render a temporary uncompressed WAV slice of the selected range for universal DAW clipboard paste."
         },
         {
           "name": "copy_selection_as_daw_wav_clip",
           "sig": "copy_selection_as_daw_wav_clip(main_win, start_sec, end_sec, plain_text, html_text, title, story_obj)",
-          "start_line": 1019,
-          "end_line": 1076,
+          "start_line": 1031,
+          "end_line": 1088,
           "doc": "Render a temp WAV audio slice and attach it to the OS file clipboard (CF_HDROP / URLs)"
         },
         {
           "name": "populate_unified_copy_mimedata",
           "sig": "populate_unified_copy_mimedata(main_win, mime_data, start_sec, end_sec, plain_text, title, clip_type, story_obj)",
-          "start_line": 1079,
-          "end_line": 1139,
+          "start_line": 1091,
+          "end_line": 1151,
           "doc": "Populates QMimeData with REAPER JSON cue payloads and optional WAV file attachments"
         }
       ]
@@ -22583,7 +22597,7 @@
     },
     "shortcuts/schema.py": {
       "path": "shortcuts/schema.py",
-      "lines": 1279,
+      "lines": 1288,
       "summary": "shortcuts/schema.py \u2014 Shortcut definitions, dataclass models, and string helpers.",
       "exports": null,
       "classes": [
@@ -27934,7 +27948,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.12.110-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.111-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -28728,7 +28742,7 @@
     },
     "ui_i18n.py": {
       "path": "ui_i18n.py",
-      "lines": 597,
+      "lines": 598,
       "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
       "exports": null,
       "classes": [],
@@ -28736,29 +28750,29 @@
         {
           "name": "normalize_ui_language",
           "sig": "normalize_ui_language(lang)",
-          "start_line": 441,
-          "end_line": 444,
+          "start_line": 442,
+          "end_line": 445,
           "doc": "Normalize any UI language code to 'en' or 'es'."
         },
         {
           "name": "get_ui_language",
           "sig": "get_ui_language(obj)",
-          "start_line": 447,
-          "end_line": 464,
+          "start_line": 448,
+          "end_line": 465,
           "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
         },
         {
           "name": "tr_ui",
           "sig": "tr_ui(text, lang)",
-          "start_line": 467,
-          "end_line": 479,
+          "start_line": 468,
+          "end_line": 480,
           "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
         },
         {
           "name": "localize_widget_tree",
           "sig": "localize_widget_tree(root, lang)",
-          "start_line": 482,
-          "end_line": 597,
+          "start_line": 483,
+          "end_line": 598,
           "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
         }
       ]
@@ -28958,7 +28972,7 @@
     },
     "ui_menus.py": {
       "path": "ui_menus.py",
-      "lines": 1522,
+      "lines": 1530,
       "summary": "Main application menu bar and action assembly for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -28991,7 +29005,7 @@
           "name": "UiMenusMixin",
           "bases": [],
           "start_line": 79,
-          "end_line": 1521,
+          "end_line": 1529,
           "doc": "Mixin providing menu construction, action shortcut wiring, and menu synchronization.",
           "methods": [
             {
@@ -29117,77 +29131,77 @@
               "name": "build_menus",
               "sig": "build_menus(self)",
               "start_line": 362,
-              "end_line": 1261,
+              "end_line": 1269,
               "doc": "Construct the main application menu bar and associated keyboard shortcuts."
             },
             {
               "name": "apply_user_shortcuts",
               "sig": "apply_user_shortcuts(self)",
-              "start_line": 1263,
-              "end_line": 1268,
+              "start_line": 1271,
+              "end_line": 1276,
               "doc": "Rebind all menu actions and application shortcuts according to user preferences."
             },
             {
               "name": "_refresh_recent_projects_menu",
               "sig": "_refresh_recent_projects_menu(self)",
-              "start_line": 1270,
-              "end_line": 1298,
+              "start_line": 1278,
+              "end_line": 1306,
               "doc": "Update recent projects submenu items based on user settings store."
             },
             {
               "name": "_check_external_dependencies",
               "sig": "_check_external_dependencies(self)",
-              "start_line": 1300,
-              "end_line": 1314,
+              "start_line": 1308,
+              "end_line": 1322,
               "doc": "Check bundled media tools and record actionable diagnostics."
             },
             {
               "name": "_remember_directory",
               "sig": "_remember_directory(self, path)",
-              "start_line": 1316,
-              "end_line": 1326,
+              "start_line": 1324,
+              "end_line": 1334,
               "doc": "Persist directory of chosen file to improve user file dialog experience."
             },
             {
               "name": "update_processing_menu_status",
               "sig": "update_processing_menu_status(self)",
-              "start_line": 1329,
-              "end_line": 1345,
+              "start_line": 1337,
+              "end_line": 1353,
               "doc": "Update label annotations on Tools actions reflecting pipeline stage completion."
             },
             {
               "name": "refresh_plugin_menus",
               "sig": "refresh_plugin_menus(self)",
-              "start_line": 1348,
-              "end_line": 1468,
+              "start_line": 1356,
+              "end_line": 1476,
               "doc": "Dynamically populate plugin export actions, tools menu actions, and core UI controls."
             },
             {
               "name": "trigger_smart_copy",
               "sig": "trigger_smart_copy(self)",
-              "start_line": 1470,
-              "end_line": 1490,
+              "start_line": 1478,
+              "end_line": 1498,
               "doc": "Smart copy routing: active text cursor selection -> focused widget -> highlighted story transcript."
             },
             {
               "name": "trigger_deselect_all",
               "sig": "trigger_deselect_all(self)",
-              "start_line": 1492,
-              "end_line": 1508,
+              "start_line": 1500,
+              "end_line": 1516,
               "doc": "Clear all active selections across stories, timeline range, and transcript."
             },
             {
               "name": "_invoke_sb_reaper_sync_action",
               "sig": "_invoke_sb_reaper_sync_action(self, method_name, *args)",
-              "start_line": 1510,
-              "end_line": 1515,
+              "start_line": 1518,
+              "end_line": 1523,
               "doc": "Delegate a Tools > REAPER Sync action to the active Story Builder workspace."
             },
             {
               "name": "_install_reaper_scripts_from_tools_menu",
               "sig": "_install_reaper_scripts_from_tools_menu(self)",
-              "start_line": 1517,
-              "end_line": 1521,
+              "start_line": 1525,
+              "end_line": 1529,
               "doc": "Install or refresh the bundled REAPER Companion Lua scripts from Tools > REAPER Sync."
             }
           ]
@@ -30509,6 +30523,81 @@
           "start_line": 28,
           "end_line": 61,
           "doc": "Generate a multi-resolution downsampling pyramid for peaks using vectorized operations."
+        }
+      ]
+    },
+    "window_ipc.py": {
+      "path": "window_ipc.py",
+      "lines": 203,
+      "summary": "Cross-window graceful Close All Windows IPC using Qt QLocalServer / QLocalSocket.",
+      "exports": [
+        "WindowCloseListener",
+        "broadcast_graceful_close",
+        "close_all_rtvs_windows",
+        "get_window_registry_dir"
+      ],
+      "classes": [
+        {
+          "name": "WindowCloseListener",
+          "bases": [
+            "QObject"
+          ],
+          "start_line": 35,
+          "end_line": 118,
+          "doc": "Per-window QLocalServer listening for graceful cross-window close requests.",
+          "methods": [
+            {
+              "name": "__init__",
+              "sig": "__init__(self, on_close_requested, *, registry_dir, parent)",
+              "start_line": 38,
+              "end_line": 51,
+              "doc": ""
+            },
+            {
+              "name": "start",
+              "sig": "start(self)",
+              "start_line": 53,
+              "end_line": 73,
+              "doc": "Start listening for peer close commands and write the discovery marker."
+            },
+            {
+              "name": "_handle_connection",
+              "sig": "_handle_connection(self)",
+              "start_line": 75,
+              "end_line": 98,
+              "doc": ""
+            },
+            {
+              "name": "cleanup",
+              "sig": "cleanup(self)",
+              "start_line": 100,
+              "end_line": 118,
+              "doc": "Stop the local IPC server and remove its discovery marker."
+            }
+          ]
+        }
+      ],
+      "functions": [
+        {
+          "name": "get_window_registry_dir",
+          "sig": "get_window_registry_dir()",
+          "start_line": 30,
+          "end_line": 32,
+          "doc": "Return the directory storing active RTVS3 window IPC endpoint markers."
+        },
+        {
+          "name": "broadcast_graceful_close",
+          "sig": "broadcast_graceful_close(*, exclude_server_name, registry_dir, timeout_ms)",
+          "start_line": 121,
+          "end_line": 178,
+          "doc": "Send a graceful `CLOSE` command to every sibling RTVS3 window and prune stale markers."
+        },
+        {
+          "name": "close_all_rtvs_windows",
+          "sig": "close_all_rtvs_windows(current_window, *, registry_dir)",
+          "start_line": 181,
+          "end_line": 195,
+          "doc": "Gracefully close all sibling RTVS3 windows (each running its own closeEvent) and `current_window`."
         }
       ]
     },

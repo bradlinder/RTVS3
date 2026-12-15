@@ -118,6 +118,32 @@ class UiMenusMixin:
             pass
         self._sync_view_menu_for_mode()
 
+    def _sync_file_menu_window_actions(self) -> None:
+        """Show 'Close Window' and 'Exit (Close All Windows)' only when 2+ RTVS3 windows are open."""
+        try:
+            import ui_i18n
+            import window_ipc
+
+            listener = getattr(self, "_window_close_listener", None)
+            exclude_name = getattr(listener, "server_name", None)
+            has_others = window_ipc.has_other_open_windows(exclude_server_name=exclude_name)
+            lang = ui_i18n.get_ui_language(self)
+            if hasattr(self, "close_window_action") and self.close_window_action is not None:
+                self.close_window_action.setVisible(bool(has_others))
+            if hasattr(self, "exit_action") and self.exit_action is not None:
+                label = "E&xit (Close All Windows)" if has_others else "E&xit"
+                self.exit_action.setText(ui_i18n.tr_ui(label, lang))
+        except Exception:
+            pass
+
+    def _restore_close_window_shortcut_visibility(self) -> None:
+        """Keep Ctrl+Shift+W active while the File menu is closed even in single-window mode."""
+        try:
+            if hasattr(self, "close_window_action") and self.close_window_action is not None:
+                self.close_window_action.setVisible(True)
+        except Exception:
+            pass
+
     def _toggle_view_panel_1(self, checked: bool) -> None:
         if self._is_assembly_mode():
             self.story_builder_workspace.set_view_panel_visible("timeline", bool(checked), persist=True)
@@ -548,12 +574,25 @@ class UiMenusMixin:
 
         file_menu.addSeparator()
 
-        # 4. Application Exit
+        # 4. Application Exit (context-dependent for single vs. multi-window)
+        self.close_window_action = QAction("Close &Window", self)
+        self.close_window_action.setShortcut(platform_seq("Ctrl+Shift+W"))
+        self.close_window_action.setToolTip("Close only this RTVS3 window (prompting to save any unsaved changes).")
+        self.close_window_action.triggered.connect(lambda _checked=False: self.close())
+        file_menu.addAction(self.close_window_action)
+
         exit_act = QAction("E&xit", self)
         exit_act.setShortcut(QKeySequence.Quit)
-        exit_act.triggered.connect(self.close)
+        exit_act.setToolTip("Gracefully close all open RTVS3 windows (prompting to save any unsaved changes).")
+        exit_act.triggered.connect(
+            lambda _checked=False: getattr(self, "close_all_windows", self.close)()
+        )
         self.exit_action = exit_act
+        self.close_all_windows_action = exit_act
         file_menu.addAction(exit_act)
+
+        file_menu.aboutToShow.connect(self._sync_file_menu_window_actions)
+        file_menu.aboutToHide.connect(self._restore_close_window_shortcut_visibility)
 
         # ==========================================
         # Edit Menu
@@ -1105,7 +1144,7 @@ class UiMenusMixin:
         self.media_maintenance_menu = maintenance_menu
 
         self.regen_waveform_action = QAction("&Regenerate Waveform", self)
-        self.regen_waveform_action.setShortcut(platform_seq("Ctrl+Shift+W"))
+        self.regen_waveform_action.setShortcut(platform_seq("Ctrl+Alt+Shift+W"))
         self.regen_waveform_action.setEnabled(False)
         self.regen_waveform_action.triggered.connect(self.regenerate_waveform)
         maintenance_menu.addAction(self.regen_waveform_action)

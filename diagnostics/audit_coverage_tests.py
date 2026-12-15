@@ -2335,6 +2335,60 @@ class DiagnosticAuditCoverageTestsMixin:
             _rw109.cancel()
             assert _rw109._cancel_event.is_set()
 
+            # v3.12.111: Cross-window graceful Close Window / Exit (Close All Windows) IPC & context-aware detection
+            from PySide6.QtCore import QEventLoop as _QEvLoop111
+            from window_ipc import (
+                WindowCloseListener as _WinClose111,
+                broadcast_graceful_close as _bcast111,
+                has_other_open_windows as _has_others111,
+            )
+
+            assert _i18n100.tr_ui("Close &Window", "es") == "Cerrar &ventana"
+            assert _i18n100.tr_ui("E&xit (Close All Windows)", "es") == "&Salir (cerrar todas las ventanas)"
+            _sc_map111 = {sd.action_id: sd.default_seq for sd in _SC_SCHEMA109}
+            assert _sc_map111.get("close_window") == "Ctrl+Shift+W"
+            assert _sc_map111.get("quit_app") == "Ctrl+Q"
+            assert _sc_map111.get("regen_waveform") == "Ctrl+Alt+Shift+W"
+            _reg111 = _td109_p / "win_ipc"
+            _reg111.mkdir(parents=True, exist_ok=True)
+            _stale111 = _reg111 / "rtvs3_win_999999_deadbeef.json"
+            _stale111.write_text('{"server_name":"rtvs3_win_999999_deadbeef","pid":999999}', encoding="utf-8")
+            # Dead PID marker should be ignored & pruned by has_other_open_windows
+            assert _has_others111(exclude_server_name="rtvs3_win_self", registry_dir=_reg111) is False
+            assert not _stale111.exists(), "Stale window marker was not pruned by has_other_open_windows"
+            # Re-write stale marker to also verify broadcast_graceful_close prunes dead sockets
+            _stale111.write_text('{"server_name":"rtvs3_win_999999_deadbeef","pid":999999}', encoding="utf-8")
+            _got_close111 = []
+            _lst111 = _WinClose111(lambda: _got_close111.append(True), registry_dir=_reg111)
+            try:
+                assert _lst111.start() is True
+                assert _has_others111(exclude_server_name=_lst111.server_name, registry_dir=_reg111) is False
+                assert _has_others111(exclude_server_name="rtvs3_win_sender", registry_dir=_reg111) is True
+                import threading as _th111, time as _tm111
+                _res111 = []
+                _loop111 = _QEvLoop111()
+                _t111 = _th111.Thread(
+                    target=lambda: _res111.append(
+                        _bcast111(exclude_server_name="rtvs3_win_sender", registry_dir=_reg111, timeout_ms=500)
+                    )
+                )
+                _t111.start()
+                for _ in range(25):
+                    if _lst111._server is not None and not _got_close111:
+                        _lst111._server.waitForNewConnection(50)
+                    _loop111.processEvents()
+                    if not _t111.is_alive() and _got_close111:
+                        break
+                    _tm111.sleep(0.02)
+                _t111.join(timeout=2.0)
+                _loop111.processEvents()
+                assert _res111 == [1], f"Expected [1], got {_res111}"
+                assert len(_got_close111) == 1, f"Expected close callback, got {_got_close111}"
+                assert not _stale111.exists(), "Stale window marker was not pruned"
+            finally:
+                _lst111.cleanup()
+            assert not (_reg111 / f"{_lst111.server_name}.json").exists()
+
 
 
 

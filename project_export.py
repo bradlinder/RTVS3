@@ -396,6 +396,13 @@ class ProjectExportMixin(
         if hasattr(self, "_close_floating_dialogs"):
             self._close_floating_dialogs(persist_drafts=False)
 
+        if getattr(self, "_window_close_listener", None) is not None:
+            try:
+                self._window_close_listener.cleanup()
+            except Exception:
+                pass
+            self._window_close_listener = None
+
         try:
             for thread in list(getattr(self, "translation_status_threads", [])):
                 if thread.isRunning():
