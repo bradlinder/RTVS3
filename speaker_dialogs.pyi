@@ -83,6 +83,9 @@ class SpeakerManagerDialog(QDialog):
     def _schedule_debounced_save(self):
         ...
 
+    def cancel_debounced_save(self):
+        ...
+
     def _flush_debounced_save(self):
         ...
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.110-beta
+- **Improved — Streamlined Story Builder Header Bar**: Consolidated the top bar into clean **Export** (*Export Story...*, *Export to Standard Project...*) and **REAPER** (*Send to REAPER*, *Push*, *Pull*, *Live Playhead Sync*, *Install REAPER Lua Scripts...*) dropdown menus, removed the redundant *Paste Clip* button, and auto-hid *Relink Media...* unless media files are actually missing so the bar stays on a single clean row even when tiled side-by-side.
+- **Added — Real-Time Word-Level Highlighting, Spacebar Transport & Follow Playhead in REAPER Transcript Dock**: Added live word-by-word highlighting on the active spoken segment, a **Follow Playhead** auto-scroll toggle, Spacebar Play/Pause while the Dock is focused (preserving Space in the search box), and immediate playback seeking when clicking **Jump** during active REAPER playback (working on both full episodes and rearranged Story Builder cuts).
+- **Fixed — In-App Diagnostics Hygiene**: Marked the internal menu-bar structural check as developer-only so end users only see runtime system diagnostics, and fixed its mock-window word-count flag.
+
 ## v3.12.109-beta
 - **Added — Tools → REAPER Sync Menu, Editable Shortcuts & Pull Polish**:
   - **Tools → REAPER Sync Submenu**: Added **REAPER Sync** under the main **Tools** menu so you can toggle Live Playhead Sync, push/pull dialogue cuts in Story Builder, or install/update the REAPER Lua scripts directly from either Standard View or Story Builder.

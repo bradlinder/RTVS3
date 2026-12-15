@@ -134,6 +134,8 @@ EN_TO_ES: Dict[str, str] = {
     "P&ull Editorial Cut from REAPER": "&Importar corte editorial desde REAPER",
     "&Install REAPER Lua Scripts...": "&Instalar scripts Lua de REAPER...",
     "REAPER Live Sync Finished": "Sincronización en vivo con REAPER finalizada",
+    "Export Story... (Ctrl+E)": "Exportar nota... (Ctrl+E)",
+    "Send to REAPER (Ctrl+Shift+R)": "Enviar a REAPER (Ctrl+Shift+R)",
     "&Manage Plugins && Add-ons...": "Administrar &complementos y extensiones...",
     "ID3 &Tag Editor...": "Editor de &etiquetas ID3...",
     "&Word Count && Timing...": "&Conteo de palabras y tiempos...",

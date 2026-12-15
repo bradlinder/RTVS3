@@ -726,7 +726,19 @@ def write_reaper_transcript_index_for_assembly(
             "text": txt,
             "preview": preview,
         }
-        segments_out.append(base_entry)
+        seg_entry = dict(base_entry)
+        raw_words = getattr(clip, "words", None) or []
+        if raw_words:
+            seg_entry["words"] = [
+                {
+                    "word": str((w.get("word") if isinstance(w, dict) else getattr(w, "word", getattr(w, "text", ""))) or "").strip(),
+                    "start": round(float((w.get("start") if isinstance(w, dict) else getattr(w, "start", s_sec)) or s_sec), 4),
+                    "end": round(float((w.get("end") if isinstance(w, dict) else getattr(w, "end", e_sec)) or e_sec), 4),
+                }
+                for w in raw_words
+                if str((w.get("word") if isinstance(w, dict) else getattr(w, "word", getattr(w, "text", ""))) or "").strip()
+            ]
+        segments_out.append(seg_entry)
         sentences_out.append(base_entry)
 
     proj_path = ""

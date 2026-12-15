@@ -598,6 +598,7 @@ class DiagnosticEngine(
                 "Menu Bar Layout and Shortcuts",
                 "Transcript & Speaker Management",
                 "Verifies menu bar layout, theme menu state, keyboard shortcuts, and built-in shortcut help",
+                dev_only=True,
             ),
             DiagnosticItem(
                 "Sentence Boundaries and Long-Audio Recovery",

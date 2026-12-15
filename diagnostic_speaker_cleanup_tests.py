@@ -677,6 +677,7 @@ class DiagnosticSpeakerCleanupTestsMixin:
                 self.show_timestamps = True
                 self.show_milliseconds = False
                 self.transcript_auto_scroll = True
+                self.show_word_count = True
                 self.transcript_view = None
                 self.timeline = QWidget(self)
                 self.transcript_panel = QWidget(self)

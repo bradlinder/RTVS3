@@ -293,10 +293,6 @@ class StoryBuilderWorkspace(QWidget):
         self.redo_btn.setToolTip("Redo last edit (Ctrl+Y)")
         self.redo_btn.setEnabled(False)
 
-        self.paste_btn = QPushButton("Paste Clip", self)
-        self.paste_btn.setToolTip("Paste RTVS audio clip or plain text at cursor (Ctrl+V)")
-        self.paste_btn.clicked.connect(lambda _checked=False: self.paste_from_clipboard())
-
         self.source_bin_toggle_btn = QPushButton("Source Bin", self)
         self.source_bin_toggle_btn.setCheckable(True)
         self.source_bin_toggle_btn.setChecked(False)
@@ -304,27 +300,32 @@ class StoryBuilderWorkspace(QWidget):
 
         self.relink_btn = QPushButton("Relink Media...", self)
         self.relink_btn.setEnabled(False)
-        self.relink_btn.clicked.connect(self.prompt_relink_missing_media)
+        self.relink_btn.setVisible(False)
+        self.relink_btn.clicked.connect(lambda _chk=False: self.prompt_relink_missing_media())
 
-        self.export_btn = QPushButton("Export...", self)
+        self.export_btn = QPushButton("Export", self)
         self.export_btn.setToolTip("Export rough-cut WAV/MP3, Standard Project, multi-track DAW timeline, or printable script (Ctrl+E)")
-        self.export_btn.clicked.connect(self.open_export_dialog)
-
-        self.open_standard_btn = QPushButton("Export to Standard Project...", self)
-        self.open_standard_btn.setToolTip(
-            "Render stitched master audio and create a Standard .rtvs project with remapped transcript & speakers (no re-transcription)"
+        export_menu = QMenu(self)
+        export_menu.addAction(
+            "Export Story... (Ctrl+E)",
+            lambda _chk=False: self.open_export_dialog(),
         )
-        self.open_standard_btn.clicked.connect(self.open_as_standard_project_dialog)
+        export_menu.addAction(
+            "Export to Standard Project...",
+            lambda _chk=False: self.open_as_standard_project_dialog(),
+        )
+        self.export_btn.setMenu(export_menu)
 
-        self.open_reaper_btn = QPushButton("Send to REAPER", self)
-        self.open_reaper_btn.setToolTip("Export a companion REAPER project (.rpp) and open it directly in REAPER (Ctrl+Shift+R)")
-        self.open_reaper_btn.clicked.connect(self.open_in_reaper)
-
-        self.reaper_sync_btn = QPushButton("REAPER Sync", self)
+        self.reaper_sync_btn = QPushButton("REAPER", self)
         self.reaper_sync_btn.setToolTip(
-            "Non-destructive dialogue-only round-trip sync with REAPER (preserves music beds, SFX, FX chains, and envelopes)"
+            "Send to REAPER or perform non-destructive dialogue-only round-trip sync (preserves music beds, SFX, FX chains, and envelopes)"
         )
         reaper_sync_menu = QMenu(self)
+        reaper_sync_menu.addAction(
+            "Send to REAPER (Ctrl+Shift+R)",
+            lambda _chk=False: self.open_in_reaper(),
+        )
+        reaper_sync_menu.addSeparator()
         self.reaper_push_action = reaper_sync_menu.addAction(
             "Push Dialogue Update to REAPER (Alt+Shift+U)",
             lambda _chk=False: self.push_dialogue_to_reaper(),
@@ -338,7 +339,10 @@ class StoryBuilderWorkspace(QWidget):
         self.reaper_live_sync_action.setCheckable(True)
         self.reaper_live_sync_action.toggled.connect(self.toggle_reaper_live_sync)
         reaper_sync_menu.addSeparator()
-        reaper_sync_menu.addAction("Install REAPER Lua Scripts...", self.install_reaper_lua_scripts)
+        reaper_sync_menu.addAction(
+            "Install REAPER Lua Scripts...",
+            lambda _chk=False: self.install_reaper_lua_scripts(),
+        )
         self.reaper_sync_btn.setMenu(reaper_sync_menu)
 
         header_row.addWidget(title_lbl)
@@ -346,12 +350,9 @@ class StoryBuilderWorkspace(QWidget):
         header_row.addWidget(self.runtime_label)
         header_row.addWidget(self.undo_btn)
         header_row.addWidget(self.redo_btn)
-        header_row.addWidget(self.paste_btn)
         header_row.addWidget(self.source_bin_toggle_btn)
         header_row.addWidget(self.relink_btn)
-        header_row.addWidget(self.open_standard_btn)
         header_row.addWidget(self.export_btn)
-        header_row.addWidget(self.open_reaper_btn)
         header_row.addWidget(self.reaper_sync_btn)
         root_layout.addLayout(header_row)
 
@@ -1936,6 +1937,7 @@ class StoryBuilderWorkspace(QWidget):
         if check_media:
             missing = self._project.find_missing_media(base_dir=self._project_base_dir)
             self.relink_btn.setEnabled(bool(missing))
+            self.relink_btn.setVisible(bool(missing))
             self.relink_btn.setText(f"Relink Media ({len(missing)})..." if missing else "Relink Media...")
 
     # ------------------------------------------------------------------
@@ -2160,12 +2162,12 @@ class StoryBuilderWorkspace(QWidget):
 
         if new_state:
             self._reaper_live_timer.start()
-            self.reaper_sync_btn.setText("REAPER Sync (Live)")
+            self.reaper_sync_btn.setText("REAPER (Live)")
             if win is not None and hasattr(win, "statusBar"):
                 win.statusBar().showMessage("REAPER Live Playhead Sync ON (read-only cursor & word mirroring).", 4000)
         else:
             self._reaper_live_timer.stop()
-            self.reaper_sync_btn.setText("REAPER Sync")
+            self.reaper_sync_btn.setText("REAPER")
             if win is not None and hasattr(win, "statusBar"):
                 win.statusBar().showMessage("REAPER Live Playhead Sync OFF.", 3000)
 

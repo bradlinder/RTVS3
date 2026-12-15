@@ -66,7 +66,7 @@ def _count_reordered_ids(original_order: Sequence[str], new_order: Sequence[str]
 def _format_divergence_note(reasons: Sequence[str]) -> str:
     ...
 
-def reconcile_reaper_editorial_pull(project: AssemblyProject, pull_payload: Dict[str, Any], *, base_dir: Optional[Path]=..., silence_gap_threshold_sec: float=...) -> EditorialReconcileResult:
+def reconcile_reaper_editorial_pull(project: AssemblyProject, pull_payload: Dict[str, Any], *, base_dir: Optional[Path]=..., silence_gap_threshold_sec: float=..., project_cache: Optional[Dict[str, Optional[Dict[str, Any]]]]=...) -> EditorialReconcileResult:
     ...
 
 def get_reaper_live_playhead_paths() -> List[Path]:

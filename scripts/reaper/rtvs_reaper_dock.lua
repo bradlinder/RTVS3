@@ -40,6 +40,8 @@ local Dock = {
     latest_cue = nil,
     latest_index = nil,
     status_msg = "Ready. Copy any selection or story in RTVS3.",
+    follow_playhead = true,
+    last_active_seg_idx = -1,
 }
 
 --------------------------------------------------------------------------------
@@ -287,7 +289,7 @@ function Dock.jump_to_source_time(source_sec, label)
         target_pos = fallback_pos
     end
 
-    reaper.SetEditCurPos(target_pos, true, false)
+    reaper.SetEditCurPos(target_pos, true, true)
     if reaper.UpdateTimeline then
         reaper.UpdateTimeline()
     end
@@ -298,7 +300,115 @@ function Dock.jump_to_source_time(source_sec, label)
     )
 end
 
+function Dock.get_live_source_time()
+    if not reaper then return nil end
+    local play_state = reaper.GetPlayState and (reaper.GetPlayState() or 0) or 0
+    local is_playing = (play_state & 1) == 1
+    local tl_pos = is_playing
+        and (reaper.GetPlayPosition and reaper.GetPlayPosition() or 0.0)
+        or (reaper.GetCursorPosition and reaper.GetCursorPosition() or 0.0)
+
+    local idx_src = ""
+    if Dock.latest_index and type(Dock.latest_index.source_media_path) == "string" then
+        idx_src = string.lower(string.match(Dock.latest_index.source_media_path, "[^\\/]+$") or "")
+    end
+
+    local count = reaper.CountMediaItems and reaper.CountMediaItems(0) or 0
+    local fallback_src_t = nil
+    for i = 0, count - 1 do
+        local item = reaper.GetMediaItem(0, i)
+        local take = item and reaper.GetActiveTake(item)
+        if take and not reaper.TakeIsMIDI(take) then
+            local item_pos = reaper.GetMediaItemInfo_Value(item, "D_POSITION")
+            local item_len = reaper.GetMediaItemInfo_Value(item, "D_LENGTH")
+            if tl_pos >= (item_pos - 0.02) and tl_pos <= (item_pos + item_len + 0.02) then
+                local soffs = reaper.GetMediaItemTakeInfo_Value(take, "D_STARTOFFS")
+                local rate = reaper.GetMediaItemTakeInfo_Value(take, "D_PLAYRATE")
+                if not rate or rate <= 0.001 then rate = 1.0 end
+                local src_t = soffs + math.max(0.0, tl_pos - item_pos) * rate
+                local src_obj = reaper.GetMediaItemTake_Source(take)
+                local src_name = src_obj and reaper.GetMediaSourceFileName(src_obj, "") or ""
+                local base_name = string.lower(string.match(src_name, "[^\\/]+$") or "")
+                if idx_src == "" or base_name == idx_src then
+                    return src_t, is_playing
+                elseif fallback_src_t == nil then
+                    fallback_src_t = src_t
+                end
+            end
+        end
+    end
+    return (fallback_src_t ~= nil and fallback_src_t or tl_pos), is_playing
+end
+
+function Dock.draw_active_segment_words(ctx, seg, live_src_t)
+    local words = seg and seg.words
+    local header = string.format("> [%s] %s:", Dock.format_clock(seg.start_sec), tostring(seg.speaker or "Speaker"))
+    if type(words) ~= "table" or #words == 0 or not reaper.ImGui_CalcTextSize or not reaper.ImGui_GetContentRegionAvail then
+        local line_str = header .. " " .. tostring(seg.text or "")
+        local pushed = false
+        if reaper.ImGui_PushStyleColor and reaper.ImGui_Col_Text then
+            reaper.ImGui_PushStyleColor(ctx, reaper.ImGui_Col_Text(), 0x38BDF8FF)
+            pushed = true
+        end
+        reaper.ImGui_TextWrapped(ctx, line_str)
+        if pushed and reaper.ImGui_PopStyleColor then
+            reaper.ImGui_PopStyleColor(ctx)
+        end
+        return
+    end
+
+    if reaper.ImGui_BeginGroup then
+        reaper.ImGui_BeginGroup(ctx)
+    end
+    local avail_w = select(1, reaper.ImGui_GetContentRegionAvail(ctx)) or 360
+    local space_w = select(1, reaper.ImGui_CalcTextSize(ctx, " ")) or 4
+    local cur_x = 0
+
+    local function draw_tok(tok, color_u32)
+        local tok_w = select(1, reaper.ImGui_CalcTextSize(ctx, tok)) or 20
+        if cur_x > 0 and (cur_x + space_w + tok_w) > avail_w then
+            cur_x = 0
+        elseif cur_x > 0 then
+            reaper.ImGui_SameLine(ctx, 0, space_w)
+            cur_x = cur_x + space_w
+        end
+        local pushed = false
+        if reaper.ImGui_PushStyleColor and reaper.ImGui_Col_Text then
+            reaper.ImGui_PushStyleColor(ctx, reaper.ImGui_Col_Text(), color_u32)
+            pushed = true
+        end
+        reaper.ImGui_Text(ctx, tok)
+        if pushed and reaper.ImGui_PopStyleColor then
+            reaper.ImGui_PopStyleColor(ctx)
+        end
+        cur_x = cur_x + tok_w
+    end
+
+    draw_tok(header, 0x38BDF8FF)
+    for _, w in ipairs(words) do
+        if type(w) == "table" then
+            local tok = tostring(w.word or w.text or "")
+            if tok ~= "" then
+                local ws = tonumber(w.start or w.start_sec) or 0.0
+                local we = tonumber(w["end"] or w.end_sec) or ws
+                local is_cur_word = (live_src_t ~= nil and live_src_t >= (ws - 0.03) and live_src_t <= (we + 0.04))
+                draw_tok(tok, is_cur_word and 0xFACC15FF or 0x38BDF8FF)
+            end
+        end
+    end
+    if reaper.ImGui_EndGroup then
+        reaper.ImGui_EndGroup(ctx)
+    end
+end
+
 function Dock.draw_contents(ctx)
+    -- Space bar toggles REAPER Play/Pause when Dock is focused and not typing in search
+    if reaper.ImGui_IsWindowFocused and reaper.ImGui_IsWindowFocused(ctx)
+       and (not reaper.ImGui_IsAnyItemActive or not reaper.ImGui_IsAnyItemActive(ctx))
+       and reaper.ImGui_IsKeyPressed and reaper.ImGui_Key_Space
+       and reaper.ImGui_IsKeyPressed(ctx, reaper.ImGui_Key_Space(), false) then
+        reaper.Main_OnCommand(40044, 0)
+    end
     -- Top Action Bar
     if reaper.ImGui_Button(ctx, "Paste Copied Clip at Edit Cursor") then
         Dock.poll_sidecars(true)
@@ -356,10 +466,17 @@ function Dock.draw_contents(ctx)
         reaper.ImGui_Separator(ctx)
     end
 
-    -- Search Filter Input
+    -- Search Filter Input + Follow Playhead Toggle
     local changed, new_q = reaper.ImGui_InputText(ctx, "Filter Stories & Transcript", Dock.search_query)
     if changed then
         Dock.search_query = new_q
+    end
+    if reaper.ImGui_Checkbox then
+        reaper.ImGui_SameLine(ctx)
+        local chk_chg, chk_val = reaper.ImGui_Checkbox(ctx, "Follow Playhead", Dock.follow_playhead)
+        if chk_chg then
+            Dock.follow_playhead = chk_val
+        end
     end
 
     -- Stories & Transcript Browser
@@ -394,16 +511,43 @@ function Dock.draw_contents(ctx)
     end
 
     if type(idx_data.segments) == "table" and #idx_data.segments > 0 then
+        local live_src_t, _is_playing = Dock.get_live_source_time()
+        local active_seg_idx = -1
+        if live_src_t ~= nil then
+            for i, seg in ipairs(idx_data.segments) do
+                local s_t = tonumber(seg.start_sec) or 0.0
+                local e_t = tonumber(seg.end_sec) or s_t
+                if live_src_t >= (s_t - 0.05) and live_src_t <= (e_t + 0.05) then
+                    active_seg_idx = i
+                    break
+                end
+            end
+        end
+        local should_scroll = (
+            Dock.follow_playhead
+            and active_seg_idx > 0
+            and active_seg_idx ~= Dock.last_active_seg_idx
+        )
+        if active_seg_idx > 0 then
+            Dock.last_active_seg_idx = active_seg_idx
+        end
+
         reaper.ImGui_Text(ctx, string.format("Transcript Segments (%d):", #idx_data.segments))
         if reaper.ImGui_BeginChild(ctx, "rtvs_segments_scroll", 0, 0) then
             for i, seg in ipairs(idx_data.segments) do
+                local is_active = (i == active_seg_idx)
+                local prefix = is_active and "> " or ""
                 local line_str = string.format(
-                    "[%s] %s: %s",
+                    "%s[%s] %s: %s",
+                    prefix,
                     Dock.format_clock(seg.start_sec),
                     tostring(seg.speaker or "Speaker"),
                     tostring(seg.text or "")
                 )
                 if Dock.matches_filter(line_str, Dock.search_query) then
+                    if is_active and should_scroll and reaper.ImGui_SetScrollHereY then
+                        reaper.ImGui_SetScrollHereY(ctx, 0.35)
+                    end
                     if reaper.ImGui_Button(ctx, "Jump##seg_jump_" .. tostring(i)) then
                         Dock.jump_to_source_time(seg.start_sec, seg.speaker or "Segment")
                     end
@@ -412,7 +556,11 @@ function Dock.draw_contents(ctx)
                         Dock.insert_segment_from_index(seg)
                     end
                     reaper.ImGui_SameLine(ctx)
-                    reaper.ImGui_TextWrapped(ctx, line_str)
+                    if is_active then
+                        Dock.draw_active_segment_words(ctx, seg, live_src_t)
+                    else
+                        reaper.ImGui_TextWrapped(ctx, line_str)
+                    end
                 end
             end
             reaper.ImGui_EndChild(ctx)
