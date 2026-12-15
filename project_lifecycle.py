@@ -1964,27 +1964,70 @@ class ProjectLifecycleMixin:
                 if (getattr(self, "original_audio_file", None) and is_video_source_file(self.original_audio_file))
                 else cur_path
             )
-            from PySide6.QtWidgets import QApplication as _QApp
             if hasattr(self, "statusBar"):
                 self.statusBar().showMessage("Muxing processed audio into video container...", 10000)
             if interactive and not os.environ.get("RTVS_TEST_MODE"):
+                from PySide6.QtCore import QEventLoop
+                from PySide6.QtWidgets import QProgressDialog
+                from audio_normalization_worker import VideoAudioRemuxWorker
+
+                remux_state = {"path": None, "error": None, "cancelled": False}
+                prog = QProgressDialog(
+                    "Muxing processed audio into video container (lossless video copy)...",
+                    "Cancel",
+                    0,
+                    0,
+                    self,
+                )
+                prog.setWindowTitle("Replace Audio File")
+                prog.setWindowModality(Qt.WindowModality.WindowModal)
+                prog.setMinimumDuration(0)
+                prog.show()
+
+                worker = VideoAudioRemuxWorker(orig_video, cand_path, parent=self)
+                loop = QEventLoop(self)
+
+                def _on_ok(out_str: str) -> None:
+                    remux_state["path"] = Path(out_str)
+                    loop.quit()
+
+                def _on_err(msg: str) -> None:
+                    remux_state["error"] = msg
+                    loop.quit()
+
+                def _on_cancel() -> None:
+                    remux_state["cancelled"] = True
+                    loop.quit()
+
+                worker.remux_succeeded.connect(_on_ok)
+                worker.remux_failed.connect(_on_err)
+                worker.remux_cancelled.connect(_on_cancel)
+                prog.canceled.connect(worker.cancel)
+                worker.start()
+                loop.exec()
+                worker.wait(5000)
+                worker.deleteLater()
+                prog.close()
+
+                if remux_state["cancelled"]:
+                    if hasattr(self, "statusBar"):
+                        self.statusBar().showMessage("Video remux cancelled.", 4000)
+                    return False
+                if remux_state["error"] or remux_state["path"] is None:
+                    QMessageBox.critical(
+                        self,
+                        "Video Remux Failed",
+                        f"Could not preserve video stream:\n{remux_state['error'] or 'Unknown error'}",
+                    )
+                    return False
+                final_target = remux_state["path"]
+            else:
                 try:
-                    _QApp.setOverrideCursor(Qt.CursorShape.WaitCursor)
-                    _QApp.processEvents()
-                except Exception:
-                    pass
-            try:
-                final_target = remux_video_with_processed_audio(orig_video, cand_path)
-            except Exception as exc:
-                if interactive:
-                    QMessageBox.critical(self, "Video Remux Failed", f"Could not preserve video stream:\n{exc}")
-                return False
-            finally:
-                if interactive and not os.environ.get("RTVS_TEST_MODE"):
-                    try:
-                        _QApp.restoreOverrideCursor()
-                    except Exception:
-                        pass
+                    final_target = remux_video_with_processed_audio(orig_video, cand_path)
+                except Exception as exc:
+                    if interactive:
+                        QMessageBox.critical(self, "Video Remux Failed", f"Could not preserve video stream:\n{exc}")
+                    return False
 
         if getattr(self, "original_audio_file", None) is None:
             self.original_audio_file = cur_path
@@ -2077,15 +2120,16 @@ class ProjectLifecycleMixin:
             return
 
         cand_path, mtime_ns, _source_kind = found
-        # Record immediately so declining or switching windows never prompts repeatedly.
-        seen.add((str(cand_path), int(mtime_ns)))
-
         orig_dur = float(getattr(self, "duration", 0.0) or 0.0)
         val = validate_replacement_audio(cand_path, orig_dur)
         if val.status == "error":
+            # Do NOT add to `seen` yet: REAPER may still be flushing the render to disk.
             if hasattr(self, "log_activity"):
-                self.log_activity(f"[AUDIO REPLACE] Ignored unreadable REAPER render {cand_path.name}: {val.message}", mark_dirty=False)
+                self.log_activity(f"[AUDIO REPLACE] Ignored unreadable/in-progress REAPER render {cand_path.name}: {val.message}", mark_dirty=False)
             return
+
+        # Record once readable so declining or switching windows never prompts repeatedly.
+        seen.add((str(cand_path), int(mtime_ns)))
 
         self._reaper_processed_prompt_open = True
         try:

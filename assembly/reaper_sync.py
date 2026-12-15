@@ -329,9 +329,10 @@ def _recover_transcript_for_range(
                 from prs_shared import read_rtvs_project_file
 
                 data = read_rtvs_project_file(source_project_path)
-                project_cache[cache_key] = data if isinstance(data, dict) else None
+                if isinstance(data, dict):
+                    project_cache[cache_key] = data
             except Exception:
-                project_cache[cache_key] = None
+                pass
         proj_data = project_cache.get(cache_key)
         if isinstance(proj_data, dict) and proj_data.get("transcript"):
             try:
@@ -391,6 +392,7 @@ def reconcile_reaper_editorial_pull(
     *,
     base_dir: Optional[Path] = None,
     silence_gap_threshold_sec: float = DEFAULT_SILENCE_GAP_THRESHOLD_SEC,
+    project_cache: Optional[Dict[str, Optional[Dict[str, Any]]]] = None,
 ) -> EditorialReconcileResult:
     """Reconcile a scoped REAPER editorial pull into a new Story Builder clip list.
 
@@ -468,7 +470,7 @@ def reconcile_reaper_editorial_pull(
 
     reconciled: List[AssemblyClip] = []
     divergences: List[DivergenceWarning] = []
-    project_cache: Dict[str, Optional[Dict[str, Any]]] = {}
+    project_cache = project_cache if project_cache is not None else {}
     seen_clip_ids: Dict[str, int] = {}
     pulled_orig_order: List[str] = []
     emitted_narrations: set[str] = set()
@@ -577,6 +579,10 @@ def reconcile_reaper_editorial_pull(
                         track_role=orig_clip.track_role,
                         pad_in=0.0,
                         pad_out=0.0,
+                        fade_in=float(getattr(orig_clip, "fade_in", 0.0) or 0.0) if not is_split_child else 0.0,
+                        fade_out=float(getattr(orig_clip, "fade_out", 0.0) or 0.0),
+                        fade_curve=str(getattr(orig_clip, "fade_curve", "linear") or "linear"),
+                        is_muted=bool(getattr(orig_clip, "is_muted", False)),
                         notes=preserved_notes,
                         comments=list(orig_clip.comments) if (exact_orig_clip is not None and not is_split_child) else [],
                         formatting=list(orig_clip.formatting) if (exact_orig_clip is not None and not is_split_child) else [],
@@ -616,6 +622,13 @@ def reconcile_reaper_editorial_pull(
             if orig_clip is not None
             else str(item.get("speaker") or track_name or "").strip()
         )
+        prev_reconciled = reconciled[-1] if reconciled else None
+        is_inline_split = bool(
+            is_split_child
+            and prev_reconciled is not None
+            and getattr(prev_reconciled, "clip_type", "") == CLIP_TYPE_AUDIO
+            and str(getattr(prev_reconciled, "speaker", "") or "").strip() == speaker_name
+        )
         reconciled.append(
             AssemblyClip(
                 id=new_clip_id,
@@ -632,6 +645,11 @@ def reconcile_reaper_editorial_pull(
                 track_role=orig_clip.track_role if orig_clip is not None else str(item.get("track_role") or "interview"),
                 pad_in=0.0,
                 pad_out=0.0,
+                fade_in=float(getattr(orig_clip, "fade_in", 0.0) or 0.0) if (orig_clip is not None and not is_split_child) else 0.0,
+                fade_out=float(getattr(orig_clip, "fade_out", 0.0) or 0.0) if orig_clip is not None else 0.0,
+                fade_curve=str(getattr(orig_clip, "fade_curve", "linear") or "linear") if orig_clip is not None else "linear",
+                is_muted=bool(getattr(orig_clip, "is_muted", False)) if orig_clip is not None else False,
+                inline_continuation=is_inline_split,
                 notes=exact_orig_clip.notes if exact_orig_clip is not None else "",
                 comments=list(exact_orig_clip.comments) if (exact_orig_clip is not None and not is_split_child) else [],
                 formatting=list(exact_orig_clip.formatting) if (exact_orig_clip is not None and not is_split_child) else [],
@@ -865,4 +883,65 @@ def resolve_live_playhead_target(
             return (clip.id, round(src_sec, 4), round(active_timeline_pos, 4))
 
     return None
+
+
+_VERSION_SUFFIX_RE = re.compile(r"^(.*?)_v(\d+)$", re.IGNORECASE)
+
+
+def build_next_version_project_path(project_file: str | Path) -> Path:
+    """Return the next non-existing versioned `.rtvs` path (`_v2`, `_v3`, ...) next to `project_file`."""
+    p = Path(project_file).expanduser().resolve()
+    suffix = p.suffix or ".rtvs"
+    stem = p.stem
+    m = _VERSION_SUFFIX_RE.match(stem)
+    if m:
+        base_stem = m.group(1)
+        next_num = int(m.group(2)) + 1
+    else:
+        base_stem = stem
+        next_num = 2
+
+    candidate = p.with_name(f"{base_stem}_v{next_num}{suffix}")
+    while candidate.exists() or candidate == p:
+        next_num += 1
+        candidate = p.with_name(f"{base_stem}_v{next_num}{suffix}")
+    return candidate
+
+
+def has_matching_reaper_clip_ids(
+    project: AssemblyProject,
+    pull_payload: Dict[str, Any],
+) -> bool:
+    """Return True if `pull_payload` shares at least one RTVS clip ID with `project`."""
+    if project is None or not isinstance(pull_payload, dict):
+        return False
+    proj_ids = {
+        str(c.id).strip()
+        for c in (project.clips or [])
+        if (getattr(c, "is_audio", False) or getattr(c, "clip_type", "") == CLIP_TYPE_AUDIO) and c.id
+    }
+    if not proj_ids:
+        return False
+    for item in pull_payload.get("dialogue_items") or []:
+        if not isinstance(item, dict):
+            continue
+        cid = str(item.get("rtvs_clip_id") or "").strip()
+        if cid and cid in proj_ids:
+            return True
+    return False
+
+
+def get_newest_editorial_pull_mtime() -> float:
+    """Return the newest mtime across candidate `reaper_editorial_pull.json` files, or 0.0."""
+    best = 0.0
+    for p in get_reaper_editorial_pull_paths():
+        try:
+            if p.is_file():
+                mt = float(p.stat().st_mtime)
+                if mt > best:
+                    best = mt
+        except OSError:
+            continue
+    return best
+
 

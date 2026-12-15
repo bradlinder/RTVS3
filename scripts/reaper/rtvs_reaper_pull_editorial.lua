@@ -52,7 +52,9 @@ local function get_output_pull_paths()
         local linux_dir = home .. "/.local/share/RadioTVStorySegmenter/reaper_ipc"
         local sep = package.config:sub(1, 1)
         if sep == "/" then
-            local target_dir = (reaper and reaper.GetOS and string.find(reaper.GetOS(), "OSX")) and mac_dir or linux_dir
+            local os_str = (reaper and reaper.GetOS and reaper.GetOS()) or ""
+            local is_mac = string.find(os_str, "OSX", 1, true) or string.find(os_str, "macOS", 1, true)
+            local target_dir = is_mac and mac_dir or linux_dir
             if reaper and reaper.RecursiveCreateDirectory then
                 reaper.RecursiveCreateDirectory(target_dir, 0)
             end
@@ -199,16 +201,18 @@ local function main()
         return
     end
 
-    reaper.MB(
-        string.format(
-            "Exported %d RTVS3 dialogue item(s) to the RTVS3 sync folder.\n\n"
-                .. "Now switch to RTVS3 Story Builder and click:\n"
-                .. "REAPER Sync > Pull Editorial Cut from REAPER",
-            exported_count
-        ),
-        "RTVS3: Pull Editorial Cut",
-        0
-    )
+    if not _G.RTVS3_PULL_EDITORIAL_SILENT then
+        reaper.MB(
+            string.format(
+                "Exported %d RTVS3 dialogue item(s) to the RTVS3 sync folder.\n\n"
+                    .. "Now switch to RTVS3 Story Builder and click:\n"
+                    .. "REAPER Sync > Pull Editorial Cut from REAPER",
+                exported_count
+            ),
+            "RTVS3: Pull Editorial Cut",
+            0
+        )
+    end
 end
 
 main()

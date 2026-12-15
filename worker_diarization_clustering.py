@@ -391,9 +391,15 @@ def fast_cluster_ahc(embeddings, k=None, distance_threshold=None):
     if n == 0:
         return np.array([], dtype=int)
 
-    norms = np.linalg.norm(embeddings, axis=1, keepdims=True)
+    clean_emb = np.nan_to_num(np.asarray(embeddings, dtype=np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+    norms = np.linalg.norm(clean_emb, axis=1, keepdims=True)
+    zero_mask = (norms[:, 0] <= 1e-12)
+    if np.any(zero_mask) and clean_emb.ndim == 2 and clean_emb.shape[1] > 0:
+        clean_emb = clean_emb.copy()
+        clean_emb[zero_mask, 0] = 1.0
+        norms = np.linalg.norm(clean_emb, axis=1, keepdims=True)
     norms[norms == 0] = 1.0
-    norm_emb = embeddings / norms
+    norm_emb = clean_emb / norms
 
     from sklearn.cluster import AgglomerativeClustering
 

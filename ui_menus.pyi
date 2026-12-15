@@ -99,3 +99,9 @@ class UiMenusMixin:
 
     def trigger_deselect_all(self):
         ...
+
+    def _invoke_sb_reaper_sync_action(self, method_name: str, *args) -> None:
+        ...
+
+    def _install_reaper_scripts_from_tools_menu(self) -> None:
+        ...

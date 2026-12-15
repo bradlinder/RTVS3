@@ -473,17 +473,19 @@ def create_diagnostic_dialog(parent=None, include_dev_tests: Optional[bool] = No
         def _cleanup_worker_thread(self):
             try:
                 if self.worker is not None:
-                    for sig_name, slot in (
-                        ("item_updated", self.on_item_updated),
-                        ("finished", self.on_diagnostics_finished),
-                    ):
-                        sig = getattr(self.worker, sig_name, None)
-                        if sig is not None:
-                            try:
-                                sig.disconnect(slot)
-                            except Exception:
-                                pass
+                    sig = getattr(self.worker, "item_updated", None)
+                    if sig is not None:
+                        try:
+                            sig.disconnect(self.on_item_updated)
+                        except Exception:
+                            pass
                 if self.worker_thread is not None:
+                    sig_fin = getattr(self.worker_thread, "finished", None)
+                    if sig_fin is not None:
+                        try:
+                            sig_fin.disconnect(self.on_diagnostics_finished)
+                        except Exception:
+                            pass
                     is_running = False
                     try:
                         is_running = self.worker_thread.isRunning()

@@ -759,7 +759,11 @@ class TranslationMixin:
                         proc._rtvs_callback(exit_code, stderr, proc._rtvs_output)
                     except Exception as exc:
                         self.log_activity(f"[TRANSLATION] Runtime callback error: {exc}", mark_dirty=False)
-                if (exit_code != 0 or exit_status == QProcess.ExitStatus.CrashExit) and not proc._rtvs_error_emitted:
+                if (
+                    (exit_code != 0 or exit_status == QProcess.ExitStatus.CrashExit)
+                    and not proc._rtvs_error_emitted
+                    and not bool(getattr(proc, "_rtvs_terminal_handled", False))
+                ):
                     err_msg = stderr[-4000:] if stderr else f"Process crashed or exited with code {exit_code}."
                     self._on_translation_error(err_msg)
             try:

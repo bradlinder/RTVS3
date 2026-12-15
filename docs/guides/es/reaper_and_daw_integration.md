@@ -40,10 +40,10 @@ RTVS3 detecta automáticamente las instalaciones estándar de REAPER en Windows,
 
 ## 1b. Sincronización editorial bidireccional y cabezal en vivo (Constructor de notas)
 
-En el **Constructor de notas**, haz clic en el menú **REAPER Sync** junto a **Enviar a REAPER** para sincronizar solo el diálogo de forma no destructiva:
-- **Push Dialogue Update to REAPER** (ejecuta `rtvs_reaper_sync_dialogue.lua` en REAPER): Actualiza o añade únicamente ítems de diálogo gestionados por RTVS (`[RTVS_CLIP_ID:...]`) sin alterar camas musicales, efectos, cadenas FX, envíos ni envolventes.
-- **Pull Editorial Cut from REAPER** (ejecuta primero `rtvs_reaper_pull_editorial.lua` en REAPER): Importa recortes, divisiones, reordenamientos, eliminaciones y pausas de silencio al Constructor de notas (deshacible con `Ctrl+Z`), resincronizando el texto de la transcripción a los códigos de tiempo originales y marcando de forma segura ítems pegados (*glued*), estirados en tiempo, alterados en tono o invertidos.
-- **Live Playhead Sync (REAPER Companion)** (ejecuta `rtvs_reaper_live_playhead.lua` en REAPER): Hacer clic en cualquier palabra del Constructor de notas mueve el cursor de edición de REAPER a esa palabra, y reproducir o mover el cabezal en REAPER resalta la palabra correspondiente en tiempo real sin modificar ninguno de los dos proyectos.
+En el **Constructor de notas** (o desde **Herramientas > Sincronización REAPER** en la barra de menús), haz clic en **REAPER Sync** para sincronizar solo el diálogo de forma no destructiva:
+- **Enviar actualización de diálogo a REAPER (`Alt+Shift+U`)** (ejecuta `rtvs_reaper_sync_dialogue.lua` / `Alt+Shift+U` en REAPER): Actualiza o añade únicamente ítems de diálogo gestionados por RTVS (`[RTVS_CLIP_ID:...]`) sin alterar camas musicales, efectos, cadenas FX, envíos ni envolventes.
+- **Importar corte editorial desde REAPER (`Alt+Shift+B`)** (ejecuta primero `rtvs_reaper_pull_editorial.lua` / `Alt+Shift+B` en REAPER): Importa recortes, divisiones, reordenamientos, eliminaciones y pausas de silencio al Constructor de notas (deshacible con `Ctrl+Z`), resincronizando el texto de la transcripción a los códigos de tiempo originales y marcando de forma segura ítems pegados (*glued*), estirados en tiempo, alterados en tono o invertidos.
+- **Sincronización de cabezal en vivo (`Alt+Shift+L`)**: Activa **Live Playhead Sync** en el Constructor de notas (o **Herramientas > Sincronización REAPER**) y presiona `Alt+Shift+L` en REAPER para espejar el cursor y los clics en palabras de solo lectura (el botón se pone verde cuando está activo y REAPER muestra una etiqueta breve de encendido/apagado). Usa **Importar corte editorial (`Alt+Shift+B`)** cuando quieras importar tus ediciones de REAPER al Constructor de notas.
 
 ---
 

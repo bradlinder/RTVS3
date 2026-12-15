@@ -691,17 +691,24 @@ def write_reaper_transcript_index_for_assembly(
     sentences_out: List[Dict[str, Any]] = []
     last_spk: Optional[str] = None
     for idx, clip in enumerate(clips):
-        if not source_media and getattr(clip, "source_audio_path", None):
+        clip_src = getattr(clip, "source_audio_abs", None) or getattr(clip, "source_audio", None)
+        if not source_media and clip_src:
             try:
-                source_media = str(Path(str(clip.source_audio_path)).resolve())
+                source_media = str(Path(str(clip_src)).resolve())
             except Exception:
-                source_media = str(clip.source_audio_path)
-        s_sec = float(getattr(clip, "start_sec", 0.0) or 0.0)
-        e_sec = float(getattr(clip, "end_sec", s_sec) or s_sec)
+                source_media = str(clip_src)
+        s_sec = float(getattr(clip, "effective_start", getattr(clip, "start", 0.0)) or 0.0)
+        e_sec = float(getattr(clip, "effective_end", getattr(clip, "end", s_sec)) or s_sec)
         spk = str(getattr(clip, "speaker", "") or "Speaker").strip() or "Speaker"
         txt = str(getattr(clip, "text", "") or "").strip()
         if not txt and getattr(clip, "words", None):
-            txt = " ".join(str(getattr(w, "text", "") or "").strip() for w in clip.words if str(getattr(w, "text", "") or "").strip())
+            words_parts = []
+            for w in clip.words:
+                w_tok = (w.get("word") if isinstance(w, dict) else getattr(w, "word", getattr(w, "text", ""))) or ""
+                w_tok = str(w_tok).strip()
+                if w_tok:
+                    words_parts.append(w_tok)
+            txt = " ".join(words_parts)
         if not txt:
             continue
         is_chg = (last_spk is None or spk != last_spk)

@@ -357,8 +357,10 @@ def normalize_audio_sidecar(
         # Tier 2: Dynamic speech leveler for high LRA
         af_filter = f"highpass=f=80,dynaudnorm=f=250:g=15:p=0.89:m=10.0,alimiter=limit={max_true_peak:.1f}dB:level=false"
 
+    import uuid
+    from core_utils import safe_replace
     ffmpeg_bin = ffmpeg_path() or "ffmpeg"
-    tmp_path = cache_dir / f"{sidecar_name}.{os.getpid()}.tmp.wav"
+    tmp_path = cache_dir / f"{sidecar_name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp.wav"
     creationflags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 
     cmd = [
@@ -396,7 +398,7 @@ def normalize_audio_sidecar(
                 pass
             return path_obj
         if proc.returncode == 0 and tmp_path.is_file() and tmp_path.stat().st_size > 1024:
-            tmp_path.replace(sidecar_path)
+            safe_replace(tmp_path, sidecar_path)
             return sidecar_path
         return path_obj
     except Exception:

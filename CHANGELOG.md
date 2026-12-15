@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.12.109-beta
+- **Added — Tools → REAPER Sync Menu, Editable Shortcuts & Pull Polish**:
+  - **Tools → REAPER Sync Submenu**: Added **REAPER Sync** under the main **Tools** menu so you can toggle Live Playhead Sync, push/pull dialogue cuts in Story Builder, or install/update the REAPER Lua scripts directly from either Standard View or Story Builder.
+  - **Editable Shortcuts for New Features**: Added customizable keyboard shortcuts in **Customize Keyboard Shortcuts** for **Replace Audio File (`Alt+Shift+A`)**, **Revert to Original Audio (`Alt+Shift+O`)**, **Push Dialogue Update to REAPER (`Alt+Shift+U`)**, **Pull Editorial Cut from REAPER (`Alt+Shift+B`)**, and **Toggle Live Playhead Sync (`Alt+Shift+L`)**.
+  - **Clear ON/OFF Sync Indicators**: Highlighted Story Builder's **REAPER Sync** button in green when Live Playhead Sync is active, and added native toolbar toggle state plus brief ON/OFF cursor tooltips in REAPER's `Alt+Shift+L` script.
+  - **Faster & Cleaner Editorial Pull**: Cached source project transcripts in memory across explicit pulls, added a wait cursor and deferred preview rendering so network-share projects stay responsive, preserved clip fades and mute states across pulls, prevented pulling cuts from a different REAPER project tab, and marked adjacent same-speaker split clips as inline continuations so deleting words in REAPER no longer introduces spurious paragraph line breaks.
+  - **Fixed — Reliability & Stability Sweep**: Fixed FFmpeg fallback decoding in automatic story detection for video/container files, preserved video preview playback on quiet normalized videos, fixed Discard/Cancel exit handling when the Speaker Manager window is open, fixed Story Builder transcript index export for the REAPER Dock, fixed `Alt+Shift+5` strikethrough routing and first-word comment preservation in Story Builder, fixed dialog worker disconnect/teardown races in Manage AI Models, Diagnostics, and Updater, prevented false translation errors on teardown, and hardened batch translation handling, audio normalization temp files, and speaker clustering against invalid embeddings.
+
 ## v3.12.108-beta
 - **Added — REAPER Processed Audio Round-Trip & Safe Default Shortcuts**:
   - **Pre-Configured REAPER Render Target**: Sending a Standard View project to REAPER now pre-configures the companion `.rpp` project to render 24-bit WAV audio directly into your project's `Media/` folder (`<stem>_reaper_processed`) across the exact source duration, so REAPER's **File → Render...** works out of the box.

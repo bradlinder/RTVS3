@@ -167,6 +167,10 @@ function Dock.insert_story_from_index(story)
         word_cues = {},
         rendered_wav_path = "",
     }
+    if not Companion.insert_cue_payload then
+        Dock.status_msg = "Companion helper (rtvs_reaper_companion.lua) is unavailable."
+        return
+    end
     local ok, msg = Companion.insert_cue_payload(payload)
     Dock.status_msg = ok and ("Inserted story: " .. msg) or ("Error: " .. tostring(msg))
 end
@@ -220,6 +224,10 @@ function Dock.insert_segment_from_index(seg)
         word_cues = {},
         rendered_wav_path = "",
     }
+    if not Companion.insert_cue_payload then
+        Dock.status_msg = "Companion helper (rtvs_reaper_companion.lua) is unavailable."
+        return
+    end
     local ok, msg = Companion.insert_cue_payload(payload)
     Dock.status_msg = ok and ("Inserted segment: " .. msg) or ("Error: " .. tostring(msg))
 end
@@ -295,8 +303,12 @@ function Dock.draw_contents(ctx)
     if reaper.ImGui_Button(ctx, "Paste Copied Clip at Edit Cursor") then
         Dock.poll_sidecars(true)
         if Dock.latest_cue then
-            local ok, msg = Companion.insert_cue_payload(Dock.latest_cue)
-            Dock.status_msg = ok and ("Pasted: " .. tostring(msg)) or ("Error: " .. tostring(msg))
+            if not Companion.insert_cue_payload then
+                Dock.status_msg = "Companion helper (rtvs_reaper_companion.lua) is unavailable."
+            else
+                local ok, msg = Companion.insert_cue_payload(Dock.latest_cue)
+                Dock.status_msg = ok and ("Pasted: " .. tostring(msg)) or ("Error: " .. tostring(msg))
+            end
         else
             Dock.status_msg = "No clip cue found. Copy text or a story in RTVS3 first."
         end

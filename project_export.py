@@ -283,22 +283,10 @@ class ProjectExportMixin(
             event.ignore()
             return
 
-        for attr in ("_active_export_dialog", "_active_metadata_dialog", "_active_speaker_manager_dialog", "_active_preferences_dialog"):
-            dlg = getattr(self, attr, None)
-            if dlg is not None and dlg.isVisible():
-                try:
-                    if hasattr(dlg, "_persist_plugin_draft_states"):
-                        dlg._persist_plugin_draft_states()
-                    if hasattr(dlg, "save_all_to_project"):
-                        dlg.save_all_to_project()
-                    if hasattr(dlg, "save_preferences"):
-                        dlg.save_preferences()
-                except Exception:
-                    pass
-
         is_empty = self.is_project_empty() if hasattr(self, "is_project_empty") else (
             not getattr(self, "audio_file", None) and not getattr(self, "project_file", None)
         )
+        discarded = False
         if getattr(self, "_debounced_save_pending", False) and getattr(self, "project_file", None) and not getattr(self, "batch_active", False):
             self.flush_pending_project_save()
         if getattr(self, "project_dirty", False) and not getattr(self, "batch_active", False) and not is_empty:
@@ -314,14 +302,44 @@ class ProjectExportMixin(
                 event.ignore()
                 return
             elif reply == QMessageBox.StandardButton.Save:
+                for attr in ("_active_export_dialog", "_active_metadata_dialog", "_active_speaker_manager_dialog", "_active_preferences_dialog"):
+                    dlg = getattr(self, attr, None)
+                    if dlg is not None and dlg.isVisible():
+                        try:
+                            if hasattr(dlg, "_persist_plugin_draft_states"):
+                                dlg._persist_plugin_draft_states()
+                            if hasattr(dlg, "save_all_to_project"):
+                                dlg.save_all_to_project()
+                            if hasattr(dlg, "save_preferences"):
+                                dlg.save_preferences()
+                        except Exception:
+                            pass
                 if not self.save_project():
                     self._is_closing = False
                     event.ignore()
                     return
             elif reply == QMessageBox.StandardButton.Discard:
+                discarded = True
                 self.project_dirty = False
                 if hasattr(self, "cancel_pending_project_save"):
                     self.cancel_pending_project_save()
+                spk_dlg = getattr(self, "_active_speaker_manager_dialog", None)
+                if spk_dlg is not None and hasattr(spk_dlg, "cancel_debounced_save"):
+                    try:
+                        spk_dlg.cancel_debounced_save()
+                    except Exception:
+                        pass
+        elif not discarded:
+            for attr in ("_active_export_dialog", "_active_metadata_dialog", "_active_speaker_manager_dialog", "_active_preferences_dialog"):
+                dlg = getattr(self, attr, None)
+                if dlg is not None and dlg.isVisible():
+                    try:
+                        if hasattr(dlg, "_persist_plugin_draft_states"):
+                            dlg._persist_plugin_draft_states()
+                        if hasattr(dlg, "save_preferences"):
+                            dlg.save_preferences()
+                    except Exception:
+                        pass
 
         try:
             if hasattr(self, "cleanup_transcription_process"):

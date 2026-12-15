@@ -887,6 +887,10 @@ class StoryBuilderWorkspace(QWidget):
         self._sc_reaper_pull.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_reaper_pull.activated.connect(self.pull_editorial_from_reaper)
 
+        self._sc_reaper_live_sync = QShortcut(QKeySequence("Alt+Shift+L"), self)
+        self._sc_reaper_live_sync.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_reaper_live_sync.activated.connect(lambda: self.reaper_live_sync_action.toggle())
+
         self._sc_correct_words = QShortcut(QKeySequence("Alt+W"), self.script_editor)
         self._sc_correct_words.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_correct_words.activated.connect(lambda: self.script_editor.correct_selected_words())
@@ -990,6 +994,7 @@ class StoryBuilderWorkspace(QWidget):
             ("sb_move_clip_later", self._sc_move_clip_later),
             ("sb_reaper_push_dialogue", self._sc_reaper_push),
             ("sb_reaper_pull_editorial", self._sc_reaper_pull),
+            ("sb_reaper_toggle_live_sync", self._sc_reaper_live_sync),
         ]
         for action_id, sc_obj in bindings:
             seq_str = str(mgr.get_current_shortcut(action_id) or "").strip()
@@ -1010,6 +1015,10 @@ class StoryBuilderWorkspace(QWidget):
         if hasattr(self, "reaper_pull_action"):
             self.reaper_pull_action.setText(
                 f"Pull Editorial Cut from REAPER{self._shortcut_suffix('sb_reaper_pull_editorial', 'Alt+Shift+B')}"
+            )
+        if hasattr(self, "reaper_live_sync_action"):
+            self.reaper_live_sync_action.setText(
+                f"Live Playhead Sync (REAPER Companion){self._shortcut_suffix('sb_reaper_toggle_live_sync', 'Alt+Shift+L')}"
             )
         self.audition_edit_btn.setToolTip(
             f"Play ~1.75s before and after the current edit or playhead"
@@ -1096,6 +1105,9 @@ class StoryBuilderWorkspace(QWidget):
         self._cancel_room_tone_decode_worker()
         self._room_tone_pcm_cache = None
         self._room_tone_spec_key = None
+        self._reaper_source_project_cache = {}
+        if getattr(self, "_reaper_live_sync_enabled", False):
+            self.toggle_reaper_live_sync(False)
         self._text_undo_timer.stop()
         self.undo_stack.clear()
         self._restoring_undo = False
@@ -1167,7 +1179,11 @@ class StoryBuilderWorkspace(QWidget):
 
     def cleanup(self) -> None:
         self._preview_timer.stop()
-        self._reaper_live_timer.stop()
+        self._reaper_source_project_cache = {}
+        if getattr(self, "_reaper_live_sync_enabled", False):
+            self.toggle_reaper_live_sync(False)
+        else:
+            self._reaper_live_timer.stop()
         self._cancel_active_render()
         self._cancel_edge_peaks_worker()
         self._edge_peak_cache.clear()
@@ -2046,7 +2062,11 @@ class StoryBuilderWorkspace(QWidget):
 
     def pull_editorial_from_reaper(self) -> None:
         """Import a scoped dialogue editorial cut from REAPER into Story Builder (undoable)."""
-        from .reaper_sync import load_editorial_pull_payload, reconcile_reaper_editorial_pull
+        from .reaper_sync import (
+            has_matching_reaper_clip_ids,
+            load_editorial_pull_payload,
+            reconcile_reaper_editorial_pull,
+        )
 
         pull_payload, _pull_path, err_msg = load_editorial_pull_payload()
         if pull_payload is None:
@@ -2054,6 +2074,15 @@ class StoryBuilderWorkspace(QWidget):
                 self,
                 "Pull Editorial Cut from REAPER",
                 err_msg or "No REAPER editorial pull file was found.",
+            )
+            return
+
+        if not has_matching_reaper_clip_ids(self._project, pull_payload):
+            QMessageBox.warning(
+                self,
+                "Pull Editorial Cut from REAPER",
+                "The latest REAPER editorial pull file does not match any dialogue clips in this Story Builder project.\n\n"
+                "Make sure the matching project tab is active in REAPER and run 'RTVS3: Pull Editorial Cut' (Alt+Shift+B) first.",
             )
             return
 
@@ -2066,10 +2095,13 @@ class StoryBuilderWorkspace(QWidget):
             except Exception:
                 _used_wait = False
         try:
+            if not hasattr(self, "_reaper_source_project_cache") or self._reaper_source_project_cache is None:
+                self._reaper_source_project_cache = {}
             result = reconcile_reaper_editorial_pull(
                 self._project,
                 pull_payload,
                 base_dir=self._project_base_dir,
+                project_cache=self._reaper_source_project_cache,
             )
             changed = self.commit_clips_edit(
                 result.clips,
@@ -2109,16 +2141,33 @@ class StoryBuilderWorkspace(QWidget):
         install_reaper_scripts_to_resource_path(parent_widget=self)
 
     def toggle_reaper_live_sync(self, enabled: bool) -> None:
-        """Enable or disable read-only live playhead & word-click mirroring with REAPER."""
-        self._reaper_live_sync_enabled = bool(enabled)
+        """Enable or disable read-only Live Playhead Sync & word-click mirroring with REAPER."""
+        new_state = bool(enabled)
+        self._reaper_live_sync_enabled = new_state
         self._last_reaper_live_key = None
         self._last_reaper_live_mtime = None
-        if self._reaper_live_sync_enabled:
+
+        # Keep both Story Builder menu action and Tools > REAPER Sync action synchronized
+        if hasattr(self, "reaper_live_sync_action"):
+            self.reaper_live_sync_action.blockSignals(True)
+            self.reaper_live_sync_action.setChecked(new_state)
+            self.reaper_live_sync_action.blockSignals(False)
+        win = self.window()
+        if win is not None and hasattr(win, "tools_reaper_live_sync_action"):
+            win.tools_reaper_live_sync_action.blockSignals(True)
+            win.tools_reaper_live_sync_action.setChecked(new_state)
+            win.tools_reaper_live_sync_action.blockSignals(False)
+
+        if new_state:
             self._reaper_live_timer.start()
             self.reaper_sync_btn.setText("REAPER Sync (Live)")
+            if win is not None and hasattr(win, "statusBar"):
+                win.statusBar().showMessage("REAPER Live Playhead Sync ON (read-only cursor & word mirroring).", 4000)
         else:
             self._reaper_live_timer.stop()
             self.reaper_sync_btn.setText("REAPER Sync")
+            if win is not None and hasattr(win, "statusBar"):
+                win.statusBar().showMessage("REAPER Live Playhead Sync OFF.", 3000)
 
     def _emit_reaper_seek_for_timeline_pos(self, seek_sec: float) -> None:
         """Emit a read-only seek command to REAPER matching `seek_sec` in Story Builder."""

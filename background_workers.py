@@ -185,7 +185,7 @@ class StoryAutoDetectWorker(QObject):
             except Exception:
                 # Fallback to FFmpeg decode if soundfile cannot read container/codec
                 try:
-                    if self.isInterruptionRequested():
+                    if self._cancelled:
                         return
                     import subprocess
                     import numpy as np
@@ -199,16 +199,23 @@ class StoryAutoDetectWorker(QObject):
                         "-f", "f32le", "-"
                     ]
                     flags = subprocess.CREATE_NO_WINDOW if sys.platform == 'win32' else 0
-                    p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=flags)
-                    if self.isInterruptionRequested():
+                    p = subprocess.run(
+                        cmd,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        creationflags=flags,
+                        timeout=300,
+                        shell=False,
+                    )
+                    if self._cancelled:
                         return
                     if p.returncode == 0 and len(p.stdout) > 0:
                         usable_len = (len(p.stdout) // 4) * 4
                         if usable_len > 0:
                             audio_data = np.frombuffer(p.stdout[:usable_len], dtype=np.float32)
                             sample_rate = 16000
-                except Exception:
-                    pass
+                except Exception as ff_exc:
+                    self.progress.emit(f"FFmpeg decode fallback failed: {ff_exc}")
 
             if audio_data is not None and len(audio_data) > 0:
                 if sample_rate != 16000:

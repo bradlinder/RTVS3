@@ -145,6 +145,7 @@ HIDDEN_IMPORTS = [
     "word_count_stats",
     "word_count_dialog",
     "audio_replacement",
+    "audio_normalization_worker",
     "user_guide_dialog",
     "embedded_guides",
     "reaper_launcher",

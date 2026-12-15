@@ -39,8 +39,12 @@ def reaper_source_type(path_str: str | Path) -> str:
         return "MP3"
     if ext in (".flac", ".fla"):
         return "FLAC"
-    if ext in (".ogg", ".opus"):
+    if ext == ".opus":
+        return "OPUS"
+    if ext == ".ogg":
         return "VORBIS"
+    if ext in (".aif", ".aiff"):
+        return "AIFF"
     if ext in (".m4a", ".mp4", ".aac", ".m4v", ".mov", ".mkv", ".webm", ".avi", ".wma"):
         return "VIDEO"
     return "WAVE"

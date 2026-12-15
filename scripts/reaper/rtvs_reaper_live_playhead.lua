@@ -44,7 +44,8 @@ local function get_ipc_dirs()
     end
     local home = os.getenv("HOME")
     if home and home ~= "" and package.config:sub(1, 1) == "/" then
-        local is_mac = reaper and reaper.GetOS and string.find(reaper.GetOS(), "OSX")
+        local os_str = (reaper and reaper.GetOS and reaper.GetOS()) or ""
+        local is_mac = string.find(os_str, "OSX", 1, true) or string.find(os_str, "macOS", 1, true)
         local dir = is_mac
             and (home .. "/Library/Application Support/RadioTVStorySegmenter/reaper_ipc")
             or (home .. "/.local/share/RadioTVStorySegmenter/reaper_ipc")
@@ -159,6 +160,22 @@ local function resolve_seek_position_in_reaper(cmd)
     return math.max(0.0, cmd.timeline_pos or 0.0)
 end
 
+local script_dir = ""
+local toggle_section_id = 0
+local toggle_cmd_id = 0
+if reaper and reaper.get_action_context then
+    local _, action_file, sec_id, cmd_id = reaper.get_action_context()
+    toggle_section_id = tonumber(sec_id) or 0
+    toggle_cmd_id = tonumber(cmd_id) or 0
+    if type(action_file) == "string" and action_file ~= "" then
+        script_dir = string.match(action_file, "^(.*[\\/])") or ""
+    end
+end
+if script_dir == "" and reaper and reaper.GetResourcePath then
+    local sep = package.config:sub(1, 1)
+    script_dir = reaper.GetResourcePath() .. sep .. "Scripts" .. sep .. "RTVS3" .. sep
+end
+
 local ipc_dirs = get_ipc_dirs()
 local last_tick = 0.0
 local last_state_key = ""
@@ -245,6 +262,30 @@ end
 
 if reaper and reaper.set_action_options then
     reaper.set_action_options(1)
+end
+if reaper and toggle_cmd_id ~= 0 and reaper.SetToggleCommandState then
+    reaper.SetToggleCommandState(toggle_section_id, toggle_cmd_id, 1)
+    if reaper.RefreshToolbar2 then
+        reaper.RefreshToolbar2(toggle_section_id, toggle_cmd_id)
+    end
+end
+if reaper and reaper.TrackCtl_SetToolTip and reaper.GetMousePosition then
+    local mx, my = reaper.GetMousePosition()
+    reaper.TrackCtl_SetToolTip("RTVS3 Live Playhead Sync: ON", mx + 12, my + 12, true)
+end
+if reaper and reaper.atexit then
+    reaper.atexit(function()
+        if toggle_cmd_id ~= 0 and reaper.SetToggleCommandState then
+            reaper.SetToggleCommandState(toggle_section_id, toggle_cmd_id, 0)
+            if reaper.RefreshToolbar2 then
+                reaper.RefreshToolbar2(toggle_section_id, toggle_cmd_id)
+            end
+        end
+        if reaper.TrackCtl_SetToolTip and reaper.GetMousePosition then
+            local mx, my = reaper.GetMousePosition()
+            reaper.TrackCtl_SetToolTip("RTVS3 Live Playhead Sync: OFF", mx + 12, my + 12, true)
+        end
+    end)
 end
 
 poll_loop()

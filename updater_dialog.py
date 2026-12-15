@@ -780,7 +780,6 @@ class CheckUpdateDialog(QDialog):
                                 pass
 
                         dl_worker.finished.connect(_release_detached_dl)
-                        dl_worker.error.connect(_release_detached_dl)
             except RuntimeError:
                 pass
             self.download_worker = None

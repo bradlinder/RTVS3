@@ -40,10 +40,10 @@ RTVS3 automatically detects standard REAPER installations on Windows, macOS, and
 
 ## 1b. Scoped Editorial Round-Trip Sync & Live Playhead Companion (Story Builder)
 
-In **Story Builder**, click the **REAPER Sync** menu next to **Send to REAPER** for non-destructive dialogue-only round-tripping:
-- **Push Dialogue Update to REAPER** (run `rtvs_reaper_sync_dialogue.lua` in REAPER): Updates or appends only RTVS-managed dialogue items (`[RTVS_CLIP_ID:...]`) without disturbing music beds, SFX tracks, FX chains, sends, or envelopes.
-- **Pull Editorial Cut from REAPER** (run `rtvs_reaper_pull_editorial.lua` in REAPER first): Imports dialogue trims, splits, reorders, deletions, and silence gaps back into Story Builder (undoable with `Ctrl+Z`), automatically re-syncing transcript text to source timestamps while flagging glued, time-stretched, pitch-shifted, or reversed items safely.
-- **Live Playhead Sync (REAPER Companion)** (run `rtvs_reaper_live_playhead.lua` in REAPER): Clicking any word in Story Builder jumps REAPER's edit cursor directly to that word, and playing or scrubbing in REAPER highlights the matching word in Story Builder in real time without mutating either project.
+In **Story Builder** (or via **Tools > REAPER Sync** in the main menu bar), click **REAPER Sync** for non-destructive dialogue-only round-tripping:
+- **Push Dialogue Update to REAPER (`Alt+Shift+U`)** (run `rtvs_reaper_sync_dialogue.lua` / `Alt+Shift+U` in REAPER): Updates or appends only RTVS-managed dialogue items (`[RTVS_CLIP_ID:...]`) without disturbing music beds, SFX tracks, FX chains, sends, or envelopes.
+- **Pull Editorial Cut from REAPER (`Alt+Shift+B`)** (run `rtvs_reaper_pull_editorial.lua` / `Alt+Shift+B` in REAPER first): Imports dialogue trims, splits, reorders, deletions, and silence gaps back into Story Builder (undoable with `Ctrl+Z`), automatically re-syncing transcript text to source timestamps while flagging glued, time-stretched, pitch-shifted, or reversed items safely.
+- **Live Playhead Sync (`Alt+Shift+L`)**: Toggle **Live Playhead Sync** in Story Builder (or **Tools > REAPER Sync**) and press `Alt+Shift+L` in REAPER for fast, read-only cursor & word-click mirroring (the Story Builder button turns green when active, and REAPER shows a brief on/off tooltip and toolbar toggle state). Use **Pull Editorial Cut (`Alt+Shift+B`)** whenever you're ready to import a batch of REAPER edits cleanly into Story Builder.
 
 ---
 

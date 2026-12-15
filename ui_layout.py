@@ -832,7 +832,13 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         self.fmt_strike_action = QAction("Strikethrough Text", self)
         self.fmt_strike_action.setShortcut(platform_seq("Alt+Shift+5"))
         self.fmt_strike_action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
-        self.fmt_strike_action.triggered.connect(lambda: getattr(self.transcript_view, "toggle_strikethrough", lambda: None)())
+        self.fmt_strike_action.triggered.connect(
+            lambda _checked=False: (
+                getattr(_sb_script_edit(), "toggle_selection_strikethrough", lambda: None)()
+                if _sb_script_edit() is not None
+                else getattr(self.transcript_view, "toggle_strikethrough", lambda: None)()
+            )
+        )
         self.addAction(self.fmt_strike_action)
 
         self.fmt_highlight_action = QAction("Highlight Text", self)

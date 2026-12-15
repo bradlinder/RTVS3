@@ -506,6 +506,12 @@ class SpeakerManagerDialog(QDialog):
         if getattr(self, "_save_debounce_timer", None) is not None:
             self._save_debounce_timer.start(500)
 
+    def cancel_debounced_save(self):
+        """Cancel any pending debounced project save (e.g. when the user discards changes on exit)."""
+        self._save_pending = False
+        if hasattr(self, "_save_debounce_timer") and self._save_debounce_timer is not None and self._save_debounce_timer.isActive():
+            self._save_debounce_timer.stop()
+
     def _flush_debounced_save(self):
         """Immediately execute any pending debounced project save."""
         if not getattr(self, "_save_pending", False):

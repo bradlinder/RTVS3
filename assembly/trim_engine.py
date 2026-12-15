@@ -308,6 +308,7 @@ def reconcile_runs_to_clips(
         is_muted = bool(meta.get("is_muted", False))
 
         cid = orig_id if orig_id and orig_id not in used_clip_ids else _new_id()
+        is_primary_for_orig = bool(orig_id and orig_id not in used_clip_ids)
         used_clip_ids.add(cid)
         joined_text = " ".join(w["word"] for w in words_list)
 
@@ -334,7 +335,7 @@ def reconcile_runs_to_clips(
                 is_soft_cut=bool(grp.get("is_soft_cut", False)),
                 is_muted=is_muted,
                 inline_continuation=bool(grp.get("inline_continuation", False)),
-                comments=[dict(c) for c in (meta.get("comments") or []) if isinstance(c, dict)] if first_idx == 0 else [],
+                comments=[dict(c) for c in (meta.get("comments") or []) if isinstance(c, dict)] if (first_idx == 0 or is_primary_for_orig) else [],
                 formatting=normalize_format_spans(raw_audio_spans, text_len=len(joined_text)),
             )
         )

@@ -594,6 +594,12 @@ class ProcessingMixin(
             self.revert_original_audio_action.setEnabled(
                 has_audio and not is_assembly and bool(getattr(self, "original_audio_file", None))
             )
+        if hasattr(self, "tools_reaper_live_sync_action"):
+            self.tools_reaper_live_sync_action.setEnabled(is_assembly)
+        if hasattr(self, "tools_reaper_push_action"):
+            self.tools_reaper_push_action.setEnabled(is_assembly)
+        if hasattr(self, "tools_reaper_pull_action"):
+            self.tools_reaper_pull_action.setEnabled(is_assembly)
 
     def stop_story_detection_worker(self, timeout_ms=5000):
         """Cancel Story Detection and wait for its QThread to finish."""
@@ -1031,16 +1037,21 @@ class ProcessingMixin(
             self.start_auto_detect_stories()
         elif kind == "translation":
             if not self.transcript:
-                QMessageBox.warning(
-                    self,
-                    "Run Processing",
-                    "Translation requires a transcript. Select Transcribe first or load a project containing a transcript.",
-                )
+                err_txt = "Translation requires a transcript. Select Transcribe first or load a project containing a transcript."
                 self.pipeline_queue = []
                 self.pipeline_active = False
                 self.pipeline_rerun_confirmed = False
                 self.set_processing_stage(None)
                 self.set_tools_actions_enabled(True)
+                if getattr(self, "batch_active", False):
+                    if hasattr(self, "_batch_media_error"):
+                        self._batch_media_error(err_txt)
+                    elif hasattr(self, "_batch_next_media"):
+                        self._batch_next_media()
+                    else:
+                        self.batch_active = False
+                else:
+                    QMessageBox.warning(self, "Run Processing", err_txt)
                 return
             from_code = self.source_language_code()
             to_code = self.target_language_code()

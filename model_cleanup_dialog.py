@@ -574,8 +574,9 @@ class ModelCleanupDialog(QDialog):
                 self.owner.refresh_translation_model_chooser()
             self.refresh_models()
 
+        self._on_remove_finished = _on_done
         thread.started.connect(worker.run)
-        worker.finished.connect(_on_done)
+        worker.finished.connect(self._on_remove_finished)
         worker.finished.connect(thread.quit)
         thread.finished.connect(worker.deleteLater)
         thread.finished.connect(thread.deleteLater)

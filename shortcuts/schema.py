@@ -1173,6 +1173,33 @@ SHORTCUT_DEFINITIONS: List[ShortcutDef] = [
         description="Import the latest dialogue editorial cut exported from REAPER (undoable with Ctrl+Z)",
         is_custom_event=True,
     ),
+    ShortcutDef(
+        action_id="sb_reaper_toggle_live_sync",
+        name="Story Builder: Toggle Live Playhead Sync (REAPER)",
+        category="Story Builder",
+        default_seq="Alt+Shift+L",
+        default_mac="Alt+Shift+L",
+        description="Turn read-only REAPER Live Playhead & word-click mirroring on or off",
+        is_custom_event=True,
+    ),
+    ShortcutDef(
+        action_id="replace_audio_file",
+        name="Tools: Replace Audio File (Keep Transcript & Stories)...",
+        category="Tools & Processing",
+        default_seq="Alt+Shift+A",
+        default_mac="Alt+Shift+A",
+        description="Non-destructively replace the active Standard View project's audio with a processed render while keeping transcript and stories",
+        attr_name="replace_audio_action",
+    ),
+    ShortcutDef(
+        action_id="revert_original_audio",
+        name="Tools: Revert to Original Audio",
+        category="Tools & Processing",
+        default_seq="Alt+Shift+O",
+        default_mac="Alt+Shift+O",
+        description="Restore the original pre-replacement audio or video file for the active project",
+        attr_name="revert_original_audio_action",
+    ),
 
     # -------------------------------------------------------------
     # Help & Diagnostics

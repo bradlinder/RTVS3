@@ -98,15 +98,45 @@ local function dir_of(path)
     return tostring(path or ""):match("^(.*)[/\\][^/\\]+$") or ""
 end
 
-local function find_rendered_output(render_dir, render_pattern)
-    -- If render_pattern already includes an extension and exists directly
+local function file_size(path)
+    local f = io.open(path, "rb")
+    if not f then return nil end
+    local sz = f:seek("end") or 0
+    f:close()
+    return sz
+end
+
+local function snapshot_candidates(render_dir, render_pattern)
+    local snap = {}
     local direct = join_path(render_dir, render_pattern)
-    if file_exists(direct) then
-        return direct
-    end
+    local sz0 = file_size(direct)
+    if sz0 and sz0 > 0 then snap[direct] = sz0 end
     for _, ext in ipairs(RENDER_EXTENSIONS) do
         local cand = join_path(render_dir, render_pattern .. ext)
-        if file_exists(cand) then
+        local sz = file_size(cand)
+        if sz and sz > 0 then snap[cand] = sz end
+    end
+    return snap
+end
+
+local function find_rendered_output(render_dir, render_pattern, before_snap)
+    local all_cands = { join_path(render_dir, render_pattern) }
+    for _, ext in ipairs(RENDER_EXTENSIONS) do
+        all_cands[#all_cands + 1] = join_path(render_dir, render_pattern .. ext)
+    end
+    -- Prefer a file that was newly created or changed size during this render
+    if type(before_snap) == "table" then
+        for _, cand in ipairs(all_cands) do
+            local sz = file_size(cand)
+            if sz and sz > 0 and before_snap[cand] ~= sz then
+                return cand
+            end
+        end
+    end
+    -- Fallback: first existing non-empty candidate
+    for _, cand in ipairs(all_cands) do
+        local sz = file_size(cand)
+        if sz and sz > 0 then
             return cand
         end
     end
@@ -143,6 +173,8 @@ function ReturnAudio.run(silent)
         snapped = true
     end
 
+    local before_snap = snapshot_candidates(eff_dir, eff_pat)
+
     -- 41824: File: Render project, using the most recent render settings
     reaper.Main_OnCommand(41824, 0)
 
@@ -151,7 +183,7 @@ function ReturnAudio.run(silent)
         reaper.GetSetProjectInfo_String(0, "RENDER_PATTERN", orig_render_pattern or "", true)
     end
 
-    local rendered = find_rendered_output(eff_dir, eff_pat)
+    local rendered = find_rendered_output(eff_dir, eff_pat, before_snap)
     if not rendered then
         local msg = "Render finished, but no output file was found at:\n" .. join_path(eff_dir, eff_pat .. ".*")
         if not silent then
@@ -170,11 +202,16 @@ function ReturnAudio.run(silent)
         json_escape(ts_utc),
         os.time()
     )
-    local f = io.open(ipc_path, "wb")
-    if f then
-        f:write(payload)
-        f:close()
+    local f, err_open = io.open(ipc_path, "wb")
+    if not f then
+        local err_msg = "Rendered audio at:\n" .. rendered .. "\n\nCould not write RTVS3 IPC handoff (" .. tostring(err_open or "write error") .. ")."
+        if not silent then
+            reaper.ShowMessageBox(err_msg, "RTVS3 — Return Audio Warning", 0)
+        end
+        return false, err_msg
     end
+    f:write(payload)
+    f:close()
 
     local ok_msg = "Rendered and queued for RTVS3:\n" .. rendered .. "\n\nSwitch back to RTVS3 to apply the processed audio."
     if not silent then

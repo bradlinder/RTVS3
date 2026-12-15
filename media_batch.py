@@ -1828,11 +1828,12 @@ class MediaBatchMixin:
                 pass
 
             probed_duration = self.probe_media_duration(eff_media)
+            self.current_media_is_video = self.is_video_file(path)
+            playback_source = path if self.current_media_is_video else eff_media
             try:
-                self.player.setSource(QUrl.fromLocalFile(str(eff_media)))
+                self.player.setSource(QUrl.fromLocalFile(str(playback_source)))
             except Exception as player_err:
                 self.log_activity(f"[MEDIA] Media player initialization notice: {player_err}", mark_dirty=False)
-            self.current_media_is_video = self.is_video_file(path)
             self.update_video_preview_state()
             if hasattr(self, "timeline") and hasattr(self.timeline, "set_is_video"):
                 self.timeline.set_is_video(self.current_media_is_video)
@@ -1908,10 +1909,12 @@ class MediaBatchMixin:
 
         if hasattr(self, "player") and self.player:
             try:
+                is_video = bool(getattr(self, "current_media_is_video", False) or self.is_video_file(self.audio_file))
+                playback_src = Path(self.audio_file).resolve() if is_video else eff_path
                 is_playing = (self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState)
                 pos = self.player.position()
                 self.player.stop()
-                self.player.setSource(QUrl.fromLocalFile(str(eff_path)))
+                self.player.setSource(QUrl.fromLocalFile(str(playback_src)))
                 if pos > 0:
                     self.player.setPosition(pos)
                 if is_playing:

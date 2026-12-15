@@ -45,6 +45,9 @@ def get_reaper_index_paths() -> List[Path]:
 def write_reaper_transcript_index(main_win: Any, precomputed_sentences: Optional[List[Dict[str, Any]]]=..., include_notes: Optional[bool]=...) -> List[Path]:
     ...
 
+def write_reaper_transcript_index_for_assembly(project: Any, *, project_file: Optional[Any]=..., include_notes: bool=...) -> List[Path]:
+    ...
+
 def write_reaper_sidecar_cue(payload: Dict[str, Any]) -> List[Path]:
     ...
 

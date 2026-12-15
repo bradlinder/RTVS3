@@ -133,7 +133,7 @@ def probe_media_streams_and_duration(
                     except (TypeError, ValueError):
                         pass
 
-    if dur_val is None or dur_val <= 0.0:
+    if dur_val is None or not (dur_val == dur_val) or dur_val <= 0.0 or dur_val == float("inf"):
         return None, has_audio, has_video, f"Could not determine a valid duration for {p.name}."
     return dur_val, has_audio, has_video, ""
 
@@ -248,8 +248,12 @@ def remux_video_with_processed_audio(
     *,
     ffmpeg_bin: Optional[str] = None,
     timeout: int = 300,
+    cancel_event: Any = None,
 ) -> Path:
     """Mux `original_video_path`'s video stream (`-c:v copy`) with `replacement_audio_path` into a new file."""
+    import time as _time
+    from process_lifecycle import register_process, unregister_process
+
     orig_v = Path(original_video_path).expanduser().resolve()
     rep_a = Path(replacement_audio_path).expanduser().resolve()
     if not orig_v.is_file():
@@ -274,7 +278,7 @@ def remux_video_with_processed_audio(
         "-v", "error",
         "-i", str(orig_v),
         "-i", str(rep_a),
-        "-map", "0:v:0",
+        "-map", "0:V:0",
         "-map", "1:a:0",
         "-c:v", "copy",
         *audio_args,
@@ -285,20 +289,43 @@ def remux_video_with_processed_audio(
     cmd.append(str(tmp_p))
 
     flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+    proc = None
     try:
-        res = subprocess.run(
+        proc = subprocess.Popen(
             cmd,
-            stdout=subprocess.PIPE,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
             text=True,
             encoding="utf-8",
             errors="replace",
-            timeout=timeout,
             creationflags=flags,
             shell=False,
         )
-        if res.returncode != 0:
-            err = (res.stderr or "").strip() or f"FFmpeg exited with code {res.returncode}"
+        register_process(proc)
+        deadline = _time.monotonic() + max(5.0, float(timeout or 300))
+        while proc.poll() is None:
+            if cancel_event is not None and cancel_event.is_set():
+                try:
+                    proc.terminate()
+                    proc.wait(timeout=3)
+                except Exception:
+                    try:
+                        proc.kill()
+                    except Exception:
+                        pass
+                raise InterruptedError("Video remux cancelled by user.")
+            if _time.monotonic() > deadline:
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
+                raise TimeoutError(f"Video remux timed out after {timeout}s.")
+            _time.sleep(0.1)
+
+        _, stderr_txt = proc.communicate(timeout=5)
+        if proc.returncode != 0:
+            err = (stderr_txt or "").strip() or f"FFmpeg exited with code {proc.returncode}"
             raise RuntimeError(f"Video remux failed: {err}")
         if not tmp_p.is_file() or tmp_p.stat().st_size <= 0:
             raise RuntimeError("Video remux completed without producing a valid output file.")
@@ -311,6 +338,9 @@ def remux_video_with_processed_audio(
         except OSError:
             pass
         raise
+    finally:
+        if proc is not None:
+            unregister_process(proc)
 
 
 def get_reaper_processed_ipc_path() -> Path:
@@ -350,7 +380,13 @@ def _ipc_payload_matches_project(
             src_p = Path(src_raw).expanduser().resolve()
             if str(src_p).lower() in active_paths:
                 return True
-            if _strip_processed_stem_suffix(src_p.stem) in active_stems:
+            candidate_parents = {audio_file.parent}
+            if original_audio_file is not None:
+                candidate_parents.add(original_audio_file.parent)
+            if project_file is not None:
+                candidate_parents.add(project_file.parent)
+                candidate_parents.add(project_file.parent / "Media")
+            if src_p.parent in candidate_parents and _strip_processed_stem_suffix(src_p.stem) in active_stems:
                 return True
         except Exception:
             pass
@@ -413,6 +449,11 @@ def find_reaper_processed_audio_candidate(
 
     seen = seen_signatures or set()
 
+    try:
+        baseline_mtime_ns = int(cur_audio_p.stat().st_mtime_ns)
+    except OSError:
+        baseline_mtime_ns = 0
+
     # 1. Check explicit IPC handoff written by rtvs_reaper_return_audio.lua
     ipc_p = Path(ipc_path) if ipc_path is not None else get_reaper_processed_ipc_path()
     if ipc_p.is_file():
@@ -426,7 +467,7 @@ def find_reaper_processed_audio_candidate(
                     cand = Path(rendered_raw).expanduser().resolve()
                     if cand.is_file() and cand != cur_audio_p:
                         st = cand.stat()
-                        if st.st_size > 0:
+                        if st.st_size > 0 and int(st.st_mtime_ns) >= baseline_mtime_ns:
                             sig = (str(cand), int(st.st_mtime_ns))
                             if sig not in seen:
                                 return cand, int(st.st_mtime_ns), "ipc"
@@ -434,10 +475,6 @@ def find_reaper_processed_audio_candidate(
             pass
 
     # 2. Scan project Media/ directory for <stem>_reaper_processed.<ext>
-    try:
-        baseline_mtime_ns = int(cur_audio_p.stat().st_mtime_ns)
-    except OSError:
-        baseline_mtime_ns = 0
 
     scan_dirs: list[Path] = []
     if proj_p is not None:

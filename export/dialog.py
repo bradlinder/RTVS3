@@ -1376,7 +1376,10 @@ class UnifiedExportDialog(QDialog):
         self.tl_cb_daw_csv.setChecked(str(settings.value("export_opt_tl_daw_csv", "false")).lower() in {"1", "true", "yes"})
         self.tl_track_name_edit.setText(str(settings.value("export_opt_tl_track_name", "Segmented Stories")))
 
-        tl_sr = int(settings.value("export_opt_tl_sample_rate", 48000))
+        try:
+            tl_sr = int(settings.value("export_opt_tl_sample_rate", 48000))
+        except (TypeError, ValueError):
+            tl_sr = 48000
         idx_sr = self.tl_sample_rate_combo.findData(tl_sr)
         if idx_sr >= 0:
             self.tl_sample_rate_combo.setCurrentIndex(idx_sr)

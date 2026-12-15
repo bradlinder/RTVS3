@@ -2191,6 +2191,142 @@ class DiagnosticAuditCoverageTestsMixin:
             _found_ipc108 = _find_rep108(_td108_p / "episode.rtvs", _src108, seen_signatures=_seen108, ipc_path=_ipc108)
             assert _found_ipc108 is not None and _found_ipc108[0] == _proc_ipc2.resolve() and _found_ipc108[2] == "ipc"
 
+        # v3.12.109: Versioned draft naming, clip-ID guard, Tools > REAPER Sync & editable shortcuts
+        from assembly.model import AssemblyClip as _AClip109, AssemblyProject as _AProj109
+        from assembly.reaper_sync import (
+            build_next_version_project_path as _next_ver109,
+            has_matching_reaper_clip_ids as _match_cids109,
+        )
+        from shortcuts.schema import SHORTCUT_DEFINITIONS as _SC_SCHEMA109
+
+        _sc_ids109 = {sd.action_id for sd in _SC_SCHEMA109}
+        for _req_sc109 in (
+            "replace_audio_file",
+            "revert_original_audio",
+            "sb_reaper_push_dialogue",
+            "sb_reaper_pull_editorial",
+            "sb_reaper_toggle_live_sync",
+        ):
+            assert _req_sc109 in _sc_ids109, f"Missing shortcut schema entry: {_req_sc109}"
+        assert _i18n100.tr_ui("REAPER &Sync", "es") == "&Sincronización REAPER"
+
+        with _tf_68.TemporaryDirectory(prefix="rtvs_v109_") as _td109:
+            _td109_p = Path(_td109)
+            _p109 = _td109_p / "Story.rtvs"
+            _p109.write_text("{}", encoding="utf-8")
+            _v2_109 = _next_ver109(_p109)
+            assert _v2_109.name == "Story_v2.rtvs"
+            _v2_109.write_text("{}", encoding="utf-8")
+            _v3_109 = _next_ver109(_p109)
+            assert _v3_109.name == "Story_v3.rtvs"
+            assert _next_ver109(_v2_109).name == "Story_v3.rtvs"
+
+            _proj109 = _AProj109(
+                title="Demo",
+                clips=[_AClip109(id="clip_alpha", clip_type="audio", source_audio="demo.wav", start=0.0, end=2.0, text="Hi")],
+            )
+            assert _match_cids109(_proj109, {"dialogue_items": [{"rtvs_clip_id": "clip_alpha"}]}) is True
+            assert _match_cids109(_proj109, {"dialogue_items": [{"rtvs_clip_id": "other_proj_clip"}]}) is False
+
+            # Wave 1 Audit Regressions (P0-1, P0-5, P1-8, P2-1):
+            from audio_replacement import _ipc_payload_matches_project as _ipc_match109
+            from assembly.reaper_sync import reconcile_reaper_editorial_pull as _rec_pull109
+            from export.rpp_writer import reaper_source_type as _rpp_stype109
+            from reaper_bridge import write_reaper_transcript_index_for_assembly as _write_sb_idx109
+
+            assert _rpp_stype109("clip.opus") == "OPUS" and _rpp_stype109("clip.aiff") == "AIFF"
+
+            # P0-5: same filename stem in a different directory must NOT match IPC identity
+            _dir_a109 = _td109_p / "proj_a"
+            _dir_b109 = _td109_p / "proj_b"
+            _dir_a109.mkdir()
+            _dir_b109.mkdir()
+            _aud_a109 = _dir_a109 / "episode.wav"
+            _aud_b109 = _dir_b109 / "episode.wav"
+            _aud_a109.write_bytes(b"a")
+            _aud_b109.write_bytes(b"b")
+            assert _ipc_match109({"source_audio": str(_aud_b109)}, _dir_a109 / "a.rtvs", _aud_a109, None) is False
+            assert _ipc_match109({"source_audio": str(_aud_a109)}, _dir_a109 / "a.rtvs", _aud_a109, None) is True
+
+            # P1-8: reconcile_reaper_editorial_pull preserves fade/mute metadata & marks inline split child
+            _muted_c109 = _AClip109(
+                id="clip_m1",
+                clip_type="audio",
+                source_audio=str(_aud_a109),
+                source_audio_abs=str(_aud_a109),
+                start=1.0,
+                end=5.0,
+                speaker="Host",
+                text="one two three four",
+                words=[
+                    {"word": "one", "start": 1.0, "end": 2.0},
+                    {"word": "two", "start": 2.0, "end": 3.0},
+                    {"word": "three", "start": 3.0, "end": 4.0},
+                    {"word": "four", "start": 4.0, "end": 5.0},
+                ],
+                fade_in=0.1,
+                fade_out=0.2,
+                fade_curve="s_curve",
+                is_muted=True,
+            )
+            _pull_res109 = _rec_pull109(
+                _AProj109(title="FadeMute", clips=[_muted_c109]),
+                {
+                    "dialogue_items": [
+                        {"rtvs_clip_id": "clip_m1", "source_file": str(_aud_a109), "timeline_pos": 0.0, "duration": 2.0, "source_in": 1.0, "source_out": 3.0, "playrate": 1.0, "pitch": 0.0, "reversed": False},
+                        {"rtvs_clip_id": "clip_m1", "source_file": str(_aud_a109), "timeline_pos": 2.0, "duration": 1.0, "source_in": 4.0, "source_out": 5.0, "playrate": 1.0, "pitch": 0.0, "reversed": False},
+                    ]
+                },
+            )
+            assert len(_pull_res109.clips) == 2
+            assert _pull_res109.clips[0].is_muted is True and _pull_res109.clips[0].fade_in == 0.1 and _pull_res109.clips[0].fade_curve == "s_curve"
+            assert _pull_res109.clips[1].is_muted is True and _pull_res109.clips[1].inline_continuation is True
+
+            # P0-1: write_reaper_transcript_index_for_assembly reads actual AssemblyClip attributes
+            _sb_idx_paths109 = _write_sb_idx109(_AProj109(title="SBIdx", clips=[_muted_c109]))
+            assert _sb_idx_paths109, "Expected assembly transcript index to be written"
+            _sb_idx_data109 = json.loads(_sb_idx_paths109[0].read_text(encoding="utf-8"))
+            assert _sb_idx_data109["source_media_path"].lower().endswith("episode.wav")
+            assert _sb_idx_data109["segments"][0]["start_sec"] == 1.0 and _sb_idx_data109["segments"][0]["end_sec"] == 5.0
+
+            # Wave 2 Audit Regressions (P0-4, P1-7, P2-7):
+            import numpy as _np109
+            from assembly.trim_engine import reconcile_runs_to_clips as _rec_runs109
+            from speaker_dialogs import SpeakerManagerDialog as _SpkDlg109
+            from worker_diarization_clustering import fast_cluster_ahc as _ahc109
+
+            assert hasattr(_SpkDlg109, "cancel_debounced_save"), "SpeakerManagerDialog missing cancel_debounced_save"
+            _nan_emb109 = _np109.array([[1.0, 0.0], [float("nan"), 1.0], [float("inf"), 0.0]], dtype=_np109.float32)
+            _lbls109 = _ahc109(_nan_emb109, k=2)
+            assert len(_lbls109) == 3
+
+            # P1-7: deleting the first word (word_idx=0) still preserves clip comments on the surviving clip
+            _meta109 = {
+                "clip_c1": {
+                    "source_audio": str(_aud_a109),
+                    "source_audio_abs": str(_aud_a109),
+                    "speaker": "Host",
+                    "orig_word_count": 2,
+                    "comments": [{"text": "Keep this note", "author": "Producer"}],
+                    "words": [
+                        {"word": "First", "start": 0.0, "end": 0.5},
+                        {"word": "Second", "start": 0.5, "end": 1.0},
+                    ],
+                }
+            }
+            _rec_clips109 = _rec_runs109(
+                [{"is_audio": True, "clip_id": "clip_c1", "word_idx": 1, "text": "Second", "block_idx": 0}],
+                _meta109,
+            )
+            assert len(_rec_clips109) == 1 and len(_rec_clips109[0].comments) == 1 and _rec_clips109[0].comments[0]["text"] == "Keep this note"
+
+            # Wave 3 Audit Regression (P1-9): VideoAudioRemuxWorker constructor & cancel event contract
+            from audio_normalization_worker import VideoAudioRemuxWorker as _RemuxW109
+            _rw109 = _RemuxW109(_aud_a109, _aud_b109)
+            assert hasattr(_rw109, "cancel") and not _rw109._cancel_event.is_set()
+            _rw109.cancel()
+            assert _rw109._cancel_event.is_set()
+
 
 
 

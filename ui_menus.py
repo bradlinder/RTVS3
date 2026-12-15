@@ -1031,6 +1031,7 @@ class UiMenusMixin:
         tools_menu.addAction(self.normalize_loudness_action)
 
         self.replace_audio_action = QAction("Replace &Audio File (Keep Transcript && Stories)...", self)
+        self.replace_audio_action.setShortcut(platform_seq("Alt+Shift+A"))
         self.replace_audio_action.setToolTip("Swap the project audio with a processed render while preserving transcript, speakers, comments, and stories.")
         self.replace_audio_action.setStatusTip("Swap the project audio with a processed render while preserving transcript, speakers, comments, and stories.")
         self.replace_audio_action.setEnabled(False)
@@ -1040,6 +1041,7 @@ class UiMenusMixin:
         tools_menu.addAction(self.replace_audio_action)
 
         self.revert_original_audio_action = QAction("Revert to &Original Audio", self)
+        self.revert_original_audio_action.setShortcut(platform_seq("Alt+Shift+O"))
         self.revert_original_audio_action.setToolTip("Restore the original pre-replacement media file while preserving transcript and stories.")
         self.revert_original_audio_action.setStatusTip("Restore the original pre-replacement media file while preserving transcript and stories.")
         self.revert_original_audio_action.setEnabled(False)
@@ -1047,6 +1049,38 @@ class UiMenusMixin:
             lambda _checked=False: getattr(self, "revert_to_original_audio_file", lambda: None)()
         )
         tools_menu.addAction(self.revert_original_audio_action)
+
+        self.reaper_sync_tools_menu = tools_menu.addMenu("REAPER &Sync")
+
+        self.tools_reaper_live_sync_action = QAction("Toggle REAPER &Live Sync", self)
+        self.tools_reaper_live_sync_action.setCheckable(True)
+        self.tools_reaper_live_sync_action.setEnabled(False)
+        self.tools_reaper_live_sync_action.triggered.connect(
+            lambda checked=False: self._invoke_sb_reaper_sync_action("toggle_reaper_live_sync", bool(checked))
+        )
+        self.reaper_sync_tools_menu.addAction(self.tools_reaper_live_sync_action)
+
+        self.tools_reaper_push_action = QAction("&Push Dialogue Update to REAPER", self)
+        self.tools_reaper_push_action.setEnabled(False)
+        self.tools_reaper_push_action.triggered.connect(
+            lambda _checked=False: self._invoke_sb_reaper_sync_action("push_dialogue_to_reaper")
+        )
+        self.reaper_sync_tools_menu.addAction(self.tools_reaper_push_action)
+
+        self.tools_reaper_pull_action = QAction("P&ull Editorial Cut from REAPER", self)
+        self.tools_reaper_pull_action.setEnabled(False)
+        self.tools_reaper_pull_action.triggered.connect(
+            lambda _checked=False: self._invoke_sb_reaper_sync_action("pull_editorial_from_reaper")
+        )
+        self.reaper_sync_tools_menu.addAction(self.tools_reaper_pull_action)
+
+        self.reaper_sync_tools_menu.addSeparator()
+
+        self.tools_reaper_install_scripts_action = QAction("&Install REAPER Lua Scripts...", self)
+        self.tools_reaper_install_scripts_action.triggered.connect(
+            lambda _checked=False: self._install_reaper_scripts_from_tools_menu()
+        )
+        self.reaper_sync_tools_menu.addAction(self.tools_reaper_install_scripts_action)
 
         self.id3_editor_action = QAction("ID3 &Tag Editor...", self)
         self.id3_editor_action.setShortcut(platform_seq("Ctrl+Shift+I"))
@@ -1472,4 +1506,17 @@ class UiMenusMixin:
                 self.timeline.update()
         if hasattr(self, "transcript_view") and self.transcript_view:
             self.transcript_view.clear_all_selections()
+
+    def _invoke_sb_reaper_sync_action(self, method_name: str, *args) -> None:
+        """Delegate a Tools > REAPER Sync action to the active Story Builder workspace."""
+        ws = getattr(self, "story_builder_workspace", None)
+        if ws is None or not hasattr(ws, method_name):
+            return
+        getattr(ws, method_name)(*args)
+
+    def _install_reaper_scripts_from_tools_menu(self) -> None:
+        """Install or refresh the bundled REAPER Companion Lua scripts from Tools > REAPER Sync."""
+        from reaper_bridge import install_reaper_scripts_to_resource_path
+
+        install_reaper_scripts_to_resource_path(parent_widget=self)
 
