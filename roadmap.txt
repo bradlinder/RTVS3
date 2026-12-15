@@ -50,7 +50,7 @@ TABLE OF CONTENTS & STATUS OVERVIEW
    [-] 3.2 Multi-Hour Audio RAM & Streaming Optimization (`background_workers.py`, `worker_asr_engines.py`, `worker_diarization_clustering.py`, `audio_normalization.py`, `batch_dialog.py`):
      * [x] Switched `WaveformWorker` peak updates to incremental chunks (`progress_chunk`, eliminating $O(N^2)$ full-list copies every 0.25s) (Completed in v3.12.73-beta).
      * [x] Added zero-copy memory-mapped WAV slicing in `transcribe_parakeet_onnx()` and capped `fast_cluster_ahc()` distance matrix via two-stage centroid pre-clustering for 3–5+ hour recordings (Completed in v3.12.73-beta).
-     * [ ] Remaining optional: move `audio_normalization.py` load-time probe and `batch_dialog.py` folder `rglob` off the GUI thread, and stream `StoryAutoDetectWorker` WAV reads.
+     * [ ] Remaining optional (Recommended for Antigravity): move `audio_normalization.py` load-time probe and `batch_dialog.py` folder `rglob` off the GUI thread, and stream `StoryAutoDetectWorker` WAV reads (best verified live with real `QMediaPlayer` source-swapping, `QThread` teardown, and `silero_vad`/FFmpeg accuracy checks on long recordings).
 
 4. Planned Feature Milestone: Story Builder Transcript Parity, Rich Copy/Paste, Source Indicators & Independent Windows (`assembly/clipboard.py`, `assembly/cut_pause_ops.py`, `assembly/script_editor.py`, `assembly/canvas_widget.py`, `assembly/preferences.py`, `assembly/model.py`, `preferences_tab_story_builder.py`, `project_lifecycle.py`, `process_lifecycle.py`) [x] [COMPLETED in v3.12.92-beta]
    [x] 4.1 Carry Standard View Manual Paragraph Breaks & Speaker Turn Rules (`assembly/clipboard.py`, `assembly/model.py`, `assembly/trim_engine.py`) [COMPLETED in v3.12.90-beta]:
@@ -116,7 +116,7 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 
 9. Maintenance & Modularization: Domain Separation & Legacy Monolith Splits (`scripts/modular_audit.py`) [DEFERRED / OPPORTUNISTIC]
    - *Purpose*: Keep grandfathered legacy monoliths cataloged by blast-radius tier. Priority 1 (9.1) is recommended for its high testability and multi-plugin ROI; Priorities 2–3 (9.2–9.3) remain deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features (see `AGENTS.md` §4 & `scripts/agent_rules/modularity_and_workflows.md`).
-   [ ] 9.1 Priority 1 — Safest High-Payoff Splits (Low Blast Radius) [RECOMMENDED]:
+   [ ] 9.1 Priority 1 — Safest High-Payoff Splits (Low Blast Radius) [RECOMMENDED — AI Studio or Antigravity]:
      * [ ] `plugins/wordpress/client.py` (~2,185 lines): Separate REST API client/credentials, HTML/Gutenberg formatting, `execute_wordpress_upload()`, and Qt settings UI behind a `client.py` facade.
      * [ ] `export/dialog.py` (~1,809 lines): Extract destination page builders and export execution coordinator out of `UnifiedExportDialog`.
      * [ ] `media_batch.py` (~1,899 lines): Decompose `MediaBatchMixin` into cohesive mixins (`media_waveform_mixin.py`, `batch_processing_mixin.py`, `startup_preferences_mixin.py`, `media_loader_mixin.py`) behind a thin facade.
@@ -142,6 +142,7 @@ DETAILED MILESTONE SPECIFICATIONS
 3. PLANNED PERFORMANCE & ASYNC MILESTONES (WORDPRESS ASYNC & MULTI-HOUR AUDIO STREAMING):
 - Purpose: Offload heavy WordPress HTTP/FFmpeg UI operations to cancellable background workers and bound RAM/CPU usage on 3–5+ hour broadcast recordings.
 - Target Release: Dedicated future milestones (one PR per subsystem with targeted latency/RSS benchmarks).
+- Environment Recommendation: Complete the remaining optional 3.2 items in Antigravity so async `QMediaPlayer` loudness sidecar swapping, `batch_dialog.py` `QThread` cancellation, and chunked `StoryAutoDetectWorker` (`silero_vad` / FFmpeg) boundary accuracy can be verified live on real long-form media.
 - Technical References: `plugins/wordpress/*`, `background_workers.py`, `worker_asr_engines.py`, `worker_diarization_clustering.py`, `audio_normalization.py`, `batch_dialog.py`.
 
 4. PLANNED FEATURE MILESTONE: STORY BUILDER TRANSCRIPT PARITY, RICH COPY/PASTE, SOURCE INDICATORS & INDEPENDENT WINDOWS:
@@ -178,4 +179,5 @@ DETAILED MILESTONE SPECIFICATIONS
 9. MAINTENANCE & MODULARIZATION: DOMAIN SEPARATION & LEGACY MONOLITH SPLITS:
 - Purpose: Keep grandfathered legacy monoliths cataloged by blast-radius tier — Priority 1 (9.1) is recommended for high testability and multi-plugin ROI, while Priorities 2–3 (9.2–9.3) stay deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features.
 - Target Release: 9.1 Recommended (next maintenance window); 9.2–9.3 Deferred / Opportunistic
+- Environment Recommendation: 9.1 (`plugins/wordpress/client.py`, `export/dialog.py`, `media_batch.py`) is suitable for either AI Studio or Antigravity — pure structural facade splits with deterministic headless verification (`py_compile`, `scripts/modular_audit.py --check-srp`, static wiring audits, and unit tests), followed by a quick live smoke test in Antigravity before packaging.
 - Technical References: `scripts/modular_audit.py`, `AGENTS.md` §4, `scripts/agent_rules/modularity_and_workflows.md`.
