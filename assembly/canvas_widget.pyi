@@ -111,6 +111,9 @@ class StoryBuilderWorkspace(QWidget):
     def apply_preferences(self, re_render: bool=...) -> None:
         ...
 
+    def _apply_reaper_integration_visibility(self) -> None:
+        ...
+
     def refresh_transcript_display(self) -> None:
         ...
 
@@ -225,7 +228,7 @@ class StoryBuilderWorkspace(QWidget):
     def add_narration_card(self, text: str=...) -> AssemblyClip:
         ...
 
-    def open_export_dialog(self) -> None:
+    def open_export_dialog(self, *, initial_format: Optional[str]=...) -> None:
         ...
 
     def open_as_standard_project_dialog(self) -> None:

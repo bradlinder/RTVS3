@@ -111,3 +111,6 @@ class UiMenusMixin:
 
     def _install_reaper_scripts_from_tools_menu(self) -> None:
         ...
+
+    def _sync_reaper_integration_visibility(self) -> None:
+        ...

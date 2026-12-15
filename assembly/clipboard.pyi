@@ -43,7 +43,10 @@ def _format_clipboard_ts(seconds: float, *, include_millis: bool=...) -> str:
 def _render_formatted_clip_text_html(text: str, formatting: Optional[Sequence[Dict[str, Any]]]=...) -> str:
     ...
 
-def format_clips_for_clipboard(clips: Sequence[AssemblyClip], *, show_timestamps: bool=..., show_millis: bool=..., show_speakers: bool=..., colorize_speakers: bool=..., show_source_times: bool=..., show_source_file_names: bool=..., show_deleted_cuts: bool=..., copy_deleted_cuts_mode: str=..., copy_timestamp_mode: str=..., preview_offset_map: Optional[Dict[str, tuple[float, float]]]=...) -> tuple[str, str]:
+def _format_narration_est_short(seconds: float) -> str:
+    ...
+
+def format_clips_for_clipboard(clips: Sequence[AssemblyClip], *, show_timestamps: bool=..., show_millis: bool=..., show_speakers: bool=..., colorize_speakers: bool=..., show_source_times: bool=..., show_source_file_names: bool=..., show_deleted_cuts: bool=..., copy_deleted_cuts_mode: str=..., copy_timestamp_mode: str=..., preview_offset_map: Optional[Dict[str, tuple[float, float]]]=..., narration_wpm: float=...) -> tuple[str, str]:
     ...
 
 def format_clips_as_plain_text(clips: Sequence[AssemblyClip]) -> str:

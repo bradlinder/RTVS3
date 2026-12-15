@@ -2436,6 +2436,13 @@ class DiagnosticAuditCoverageTestsMixin:
             assert _i18n100.tr_ui("Show REAPER integration in menus and toolbars", "es") == "Mostrar integración de REAPER en menús y barras de herramientas"
             assert _i18n100.tr_ui("Export FCPXML (DaVinci Resolve / Final Cut)...", "es") == "Exportar FCPXML (DaVinci Resolve / Final Cut)..."
 
+            # v3.12.113: REAPER companion paste respects Ripple Editing (Per-Track 40310 & All-Tracks 40311)
+            _rpr_lua113 = (Path(__file__).resolve().parent.parent / "scripts" / "reaper" / "rtvs_reaper_companion.lua").read_text(encoding="utf-8")
+            assert "function RTVS3.get_ripple_edit_mode()" in _rpr_lua113
+            assert "function RTVS3.apply_ripple_space_for_insert(" in _rpr_lua113
+            assert "GetToggleCommandState(40310)" in _rpr_lua113 and "GetToggleCommandState(40311)" in _rpr_lua113
+            assert "SplitMediaItem(" in _rpr_lua113 and "SetProjectMarkerByIndex2(" in _rpr_lua113
+
 
 
 

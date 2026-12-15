@@ -772,6 +772,119 @@ function RTVS3.markers_user_modified(cur_markers, last_markers, new_start, new_e
     return false
 end
 
+function RTVS3.get_ripple_edit_mode()
+    -- Returns 0 = Off, 1 = Per-Track (cmd 40310), 2 = All-Tracks (cmd 40311)
+    if not reaper or not reaper.GetToggleCommandState then
+        return 0
+    end
+    if reaper.GetToggleCommandState(40311) == 1 then
+        return 2
+    end
+    if reaper.GetToggleCommandState(40310) == 1 then
+        return 1
+    end
+    return 0
+end
+
+function RTVS3.apply_ripple_space_for_insert(target_track, cursor_pos, duration_sec)
+    if not reaper or not duration_sec or duration_sec <= 0 then
+        return 0
+    end
+    local ripple_mode = RTVS3.get_ripple_edit_mode()
+    if ripple_mode == 0 then
+        return 0
+    end
+
+    local eps = 0.0005
+    local tracks_to_shift = {}
+    if ripple_mode == 2 then
+        local t_count = reaper.CountTracks(0)
+        for ti = 0, t_count - 1 do
+            local tr = reaper.GetTrack(0, ti)
+            if tr then
+                tracks_to_shift[#tracks_to_shift + 1] = tr
+            end
+        end
+    elseif target_track then
+        tracks_to_shift[1] = target_track
+    end
+
+    local shifted_items = 0
+    for _, tr in ipairs(tracks_to_shift) do
+        -- Snapshot items on this track before splitting/moving so indices never shift under us
+        local items = {}
+        local n_items = reaper.CountTrackMediaItems(tr)
+        for ii = 0, n_items - 1 do
+            local it = reaper.GetTrackMediaItem(tr, ii)
+            if it then
+                items[#items + 1] = it
+            end
+        end
+
+        local items_to_move = {}
+        for _, it in ipairs(items) do
+            local pos = reaper.GetMediaItemInfo_Value(it, "D_POSITION")
+            local len = reaper.GetMediaItemInfo_Value(it, "D_LENGTH")
+            if pos >= (cursor_pos - eps) then
+                items_to_move[#items_to_move + 1] = { item = it, pos = pos }
+            elseif pos < (cursor_pos - eps) and (pos + len) > (cursor_pos + eps) then
+                -- Cursor falls inside an existing item: split at cursor_pos and shift the right half
+                if reaper.SplitMediaItem then
+                    local right_it = reaper.SplitMediaItem(it, cursor_pos)
+                    if right_it then
+                        local r_pos = reaper.GetMediaItemInfo_Value(right_it, "D_POSITION")
+                        items_to_move[#items_to_move + 1] = { item = right_it, pos = r_pos }
+                    end
+                end
+            end
+        end
+
+        -- Shift right-to-left to avoid transient overlaps
+        table.sort(items_to_move, function(a, b) return a.pos > b.pos end)
+        for _, entry in ipairs(items_to_move) do
+            reaper.SetMediaItemInfo_Value(entry.item, "D_POSITION", entry.pos + duration_sec)
+            shifted_items = shifted_items + 1
+        end
+    end
+
+    -- In All-Tracks ripple mode, also shift project markers and regions at/after cursor_pos
+    if ripple_mode == 2 and reaper.CountProjectMarkers and reaper.EnumProjectMarkers3 and reaper.SetProjectMarkerByIndex2 then
+        local _, num_markers, num_regions = reaper.CountProjectMarkers(0)
+        local total_mr = (num_markers or 0) + (num_regions or 0)
+        local mr_list = {}
+        for idx = 0, total_mr - 1 do
+            local retval, isrgn, pos, rgnend, name, markrgnindexnumber, color = reaper.EnumProjectMarkers3(0, idx)
+            if retval and retval > 0 then
+                mr_list[#mr_list + 1] = {
+                    idx = idx,
+                    isrgn = isrgn,
+                    pos = pos,
+                    rgnend = rgnend,
+                    name = name or "",
+                    num = markrgnindexnumber,
+                    color = color or 0,
+                }
+            end
+        end
+        for i = #mr_list, 1, -1 do
+            local m = mr_list[i]
+            if not m.isrgn then
+                if m.pos >= (cursor_pos - eps) then
+                    reaper.SetProjectMarkerByIndex2(0, m.idx, false, m.pos + duration_sec, 0, m.num, m.name, m.color, 0)
+                end
+            else
+                if m.pos >= (cursor_pos - eps) then
+                    reaper.SetProjectMarkerByIndex2(0, m.idx, true, m.pos + duration_sec, m.rgnend + duration_sec, m.num, m.name, m.color, 0)
+                elseif m.pos < (cursor_pos - eps) and m.rgnend > (cursor_pos + eps) then
+                    reaper.SetProjectMarkerByIndex2(0, m.idx, true, m.pos, m.rgnend + duration_sec, m.num, m.name, m.color, 0)
+                end
+            end
+        end
+    end
+
+    return shifted_items
+end
+
 function RTVS3.insert_cue_payload(payload)
     if not reaper then
         return false, "REAPER API environment is not active."
@@ -809,6 +922,9 @@ function RTVS3.insert_cue_payload(payload)
 
     local track = RTVS3.get_or_create_target_track()
     local cursor_pos = reaper.GetCursorPosition()
+
+    -- Respect REAPER's active Ripple Editing mode (Off / Per-Track / All-Tracks) before inserting
+    RTVS3.apply_ripple_space_for_insert(track, cursor_pos, duration_sec)
 
     local item = reaper.AddMediaItemToTrack(track)
     local take = reaper.AddTakeToMediaItem(item)

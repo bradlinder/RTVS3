@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.12.113-beta
+- **Improved — REAPER Ripple Editing Support for Pasting Clips (`Alt+Shift+V`)**: Pasting a copied clip from RTVS3 into REAPER (via `Alt+Shift+V` or the REAPER Transcript & Story Companion Dock) now respects REAPER's active Ripple Editing mode:
+  - **Ripple Off**: Places the clip at the edit cursor without shifting existing items.
+  - **Ripple Editing Per-Track**: Splits any item under the edit cursor on the target track and shifts downstream items on that track forward by the clip's duration.
+  - **Ripple Editing All-Tracks**: Splits any straddling items and shifts downstream items across all tracks—plus project markers and regions—forward by the clip's duration, all wrapped in a single REAPER undo step (`Ctrl+Z`).
+  - *(Note: Re-run **Install REAPER Lua Scripts...** once after updating so REAPER receives the updated companion script.)*
+
 ## v3.12.112-beta
 - **Added — Unrecorded Narration Timing & Visual Styling (Story Builder)**:
   - **Live Estimated Duration & Word Count**: Every unrecorded narration section in Story Builder now displays its estimated spoken length and word count inline on the header (e.g., `Narration (Unrecorded) · ~14s (35 words @ 150 WPM)`), updates live in the Clip Inspector bar while typing, and shows a recorded-audio vs. estimated-narration breakdown in the **Total Runtime** tooltip.
