@@ -128,6 +128,7 @@ class ProjectLifecycleMixin:
             self.player.setSource(QUrl())
 
         self.audio_file = None
+        self.original_audio_file = None
         self.project_file = None
         self.transcript = None
         self.transcript_notes = ""
@@ -787,17 +788,31 @@ class ProjectLifecycleMixin:
             pass
         return str(self.audio_file)
 
+    def project_original_audio_reference(self) -> Optional[str]:
+        orig = getattr(self, "original_audio_file", None)
+        if not orig:
+            return None
+        try:
+            if getattr(self, "project_file", None):
+                return os.path.relpath(str(orig), str(self.project_file.parent))
+        except ValueError:
+            pass
+        return str(orig)
+
     def project_data(self) -> Dict[str, Any]:
         project_type = str(getattr(self, "project_type", PROJECT_TYPE_STANDARD) or PROJECT_TYPE_STANDARD).strip().lower()
         if project_type not in VALID_PROJECT_TYPES:
             project_type = PROJECT_TYPE_STANDARD
 
+        orig_audio = getattr(self, "original_audio_file", None)
         payload: Dict[str, Any] = {
             "format": "Radio & TV Story Segmenter Project",
             "version": PROJECT_VERSION,
             "project_type": project_type,
             "audio_file": self.project_audio_reference(),
             "audio_file_abs": str(Path(self.audio_file).resolve()) if self.audio_file else None,
+            "original_audio_file": self.project_original_audio_reference(),
+            "original_audio_file_abs": str(Path(orig_audio).resolve()) if orig_audio else None,
             "duration": self.duration,
             "transcript": self.transcript,
             "transcript_notes": getattr(self, "transcript_notes", ""),
@@ -1484,6 +1499,25 @@ class ProjectLifecycleMixin:
             self.transcript_search_input.clear()
 
         self.project_file = project_path
+        orig_ref = data.get("original_audio_file")
+        orig_abs = data.get("original_audio_file_abs")
+        if orig_ref or orig_abs:
+            resolved_orig = None
+            if hasattr(self, "resolve_project_media"):
+                resolved_orig = self.resolve_project_media(project_path, orig_ref, orig_abs)
+            else:
+                for cand in (orig_ref, orig_abs):
+                    if not cand:
+                        continue
+                    p_cand = Path(cand)
+                    if not p_cand.is_absolute():
+                        p_cand = (project_path.parent / p_cand).resolve()
+                    if p_cand.exists():
+                        resolved_orig = p_cand
+                        break
+            self.original_audio_file = resolved_orig or (Path(orig_abs) if orig_abs else (Path(orig_ref) if orig_ref else None))
+        else:
+            self.original_audio_file = None
         self._last_backup_project_key = None
         self._last_backup_monotonic = 0.0
         self.duration = float(data.get("duration", 0.0) or 0.0)
@@ -1763,6 +1797,328 @@ class ProjectLifecycleMixin:
             )
         return True
 
+    def _swap_project_media_file(
+        self,
+        new_media_path: Path,
+        *,
+        new_duration: Optional[float] = None,
+        reason: str = "Replaced project audio",
+    ) -> None:
+        """Release active QMediaPlayer handles, swap `self.audio_file`, and refresh waveform/UI."""
+        prev_pos = float(getattr(self, "current_position", 0.0) or 0.0)
+        if hasattr(self, "stop_waveform_worker"):
+            try:
+                self.stop_waveform_worker(timeout_ms=3000)
+            except Exception:
+                pass
+        player = getattr(self, "player", None)
+        if player is not None:
+            try:
+                player.stop()
+                player.setSource(QUrl())
+            except Exception:
+                pass
+
+        self.media_generation = getattr(self, "media_generation", 0) + 1
+        self.audio_file = Path(new_media_path).expanduser().resolve()
+        from audio_replacement import is_video_source_file
+        self.current_media_is_video = is_video_source_file(self.audio_file)
+
+        # Clear any stale loudness normalization sidecar pointing at the previous audio file
+        proj_meta = getattr(self, "project_metadata", None)
+        if isinstance(proj_meta, dict) and isinstance(proj_meta.get("audio_normalization"), dict):
+            proj_meta["audio_normalization"].pop("normalized_sidecar", None)
+            proj_meta["audio_normalization"]["source_media"] = str(self.audio_file)
+
+        if new_duration is not None and float(new_duration) > 0.0:
+            self.duration = float(new_duration)
+
+        if player is not None:
+            try:
+                player.setSource(QUrl.fromLocalFile(str(self.audio_file)))
+            except Exception:
+                pass
+
+        tl = getattr(self, "timeline", None)
+        if tl is not None:
+            if hasattr(tl, "set_audio_filename"):
+                tl.set_audio_filename(self.audio_file.name)
+            if self.duration and hasattr(tl, "set_duration"):
+                tl.set_duration(self.duration)
+            clamped_pos = max(0.0, min(float(self.duration or prev_pos), prev_pos))
+            self.current_position = clamped_pos
+            if hasattr(tl, "set_position"):
+                tl.set_position(clamped_pos)
+
+        if hasattr(self, "update_video_preview_state"):
+            try:
+                self.update_video_preview_state()
+            except Exception:
+                pass
+
+        if hasattr(self, "load_waveform_async"):
+            try:
+                self.load_waveform_async(force_regenerate=True)
+            except Exception:
+                pass
+
+        if hasattr(self, "set_tools_actions_enabled"):
+            self.set_tools_actions_enabled(True)
+        if hasattr(self, "mark_project_dirty"):
+            self.mark_project_dirty(reason)
+        else:
+            self.project_dirty = True
+            if hasattr(self, "update_window_title"):
+                self.update_window_title()
+        if hasattr(self, "schedule_project_save"):
+            self.schedule_project_save()
+
+    def replace_project_audio_file(
+        self,
+        candidate_path: Optional[str | Path] = None,
+        *,
+        interactive: bool = True,
+        allow_drift_override: bool = True,
+        skip_confirm: bool = False,
+    ) -> bool:
+        """Non-destructively replace the active Standard View project's audio while keeping transcript & stories."""
+        if getattr(self, "project_type", PROJECT_TYPE_STANDARD) != PROJECT_TYPE_STANDARD:
+            if interactive:
+                QMessageBox.information(
+                    self,
+                    "Replace Audio File",
+                    "Replacing the project audio file is available in Standard View projects.",
+                )
+            return False
+
+        cur_audio = getattr(self, "audio_file", None)
+        if not cur_audio or not Path(cur_audio).is_file():
+            if interactive:
+                QMessageBox.information(
+                    self,
+                    "Replace Audio File",
+                    "Open an audio or video project first before replacing its audio file.",
+                )
+            return False
+
+        if candidate_path is None:
+            if not interactive:
+                return False
+            start_dir = str(Path(cur_audio).parent)
+            selected, _ = QFileDialog.getOpenFileName(
+                self,
+                "Select Processed Audio File",
+                start_dir,
+                "Audio & Video Files (*.wav *.flac *.mp3 *.m4a *.aiff *.aif *.ogg *.opus *.mp4 *.mov *.mkv);;All Files (*)",
+            )
+            if not selected:
+                return False
+            candidate_path = selected
+
+        from audio_replacement import (
+            is_video_source_file,
+            remux_video_with_processed_audio,
+            validate_replacement_audio,
+        )
+
+        orig_dur = float(getattr(self, "duration", 0.0) or 0.0)
+        val = validate_replacement_audio(candidate_path, orig_dur)
+        if val.status == "error":
+            if interactive:
+                QMessageBox.warning(self, "Replace Audio File", val.message)
+            return False
+
+        if val.status == "warn_tail" and interactive and not skip_confirm:
+            reply = QMessageBox.question(
+                self,
+                "Minor Duration Difference",
+                f"{val.message}\n\nApply this replacement audio anyway?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.Yes,
+            )
+            if reply != QMessageBox.StandardButton.Yes:
+                return False
+        elif val.status == "drift_block":
+            if not interactive or not allow_drift_override:
+                if hasattr(self, "log_activity"):
+                    self.log_activity(f"[AUDIO REPLACE] Blocked auto-swap: {val.message}", mark_dirty=False)
+                return False
+            reply = QMessageBox.warning(
+                self,
+                "Large Duration Drift Detected",
+                f"{val.message}\n\nReplace the audio file anyway?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if reply != QMessageBox.StandardButton.Yes:
+                return False
+
+        cur_path = Path(cur_audio).expanduser().resolve()
+        cand_path = Path(candidate_path).expanduser().resolve()
+        is_video_proj = bool(getattr(self, "current_media_is_video", False) or is_video_source_file(cur_path))
+        final_target = cand_path
+
+        if is_video_proj and not is_video_source_file(cand_path):
+            orig_video = (
+                Path(self.original_audio_file).expanduser().resolve()
+                if (getattr(self, "original_audio_file", None) and is_video_source_file(self.original_audio_file))
+                else cur_path
+            )
+            from PySide6.QtWidgets import QApplication as _QApp
+            if hasattr(self, "statusBar"):
+                self.statusBar().showMessage("Muxing processed audio into video container...", 10000)
+            if interactive and not os.environ.get("RTVS_TEST_MODE"):
+                try:
+                    _QApp.setOverrideCursor(Qt.CursorShape.WaitCursor)
+                    _QApp.processEvents()
+                except Exception:
+                    pass
+            try:
+                final_target = remux_video_with_processed_audio(orig_video, cand_path)
+            except Exception as exc:
+                if interactive:
+                    QMessageBox.critical(self, "Video Remux Failed", f"Could not preserve video stream:\n{exc}")
+                return False
+            finally:
+                if interactive and not os.environ.get("RTVS_TEST_MODE"):
+                    try:
+                        _QApp.restoreOverrideCursor()
+                    except Exception:
+                        pass
+
+        if getattr(self, "original_audio_file", None) is None:
+            self.original_audio_file = cur_path
+
+        self._swap_project_media_file(
+            final_target,
+            new_duration=val.candidate_duration,
+            reason=f"Replaced audio with {final_target.name}",
+        )
+        if hasattr(self, "log_activity"):
+            self.log_activity(f"[AUDIO REPLACE] Swapped active media to {final_target.name} (original preserved: {Path(self.original_audio_file).name}).", mark_dirty=False)
+        if hasattr(self, "statusBar"):
+            self.statusBar().showMessage(f"Audio replaced with {final_target.name} (transcript & stories preserved).", 6000)
+        return True
+
+    def revert_to_original_audio_file(self, *, interactive: bool = True) -> bool:
+        """Restore the original pre-replacement media file while keeping transcript & stories."""
+        orig = getattr(self, "original_audio_file", None)
+        if not orig:
+            if interactive:
+                QMessageBox.information(self, "Revert to Original Audio", "No original audio file is recorded for this project.")
+            return False
+        orig_p = Path(orig).expanduser().resolve()
+        if not orig_p.is_file():
+            if interactive:
+                QMessageBox.warning(self, "Revert to Original Audio", f"Original media file could not be found:\n{orig_p}")
+            return False
+
+        from audio_replacement import probe_media_streams_and_duration
+        orig_dur, _ha, _hv, _err = probe_media_streams_and_duration(orig_p)
+        self.original_audio_file = None
+        self._swap_project_media_file(
+            orig_p,
+            new_duration=orig_dur,
+            reason=f"Reverted to original audio ({orig_p.name})",
+        )
+        if hasattr(self, "log_activity"):
+            self.log_activity(f"[AUDIO REPLACE] Reverted active media to original file: {orig_p.name}.", mark_dirty=False)
+        if hasattr(self, "statusBar"):
+            self.statusBar().showMessage(f"Reverted to original audio: {orig_p.name}.", 5000)
+        return True
+
+    def schedule_reaper_processed_audio_check(self) -> None:
+        """Schedule a non-blocking check for newly rendered REAPER audio on window activation."""
+        if getattr(self, "_is_closing", False) or os.environ.get("RTVS_TEST_MODE"):
+            return
+        if getattr(self, "project_type", PROJECT_TYPE_STANDARD) != PROJECT_TYPE_STANDARD:
+            return
+        if not getattr(self, "audio_file", None):
+            return
+        if getattr(self, "_reaper_processed_check_pending", False) or getattr(self, "_reaper_processed_prompt_open", False):
+            return
+        self._reaper_processed_check_pending = True
+        QTimer.singleShot(150, self._check_for_reaper_processed_audio)
+
+    def _check_for_reaper_processed_audio(self) -> None:
+        """Detect an unseen processed REAPER render and offer a one-click non-destructive swap."""
+        self._reaper_processed_check_pending = False
+        if getattr(self, "_is_closing", False) or os.environ.get("RTVS_TEST_MODE"):
+            return
+        if getattr(self, "project_type", PROJECT_TYPE_STANDARD) != PROJECT_TYPE_STANDARD:
+            return
+        cur_audio = getattr(self, "audio_file", None)
+        if not cur_audio:
+            return
+        if getattr(self, "_reaper_processed_prompt_open", False):
+            return
+
+        seen = getattr(self, "_seen_reaper_processed_renders", None)
+        if seen is None:
+            seen = set()
+            self._seen_reaper_processed_renders = seen
+
+        try:
+            from audio_replacement import (
+                find_reaper_processed_audio_candidate,
+                validate_replacement_audio,
+            )
+
+            found = find_reaper_processed_audio_candidate(
+                getattr(self, "project_file", None),
+                cur_audio,
+                getattr(self, "original_audio_file", None),
+                seen_signatures=seen,
+            )
+        except Exception:
+            return
+
+        if not found:
+            return
+
+        cand_path, mtime_ns, _source_kind = found
+        # Record immediately so declining or switching windows never prompts repeatedly.
+        seen.add((str(cand_path), int(mtime_ns)))
+
+        orig_dur = float(getattr(self, "duration", 0.0) or 0.0)
+        val = validate_replacement_audio(cand_path, orig_dur)
+        if val.status == "error":
+            if hasattr(self, "log_activity"):
+                self.log_activity(f"[AUDIO REPLACE] Ignored unreadable REAPER render {cand_path.name}: {val.message}", mark_dirty=False)
+            return
+
+        self._reaper_processed_prompt_open = True
+        try:
+            if val.status == "drift_block":
+                QMessageBox.warning(
+                    self,
+                    "Processed REAPER Audio Duration Drift",
+                    f"Detected processed audio from REAPER ({cand_path.name}), but automatic swap was blocked:\n\n"
+                    f"{val.message}\n\n"
+                    "If you still want to inspect or apply this file manually, use File > Replace Audio File...",
+                )
+                return
+
+            extra_note = f"Note: {val.message}\n\n" if val.status == "warn_tail" else ""
+            reply = QMessageBox.question(
+                self,
+                "Processed REAPER Audio Detected",
+                f"A processed audio render from REAPER was detected:\n{cand_path.name}\n\n"
+                f"{extra_note}"
+                "Replace this project's audio now? Your transcript, timestamps, and stories will be preserved, "
+                "and you can revert to the original audio at any time.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.Yes,
+            )
+            if reply == QMessageBox.StandardButton.Yes:
+                self.replace_project_audio_file(
+                    cand_path,
+                    interactive=True,
+                    allow_drift_override=False,
+                    skip_confirm=True,
+                )
+        finally:
+            self._reaper_processed_prompt_open = False
 
 
 __all__ = ["ProjectLifecycleMixin", "ProjectDataPurgeDialog"]

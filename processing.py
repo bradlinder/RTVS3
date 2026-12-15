@@ -588,6 +588,12 @@ class ProcessingMixin(
             )
         if hasattr(self, "normalize_loudness_action"):
             self.normalize_loudness_action.setEnabled(has_audio)
+        if hasattr(self, "replace_audio_action"):
+            self.replace_audio_action.setEnabled(has_audio and not is_assembly)
+        if hasattr(self, "revert_original_audio_action"):
+            self.revert_original_audio_action.setEnabled(
+                has_audio and not is_assembly and bool(getattr(self, "original_audio_file", None))
+            )
 
     def stop_story_detection_worker(self, timeout_ms=5000):
         """Cancel Story Detection and wait for its QThread to finish."""

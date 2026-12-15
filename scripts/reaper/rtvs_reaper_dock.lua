@@ -9,8 +9,17 @@
 --   and automatically syncing Item Notes and Take Markers in real time
 --   whenever RTVS3 clips are trimmed, extended, or split on the REAPER timeline.
 
-local script_dir = ({reaper and reaper.get_action_context and reaper.get_action_context() or ""})[2] or ""
-script_dir = string.match(script_dir, "^(.*[\\/])") or ""
+local script_dir = ""
+if reaper and reaper.get_action_context then
+    local _, action_file = reaper.get_action_context()
+    if type(action_file) == "string" and action_file ~= "" then
+        script_dir = string.match(action_file, "^(.*[\\/])") or ""
+    end
+end
+if script_dir == "" and reaper and reaper.GetResourcePath then
+    local sep = package.config:sub(1, 1)
+    script_dir = reaper.GetResourcePath() .. sep .. "Scripts" .. sep .. "RTVS3" .. sep
+end
 
 _G.RTVS3_COMPANION_LIBRARY_MODE = true
 local ok_comp, Companion = pcall(dofile, script_dir .. "rtvs_reaper_companion.lua")
@@ -86,8 +95,13 @@ function Dock.poll_sidecars(force)
         for _, idx_path in ipairs(Dock.get_candidate_index_paths()) do
             local raw = Companion.read_file_text(idx_path)
             if raw and #raw > 2 then
+                local hdr = tostring(#raw) .. ":" .. string.sub(raw, 1, 220)
+                if not force and hdr == Dock.last_index_header and Dock.latest_index ~= nil then
+                    break
+                end
                 local parsed, _ = Companion.decode_json(raw)
                 if parsed and type(parsed) == "table" then
+                    Dock.last_index_header = hdr
                     if tostring(parsed.timestamp_utc or "") ~= Dock.last_index_timestamp then
                         Dock.latest_index = parsed
                         Dock.last_index_timestamp = tostring(parsed.timestamp_utc or "")
@@ -218,6 +232,64 @@ function Dock.matches_filter(text, query)
     return string.find(string.lower(tostring(text or "")), string.lower(query), 1, true) ~= nil
 end
 
+function Dock.jump_to_source_time(source_sec, label)
+    if not reaper or not reaper.SetEditCurPos then
+        return
+    end
+    local src_t = math.max(0.0, tonumber(source_sec) or 0.0)
+    local target_pos = src_t
+    local matched_item = false
+
+    -- Resolve the source time against active timeline items so Jump works accurately
+    -- both on full-episode Standard View timelines and on rearranged Story Builder cuts.
+    local idx_src = ""
+    if Dock.latest_index and type(Dock.latest_index.source_media_path) == "string" then
+        idx_src = string.lower(string.match(Dock.latest_index.source_media_path, "[^\\/]+$") or "")
+    end
+
+    local count = reaper.CountMediaItems(0)
+    local fallback_pos = nil
+    for i = 0, count - 1 do
+        local item = reaper.GetMediaItem(0, i)
+        local take = item and reaper.GetActiveTake(item)
+        if take and not reaper.TakeIsMIDI(take) then
+            local item_pos = reaper.GetMediaItemInfo_Value(item, "D_POSITION")
+            local item_len = reaper.GetMediaItemInfo_Value(item, "D_LENGTH")
+            local soffs = reaper.GetMediaItemTakeInfo_Value(take, "D_STARTOFFS")
+            local rate = reaper.GetMediaItemTakeInfo_Value(take, "D_PLAYRATE")
+            if not rate or rate <= 0.001 then rate = 1.0 end
+            local src_end = soffs + (item_len * rate)
+            if src_t >= (soffs - 0.05) and src_t <= (src_end + 0.05) then
+                local clamped = math.max(soffs, math.min(src_end, src_t))
+                local tl_pos = item_pos + ((clamped - soffs) / rate)
+                local src_obj = reaper.GetMediaItemTake_Source(take)
+                local src_name = src_obj and reaper.GetMediaSourceFileName(src_obj, "") or ""
+                local base_name = string.lower(string.match(src_name, "[^\\/]+$") or "")
+                if idx_src == "" or base_name == idx_src then
+                    target_pos = tl_pos
+                    matched_item = true
+                    break
+                elseif fallback_pos == nil then
+                    fallback_pos = tl_pos
+                end
+            end
+        end
+    end
+    if not matched_item and fallback_pos ~= nil then
+        target_pos = fallback_pos
+    end
+
+    reaper.SetEditCurPos(target_pos, true, false)
+    if reaper.UpdateTimeline then
+        reaper.UpdateTimeline()
+    end
+    Dock.status_msg = string.format(
+        "Jumped to %s (%s)",
+        Dock.format_clock(target_pos),
+        tostring(label or "selection")
+    )
+end
+
 function Dock.draw_contents(ctx)
     -- Top Action Bar
     if reaper.ImGui_Button(ctx, "Paste Copied Clip at Edit Cursor") then
@@ -242,6 +314,18 @@ function Dock.draw_contents(ctx)
     reaper.ImGui_SameLine(ctx)
     if reaper.ImGui_Button(ctx, "Refresh Sidecar") then
         Dock.poll_sidecars(true)
+    end
+    reaper.ImGui_SameLine(ctx)
+    if reaper.ImGui_Button(ctx, "Render & Return Audio to RTVS") then
+        _G.RTVS3_RETURN_AUDIO_LIBRARY_MODE = true
+        local ok_ret, RetMod = pcall(dofile, script_dir .. "rtvs_reaper_return_audio.lua")
+        _G.RTVS3_RETURN_AUDIO_LIBRARY_MODE = nil
+        if ok_ret and type(RetMod) == "table" and RetMod.run then
+            local ok_run, msg_run = RetMod.run(true)
+            Dock.status_msg = ok_run and "Rendered & queued processed audio for RTVS3. Switch back to RTVS3 to apply." or tostring(msg_run or "Render failed.")
+        else
+            Dock.status_msg = "Could not load rtvs_reaper_return_audio.lua from Scripts/RTVS3."
+        end
     end
 
     reaper.ImGui_TextWrapped(ctx, "Status: " .. tostring(Dock.status_msg))
@@ -283,6 +367,10 @@ function Dock.draw_contents(ctx)
                 Dock.format_clock(st.end_sec)
             )
             if Dock.matches_filter(st_label, Dock.search_query) then
+                if reaper.ImGui_Button(ctx, "Jump##story_jump_" .. tostring(i)) then
+                    Dock.jump_to_source_time(st.start_sec, st.title or ("Story " .. i))
+                end
+                reaper.ImGui_SameLine(ctx)
                 if reaper.ImGui_Button(ctx, "Insert##story_" .. tostring(i)) then
                     Dock.insert_story_from_index(st)
                 end
@@ -304,6 +392,10 @@ function Dock.draw_contents(ctx)
                     tostring(seg.text or "")
                 )
                 if Dock.matches_filter(line_str, Dock.search_query) then
+                    if reaper.ImGui_Button(ctx, "Jump##seg_jump_" .. tostring(i)) then
+                        Dock.jump_to_source_time(seg.start_sec, seg.speaker or "Segment")
+                    end
+                    reaper.ImGui_SameLine(ctx)
                     if reaper.ImGui_Button(ctx, "Insert##seg_" .. tostring(i)) then
                         Dock.insert_segment_from_index(seg)
                     end

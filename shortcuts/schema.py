@@ -1155,6 +1155,24 @@ SHORTCUT_DEFINITIONS: List[ShortcutDef] = [
         description="Move the active or selected Story Builder clip one position later in the story",
         is_custom_event=True,
     ),
+    ShortcutDef(
+        action_id="sb_reaper_push_dialogue",
+        name="Story Builder: Push Dialogue Update to REAPER",
+        category="Story Builder",
+        default_seq="Alt+Shift+U",
+        default_mac="Alt+Shift+U",
+        description="Export a non-destructive dialogue update payload for REAPER sync (run Alt+Shift+U in REAPER to apply)",
+        is_custom_event=True,
+    ),
+    ShortcutDef(
+        action_id="sb_reaper_pull_editorial",
+        name="Story Builder: Pull Editorial Cut from REAPER",
+        category="Story Builder",
+        default_seq="Alt+Shift+B",
+        default_mac="Alt+Shift+B",
+        description="Import the latest dialogue editorial cut exported from REAPER (undoable with Ctrl+Z)",
+        is_custom_event=True,
+    ),
 
     # -------------------------------------------------------------
     # Help & Diagnostics

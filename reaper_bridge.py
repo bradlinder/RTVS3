@@ -636,6 +636,12 @@ def write_reaper_transcript_index(
         else:
             eff_include_notes = True
 
+    sentences_light = [
+        {k: v for k, v in s.items() if k != "words"}
+        if isinstance(s, dict) else s
+        for s in (formatted_sentences or [])
+    ]
+
     index_payload = {
         "schema_version": "1.0",
         "timestamp_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
@@ -644,7 +650,7 @@ def write_reaper_transcript_index(
         "include_notes": bool(eff_include_notes),
         "stories": stories_out,
         "segments": formatted_sentences,
-        "sentences": formatted_sentences,
+        "sentences": sentences_light,
     }
 
     written: List[Path] = []
@@ -661,6 +667,92 @@ def write_reaper_transcript_index(
             written.append(target_path)
         except Exception as exc:
             logger.debug(f"[REAPER BRIDGE] Could not write index file {target_path}: {exc}")
+    return written
+
+
+def write_reaper_transcript_index_for_assembly(
+    project: Any,
+    *,
+    project_file: Optional[Any] = None,
+    include_notes: bool = True,
+) -> List[Path]:
+    """Emit a transcript index for a Story Builder assembly project so the REAPER Dock populates immediately."""
+    if project is None:
+        return []
+    clips = [
+        c for c in (getattr(project, "clips", None) or [])
+        if getattr(c, "clip_type", "") == "audio" and not getattr(c, "is_soft_cut", False)
+    ]
+    if not clips:
+        return []
+
+    source_media = ""
+    segments_out: List[Dict[str, Any]] = []
+    sentences_out: List[Dict[str, Any]] = []
+    last_spk: Optional[str] = None
+    for idx, clip in enumerate(clips):
+        if not source_media and getattr(clip, "source_audio_path", None):
+            try:
+                source_media = str(Path(str(clip.source_audio_path)).resolve())
+            except Exception:
+                source_media = str(clip.source_audio_path)
+        s_sec = float(getattr(clip, "start_sec", 0.0) or 0.0)
+        e_sec = float(getattr(clip, "end_sec", s_sec) or s_sec)
+        spk = str(getattr(clip, "speaker", "") or "Speaker").strip() or "Speaker"
+        txt = str(getattr(clip, "text", "") or "").strip()
+        if not txt and getattr(clip, "words", None):
+            txt = " ".join(str(getattr(w, "text", "") or "").strip() for w in clip.words if str(getattr(w, "text", "") or "").strip())
+        if not txt:
+            continue
+        is_chg = (last_spk is None or spk != last_spk)
+        last_spk = spk
+        preview = " ".join(txt.split()[:6])
+        base_entry = {
+            "index": idx,
+            "start_sec": round(s_sec, 4),
+            "end_sec": round(e_sec, 4),
+            "speaker": spk,
+            "is_speaker_change": is_chg,
+            "is_paragraph_start": True,
+            "color_hex": "",
+            "reaper_rgb": 0,
+            "text": txt,
+            "preview": preview,
+        }
+        segments_out.append(base_entry)
+        sentences_out.append(base_entry)
+
+    proj_path = ""
+    if project_file:
+        try:
+            proj_path = str(Path(str(project_file)).resolve())
+        except Exception:
+            proj_path = str(project_file)
+
+    index_payload = {
+        "schema_version": "1.0",
+        "timestamp_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "source_media_path": source_media,
+        "project_path": proj_path,
+        "include_notes": bool(include_notes),
+        "stories": [],
+        "segments": segments_out,
+        "sentences": sentences_out,
+    }
+    written: List[Path] = []
+    raw_json = json.dumps(index_payload, indent=2, ensure_ascii=False)
+    for target_path in get_reaper_index_paths():
+        try:
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_path = target_path.with_name(f"{target_path.name}.tmp.{os.getpid()}")
+            with open(tmp_path, "w", encoding="utf-8") as f:
+                f.write(raw_json)
+                f.flush()
+                os.fsync(f.fileno())
+            safe_replace(tmp_path, target_path)
+            written.append(target_path)
+        except Exception as exc:
+            logger.debug(f"[REAPER BRIDGE] Could not write assembly index file {target_path}: {exc}")
     return written
 
 
@@ -740,6 +832,7 @@ def get_bundled_lua_scripts() -> Dict[str, Path]:
         "rtvs_reaper_sync_dialogue.lua",
         "rtvs_reaper_pull_editorial.lua",
         "rtvs_reaper_live_playhead.lua",
+        "rtvs_reaper_return_audio.lua",
     ):
         for base_dir in candidates:
             p = base_dir / name
@@ -820,15 +913,33 @@ def install_reaper_scripts_to_resource_path(
             msg = f"Failed to copy {fname} to {dest_dir}: {exc}"
             return False, msg, installed_files
 
+    kb_section = ""
+    try:
+        from reaper_kb_sync import (
+            format_kb_registration_summary,
+            register_reaper_scripts_in_kb_ini,
+        )
+
+        kb_res = register_reaper_scripts_in_kb_ini(
+            dest_dir,
+            [p.name for p in installed_files],
+            assign_default_shortcuts=True,
+            check_running_reaper=True,
+        )
+        kb_text = format_kb_registration_summary(kb_res)
+        if kb_text:
+            kb_section = f"\n\n{kb_text}"
+    except Exception as exc:
+        logger.debug(f"[REAPER BRIDGE] reaper-kb.ini sync skipped: {exc}")
+
     summary = (
-        f"Successfully installed {len(installed_files)} RTVS3 ReaScript file(s) to:\n{dest_dir}\n\n"
-        "In REAPER:\n"
-        "1. Open Actions > Show action list (or press '?')\n"
-        "2. Click 'New action...' > 'Load ReaScript...'\n"
-        "3. Select 'rtvs_reaper_companion.lua' to bind a shortcut or toolbar button\n"
-        "4. Load 'rtvs_reaper_sync_dialogue.lua' & 'rtvs_reaper_pull_editorial.lua' for Story Builder round-trip sync\n"
-        "5. (Optional) Load 'rtvs_reaper_live_playhead.lua' for live playhead & word-click companion sync\n"
-        "6. (Optional) Select 'rtvs_reaper_dock.lua' to run the dockable transcript browser."
+        f"Successfully installed {len(installed_files)} RTVS3 ReaScript file(s) to:\n{dest_dir}"
+        f"{kb_section}\n\n"
+        "In REAPER (if actions were not auto-registered, or to customize shortcuts):\n"
+        "1. Open Actions > Show action list (or press '?') and search 'RTVS3'\n"
+        "2. Or click 'New action...' > 'Load ReaScript...' to load scripts manually\n"
+        "3. Use 'RTVS3: Render & Return Audio to RTVS' (default Alt+Shift+R) to render processed audio back to RTVS3\n"
+        "4. Use 'RTVS3: Open Transcript Dock' (default Alt+Shift+D, requires ReaImGui via ReaPack) for the dockable browser."
     )
     if parent_widget is not None:
         try:

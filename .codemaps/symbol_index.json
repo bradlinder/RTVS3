@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-14 14:43:47",
-  "total_files": 257,
+  "generated_at": "2026-12-15 09:44:33",
+  "total_files": 259,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
-      "lines": 799,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.106-beta",
+      "lines": 802,
+      "summary": "Radio & TV Segmenter \u2014 v3.12.108-beta",
       "exports": null,
       "classes": [
         {
@@ -23,7 +23,7 @@
             "QMainWindow"
           ],
           "start_line": 175,
-          "end_line": 654,
+          "end_line": 657,
           "doc": "Main application window for Radio & TV Segmenter.",
           "methods": [
             {
@@ -65,28 +65,28 @@
               "name": "changeEvent",
               "sig": "changeEvent(self, event)",
               "start_line": 613,
-              "end_line": 620,
-              "doc": "Handle window state changes (e.g. maximize, restore, minimize) safely."
+              "end_line": 623,
+              "doc": "Handle window state and activation changes safely."
             },
             {
               "name": "dragEnterEvent",
               "sig": "dragEnterEvent(self, event)",
-              "start_line": 622,
-              "end_line": 629,
+              "start_line": 625,
+              "end_line": 632,
               "doc": ""
             },
             {
               "name": "dragMoveEvent",
               "sig": "dragMoveEvent(self, event)",
-              "start_line": 631,
-              "end_line": 638,
+              "start_line": 634,
+              "end_line": 641,
               "doc": ""
             },
             {
               "name": "dropEvent",
               "sig": "dropEvent(self, event)",
-              "start_line": 640,
-              "end_line": 654,
+              "start_line": 643,
+              "end_line": 657,
               "doc": ""
             }
           ]
@@ -96,8 +96,8 @@
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 657,
-          "end_line": 795,
+          "start_line": 660,
+          "end_line": 798,
           "doc": ""
         }
       ]
@@ -5026,6 +5026,87 @@
       ],
       "functions": []
     },
+    "audio_replacement.py": {
+      "path": "audio_replacement.py",
+      "lines": 495,
+      "summary": "Headless audio replacement validation, video-stream remuxing, and REAPER render detection.",
+      "exports": null,
+      "classes": [
+        {
+          "name": "AudioReplacementValidation",
+          "bases": [],
+          "start_line": 42,
+          "end_line": 53,
+          "doc": "Result of probing and validating a candidate replacement audio file.",
+          "methods": []
+        }
+      ],
+      "functions": [
+        {
+          "name": "is_video_source_file",
+          "sig": "is_video_source_file(path)",
+          "start_line": 56,
+          "end_line": 60,
+          "doc": "Return True if `path` has a video container extension."
+        },
+        {
+          "name": "probe_media_streams_and_duration",
+          "sig": "probe_media_streams_and_duration(media_path, *, ffprobe_bin, timeout)",
+          "start_line": 63,
+          "end_line": 138,
+          "doc": "Return `(duration_sec, has_audio, has_video, error_msg)` via FFprobe."
+        },
+        {
+          "name": "validate_replacement_audio",
+          "sig": "validate_replacement_audio(candidate_path, original_duration, *, ffprobe_bin, seamless_tol_sec, warn_tol_sec)",
+          "start_line": 141,
+          "end_line": 220,
+          "doc": "Validate a candidate replacement audio file against the project's original duration."
+        },
+        {
+          "name": "build_remuxed_video_output_path",
+          "sig": "build_remuxed_video_output_path(original_video_path, replacement_audio_path)",
+          "start_line": 223,
+          "end_line": 241,
+          "doc": "Return a non-destructive sibling video path next to `original_video_path`."
+        },
+        {
+          "name": "remux_video_with_processed_audio",
+          "sig": "remux_video_with_processed_audio(original_video_path, replacement_audio_path, output_video_path, *, ffmpeg_bin, timeout)",
+          "start_line": 244,
+          "end_line": 313,
+          "doc": "Mux `original_video_path`'s video stream (`-c:v copy`) with `replacement_audio_path` into a new file."
+        },
+        {
+          "name": "get_reaper_processed_ipc_path",
+          "sig": "get_reaper_processed_ipc_path()",
+          "start_line": 316,
+          "end_line": 320,
+          "doc": "Return the IPC handoff JSON path written by `rtvs_reaper_return_audio.lua`."
+        },
+        {
+          "name": "_strip_processed_stem_suffix",
+          "sig": "_strip_processed_stem_suffix(stem)",
+          "start_line": 323,
+          "end_line": 328,
+          "doc": ""
+        },
+        {
+          "name": "_ipc_payload_matches_project",
+          "sig": "_ipc_payload_matches_project(payload, project_file, audio_file, original_audio_file)",
+          "start_line": 331,
+          "end_line": 374,
+          "doc": "Return True if a REAPER return-audio IPC payload belongs to the active project."
+        },
+        {
+          "name": "find_reaper_processed_audio_candidate",
+          "sig": "find_reaper_processed_audio_candidate(project_file, audio_file, original_audio_file, *, seen_signatures, ipc_path)",
+          "start_line": 377,
+          "end_line": 495,
+          "doc": "Locate an unseen processed REAPER render matching the active Standard View project."
+        }
+      ]
+    },
     "background_workers.py": {
       "path": "background_workers.py",
       "lines": 980,
@@ -7338,7 +7419,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 2020,
+      "lines": 2187,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -7390,7 +7471,7 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 2016,
+          "end_line": 2183,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
@@ -7418,7 +7499,7 @@
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
               "start_line": 249,
-              "end_line": 2016,
+              "end_line": 2183,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -9051,7 +9132,7 @@
     },
     "export/rpp_writer.py": {
       "path": "export/rpp_writer.py",
-      "lines": 148,
+      "lines": 207,
       "summary": "export/rpp_writer.py \u2014 Shared Headless Cockos REAPER (.rpp) Track & Item Writer.",
       "exports": null,
       "classes": [],
@@ -9097,6 +9178,20 @@
           "start_line": 136,
           "end_line": 148,
           "doc": "Wrap one or more serialized `<ITEM>` line blocks inside a REAPER `<TRACK>`."
+        },
+        {
+          "name": "resolve_reaper_render_target",
+          "sig": "resolve_reaper_render_target(project_file, media_file)",
+          "start_line": 160,
+          "end_line": 179,
+          "doc": "Return `(render_dir, render_pattern)` for a companion REAPER processed-audio render."
+        },
+        {
+          "name": "build_rpp_render_target_lines",
+          "sig": "build_rpp_render_target_lines(render_dir, render_pattern, render_end_sec, *, render_format, sample_rate)",
+          "start_line": 182,
+          "end_line": 207,
+          "doc": "Build REAPER project-level render settings (`RENDER_FILE`, `RENDER_PATTERN`, bounds & `<RENDER_CFG`)."
         }
       ]
     },
@@ -9386,7 +9481,7 @@
     },
     "export/timeline.py": {
       "path": "export/timeline.py",
-      "lines": 996,
+      "lines": 1010,
       "summary": "Multi-Platform Timeline and DAW Interchange Engine for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [],
@@ -9470,65 +9565,65 @@
         },
         {
           "name": "generate_reaper_project",
-          "sig": "generate_reaper_project(stories, media_filename, project_title, apply_fades, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories, main_win, reaper_include_notes, reaper_include_markers, reaper_marker_style, reaper_speaker_colors, use_absolute_media_path, embed_clip_ids, reaper_track_layout, reaper_include_regions, reaper_apply_story_colors)",
+          "sig": "generate_reaper_project(stories, media_filename, project_title, apply_fades, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories, main_win, reaper_include_notes, reaper_include_markers, reaper_marker_style, reaper_speaker_colors, use_absolute_media_path, embed_clip_ids, reaper_track_layout, reaper_include_regions, reaper_apply_story_colors, render_target_dir, render_pattern, render_format)",
           "start_line": 406,
-          "end_line": 576,
+          "end_line": 590,
           "doc": "Generate a clean, warning-free Cockos REAPER project file (.rpp) with scope-aware tracks, fades, and regions."
         },
         {
           "name": "generate_samplitude_edl",
           "sig": "generate_samplitude_edl(stories, media_filename, project_title, sample_rate, apply_fades, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 579,
-          "end_line": 630,
+          "start_line": 593,
+          "end_line": 644,
           "doc": "Generate a standard Magix Samplitude EDL (v1.5) broadcast edit decision list."
         },
         {
           "name": "generate_fcp7_xml",
           "sig": "generate_fcp7_xml(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 633,
-          "end_line": 725,
+          "start_line": 647,
+          "end_line": 739,
           "doc": "Generate Final Cut Pro 7 XML (xmeml v5) interchange format for Premiere Pro and Audition."
         },
         {
           "name": "generate_fcpxml",
           "sig": "generate_fcpxml(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 732,
-          "end_line": 788,
+          "start_line": 746,
+          "end_line": 802,
           "doc": "Generate Apple Final Cut Pro X XML (.fcpxml) format for FCPX, DaVinci Resolve, and Logic Pro."
         },
         {
           "name": "generate_aaf_interchange",
           "sig": "generate_aaf_interchange(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, scope, all_stories)",
-          "start_line": 791,
-          "end_line": 861,
+          "start_line": 805,
+          "end_line": 875,
           "doc": "Generate Universal AAF XML Interchange format (.aaf) for Avid Media Composer and Pro Tools."
         },
         {
           "name": "generate_hindenburg_session",
           "sig": "generate_hindenburg_session(stories, media_filename, project_title, sample_rate, total_duration, unselected_audio_mode, track_name, apply_fades, scope, all_stories)",
-          "start_line": 864,
-          "end_line": 941,
+          "start_line": 878,
+          "end_line": 955,
           "doc": "Generate a Hindenburg Broadcast Session (.nhx) for Hindenburg Journalist and Broadcaster."
         },
         {
           "name": "generate_audacity_labels",
           "sig": "generate_audacity_labels(stories, total_duration, unselected_audio_mode, scope, all_stories)",
-          "start_line": 944,
-          "end_line": 957,
+          "start_line": 958,
+          "end_line": 971,
           "doc": "Generate an Audacity Label Track (.txt) import file."
         },
         {
           "name": "generate_cue_sheet",
           "sig": "generate_cue_sheet(stories, media_filename, project_title, total_duration)",
-          "start_line": 960,
-          "end_line": 971,
+          "start_line": 974,
+          "end_line": 985,
           "doc": "Generate a standard Red Book Audio CD CUE sheet (.cue)."
         },
         {
           "name": "generate_daw_marker_csv",
           "sig": "generate_daw_marker_csv(stories, total_duration, unselected_audio_mode, scope, all_stories)",
-          "start_line": 974,
-          "end_line": 996,
+          "start_line": 988,
+          "end_line": 1010,
           "doc": "Generate a Universal DAW & NLE Marker List (.csv) format."
         }
       ]
@@ -10519,7 +10614,7 @@
     },
     "installer/build_tools/config.py": {
       "path": "installer/build_tools/config.py",
-      "lines": 240,
+      "lines": 242,
       "summary": "Build configuration constants and CLI argument parser.",
       "exports": null,
       "classes": [],
@@ -10527,8 +10622,8 @@
         {
           "name": "parse_build_args",
           "sig": "parse_build_args()",
-          "start_line": 165,
-          "end_line": 240,
+          "start_line": 167,
+          "end_line": 242,
           "doc": "Parse build target, plugin selection, installer, and version CLI flags."
         }
       ]
@@ -17324,7 +17419,7 @@
     },
     "processing.py": {
       "path": "processing.py",
-      "lines": 1318,
+      "lines": 1324,
       "summary": "Radio & TV Segmenter v3.3.29 \u2014 processing responsibilities.",
       "exports": null,
       "classes": [
@@ -17368,7 +17463,7 @@
             "StoryDetectionProcessingMixin"
           ],
           "start_line": 92,
-          "end_line": 1317,
+          "end_line": 1323,
           "doc": "",
           "methods": [
             {
@@ -17438,140 +17533,140 @@
               "name": "set_tools_actions_enabled",
               "sig": "set_tools_actions_enabled(self, enabled)",
               "start_line": 549,
-              "end_line": 590,
+              "end_line": 596,
               "doc": ""
             },
             {
               "name": "stop_story_detection_worker",
               "sig": "stop_story_detection_worker(self, timeout_ms)",
-              "start_line": 592,
-              "end_line": 615,
+              "start_line": 598,
+              "end_line": 621,
               "doc": "Cancel Story Detection and wait for its QThread to finish."
             },
             {
               "name": "stop_all_processing",
               "sig": "stop_all_processing(self, timeout_ms)",
-              "start_line": 617,
-              "end_line": 637,
+              "start_line": 623,
+              "end_line": 643,
               "doc": "Stop every local processing job before changing media/projects or exiting."
             },
             {
               "name": "confirm_stop_processing_for_media_change",
               "sig": "confirm_stop_processing_for_media_change(self)",
-              "start_line": 639,
-              "end_line": 667,
+              "start_line": 645,
+              "end_line": 673,
               "doc": ""
             },
             {
               "name": "worker_thread_finished",
               "sig": "worker_thread_finished(self)",
-              "start_line": 669,
-              "end_line": 671,
+              "start_line": 675,
+              "end_line": 677,
               "doc": ""
             },
             {
               "name": "_get_pipeline_stage_default",
               "sig": "_get_pipeline_stage_default(self, key, model_installed)",
-              "start_line": 673,
-              "end_line": 688,
+              "start_line": 679,
+              "end_line": 694,
               "doc": "Return remembered Run Processing checkbox state for a stage."
             },
             {
               "name": "_save_pipeline_stage_prefs",
               "sig": "_save_pipeline_stage_prefs(self, stage_states)",
-              "start_line": 690,
-              "end_line": 697,
+              "start_line": 696,
+              "end_line": 703,
               "doc": "Persist user-chosen Run Processing checkbox defaults without clobbering already-complete stages."
             },
             {
               "name": "start_full_auto_pipeline",
               "sig": "start_full_auto_pipeline(self)",
-              "start_line": 699,
-              "end_line": 888,
+              "start_line": 705,
+              "end_line": 894,
               "doc": "Open a chooser for the processing stages to run, then run them in order."
             },
             {
               "name": "_confirm_pipeline_rerun_if_needed",
               "sig": "_confirm_pipeline_rerun_if_needed(self, stages, parent)",
-              "start_line": 890,
-              "end_line": 959,
+              "start_line": 896,
+              "end_line": 965,
               "doc": "Look ahead at stages about to run in a pipeline. If any have already"
             },
             {
               "name": "_run_next_selected_processing",
               "sig": "_run_next_selected_processing(self)",
-              "start_line": 961,
-              "end_line": 1041,
+              "start_line": 967,
+              "end_line": 1047,
               "doc": ""
             },
             {
               "name": "start_transcribe_and_diarize",
               "sig": "start_transcribe_and_diarize(self)",
-              "start_line": 1043,
-              "end_line": 1062,
+              "start_line": 1049,
+              "end_line": 1068,
               "doc": ""
             },
             {
               "name": "_processing_choice",
               "sig": "_processing_choice(self, kind)",
-              "start_line": 1064,
-              "end_line": 1103,
+              "start_line": 1070,
+              "end_line": 1109,
               "doc": "Return: run, continue, start_over, or cancel based on current state."
             },
             {
               "name": "_worker_command",
               "sig": "_worker_command(self, args)",
-              "start_line": 1105,
-              "end_line": 1124,
+              "start_line": 1111,
+              "end_line": 1130,
               "doc": "Return (executable, args, env_overrides) for the local AI worker,"
             },
             {
               "name": "_resolve_worker_command",
               "sig": "_resolve_worker_command(self, args)",
-              "start_line": 1126,
-              "end_line": 1173,
+              "start_line": 1132,
+              "end_line": 1179,
               "doc": "Return (executable, args, env_overrides) for the local AI worker."
             },
             {
               "name": "_apply_worker_env_overrides",
               "sig": "_apply_worker_env_overrides(self, process, env_overrides)",
-              "start_line": 1176,
-              "end_line": 1212,
+              "start_line": 1182,
+              "end_line": 1218,
               "doc": "Applies extra environment variables (e.g. GPU device selection, SSL certs,"
             },
             {
               "name": "_download_model_and_continue_transcription",
               "sig": "_download_model_and_continue_transcription(self, model_name, label)",
-              "start_line": 1214,
-              "end_line": 1247,
+              "start_line": 1220,
+              "end_line": 1253,
               "doc": "Asynchronously download a missing model with responsive in-dialog progress and auto-resume."
             },
             {
               "name": "_on_transcription_dl_progress",
               "sig": "_on_transcription_dl_progress(self, pct, msg)",
-              "start_line": 1249,
-              "end_line": 1259,
+              "start_line": 1255,
+              "end_line": 1265,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_cancel",
               "sig": "_on_transcription_dl_cancel(self)",
-              "start_line": 1261,
-              "end_line": 1268,
+              "start_line": 1267,
+              "end_line": 1274,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_finished",
               "sig": "_on_transcription_dl_finished(self, err)",
-              "start_line": 1270,
-              "end_line": 1303,
+              "start_line": 1276,
+              "end_line": 1309,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_thread_cleanup",
               "sig": "_on_transcription_dl_thread_cleanup(self)",
-              "start_line": 1305,
-              "end_line": 1317,
+              "start_line": 1311,
+              "end_line": 1323,
               "doc": ""
             }
           ]
@@ -17688,7 +17783,7 @@
     },
     "project_lifecycle.py": {
       "path": "project_lifecycle.py",
-      "lines": 1768,
+      "lines": 2124,
       "summary": "Radio & TV Story Segmenter \u2014 Project Lifecycle & Persistence Management.",
       "exports": [
         "ProjectLifecycleMixin",
@@ -17699,204 +17794,246 @@
           "name": "ProjectLifecycleMixin",
           "bases": [],
           "start_line": 65,
-          "end_line": 1764,
+          "end_line": 2121,
           "doc": "Provides project lifecycle and persistence methods for MainWindow.",
           "methods": [
             {
               "name": "close_project",
               "sig": "close_project(self, prompt, confirm_if_open)",
               "start_line": 68,
-              "end_line": 247,
+              "end_line": 248,
               "doc": ""
             },
             {
               "name": "new_project",
               "sig": "new_project(self)",
-              "start_line": 249,
-              "end_line": 251,
+              "start_line": 250,
+              "end_line": 252,
               "doc": ""
             },
             {
               "name": "_schedule_new_story_builder_save_prompt",
               "sig": "_schedule_new_story_builder_save_prompt(self, delay_ms)",
-              "start_line": 253,
-              "end_line": 277,
+              "start_line": 254,
+              "end_line": 278,
               "doc": "Schedule a Save dialog for a newly created unsaved Story Builder project."
             },
             {
               "name": "new_story_builder_project",
               "sig": "new_story_builder_project(self, prompt, prompt_save)",
-              "start_line": 279,
-              "end_line": 320,
+              "start_line": 280,
+              "end_line": 321,
               "doc": "Close any open project (prompting to save/close) and enter Story Builder mode."
             },
             {
               "name": "edit_full_transcript_in_story_builder",
               "sig": "edit_full_transcript_in_story_builder(self, prompt, open_in_new_window, preserve_non_speech)",
-              "start_line": 322,
-              "end_line": 607,
+              "start_line": 323,
+              "end_line": 608,
               "doc": "Send the active standard project's complete transcript into Story Builder split by speaker turns."
             },
             {
               "name": "on_assembly_project_loaded",
               "sig": "on_assembly_project_loaded(self, project_path)",
-              "start_line": 609,
-              "end_line": 619,
+              "start_line": 610,
+              "end_line": 620,
               "doc": "Bind a loaded AssemblyProject into the Story Builder workspace and show it."
             },
             {
               "name": "_on_story_builder_modified",
               "sig": "_on_story_builder_modified(self, reason)",
-              "start_line": 621,
-              "end_line": 636,
+              "start_line": 622,
+              "end_line": 637,
               "doc": "Sync duration and dirty/autosave state when the Story Builder workspace changes."
             },
             {
               "name": "open_source_at_timestamp",
               "sig": "open_source_at_timestamp(self, target_path, start_seconds)",
-              "start_line": 638,
-              "end_line": 644,
+              "start_line": 639,
+              "end_line": 645,
               "doc": "Open a clip's source project or audio file in a new window at the given timestamp."
             },
             {
               "name": "open_story_builder_side_by_side",
               "sig": "open_story_builder_side_by_side(self)",
-              "start_line": 646,
-              "end_line": 672,
+              "start_line": 647,
+              "end_line": 673,
               "doc": "Snap current window to the left half of its screen and open Story Builder on the right."
             },
             {
               "name": "load_story_builder_handoff",
               "sig": "load_story_builder_handoff(self, handoff_path)",
-              "start_line": 674,
-              "end_line": 737,
+              "start_line": 675,
+              "end_line": 738,
               "doc": "Load an unsaved Story Builder project handed off from another window via a temp JSON file."
             },
             {
               "name": "open_new_window",
               "sig": "open_new_window(self, story_builder, open_file, seek_seconds, window_geometry, story_builder_handoff)",
-              "start_line": 739,
-              "end_line": 778,
+              "start_line": 740,
+              "end_line": 779,
               "doc": "Launch a new independent application window in a separate process."
             },
             {
               "name": "project_audio_reference",
               "sig": "project_audio_reference(self)",
-              "start_line": 780,
-              "end_line": 788,
+              "start_line": 781,
+              "end_line": 789,
+              "doc": ""
+            },
+            {
+              "name": "project_original_audio_reference",
+              "sig": "project_original_audio_reference(self)",
+              "start_line": 791,
+              "end_line": 800,
               "doc": ""
             },
             {
               "name": "project_data",
               "sig": "project_data(self)",
-              "start_line": 790,
-              "end_line": 843,
+              "start_line": 802,
+              "end_line": 858,
               "doc": ""
             },
             {
               "name": "_write_project_file",
               "sig": "_write_project_file(self, file_path)",
-              "start_line": 845,
-              "end_line": 928,
+              "start_line": 860,
+              "end_line": 943,
               "doc": "Writes project state dictionary directly to disk."
             },
             {
               "name": "prepare_export_directories",
               "sig": "prepare_export_directories(self, target_base_dir, default_name, prompt_user)",
-              "start_line": 930,
-              "end_line": 991,
+              "start_line": 945,
+              "end_line": 1006,
               "doc": "Resolves project export subfolders (Transcripts, Media)."
             },
             {
               "name": "get_default_save_directory",
               "sig": "get_default_save_directory(self)",
-              "start_line": 993,
-              "end_line": 1006,
+              "start_line": 1008,
+              "end_line": 1021,
               "doc": "Returns target base directory based on preferences and loaded media."
             },
             {
               "name": "validate_project_data",
               "sig": "validate_project_data(self, data)",
-              "start_line": 1008,
-              "end_line": 1065,
+              "start_line": 1023,
+              "end_line": 1080,
               "doc": "Return a list of structural project-data problems before saving."
             },
             {
               "name": "save_project_as",
               "sig": "save_project_as(self, *, dialog_title, prefer_unique_name)",
-              "start_line": 1067,
-              "end_line": 1149,
+              "start_line": 1082,
+              "end_line": 1164,
               "doc": ""
             },
             {
               "name": "schedule_project_save",
               "sig": "schedule_project_save(self, delay_ms)",
-              "start_line": 1151,
-              "end_line": 1173,
+              "start_line": 1166,
+              "end_line": 1188,
               "doc": "Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects."
             },
             {
               "name": "_run_debounced_save",
               "sig": "_run_debounced_save(self)",
-              "start_line": 1175,
-              "end_line": 1181,
+              "start_line": 1190,
+              "end_line": 1196,
               "doc": ""
             },
             {
               "name": "cancel_pending_project_save",
               "sig": "cancel_pending_project_save(self)",
-              "start_line": 1183,
-              "end_line": 1188,
+              "start_line": 1198,
+              "end_line": 1203,
               "doc": "Cancel any queued debounced save timer without writing to disk."
             },
             {
               "name": "flush_pending_project_save",
               "sig": "flush_pending_project_save(self)",
-              "start_line": 1190,
-              "end_line": 1199,
+              "start_line": 1205,
+              "end_line": 1214,
               "doc": "Immediately execute any pending debounced project save."
             },
             {
               "name": "save_project",
               "sig": "save_project(self, force, *, prompt_ingest)",
-              "start_line": 1201,
-              "end_line": 1357,
+              "start_line": 1216,
+              "end_line": 1372,
               "doc": ""
             },
             {
               "name": "open_backup_restore_dialog",
               "sig": "open_backup_restore_dialog(self)",
-              "start_line": 1359,
-              "end_line": 1366,
+              "start_line": 1374,
+              "end_line": 1381,
               "doc": "Opens the unified Backup & Restore Center dialog."
             },
             {
               "name": "load_project_file",
               "sig": "load_project_file(self, filename, prompt, preserve_media, preloaded_data)",
-              "start_line": 1368,
-              "end_line": 1603,
+              "start_line": 1383,
+              "end_line": 1637,
               "doc": ""
             },
             {
               "name": "load_project",
               "sig": "load_project(self, filename)",
-              "start_line": 1605,
-              "end_line": 1619,
+              "start_line": 1639,
+              "end_line": 1653,
               "doc": ""
             },
             {
               "name": "open_purge_project_data_dialog",
               "sig": "open_purge_project_data_dialog(self)",
-              "start_line": 1621,
-              "end_line": 1633,
+              "start_line": 1655,
+              "end_line": 1667,
               "doc": "Open the modal dialog allowing users to selectively wipe project data."
             },
             {
               "name": "purge_project_data",
               "sig": "purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)",
-              "start_line": 1635,
-              "end_line": 1764,
+              "start_line": 1669,
+              "end_line": 1798,
               "doc": "Selectively wipe project components while preserving user undo history."
+            },
+            {
+              "name": "_swap_project_media_file",
+              "sig": "_swap_project_media_file(self, new_media_path, *, new_duration, reason)",
+              "start_line": 1800,
+              "end_line": 1874,
+              "doc": "Release active QMediaPlayer handles, swap `self.audio_file`, and refresh waveform/UI."
+            },
+            {
+              "name": "replace_project_audio_file",
+              "sig": "replace_project_audio_file(self, candidate_path, *, interactive, allow_drift_override, skip_confirm)",
+              "start_line": 1876,
+              "end_line": 2001,
+              "doc": "Non-destructively replace the active Standard View project's audio while keeping transcript & stories."
+            },
+            {
+              "name": "revert_to_original_audio_file",
+              "sig": "revert_to_original_audio_file(self, *, interactive)",
+              "start_line": 2003,
+              "end_line": 2028,
+              "doc": "Restore the original pre-replacement media file while keeping transcript & stories."
+            },
+            {
+              "name": "schedule_reaper_processed_audio_check",
+              "sig": "schedule_reaper_processed_audio_check(self)",
+              "start_line": 2030,
+              "end_line": 2041,
+              "doc": "Schedule a non-blocking check for newly rendered REAPER audio on window activation."
+            },
+            {
+              "name": "_check_for_reaper_processed_audio",
+              "sig": "_check_for_reaper_processed_audio(self)",
+              "start_line": 2043,
+              "end_line": 2121,
+              "doc": "Detect an unseen processed REAPER render and offer a one-click non-destructive swap."
             }
           ]
         }
@@ -20174,7 +20311,7 @@
     },
     "reaper_bridge.py": {
       "path": "reaper_bridge.py",
-      "lines": 1035,
+      "lines": 1054,
       "summary": "reaper_bridge.py \u2014 REAPER DAW Companion Bridge & Inter-Process Cue Emitter.",
       "exports": null,
       "classes": [],
@@ -20281,49 +20418,125 @@
           "name": "get_bundled_lua_scripts",
           "sig": "get_bundled_lua_scripts()",
           "start_line": 720,
-          "end_line": 749,
+          "end_line": 750,
           "doc": "Find the bundled RTVS3 ReaScript Lua files across source and frozen bundles."
         },
         {
           "name": "resolve_reaper_scripts_target_dir",
           "sig": "resolve_reaper_scripts_target_dir(selected_dir)",
-          "start_line": 752,
-          "end_line": 760,
+          "start_line": 753,
+          "end_line": 761,
           "doc": "Resolve a user-chosen REAPER resource or Scripts directory into the final RTVS3 script folder."
         },
         {
           "name": "install_reaper_scripts_to_resource_path",
           "sig": "install_reaper_scripts_to_resource_path(parent_widget, target_dir)",
-          "start_line": 763,
-          "end_line": 851,
+          "start_line": 764,
+          "end_line": 870,
           "doc": "Copy the RTVS3 ReaScript companion and dock scripts to the REAPER Scripts directory."
         },
         {
           "name": "render_temp_daw_wav_clip",
           "sig": "render_temp_daw_wav_clip(main_win, start_sec, end_sec, title)",
-          "start_line": 854,
-          "end_line": 898,
+          "start_line": 873,
+          "end_line": 917,
           "doc": "Render a temporary uncompressed WAV slice of the selected range for universal DAW clipboard paste."
         },
         {
           "name": "copy_selection_as_daw_wav_clip",
           "sig": "copy_selection_as_daw_wav_clip(main_win, start_sec, end_sec, plain_text, html_text, title, story_obj)",
-          "start_line": 901,
-          "end_line": 958,
+          "start_line": 920,
+          "end_line": 977,
           "doc": "Render a temp WAV audio slice and attach it to the OS file clipboard (CF_HDROP / URLs)"
         },
         {
           "name": "populate_unified_copy_mimedata",
           "sig": "populate_unified_copy_mimedata(main_win, mime_data, start_sec, end_sec, plain_text, title, clip_type, story_obj)",
-          "start_line": 961,
-          "end_line": 1021,
+          "start_line": 980,
+          "end_line": 1040,
           "doc": "Populates QMimeData with REAPER JSON cue payloads and optional WAV file attachments"
+        }
+      ]
+    },
+    "reaper_kb_sync.py": {
+      "path": "reaper_kb_sync.py",
+      "lines": 365,
+      "summary": "Safe REAPER action registration and non-overwriting shortcut sync (`reaper-kb.ini`).",
+      "exports": null,
+      "classes": [
+        {
+          "name": "ReaperScriptSpec",
+          "bases": [],
+          "start_line": 28,
+          "end_line": 48,
+          "doc": "Metadata and optional default shortcut for a bundled RTVS3 ReaScript.",
+          "methods": [
+            {
+              "name": "default_shortcut_label",
+              "sig": "default_shortcut_label(self)",
+              "start_line": 39,
+              "end_line": 42,
+              "doc": ""
+            },
+            {
+              "name": "default_vk_code",
+              "sig": "default_vk_code(self)",
+              "start_line": 45,
+              "end_line": 48,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ReaperKbRegistrationResult",
+          "bases": [],
+          "start_line": 131,
+          "end_line": 143,
+          "doc": "Summary of registering RTVS3 Lua scripts and shortcuts in `reaper-kb.ini`.",
+          "methods": []
+        }
+      ],
+      "functions": [
+        {
+          "name": "is_reaper_running",
+          "sig": "is_reaper_running()",
+          "start_line": 146,
+          "end_line": 172,
+          "doc": "Return True if a REAPER desktop process is currently running."
+        },
+        {
+          "name": "resolve_reaper_kb_ini_path",
+          "sig": "resolve_reaper_kb_ini_path(scripts_dest_dir)",
+          "start_line": 175,
+          "end_line": 190,
+          "doc": "Derive the REAPER resource root `reaper-kb.ini` path from a Scripts destination folder."
+        },
+        {
+          "name": "_normalize_script_rel_path",
+          "sig": "_normalize_script_rel_path(raw_path)",
+          "start_line": 193,
+          "end_line": 194,
+          "doc": ""
+        },
+        {
+          "name": "register_reaper_scripts_in_kb_ini",
+          "sig": "register_reaper_scripts_in_kb_ini(scripts_dest_dir, installed_filenames, *, assign_default_shortcuts, check_running_reaper, kb_ini_path)",
+          "start_line": 197,
+          "end_line": 334,
+          "doc": "Register installed RTVS3 Lua scripts in `reaper-kb.ini` without overwriting existing shortcuts."
+        },
+        {
+          "name": "format_kb_registration_summary",
+          "sig": "format_kb_registration_summary(res)",
+          "start_line": 337,
+          "end_line": 365,
+          "doc": "Format a plain-language summary of `reaper-kb.ini` registration and shortcut results."
         }
       ]
     },
     "reaper_launcher.py": {
       "path": "reaper_launcher.py",
-      "lines": 681,
+      "lines": 694,
       "summary": "Radio & TV Story Segmenter \u2014 One-Click \"Open in REAPER\" Export & Launch.",
       "exports": null,
       "classes": [],
@@ -20430,14 +20643,14 @@
           "name": "export_companion_rpp_for_window",
           "sig": "export_companion_rpp_for_window(main_win, output_path, export_options)",
           "start_line": 430,
-          "end_line": 616,
+          "end_line": 629,
           "doc": "Write a companion ``.rpp`` project for the active Standard View or Story Builder session."
         },
         {
           "name": "export_and_launch_in_reaper",
           "sig": "export_and_launch_in_reaper(main_win, custom_reaper_path, output_path, launch, popen_fn, platform_name, env, which_fn, home_dir, export_options)",
-          "start_line": 619,
-          "end_line": 681,
+          "start_line": 632,
+          "end_line": 694,
           "doc": "Generate the companion ``.rpp`` project and open it directly in REAPER."
         }
       ]
@@ -27653,7 +27866,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.12.106-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.108-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -28447,7 +28660,7 @@
     },
     "ui_i18n.py": {
       "path": "ui_i18n.py",
-      "lines": 583,
+      "lines": 589,
       "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
       "exports": null,
       "classes": [],
@@ -28455,180 +28668,219 @@
         {
           "name": "normalize_ui_language",
           "sig": "normalize_ui_language(lang)",
-          "start_line": 427,
-          "end_line": 430,
+          "start_line": 433,
+          "end_line": 436,
           "doc": "Normalize any UI language code to 'en' or 'es'."
         },
         {
           "name": "get_ui_language",
           "sig": "get_ui_language(obj)",
-          "start_line": 433,
-          "end_line": 450,
+          "start_line": 439,
+          "end_line": 456,
           "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
         },
         {
           "name": "tr_ui",
           "sig": "tr_ui(text, lang)",
-          "start_line": 453,
-          "end_line": 465,
+          "start_line": 459,
+          "end_line": 471,
           "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
         },
         {
           "name": "localize_widget_tree",
           "sig": "localize_widget_tree(root, lang)",
-          "start_line": 468,
-          "end_line": 583,
+          "start_line": 474,
+          "end_line": 589,
           "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
         }
       ]
     },
     "ui_layout.py": {
       "path": "ui_layout.py",
-      "lines": 1266,
+      "lines": 1301,
       "summary": "Radio & TV Segmenter \u2014 UI Layout & Menu Construction Mixin.",
       "exports": null,
       "classes": [
+        {
+          "name": "_LeftWordCountStatusBar",
+          "bases": [
+            "QStatusBar"
+          ],
+          "start_line": 61,
+          "end_line": 93,
+          "doc": "QStatusBar that pins the clickable word-count readout on the far left",
+          "methods": [
+            {
+              "name": "__init__",
+              "sig": "__init__(self, word_count_btn, parent)",
+              "start_line": 66,
+              "end_line": 76,
+              "doc": ""
+            },
+            {
+              "name": "showMessage",
+              "sig": "showMessage(self, text, timeout)",
+              "start_line": 78,
+              "end_line": 84,
+              "doc": ""
+            },
+            {
+              "name": "clearMessage",
+              "sig": "clearMessage(self)",
+              "start_line": 86,
+              "end_line": 90,
+              "doc": ""
+            },
+            {
+              "name": "currentMessage",
+              "sig": "currentMessage(self)",
+              "start_line": 92,
+              "end_line": 93,
+              "doc": ""
+            }
+          ]
+        },
         {
           "name": "UiLayoutMixin",
           "bases": [
             "UiMenusMixin",
             "UiDialogLaunchersMixin"
           ],
-          "start_line": 61,
-          "end_line": 1262,
+          "start_line": 96,
+          "end_line": 1297,
           "doc": "Mixin class providing UI construction, menu assembly, and UI event binding.",
           "methods": [
             {
               "name": "build_ui",
               "sig": "build_ui(self)",
-              "start_line": 63,
-              "end_line": 866,
+              "start_line": 98,
+              "end_line": 901,
               "doc": "Build and assemble all central widgets, layouts, and panels."
             },
             {
               "name": "_apply_responsive_window_layout",
               "sig": "_apply_responsive_window_layout(self, width)",
-              "start_line": 868,
-              "end_line": 898,
+              "start_line": 903,
+              "end_line": 933,
               "doc": "Auto-stack/collapse secondary side panels when snapped to narrow (<900px) widths."
             },
             {
               "name": "resizeEvent",
               "sig": "resizeEvent(self, event)",
-              "start_line": 900,
-              "end_line": 905,
+              "start_line": 935,
+              "end_line": 940,
               "doc": ""
             },
             {
               "name": "filter_transcript_search",
               "sig": "filter_transcript_search(self, target)",
-              "start_line": 907,
-              "end_line": 924,
+              "start_line": 942,
+              "end_line": 959,
               "doc": "Highlight and focus next occurrence of search term in transcript text view."
             },
             {
               "name": "toggle_transcript_editing_mode",
               "sig": "toggle_transcript_editing_mode(self, *args, **kwargs)",
-              "start_line": 926,
-              "end_line": 948,
+              "start_line": 961,
+              "end_line": 983,
               "doc": "Toggle between Viewing Mode (navigation/click-to-seek) and Editing Mode (text editing)."
             },
             {
               "name": "_on_transcript_editing_mode_changed",
               "sig": "_on_transcript_editing_mode_changed(self, is_editing)",
-              "start_line": 950,
-              "end_line": 985,
+              "start_line": 985,
+              "end_line": 1020,
               "doc": "Respond to changes in transcript edit vs view mode."
             },
             {
               "name": "_sync_format_toolbar_buttons",
               "sig": "_sync_format_toolbar_buttons(self)",
-              "start_line": 987,
-              "end_line": 1007,
+              "start_line": 1022,
+              "end_line": 1042,
               "doc": ""
             },
             {
               "name": "_on_toolbar_split_speaker",
               "sig": "_on_toolbar_split_speaker(self)",
-              "start_line": 1009,
-              "end_line": 1018,
+              "start_line": 1044,
+              "end_line": 1053,
               "doc": ""
             },
             {
               "name": "_apply_transcript_font_scale",
               "sig": "_apply_transcript_font_scale(self, scale, persist)",
-              "start_line": 1020,
-              "end_line": 1044,
+              "start_line": 1055,
+              "end_line": 1079,
               "doc": "Apply a transcript-only font scale and optionally persist it."
             },
             {
               "name": "_on_font_size_combo_changed",
               "sig": "_on_font_size_combo_changed(self, index)",
-              "start_line": 1046,
-              "end_line": 1050,
+              "start_line": 1081,
+              "end_line": 1085,
               "doc": ""
             },
             {
               "name": "adjust_transcript_font_size",
               "sig": "adjust_transcript_font_size(self, direction)",
-              "start_line": 1052,
-              "end_line": 1054,
+              "start_line": 1087,
+              "end_line": 1089,
               "doc": "Increase or decrease transcript font size by one 5% step."
             },
             {
               "name": "reset_transcript_font_size",
               "sig": "reset_transcript_font_size(self)",
-              "start_line": 1056,
-              "end_line": 1058,
+              "start_line": 1091,
+              "end_line": 1093,
               "doc": "Restore the default transcript font size."
             },
             {
               "name": "update_story_list_height",
               "sig": "update_story_list_height(self)",
-              "start_line": 1060,
-              "end_line": 1075,
+              "start_line": 1095,
+              "end_line": 1110,
               "doc": "Size the story list to fit the current number of stories, leaving space for metadata and export fields."
             },
             {
               "name": "auto_generate_selected_story_excerpt",
               "sig": "auto_generate_selected_story_excerpt(self)",
-              "start_line": 1077,
-              "end_line": 1122,
+              "start_line": 1112,
+              "end_line": 1157,
               "doc": "Auto-generate an excerpt from the story transcript text for the currently selected story."
             },
             {
               "name": "_flush_story_excerpt_undo",
               "sig": "_flush_story_excerpt_undo(self)",
-              "start_line": 1124,
-              "end_line": 1135,
+              "start_line": 1159,
+              "end_line": 1170,
               "doc": "Commit any pending debounced story-excerpt undo snapshot."
             },
             {
               "name": "_on_story_excerpt_text_changed",
               "sig": "_on_story_excerpt_text_changed(self)",
-              "start_line": 1137,
-              "end_line": 1173,
+              "start_line": 1172,
+              "end_line": 1208,
               "doc": "Synchronize excerpt edits from the inline editor into story metadata (debounced undo)."
             },
             {
               "name": "toggle_maximize_stories_panel",
               "sig": "toggle_maximize_stories_panel(self)",
-              "start_line": 1175,
-              "end_line": 1228,
+              "start_line": 1210,
+              "end_line": 1263,
               "doc": "Toggle maximize/restore of the stories panel across the full application window."
             },
             {
               "name": "setup_plugin_story_extensions",
               "sig": "setup_plugin_story_extensions(self)",
-              "start_line": 1230,
-              "end_line": 1252,
+              "start_line": 1265,
+              "end_line": 1287,
               "doc": "Populate plugin-provided widgets in the story panel."
             },
             {
               "name": "notify_story_selection_to_plugins",
               "sig": "notify_story_selection_to_plugins(self, selected_story)",
-              "start_line": 1254,
-              "end_line": 1262,
+              "start_line": 1289,
+              "end_line": 1297,
               "doc": "Notify all enabled plugins when the active story selection changes."
             }
           ]
@@ -28638,7 +28890,7 @@
     },
     "ui_menus.py": {
       "path": "ui_menus.py",
-      "lines": 1457,
+      "lines": 1475,
       "summary": "Main application menu bar and action assembly for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -28671,7 +28923,7 @@
           "name": "UiMenusMixin",
           "bases": [],
           "start_line": 79,
-          "end_line": 1456,
+          "end_line": 1474,
           "doc": "Mixin providing menu construction, action shortcut wiring, and menu synchronization.",
           "methods": [
             {
@@ -28797,63 +29049,63 @@
               "name": "build_menus",
               "sig": "build_menus(self)",
               "start_line": 362,
-              "end_line": 1209,
+              "end_line": 1227,
               "doc": "Construct the main application menu bar and associated keyboard shortcuts."
             },
             {
               "name": "apply_user_shortcuts",
               "sig": "apply_user_shortcuts(self)",
-              "start_line": 1211,
-              "end_line": 1216,
+              "start_line": 1229,
+              "end_line": 1234,
               "doc": "Rebind all menu actions and application shortcuts according to user preferences."
             },
             {
               "name": "_refresh_recent_projects_menu",
               "sig": "_refresh_recent_projects_menu(self)",
-              "start_line": 1218,
-              "end_line": 1246,
+              "start_line": 1236,
+              "end_line": 1264,
               "doc": "Update recent projects submenu items based on user settings store."
             },
             {
               "name": "_check_external_dependencies",
               "sig": "_check_external_dependencies(self)",
-              "start_line": 1248,
-              "end_line": 1262,
+              "start_line": 1266,
+              "end_line": 1280,
               "doc": "Check bundled media tools and record actionable diagnostics."
             },
             {
               "name": "_remember_directory",
               "sig": "_remember_directory(self, path)",
-              "start_line": 1264,
-              "end_line": 1274,
+              "start_line": 1282,
+              "end_line": 1292,
               "doc": "Persist directory of chosen file to improve user file dialog experience."
             },
             {
               "name": "update_processing_menu_status",
               "sig": "update_processing_menu_status(self)",
-              "start_line": 1277,
-              "end_line": 1293,
+              "start_line": 1295,
+              "end_line": 1311,
               "doc": "Update label annotations on Tools actions reflecting pipeline stage completion."
             },
             {
               "name": "refresh_plugin_menus",
               "sig": "refresh_plugin_menus(self)",
-              "start_line": 1296,
-              "end_line": 1416,
+              "start_line": 1314,
+              "end_line": 1434,
               "doc": "Dynamically populate plugin export actions, tools menu actions, and core UI controls."
             },
             {
               "name": "trigger_smart_copy",
               "sig": "trigger_smart_copy(self)",
-              "start_line": 1418,
-              "end_line": 1438,
+              "start_line": 1436,
+              "end_line": 1456,
               "doc": "Smart copy routing: active text cursor selection -> focused widget -> highlighted story transcript."
             },
             {
               "name": "trigger_deselect_all",
               "sig": "trigger_deselect_all(self)",
-              "start_line": 1440,
-              "end_line": 1456,
+              "start_line": 1458,
+              "end_line": 1474,
               "doc": "Clear all active selections across stories, timeline range, and transcript."
             }
           ]

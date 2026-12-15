@@ -47,40 +47,51 @@ In **Story Builder**, click the **REAPER Sync** menu next to **Send to REAPER** 
 
 ---
 
+## 1c. Processed Audio Round-Trip (REAPER Mastering & Audio Replacement)
+
+If you clean, level, denoise, or master your episode's audio in REAPER (or another audio editor) and want to bring the polished audio back into your existing **Standard View** project without re-transcribing or losing your stories:
+
+1. **Send to REAPER (Pre-Configured Render Target)**: When you use **File > Send to REAPER** from Standard View, RTVS3 pre-configures the `.rpp` project's render settings to output a 24-bit WAV into your project's `Media/` folder named `<stem>_reaper_processed`.
+2. **Process & Render Back to RTVS3**:
+   - Apply your EQ, compression, noise reduction, or loudness processing in REAPER.
+   - Trigger **RTVS3: Render & Return Audio to RTVS** (default shortcut **`Alt+Shift+R`**, or click **Render & Return Audio to RTVS** in the Transcript Dock)—no REAPER extensions required. You can also render manually via REAPER's **File > Render...** using the pre-configured destination.
+3. **Automatic Detection on Return**: When you switch back to RTVS3, it detects the newly rendered processed audio and offers a one-click swap that preserves your transcript, word timestamps, speaker labels, and story boundaries.
+   - **Duration Safeguards**: Matches within `0.15s` swap seamlessly; small reverb/limiter tails (`0.15s–2.0s`) show a gentle confirmation; large timing shifts (`> 2.0s`) block automatic swapping so your transcript timestamps never drift out of sync.
+   - **Video Project Protection**: If your project's original media is a video file (`.mp4`, `.mov`, `.mkv`, etc.), RTVS3 automatically remuxes the processed audio with the original video stream (`-c:v copy`) into a new sibling video file so video preview, thumbnails, and video exports keep working.
+   - **Manual Replace & Non-Destructive Revert**: You can swap in processed audio from *any* external editor at any time via **File > Replace Audio File (Keep Transcript & Stories)...**, and restore the untouched original media anytime via **File > Revert to Original Audio**.
+
+---
+
 ## 2. Setting Up the REAPER Companion Scripts
 
-RTVS3 bundles seven native ReaScript Lua scripts:
+RTVS3 bundles eight native ReaScript Lua scripts:
+- **`rtvs_reaper_return_audio.lua`**: One-click action to render processed audio back into RTVS3's project `Media/` folder and notify RTVS3 (requires no REAPER extensions).
 - **`rtvs_reaper_companion.lua`**: One-key action to paste the latest copied RTVS3 selection at the REAPER edit cursor (and keep auto-sync active in the background).
 - **`rtvs_reaper_auto_sync.lua`**: Optional toggle action to start or stop background auto-sync on demand (can be placed on a REAPER toolbar).
 - **`rtvs_reaper_sync.lua`**: Manual one-shot action to immediately refresh all trimmed or split clips on the timeline.
-- **`rtvs_reaper_dock.lua`**: Optional dockable ReaImGui browser panel inside REAPER to search, browse, and insert segments directly.
+- **`rtvs_reaper_dock.lua`**: Optional dockable ReaImGui browser panel inside REAPER to search, browse, insert segments, and return processed audio.
 - **`rtvs_reaper_sync_dialogue.lua`**: Non-destructive Story Builder -> REAPER dialogue push sync.
 - **`rtvs_reaper_pull_editorial.lua`**: Scoped REAPER -> Story Builder editorial cut export.
 - **`rtvs_reaper_live_playhead.lua`**: Optional background toggle for live playhead & word-click companion mirroring.
 
-### Step 1: Install Scripts from RTVS3 Preferences
-1. In RTVS3, go to **Settings > Preferences...** (or press **Ctrl+P** / **Cmd+P** on macOS), or choose **REAPER Sync > Install REAPER Lua Scripts...** in Story Builder.
-2. Click the **External Audio & Video Editors** tab on the left sidebar.
-3. Click **Install REAPER Companion Scripts...**.
-4. RTVS3 automatically detects your REAPER resource directory:
-   - **Windows**: `%APPDATA%\REAPER\Scripts\RTVS3`
-   - **macOS**: `~/Library/Application Support/REAPER/Scripts/RTVS3`
-   - **Linux**: `~/.config/REAPER/Scripts/RTVS3`
-   *(Click **Open Scripts Folder** on the confirmation dialog to open the directory directly in your file manager. Remember to restart REAPER or toggle running deferred scripts off/on after upgrading scripts.)*
+### Step 1: Install Scripts & Safe Default Shortcuts from RTVS3
+1. **Close REAPER first** (so RTVS3 can safely register the actions and default shortcuts in `reaper-kb.ini`).
+2. In RTVS3, go to **Settings > Preferences...** (or press **Ctrl+P** / **Cmd+P** on macOS), or choose **REAPER Sync > Install REAPER Lua Scripts...** in Story Builder.
+3. Click **External Audio & Video Editors** on the left sidebar and click **Install REAPER Companion Scripts...**.
+4. RTVS3 copies the scripts to your REAPER resource directory (`%APPDATA%\REAPER\Scripts\RTVS3` on Windows, `~/Library/Application Support/REAPER/Scripts/RTVS3` on macOS, `~/.config/REAPER/Scripts/RTVS3` on Linux), saves a backup (`reaper-kb.ini.rtvs3.bak`), registers the scripts in REAPER's Action List, and assigns these non-conflicting default shortcuts:
+   - **`Alt+Shift+R`**: Render & Return Audio to RTVS (`rtvs_reaper_return_audio.lua`)
+   - **`Alt+Shift+D`**: Open Transcript Dock (`rtvs_reaper_dock.lua`)
+   - **`Alt+Shift+V`**: Paste Latest Clip (`rtvs_reaper_companion.lua`)
+   - **`Alt+Shift+B`**: Pull Editorial Cut (`rtvs_reaper_pull_editorial.lua`)
+   - **`Alt+Shift+U`**: Sync Dialogue Update (`rtvs_reaper_sync_dialogue.lua`)
+   - **`Alt+Shift+L`**: Toggle Live Playhead Sync (`rtvs_reaper_live_playhead.lua`)
+   *(RTVS3 never overwrites any existing REAPER shortcut or custom binding. Any conflicting shortcut is left unassigned and listed in the installation summary so you can assign your preferred key in REAPER.)*
 
-### Step 2: Register the Scripts in REAPER's Action List
-1. Open **Cockos REAPER**.
-2. Press `?` (or go to **Actions > Show action list...**).
-3. In the bottom-right corner, click **New action... > Load ReaScript...**.
-4. Browse to your `Scripts/RTVS3` directory and select the scripts you want to use (`rtvs_reaper_companion.lua`, `rtvs_reaper_sync_dialogue.lua`, `rtvs_reaper_pull_editorial.lua`, `rtvs_reaper_live_playhead.lua`, `rtvs_reaper_auto_sync.lua`, `rtvs_reaper_sync.lua`, and/or `rtvs_reaper_dock.lua`).
-5. Click **Open**. The selected scripts are now registered in REAPER's action list.
-
-### Step 3: Assign a Keyboard Shortcut in REAPER (Recommended)
-1. In REAPER's Action List, search for `RTVS3` in the filter box.
-2. Select **`Script: rtvs_reaper_companion.lua`**.
-3. In the bottom-left **Shortcuts for selected action** section, click **Add...**.
-4. Press your desired shortcut key (for example: **Alt+V** or **Ctrl+Shift+V**).
-5. Click **OK** and close the Action List.
+### Step 2: Customize Shortcuts or Load Scripts Manually (Optional)
+If REAPER was open during installation, or if you want to customize any shortcut:
+1. Open **Cockos REAPER** and press `?` (**Actions > Show action list...**).
+2. Search for `RTVS3` in the filter box (or click **New action... > Load ReaScript...** to load scripts manually from `Scripts/RTVS3`).
+3. Select an action, click **Add...** under **Shortcuts for selected action**, press your preferred key combination, and click **OK**.
 
 ---
 

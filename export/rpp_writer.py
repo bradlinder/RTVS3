@@ -146,3 +146,61 @@ def build_rpp_track_lines(track_name: str, item_line_blocks: Iterable[List[str]]
         lines.extend(block)
     lines.append("  >")
     return lines
+
+
+# REAPER <RENDER_CFG> base64 payloads for lossless 24-bit WAV (default), 24-bit FLAC, and MP3
+_REAPER_RENDER_CFG_B64 = {
+    "wav24": "ZXZhdxgAAA==",   # 'evaw' (WAV) + 24-bit PCM
+    "wav": "ZXZhdxgAAA==",
+    "flac": "Y2FsZhgAAA==",    # 'calf' (FLAC) + 24-bit
+    "mp3": "bDNwbQ==",         # 'l3pm' (MP3 LAME)
+}
+
+
+def resolve_reaper_render_target(
+    project_file: Optional[str | Path],
+    media_file: Optional[str | Path],
+) -> tuple[Path, str]:
+    """Return `(render_dir, render_pattern)` for a companion REAPER processed-audio render.
+
+    Defaults to `<project_dir>/Media/<media_stem>_reaper_processed` (or `<media_dir>/Media/...`
+    when the project has not been saved yet).
+    """
+    media_p = Path(str(media_file)).expanduser().resolve() if media_file else None
+    stem = (media_p.stem if media_p is not None else "") or "episode"
+    if project_file:
+        base_dir = Path(str(project_file)).expanduser().resolve().parent
+    elif media_p is not None:
+        base_dir = media_p.parent
+    else:
+        base_dir = Path.cwd()
+    render_dir = base_dir / "Media"
+    render_pattern = f"{stem}_reaper_processed"
+    return render_dir, render_pattern
+
+
+def build_rpp_render_target_lines(
+    render_dir: str | Path,
+    render_pattern: str,
+    render_end_sec: float,
+    *,
+    render_format: str = "wav24",
+    sample_rate: int = 44100,
+) -> List[str]:
+    """Build REAPER project-level render settings (`RENDER_FILE`, `RENDER_PATTERN`, bounds & `<RENDER_CFG`)."""
+    clean_dir = sanitize_rpp_path(str(render_dir or ""))
+    clean_pat = sanitize_rpp_token(str(render_pattern or "reaper_processed"))
+    end_s = max(0.05, float(render_end_sec or 0.05))
+    sr = max(8000, int(sample_rate or 44100))
+    fmt_key = str(render_format or "wav24").strip().lower()
+    cfg_b64 = _REAPER_RENDER_CFG_B64.get(fmt_key, _REAPER_RENDER_CFG_B64["wav24"])
+    return [
+        f'  RENDER_FILE "{clean_dir}"',
+        f'  RENDER_PATTERN "{clean_pat}"',
+        f"  RENDER_FMT 0 2 {sr}",
+        "  RENDER_1X 0",
+        f"  RENDER_RANGE 0 0.000000 {end_s:.6f} 18 1000",
+        "  <RENDER_CFG",
+        f"    {cfg_b64}",
+        "  >",
+    ]

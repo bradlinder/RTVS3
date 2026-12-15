@@ -1030,6 +1030,24 @@ class UiMenusMixin:
         self.normalize_loudness_action.triggered.connect(self.open_loudness_normalization_dialog)
         tools_menu.addAction(self.normalize_loudness_action)
 
+        self.replace_audio_action = QAction("Replace &Audio File (Keep Transcript && Stories)...", self)
+        self.replace_audio_action.setToolTip("Swap the project audio with a processed render while preserving transcript, speakers, comments, and stories.")
+        self.replace_audio_action.setStatusTip("Swap the project audio with a processed render while preserving transcript, speakers, comments, and stories.")
+        self.replace_audio_action.setEnabled(False)
+        self.replace_audio_action.triggered.connect(
+            lambda _checked=False: getattr(self, "replace_project_audio_file", lambda: None)()
+        )
+        tools_menu.addAction(self.replace_audio_action)
+
+        self.revert_original_audio_action = QAction("Revert to &Original Audio", self)
+        self.revert_original_audio_action.setToolTip("Restore the original pre-replacement media file while preserving transcript and stories.")
+        self.revert_original_audio_action.setStatusTip("Restore the original pre-replacement media file while preserving transcript and stories.")
+        self.revert_original_audio_action.setEnabled(False)
+        self.revert_original_audio_action.triggered.connect(
+            lambda _checked=False: getattr(self, "revert_to_original_audio_file", lambda: None)()
+        )
+        tools_menu.addAction(self.revert_original_audio_action)
+
         self.id3_editor_action = QAction("ID3 &Tag Editor...", self)
         self.id3_editor_action.setShortcut(platform_seq("Ctrl+Shift+I"))
         self.id3_editor_action.triggered.connect(lambda: self.open_id3_tag_editor())

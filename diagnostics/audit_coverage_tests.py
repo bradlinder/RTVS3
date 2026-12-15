@@ -2015,6 +2015,182 @@ class DiagnosticAuditCoverageTestsMixin:
             assert (_active_th105 / "f1.jpg").is_file(), "Active thumbnail directory was deleted by purge_caches()"
             assert not (_stale_th105 / "f2.jpg").is_file(), "Stale thumbnail file was not purged"
 
+        # v3.12.107: Milestone 6 Wave 1 — Non-destructive audio replacement, FFprobe validation, video remux & revert
+        import wave as _wave107
+        from audio_replacement import (
+            build_remuxed_video_output_path as _remux_out107,
+            is_video_source_file as _is_vid107,
+            remux_video_with_processed_audio as _remux_vid107,
+            validate_replacement_audio as _val_rep107,
+        )
+        assert _is_vid107("show.MP4") is True and _is_vid107("show.wav") is False
+        assert _i18n100.tr_ui("Replace &Audio File (Keep Transcript && Stories)...", "es").startswith("Reemplazar")
+        assert _i18n100.tr_ui("Revert to &Original Audio", "es") == "Revertir al audio &original"
+
+        with _tf_68.TemporaryDirectory(prefix="rtvs_m6w1_107_") as _td107:
+            _td107_p = Path(_td107)
+
+            def _mk_wav107(name: str, dur_sec: float) -> Path:
+                wp = _td107_p / name
+                with _wave107.open(str(wp), "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(16000)
+                    wf.writeframes(b"\x00\x00" * int(round(16000 * dur_sec)))
+                return wp
+
+            _orig107 = _mk_wav107("orig.wav", 4.0)
+            _same107 = _mk_wav107("proc_same.wav", 4.05)
+            _tail107 = _mk_wav107("proc_tail.wav", 4.8)
+            _drift107 = _mk_wav107("proc_drift.wav", 7.5)
+
+            assert _val_rep107(_same107, 4.0).status == "ok"
+            assert _val_rep107(_tail107, 4.0).status == "warn_tail"
+            assert _val_rep107(_drift107, 4.0).status == "drift_block"
+            assert _val_rep107(_td107_p / "missing.wav", 4.0).status == "error"
+
+            # Non-destructive replace + drift block + revert + project_data original_audio_file parity
+            class _FakeReplaceHost107(_PLM_68):
+                def __init__(self):
+                    self.project_type = "standard"
+                    self.project_file = _td107_p / "ep.rtvs"
+                    self.audio_file = _orig107
+                    self.original_audio_file = None
+                    self.current_media_is_video = False
+                    self.duration = 4.0
+                    self.current_position = 1.5
+                    self.transcript = {"segments": [{"start": 0.0, "end": 4.0, "text": "Keep me"}]}
+                    self.diarization = None
+                    self.speaker_names = {}
+                    self.segment_speaker_overrides = {}
+                    self.stories = []
+                    self.project_metadata = {}
+                    self.custom_speakers = []
+                    self.plugins_project_data = {}
+                    self.processing_status = {"transcription": True}
+                    self.project_dirty = False
+                    self.waveform_reloads = 0
+                def load_waveform_async(self, force_regenerate=False):
+                    self.waveform_reloads += 1
+                def statusBar(self):
+                    return type("_SB", (), {"showMessage": lambda *_a: None})()
+
+            _h107 = _FakeReplaceHost107()
+            assert _h107.project_data()["original_audio_file"] is None
+            # Large drift (>2s) must be blocked when non-interactive
+            assert _h107.replace_project_audio_file(_drift107, interactive=False) is False
+            assert _h107.audio_file == _orig107
+            # Within tolerance replaces cleanly, preserves transcript & records original_audio_file
+            assert _h107.replace_project_audio_file(_same107, interactive=False) is True
+            assert _h107.audio_file == _same107.resolve()
+            assert _h107.original_audio_file == _orig107.resolve()
+            assert _h107.transcript["segments"][0]["text"] == "Keep me"
+            assert _h107.waveform_reloads == 1
+            assert _h107.project_data()["original_audio_file"] == "orig.wav"
+            # Revert restores original_audio_file and clears pointer
+            assert _h107.revert_to_original_audio_file(interactive=False) is True
+            assert _h107.audio_file == _orig107.resolve() and _h107.original_audio_file is None
+            assert _h107.waveform_reloads == 2
+
+            # Video-source protection: sibling path naming never overwrites original
+            _fake_vid107 = _td107_p / "clip.mp4"
+            _fake_vid107.write_bytes(b"0")
+            _sib107 = _remux_out107(_fake_vid107, _same107)
+            assert _sib107.name == "clip_processed.mp4" and _sib107 != _fake_vid107
+
+        # v3.12.108: Milestone 6 Wave 2 — Pre-configured .rpp render target, safe reaper-kb.ini shortcuts & focus auto-detect
+        from audio_replacement import find_reaper_processed_audio_candidate as _find_rep108
+        from export.rpp_writer import build_rpp_render_target_lines as _rpp_rt108, resolve_reaper_render_target as _res_rt108
+        from export.timeline import generate_reaper_project as _gen_rpp108
+        from reaper_bridge import get_bundled_lua_scripts as _bundled_lua108
+        from reaper_kb_sync import register_reaper_scripts_in_kb_ini as _reg_kb108
+
+        assert "rtvs_reaper_return_audio.lua" in _bundled_lua108(), "rtvs_reaper_return_audio.lua missing from bundled scripts"
+        assert _i18n100.tr_ui("Processed REAPER Audio Detected", "es") == "Audio procesado de REAPER detectado"
+
+        with _tf_68.TemporaryDirectory(prefix="rtvs_m6w2_108_") as _td108:
+            _td108_p = Path(_td108)
+            # 1. Pre-configured .rpp render target lines
+            _media108 = _td108_p / "Media"
+            _media108.mkdir(parents=True)
+            _src108 = _media108 / "episode.wav"
+            with _wave107.open(str(_src108), "wb") as _wf108:
+                _wf108.setnchannels(1)
+                _wf108.setsampwidth(2)
+                _wf108.setframerate(16000)
+                _wf108.writeframes(b"\x00\x00" * 16000)
+
+            _rt_dir108, _rt_pat108 = _res_rt108(_td108_p / "episode.rtvs", _src108)
+            assert _rt_pat108 == "episode_reaper_processed"
+            _rpp_txt108 = _gen_rpp108(
+                [],
+                str(_src108),
+                "Episode",
+                total_duration=1.0,
+                render_target_dir=_rt_dir108,
+                render_pattern=_rt_pat108,
+            )
+            assert "RENDER_FILE " in _rpp_txt108 and 'RENDER_PATTERN "episode_reaper_processed"' in _rpp_txt108
+            assert "RENDER_RANGE 0 " in _rpp_txt108 and "<RENDER_CFG" in _rpp_txt108
+            assert "RENDER_BOUNDSFLAG" not in _rpp_txt108
+
+            # 2. Safe reaper-kb.ini registration never overwrites pre-existing shortcuts
+            _reaper_root108 = _td108_p / "REAPER"
+            _scripts_dir108 = _reaper_root108 / "Scripts" / "RTVS3"
+            _scripts_dir108.mkdir(parents=True)
+            _kb108 = _reaper_root108 / "reaper-kb.ini"
+            # Pre-existing Alt+Shift+R (flags=21, vk=82) and commented Alt+Shift+B (flags=21, vk=66)
+            # shortcuts MUST NOT be overwritten, and unquoted manually-loaded SCR paths must not duplicate.
+            _kb108.write_text(
+                'SCR 4 0 RS_EXISTING_COMP "Custom: rtvs_reaper_companion.lua" RTVS3/rtvs_reaper_companion.lua\n'
+                "KEY 21 82 _USER_CUSTOM_ACTION 0\n"
+                "KEY 21 66 40001 0\t\t # Main : Alt+Shift+B : User Custom Action\n",
+                encoding="utf-8",
+            )
+            _kb_res108 = _reg_kb108(
+                _scripts_dir108,
+                ["rtvs_reaper_return_audio.lua", "rtvs_reaper_dock.lua", "rtvs_reaper_companion.lua", "rtvs_reaper_pull_editorial.lua"],
+                assign_default_shortcuts=True,
+                check_running_reaper=False,
+                kb_ini_path=_kb108,
+            )
+            assert _kb_res108.ok is True and _kb_res108.backup_path is not None and _kb_res108.backup_path.is_file()
+            _kb_out108 = _kb108.read_text(encoding="utf-8")
+            assert "KEY 21 82 _USER_CUSTOM_ACTION 0" in _kb_out108
+            assert "KEY 21 82 _RS_RTVS3_RETURN_AUDIO 0" not in _kb_out108
+            assert "KEY 21 66 _RS_RTVS3_PULL_EDITORIAL 0" not in _kb_out108
+            assert "RS_RTVS3_COMPANION" not in _kb_out108  # Existing unquoted SCR reused, not duplicated
+            assert "KEY 21 86 _RS_EXISTING_COMP 0" in _kb_out108  # Alt+Shift+V bound to existing cmd_id
+            assert any(sc == "Alt+Shift+R" for _lbl, sc in _kb_res108.skipped_conflicts)
+            assert any(sc == "Alt+Shift+B" for _lbl, sc in _kb_res108.skipped_conflicts)
+            assert "KEY 21 68 _RS_RTVS3_DOCK 0" in _kb_out108  # Alt+Shift+D assigned cleanly
+
+            # 3. Focus auto-detect: IPC identity guard + Media/ scan + seen/dismissed memory
+            _ipc108 = _td108_p / "reaper_processed_audio.json"
+            _proc_ipc108 = _media108 / "episode_reaper_processed.flac"
+            _proc_ipc108.write_bytes(b"fLaC_dummy_payload")
+            # Cross-project IPC payload must be rejected
+            _ipc108.write_text(json.dumps({
+                "rendered_audio": str(_proc_ipc108),
+                "source_audio": str(_td108_p / "other_show.wav"),
+            }), encoding="utf-8")
+            # Even with cross-project IPC, Media/ scan still finds matching episode_reaper_processed.flac
+            _seen108 = set()
+            _found_media108 = _find_rep108(_td108_p / "episode.rtvs", _src108, seen_signatures=_seen108, ipc_path=_ipc108)
+            assert _found_media108 is not None and _found_media108[0] == _proc_ipc108.resolve() and _found_media108[2] == "media_folder"
+            # Marking as seen/dismissed suppresses re-prompting
+            _seen108.add((str(_found_media108[0]), _found_media108[1]))
+            assert _find_rep108(_td108_p / "episode.rtvs", _src108, seen_signatures=_seen108, ipc_path=_ipc108) is None
+            # Matching IPC payload with fresh unseen file returns source_kind == "ipc"
+            _proc_ipc2 = _td108_p / "custom_render_out.wav"
+            _proc_ipc2.write_bytes(b"RIFF_dummy")
+            _ipc108.write_text(json.dumps({
+                "rendered_audio": str(_proc_ipc2),
+                "source_audio": str(_src108),
+            }), encoding="utf-8")
+            _found_ipc108 = _find_rep108(_td108_p / "episode.rtvs", _src108, seen_signatures=_seen108, ipc_path=_ipc108)
+            assert _found_ipc108 is not None and _found_ipc108[0] == _proc_ipc2.resolve() and _found_ipc108[2] == "ipc"
+
 
 
 

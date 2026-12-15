@@ -1,5 +1,20 @@
 # Changelog
 
+## v3.12.108-beta
+- **Added — REAPER Processed Audio Round-Trip & Safe Default Shortcuts**:
+  - **Pre-Configured REAPER Render Target**: Sending a Standard View project to REAPER now pre-configures the companion `.rpp` project to render 24-bit WAV audio directly into your project's `Media/` folder (`<stem>_reaper_processed`) across the exact source duration, so REAPER's **File → Render...** works out of the box.
+  - **One-Click Return to RTVS**: Added a **Render & Return Audio to RTVS** button to the REAPER Transcript Dock and a standalone REAPER script action (no REAPER extensions required) that renders your processed audio and notifies RTVS3 automatically.
+  - **Automatic Non-Blocking Detection on Return**: Switching back to RTVS3 automatically detects newly rendered REAPER audio matching the open project and offers a one-click non-destructive swap (keeping your transcript, timestamps, speaker labels, and stories intact) with duration-drift protection and project identity verification so stale or other-project renders are never misapplied.
+  - **Automatic REAPER Action Registration & Non-Overwriting Shortcuts**: Installing the REAPER Companion Scripts now backs up your REAPER keymap, registers the scripts in REAPER's Action List, and assigns intuitive `Alt+Shift+<Letter>` shortcuts (`Alt+Shift+R`, `D`, `V`, `B`, `U`, `L`) strictly without overwriting any REAPER factory defaults or custom user bindings—leaving conflicts unassigned and summarizing them clearly.
+  - **Updated Bilingual User Guides**: Updated the English and Spanish REAPER & DAW Integration guides (and embedded offline guides) covering processed audio round-trip workflows, non-destructive audio replacement, and safe shortcut setup.
+
+## v3.12.107-beta
+- **Added — Non-Destructive Replace Audio File & Revert to Original Audio (Standard View)**:
+  - Added **Tools → Replace Audio File (Keep Transcript & Stories)...** and **Tools → Revert to Original Audio** so you can swap a project's audio with a processed render (e.g., from REAPER, Audition, iZotope RX, or Audacity) while keeping all transcript words, speaker labels, comments, stories, and metadata intact.
+  - Preserves a link to your original media file inside the `.rtvs` project for one-click revert, releases active media player handles cleanly before swapping, and regenerates the waveform automatically.
+  - **Video-Source Protection**: When replacing audio on a video project (`.mp4`, `.mov`, `.mkv`, etc.), RTVS3 automatically muxes your processed audio with the original video stream (lossless video stream copy) into a new sibling video file so video preview, thumbnails, frame grabs, and YouTube/WordPress exports continue working seamlessly.
+  - **Duration & Readability Safeguards**: Validates candidate files before swapping—applying seamlessly within `0.15 s` tolerance, warning on minor `0.15–2.0 s` reverb/limiter tails, and flagging large `> 2.0 s` timing drifts before modifying the project—with full English and Spanish menu localization.
+
 ## v3.12.106-beta
 - **Improved — Left-Aligned Status-Bar Word Count Readout**: Moved the clickable live word count readout to the left side of the bottom status bar (directly beneath the transcript in Standard View and script in Story Builder), with status messages displayed cleanly to its right so the readout stays visible at all times.
 

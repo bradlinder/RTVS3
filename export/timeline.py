@@ -424,6 +424,9 @@ def generate_reaper_project(
     reaper_track_layout: str = "single",
     reaper_include_regions: bool = True,
     reaper_apply_story_colors: bool = True,
+    render_target_dir: Optional[str] = None,
+    render_pattern: Optional[str] = None,
+    render_format: str = "wav24",
 ) -> str:
     """Generate a clean, warning-free Cockos REAPER project file (.rpp) with scope-aware tracks, fades, and regions."""
     norm_scope = str(scope or "all_stories").lower().strip()
@@ -476,6 +479,17 @@ def generate_reaper_project(
         '  TIMEMODE 0 0 -1 30 0',
         f'  <NOTES\n    |{clean_proj_title} - Exported from Radio & TV Story Segmenter\n  >',
     ]
+    if render_target_dir and render_pattern:
+        from export.rpp_writer import build_rpp_render_target_lines
+        lines.extend(
+            build_rpp_render_target_lines(
+                render_dir=render_target_dir,
+                render_pattern=render_pattern,
+                render_end_sec=max(0.05, float(total_duration or 0.0)),
+                render_format=render_format,
+                sample_rate=sample_rate,
+            )
+        )
 
     track_extra_kwargs = {
         "main_win": main_win,

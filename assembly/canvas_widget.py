@@ -325,8 +325,14 @@ class StoryBuilderWorkspace(QWidget):
             "Non-destructive dialogue-only round-trip sync with REAPER (preserves music beds, SFX, FX chains, and envelopes)"
         )
         reaper_sync_menu = QMenu(self)
-        reaper_sync_menu.addAction("Push Dialogue Update to REAPER", self.push_dialogue_to_reaper)
-        reaper_sync_menu.addAction("Pull Editorial Cut from REAPER", self.pull_editorial_from_reaper)
+        self.reaper_push_action = reaper_sync_menu.addAction(
+            "Push Dialogue Update to REAPER (Alt+Shift+U)",
+            lambda _chk=False: self.push_dialogue_to_reaper(),
+        )
+        self.reaper_pull_action = reaper_sync_menu.addAction(
+            "Pull Editorial Cut from REAPER (Alt+Shift+B)",
+            lambda _chk=False: self.pull_editorial_from_reaper(),
+        )
         reaper_sync_menu.addSeparator()
         self.reaper_live_sync_action = reaper_sync_menu.addAction("Live Playhead Sync (REAPER Companion)")
         self.reaper_live_sync_action.setCheckable(True)
@@ -873,6 +879,14 @@ class StoryBuilderWorkspace(QWidget):
         self._sc_replace_with_silence.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_replace_with_silence.activated.connect(self.replace_selected_with_silence)
 
+        self._sc_reaper_push = QShortcut(QKeySequence("Alt+Shift+U"), self)
+        self._sc_reaper_push.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_reaper_push.activated.connect(self.push_dialogue_to_reaper)
+
+        self._sc_reaper_pull = QShortcut(QKeySequence("Alt+Shift+B"), self)
+        self._sc_reaper_pull.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._sc_reaper_pull.activated.connect(self.pull_editorial_from_reaper)
+
         self._sc_correct_words = QShortcut(QKeySequence("Alt+W"), self.script_editor)
         self._sc_correct_words.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self._sc_correct_words.activated.connect(lambda: self.script_editor.correct_selected_words())
@@ -974,6 +988,8 @@ class StoryBuilderWorkspace(QWidget):
             ("sb_cut_clip", self._sc_cut_clip),
             ("sb_move_clip_earlier", self._sc_move_clip_earlier),
             ("sb_move_clip_later", self._sc_move_clip_later),
+            ("sb_reaper_push_dialogue", self._sc_reaper_push),
+            ("sb_reaper_pull_editorial", self._sc_reaper_pull),
         ]
         for action_id, sc_obj in bindings:
             seq_str = str(mgr.get_current_shortcut(action_id) or "").strip()
@@ -987,6 +1003,14 @@ class StoryBuilderWorkspace(QWidget):
         self.preview_play_btn.setToolTip(
             f"Play or pause stitched audio preview{self._shortcut_suffix('sb_play_pause', 'Ctrl+Space')}"
         )
+        if hasattr(self, "reaper_push_action"):
+            self.reaper_push_action.setText(
+                f"Push Dialogue Update to REAPER{self._shortcut_suffix('sb_reaper_push_dialogue', 'Alt+Shift+U')}"
+            )
+        if hasattr(self, "reaper_pull_action"):
+            self.reaper_pull_action.setText(
+                f"Pull Editorial Cut from REAPER{self._shortcut_suffix('sb_reaper_pull_editorial', 'Alt+Shift+B')}"
+            )
         self.audition_edit_btn.setToolTip(
             f"Play ~1.75s before and after the current edit or playhead"
             f"{self._shortcut_suffix('sb_play_around_edit', 'Shift+Space')}"
@@ -2033,17 +2057,32 @@ class StoryBuilderWorkspace(QWidget):
             )
             return
 
-        result = reconcile_reaper_editorial_pull(
-            self._project,
-            pull_payload,
-            base_dir=self._project_base_dir,
-        )
-        changed = self.commit_clips_edit(
-            result.clips,
-            "Pull editorial cut from REAPER",
-            reload_editor=True,
-            immediate_render=True,
-        )
+        from PySide6.QtWidgets import QApplication as _QApp
+        _used_wait = not os.environ.get("RTVS_TEST_MODE")
+        if _used_wait:
+            try:
+                _QApp.setOverrideCursor(Qt.CursorShape.WaitCursor)
+                _QApp.processEvents()
+            except Exception:
+                _used_wait = False
+        try:
+            result = reconcile_reaper_editorial_pull(
+                self._project,
+                pull_payload,
+                base_dir=self._project_base_dir,
+            )
+            changed = self.commit_clips_edit(
+                result.clips,
+                "Pull editorial cut from REAPER",
+                reload_editor=True,
+                immediate_render=False,
+            )
+        finally:
+            if _used_wait:
+                try:
+                    _QApp.restoreOverrideCursor()
+                except Exception:
+                    pass
 
         lines = [result.summary]
         if not changed:

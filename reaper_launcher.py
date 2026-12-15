@@ -496,6 +496,17 @@ def export_companion_rpp_for_window(
             )
         except Exception as exc:
             return False, f"Failed to generate REAPER project: {exc}", None
+        # Best-effort transcript index sync so the REAPER Transcript Dock populates immediately
+        try:
+            from reaper_bridge import write_reaper_transcript_index_for_assembly
+
+            write_reaper_transcript_index_for_assembly(
+                project,
+                project_file=getattr(main_win, "project_file", None),
+                include_notes=bool(prefs["include_notes"]),
+            )
+        except Exception:
+            pass
         return True, f"Exported REAPER companion project: {written_path.name}", written_path
 
     # Standard View
@@ -558,6 +569,16 @@ def export_companion_rpp_for_window(
         rpp_scope = "all_stories"
         eff_unselected = "exclude"
 
+    from export.rpp_writer import resolve_reaper_render_target
+    render_dir, render_pattern = resolve_reaper_render_target(
+        getattr(main_win, "project_file", None),
+        audio_file,
+    )
+    try:
+        render_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+
     marker_style = prefs["marker_style"]
     rpp_content = generate_reaper_project(
         stories=rpp_stories,
@@ -578,6 +599,9 @@ def export_companion_rpp_for_window(
         reaper_track_layout=str(prefs.get("track_layout", "single") or "single"),
         reaper_include_regions=bool(prefs.get("include_regions", True)),
         reaper_apply_story_colors=bool(prefs.get("apply_story_colors", True)),
+        render_target_dir=str(render_dir),
+        render_pattern=render_pattern,
+        render_format=str(prefs.get("render_format", "wav24") or "wav24"),
     )
 
     rpp_path = Path(output_path) if output_path is not None else resolve_companion_rpp_path(

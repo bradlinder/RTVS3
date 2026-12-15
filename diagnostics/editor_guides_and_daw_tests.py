@@ -633,6 +633,8 @@ class DiagnosticEditorGuidesAndDawTestsMixin:
                     "rtvs_reaper_live_playhead.lua",
                 ):
                     assert "RTVS_CLIP_ID" in content, f"{lua_name} missing RTVS_CLIP_ID tag handling"
+                elif lua_name == "rtvs_reaper_return_audio.lua":
+                    assert "reaper_processed_audio.json" in content, f"{lua_name} missing processed audio IPC handoff"
                 else:
                     assert "sync_trimmed_or_split_items" in content, f"{lua_name} missing live trim/split sync handler"
                 if lua_name == "rtvs_reaper_companion.lua":

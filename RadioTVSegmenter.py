@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.12.106-beta
+"""Radio & TV Segmenter — v3.12.108-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -611,13 +611,16 @@ class MainWindow(
             self.statusBar().showMessage(f"Transcript Auto-Scroll: {'On' if self.transcript_auto_scroll else 'Off'}", 2000)
 
     def changeEvent(self, event):
-        """Handle window state changes (e.g. maximize, restore, minimize) safely."""
+        """Handle window state and activation changes safely."""
         super().changeEvent(event)
         if event.type() == QEvent.Type.WindowStateChange:
             if not self.isMinimized():
                 if hasattr(self, "timeline") and hasattr(self.timeline, "canvas"):
                     self.timeline.canvas.pixmap_dirty = True
                     self.timeline.canvas.update()
+        elif event.type() == QEvent.Type.ActivationChange and self.isActiveWindow():
+            if hasattr(self, "schedule_reaper_processed_audio_check"):
+                self.schedule_reaper_processed_audio_check()
 
     def dragEnterEvent(self, event):
         paths = extract_dropped_file_paths(event.mimeData())
