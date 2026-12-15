@@ -203,3 +203,8 @@ When implementing approved fixes, enforce these rules so fixes are complete rath
 2. **No Silent `except Exception: pass` on New Guards:** Never wrap newly added post-download, contract, or rollback verification logic in a silent `except Exception: pass` that can mask typos or signature mismatches.
 3. **Targeted Regression Test Per Fix:** Every P0/P1 fix must include a focused unit/offscreen test exercising the exact failing code path (not just compiling the file).
 4. **Promote Recurring Bug Classes to `scripts/static_wiring_audits.py`:** If a defect class can be caught deterministically via AST (missing imports, nonexistent Qt methods, shortcut ID mismatches, packaging parity, `getattr(main_win, ...)` contracts), add it to `check_static_reliability_invariants()` in `scripts/static_wiring_audits.py` so `scripts/dev_check.py` blocks regressions in <1s.
+5. **Post-Audit Closure Recommendation (Diff-Scoped Check, Not a Full Re-Audit):** Once all approved remediation waves from a full audit are complete, proactively recommend (and ask before running):
+   - A **diff-scoped regression review** inspecting *only* the files/hunks changed during remediation for secondary regressions (e.g., overly tight guards skipping saves/refreshes, altered return shapes, or changed signal/slot teardown ordering).
+   - Running the full automated gates (`python scripts/dev_check.py` and `python test_runner.py --quiet --all`) plus a brief live desktop smoke test of core workflows.
+   - Deferring any full cold-start second audit until after a major new subsystem lands or right before promoting a release to `verified-stable`.
+
