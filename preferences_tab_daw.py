@@ -39,6 +39,16 @@ def build_external_editors_tab(
     reaper_layout = QVBoxLayout(reaper_group)
     reaper_layout.setSpacing(10)
 
+    show_reaper_chk = QCheckBox("Show REAPER integration in menus and toolbars")
+    show_reaper_val = win.settings_store.value("show_reaper_integration", "true")
+    show_reaper_chk.setChecked(str(show_reaper_val).strip().lower() in ("1", "true", "yes"))
+    show_reaper_chk.setToolTip(
+        "Show or hide REAPER-specific commands (Send to REAPER, Tools -> REAPER Sync, and REAPER items "
+        "in Story Builder's DAW / NLE menu). Uncheck if you use another DAW or NLE."
+    )
+    reaper_layout.addWidget(show_reaper_chk)
+    live_widgets["show_reaper_integration_chk"] = show_reaper_chk
+
     reaper_auto_chk = QCheckBox("Automatically emit REAPER DAW clip cues when copying transcript text or stories")
     auto_cue_val = win.settings_store.value("reaper_auto_sidecar", "true")
     reaper_auto_chk.setChecked(str(auto_cue_val).strip().lower() in ("1", "true", "yes"))

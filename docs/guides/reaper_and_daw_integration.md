@@ -40,7 +40,7 @@ RTVS3 automatically detects standard REAPER installations on Windows, macOS, and
 
 ## 1b. Scoped Editorial Round-Trip Sync & Live Playhead Companion (Story Builder)
 
-In **Story Builder** (via the **`REAPER`** dropdown on the top header bar, or **`Tools > REAPER Sync`** in the main menu bar), you have non-destructive dialogue-only round-tripping:
+In **Story Builder** (via the **`DAW / NLE`** dropdown on the top header bar, or **`Tools > REAPER Sync`** in the main menu bar), you have both non-destructive REAPER dialogue round-tripping and quick timeline exports for **DaVinci Resolve / Final Cut Pro (`.fcpxml`)** and **Premiere Pro / Audition / Pro Tools (`.edl`)**:
 - **Push Dialogue Update to REAPER (`Alt+Shift+U`)** (run `rtvs_reaper_sync_dialogue.lua` / `Alt+Shift+U` in REAPER): Updates or appends only RTVS-managed dialogue items (`[RTVS_CLIP_ID:...]`) without disturbing music beds, SFX tracks, FX chains, sends, or envelopes.
 - **Pull Editorial Cut from REAPER (`Alt+Shift+B`)** (run `rtvs_reaper_pull_editorial.lua` / `Alt+Shift+B` in REAPER first): Imports dialogue trims, splits, reorders, deletions, and silence gaps back into Story Builder (undoable with `Ctrl+Z`), automatically re-syncing transcript text to source timestamps while preserving clip fades/mutes and flagging glued, time-stretched, pitch-shifted, or reversed items safely.
 - **Live Playhead Sync (`Alt+Shift+L`)**: Toggle **Live Playhead Sync** in Story Builder (or **Tools > REAPER Sync**) and press `Alt+Shift+L` in REAPER for fast, read-only cursor & word-click mirroring (REAPER displays a brief ON/OFF cursor tooltip and toolbar toggle state). Use **Pull Editorial Cut (`Alt+Shift+B`)** whenever you're ready to import a batch of REAPER edits cleanly into Story Builder.
@@ -149,6 +149,7 @@ Mayor Bradley: Transit funding announcement [00:10.0 - 01:10.0]
 
 Under **Settings > Preferences... > External Audio & Video Editors > REAPER DAW Companion Bridge**, you can independently control every metadata layer RTVS3 sends to REAPER:
 
+- **Show REAPER integration in menus and toolbars**: Controls whether REAPER-specific commands (**File > Send to REAPER**, **Tools > REAPER Sync**, and the REAPER items inside Story Builder's **DAW / NLE** menu) are visible. Uncheck if you use another DAW/NLE and prefer a cleaner menu while keeping `.fcpxml` and `.edl` exports available.
 - **Automatically emit REAPER DAW clip cues when copying transcript text or stories**: Master toggle for the REAPER sidecar bridge.
 - **Include verbatim transcript in REAPER Item Notes**: Populates REAPER **Item Notes** (`P_NOTES`) with speaker-attributed dialogue on paste and sync. Uncheck this if you prefer blank Item Notes.
 - **Apply speaker color coding to pasted DAW clips**: Applies the primary speaker's assigned RTVS3 color to media items, takes, and take markers. Uncheck to keep your default REAPER track and theme colors.

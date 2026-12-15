@@ -2075,6 +2075,9 @@ class DiagnosticAuditCoverageTestsMixin:
                 def statusBar(self):
                     return type("_SB", (), {"showMessage": lambda *_a: None})()
 
+                def schedule_project_save(self, *_a, **_k):
+                    return None
+
             _h107 = _FakeReplaceHost107()
             assert _h107.project_data()["original_audio_file"] is None
             # Large drift (>2s) must be blocked when non-interactive
@@ -2373,21 +2376,65 @@ class DiagnosticAuditCoverageTestsMixin:
                     )
                 )
                 _t111.start()
-                for _ in range(25):
+                for _ in range(40):
                     if _lst111._server is not None and not _got_close111:
-                        _lst111._server.waitForNewConnection(50)
+                        if _lst111._server.waitForNewConnection(50) or _lst111._server.hasPendingConnections():
+                            _lst111._handle_connection()
                     _loop111.processEvents()
                     if not _t111.is_alive() and _got_close111:
                         break
                     _tm111.sleep(0.02)
                 _t111.join(timeout=2.0)
-                _loop111.processEvents()
+                for _ in range(5):
+                    _loop111.processEvents()
+                    if _got_close111:
+                        break
+                    _tm111.sleep(0.01)
                 assert _res111 == [1], f"Expected [1], got {_res111}"
                 assert len(_got_close111) == 1, f"Expected close callback, got {_got_close111}"
                 assert not _stale111.exists(), "Stale window marker was not pruned"
             finally:
                 _lst111.cleanup()
             assert not (_reg111 / f"{_lst111.server_name}.json").exists()
+
+            # v3.12.112: Unrecorded narration estimated duration, WPM reactivity, & distinct styling (thread-safe)
+            from assembly.script_editor import (
+                format_narration_estimate as _fmt_nar112,
+                _narration_text_color as _nar_col112,
+                _plain_narration_format as _nar_fmt112,
+            )
+            from assembly.model import AssemblyClip as _AClip112, CLIP_TYPE_NARRATION as _CT_NAR112
+
+            assert _fmt_nar112(0.0) == "~0s"
+            assert _fmt_nar112(14.0) == "~14s"
+            assert _fmt_nar112(85.0) == "~1:25"
+            assert _nar_col112("dark").isValid() and _nar_col112("light").isValid() and _nar_col112("high_contrast").isValid()
+            assert _nar_fmt112("nar_1").foreground().color().isValid()
+            assert _i18n100.tr_ui("Narration reading pace (WPM):", "es") == "Ritmo de lectura de narración (PPM):"
+            _nar_clip112 = _AClip112(clip_type=_CT_NAR112, text=" ".join(["word"] * 30), speaker="Narration")
+            assert abs(_nar_clip112.duration(narration_wpm=150.0) - 12.0) < 1e-6
+            assert abs(_nar_clip112.duration(narration_wpm=120.0) - 15.0) < 1e-6
+            from assembly.clipboard import format_clips_for_clipboard as _fmt_cb112
+            _cb_plain112, _cb_html112 = _fmt_cb112([_nar_clip112], narration_wpm=150.0)
+            assert "Unrecorded" in _cb_plain112 and "~12s" in _cb_plain112 and "30 words" in _cb_plain112
+            assert "border-left:3px solid #16a34a" in _cb_html112 and "#f0fdf4" in _cb_html112 and "#14532d" in _cb_html112
+            from assembly.model import AssemblyProject as _AProj112
+            from assembly.exporter import export_assembly_script_docx as _exp_docx112
+            import zipfile as _zf112
+            _docx112 = _td109_p / "narration_test.docx"
+            _exp_docx112(_AProj112(title="Test", clips=[_nar_clip112], narration_wpm=150.0), _docx112)
+            assert _docx112.is_file()
+            with _zf112.ZipFile(_docx112, "r") as _z112:
+                _xml112 = _z112.read("word/document.xml").decode("utf-8", errors="ignore")
+            assert "NARRATION" in _xml112 and "UNRECORDED" in _xml112 and "~12s" in _xml112
+            assert "F0FDF4" in _xml112 and "16A34A" in _xml112
+            from assembly.exporter import export_assembly_script_pdf as _exp_pdf112
+            _pdf112 = _td109_p / "narration_test.pdf"
+            _exp_pdf112(_AProj112(title="Test", clips=[_nar_clip112], narration_wpm=150.0), _pdf112)
+            _pdf_raw112 = _pdf112.read_bytes().decode("latin1", errors="ignore")
+            assert "[NARRATION" in _pdf_raw112 and "UNRECORDED]" in _pdf_raw112 and "~12s" in _pdf_raw112 and "0.941 0.992 0.957 rg" in _pdf_raw112
+            assert _i18n100.tr_ui("Show REAPER integration in menus and toolbars", "es") == "Mostrar integración de REAPER en menús y barras de herramientas"
+            assert _i18n100.tr_ui("Export FCPXML (DaVinci Resolve / Final Cut)...", "es") == "Exportar FCPXML (DaVinci Resolve / Final Cut)..."
 
 
 

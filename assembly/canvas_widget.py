@@ -316,16 +316,17 @@ class StoryBuilderWorkspace(QWidget):
         )
         self.export_btn.setMenu(export_menu)
 
-        self.reaper_sync_btn = QPushButton("REAPER", self)
+        self.reaper_sync_btn = QPushButton("DAW / NLE", self)
         self.reaper_sync_btn.setToolTip(
-            "Send to REAPER or perform non-destructive dialogue-only round-trip sync (preserves music beds, SFX, FX chains, and envelopes)"
+            "Send to REAPER (with non-destructive dialogue round-trip sync) or export multi-track timelines for DaVinci Resolve, Final Cut Pro, Premiere Pro, Audition, and Pro Tools"
         )
         reaper_sync_menu = QMenu(self)
-        reaper_sync_menu.addAction(
+        self._reaper_menu_actions: List[Any] = []
+        act_send_rpr = reaper_sync_menu.addAction(
             "Send to REAPER (Ctrl+Shift+R)",
             lambda _chk=False: self.open_in_reaper(),
         )
-        reaper_sync_menu.addSeparator()
+        sep_rpr_1 = reaper_sync_menu.addSeparator()
         self.reaper_push_action = reaper_sync_menu.addAction(
             "Push Dialogue Update to REAPER (Alt+Shift+U)",
             lambda _chk=False: self.push_dialogue_to_reaper(),
@@ -334,16 +335,37 @@ class StoryBuilderWorkspace(QWidget):
             "Pull Editorial Cut from REAPER (Alt+Shift+B)",
             lambda _chk=False: self.pull_editorial_from_reaper(),
         )
-        reaper_sync_menu.addSeparator()
+        sep_rpr_2 = reaper_sync_menu.addSeparator()
         self.reaper_live_sync_action = reaper_sync_menu.addAction("Live Playhead Sync (REAPER Companion)")
         self.reaper_live_sync_action.setCheckable(True)
         self.reaper_live_sync_action.toggled.connect(self.toggle_reaper_live_sync)
-        reaper_sync_menu.addSeparator()
-        reaper_sync_menu.addAction(
+        sep_rpr_3 = reaper_sync_menu.addSeparator()
+        act_inst_rpr = reaper_sync_menu.addAction(
             "Install REAPER Lua Scripts...",
             lambda _chk=False: self.install_reaper_lua_scripts(),
         )
+        sep_rpr_4 = reaper_sync_menu.addSeparator()
+        self._reaper_menu_actions.extend([
+            act_send_rpr,
+            sep_rpr_1,
+            self.reaper_push_action,
+            self.reaper_pull_action,
+            sep_rpr_2,
+            self.reaper_live_sync_action,
+            sep_rpr_3,
+            act_inst_rpr,
+            sep_rpr_4,
+        ])
+        self.daw_fcpxml_action = reaper_sync_menu.addAction(
+            "Export FCPXML (DaVinci Resolve / Final Cut)...",
+            lambda _chk=False: self.open_export_dialog(initial_format="fcpxml"),
+        )
+        self.daw_edl_action = reaper_sync_menu.addAction(
+            "Export EDL (Premiere / Audition / Pro Tools)...",
+            lambda _chk=False: self.open_export_dialog(initial_format="edl"),
+        )
         self.reaper_sync_btn.setMenu(reaper_sync_menu)
+        self._apply_reaper_integration_visibility()
 
         header_row.addWidget(title_lbl)
         header_row.addWidget(self.title_input)
@@ -1157,6 +1179,7 @@ class StoryBuilderWorkspace(QWidget):
         self._sync_undo_buttons()
         self._refresh_source_list()
         self._update_runtime_and_missing_indicators()
+        self._on_active_clip_changed(self.script_editor.active_audio_info())
         self._sync_audio_polish_to_player()
         self._refresh_comments_panel()
         QTimer.singleShot(50, self.refresh_spellcheck)
@@ -1177,6 +1200,7 @@ class StoryBuilderWorkspace(QWidget):
     def set_project_base_dir(self, base_dir: Optional[Path]) -> None:
         self._project_base_dir = base_dir
         self._update_runtime_and_missing_indicators()
+        self._on_active_clip_changed(self.script_editor.active_audio_info())
 
     def cleanup(self) -> None:
         self._preview_timer.stop()
@@ -1340,6 +1364,7 @@ class StoryBuilderWorkspace(QWidget):
             self._project.narration_wpm = new_wpm
             self.script_editor.set_narration_wpm(new_wpm)
             self._update_runtime_and_missing_indicators()
+            self._on_active_clip_changed(self.script_editor.active_audio_info())
         else:
             self.script_editor.set_narration_wpm(self._project.narration_wpm)
 
@@ -1351,6 +1376,33 @@ class StoryBuilderWorkspace(QWidget):
             self.schedule_preview_render(delay_ms=0)
         if re_render:
             self.refresh_transcript_display()
+        self._apply_reaper_integration_visibility()
+
+    def _apply_reaper_integration_visibility(self) -> None:
+        """Show or hide REAPER-specific items inside the DAW / NLE menu based on Preferences."""
+        win = self.window()
+        store = getattr(win, "settings_store", None) if win is not None else None
+        if store is None:
+            try:
+                from PySide6.QtCore import QSettings
+
+                store = QSettings("RadioTVSegmenter", "Segmenter")
+            except Exception:
+                store = None
+        show_reaper = True
+        if store is not None:
+            try:
+                raw = store.value("show_reaper_integration", "true")
+                show_reaper = str(raw).strip().lower() in ("1", "true", "yes")
+            except Exception:
+                show_reaper = True
+        for act in getattr(self, "_reaper_menu_actions", []) or []:
+            try:
+                act.setVisible(bool(show_reaper))
+            except Exception:
+                pass
+        if not show_reaper and getattr(self, "_reaper_live_sync_enabled", False):
+            self.toggle_reaper_live_sync(False)
 
     def refresh_transcript_display(self) -> None:
         """Reload Story Builder script headers/margins when transcript display flags change."""
@@ -1436,6 +1488,7 @@ class StoryBuilderWorkspace(QWidget):
         )
         self._sync_undo_buttons()
         self._update_runtime_and_missing_indicators()
+        self._on_active_clip_changed(self.script_editor.active_audio_info())
         self._sync_source_file_names_visibility()
         self._refresh_comments_panel()
         self.project_modified.emit(description)
@@ -1467,6 +1520,7 @@ class StoryBuilderWorkspace(QWidget):
 
         self._sync_undo_buttons()
         self._update_runtime_and_missing_indicators()
+        self._on_active_clip_changed(self.script_editor.active_audio_info())
         self._sync_source_file_names_visibility()
         self._refresh_comments_panel()
         self.project_modified.emit("Undo/Redo story edit")
@@ -1539,7 +1593,18 @@ class StoryBuilderWorkspace(QWidget):
             self.ctx_open_source_btn.setEnabled(is_audio)
 
             if not is_audio:
-                self.ctx_status_label.setText("Narration / Script (Plain Text)")
+                wc = int(info.get("word_count") or 0)
+                est_dur = float(info.get("est_duration") or 0.0)
+                wpm_val = int(round(float(info.get("wpm") or getattr(self._project, "narration_wpm", 150) or 150)))
+                if wc > 0:
+                    from assembly.script_editor import format_narration_estimate
+
+                    word_lbl = "word" if wc == 1 else "words"
+                    self.ctx_status_label.setText(
+                        f"Unrecorded Narration · {format_narration_estimate(est_dur)} ({wc} {word_lbl} @ {wpm_val} WPM)"
+                    )
+                else:
+                    self.ctx_status_label.setText("Unrecorded Narration (Plain Text)")
                 self.ctx_speaker_input.clear()
                 self.ctx_pad_in_spin.setValue(0.0)
                 self.ctx_pad_out_spin.setValue(0.0)
@@ -1934,6 +1999,20 @@ class StoryBuilderWorkspace(QWidget):
     def _update_runtime_and_missing_indicators(self, *, check_media: bool = True) -> None:
         total_sec = self._project.total_duration()
         self.runtime_label.setText(f"Total Runtime: {format_broadcast_runtime(total_sec)}")
+        wpm = max(30.0, float(getattr(self._project, "narration_wpm", 150.0) or 150.0))
+        nar_sec = sum(
+            c.duration(narration_wpm=wpm)
+            for c in self._project.clips
+            if getattr(c, "is_narration_placeholder", False) and not getattr(c, "is_soft_cut", False)
+        )
+        if nar_sec > 0.0:
+            audio_sec = max(0.0, total_sec - nar_sec)
+            self.runtime_label.setToolTip(
+                f"Recorded audio: {format_broadcast_runtime(audio_sec)} | "
+                f"Unrecorded narration: ~{format_broadcast_runtime(nar_sec)} (@ {int(round(wpm))} WPM)"
+            )
+        else:
+            self.runtime_label.setToolTip("Total story runtime")
         if check_media:
             missing = self._project.find_missing_media(base_dir=self._project_base_dir)
             self.relink_btn.setEnabled(bool(missing))
@@ -1968,7 +2047,7 @@ class StoryBuilderWorkspace(QWidget):
         self.script_editor.setFocus()
         return card
 
-    def open_export_dialog(self) -> None:
+    def open_export_dialog(self, *, initial_format: Optional[str] = None) -> None:
         if not self._project.clips:
             QMessageBox.information(
                 self,
@@ -1976,7 +2055,12 @@ class StoryBuilderWorkspace(QWidget):
                 "Add at least one clip or narration block before exporting.",
             )
             return
-        dlg = StoryBuilderExportDialog(self._project, base_dir=self._project_base_dir, parent=self)
+        dlg = StoryBuilderExportDialog(
+            self._project,
+            base_dir=self._project_base_dir,
+            initial_format=initial_format,
+            parent=self,
+        )
         if dlg.exec() and getattr(dlg, "open_standard_project_path", None):
             self._open_flattened_standard_project(dlg.open_standard_project_path)
 
@@ -2162,12 +2246,12 @@ class StoryBuilderWorkspace(QWidget):
 
         if new_state:
             self._reaper_live_timer.start()
-            self.reaper_sync_btn.setText("REAPER (Live)")
+            self.reaper_sync_btn.setText("DAW / NLE (Live)")
             if win is not None and hasattr(win, "statusBar"):
                 win.statusBar().showMessage("REAPER Live Playhead Sync ON (read-only cursor & word mirroring).", 4000)
         else:
             self._reaper_live_timer.stop()
-            self.reaper_sync_btn.setText("REAPER")
+            self.reaper_sync_btn.setText("DAW / NLE")
             if win is not None and hasattr(win, "statusBar"):
                 win.statusBar().showMessage("REAPER Live Playhead Sync OFF.", 3000)
 

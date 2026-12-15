@@ -517,6 +517,7 @@ class PreferencesResetMixin:
             self.settings_store.setValue("reaper_marker_style", "speakers")
             self.settings_store.setValue("reaper_include_word_markers", "false")
             self.settings_store.setValue("daw_wav_clipboard", "false")
+            self.settings_store.setValue("show_reaper_integration", "true")
             self.settings_store.setValue("reaper_executable_path", "")
             self.settings_store.setValue("reaper_prompt_before_send", "true")
             self.settings_store.setValue("reaper_default_scope", "full")
@@ -526,6 +527,8 @@ class PreferencesResetMixin:
             self.settings_store.setValue("reaper_rpp_custom_dir", "")
             self.settings_store.setValue("reaper_include_regions", "true")
             self.settings_store.setValue("reaper_apply_story_colors", "true")
+            if "show_reaper_integration_chk" in lw and lw["show_reaper_integration_chk"]:
+                lw["show_reaper_integration_chk"].setChecked(True)
             if "reaper_auto_sidecar_chk" in lw and lw["reaper_auto_sidecar_chk"]:
                 lw["reaper_auto_sidecar_chk"].setChecked(True)
             if "reaper_include_notes_chk" in lw and lw["reaper_include_notes_chk"]:

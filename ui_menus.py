@@ -1298,6 +1298,7 @@ class UiMenusMixin:
 
         # Apply any saved user custom keyboard shortcut mappings
         self.apply_user_shortcuts()
+        self._sync_reaper_integration_visibility()
 
     def apply_user_shortcuts(self):
         """Rebind all menu actions and application shortcuts according to user preferences."""
@@ -1558,4 +1559,25 @@ class UiMenusMixin:
         from reaper_bridge import install_reaper_scripts_to_resource_path
 
         install_reaper_scripts_to_resource_path(parent_widget=self)
+
+    def _sync_reaper_integration_visibility(self) -> None:
+        """Show or hide REAPER-specific menu items based on the 'show_reaper_integration' preference."""
+        show_reaper = True
+        store = getattr(self, "settings_store", None)
+        if store is not None:
+            try:
+                raw = store.value("show_reaper_integration", "true")
+                show_reaper = str(raw).strip().lower() in ("1", "true", "yes")
+            except Exception:
+                show_reaper = True
+        if hasattr(self, "open_in_reaper_action") and self.open_in_reaper_action is not None:
+            self.open_in_reaper_action.setVisible(bool(show_reaper))
+        if hasattr(self, "reaper_sync_tools_menu") and self.reaper_sync_tools_menu is not None:
+            try:
+                self.reaper_sync_tools_menu.menuAction().setVisible(bool(show_reaper))
+            except Exception:
+                pass
+        ws = getattr(self, "story_builder_workspace", None)
+        if ws is not None and hasattr(ws, "_apply_reaper_integration_visibility"):
+            ws._apply_reaper_integration_visibility()
 

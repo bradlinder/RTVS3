@@ -268,13 +268,16 @@ def build_story_builder_tab(
     script_layout.setSpacing(8)
 
     wpm_row = QHBoxLayout()
-    wpm_lbl = QLabel("Default Narration speaking rate:")
+    wpm_lbl = QLabel("Narration reading pace (WPM):")
     wpm_spin = QSpinBox()
-    wpm_spin.setRange(80, 260)
+    wpm_spin.setRange(60, 300)
     wpm_spin.setSingleStep(5)
     wpm_spin.setSuffix(" WPM")
     wpm_spin.setValue(int(prefs["sb_default_wpm"]))
-    wpm_spin.setToolTip("Words-per-minute used to estimate broadcast duration of unrecorded Narration blocks.")
+    wpm_spin.setToolTip(
+        "Words-per-minute used to estimate broadcast duration of unrecorded Narration blocks "
+        "(typical radio/podcast pace: 130–170 WPM; default 150 WPM). Updates Story Builder estimates immediately."
+    )
     wpm_row.addWidget(wpm_lbl)
     wpm_row.addWidget(wpm_spin)
     wpm_row.addStretch(1)

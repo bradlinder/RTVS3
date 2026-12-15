@@ -117,9 +117,31 @@ def _fmt_ts(seconds: float, *, include_millis: bool = False) -> str:
     return format_time(seconds, include_millis=include_millis)
 
 
+def format_narration_estimate(seconds: float) -> str:
+    """Format an estimated narration duration as a compact human-readable badge (e.g. '~14s', '~1:25')."""
+    sec = max(0.0, float(seconds or 0.0))
+    if sec <= 0.0:
+        return "~0s"
+    total_int = max(1, int(round(sec)))
+    if total_int < 60:
+        return f"~{total_int}s"
+    mins, rem = divmod(total_int, 60)
+    return f"~{mins}:{rem:02d}"
+
+
+def _narration_text_color(theme_mode: str) -> QColor:
+    """Return a theme-aware, WCAG-readable foreground color for unrecorded narration text."""
+    if theme_mode == "light":
+        return QColor("#14532d")
+    if theme_mode == "high_contrast":
+        return QColor("#7ee787")
+    return QColor("#c7f5d9")
+
+
 def _plain_narration_format(clip_id: str = "") -> QTextCharFormat:
     fmt = QTextCharFormat()
     fmt.setProperty(PROP_IS_AUDIO, False)
+    fmt.setForeground(_narration_text_color(get_active_theme_mode("dark")))
     if clip_id:
         fmt.setProperty(PROP_CLIP_ID, str(clip_id))
     return fmt
@@ -351,6 +373,8 @@ class StoryScriptDocumentEdit(QTextEdit):
         self._preview_offset_map: Dict[str, tuple[float, float]] = {}
         self._clip_eff_start_map: Dict[str, float] = {}
         self._header_entries: Dict[int, Dict[str, Any]] = {}
+        self._narration_block_nums: set[int] = set()
+        self._block_to_nar_header: Dict[int, int] = {}
         self._hovered_speaker_block: Optional[int] = None
         self._speaker_color_assigner = SpeakerColorAssigner()
         self._playing_word_sel: Optional[QTextEdit.ExtraSelection] = None
@@ -1159,6 +1183,10 @@ class StoryScriptDocumentEdit(QTextEdit):
 
         nar_idx = 0
         last_speaker_key: Optional[tuple] = None
+        narration_blocks: set[int] = set()
+        block_to_nar_header: Dict[int, int] = {}
+        active_nar_header_blk: Optional[int] = None
+        wpm_rate = max(30.0, float(self._narration_wpm or DEFAULT_NARRATION_WPM))
         while block.isValid():
             blk_num = block.blockNumber()
             it = block.begin()
@@ -1199,6 +1227,7 @@ class StoryScriptDocumentEdit(QTextEdit):
             is_auto_para = bool(block.blockFormat().property(PROP_AUTO_PARA_BREAK))
 
             if first_audio_cid:
+                active_nar_header_blk = None
                 clip = audio_clip_map.get(first_audio_cid)
                 if clip is not None:
                     spk_label = clip.speaker or "Speaker"
@@ -1256,13 +1285,16 @@ class StoryScriptDocumentEdit(QTextEdit):
                         }
                         last_speaker_key = cur_key
             elif has_text and not first_audio_cid:
+                narration_blocks.add(blk_num)
                 nar_clip = next(narration_iter, None)
                 asm_start = narration_times[nar_idx] if nar_idx < len(narration_times) else 0.0
                 nar_idx += 1
                 spk_label = nar_clip.speaker if nar_clip and nar_clip.speaker else "Narration"
                 cur_key = (False, spk_label.strip().lower())
                 is_speaker_change = last_speaker_key is None or cur_key != last_speaker_key
-                if is_speaker_change:
+                blk_words = len(block.text().split())
+                blk_dur = (blk_words / (wpm_rate / 60.0)) if blk_words > 0 else 0.0
+                if is_speaker_change or active_nar_header_blk is None:
                     entries[blk_num] = {
                         "clip_id": nar_clip.id if nar_clip else "",
                         "clip_word_offset": 0.0,
@@ -1275,14 +1307,69 @@ class StoryScriptDocumentEdit(QTextEdit):
                         "speaker": spk_label,
                         "track_role": TRACK_ROLE_NARRATION,
                         "preview_start": None,
+                        "word_count": blk_words,
+                        "est_duration": blk_dur,
                     }
+                    active_nar_header_blk = blk_num
+                else:
+                    hdr_entry = entries.get(active_nar_header_blk)
+                    if hdr_entry is not None:
+                        hdr_entry["word_count"] = int(hdr_entry.get("word_count", 0)) + blk_words
+                        hdr_entry["est_duration"] = float(hdr_entry.get("est_duration", 0.0)) + blk_dur
+                block_to_nar_header[blk_num] = active_nar_header_blk
                 last_speaker_key = cur_key
             block = block.next()
 
         self._header_entries = entries
+        self._narration_block_nums = narration_blocks
+        self._block_to_nar_header = block_to_nar_header
         self.viewport().update()
+        # Keep Clip Inspector narration word count / estimated duration live while typing
+        try:
+            cur_blk = self.textCursor().blockNumber()
+            if cur_blk in block_to_nar_header:
+                self.active_clip_changed.emit(self.active_audio_info())
+        except Exception:
+            pass
 
     def paintEvent(self, event) -> None:
+        # Paint subtle tinted card + left accent bar behind unrecorded narration blocks BEFORE text renders
+        if self._narration_block_nums:
+            bg_painter = QPainter(self.viewport())
+            try:
+                bg_layout = self.document().documentLayout()
+                bg_scroll_y = self.verticalScrollBar().value()
+                bg_vp_w = self.viewport().width()
+                bg_vp_h = self.viewport().height()
+                bg_theme = get_active_theme_mode("dark")
+                if bg_theme == "light":
+                    nar_fill = QColor(22, 163, 74, 22)
+                    nar_bar = QColor("#16a34a")
+                elif bg_theme == "high_contrast":
+                    nar_fill = QColor(0, 90, 35, 90)
+                    nar_bar = QColor("#7ee787")
+                else:
+                    nar_fill = QColor(63, 185, 80, 24)
+                    nar_bar = QColor("#3fb950")
+                blk = self.document().begin()
+                while blk.isValid():
+                    bnum = blk.blockNumber()
+                    if bnum in self._narration_block_nums:
+                        brect = bg_layout.blockBoundingRect(blk)
+                        y_top = float(brect.top()) - float(bg_scroll_y)
+                        y_bot = float(brect.bottom()) - float(bg_scroll_y)
+                        if bnum in self._header_entries:
+                            y_top -= (_HEADER_TOP_MARGIN - 4.0)
+                        if y_bot >= -24.0 and y_top <= bg_vp_h + 24.0:
+                            card_x = max(4.0, float(brect.left()) - 10.0)
+                            card_w = max(24.0, float(bg_vp_w) - card_x - 8.0)
+                            card_h = max(14.0, (y_bot - y_top) + 4.0)
+                            bg_painter.fillRect(QRectF(card_x, y_top, card_w, card_h), nar_fill)
+                            bg_painter.fillRect(QRectF(card_x, y_top, 3.5, card_h), nar_bar)
+                    blk = blk.next()
+            finally:
+                bg_painter.end()
+
         super().paintEvent(event)
         if not self._header_entries and self._reorder_drop_preview is None:
             return
@@ -1356,7 +1443,12 @@ class StoryScriptDocumentEdit(QTextEdit):
                             else:
                                 accent = default_spk_color
                         else:
-                            accent = _ROLE_ACCENT_COLORS.get(entry["track_role"], QColor("#3fb950"))
+                            if theme_mode == "light":
+                                accent = QColor("#15803d")
+                            elif is_hc:
+                                accent = QColor("#7ee787")
+                            else:
+                                accent = _ROLE_ACCENT_COLORS.get(entry["track_role"], QColor("#3fb950"))
 
                         spk_font_use = QFont(spk_font)
                         if not entry["is_audio"]:
@@ -1368,12 +1460,23 @@ class StoryScriptDocumentEdit(QTextEdit):
                         spk_str = (
                             str(entry["speaker"])
                             if entry["is_audio"]
-                            else f"{entry['speaker']} (Script — unrecorded)"
+                            else f"{entry['speaker']} (Unrecorded)"
                         )
                         spk_w = painter.fontMetrics().horizontalAdvance(spk_str)
                         entry["speaker_rect"] = QRectF(x, y_text_top - _HEADER_TOP_MARGIN, spk_w, _HEADER_TOP_MARGIN)
                         painter.drawText(x, y_header_base, spk_str)
                         x += spk_w
+                        if not entry["is_audio"]:
+                            wc = int(entry.get("word_count", 0))
+                            est_dur = float(entry.get("est_duration", 0.0))
+                            est_str = (
+                                f"  ·  {format_narration_estimate(est_dur)} "
+                                f"({wc} {'word' if wc == 1 else 'words'} @ {int(round(self._narration_wpm))} WPM)"
+                            )
+                            painter.setFont(src_font)
+                            painter.setPen(time_color)
+                            painter.drawText(x, y_header_base, est_str)
+                            x += painter.fontMetrics().horizontalAdvance(est_str)
                     else:
                         entry.pop("speaker_rect", None)
 
@@ -2557,6 +2660,7 @@ class StoryScriptDocumentEdit(QTextEdit):
             copy_deleted_cuts_mode=self._copy_deleted_cuts_mode,
             copy_timestamp_mode=self._copy_timestamp_mode,
             preview_offset_map=self._preview_offset_map,
+            narration_wpm=self._narration_wpm,
         )
         if active_clips and (force_clip_mime or any(c.is_audio for c in active_clips)):
             clean_payload_clips: List[AssemblyClip] = []
@@ -2657,7 +2761,24 @@ class StoryScriptDocumentEdit(QTextEdit):
             meta["word_start"] = float(cf.property(PROP_WORD_START) or 0.0)
             meta["word_end"] = float(cf.property(PROP_WORD_END) or 0.0)
             return meta
-        return {"is_audio": False}
+        blk_num = cur.blockNumber()
+        hdr_blk = self._block_to_nar_header.get(blk_num)
+        hdr = self._header_entries.get(hdr_blk) if hdr_blk is not None else None
+        if hdr is not None and not hdr.get("is_audio", True):
+            return {
+                "is_audio": False,
+                "word_count": int(hdr.get("word_count", 0)),
+                "est_duration": float(hdr.get("est_duration", 0.0)),
+                "wpm": int(round(max(30.0, float(self._narration_wpm or DEFAULT_NARRATION_WPM)))),
+            }
+        blk_words = len(cur.block().text().split())
+        wpm_val = max(30.0, float(self._narration_wpm or DEFAULT_NARRATION_WPM))
+        return {
+            "is_audio": False,
+            "word_count": blk_words,
+            "est_duration": (blk_words / (wpm_val / 60.0)) if blk_words > 0 else 0.0,
+            "wpm": int(round(wpm_val)),
+        }
 
     def _on_cursor_position_changed(self) -> None:
         self.active_clip_changed.emit(self.active_audio_info())

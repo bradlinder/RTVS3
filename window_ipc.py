@@ -19,11 +19,12 @@ from typing import Any, Callable, Optional
 from core_utils import get_app_data_dir
 
 try:
-    from PySide6.QtCore import QCoreApplication, QObject, QTimer
+    from PySide6.QtCore import QCoreApplication, QObject, QThread, QTimer
     from PySide6.QtNetwork import QLocalServer, QLocalSocket
 except ImportError:  # pragma: no cover - headless fallback
     QCoreApplication = None  # type: ignore
     QObject = object  # type: ignore
+    QThread = None  # type: ignore
     QTimer = None  # type: ignore
     QLocalServer = None  # type: ignore
     QLocalSocket = None  # type: ignore
@@ -98,7 +99,13 @@ class WindowCloseListener(QObject):
                 except Exception:
                     pass
             if raw.startswith("CLOSE") and callable(self._on_close_requested):
-                if QTimer is not None and QCoreApplication is not None and QCoreApplication.instance() is not None:
+                app = QCoreApplication.instance() if QCoreApplication is not None else None
+                on_gui_thread = (
+                    app is not None
+                    and QThread is not None
+                    and QThread.currentThread() == app.thread()
+                )
+                if QTimer is not None and on_gui_thread:
                     QTimer.singleShot(0, self, self._on_close_requested)
                 else:
                     self._on_close_requested()

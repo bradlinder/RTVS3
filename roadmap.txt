@@ -39,11 +39,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.12.110-beta — Streamlined Story Builder Header Bar, REAPER Dock Word-Level Highlighting, Spacebar Transport & Diagnostics Hygiene (`assembly/canvas_widget.py`, `scripts/reaper/rtvs_reaper_dock.lua`, `reaper_bridge.py`, `test_runner.py`, `diagnostic_speaker_cleanup_tests.py`, `docs/guides/reaper_and_daw_integration.md`, `docs/guides/es/reaper_and_daw_integration.md`, `embedded_guides.py`, `ui_i18n.py`) [x] [COMPLETED in v3.12.110-beta]
-   [x] 1.1 Consolidated Story Builder header actions into **Export** and **REAPER** dropdown menus with auto-hidden **Relink Media...**, added real-time word-level highlighting, **Follow Playhead**, Spacebar Play/Pause, and `Jump` playback seeking in `rtvs_reaper_dock.lua`, updated EN/ES REAPER guides + `embedded_guides.py`, and marked `Menu Bar Layout and Shortcuts` `dev_only=True` with fixed `_DummyMenuWin.show_word_count` (Completed in v3.12.110-beta).
+1. Immediate Predecessor Release: v3.12.111-beta — Context-Aware `File → Close Window` (`Ctrl+Shift+W`) & `Exit (Close All Windows)` (`Ctrl+Q`) Cross-Window IPC (`window_ipc.py`, `ui_menus.py`, `shortcuts/schema.py`, `RadioTVSegmenter.py`, `project_export.py`, `ui_i18n.py`, `installer/build_tools/config.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.111-beta]
+   [x] 1.1 Added `window_ipc.py` (`WindowCloseListener`, `has_other_open_windows`, and `broadcast_graceful_close` using Qt `QLocalServer`/`QLocalSocket` with PID-liveness checks and automatic stale marker pruning), wired context-dependent **File → Close Window** (`Ctrl+Shift+W`) and **Exit (Close All Windows)** (`Ctrl+Q`), rebound **Regenerate Waveform** to `Ctrl+Alt+Shift+W`, and added EN/ES localization, packaging parity, and end-to-end IPC regression tests (Completed in v3.12.111-beta).
 
-2. Active Release: v3.12.111-beta — Context-Aware `File → Close Window` (`Ctrl+Shift+W`) & `Exit (Close All Windows)` (`Ctrl+Q`) Cross-Window IPC (`window_ipc.py`, `ui_menus.py`, `shortcuts/schema.py`, `RadioTVSegmenter.py`, `project_export.py`, `ui_i18n.py`, `installer/build_tools/config.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.111-beta]
-   [x] 2.1 Added `window_ipc.py` (`WindowCloseListener`, `has_other_open_windows`, and `broadcast_graceful_close` using Qt `QLocalServer`/`QLocalSocket` with PID-liveness checks and automatic stale marker pruning), wired context-dependent **File → Close Window** (`Ctrl+Shift+W`) and **Exit (Close All Windows)** (`Ctrl+Q`), rebound **Regenerate Waveform** to `Ctrl+Alt+Shift+W`, and added EN/ES localization, packaging parity, and end-to-end IPC regression tests (Completed in v3.12.111-beta).
+2. Active Release: v3.12.112-beta — Story Builder Unrecorded Narration Timing & Styling (Editor, Clipboard & DOCX), Adjustable WPM, Generic `DAW / NLE` Menu & Optional REAPER Toggle (`assembly/script_editor.py`, `assembly/canvas_widget.py`, `assembly/clipboard.py`, `assembly/exporter.py`, `preferences_tab_story_builder.py`, `preferences_tab_daw.py`, `preferences_dialog.py`, `preferences_reset.py`, `ui_menus.py`, `ui_i18n.py`, `docs/guides/`, `embedded_guides.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.112-beta]
+   [x] 2.1 Added inline estimated duration & word-count badges (`~14s (35 words @ 150 WPM)`), theme-aware tinted card + left accent bar + distinct text color for unrecorded narration blocks across the Story Builder editor, rich-text HTML/plain clipboard copy-paste (Google Docs / Word), and `.docx` broadcast script export (preserving Bold/Italic/Highlights for vocal emphasis), live Clip Inspector & Total Runtime tooltip breakdowns, refined `60–300 WPM` **Narration reading pace (WPM)** setting, renamed Story Builder's **REAPER** dropdown to **DAW / NLE** with direct FCPXML/EDL shortcuts, added **Show REAPER integration in menus and toolbars** preference toggle, updated EN/ES guides + `embedded_guides.py`, and added regression tests (Completed in v3.12.112-beta).
 
 3. Planned Performance & Async Milestone: Multi-Hour Audio RAM & Streaming Optimization (`background_workers.py`, `audio_normalization.py`, `batch_dialog.py`) [-] [IN-PROGRESS]
    - *(Earlier completed WordPress Async UI/Upload Refactor and `WaveformWorker` / Parakeet mmap / AHC pre-clustering deliverables are archived in `docs/ROADMAP_ARCHIVE.md`.)*
@@ -75,15 +75,15 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: STREAMLINED STORY BUILDER HEADER BAR, REAPER DOCK LIVE PLAYHEAD HIGHLIGHTING & DIAGNOSTICS HYGIENE:
-- Purpose: Consolidate Story Builder header actions into clean **Export** and **REAPER** dropdown menus with auto-hidden **Relink Media...**, add real-time word-level highlighting, **Follow Playhead**, Spacebar transport, and `Jump` playback seeking to `rtvs_reaper_dock.lua`, update EN/ES REAPER guides + `embedded_guides.py`, and keep developer-only diagnostic checks out of end-user runs.
-- Target Release: v3.12.110-beta (Completed)
-- Technical References: `assembly/canvas_widget.py`, `scripts/reaper/rtvs_reaper_dock.lua`, `reaper_bridge.py`, `test_runner.py`, `diagnostic_speaker_cleanup_tests.py`, `docs/guides/reaper_and_daw_integration.md`, `docs/guides/es/reaper_and_daw_integration.md`, `embedded_guides.py`, `ui_i18n.py`.
-
-2. ACTIVE RELEASE: CONTEXT-AWARE MULTI-WINDOW CLOSE & EXIT IPC:
+1. IMMEDIATE PREDECESSOR RELEASE: CONTEXT-AWARE MULTI-WINDOW CLOSE & EXIT IPC:
 - Purpose: Show only **Exit** (`Ctrl+Q`) when a single RTVS3 window is open, and dynamically reveal **Close Window** (`Ctrl+Shift+W`) above **Exit (Close All Windows)** (`Ctrl+Q`) when 2+ windows are open, broadcasting graceful `CLOSE` IPC commands so every window runs its normal `closeEvent()` (preserving unsaved-changes prompts and active-job guards); rebind **Regenerate Waveform** to `Ctrl+Alt+Shift+W`.
 - Target Release: v3.12.111-beta (Completed)
 - Technical References: `window_ipc.py`, `ui_menus.py`, `shortcuts/schema.py`, `RadioTVSegmenter.py`, `project_export.py`, `ui_i18n.py`, `installer/build_tools/config.py`, `diagnostics/audit_coverage_tests.py`.
+
+2. ACTIVE RELEASE: STORY BUILDER UNRECORDED NARRATION TIMING, VISUAL STYLING & ADJUSTABLE WPM:
+- Purpose: Make unrecorded narration stand out visually in Story Builder (theme-aware tinted card, left accent bar, and distinct readable text color while keeping Bold/Italic/Highlights free for vocal emphasis), display live estimated duration & word count inline on narration headers, Clip Inspector, and Total Runtime tooltip, and refine the adjustable `60–300 WPM` reading pace in **Preferences → Story Builder**.
+- Target Release: v3.12.112-beta (Completed)
+- Technical References: `assembly/script_editor.py`, `assembly/canvas_widget.py`, `preferences_tab_story_builder.py`, `ui_i18n.py`, `diagnostics/audit_coverage_tests.py`.
 
 3. PLANNED PERFORMANCE & ASYNC MILESTONE (MULTI-HOUR AUDIO STREAMING - REMAINING OPTIONAL TAIL):
 - Purpose: Eliminate remaining GUI-thread I/O stalls and bound RAM usage on 3–5+ hour broadcast recordings.

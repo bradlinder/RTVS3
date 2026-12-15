@@ -751,6 +751,12 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                 self.story_list.viewport().update()
 
             # Save DAW & REAPER Companion Integration
+            show_reaper_chk = live_widgets.get("show_reaper_integration_chk")
+            if show_reaper_chk:
+                self.settings_store.setValue(
+                    "show_reaper_integration",
+                    "true" if show_reaper_chk.isChecked() else "false",
+                )
             reaper_auto_sidecar_chk = live_widgets.get("reaper_auto_sidecar_chk")
             reaper_include_notes_chk = live_widgets.get("reaper_include_notes_chk")
             reaper_color_items_chk = live_widgets.get("reaper_color_items_chk")
@@ -903,6 +909,8 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                 if hasattr(self, "story_builder_workspace") and self.story_builder_workspace is not None:
                     if hasattr(self.story_builder_workspace, "apply_preferences"):
                         self.story_builder_workspace.apply_preferences()
+            if hasattr(self, "_sync_reaper_integration_visibility"):
+                self._sync_reaper_integration_visibility()
 
             # Save Detection
             det_mode_combo = live_widgets.get("det_mode_combo")

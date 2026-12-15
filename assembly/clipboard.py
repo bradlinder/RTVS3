@@ -600,6 +600,17 @@ def _render_formatted_clip_text_html(text: str, formatting: Optional[Sequence[Di
     return "".join(out)
 
 
+def _format_narration_est_short(seconds: float) -> str:
+    sec = max(0.0, float(seconds or 0.0))
+    if sec <= 0.0:
+        return "~0s"
+    total_int = max(1, int(round(sec)))
+    if total_int < 60:
+        return f"~{total_int}s"
+    mins, rem = divmod(total_int, 60)
+    return f"~{mins}:{rem:02d}"
+
+
 def format_clips_for_clipboard(
     clips: Sequence[AssemblyClip],
     *,
@@ -613,11 +624,13 @@ def format_clips_for_clipboard(
     copy_deleted_cuts_mode: str = "omit",
     copy_timestamp_mode: str = "follow_view",
     preview_offset_map: Optional[Dict[str, tuple[float, float]]] = None,
+    narration_wpm: float = 150.0,
 ) -> tuple[str, str]:
     """Format Story Builder clips as `(plain_text, rich_html)` matching Standard Mode clipboard rules.
 
     Produces clean light-mode HTML (`#000000` body text, `#545b66` muted timestamps, bold speaker
-    labels, inline bold/italic/underline/highlight/strikethrough) ready for Word and Google Docs.
+    labels, inline bold/italic/underline/highlight/strikethrough, and distinct green-tinted cards
+    for unrecorded narration blocks) ready for Word and Google Docs.
     """
     import html as _html
     from speaker_palette import SpeakerColorAssigner
@@ -625,6 +638,7 @@ def format_clips_for_clipboard(
     del_mode = str(copy_deleted_cuts_mode or "omit").strip().lower()
     include_soft_cuts = (del_mode == "strikethrough") or (del_mode == "follow_view" and bool(show_deleted_cuts))
     ts_mode = str(copy_timestamp_mode or "follow_view").strip().lower()
+    wpm_val = max(30.0, float(narration_wpm or 150.0))
     offsets = preview_offset_map or {}
     assigner = SpeakerColorAssigner() if colorize_speakers else None
 
@@ -635,11 +649,12 @@ def format_clips_for_clipboard(
     cur_html_parts: List[str] = []
     cur_header_plain = ""
     cur_header_html = ""
+    cur_is_narration = False
     last_speaker_key: Optional[tuple] = None
     running_asm_sec = 0.0
 
     def _flush_para() -> None:
-        nonlocal cur_plain_parts, cur_html_parts, cur_header_plain, cur_header_html
+        nonlocal cur_plain_parts, cur_html_parts, cur_header_plain, cur_header_html, cur_is_narration
         body_plain = " ".join(p for p in cur_plain_parts if p).strip()
         body_html = " ".join(p for p in cur_html_parts if p).strip()
         if body_plain or body_html:
@@ -647,20 +662,24 @@ def format_clips_for_clipboard(
                 plain_paras.append(f"{cur_header_plain}\n{body_plain}".strip())
             else:
                 plain_paras.append(body_plain)
-            if cur_header_html:
-                html_paras.append(
-                    f'<p style="margin:0 0 10px 0;color:#000000;font-family:\'Segoe UI\',Arial,sans-serif;font-size:11pt;">'
-                    f'{cur_header_html}<br>{body_html}</p>'
+            if cur_is_narration:
+                p_style = (
+                    "margin:0 0 10px 0;padding:6px 10px;border-left:3px solid #16a34a;"
+                    "background-color:#f0fdf4;color:#14532d;font-family:'Segoe UI',Arial,sans-serif;font-size:11pt;"
                 )
             else:
-                html_paras.append(
-                    f'<p style="margin:0 0 10px 0;color:#000000;font-family:\'Segoe UI\',Arial,sans-serif;font-size:11pt;">'
-                    f'{body_html}</p>'
+                p_style = (
+                    "margin:0 0 10px 0;color:#000000;font-family:'Segoe UI',Arial,sans-serif;font-size:11pt;"
                 )
+            if cur_header_html:
+                html_paras.append(f'<p style="{p_style}">{cur_header_html}<br>{body_html}</p>')
+            else:
+                html_paras.append(f'<p style="{p_style}">{body_html}</p>')
         cur_plain_parts = []
         cur_html_parts = []
         cur_header_plain = ""
         cur_header_html = ""
+        cur_is_narration = False
 
     for clip in (clips or []):
         is_cut = bool(getattr(clip, "is_soft_cut", False))
@@ -678,8 +697,8 @@ def format_clips_for_clipboard(
 
         asm_start = offsets[clip.id][0] if clip.id in offsets else running_asm_sec
         src_start = float(clip.effective_start) if clip.is_audio else 0.0
-        if not is_cut and clip.is_audio:
-            running_asm_sec += clip.duration()
+        if not is_cut:
+            running_asm_sec += clip.duration(narration_wpm=wpm_val)
 
         spk_label = str(clip.speaker or "").strip()
         cur_key = (bool(clip.is_audio), spk_label.lower())
@@ -687,34 +706,48 @@ def format_clips_for_clipboard(
 
         if not is_inline:
             _flush_para()
+            cur_is_narration = not bool(clip.is_audio)
             hdr_plain_bits: List[str] = []
             hdr_html_bits: List[str] = []
 
-            if show_timestamps and clip.is_audio:
-                if ts_mode == "both":
-                    ts_p = f"{_format_clipboard_ts(asm_start, include_millis=show_millis)} (src {_format_clipboard_ts(src_start, include_millis=show_millis)[1:-1]})"
-                elif ts_mode == "source" or (ts_mode == "follow_view" and show_source_times):
-                    ts_p = _format_clipboard_ts(src_start, include_millis=show_millis)
-                else:
-                    ts_p = _format_clipboard_ts(asm_start, include_millis=show_millis)
-                hdr_plain_bits.append(ts_p)
-                hdr_html_bits.append(f'<span style="color:#545b66;font-weight:bold;">{_html.escape(ts_p)}</span>')
-
-            if show_speakers and spk_label:
-                spk_color = (
-                    assigner.get_hex(spk_label, dark_mode=False, high_contrast=False)
-                    if assigner is not None
-                    else "#205493"
+            if cur_is_narration:
+                nar_spk = spk_label or "Narration"
+                wc = len(text.split())
+                est_str = _format_narration_est_short(clip.duration(narration_wpm=wpm_val))
+                word_lbl = "word" if wc == 1 else "words"
+                hdr_plain_bits.append(f"{nar_spk} (Unrecorded · {est_str}, {wc} {word_lbl}):")
+                hdr_html_bits.append(
+                    f'<span style="color:#15803d;font-weight:bold;font-style:italic;">'
+                    f'{_html.escape(nar_spk)} (Unrecorded)</span>'
+                    f' <span style="color:#545b66;font-size:9pt;">&middot; {_html.escape(est_str)} '
+                    f'({wc} {word_lbl} @ {int(round(wpm_val))} WPM)</span>'
                 )
-                hdr_plain_bits.append(f"{spk_label}:")
-                hdr_html_bits.append(f'<span style="color:{spk_color};font-weight:bold;">{_html.escape(spk_label)}</span>')
+            else:
+                if show_timestamps and clip.is_audio:
+                    if ts_mode == "both":
+                        ts_p = f"{_format_clipboard_ts(asm_start, include_millis=show_millis)} (src {_format_clipboard_ts(src_start, include_millis=show_millis)[1:-1]})"
+                    elif ts_mode == "source" or (ts_mode == "follow_view" and show_source_times):
+                        ts_p = _format_clipboard_ts(src_start, include_millis=show_millis)
+                    else:
+                        ts_p = _format_clipboard_ts(asm_start, include_millis=show_millis)
+                    hdr_plain_bits.append(ts_p)
+                    hdr_html_bits.append(f'<span style="color:#545b66;font-weight:bold;">{_html.escape(ts_p)}</span>')
 
-            if show_source_file_names and clip.is_audio:
-                raw_src = str(clip.source_audio_abs or clip.source_audio or "").strip()
-                if raw_src:
-                    src_name = Path(raw_src).name
-                    hdr_plain_bits.append(f"[{src_name}]")
-                    hdr_html_bits.append(f'<span style="color:#545b66;font-size:9pt;">&middot; {_html.escape(src_name)}</span>')
+                if show_speakers and spk_label:
+                    spk_color = (
+                        assigner.get_hex(spk_label, dark_mode=False, high_contrast=False)
+                        if assigner is not None
+                        else "#205493"
+                    )
+                    hdr_plain_bits.append(f"{spk_label}:")
+                    hdr_html_bits.append(f'<span style="color:{spk_color};font-weight:bold;">{_html.escape(spk_label)}</span>')
+
+                if show_source_file_names and clip.is_audio:
+                    raw_src = str(clip.source_audio_abs or clip.source_audio or "").strip()
+                    if raw_src:
+                        src_name = Path(raw_src).name
+                        hdr_plain_bits.append(f"[{src_name}]")
+                        hdr_html_bits.append(f'<span style="color:#545b66;font-size:9pt;">&middot; {_html.escape(src_name)}</span>')
 
             cur_header_plain = " ".join(hdr_plain_bits)
             cur_header_html = " ".join(hdr_html_bits)

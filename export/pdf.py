@@ -324,11 +324,17 @@ class TranscriptPdfWriter:
         *,
         comment: Optional[str] = None,
         font_size: float = 10.5,
+        text_rgb: Optional[Tuple[float, float, float]] = None,
+        narration_card: bool = False,
     ) -> None:
         """Render a paragraph with inline Bold, Italic, Bold-Italic, Underline, and Highlight spans."""
         line_height = 14.5
         if not runs:
             return
+
+        txt_r, txt_g, txt_b = text_rgb if (text_rgb and len(text_rgb) == 3) else (0.15, 0.15, 0.15)
+        x_left = self.margin + (10.0 if narration_card else 0.0)
+        wrap_width = max(120.0, self.content_width - (14.0 if narration_card else 0.0))
 
         # Tokenize styled runs into word-level fragments preserving whitespace and styles
         tokens: list[dict] = []
@@ -373,7 +379,7 @@ class TranscriptPdfWriter:
                 continue
             _, f_name = _font_tag_and_name(tok["bold"], tok["italic"])
             tw = self._string_width(tok["text"], f_name, font_size)
-            if lines[-1] and cur_w + tw > self.content_width:
+            if lines[-1] and cur_w + tw > wrap_width:
                 trimmed = dict(tok)
                 trimmed["text"] = trimmed["text"].lstrip(" ")
                 tw = self._string_width(trimmed["text"], f_name, font_size)
@@ -385,7 +391,15 @@ class TranscriptPdfWriter:
 
         for line_toks in lines:
             self.check_space(line_height)
-            x_cur = self.margin
+            if narration_card:
+                bg_cmd = (
+                    f"0.941 0.992 0.957 rg {self.margin:.2f} {self.y - 3.0:.2f} "
+                    f"{self.content_width:.2f} {line_height:.2f} re f\n"
+                    f"0.086 0.639 0.290 rg {self.margin:.2f} {self.y - 3.0:.2f} "
+                    f"2.50 {line_height:.2f} re f\n"
+                )
+                self.cur_stream.write(bg_cmd.encode("latin1", errors="replace"))
+            x_cur = x_left
             for tok in line_toks:
                 t_str = tok["text"]
                 f_tag, f_name = _font_tag_and_name(tok["bold"], tok["italic"])
@@ -396,10 +410,10 @@ class TranscriptPdfWriter:
                     hl_cmd = f"{r_c:.3f} {g_c:.3f} {b_c:.3f} rg {x_cur:.2f} {self.y - 2.5:.2f} {tw:.2f} {line_height - 1.5:.2f} re f\n"
                     self.cur_stream.write(hl_cmd.encode("latin1", errors="replace"))
                 t_esc = self._escape_pdf(t_str)
-                txt_cmd = f"BT {f_tag} {font_size} Tf 0.15 0.15 0.15 rg {x_cur:.2f} {self.y:.2f} Td ({t_esc}) Tj ET\n"
+                txt_cmd = f"BT {f_tag} {font_size} Tf {txt_r:.3f} {txt_g:.3f} {txt_b:.3f} rg {x_cur:.2f} {self.y:.2f} Td ({t_esc}) Tj ET\n"
                 self.cur_stream.write(txt_cmd.encode("latin1", errors="replace"))
                 if tok["underline"] and t_str.strip():
-                    ul_cmd = f"0.15 0.15 0.15 RG 0.6 w {x_cur:.2f} {self.y - 1.5:.2f} m {x_cur + tw:.2f} {self.y - 1.5:.2f} l S\n"
+                    ul_cmd = f"{txt_r:.3f} {txt_g:.3f} {txt_b:.3f} RG 0.6 w {x_cur:.2f} {self.y - 1.5:.2f} m {x_cur + tw:.2f} {self.y - 1.5:.2f} l S\n"
                     self.cur_stream.write(ul_cmd.encode("latin1", errors="replace"))
                 x_cur += tw
             self.y -= line_height

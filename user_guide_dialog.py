@@ -302,7 +302,7 @@ class UserGuideDialog(QDialog):
         header_bar.addWidget(self.reset_zoom_btn)
 
         self.browser_btn = QPushButton("Open in Web Browser")
-        self.browser_btn.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
+        self.browser_btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.browser_btn.clicked.connect(self._open_in_external_browser)
         header_bar.addWidget(self.browser_btn)
 
@@ -503,7 +503,8 @@ class UserGuideDialog(QDialog):
         self.zoom_in_btn.setToolTip("Aumentar tamaño de texto (Ctrl++)" if is_es else "Increase document text size (Ctrl++)")
         self.reset_zoom_btn.setText("Restablecer zoom" if is_es else "Reset Zoom")
         self.reset_zoom_btn.setToolTip("Restablecer tamaño de texto (Ctrl+0)" if is_es else "Reset text size to default (Ctrl+0)")
-        self.browser_btn.setText("Abrir en navegador web" if is_es else "Open in Web Browser")
+        self.browser_btn.setText("Abrir en navegador" if is_es else "Open in Web Browser")
+        self.browser_btn.updateGeometry()
         self.browser_btn.setToolTip(
             "Abrir esta guía con imágenes en tu navegador web predeterminado"
             if is_es

@@ -1,5 +1,16 @@
 # Changelog
 
+## v3.12.112-beta
+- **Added — Unrecorded Narration Timing & Visual Styling (Story Builder)**:
+  - **Live Estimated Duration & Word Count**: Every unrecorded narration section in Story Builder now displays its estimated spoken length and word count inline on the header (e.g., `Narration (Unrecorded) · ~14s (35 words @ 150 WPM)`), updates live in the Clip Inspector bar while typing, and shows a recorded-audio vs. estimated-narration breakdown in the **Total Runtime** tooltip.
+  - **Distinct Visual Styling (Editor, Copy/Paste, `.docx` & `.pdf` Export)**: Unrecorded narration blocks are styled with a subtle tinted card, a solid left accent bar, and a readable green text color across Story Builder (Dark, Light, and High-Contrast themes), rich-text clipboard copy/paste into Google Docs or Microsoft Word, and `.docx` / `.pdf` broadcast script exports (including `[NARRATION — UNRECORDED]` headers with estimated duration and word count) — while leaving **Bold**, **Italic**, and **Highlights** free for vocal emphasis cues.
+  - **Fixed — Spanish User Guide Header Button Width**: Fixed minor text clipping on the *Abrir en navegador web* button in the Spanish User Guide dialog.
+  - **Adjustable Reading Pace in Preferences**: Refined **Narration reading pace (WPM)** under **Preferences → Story Builder** (60–300 WPM, default 150 WPM) so changing your reading pace immediately recalculates all narration estimates and total story runtime.
+- **Improved — Generic `DAW / NLE` Menu & Optional REAPER Integration**:
+  - Renamed Story Builder's header dropdown from **REAPER** to **DAW / NLE**, adding direct **Export FCPXML (DaVinci Resolve / Final Cut)...** and **Export EDL (Premiere / Audition / Pro Tools)...** shortcuts alongside the REAPER round-trip actions.
+  - Added **Show REAPER integration in menus and toolbars** under **Preferences → External Audio & Video Editors** (enabled by default) so non-REAPER users can cleanly hide REAPER-specific commands across Standard View and Story Builder while keeping `.fcpxml` and `.edl` timeline exports accessible.
+  - Updated the English and Spanish **Story Builder** and **REAPER & DAW Integration** User Guides (including offline embedded guides).
+
 ## v3.12.111-beta
 - **Added — Context-Aware Multi-Window Exit (`Close Window` & `Exit (Close All Windows)`)**:
   - When a single RTVS3 window is open, the **File** menu stays clean with **Exit** (`Ctrl+Q`).

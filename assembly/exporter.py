@@ -654,8 +654,29 @@ def export_assembly_script_docx(
     import io
     from docx import Document
     from docx.enum.text import WD_COLOR_INDEX
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Inches, RGBColor
     from export.docx import inject_native_comments_to_docx
     from .script_formatting import HIGHLIGHT_PALETTE, normalize_clip_comments, split_text_into_styled_runs
+
+    def _style_narration_paragraph(p: Any) -> None:
+        """Apply light-green shading and a solid green left accent border to an unrecorded narration paragraph."""
+        p_pr = p._p.get_or_add_pPr()
+        shd = OxmlElement("w:shd")
+        shd.set(qn("w:val"), "clear")
+        shd.set(qn("w:color"), "auto")
+        shd.set(qn("w:fill"), "F0FDF4")
+        p_pr.append(shd)
+        pbdr = OxmlElement("w:pBdr")
+        left = OxmlElement("w:left")
+        left.set(qn("w:val"), "single")
+        left.set(qn("w:sz"), "18")
+        left.set(qn("w:space"), "8")
+        left.set(qn("w:color"), "16A34A")
+        pbdr.append(left)
+        p_pr.append(pbdr)
+        p.paragraph_format.left_indent = Inches(0.12)
 
     out_path = Path(output_path).expanduser().resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -666,28 +687,51 @@ def export_assembly_script_docx(
     doc.add_paragraph(f"Total Broadcast Runtime: {_format_runtime_hms(project.total_duration())}")
     para_idx = 2  # 0=heading, 1=runtime subtitle
     comments_map: Dict[int, List[Dict[str, Any]]] = {}
+    wpm_val = max(30.0, float(getattr(project, "narration_wpm", 150.0) or 150.0))
 
     idx = 0
     for clip in project.clips:
         if clip.is_silence or bool(getattr(clip, "is_soft_cut", False)) or bool(getattr(clip, "is_muted", False)):
             continue
         idx += 1
-        dur = _format_runtime_hms(clip.duration(narration_wpm=project.narration_wpm))
+        is_nar = bool(clip.is_narration_placeholder)
+        dur_sec = clip.duration(narration_wpm=wpm_val)
+        dur = _format_runtime_hms(dur_sec)
+        body_text = clip.text.strip() or "(empty)"
         p_head = doc.add_paragraph()
-        run_head = p_head.add_run(
-            f"{idx}. [{clip.track_role.upper()}] {clip.speaker or ('HOST' if clip.is_narration_placeholder else 'SPEAKER')} ({dur})"
-        )
-        run_head.bold = True
+        if is_nar:
+            wc = len(clip.text.split())
+            word_lbl = "word" if wc == 1 else "words"
+            est_int = max(1, int(round(dur_sec))) if dur_sec > 0 else 0
+            est_disp = f"~{est_int}s" if est_int < 60 else f"~{est_int // 60}:{est_int % 60:02d}"
+            run_head = p_head.add_run(
+                f"{idx}. [NARRATION — UNRECORDED] {clip.speaker or 'Host'} "
+                f"({est_disp} · {wc} {word_lbl} @ {int(round(wpm_val))} WPM)"
+            )
+            run_head.bold = True
+            run_head.italic = True
+            run_head.font.color.rgb = RGBColor(0x15, 0x80, 0x3D)
+            _style_narration_paragraph(p_head)
+        else:
+            run_head = p_head.add_run(
+                f"{idx}. [{clip.track_role.upper()}] {clip.speaker or 'SPEAKER'} ({dur})"
+            )
+            run_head.bold = True
         para_idx += 1
 
         p_body = doc.add_paragraph()
-        body_text = clip.text.strip() or "(empty)"
+        if is_nar:
+            _style_narration_paragraph(p_body)
         styled_runs = split_text_into_styled_runs(body_text, getattr(clip, "formatting", []) or [])
         if not styled_runs:
-            p_body.add_run(body_text)
+            r = p_body.add_run(body_text)
+            if is_nar:
+                r.font.color.rgb = RGBColor(0x14, 0x53, 0x2D)
         else:
             for sr in styled_runs:
                 r = p_body.add_run(sr["text"])
+                if is_nar:
+                    r.font.color.rgb = RGBColor(0x14, 0x53, 0x2D)
                 if sr["bold"]:
                     r.bold = True
                 if sr["italic"]:
@@ -737,35 +781,60 @@ def export_assembly_script_pdf(
     title = project.title or f"Untitled {STORY_BUILDER_NAME}"
     writer = TranscriptPdfWriter()
     writer.add_header(title, f"Total Broadcast Runtime: {_format_runtime_hms(project.total_duration())}")
+    wpm_val = max(30.0, float(getattr(project, "narration_wpm", 150.0) or 150.0))
     idx = 0
     for clip in project.clips:
         if clip.is_silence or bool(getattr(clip, "is_soft_cut", False)) or bool(getattr(clip, "is_muted", False)):
             continue
         idx += 1
-        dur = _format_runtime_hms(clip.duration(narration_wpm=project.narration_wpm))
-        label = (
-            f"{idx}. [{clip.track_role.upper()}] {clip.speaker or ('HOST' if clip.is_narration_placeholder else 'SPEAKER')} ({dur})"
-        )
-        writer.add_paragraph(label)
+        is_nar = bool(clip.is_narration_placeholder)
+        dur_sec = clip.duration(narration_wpm=wpm_val)
+        dur = _format_runtime_hms(dur_sec)
         body_text = clip.text.strip() or "(empty)"
+        if is_nar:
+            wc = len(clip.text.split())
+            word_lbl = "word" if wc == 1 else "words"
+            est_int = max(1, int(round(dur_sec))) if dur_sec > 0 else 0
+            est_disp = f"~{est_int}s" if est_int < 60 else f"~{est_int // 60}:{est_int % 60:02d}"
+            label = (
+                f"{idx}. [NARRATION - UNRECORDED] {clip.speaker or 'Host'} "
+                f"({est_disp} · {wc} {word_lbl} @ {int(round(wpm_val))} WPM)"
+            )
+            writer.add_styled_paragraph(
+                [{"text": label, "bold": True, "italic": True}],
+                font_size=10.0,
+                text_rgb=(0.082, 0.502, 0.239),
+                narration_card=True,
+            )
+        else:
+            label = f"{idx}. [{clip.track_role.upper()}] {clip.speaker or 'SPEAKER'} ({dur})"
+            writer.add_paragraph(label)
         styled_runs = split_text_into_styled_runs(body_text, getattr(clip, "formatting", []) or [])
-        pdf_runs = [
-            {
-                "text": sr["text"],
-                "bold": sr["bold"],
-                "italic": sr["italic"],
-                "underline": sr["underline"],
-                "highlight_rgb": HIGHLIGHT_PALETTE[sr["highlight"]]["pdf_rgb"]
-                if sr.get("highlight") in HIGHLIGHT_PALETTE
-                else None,
-            }
-            for sr in styled_runs
-        ]
+        if not styled_runs:
+            pdf_runs = [{"text": body_text, "bold": False, "italic": False, "underline": False, "highlight_rgb": None}]
+        else:
+            pdf_runs = [
+                {
+                    "text": sr["text"],
+                    "bold": sr["bold"],
+                    "italic": sr["italic"],
+                    "underline": sr["underline"],
+                    "highlight_rgb": HIGHLIGHT_PALETTE[sr["highlight"]]["pdf_rgb"]
+                    if sr.get("highlight") in HIGHLIGHT_PALETTE
+                    else None,
+                }
+                for sr in styled_runs
+            ]
         clip_cmts = normalize_clip_comments(getattr(clip, "comments", []) or [])
         cmt_str = " | ".join(
             f"\"{c['selected_text']}\": {c['text']}" if c.get("selected_text") else c["text"]
             for c in clip_cmts
         ) or None
-        writer.add_styled_paragraph(pdf_runs, comment=cmt_str)
+        writer.add_styled_paragraph(
+            pdf_runs,
+            comment=cmt_str,
+            text_rgb=(0.078, 0.325, 0.176) if is_nar else None,
+            narration_card=is_nar,
+        )
     out_path.write_bytes(writer.get_pdf_bytes())
     return out_path

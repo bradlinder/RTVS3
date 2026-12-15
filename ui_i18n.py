@@ -61,6 +61,13 @@ EN_TO_ES: Dict[str, str] = {
     "Close &Window": "Cerrar &ventana",
     "Close Window": "Cerrar ventana",
     "Close All &Windows": "Cerrar todas las &ventanas",
+    "Narration reading pace (WPM):": "Ritmo de lectura de narración (PPM):",
+    "Unrecorded Narration (Plain Text)": "Narración sin grabar (texto plano)",
+    "DAW / NLE": "DAW / NLE",
+    "DAW / NLE (Live)": "DAW / NLE (En vivo)",
+    "Show REAPER integration in menus and toolbars": "Mostrar integración de REAPER en menús y barras de herramientas",
+    "Export FCPXML (DaVinci Resolve / Final Cut)...": "Exportar FCPXML (DaVinci Resolve / Final Cut)...",
+    "Export EDL (Premiere / Audition / Pro Tools)...": "Exportar EDL (Premiere / Audition / Pro Tools)...",
 
     # --- Edit Menu Actions ---
     "&Undo": "&Deshacer",

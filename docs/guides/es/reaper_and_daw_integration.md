@@ -40,7 +40,7 @@ RTVS3 detecta automáticamente las instalaciones estándar de REAPER en Windows,
 
 ## 1b. Sincronización editorial bidireccional y cabezal en vivo (Constructor de notas)
 
-En el **Constructor de notas** (mediante el menú desplegable **`REAPER`** en la barra superior o **`Herramientas > Sincronización REAPER`** en la barra de menús), dispones de sincronización bidireccional solo de diálogo sin alterar la mezcla:
+En el **Constructor de notas** (mediante el menú desplegable **`DAW / NLE`** en la barra superior o **`Herramientas > Sincronización REAPER`** en la barra de menús), dispones tanto de sincronización bidireccional solo de diálogo con REAPER como de accesos directos para exportar líneas de tiempo **FCPXML (DaVinci Resolve / Final Cut Pro)** y **EDL (Premiere Pro / Audition / Pro Tools)**:
 - **Enviar actualización de diálogo a REAPER (`Alt+Shift+U`)** (ejecuta `rtvs_reaper_sync_dialogue.lua` / `Alt+Shift+U` en REAPER): Actualiza o añade únicamente ítems de diálogo gestionados por RTVS (`[RTVS_CLIP_ID:...]`) sin alterar camas musicales, efectos, cadenas FX, envíos ni envolventes.
 - **Importar corte editorial desde REAPER (`Alt+Shift+B`)** (ejecuta primero `rtvs_reaper_pull_editorial.lua` / `Alt+Shift+B` en REAPER): Importa recortes, divisiones, reordenamientos, eliminaciones y pausas de silencio al Constructor de notas (deshacible con `Ctrl+Z`), resincronizando el texto de la transcripción a los códigos de tiempo originales, conservando fundidos y estados silenciados, y marcando de forma segura ítems pegados (*glued*), estirados en tiempo, alterados en tono o invertidos.
 - **Sincronización de cabezal en vivo (`Alt+Shift+L`)**: Activa **Live Playhead Sync** en el Constructor de notas (o **Herramientas > Sincronización REAPER**) y presiona `Alt+Shift+L` en REAPER para espejar el cursor y los clics en palabras en modo solo lectura (REAPER muestra una etiqueta breve de encendido/apagado). Usa **Importar corte editorial (`Alt+Shift+B`)** cuando quieras importar tus ediciones de REAPER al Constructor de notas.
@@ -149,6 +149,7 @@ Alcalde Bradley: Anuncio de fondos de transporte [00:10.0 - 01:10.0]
 
 En **Configuración > Preferencias... > Editores externos de audio y video > Puente complementario REAPER DAW**, puedes controlar por separado cada tipo de metadato que RTVS3 envía a REAPER:
 
+- **Mostrar integración de REAPER en menús y barras de herramientas**: Controla si se muestran las opciones específicas de REAPER (**Archivo > Enviar a REAPER**, **Herramientas > Sincronización REAPER** y las acciones de REAPER dentro del menú **DAW / NLE** del Constructor de notas). Desmárcalo si trabajas con otro DAW/NLE y prefieres ocultar los comandos de REAPER conservando las exportaciones `.fcpxml` y `.edl`.
 - **Emitir automáticamente señales de clip de REAPER DAW al copiar texto o notas**: Interruptor principal del puente complementario de REAPER.
 - **Incluir transcripción literal en las notas del ítem de REAPER**: Rellena las **Item Notes** (`P_NOTES`) de REAPER con el diálogo atribuido por locutor al pegar y sincronizar. Desmárcalo si prefieres dejar las Item Notes vacías.
 - **Aplicar codificación de color por locutor a los clips pegados en DAW**: Aplica el color asignado al locutor principal en RTVS3 a los ítems, tomas y marcadores. Desmárcalo para mantener los colores predeterminados de tus pistas y tema de REAPER.
