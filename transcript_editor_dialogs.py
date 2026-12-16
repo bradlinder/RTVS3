@@ -7,17 +7,18 @@ Provides:
 
 import os
 import re
-from typing import Optional, Any
+from typing import Optional, Any, List, Set
 
 try:
     from PySide6.QtCore import Qt, Signal
-    from PySide6.QtGui import QKeySequence, QShortcut, QTextCursor, QTextDocument
+    from PySide6.QtGui import QAction, QKeySequence, QShortcut, QTextCursor, QTextDocument
     from PySide6.QtWidgets import (
         QDialog,
         QWidget,
         QFrame,
         QLabel,
         QToolButton,
+        QMenu,
         QLineEdit,
         QCheckBox,
         QPushButton,
@@ -30,13 +31,14 @@ except ImportError:
     from qt_compat import _ensure_pyside6_fallback
     _ensure_pyside6_fallback()
     from PySide6.QtCore import Qt, Signal
-    from PySide6.QtGui import QKeySequence, QShortcut, QTextCursor, QTextDocument
+    from PySide6.QtGui import QAction, QKeySequence, QShortcut, QTextCursor, QTextDocument
     from PySide6.QtWidgets import (
         QDialog,
         QWidget,
         QFrame,
         QLabel,
         QToolButton,
+        QMenu,
         QLineEdit,
         QCheckBox,
         QPushButton,
@@ -75,8 +77,18 @@ class FindReplaceDialog(QDialog):
         self.replace_input = QLineEdit()
         self.replace_input.setPlaceholderText("Replacement text...")
 
+        self._selected_speakers: Set[str] = set()
+        self.speaker_filter_btn = QPushButton("All Speakers", self)
+        self.speaker_filter_btn.setStyleSheet("QPushButton { text-align: left; padding-left: 10px; padding-right: 24px; }")
+        self.speaker_filter_btn.setToolTip(
+            "Limit Find & Replace to words spoken by one or more selected speakers (after diarization)"
+        )
+        self.speaker_filter_menu = QMenu(self.speaker_filter_btn)
+        self.speaker_filter_btn.setMenu(self.speaker_filter_menu)
+
         form.addRow("Find:", find_row)
         form.addRow("Replace with:", self.replace_input)
+        form.addRow("Speaker:", self.speaker_filter_btn)
         layout.addLayout(form)
 
         self.whitespace_warn_widget = QWidget(self)
@@ -236,6 +248,10 @@ class FindReplaceDialog(QDialog):
             self.text_edit is None or self.text_edit is getattr(ws, "script_editor", None)
         )
 
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.refresh_speaker_filter_choices()
+
     def set_target_text_edit(self, text_edit: Any) -> None:
         self.text_edit = text_edit
         is_sb = self._is_story_builder_mode()
@@ -247,6 +263,170 @@ class FindReplaceDialog(QDialog):
                 if is_sb
                 else "Also replace occurrences matching speaker display aliases"
             )
+        self.refresh_speaker_filter_choices()
+
+    def selected_speakers(self) -> Optional[List[str]]:
+        """Return list of selected lowercase speaker names, or None for All Speakers."""
+        if not self._selected_speakers:
+            return None
+        return sorted(self._selected_speakers)
+
+    def _collect_project_speakers(self) -> List[str]:
+        """Collect unique display speaker labels in appearance order for the active project."""
+        seen: Set[str] = set()
+        out: List[str] = []
+
+        def _add(raw_name: Any) -> None:
+            name = str(raw_name or "").strip()
+            if not name:
+                return
+            key = name.lower()
+            if key not in seen:
+                seen.add(key)
+                out.append(name)
+
+        if self._is_story_builder_mode():
+            ws = self._story_builder_workspace()
+            clips = getattr(getattr(ws, "_project", None), "clips", None) or []
+            for clip in clips:
+                if getattr(clip, "is_silence", False) or getattr(clip, "is_soft_cut", False):
+                    continue
+                spk = str(getattr(clip, "speaker", "") or "").strip()
+                if not spk and getattr(clip, "is_narration_placeholder", False):
+                    spk = "Narration"
+                _add(spk)
+            return out
+
+        main_win = self.main_window
+        transcript = getattr(main_win, "transcript", None) if main_win else None
+        segments = transcript.get("segments", []) if isinstance(transcript, dict) else []
+        for idx, seg in enumerate(segments):
+            if not isinstance(seg, dict):
+                continue
+            _add(self._segment_speaker_label(main_win, idx, seg))
+        return out
+
+    @staticmethod
+    def _segment_speaker_label(main_win: Any, seg_idx: int, seg: dict) -> str:
+        if main_win is not None and hasattr(main_win, "get_effective_speaker_name"):
+            try:
+                eff = str(main_win.get_effective_speaker_name(seg_idx, seg) or "").strip()
+                if eff:
+                    return eff
+            except Exception:
+                pass
+        raw_spk = seg.get("speaker")
+        if raw_spk and main_win is not None and hasattr(main_win, "display_speaker"):
+            try:
+                return str(main_win.display_speaker(raw_spk) or "").strip()
+            except Exception:
+                pass
+        return str(raw_spk or "").strip()
+
+    def refresh_speaker_filter_choices(self) -> None:
+        if not hasattr(self, "speaker_filter_menu") or self.speaker_filter_menu is None:
+            return
+        speakers = self._collect_project_speakers()
+        valid_keys = {s.lower() for s in speakers}
+        self._selected_speakers &= valid_keys
+
+        self.speaker_filter_menu.clear()
+        all_act = QAction("All Speakers", self.speaker_filter_menu)
+        all_act.setCheckable(True)
+        all_act.setChecked(not bool(self._selected_speakers))
+        all_act.triggered.connect(lambda _checked=False: self._set_all_speakers_filter())
+        self.speaker_filter_menu.addAction(all_act)
+
+        if speakers:
+            self.speaker_filter_menu.addSeparator()
+            for spk in speakers:
+                key = spk.lower()
+                act = QAction(spk, self.speaker_filter_menu)
+                act.setCheckable(True)
+                act.setChecked(key in self._selected_speakers)
+                act.triggered.connect(lambda checked=False, k=key: self._toggle_speaker_filter(k, bool(checked)))
+                self.speaker_filter_menu.addAction(act)
+
+        self.speaker_filter_btn.setEnabled(bool(speakers))
+        self._update_speaker_filter_button_text(speakers)
+
+    def _set_all_speakers_filter(self) -> None:
+        self._selected_speakers.clear()
+        self.refresh_speaker_filter_choices()
+        self._on_speaker_filter_changed()
+
+    def _toggle_speaker_filter(self, speaker_key: str, checked: bool) -> None:
+        if checked:
+            self._selected_speakers.add(speaker_key)
+        else:
+            self._selected_speakers.discard(speaker_key)
+        self.refresh_speaker_filter_choices()
+        self._on_speaker_filter_changed()
+
+    def _update_speaker_filter_button_text(self, speakers: Optional[List[str]] = None) -> None:
+        if not self._selected_speakers:
+            self.speaker_filter_btn.setText("All Speakers")
+            return
+        spks = speakers if speakers is not None else self._collect_project_speakers()
+        chosen = [s for s in spks if s.lower() in self._selected_speakers]
+        if len(chosen) == 1:
+            self.speaker_filter_btn.setText(chosen[0])
+        elif len(chosen) == 2:
+            self.speaker_filter_btn.setText(f"{chosen[0]}, {chosen[1]}")
+        else:
+            self.speaker_filter_btn.setText(f"{len(chosen)} speakers")
+
+    def _on_speaker_filter_changed(self) -> None:
+        target = self.find_input.text().strip()
+        if self._is_story_builder_mode():
+            self._sync_parent_search(target)
+            self._update_local_match_count()
+            return
+        main_win = self.main_window
+        if main_win is not None and hasattr(main_win, "_on_transcript_search_text_changed"):
+            main_win._on_transcript_search_text_changed(target)
+        self._update_local_match_count()
+
+    def _position_matches_speaker_filter(self, sel_start: int, sel_end: int) -> bool:
+        """Return True if a Standard View document match [sel_start, sel_end) belongs to selected speakers."""
+        allowed = self._selected_speakers
+        if not allowed:
+            return True
+        main_win = self.main_window
+        if not main_win or not getattr(main_win, "transcript", None) or not self.text_edit:
+            return True
+        doc = self.text_edit.document()
+        probe_cur = QTextCursor(doc)
+        probe_cur.setPosition(max(0, min(int(sel_start), doc.characterCount() - 1)))
+        href = probe_cur.charFormat().anchorHref() or ""
+        if not href and sel_start + 1 < doc.characterCount():
+            probe_cur.setPosition(sel_start + 1)
+            href = probe_cur.charFormat().anchorHref() or ""
+
+        if href.startswith("speaker:") or href.startswith("ts:"):
+            return False
+
+        target_seg_idx = None
+        if href.startswith("word:"):
+            parts = href.split(":")
+            if len(parts) >= 3 and parts[2].isdigit():
+                target_seg_idx = int(parts[2])
+        if target_seg_idx is None:
+            for c_start, c_end, _ws, _we, s_idx, _wi in getattr(self.text_edit, "char_timestamp_map", []):
+                if (c_start <= sel_start < c_end) or (c_start >= sel_start and c_end <= sel_end):
+                    target_seg_idx = s_idx
+                    break
+        if target_seg_idx is None:
+            blk_num = doc.findBlock(max(0, int(sel_start))).blockNumber()
+            block_groups = getattr(main_win, "_block_segment_groups", [])
+            if blk_num < len(block_groups) and block_groups[blk_num]:
+                target_seg_idx = block_groups[blk_num][0][0]
+
+        segments = main_win.transcript.get("segments", [])
+        if target_seg_idx is None or not (0 <= target_seg_idx < len(segments)):
+            return False
+        seg = segments[target_seg_idx]
+        return self._segment_speaker_label(main_win, target_seg_idx, seg).lower() in allowed
 
     def _on_search_option_toggled(self, *_args):
         if self._is_story_builder_mode():
@@ -357,6 +537,7 @@ class FindReplaceDialog(QDialog):
                     case_sensitive=self.case_checkbox.isChecked(),
                     whole_word=bool(getattr(self, "whole_word_checkbox", None) and self.whole_word_checkbox.isChecked()),
                     sync_find_input=True,
+                    allowed_speakers=self.selected_speakers(),
                 )
             return
         parent = self.parent()
@@ -394,14 +575,20 @@ class FindReplaceDialog(QDialog):
                 q_clean = target.strip()
                 case_s = self.case_checkbox.isChecked()
                 whole_w = bool(getattr(self, "whole_word_checkbox", None) and self.whole_word_checkbox.isChecked())
+                spk_filter = self.selected_speakers()
                 ed = getattr(ws, "script_editor", None)
                 if not getattr(ed, "_search_matches", None) or (
                     ws.find_input.text().strip() != q_clean
                     or getattr(ws, "_search_case_sensitive", False) != case_s
                     or getattr(ws, "_search_whole_word", False) != whole_w
+                    or getattr(ws, "_search_allowed_speakers", None) != spk_filter
                 ):
                     _idx, total = ws.set_script_search_query(
-                        q_clean, case_sensitive=case_s, whole_word=whole_w, sync_find_input=True
+                        q_clean,
+                        case_sensitive=case_s,
+                        whole_word=whole_w,
+                        sync_find_input=True,
+                        allowed_speakers=spk_filter,
                     )
                     found = total > 0
                 else:
@@ -428,14 +615,29 @@ class FindReplaceDialog(QDialog):
                 self._update_local_match_count()
                 return True
 
-        found = self.text_edit.find(target, flags)
+        doc = self.text_edit.document()
+        start_pos = self.text_edit.textCursor().selectionEnd() if self.text_edit.textCursor().hasSelection() else self.text_edit.textCursor().position()
+        cur = doc.find(target, start_pos, flags)
         wrapped = False
-        if not found:
-            cursor = self.text_edit.textCursor()
-            cursor.movePosition(QTextCursor.Start)
-            self.text_edit.setTextCursor(cursor)
-            found = self.text_edit.find(target, flags)
-            wrapped = True
+        found = False
+        seen_spans: Set[tuple] = set()
+        while True:
+            if cur.isNull():
+                if wrapped:
+                    break
+                cur = doc.find(target, 0, flags)
+                wrapped = True
+                if cur.isNull():
+                    break
+            span = (cur.selectionStart(), cur.selectionEnd())
+            if span in seen_spans:
+                break
+            seen_spans.add(span)
+            if self._position_matches_speaker_filter(span[0], span[1]):
+                self.text_edit.setTextCursor(cur)
+                found = True
+                break
+            cur = doc.find(target, span[1], flags)
 
         if found:
             self.text_edit.ensureCursorVisible()
@@ -461,14 +663,20 @@ class FindReplaceDialog(QDialog):
                 q_clean = target.strip()
                 case_s = self.case_checkbox.isChecked()
                 whole_w = bool(getattr(self, "whole_word_checkbox", None) and self.whole_word_checkbox.isChecked())
+                spk_filter = self.selected_speakers()
                 ed = getattr(ws, "script_editor", None)
                 if not getattr(ed, "_search_matches", None) or (
                     ws.find_input.text().strip() != q_clean
                     or getattr(ws, "_search_case_sensitive", False) != case_s
                     or getattr(ws, "_search_whole_word", False) != whole_w
+                    or getattr(ws, "_search_allowed_speakers", None) != spk_filter
                 ):
                     _idx, total = ws.set_script_search_query(
-                        q_clean, case_sensitive=case_s, whole_word=whole_w, sync_find_input=True
+                        q_clean,
+                        case_sensitive=case_s,
+                        whole_word=whole_w,
+                        sync_find_input=True,
+                        allowed_speakers=spk_filter,
                     )
                     found = total > 0
                 else:
@@ -495,19 +703,30 @@ class FindReplaceDialog(QDialog):
                 return True
 
         # Move cursor to beginning of existing selection so backward search advances to the prior match
-        cur = self.text_edit.textCursor()
-        if cur.hasSelection():
-            cur.setPosition(cur.selectionStart())
-            self.text_edit.setTextCursor(cur)
-
-        found = self.text_edit.find(target, flags)
+        cur_orig = self.text_edit.textCursor()
+        search_pos = cur_orig.selectionStart() if cur_orig.hasSelection() else cur_orig.position()
+        doc = self.text_edit.document()
+        cur = doc.find(target, search_pos, flags)
         wrapped = False
-        if not found:
-            cursor = self.text_edit.textCursor()
-            cursor.movePosition(QTextCursor.End)
-            self.text_edit.setTextCursor(cursor)
-            found = self.text_edit.find(target, flags)
-            wrapped = True
+        found = False
+        seen_spans: Set[tuple] = set()
+        while True:
+            if cur.isNull():
+                if wrapped:
+                    break
+                cur = doc.find(target, max(0, doc.characterCount() - 1), flags)
+                wrapped = True
+                if cur.isNull():
+                    break
+            span = (cur.selectionStart(), cur.selectionEnd())
+            if span in seen_spans:
+                break
+            seen_spans.add(span)
+            if self._position_matches_speaker_filter(span[0], span[1]):
+                self.text_edit.setTextCursor(cur)
+                found = True
+                break
+            cur = doc.find(target, span[0], flags)
 
         if found:
             self.text_edit.ensureCursorVisible()
@@ -535,14 +754,20 @@ class FindReplaceDialog(QDialog):
                 whole_word = bool(getattr(self, "whole_word_checkbox", None) and self.whole_word_checkbox.isChecked())
                 preserve_case = bool(getattr(self, "preserve_case_checkbox", None) and self.preserve_case_checkbox.isChecked())
                 q_clean = target.strip()
+                spk_filter = self.selected_speakers()
                 ed = getattr(ws, "script_editor", None)
                 if (
                     ws.find_input.text().strip() != q_clean
                     or getattr(ws, "_search_case_sensitive", False) != case_sensitive
                     or getattr(ws, "_search_whole_word", False) != whole_word
+                    or getattr(ws, "_search_allowed_speakers", None) != spk_filter
                 ):
                     ws.set_script_search_query(
-                        q_clean, case_sensitive=case_sensitive, whole_word=whole_word, sync_find_input=True
+                        q_clean,
+                        case_sensitive=case_sensitive,
+                        whole_word=whole_word,
+                        sync_find_input=True,
+                        allowed_speakers=spk_filter,
                     )
                 cursor = ed.textCursor() if ed is not None else None
                 matches_list = list(getattr(ed, "_search_matches", []) or [])
@@ -575,6 +800,7 @@ class FindReplaceDialog(QDialog):
                     whole_word=whole_word,
                     preserve_case=preserve_case,
                     occurrence_index=match_idx,
+                    allowed_speakers=spk_filter,
                 )
                 if replaced_ok:
                     # If replacement text itself contains the search phrase, step past the newly inserted hit(s)
@@ -597,6 +823,7 @@ class FindReplaceDialog(QDialog):
                                 whole_word=whole_word,
                                 preserve_index=next_idx,
                                 sync_find_input=True,
+                                allowed_speakers=spk_filter,
                             )
                     except Exception:
                         pass
@@ -771,6 +998,7 @@ class FindReplaceDialog(QDialog):
                     whole_word=whole_word,
                     preserve_case=preserve_case,
                     include_speakers=include_speakers,
+                    allowed_speakers=self.selected_speakers(),
                 )
                 self._update_local_match_count()
                 if count > 0:
@@ -813,25 +1041,37 @@ class FindReplaceDialog(QDialog):
         count = 0
         transcript = main_win.transcript
         segments = transcript.get("segments", [])
+        allowed_speakers = set(self._selected_speakers or ())
+        matched_seg_indices: Set[int] = set()
 
         # 1. Replace in transcript segments & update word timings
-        for seg in segments:
+        for seg_idx, seg in enumerate(segments):
+            if allowed_speakers:
+                seg_spk = self._segment_speaker_label(main_win, seg_idx, seg).lower()
+                if seg_spk not in allowed_speakers:
+                    continue
             text = seg.get("text", "")
             if text and regex.search(text):
                 new_text, n = regex.subn(lambda m: self._format_replacement(m.group(0), replacement), text)
                 if n > 0:
                     count += n
+                    matched_seg_indices.add(seg_idx)
                     seg["text"] = new_text
                     if hasattr(main_win, "sync_segment_words"):
                         main_win.sync_segment_words(seg, new_text)
 
         # 2. Replace in full transcript text string if present
         if "text" in transcript and isinstance(transcript["text"], str):
-            new_full_text, _ = regex.subn(
-                lambda m: self._format_replacement(m.group(0), replacement),
-                transcript["text"],
-            )
-            transcript["text"] = new_full_text
+            if allowed_speakers:
+                transcript["text"] = " ".join(
+                    str(s.get("text", "")).strip() for s in segments if str(s.get("text", "")).strip()
+                )
+            else:
+                new_full_text, _ = regex.subn(
+                    lambda m: self._format_replacement(m.group(0), replacement),
+                    transcript["text"],
+                )
+                transcript["text"] = new_full_text
 
         # 3. Replace in translation segments if present
         translations = getattr(main_win, "translations", {})
@@ -839,7 +1079,14 @@ class FindReplaceDialog(QDialog):
             for t_item in translations.values():
                 if isinstance(t_item, dict):
                     t_segs = t_item.get("segments", [])
-                    for t_seg in t_segs:
+                    for t_idx, t_seg in enumerate(t_segs):
+                        if allowed_speakers:
+                            if t_idx < len(segments):
+                                t_spk = self._segment_speaker_label(main_win, t_idx, segments[t_idx]).lower()
+                                if t_spk not in allowed_speakers:
+                                    continue
+                            else:
+                                continue
                         t_text = t_seg.get("text", "")
                         if t_text and regex.search(t_text):
                             new_t_text, n = regex.subn(
@@ -849,14 +1096,19 @@ class FindReplaceDialog(QDialog):
                             if n > 0:
                                 t_seg["text"] = new_t_text
                     if "text" in t_item and isinstance(t_item["text"], str):
-                        new_t_full, _ = regex.subn(
-                            lambda m: self._format_replacement(m.group(0), replacement),
-                            t_item["text"],
-                        )
-                        t_item["text"] = new_t_full
+                        if allowed_speakers:
+                            t_item["text"] = " ".join(
+                                str(ts.get("text", "")).strip() for ts in t_segs if str(ts.get("text", "")).strip()
+                            )
+                        else:
+                            new_t_full, _ = regex.subn(
+                                lambda m: self._format_replacement(m.group(0), replacement),
+                                t_item["text"],
+                            )
+                            t_item["text"] = new_t_full
 
-        # 4. Replace in speaker names if enabled
-        if include_speakers and hasattr(main_win, "speaker_names"):
+        # 4. Replace in speaker names if enabled (skipped when scoping search to specific speaker dialogue)
+        if include_speakers and not allowed_speakers and hasattr(main_win, "speaker_names"):
             spk_names = main_win.speaker_names
             spk_count = 0
             for k in list(spk_names.keys()):

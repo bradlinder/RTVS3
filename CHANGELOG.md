@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.114-beta
+- **Added — Speaker-Filtered Find & Replace (Standard View & Story Builder)**:
+  - Added a checkable **Speaker** dropdown (`All Speakers` plus all detected/renamed speakers in the project) inside **Find and Replace** (`Ctrl+F` / `Ctrl+H`).
+  - Select one or multiple speakers to scope **Find Next**, **Find Prev**, live match counts/highlights, **Replace**, and **Replace All** strictly to words spoken by those speakers—while leaving other speakers' dialogue and speaker header labels untouched.
+
 ## v3.12.113-beta
 - **Improved — REAPER Ripple Editing Support for Pasting Clips (`Alt+Shift+V`)**: Pasting a copied clip from RTVS3 into REAPER (via `Alt+Shift+V` or the REAPER Transcript & Story Companion Dock) now respects REAPER's active Ripple Editing mode:
   - **Ripple Off**: Places the clip at the edit cursor without shifting existing items.

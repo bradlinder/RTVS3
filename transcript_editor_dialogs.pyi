@@ -2,7 +2,7 @@
 from __future__ import annotations
 import os
 import re
-from typing import Optional, Any
+from typing import Optional, Any, List, Set
 from speaker_name_matcher import preserve_case_replace
 
 class FindReplaceDialog(QDialog):
@@ -19,7 +19,38 @@ class FindReplaceDialog(QDialog):
     def _is_story_builder_mode(self) -> bool:
         ...
 
+    def showEvent(self, event):
+        ...
+
     def set_target_text_edit(self, text_edit: Any) -> None:
+        ...
+
+    def selected_speakers(self) -> Optional[List[str]]:
+        ...
+
+    def _collect_project_speakers(self) -> List[str]:
+        ...
+
+    @staticmethod
+    def _segment_speaker_label(main_win: Any, seg_idx: int, seg: dict) -> str:
+        ...
+
+    def refresh_speaker_filter_choices(self) -> None:
+        ...
+
+    def _set_all_speakers_filter(self) -> None:
+        ...
+
+    def _toggle_speaker_filter(self, speaker_key: str, checked: bool) -> None:
+        ...
+
+    def _update_speaker_filter_button_text(self, speakers: Optional[List[str]]=...) -> None:
+        ...
+
+    def _on_speaker_filter_changed(self) -> None:
+        ...
+
+    def _position_matches_speaker_filter(self, sel_start: int, sel_end: int) -> bool:
         ...
 
     def _on_search_option_toggled(self, *_args):

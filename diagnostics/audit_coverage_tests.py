@@ -2443,6 +2443,36 @@ class DiagnosticAuditCoverageTestsMixin:
             assert "GetToggleCommandState(40310)" in _rpr_lua113 and "GetToggleCommandState(40311)" in _rpr_lua113
             assert "SplitMediaItem(" in _rpr_lua113 and "SetProjectMarkerByIndex2(" in _rpr_lua113
 
+            # v3.12.114: Speaker-filtered Find & Replace (Story Builder + Standard View + FindReplaceDialog)
+            from assembly.script_ergonomics import (
+                replace_all_in_clips as _rep_all114,
+                replace_occurrence_in_clips as _rep_occ114,
+            )
+            from transcript_editor_dialogs import FindReplaceDialog as _FRD114
+
+            _c114_a = _AClip112(clip_type="audio", source_audio="a.wav", start=0.0, end=2.0, text="hello world", speaker="Alice")
+            _c114_b = _AClip112(clip_type="audio", source_audio="b.wav", start=0.0, end=2.0, text="hello there", speaker="Bob")
+            _out114, _cnt114 = _rep_all114([_c114_a, _c114_b], "hello", "hi", allowed_speakers=["Bob"])
+            assert _cnt114 == 1 and _out114[0].text == "hello world" and _out114[1].text == "hi there"
+            _out114_occ, _ok114 = _rep_occ114([_c114_a, _c114_b], "hello", "hey", 0, allowed_speakers=["Bob"])
+            assert _ok114 and _out114_occ[0].text == "hello world" and _out114_occ[1].text == "hey there"
+            assert _i18n100.tr_ui("All Speakers", "es") == "Todos los locutores"
+
+            _fake_win114 = type("_FakeWin114", (), {
+                "transcript": {
+                    "segments": [
+                        {"speaker": "SPK_0", "text": "hello one"},
+                        {"speaker": "SPK_1", "text": "hello two"},
+                    ],
+                    "text": "hello one hello two",
+                },
+                "speaker_names": {"SPK_0": "Alice", "SPK_1": "Bob"},
+                "display_speaker": lambda _s, k: {"SPK_0": "Alice", "SPK_1": "Bob"}.get(k, str(k)),
+                "get_effective_speaker_name": lambda _s, idx, seg: {"SPK_0": "Alice", "SPK_1": "Bob"}.get(seg.get("speaker"), ""),
+            })()
+            assert _FRD114._segment_speaker_label(_fake_win114, 0, _fake_win114.transcript["segments"][0]) == "Alice"
+            assert _FRD114._segment_speaker_label(_fake_win114, 1, _fake_win114.transcript["segments"][1]) == "Bob"
+
 
 
 

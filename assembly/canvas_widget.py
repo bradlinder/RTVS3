@@ -13,6 +13,8 @@ import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+_UNSET_SPEAKERS_ARG = object()
+
 from PySide6.QtCore import Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QKeySequence, QShortcut, QUndoStack
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
@@ -221,6 +223,7 @@ class StoryBuilderWorkspace(QWidget):
         self._live_shortcut_labels: Dict[str, str] = {}
         self._search_case_sensitive: bool = False
         self._search_whole_word: bool = False
+        self._search_allowed_speakers: Optional[List[str]] = None
         self._reaper_live_sync_enabled: bool = False
         self._last_reaper_live_key: Optional[tuple] = None
         self._last_reaper_live_mtime: Optional[float] = None
@@ -1160,6 +1163,7 @@ class StoryBuilderWorkspace(QWidget):
             self.find_input.clear()
             self._search_case_sensitive = False
             self._search_whole_word = False
+            self._search_allowed_speakers = None
             self.find_count_label.setText("0 / 0")
             self.act_show_source_times.setChecked(bool(self._sb_prefs.get("sb_default_show_source_times", False)))
             self._source_file_names_user_override = None
@@ -1790,11 +1794,14 @@ class StoryBuilderWorkspace(QWidget):
         whole_word: Optional[bool] = None,
         preserve_index: Optional[int] = None,
         sync_find_input: bool = False,
+        allowed_speakers: Any = _UNSET_SPEAKERS_ARG,
     ) -> Tuple[int, int]:
         if case_sensitive is not None:
             self._search_case_sensitive = bool(case_sensitive)
         if whole_word is not None:
             self._search_whole_word = bool(whole_word)
+        if allowed_speakers is not _UNSET_SPEAKERS_ARG:
+            self._search_allowed_speakers = list(allowed_speakers) if allowed_speakers else None
         if sync_find_input and self.find_input.text() != str(query or ""):
             self.find_input.blockSignals(True)
             self.find_input.setText(str(query or ""))
@@ -1804,6 +1811,7 @@ class StoryBuilderWorkspace(QWidget):
             case_sensitive=self._search_case_sensitive,
             whole_word=self._search_whole_word,
             preserve_index=preserve_index,
+            allowed_speakers=self._search_allowed_speakers,
         )
         self.find_count_label.setText(f"{cur_idx} / {total}")
         return (cur_idx, total)
@@ -1847,6 +1855,7 @@ class StoryBuilderWorkspace(QWidget):
         whole_word: Optional[bool] = None,
         preserve_case: bool = True,
         occurrence_index: Optional[int] = None,
+        allowed_speakers: Any = _UNSET_SPEAKERS_ARG,
     ) -> bool:
         """Replace a single script match via atomic QUndoStack commit while preserving timing."""
         q = str(query if query is not None else self.find_input.text()).strip()
@@ -1854,13 +1863,14 @@ class StoryBuilderWorkspace(QWidget):
             return False
         cs = self._search_case_sensitive if case_sensitive is None else bool(case_sensitive)
         ww = self._search_whole_word if whole_word is None else bool(whole_word)
+        spk_filter = self._search_allowed_speakers if allowed_speakers is _UNSET_SPEAKERS_ARG else (list(allowed_speakers) if allowed_speakers else None)
         self.flush_pending_text_undo()
         match_idx = occurrence_index
         if match_idx is None:
             match_idx = self.script_editor.active_search_match_index()
             if match_idx < 0:
                 _cur_idx, total = self.set_script_search_query(
-                    q, case_sensitive=cs, whole_word=ww, sync_find_input=True
+                    q, case_sensitive=cs, whole_word=ww, sync_find_input=True, allowed_speakers=spk_filter
                 )
                 if total == 0:
                     return False
@@ -1874,6 +1884,7 @@ class StoryBuilderWorkspace(QWidget):
             case_sensitive=cs,
             whole_word=ww,
             preserve_case=preserve_case,
+            allowed_speakers=spk_filter,
         )
         if not did_replace:
             return False
@@ -1886,6 +1897,7 @@ class StoryBuilderWorkspace(QWidget):
             whole_word=ww,
             preserve_index=max(0, int(match_idx)),
             sync_find_input=True,
+            allowed_speakers=spk_filter,
         )
         return True
 
@@ -1898,6 +1910,7 @@ class StoryBuilderWorkspace(QWidget):
         whole_word: Optional[bool] = None,
         preserve_case: bool = True,
         include_speakers: bool = True,
+        allowed_speakers: Any = _UNSET_SPEAKERS_ARG,
     ) -> int:
         """Replace all script matches across active clips in one atomic QUndoStack step."""
         q = str(query if query is not None else self.find_input.text()).strip()
@@ -1905,6 +1918,7 @@ class StoryBuilderWorkspace(QWidget):
             return 0
         cs = self._search_case_sensitive if case_sensitive is None else bool(case_sensitive)
         ww = self._search_whole_word if whole_word is None else bool(whole_word)
+        spk_filter = self._search_allowed_speakers if allowed_speakers is _UNSET_SPEAKERS_ARG else (list(allowed_speakers) if allowed_speakers else None)
         self.flush_pending_text_undo()
         new_clips, count = replace_all_in_clips(
             self._project.clips,
@@ -1914,6 +1928,7 @@ class StoryBuilderWorkspace(QWidget):
             whole_word=ww,
             preserve_case=preserve_case,
             include_speakers=include_speakers,
+            allowed_speakers=spk_filter,
         )
         if count <= 0:
             return 0
@@ -1924,7 +1939,7 @@ class StoryBuilderWorkspace(QWidget):
             immediate_render=False,
         )
         self.refresh_spellcheck()
-        self.set_script_search_query(q, case_sensitive=cs, whole_word=ww, sync_find_input=True)
+        self.set_script_search_query(q, case_sensitive=cs, whole_word=ww, sync_find_input=True, allowed_speakers=spk_filter)
         return count
 
     def handle_copy_action(self) -> None:

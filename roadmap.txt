@@ -39,16 +39,13 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.12.112-beta — Story Builder Unrecorded Narration Timing & Styling (Editor, Clipboard, DOCX & PDF), Adjustable WPM, Generic `DAW / NLE` Menu & Optional REAPER Toggle (`assembly/script_editor.py`, `assembly/canvas_widget.py`, `assembly/clipboard.py`, `assembly/exporter.py`, `export/pdf.py`, `preferences_tab_story_builder.py`, `preferences_tab_daw.py`, `preferences_dialog.py`, `preferences_reset.py`, `ui_menus.py`, `user_guide_dialog.py`, `ui_i18n.py`, `docs/guides/`, `embedded_guides.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.112-beta]
-   [x] 1.1 Added inline estimated duration & word-count badges, theme-aware green card + left accent bar for unrecorded narration across Story Builder, Google Docs/Word copy-paste, `.docx`, and `.pdf` exports, refined `60–300 WPM` reading pace, renamed **REAPER** dropdown to **DAW / NLE** with FCPXML/EDL shortcuts, added **Show REAPER integration** toggle, fixed Spanish `UserGuideDialog` button width, and updated EN/ES guides + `embedded_guides.py` (Completed in v3.12.112-beta).
+1. Immediate Predecessor Release: v3.12.113-beta — REAPER Ripple Edit Support for `Alt+Shift+V` Clip Pasting (`scripts/reaper/rtvs_reaper_companion.lua`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.113-beta]
+   [x] 1.1 Added `RTVS3.get_ripple_edit_mode()` and `RTVS3.apply_ripple_space_for_insert()` to `scripts/reaper/rtvs_reaper_companion.lua` so `Alt+Shift+V` and Transcript Dock clip insertion respect REAPER's active Ripple Editing mode (Off, Per-Track `40310`, and All-Tracks `40311` including splitting straddling items and shifting project markers/regions) inside a single undo block (Completed in v3.12.113-beta).
 
-2. Active Release: v3.12.113-beta — REAPER Ripple Edit Support for `Alt+Shift+V` Clip Pasting (`scripts/reaper/rtvs_reaper_companion.lua`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.113-beta]
-   [x] 2.1 Added `RTVS3.get_ripple_edit_mode()` and `RTVS3.apply_ripple_space_for_insert()` to `scripts/reaper/rtvs_reaper_companion.lua` so `Alt+Shift+V` and Transcript Dock clip insertion respect REAPER's active Ripple Editing mode (Off, Per-Track `40310`, and All-Tracks `40311` including splitting straddling items and shifting project markers/regions) inside a single undo block (Completed in v3.12.113-beta).
+2. Active Release: v3.12.114-beta — Speaker-Filtered Find & Replace (`transcript_editor_dialogs.py`, `playback_preferences.py`, `assembly/canvas_widget.py`, `assembly/script_editor.py`, `assembly/script_ergonomics.py`, `ui_i18n.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.114-beta]
+   [x] 2.1 Added a checkable **Speaker** dropdown (`All Speakers` + detected/renamed speakers) to `FindReplaceDialog` so **Find Next**, **Find Prev**, live match counts/highlights, **Replace**, and **Replace All** can be scoped to one or more specific speakers across both Standard View and Story Builder, with EN/ES localization and regression tests (Completed in v3.12.114-beta).
 
-3. Next Planned Feature: Speaker-Filtered Find & Replace (`transcript_editor_dialogs.py`, `assembly/canvas_widget.py`, `assembly/script_ergonomics.py`, `ui_i18n.py`) [PLANNED] [NOT STARTED]
-   [ ] 3.1 Add a compact checkable **Speaker** dropdown (`All Speakers` + detected speakers after diarization) to `FindReplaceDialog` so **Find Next**, **Find Prev**, match counts, **Replace**, and **Replace All** can be scoped to one or more specific speakers across both Standard View and Story Builder.
-
-4. Planned Performance & Async Milestone: Multi-Hour Audio RAM & Streaming Optimization (`background_workers.py`, `audio_normalization.py`, `batch_dialog.py`) [-] [IN-PROGRESS]
+3. Planned Performance & Async Milestone: Multi-Hour Audio RAM & Streaming Optimization (`background_workers.py`, `audio_normalization.py`, `batch_dialog.py`) [-] [IN-PROGRESS]
    - *(Earlier completed WordPress Async UI/Upload Refactor and `WaveformWorker` / Parakeet mmap / AHC pre-clustering deliverables are archived in `docs/ROADMAP_ARCHIVE.md`.)*
    [-] 3.1 Multi-Hour Audio RAM & Streaming Optimization — Remaining Optional Tail:
      * [ ] Remaining optional (Recommended for Antigravity): move `audio_normalization.py` load-time probe and `batch_dialog.py` folder `rglob` off the GUI thread, and stream `StoryAutoDetectWorker` WAV reads (best verified live with real `QMediaPlayer` source-swapping, `QThread` teardown, and `silero_vad`/FFmpeg accuracy checks on long recordings).
@@ -78,20 +75,15 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: STORY BUILDER UNRECORDED NARRATION TIMING, VISUAL STYLING, WPM, `DAW / NLE` MENU & OPTIONAL REAPER TOGGLE:
-- Purpose: Make unrecorded narration stand out visually across Story Builder, clipboard copy-paste, `.docx`, and `.pdf` exports with live estimated durations & adjustable `60–300 WPM` reading pace, rename Story Builder's **REAPER** dropdown to **DAW / NLE** with FCPXML/EDL shortcuts, add **Show REAPER integration** preference toggle, update EN/ES guides, and fix Spanish `UserGuideDialog` button width.
-- Target Release: v3.12.112-beta (Completed)
-- Technical References: `assembly/script_editor.py`, `assembly/canvas_widget.py`, `assembly/clipboard.py`, `assembly/exporter.py`, `export/pdf.py`, `preferences_tab_story_builder.py`, `preferences_tab_daw.py`, `preferences_dialog.py`, `preferences_reset.py`, `ui_menus.py`, `user_guide_dialog.py`, `ui_i18n.py`, `docs/guides/`, `embedded_guides.py`, `diagnostics/audit_coverage_tests.py`.
-
-2. ACTIVE RELEASE: REAPER RIPPLE EDIT SUPPORT FOR `Alt+Shift+V` CLIP PASTING:
+1. IMMEDIATE PREDECESSOR RELEASE: REAPER RIPPLE EDIT SUPPORT FOR `Alt+Shift+V` CLIP PASTING:
 - Purpose: Make `Alt+Shift+V` and Transcript Dock clip insertion in `scripts/reaper/rtvs_reaper_companion.lua` honor REAPER's active Ripple Editing state (Off, Per-Track `40310`, and All-Tracks `40311` including splitting straddling items and shifting project markers/regions) in a single REAPER undo block.
 - Target Release: v3.12.113-beta (Completed)
 - Technical References: `scripts/reaper/rtvs_reaper_companion.lua`, `diagnostics/audit_coverage_tests.py`.
 
-3. NEXT PLANNED FEATURE: SPEAKER-FILTERED FIND & REPLACE:
-- Purpose: Allow limiting Find & Replace searches and replacements to words spoken by one or more specific speakers (chosen via a compact checkable dropdown populated after diarization) across both Standard View and Story Builder.
-- Target Release: Next feature release
-- Technical References: `transcript_editor_dialogs.py`, `assembly/canvas_widget.py`, `assembly/script_ergonomics.py`, `ui_i18n.py`.
+2. ACTIVE RELEASE: SPEAKER-FILTERED FIND & REPLACE:
+- Purpose: Allow limiting Find & Replace searches, match counts/highlights, and replacements to words spoken by one or more specific speakers (chosen via a compact checkable **Speaker** dropdown populated after diarization) across both Standard View and Story Builder.
+- Target Release: v3.12.114-beta (Completed)
+- Technical References: `transcript_editor_dialogs.py`, `playback_preferences.py`, `assembly/canvas_widget.py`, `assembly/script_editor.py`, `assembly/script_ergonomics.py`, `ui_i18n.py`, `diagnostics/audit_coverage_tests.py`.
 
 3. PLANNED PERFORMANCE & ASYNC MILESTONE (MULTI-HOUR AUDIO STREAMING - REMAINING OPTIONAL TAIL):
 - Purpose: Eliminate remaining GUI-thread I/O stalls and bound RAM usage on 3–5+ hour broadcast recordings.

@@ -177,7 +177,7 @@ class StoryBuilderWorkspace(QWidget):
     def open_find_bar(self) -> None:
         ...
 
-    def set_script_search_query(self, query: str, *, case_sensitive: Optional[bool]=..., whole_word: Optional[bool]=..., preserve_index: Optional[int]=..., sync_find_input: bool=...) -> Tuple[int, int]:
+    def set_script_search_query(self, query: str, *, case_sensitive: Optional[bool]=..., whole_word: Optional[bool]=..., preserve_index: Optional[int]=..., sync_find_input: bool=..., allowed_speakers: Any=...) -> Tuple[int, int]:
         ...
 
     def _on_search_text_changed(self, text: str) -> None:
@@ -189,10 +189,10 @@ class StoryBuilderWorkspace(QWidget):
     def find_in_script(self, forward: bool=...) -> bool:
         ...
 
-    def replace_current_in_script(self, query: Optional[str]=..., replacement: str=..., *, case_sensitive: Optional[bool]=..., whole_word: Optional[bool]=..., preserve_case: bool=..., occurrence_index: Optional[int]=...) -> bool:
+    def replace_current_in_script(self, query: Optional[str]=..., replacement: str=..., *, case_sensitive: Optional[bool]=..., whole_word: Optional[bool]=..., preserve_case: bool=..., occurrence_index: Optional[int]=..., allowed_speakers: Any=...) -> bool:
         ...
 
-    def replace_all_in_script(self, query: Optional[str]=..., replacement: str=..., *, case_sensitive: Optional[bool]=..., whole_word: Optional[bool]=..., preserve_case: bool=..., include_speakers: bool=...) -> int:
+    def replace_all_in_script(self, query: Optional[str]=..., replacement: str=..., *, case_sensitive: Optional[bool]=..., whole_word: Optional[bool]=..., preserve_case: bool=..., include_speakers: bool=..., allowed_speakers: Any=...) -> int:
         ...
 
     def handle_copy_action(self) -> None:

@@ -1035,6 +1035,20 @@ class StoryScriptDocumentEdit(QTextEdit):
 
         return (self._search_index + 1, total)
 
+    def _position_speaker_key(self, pos: int) -> str:
+        """Return normalized lowercase speaker name owning document position `pos`."""
+        fmt = self._char_format_at(pos)
+        if fmt is not None and bool(fmt.property(PROP_IS_AUDIO)):
+            cid = str(fmt.property(PROP_CLIP_ID) or "")
+            meta = self._clip_meta.get(cid) or {}
+            return str(meta.get("speaker") or "").strip().lower()
+        blk_num = self.document().findBlock(max(0, int(pos))).blockNumber()
+        hdr_blk = self._block_to_nar_header.get(blk_num)
+        hdr = self._header_entries.get(hdr_blk) if hdr_blk is not None else None
+        if hdr is not None:
+            return str(hdr.get("speaker") or "Narration").strip().lower()
+        return "narration"
+
     def set_search_query(
         self,
         query: str,
@@ -1042,11 +1056,13 @@ class StoryScriptDocumentEdit(QTextEdit):
         case_sensitive: bool = False,
         whole_word: bool = False,
         preserve_index: Optional[int] = None,
+        allowed_speakers: Optional[Sequence[str]] = None,
     ) -> Tuple[int, int]:
         q = str(query or "").strip()
         if not q:
             self.clear_search()
             return (0, 0)
+        allowed_norm = {str(s or "").strip().lower() for s in (allowed_speakers or []) if str(s or "").strip()}
         doc = self.document()
         flags = QTextDocument.FindFlag(0)
         if case_sensitive:
@@ -1060,7 +1076,8 @@ class StoryScriptDocumentEdit(QTextEdit):
             if m_end <= m_start:
                 break
             if not self._is_non_editable_marker_pos(m_start):
-                matches.append((m_start, m_end))
+                if not allowed_norm or self._position_speaker_key(m_start) in allowed_norm:
+                    matches.append((m_start, m_end))
             cur = doc.find(q, m_end, flags)
         self._search_matches = matches
         if not matches:

@@ -68,6 +68,8 @@ EN_TO_ES: Dict[str, str] = {
     "Show REAPER integration in menus and toolbars": "Mostrar integración de REAPER en menús y barras de herramientas",
     "Export FCPXML (DaVinci Resolve / Final Cut)...": "Exportar FCPXML (DaVinci Resolve / Final Cut)...",
     "Export EDL (Premiere / Audition / Pro Tools)...": "Exportar EDL (Premiere / Audition / Pro Tools)...",
+    "Speaker:": "Locutor:",
+    "All Speakers": "Todos los locutores",
 
     # --- Edit Menu Actions ---
     "&Undo": "&Deshacer",

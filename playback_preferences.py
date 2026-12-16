@@ -323,6 +323,13 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
         text = tv.toPlainText()
         if not text:
             return []
+        find_dialog = getattr(self, "find_dialog", None)
+        has_speaker_filter = bool(
+            find_dialog is not None
+            and hasattr(find_dialog, "selected_speakers")
+            and find_dialog.selected_speakers()
+            and hasattr(find_dialog, "_position_matches_speaker_filter")
+        )
         l_text = text.lower()
         l_query = query.lower()
         matches = []
@@ -332,7 +339,8 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
             idx = l_text.find(l_query, pos)
             if idx == -1:
                 break
-            matches.append((idx, idx + q_len))
+            if not has_speaker_filter or find_dialog._position_matches_speaker_filter(idx, idx + q_len):
+                matches.append((idx, idx + q_len))
             pos = idx + q_len
         return matches
 

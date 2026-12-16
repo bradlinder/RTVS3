@@ -401,6 +401,25 @@ def count_matches_in_clips(
     return total
 
 
+def _normalize_speaker_filter(allowed_speakers: Optional[Sequence[str]]) -> Optional[set[str]]:
+    """Return lowercase stripped speaker set when filtering, or None when unfiltered."""
+    if not allowed_speakers:
+        return None
+    norm = {str(s or "").strip().lower() for s in allowed_speakers if str(s or "").strip()}
+    return norm or None
+
+
+def clip_matches_speaker_filter(clip: AssemblyClip, allowed_speakers: Optional[Sequence[str]]) -> bool:
+    """Return True if `clip` belongs to one of `allowed_speakers` (or when no filter is active)."""
+    allowed = _normalize_speaker_filter(allowed_speakers)
+    if not allowed:
+        return True
+    spk = str(getattr(clip, "speaker", "") or "").strip()
+    if not spk and getattr(clip, "is_narration_placeholder", False):
+        spk = "Narration"
+    return spk.lower() in allowed
+
+
 def replace_occurrence_in_clips(
     clips: Sequence[AssemblyClip],
     query: str,
@@ -410,6 +429,7 @@ def replace_occurrence_in_clips(
     case_sensitive: bool = False,
     whole_word: bool = False,
     preserve_case: bool = False,
+    allowed_speakers: Optional[Sequence[str]] = None,
 ) -> Tuple[List[AssemblyClip], bool]:
     """Replace the `occurrence_index`-th match (0-based) across active clips."""
     needle = str(query or "")
@@ -420,7 +440,7 @@ def replace_occurrence_in_clips(
     out: List[AssemblyClip] = []
     replaced = False
     for clip in clips:
-        if replaced or clip.is_silence or clip.is_soft_cut:
+        if replaced or clip.is_silence or clip.is_soft_cut or not clip_matches_speaker_filter(clip, allowed_speakers):
             out.append(copy.deepcopy(clip))
             continue
         if clip.is_audio:
@@ -456,6 +476,7 @@ def replace_all_in_clips(
     whole_word: bool = False,
     preserve_case: bool = False,
     include_speakers: bool = False,
+    allowed_speakers: Optional[Sequence[str]] = None,
 ) -> Tuple[List[AssemblyClip], int]:
     """Replace every match of `query` across all active clips, returning `(new_clips, count)`."""
     needle = str(query or "")
@@ -465,6 +486,9 @@ def replace_all_in_clips(
     out: List[AssemblyClip] = []
     total = 0
     for clip in clips:
+        if not clip_matches_speaker_filter(clip, allowed_speakers):
+            out.append(copy.deepcopy(clip))
+            continue
         updated, count = replace_clip_text_preserve_timing(
             clip,
             needle,
