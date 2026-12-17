@@ -167,6 +167,7 @@ class WordPressExportDestination(ExportDestination):
             "update_parent_toc": w.wp_cb_update_parent_toc.isChecked() if hasattr(w, "wp_cb_update_parent_toc") else True,
             "include_audio": w.wp_cb_include_audio.isChecked() if hasattr(w, "wp_cb_include_audio") else True,
             "apply_audio_fades": w.wp_cb_apply_fades.isChecked() if hasattr(w, "wp_cb_apply_fades") else True,
+            "save_local_mp3_mode": (w.wp_local_mp3_mode_combo.currentData() or "none") if hasattr(w, "wp_local_mp3_mode_combo") else "none",
             "export_mode": "update_existing" if is_upd else "new_episode",
             "publication_date": w.wp_pub_date_edit.text().strip() if hasattr(w, "wp_pub_date_edit") else "",
             "full_episode_status": (w.wp_full_status_combo.currentData() or ("publish" if is_upd else "draft")) if hasattr(w, "wp_full_status_combo") else ("publish" if is_upd else "draft"),
@@ -271,6 +272,17 @@ class WordPressExportDestination(ExportDestination):
         settings.setValue("wp_include_audio", inc_audio)
         apply_audio_fades = export_data.get("apply_audio_fades", True)
         settings.setValue("wp_apply_audio_fades", apply_audio_fades)
+        save_local_mp3_mode = str(export_data.get("save_local_mp3_mode") or "none").strip().lower()
+        settings.setValue("wp_save_local_mp3_mode", save_local_mp3_mode)
+        local_mp3_dir: Optional[Path] = None
+        if save_local_mp3_mode != "none":
+            proj_path = getattr(main_window, "project_file", None)
+            audio_path = getattr(main_window, "audio_file", None)
+            if proj_path:
+                local_mp3_dir = Path(proj_path).parent / "Exports"
+            elif audio_path:
+                local_mp3_dir = Path(audio_path).parent / "Exports"
+        saved_local_mp3_paths: list[str] = []
         acc_pos = export_data.get("accordion_pos", "top")
         settings.setValue("wp_accordion_pos", acc_pos)
         custom_notice_val = export_data.get("custom_notice")
@@ -558,6 +570,15 @@ class WordPressExportDestination(ExportDestination):
                                 eff_yt_st = bool(post.get("youtube_use_story_time", inherited_yt["youtube_use_story_time"]))
                                 eff_yt_stop = bool(post.get("youtube_stop_at_end", inherited_yt["youtube_stop_at_end"]))
                                 eff_yt_pl = str(post.get("youtube_placement") or inherited_yt["youtube_placement"] or "top")
+                        want_local_mp3 = bool(
+                            local_mp3_dir is not None
+                            and effective_inc_audio
+                            and (
+                                save_local_mp3_mode == "both"
+                                or (save_local_mp3_mode == "full_only" and is_parent_episode)
+                                or (save_local_mp3_mode == "stories_only" and not is_parent_episode)
+                            )
+                        )
                         return execute_wordpress_upload(
                             main_window=main_window,
                             client=client,
@@ -608,6 +629,7 @@ class WordPressExportDestination(ExportDestination):
                             post_slug=target_slug,
                             custom_notice=custom_notice_val,
                             notice_placement=notice_placement_val,
+                            save_local_mp3_dir=(local_mp3_dir if want_local_mp3 else None),
                         )
 
                     post_data = run_cancellable_wp_task(
@@ -630,6 +652,8 @@ class WordPressExportDestination(ExportDestination):
                             "updated_existing": is_updating_post,
                             "status": post_data.get("_status") or target_status,
                         })
+                        if post_data.get("_local_mp3_path"):
+                            saved_local_mp3_paths.append(str(post_data["_local_mp3_path"]))
 
                         if is_parent_episode:
                             parent_episode_info = {
@@ -737,6 +761,12 @@ class WordPressExportDestination(ExportDestination):
                     summary_text = (
                         f"Completed {len(created_posts)} WordPress posts on {client.site_url}!\n\n"
                         f"Posts:\n{posts_summary}"
+                    )
+                if saved_local_mp3_paths and local_mp3_dir is not None:
+                    mp3_word = "copy" if len(saved_local_mp3_paths) == 1 else "copies"
+                    summary_text += (
+                        f"\n\nSaved {len(saved_local_mp3_paths)} local MP3 {mp3_word} to:\n"
+                        f"{local_mp3_dir}"
                     )
 
                 if cached_entry and cached_entry.get("cache_key"):

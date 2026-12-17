@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -52,6 +53,27 @@ def _get_keyring():
     try:
         import keyring
         return keyring
+    except Exception:
+        return None
+
+
+def _local_iso_to_gmt_iso(date_str: str | None) -> Optional[str]:
+    """Convert an ISO-8601 local (or timezone-aware) timestamp to UTC ISO-8601.
+
+    WordPress REST API requires ``date_gmt`` alongside ``date`` for draft posts;
+    otherwise WordPress leaves ``post_date_gmt`` unset and overwrites the draft's
+    assigned date with the current date/time upon publishing.
+    """
+    raw = str(date_str or "").strip()
+    if not raw:
+        return None
+    try:
+        norm = raw[:-1] + "+00:00" if raw.endswith(("Z", "z")) else raw
+        dt = datetime.fromisoformat(norm)
+        if dt.tzinfo is None:
+            local_tz = datetime.now().astimezone().tzinfo
+            dt = dt.replace(tzinfo=local_tz)
+        return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     except Exception:
         return None
 
@@ -802,7 +824,11 @@ class WordPressClient:
             "status": status,
         }
         if date:
-            payload["date"] = str(date).strip()
+            clean_date = str(date).strip()
+            payload["date"] = clean_date
+            gmt_date = _local_iso_to_gmt_iso(clean_date)
+            if gmt_date:
+                payload["date_gmt"] = gmt_date
         if slug:
             payload["slug"] = str(slug).strip()
         if category_ids:
@@ -986,7 +1012,11 @@ class WordPressClient:
         if status is not None:
             payload["status"] = status
         if date:
-            payload["date"] = str(date).strip()
+            clean_date = str(date).strip()
+            payload["date"] = clean_date
+            gmt_date = _local_iso_to_gmt_iso(clean_date)
+            if gmt_date:
+                payload["date_gmt"] = gmt_date
         if slug:
             payload["slug"] = str(slug).strip()
         if category_ids is not None:
@@ -1726,6 +1756,7 @@ def execute_wordpress_upload(
     featured_image_alt_text: str = "",
     custom_notice: str | None = None,
     notice_placement: str | None = None,
+    save_local_mp3_dir: str | Path | None = None,
 ) -> dict:
     """Extract media clip, upload to WordPress media library, and create or update a post."""
     def report_progress(step: int, description: str) -> None:
@@ -1746,6 +1777,7 @@ def execute_wordpress_upload(
     featured_media_id = None
     media_attachment_id = None
     media_filesize = None
+    saved_local_mp3_path: Optional[str] = None
 
     # Upload featured image if selected
     if featured_image_path and Path(featured_image_path).is_file():
@@ -1836,6 +1868,29 @@ def execute_wordpress_upload(
             # Upload Media to WordPress
             report_progress(2, "Uploading audio to WordPress media library…")
             upload_name = media_filename or f"{safe_filename(post_title or 'audio')}.mp3"
+
+            # Optional: save a local copy of the prepared MP3 before temp cleanup
+            if save_local_mp3_dir and Path(target_media).is_file():
+                try:
+                    dest_dir = Path(save_local_mp3_dir)
+                    dest_dir.mkdir(parents=True, exist_ok=True)
+                    src_path = Path(target_media)
+                    base_name = Path(upload_name).name or src_path.name
+                    if not Path(base_name).suffix and src_path.suffix:
+                        base_name = f"{base_name}{src_path.suffix}"
+                    dest_path = dest_dir / base_name
+                    if src_path.resolve() != dest_path.resolve():
+                        shutil.copy2(str(src_path), str(dest_path))
+                    if dest_path.is_file() and dest_path.stat().st_size > 0:
+                        saved_local_mp3_path = str(dest_path)
+                        if hasattr(main_window, "log_activity"):
+                            main_window.log_activity(f"[WORDPRESS] Saved local MP3 copy: {dest_path}")
+                except Exception as copy_exc:
+                    if hasattr(main_window, "log_activity"):
+                        main_window.log_activity(
+                            f"[WORDPRESS WARNING] Failed to save local MP3 copy for '{post_title}': {copy_exc}",
+                            "warning",
+                        )
             media_attachment_id = None
             media_filesize = None
             try:
@@ -2316,6 +2371,8 @@ def execute_wordpress_upload(
         post_data["_media_url"] = media_url
         post_data["_updated_existing"] = is_updating_existing
         post_data["_status"] = effective_status
+        if saved_local_mp3_path:
+            post_data["_local_mp3_path"] = saved_local_mp3_path
         if castos_meta:
             post_data["_castos_meta"] = castos_meta
 

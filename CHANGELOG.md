@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.12.117-beta
+- **Fixed — WordPress Draft Publication Date Preservation**: WordPress exports now send the matching UTC timestamp alongside the local publication date when creating or updating drafts, so publishing a draft in WordPress keeps the date you assigned instead of resetting it to the current date and time.
+- **Added — Save Local MP3 Copy During WordPress Export**: Added a **Save local MP3 copy** dropdown (`None (upload only)`, `Full Episode only`, `Individual Stories only`, or `Full Episode & Stories`) under the WordPress export audio options. When enabled, RTVS3 saves copies of the exported MP3 files directly into your project's `Exports` folder without re-encoding.
+
 ## v3.12.116-beta
 - **Fixed — Crash & Freeze When Editing Story Titles After Reopening a Project**: Fixed an error where restoring a saved project's selected story stored the selection as a set instead of a list, causing a crash-recovery snapshot write on every keystroke when editing a story title in the WordPress tab (or updating story duration, fades, metadata, or excerpts) before clicking a story in the list.
 

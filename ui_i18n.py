@@ -72,6 +72,11 @@ EN_TO_ES: Dict[str, str] = {
     "All Speakers": "Todos los locutores",
     "Story-Scoped Speakers:": "Locutores por nota:",
     "Scope speaker detection to individual stories when stories exist": "Limitar la detección de locutores a cada nota cuando existan notas",
+    "Save local MP3 copy:": "Guardar copia local MP3:",
+    "None (upload only)": "Ninguna (solo subir)",
+    "Full Episode only": "Solo episodio completo",
+    "Individual Stories only": "Solo notas individuales",
+    "Full Episode & Stories": "Episodio completo y notas",
 
     # --- Edit Menu Actions ---
     "&Undo": "&Deshacer",

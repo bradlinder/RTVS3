@@ -459,6 +459,39 @@ def setup_wp_tab_ui(self: Any):
     self.wp_cb_include_audio.toggled.connect(self.wp_cb_apply_fades.setEnabled)
     self.wp_cb_apply_fades.setEnabled(self.wp_cb_include_audio.isChecked())
     media_section_layout.addWidget(self.wp_cb_apply_fades)
+
+    local_mp3_row = QHBoxLayout()
+    local_mp3_row.setContentsMargins(0, 0, 0, 0)
+    local_mp3_row.setSpacing(6)
+    self.wp_local_mp3_label = QLabel("Save local MP3 copy:")
+    self.wp_local_mp3_mode_combo = QComboBox()
+    self.wp_local_mp3_mode_combo.setObjectName("wp_local_mp3_mode_combo")
+    self.wp_local_mp3_mode_combo.addItem("None (upload only)", "none")
+    self.wp_local_mp3_mode_combo.addItem("Full Episode only", "full_only")
+    self.wp_local_mp3_mode_combo.addItem("Individual Stories only", "stories_only")
+    self.wp_local_mp3_mode_combo.addItem("Full Episode & Stories", "both")
+    self.wp_local_mp3_mode_combo.setToolTip(
+        "Optionally save a local copy of the MP3 audio files exported to WordPress "
+        "into your project's Exports folder (or the source audio folder if unsaved)."
+    )
+    saved_local_mp3_mode = str(self.settings.value("wp_save_local_mp3_mode", "none") or "none").strip().lower()
+    idx_local_mp3 = self.wp_local_mp3_mode_combo.findData(saved_local_mp3_mode)
+    if idx_local_mp3 >= 0:
+        self.wp_local_mp3_mode_combo.setCurrentIndex(idx_local_mp3)
+    self.wp_local_mp3_mode_combo.currentIndexChanged.connect(
+        lambda _idx=0: self.settings.setValue(
+            "wp_save_local_mp3_mode",
+            self.wp_local_mp3_mode_combo.currentData() or "none",
+        )
+    )
+    self.wp_cb_include_audio.toggled.connect(self.wp_local_mp3_mode_combo.setEnabled)
+    self.wp_cb_include_audio.toggled.connect(self.wp_local_mp3_label.setEnabled)
+    self.wp_local_mp3_mode_combo.setEnabled(self.wp_cb_include_audio.isChecked())
+    self.wp_local_mp3_label.setEnabled(self.wp_cb_include_audio.isChecked())
+    local_mp3_row.addWidget(self.wp_local_mp3_label)
+    local_mp3_row.addWidget(self.wp_local_mp3_mode_combo, 1)
+    media_section_layout.addLayout(local_mp3_row)
+
     self.wp_media_section.add_layout(media_section_layout)
 
     # YouTube Video Embed section container

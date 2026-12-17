@@ -2525,6 +2525,61 @@ class DiagnosticAuditCoverageTestsMixin:
             _SCM116.update_story_form_duration(_scm_host116)
             assert _dur_out116 and "15" in _dur_out116[-1], f"Unexpected duration output: {_dur_out116}"
 
+            # v3.12.117: WordPress draft date_gmt preservation & local MP3 copy option
+            from plugins.wordpress.client import (
+                WordPressClient as _WPC117,
+                _local_iso_to_gmt_iso as _to_gmt117,
+                execute_wordpress_upload as _wp_exec117,
+            )
+            assert _to_gmt117("2026-12-17T15:30:00Z") == "2026-12-17T15:30:00"
+            assert _to_gmt117("2026-12-17T10:30:00-05:00") == "2026-12-17T15:30:00"
+            _local_gmt117 = _to_gmt117("2026-12-17T10:30:00")
+            assert _local_gmt117 is not None and len(_local_gmt117) == 19 and "T" in _local_gmt117
+            assert _to_gmt117("") is None and _to_gmt117("not-a-date") is None
+
+            _captured_wp117 = []
+            _fake_wp117 = _WPC117("https://example.org", "user", "pass")
+            class _FakeResp117:
+                status_code = 201
+                def json(self):
+                    return {"id": 42, "link": "https://example.org/?p=42"}
+            _fake_wp117._post_request = lambda url, **kw: (_captured_wp117.append(kw.get("json_data")), _FakeResp117())[1]
+            _fake_wp117.create_post(title="T", content="C", status="draft", date="2026-12-17T10:30:00-05:00")
+            assert _captured_wp117[-1]["date"] == "2026-12-17T10:30:00-05:00"
+            assert _captured_wp117[-1]["date_gmt"] == "2026-12-17T15:30:00"
+            _fake_wp117.update_post(post_id=42, title="T2", status="draft", date="2026-12-17T10:30:00-05:00")
+            assert _captured_wp117[-1]["date_gmt"] == "2026-12-17T15:30:00"
+
+            with tempfile.TemporaryDirectory() as _td117:
+                _td117_p = Path(_td117)
+                _src_mp3_117 = _td117_p / "episode.mp3"
+                _src_mp3_117.write_bytes(b"ID3_FAKE_MP3_PAYLOAD")
+                _out_dir117 = _td117_p / "Exports"
+                _mw117 = type("_MW117", (), {
+                    "audio_file": str(_src_mp3_117),
+                    "duration": 10.0,
+                    "transcript": {"segments": []},
+                    "stories": [],
+                    "log_activity": lambda *_a, **_kw: None,
+                })()
+                _up_client117 = type("_UpC117", (), {
+                    "upload_media": lambda _s, p, filename=None: {"id": 7, "source_url": "https://example.org/ep.mp3"},
+                    "create_post": lambda _s, **kw: {"id": 99, "link": "https://example.org/?p=99"},
+                })()
+                _res117 = _wp_exec117(
+                    main_window=_mw117,
+                    client=_up_client117,
+                    post_title="My Episode",
+                    include_audio=True,
+                    apply_fades=False,
+                    media_filename="my_episode.mp3",
+                    save_local_mp3_dir=_out_dir117,
+                )
+                assert (_out_dir117 / "my_episode.mp3").is_file()
+                assert (_out_dir117 / "my_episode.mp3").read_bytes() == b"ID3_FAKE_MP3_PAYLOAD"
+                assert _res117.get("_local_mp3_path") == str(_out_dir117 / "my_episode.mp3")
+            assert _i18n100.tr_ui("Save local MP3 copy:", "es") == "Guardar copia local MP3:"
+
 
 
 

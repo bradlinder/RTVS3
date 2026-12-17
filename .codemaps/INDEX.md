@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-17 14:23:46 | Total Files: 260
+> Generated: 2026-12-17 17:22:23 | Total Files: 260
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 836 | Radio & TV Segmenter — v3.12.116-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 836 | Radio & TV Segmenter — v3.12.117-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -128,11 +128,11 @@
 | `plugins/wordpress/__init__.py` | 6 | WordPress Publisher Plugin for Radio & TV Segmenter. | - |
 | `plugins/wordpress/authors.py` | 143 | Pure-Python helpers for WordPress user and PublishPress A... | `extract_checked_author_ids()`, `is_author_item_selected()`, `resolve_selected_author_names()`, `count_selected_authors()` *(+1 more)* |
 | `plugins/wordpress/castos.py` | 725 | Seriously Simple Podcasting (Castos) integration for Word... | `format_castos_duration()`, `build_castos_post_meta()`, `copy_podcast_meta()`, `fetch_castos_feeds()` *(+5 more)* |
-| `plugins/wordpress/client.py` | 2327 | WordPress Plugin — Client, Credential Storage, and Upload... | `WordPressClient`, `WordPressSettingsDialog`, `WordPressPreferencesPage`, `format_rich_text_to_html()` *(+6 more)* |
+| `plugins/wordpress/client.py` | 2384 | WordPress Plugin — Client, Credential Storage, and Upload... | `WordPressClient`, `WordPressSettingsDialog`, `WordPressPreferencesPage`, `format_rich_text_to_html()` *(+6 more)* |
 | `plugins/wordpress/episode_lookup.py` | 498 | Headless WordPress episode lookup, REST parsing, slug/dat... | `extract_slug_or_id_from_url()`, `clean_html_to_plain_excerpt()`, `build_story_slug()`, `normalize_wp_iso_date()` *(+3 more)* |
 | `plugins/wordpress/episode_updater.py` | 56 | Backward-compatible facade for WordPress Existing Episode... | - |
 | `plugins/wordpress/episode_updater_ui.py` | 728 | Qt UI panels and dialog for WordPress existing episode lo... | `LoadWordPressEpisodeDialog`, `sync_wp_audio_checkbox_label()`, `load_episode_updater_from_post()`, `apply_fetched_post_to_tab()` *(+2 more)* |
-| `plugins/wordpress/export_destination.py` | 947 | WordPress Export Destination for UnifiedExportDialog. | `WordPressExportDestination`, `WordPressPostMetadataDialog` |
+| `plugins/wordpress/export_destination.py` | 977 | WordPress Export Destination for UnifiedExportDialog. | `WordPressExportDestination`, `WordPressPostMetadataDialog` |
 | `plugins/wordpress/plugin.py` | 105 | WordPress Publisher Plugin for Radio & TV Segmenter. | `Plugin` |
 | `plugins/wordpress/pub_date_picker.py` | 341 | Non-focus-stealing click-to-drop-down calendar & time pic... | `_PublicationDatePickerPopup`, `PublicationDateLineEdit` |
 | `plugins/wordpress/wordpress_dialog.py` | 28 | Backward-compatible facade for legacy WordPress dialog im... | `generate_wp_excerpt()` |
@@ -142,7 +142,7 @@
 | `plugins/wordpress/wp_tab_widget.py` | 1081 | WordPress export tab configuration widget and preview con... | `WordPressExportTabWidget` |
 | `plugins/wordpress/wp_thumb_ui.py` | 414 | UI presentation controller for WordPress Featured Image c... | `ClickableThumbnailLabel`, `FeaturedImageLightboxDialog`, `set_preview_pixmap()`, `clear_preview_pixmap()` *(+4 more)* |
 | `plugins/wordpress/wp_thumbnail_defaults.py` | 445 | Headless YouTube-source featured image defaults, thumbnai... | `extract_youtube_id_headless()`, `get_youtube_thumbnail_cache_path()`, `get_youtube_source_info()`, `resolve_post_youtube_video_id()` *(+6 more)* |
-| `plugins/wordpress/wp_ui_builder.py` | 1013 | UI layout construction and widget setup for WordPressExpo... | `setup_wp_tab_ui()`, `show_wp_excluded_placeholder()`, `hide_wp_excluded_placeholder()`, `include_excluded_item_in_export()` *(+1 more)* |
+| `plugins/wordpress/wp_ui_builder.py` | 1046 | UI layout construction and widget setup for WordPressExpo... | `setup_wp_tab_ui()`, `show_wp_excluded_placeholder()`, `hide_wp_excluded_placeholder()`, `include_excluded_item_in_export()` *(+1 more)* |
 | `plugins/wordpress/wp_workers.py` | 362 | Background QThread worker for publishing individual WordP... | `WordPressPublishWorker`, `YouTubeThumbnailFetchWorker`, `WordPressMetadataWorker`, `WPVideoFrameCaptureWorker` *(+4 more)* |
 | `plugins/wordpress/youtube_embed.py` | 672 | YouTube Video Embed helpers, Gutenberg iframe generator, ... | `extract_youtube_video_id()`, `build_youtube_embed_block()`, `setup_wp_youtube_ui()`, `update_youtube_status_label()` *(+4 more)* |
 | `plugins/youtube/__init__.py` | 9 | YouTube Video Publisher Plugin for Radio & TV Segmenter. | - |
@@ -236,7 +236,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 969 | Radio & TV Segmenter v3.12.116-beta — transcript story re... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 969 | Radio & TV Segmenter v3.12.117-beta — transcript story re... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -271,7 +271,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (836 lines)
-*Radio & TV Segmenter — v3.12.116-beta*
+*Radio & TV Segmenter — v3.12.117-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–691):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L419]
@@ -2501,60 +2501,61 @@
   - `sync_castos_to_post(tab_widget, post)` [L549-L612] — *Extract Castos UI state and write into post dictionary.*
   - `load_castos_from_post(tab_widget, post)` [L615-L691] — *Set Castos UI controls from post dictionary.*
 
-### `plugins/wordpress/client.py` (2327 lines)
+### `plugins/wordpress/client.py` (2384 lines)
 *WordPress Plugin — Client, Credential Storage, and Upload Engine.*
-- **class `WordPressClient`** (lines 343–1055):
+- **class `WordPressClient`** (lines 365–1085):
   *Client for WordPress REST API using Application Passwords.*
-  - `__init__(self, site_url, username, password)` [L346-L358]
-  - `is_configured(self)` [L360-L367] — *Return True if site_url, username, and password are all non-empty and non-placeholder.*
-  - `_get_auth(self)` [L369-L370]
-  - `_ensure_canonical_base(self)` [L372-L376] — *Lazily run canonical base discovery once on the first network call (never in __init__).*
-  - `_discover_canonical_base(self)` [L378-L405] — *Pre-detect canonical site URL and REST base to prevent redirect failures without leaking credentials.*
-  - `_is_safe_redirect(self, current_url, next_url)` [L407-L416] — *Verify redirect does not cross domains or downgrade from HTTPS to HTTP.*
-  - `_get_request(self, url, params, headers, timeout)` [L418-L450] — *Issue an HTTP GET with manual redirect protection and authentication.*
-  - `_post_request(self, url, json_data, headers, timeout)` [L452-L480] — *Issue an HTTP POST with manual redirect protection to keep POST method & Auth header.*
-  - `_post_multipart(self, url, path, upload_filename, mime_type, timeout)` [L482-L508] — *Issue a multipart file POST with manual redirect protection.*
-  - `test_connection(self)` [L510-L534] — *Test credentials against /wp/v2/users/me or /wp/v2/posts.*
-  - `get_categories(self)` [L536-L553] — *Fetch post categories from WordPress.*
-  - `get_authors(self)` [L555-L652] — *Fetch PublishPress Authors profiles, including guest authors without users.*
-  - `upload_media(self, file_path, filename, caption, alt_text)` [L654-L743] — *Upload media using WordPress's standard multipart API, with raw fallback.*
-  - `update_media_metadata(self, media_id, caption, alt_text)` [L745-L775] — *Update caption and alt_text fields on an existing WordPress Media Library attachment.*
-  - `get_podcast_feeds(self)` [L777-L780] — *Fetch Seriously Simple Podcasting feeds/series or return default feed.*
-  - `create_post(self, title, content, excerpt, status, category_ids, author_ids, author_term_ids, featured_media_id, meta, podcast_series, date, slug)` [L782-L960] — *Create a post in WordPress.*
-  - `update_post(self, post_id, content, title, excerpt, status, category_ids, featured_media_id, meta, podcast_series, author_ids, author_term_ids, date, slug)` [L962-L1055] — *Update an existing post in WordPress.*
-- **class `WordPressSettingsDialog(QDialog)`** (lines 1058–1321):
+  - `__init__(self, site_url, username, password)` [L368-L380]
+  - `is_configured(self)` [L382-L389] — *Return True if site_url, username, and password are all non-empty and non-placeholder.*
+  - `_get_auth(self)` [L391-L392]
+  - `_ensure_canonical_base(self)` [L394-L398] — *Lazily run canonical base discovery once on the first network call (never in __init__).*
+  - `_discover_canonical_base(self)` [L400-L427] — *Pre-detect canonical site URL and REST base to prevent redirect failures without leaking credentials.*
+  - `_is_safe_redirect(self, current_url, next_url)` [L429-L438] — *Verify redirect does not cross domains or downgrade from HTTPS to HTTP.*
+  - `_get_request(self, url, params, headers, timeout)` [L440-L472] — *Issue an HTTP GET with manual redirect protection and authentication.*
+  - `_post_request(self, url, json_data, headers, timeout)` [L474-L502] — *Issue an HTTP POST with manual redirect protection to keep POST method & Auth header.*
+  - `_post_multipart(self, url, path, upload_filename, mime_type, timeout)` [L504-L530] — *Issue a multipart file POST with manual redirect protection.*
+  - `test_connection(self)` [L532-L556] — *Test credentials against /wp/v2/users/me or /wp/v2/posts.*
+  - `get_categories(self)` [L558-L575] — *Fetch post categories from WordPress.*
+  - `get_authors(self)` [L577-L674] — *Fetch PublishPress Authors profiles, including guest authors without users.*
+  - `upload_media(self, file_path, filename, caption, alt_text)` [L676-L765] — *Upload media using WordPress's standard multipart API, with raw fallback.*
+  - `update_media_metadata(self, media_id, caption, alt_text)` [L767-L797] — *Update caption and alt_text fields on an existing WordPress Media Library attachment.*
+  - `get_podcast_feeds(self)` [L799-L802] — *Fetch Seriously Simple Podcasting feeds/series or return default feed.*
+  - `create_post(self, title, content, excerpt, status, category_ids, author_ids, author_term_ids, featured_media_id, meta, podcast_series, date, slug)` [L804-L986] — *Create a post in WordPress.*
+  - `update_post(self, post_id, content, title, excerpt, status, category_ids, featured_media_id, meta, podcast_series, author_ids, author_term_ids, date, slug)` [L988-L1085] — *Update an existing post in WordPress.*
+- **class `WordPressSettingsDialog(QDialog)`** (lines 1088–1351):
   *Dialog for entering and testing WordPress site credentials.*
-  - `__init__(self, parent)` [L1061-L1213]
-  - `_test_connection(self)` [L1215-L1245]
-  - `_on_test_connection_done(self, ok, msg)` [L1247-L1258]
-  - `_cleanup_workers(self)` [L1260-L1276]
-  - `accept(self)` [L1278-L1280]
-  - `reject(self)` [L1282-L1284]
-  - `closeEvent(self, event)` [L1286-L1288]
-  - `_save_settings(self)` [L1290-L1321]
-- **class `WordPressPreferencesPage(QWidget)`** (lines 1338–1580):
+  - `__init__(self, parent)` [L1091-L1243]
+  - `_test_connection(self)` [L1245-L1275]
+  - `_on_test_connection_done(self, ok, msg)` [L1277-L1288]
+  - `_cleanup_workers(self)` [L1290-L1306]
+  - `accept(self)` [L1308-L1310]
+  - `reject(self)` [L1312-L1314]
+  - `closeEvent(self, event)` [L1316-L1318]
+  - `_save_settings(self)` [L1320-L1351]
+- **class `WordPressPreferencesPage(QWidget)`** (lines 1368–1610):
   *Preferences page widget for WordPress integration inside the application Preferences dialog.*
-  - `__init__(self, parent, app)` [L1341-L1345]
-  - `setup_ui(self)` [L1347-L1482]
-  - `_test_connection(self)` [L1484-L1510]
-  - `_on_test_connection_done(self, ok, msg)` [L1512-L1523]
-  - `_cleanup_workers(self)` [L1525-L1541]
-  - `closeEvent(self, event)` [L1543-L1545]
-  - `save_preferences(self, dialog)` [L1547-L1580]
+  - `__init__(self, parent, app)` [L1371-L1375]
+  - `setup_ui(self)` [L1377-L1512]
+  - `_test_connection(self)` [L1514-L1540]
+  - `_on_test_connection_done(self, ok, msg)` [L1542-L1553]
+  - `_cleanup_workers(self)` [L1555-L1571]
+  - `closeEvent(self, event)` [L1573-L1575]
+  - `save_preferences(self, dialog)` [L1577-L1610]
 - **Functions**:
-  - `_get_keyring()` [L50-L56] — *Safely return keyring module if available.*
-  - `_get_wp_fallback_cipher()` [L59-L73] — *Best-effort symmetric cipher bound to this machine, used only for*
-  - `_get_wp_password(username)` [L76-L101] — *Retrieve the stored WordPress application password.*
-  - `_set_wp_password(username, password)` [L104-L138] — *Store the WordPress application password securely.*
-  - `format_rich_text_to_html(text, auto_link_urls, main_window)` [L141-L241] — *Format rich text, Markdown hyperlinks, and URLs into safe HTML for WordPress posts.*
-  - `format_parent_episode_notice(episode_title, episode_url, template)` [L244-L277] — *Format the parent episode notice block to inject into a story post.*
-  - `build_episode_stories_toc(stories)` [L280-L315] — *Build a Gutenberg Table of Contents block listing all stories in the episode.*
-  - `generate_wp_excerpt(text, max_words)` [L318-L328] — *Generate a clean WordPress-style post excerpt from text (standard 55 words).*
-  - `is_wp_auth_error(err)` [L331-L340] — *Check if an error string or exception indicates an authentication or credential failure.*
-  - `get_wp_client()` [L1327-L1335] — *Instantiate WordPressClient from stored settings if configured.*
-  - `_group_segments_into_paragraphs(segments, min_words)` [L1583-L1645] — *Group consecutive segments with same speaker into natural paragraph blocks.*
-  - `_build_audio_fade_filter(duration, fade_in, fade_out, fade_curve)` [L1648-L1676] — *Construct FFmpeg afade audio filter chain for story clips.*
-  - `execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement)` [L1679-L2327] — *Extract media clip, upload to WordPress media library, and create or update a post.*
+  - `_get_keyring()` [L51-L57] — *Safely return keyring module if available.*
+  - `_local_iso_to_gmt_iso(date_str)` [L60-L78] — *Convert an ISO-8601 local (or timezone-aware) timestamp to UTC ISO-8601.*
+  - `_get_wp_fallback_cipher()` [L81-L95] — *Best-effort symmetric cipher bound to this machine, used only for*
+  - `_get_wp_password(username)` [L98-L123] — *Retrieve the stored WordPress application password.*
+  - `_set_wp_password(username, password)` [L126-L160] — *Store the WordPress application password securely.*
+  - `format_rich_text_to_html(text, auto_link_urls, main_window)` [L163-L263] — *Format rich text, Markdown hyperlinks, and URLs into safe HTML for WordPress posts.*
+  - `format_parent_episode_notice(episode_title, episode_url, template)` [L266-L299] — *Format the parent episode notice block to inject into a story post.*
+  - `build_episode_stories_toc(stories)` [L302-L337] — *Build a Gutenberg Table of Contents block listing all stories in the episode.*
+  - `generate_wp_excerpt(text, max_words)` [L340-L350] — *Generate a clean WordPress-style post excerpt from text (standard 55 words).*
+  - `is_wp_auth_error(err)` [L353-L362] — *Check if an error string or exception indicates an authentication or credential failure.*
+  - `get_wp_client()` [L1357-L1365] — *Instantiate WordPressClient from stored settings if configured.*
+  - `_group_segments_into_paragraphs(segments, min_words)` [L1613-L1675] — *Group consecutive segments with same speaker into natural paragraph blocks.*
+  - `_build_audio_fade_filter(duration, fade_in, fade_out, fade_curve)` [L1678-L1706] — *Construct FFmpeg afade audio filter chain for story clips.*
+  - `execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement, save_local_mp3_dir)` [L1709-L2384] — *Extract media clip, upload to WordPress media library, and create or update a post.*
 
 ### `plugins/wordpress/episode_lookup.py` (498 lines)
 *Headless WordPress episode lookup, REST parsing, slug/date helpers, and MP3 download.*
@@ -2607,10 +2608,10 @@
   - `setup_wp_mode_and_date_ui(tab_widget, parent_section)` [L197-L460] — *Build workflow mode toggle, existing post URL lookup, publication date, and status controls.*
   - `prompt_load_existing_wp_episode_dialog(main_window, parent)` [L714-L717] — *Launch the Load Existing WordPress Episode dialog and return True if accepted.*
 
-### `plugins/wordpress/export_destination.py` (947 lines)
+### `plugins/wordpress/export_destination.py` (977 lines)
 *WordPress Export Destination for UnifiedExportDialog.*
 - **Public Exports (`__all__`)**: WordPressExportDestination, WordPressExportTabWidget, WordPressPostMetadataDialog, capture_video_frame, build_wp_post_items, build_episode_stories_toc, format_parent_episode_notice, is_wp_auth_error, SS_PODCAST_AUDIO_FILE, SS_PODCAST_AUDIO_FILE_ID, SS_PODCAST_DURATION, SS_PODCAST_FILESIZE, SS_PODCAST_FEED, SS_PODCAST_EPISODE_TYPE, CASTOS_SHORTCODE, CASTOS_PLAYER_BLOCK, build_castos_post_meta, format_castos_duration, fetch_castos_feeds
-- **class `WordPressExportDestination(ExportDestination)`** (lines 37–809):
+- **class `WordPressExportDestination(ExportDestination)`** (lines 37–839):
   *Export destination handler for WordPress REST API Draft Posts.*
   - `__init__(self, plugin)` [L40-L48]
   - `button_label(self)` [L51-L61]
@@ -2622,16 +2623,16 @@
   - `_ensure_tab_widget(self)` [L82-L98] — *Defensive resolver to bind tab_widget from cached dialog entries if unlinked.*
   - `on_scope_changed(self, scope, stories)` [L100-L103]
   - `validate(self)` [L105-L141]
-  - `get_export_data(self)` [L143-L176]
-  - `execute_export(self, main_window, export_data, progress_dialog)` [L178-L809]
-- **class `WordPressPostMetadataDialog(QDialog)`** (lines 812–909):
+  - `get_export_data(self)` [L143-L177]
+  - `execute_export(self, main_window, export_data, progress_dialog)` [L179-L839]
+- **class `WordPressPostMetadataDialog(QDialog)`** (lines 842–939):
   *Full-featured WordPress post & story metadata editor dialog.*
-  - `__init__(self, parent, main_window, target_story_index)` [L815-L871]
-  - `_on_save_clicked(self)` [L873-L878]
-  - `_on_close_clicked(self)` [L880-L882]
-  - `_on_save_and_close(self)` [L884-L885]
-  - `done(self, r)` [L887-L897]
-  - `closeEvent(self, event)` [L899-L909]
+  - `__init__(self, parent, main_window, target_story_index)` [L845-L901]
+  - `_on_save_clicked(self)` [L903-L908]
+  - `_on_close_clicked(self)` [L910-L912]
+  - `_on_save_and_close(self)` [L914-L915]
+  - `done(self, r)` [L917-L927]
+  - `closeEvent(self, event)` [L929-L939]
 
 ### `plugins/wordpress/plugin.py` (105 lines)
 *WordPress Publisher Plugin for Radio & TV Segmenter.*
@@ -2842,15 +2843,15 @@
   - `ensure_youtube_thumbnail_cached(video_id, thumbnail_url, timeout, cache_dir, fetcher)` [L315-L346] — *Download (if needed) and atomically cache a YouTube video's default thumbnail.*
   - `materialize_post_featured_image(post, main_window, post_index, temp_files_out, allow_network, cache_dir, fetcher, frame_capturer)` [L349-L431] — *Ensure a post's configured featured image exists on disk and return its path.*
 
-### `plugins/wordpress/wp_ui_builder.py` (1013 lines)
+### `plugins/wordpress/wp_ui_builder.py` (1046 lines)
 *UI layout construction and widget setup for WordPressExportTabWidget.*
 - **Functions**:
-  - `setup_wp_tab_ui(self)` [L39-L902] — *Construct all controls, forms, sliders, list widgets, and tabbed panels for the WordPress export tab.*
-  - `_format_excluded_role_label(tab_widget, role_value)` [L905-L920] — *Return a clean human-readable name for a sidebar role value (-1 or story index).*
-  - `show_wp_excluded_placeholder(tab_widget, role_value)` [L923-L948] — *Hide per-post metadata controls and explain that the focused item is unchecked for export.*
-  - `hide_wp_excluded_placeholder(tab_widget)` [L951-L956] — *Restore the active WordPress post metadata editor controls.*
-  - `include_excluded_item_in_export(tab_widget)` [L959-L978] — *Check the currently focused excluded item in ExportStorySelectorSidebar and open its editor.*
-  - `sync_wp_excluded_state_for_sidebar(tab_widget, ext_sidebar, fallback_row)` [L981-L1013] — *Return the wp_post_items row to display, or None if the Not Included placeholder was shown.*
+  - `setup_wp_tab_ui(self)` [L39-L935] — *Construct all controls, forms, sliders, list widgets, and tabbed panels for the WordPress export tab.*
+  - `_format_excluded_role_label(tab_widget, role_value)` [L938-L953] — *Return a clean human-readable name for a sidebar role value (-1 or story index).*
+  - `show_wp_excluded_placeholder(tab_widget, role_value)` [L956-L981] — *Hide per-post metadata controls and explain that the focused item is unchecked for export.*
+  - `hide_wp_excluded_placeholder(tab_widget)` [L984-L989] — *Restore the active WordPress post metadata editor controls.*
+  - `include_excluded_item_in_export(tab_widget)` [L992-L1011] — *Check the currently focused excluded item in ExportStorySelectorSidebar and open its editor.*
+  - `sync_wp_excluded_state_for_sidebar(tab_widget, ext_sidebar, fallback_row)` [L1014-L1046] — *Return the wp_post_items row to display, or None if the Not Included placeholder was shown.*
 
 ### `plugins/wordpress/wp_workers.py` (362 lines)
 *Background QThread worker for publishing individual WordPress stories.*
@@ -4841,7 +4842,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (969 lines)
-*Radio & TV Segmenter v3.12.116-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.12.117-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–968):
   - `render_transcript(self)` [L64-L497]
