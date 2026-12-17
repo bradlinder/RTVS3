@@ -946,6 +946,12 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                 self.settings_store.setValue("diarization_sensitivity", self.diarization_sensitivity)
             if ask_speakers_chk:
                 self.settings_store.setValue("ask_expected_speakers", ask_speakers_chk.isChecked())
+            story_scoped_chk = live_widgets.get("story_scoped_diarization_chk")
+            if story_scoped_chk:
+                self.settings_store.setValue(
+                    "story_scoped_diarization",
+                    "true" if story_scoped_chk.isChecked() else "false",
+                )
             if voice_profiles_chk:
                 self.enable_voice_profiles = voice_profiles_chk.isChecked()
                 self.settings_store.setValue("enable_voice_profiles", "true" if self.enable_voice_profiles else "false")

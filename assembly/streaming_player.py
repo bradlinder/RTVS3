@@ -660,6 +660,7 @@ class StoryBuilderStreamPlayer(QObject):
         self._stop_at_sec: Optional[float] = None
         self._playback_rate: float = 1.0
         self._playing: bool = False
+        self._suspended: bool = False
         self._loop_enabled: bool = False
 
         self._sink = None
@@ -722,6 +723,8 @@ class StoryBuilderStreamPlayer(QObject):
         self._per_file_gain_db = {str(k).lower(): float(v) for k, v in (per_file_gain_db or {}).items()}
         if self._playing:
             self.play(start_sec=self._position_ms / 1000.0, stop_at_sec=self._stop_at_sec)
+        elif self._suspended:
+            self._teardown_sink(emit_state=False)
 
     def set_timeline(
         self,
@@ -734,7 +737,7 @@ class StoryBuilderStreamPlayer(QObject):
     ) -> None:
         was_playing = self._playing
         prev_pos_sec = self._position_ms / 1000.0
-        if was_playing:
+        if was_playing or self._suspended:
             self._teardown_sink(emit_state=False)
 
         self._segments = [dict(s) for s in (segments or [])]
@@ -764,6 +767,8 @@ class StoryBuilderStreamPlayer(QObject):
         self._playback_rate = new_rate
         if was_playing:
             self.play(start_sec=cur_sec, stop_at_sec=stop_at)
+        elif self._suspended:
+            self._teardown_sink(emit_state=False)
 
     def setPosition(self, pos_ms: int) -> None:
         clamped = max(0, min(self._duration_ms, int(pos_ms or 0)))
@@ -771,11 +776,32 @@ class StoryBuilderStreamPlayer(QObject):
         if self._playing:
             self.play(start_sec=clamped / 1000.0, stop_at_sec=self._stop_at_sec)
         else:
+            if self._suspended:
+                self._teardown_sink(emit_state=False)
             self.positionChanged.emit(clamped)
 
     def play(self, start_sec: Optional[float] = None, stop_at_sec: Optional[float] = None) -> bool:
         if not self._available or not self._segments or self._duration_ms <= 0:
             return False
+        # Fast-path instant resume (<10ms) when paused without seeking or editing
+        if (
+            self._suspended
+            and self._sink is not None
+            and self._buffer is not None
+            and start_sec is None
+            and stop_at_sec is None
+            and self._position_ms < self._duration_ms - 20
+        ):
+            try:
+                self._suspended = False
+                self._playing = True
+                self._sink.resume()
+                self._tick_timer.start()
+                self.playbackStateChanged.emit(True)
+                self.positionChanged.emit(self._position_ms)
+                return True
+            except Exception:
+                self._suspended = False
         self._teardown_sink(emit_state=False)
 
         total_sec = self._duration_ms / 1000.0
@@ -817,7 +843,7 @@ class StoryBuilderStreamPlayer(QObject):
 
             sink = QAudioSink(dev, fmt, self)
             self._sink = sink
-            sink.setBufferSize(DEFAULT_PREVIEW_SAMPLE_RATE * DEFAULT_PREVIEW_CHANNELS * 2 // 4)
+            sink.setBufferSize(DEFAULT_PREVIEW_SAMPLE_RATE * DEFAULT_PREVIEW_CHANNELS * 2 // 10)
             sink.start(buf)
             if _is_audio_sink_error(sink.error()):
                 raise RuntimeError(f"QAudioSink error: {sink.error()}")
@@ -840,6 +866,16 @@ class StoryBuilderStreamPlayer(QObject):
             return
         self._update_position_from_sink()
         self._stop_at_sec = None
+        if self._sink is not None and self._buffer is not None and hasattr(self._sink, "suspend"):
+            try:
+                self._tick_timer.stop()
+                self._playing = False
+                self._suspended = True
+                self._sink.suspend()
+                self.playbackStateChanged.emit(False)
+                return
+            except Exception:
+                self._suspended = False
         self._teardown_sink(emit_state=True)
 
     def stop(self) -> None:
@@ -890,6 +926,7 @@ class StoryBuilderStreamPlayer(QObject):
         self._tick_timer.stop()
         was_playing = self._playing
         self._playing = False
+        self._suspended = False
         sink = self._sink
         buf = self._buffer
         self._sink = None

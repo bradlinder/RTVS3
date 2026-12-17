@@ -1,5 +1,16 @@
 # Changelog
 
+## v3.12.115-beta
+- **Improved — UI Responsiveness, Faster Spacebar Playback & Background Auto-Saves**:
+  - **Non-Blocking Auto-Saves & Recovery Backups**: Moved debounced project saves (gzip compression, disk writes, and `.rtvs.backup` copies) off the main UI thread so adjusting story boundaries on large or translated episodes stays completely responsive while still flushing synchronously on manual Save (`Ctrl+S`) and app exit.
+  - **Snappier Spacebar Play/Pause**: Story Builder now suspends and instantly resumes its audio stream on Spacebar pause/play (with a smaller ~100ms audio buffer for faster seeks), and Standard View skips redundant playback-rate resets when the speed hasn't changed.
+  - **Smooth Window Resizing**: Debounced timeline waveform buffer rebuilds (smoothly stretching the cached waveform while dragging and sharpening right after you release) so dragging window edges no longer stutters.
+  - **Non-Blocking Focus Return & Faster Story Builder Painting**: Moved the REAPER processed-audio folder scan off the UI thread when switching back to RTVS3 (preventing stalls on network drives) and limited Story Builder script repaint loops strictly to visible on-screen paragraphs.
+- **Added — Story-Scoped Speaker Detection & Ambient Burst Smoothing**:
+  - **Story-Scoped Speaker Clustering (Default On)**: When stories are present (or when both **Detect Stories** and **Detect Speakers** are selected in **Run Processing**, which now automatically runs story detection first), speaker clustering runs independently within each story so guests from earlier stories cannot bleed into noisy or ambient-sound stories—while still automatically linking recurring show hosts across stories.
+  - **Full-File Fallback & Adjustable Preference**: If you transcribe and detect speakers without segmenting stories, speaker detection runs across the entire audio file as usual. You can toggle **Scope speaker detection to individual stories when stories exist** anytime under **Settings → Preferences... → Detection & Speakers**.
+  - **2-Fragment Ambient Burst Smoothing**: Added a second smoothing pass to absorb brief (`<= 1.5s`) two-fragment mid-sentence speaker flips caused by background music swells or SFX.
+
 ## v3.12.114-beta
 - **Added — Speaker-Filtered Find & Replace (Standard View & Story Builder)**:
   - Added a checkable **Speaker** dropdown (`All Speakers` plus all detected/renamed speakers in the project) inside **Find and Replace** (`Ctrl+F` / `Ctrl+H`).

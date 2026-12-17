@@ -186,6 +186,9 @@ class TimelineCanvas(QWidget):
     def set_zoom(self, new_zoom, center_x=..., focus_time=...):
         ...
 
+    def _on_resize_debounce_timeout(self):
+        ...
+
     def resizeEvent(self, event):
         ...
 

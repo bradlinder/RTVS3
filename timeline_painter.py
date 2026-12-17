@@ -241,12 +241,23 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
     height = canvas.height()
     waveform_height = height - canvas.RULER_HEIGHT
 
-    if (canvas.pixmap_dirty or canvas.waveform_pixmap is None or 
-        canvas._last_rendered_width != width or 
+    is_resizing = (
+        bool(getattr(canvas, "_resizing_active", False))
+        and canvas.waveform_pixmap is not None
+        and not canvas.waveform_pixmap.isNull()
+        and canvas._last_rendered_scroll == canvas.scroll_offset
+        and canvas._last_rendered_zoom == canvas.zoom_level
+        and not canvas.pixmap_dirty
+    )
+
+    if (not is_resizing) and (
+        canvas.pixmap_dirty or canvas.waveform_pixmap is None or
+        canvas._last_rendered_width != width or
         canvas._last_rendered_height != height or
         canvas._last_rendered_scroll != canvas.scroll_offset or
-        canvas._last_rendered_zoom != canvas.zoom_level):
-        
+        canvas._last_rendered_zoom != canvas.zoom_level
+    ):
+
         canvas.waveform_pixmap = render_waveform_buffer(canvas, width, height)
         canvas._last_rendered_width = width
         canvas._last_rendered_height = height
@@ -256,7 +267,10 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
         canvas.pixmap_dirty = False
 
     if canvas.waveform_pixmap is not None:
-        painter.drawPixmap(0, 0, canvas.waveform_pixmap)
+        if is_resizing and (canvas._last_rendered_width != width or canvas._last_rendered_height != height):
+            painter.drawPixmap(QRectF(0, 0, width, height), canvas.waveform_pixmap, QRectF(canvas.waveform_pixmap.rect()))
+        else:
+            painter.drawPixmap(0, 0, canvas.waveform_pixmap)
 
     # Time ruler track
     ruler_rect = QRectF(0, 0, width, canvas.RULER_HEIGHT)

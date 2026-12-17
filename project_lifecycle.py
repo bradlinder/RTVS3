@@ -20,7 +20,7 @@ from utils.constants import (
     MEDIA_INGEST_MODE_REFERENCE,
 )
 
-from PySide6.QtCore import QDir, QTime, QTimer, QUrl, Qt
+from PySide6.QtCore import QCoreApplication, QDir, QTime, QTimer, QUrl, Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
@@ -1202,20 +1202,82 @@ class ProjectLifecycleMixin:
             timer.stop()
         self._debounced_save_pending = False
 
+    def _wait_for_bg_project_save(self, timeout_sec: float = 10.0) -> None:
+        """Wait for any in-flight background debounced save thread to finish before synchronous I/O or exit."""
+        t = getattr(self, "_bg_save_thread", None)
+        if t is not None and t.is_alive():
+            try:
+                t.join(timeout=timeout_sec)
+            except Exception:
+                pass
+        self._bg_save_thread = None
+
     def flush_pending_project_save(self) -> bool:
         """Immediately execute any pending debounced project save."""
         timer = getattr(self, "_debounced_save_timer", None)
         if timer is not None and timer.isActive():
             timer.stop()
+        if hasattr(self, "_wait_for_bg_project_save"):
+            self._wait_for_bg_project_save()
         if getattr(self, "_debounced_save_pending", False):
             self._debounced_save_pending = False
             if getattr(self, "project_file", None):
                 return bool(self.save_project(force=True, prompt_ingest=False))
         return True
 
+    def _on_bg_project_save_done(
+        self,
+        proj_file: Path,
+        backup_name: Optional[str],
+        proj_key: Optional[str],
+        backup_ts: float,
+        err_msg: Optional[str],
+    ) -> None:
+        """Finalize UI state on the GUI thread after a background debounced save completes."""
+        self.save_in_progress = False
+        self._bg_save_thread = None
+        if getattr(self, "_is_closing", False):
+            return
+        if err_msg:
+            if hasattr(self, "log_activity"):
+                self.log_activity(f"[ERROR] Project save failed: {err_msg}", mark_dirty=False)
+            return
+        if backup_name and proj_key:
+            self._last_backup_project_key = proj_key
+            self._last_backup_monotonic = backup_ts
+            if hasattr(self, "log_activity"):
+                self.log_activity(f"[PROJECT] Previous project saved as recovery backup: {backup_name}", mark_dirty=False)
+        if not getattr(self, "_debounced_save_pending", False):
+            self.project_dirty = False
+        self._remember_saved_project(str(proj_file))
+        if hasattr(self, "_sync_view_menu_for_mode"):
+            self._sync_view_menu_for_mode()
+        if hasattr(self, "update_window_title"):
+            self.update_window_title()
+        saved_time = QTime.currentTime().toString("hh:mm:ss A")
+        if hasattr(self, "save_state_label"):
+            self.save_state_label.setText(f"✓ Saved {saved_time}")
+        if getattr(self, "audio_file", None) and proj_file:
+            try:
+                from remote_media_cache import RemoteMediaCacheManager, is_path_inside_cache
+                if is_path_inside_cache(self.audio_file):
+                    RemoteMediaCacheManager().link_project(self.audio_file, proj_file)
+            except Exception:
+                pass
+        if hasattr(self, "statusBar") and callable(self.statusBar) and self.statusBar():
+            self.statusBar().showMessage(f"Project saved: {proj_file.name}")
+        if getattr(self, "_debounced_save_pending", False):
+            self.schedule_project_save(delay_ms=400)
+
     def save_project(self, force=True, *, prompt_ingest=None):
         if getattr(self, "save_in_progress", False):
-            return False
+            if force:
+                self._wait_for_bg_project_save()
+                if getattr(self, "save_in_progress", False):
+                    return False
+            else:
+                self._debounced_save_pending = True
+                return False
         self.cancel_pending_project_save()
         is_assembly = getattr(self, "project_type", PROJECT_TYPE_STANDARD) == PROJECT_TYPE_ASSEMBLY
         if not is_assembly and not self.audio_file and not self.transcript:
@@ -1313,26 +1375,80 @@ class ProjectLifecycleMixin:
                     QMessageBox.critical(self, "Project Validation Error", message)
                 return False
 
+            need_backup = False
+            proj_key = None
+            now_mono = time.monotonic()
             if self.project_file.exists():
                 proj_key = str(self.project_file.resolve())
-                now_mono = time.monotonic()
                 last_key = getattr(self, "_last_backup_project_key", None)
                 last_ts = float(getattr(self, "_last_backup_monotonic", 0.0) or 0.0)
                 min_interval = float(
                     getattr(self, "recovery_backup_min_interval_sec", RECOVERY_BACKUP_MIN_INTERVAL_SEC)
                 )
                 need_backup = (not backup_file.exists()) or (proj_key != last_key) or ((now_mono - last_ts) >= min_interval)
-                if need_backup:
-                    backup_tmp = backup_file.with_name(backup_file.name + ".tmp")
+
+            # For debounced auto-saves (force=False), run JSON serialization + disk/NAS backup off the GUI thread
+            if (
+                not force
+                and not os.environ.get("RTVS_TEST_MODE")
+                and not getattr(self, "batch_active", False)
+                and QCoreApplication.instance() is not None
+            ):
+                import threading
+
+                proj_file_snap = Path(self.project_file)
+                backup_file_snap = Path(backup_file)
+                raw_json_snap = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
+                do_backup = bool(need_backup)
+                bk_key = proj_key
+                bk_ts = now_mono
+
+                def _bg_save_worker() -> None:
+                    err_s: Optional[str] = None
+                    wrote_bk_name: Optional[str] = None
                     try:
-                        shutil.copy2(self.project_file, backup_tmp)
-                        safe_replace(backup_tmp, backup_file)
-                    finally:
-                        backup_tmp.unlink(missing_ok=True)
-                    self._last_backup_project_key = proj_key
-                    self._last_backup_monotonic = now_mono
-                    if hasattr(self, "log_activity"):
-                        self.log_activity(f"[PROJECT] Previous project saved as recovery backup: {backup_file.name}", mark_dirty=False)
+                        if do_backup and proj_file_snap.exists():
+                            bk_tmp = backup_file_snap.with_name(backup_file_snap.name + ".tmp")
+                            try:
+                                shutil.copy2(proj_file_snap, bk_tmp)
+                                safe_replace(bk_tmp, backup_file_snap)
+                                wrote_bk_name = backup_file_snap.name
+                            finally:
+                                bk_tmp.unlink(missing_ok=True)
+                        write_rtvs_project_file(proj_file_snap, json.loads(raw_json_snap))
+                        try:
+                            proj_file_snap.with_suffix(proj_file_snap.suffix + ".autosave").unlink(missing_ok=True)
+                        except Exception:
+                            pass
+                    except Exception as bg_exc:
+                        err_s = str(bg_exc)
+                    try:
+                        QTimer.singleShot(
+                            0,
+                            self,
+                            lambda: self._on_bg_project_save_done(
+                                proj_file_snap, wrote_bk_name, bk_key, bk_ts, err_s
+                            ),
+                        )
+                    except Exception:
+                        self.save_in_progress = False
+
+                t_save = threading.Thread(target=_bg_save_worker, name="rtvs_bg_project_save", daemon=True)
+                self._bg_save_thread = t_save
+                t_save.start()
+                return True
+
+            if need_backup:
+                backup_tmp = backup_file.with_name(backup_file.name + ".tmp")
+                try:
+                    shutil.copy2(self.project_file, backup_tmp)
+                    safe_replace(backup_tmp, backup_file)
+                finally:
+                    backup_tmp.unlink(missing_ok=True)
+                self._last_backup_project_key = proj_key
+                self._last_backup_monotonic = now_mono
+                if hasattr(self, "log_activity"):
+                    self.log_activity(f"[PROJECT] Previous project saved as recovery backup: {backup_file.name}", mark_dirty=False)
 
             write_rtvs_project_file(self.project_file, data)
             try:
@@ -1369,7 +1485,8 @@ class ProjectLifecycleMixin:
                 QMessageBox.critical(self, "Save Error", str(exc))
             return False
         finally:
-            self.save_in_progress = False
+            if getattr(self, "_bg_save_thread", None) is None or not self._bg_save_thread.is_alive():
+                self.save_in_progress = False
 
     def open_backup_restore_dialog(self):
         """Opens the unified Backup & Restore Center dialog."""
@@ -2084,7 +2201,7 @@ class ProjectLifecycleMixin:
         QTimer.singleShot(150, self._check_for_reaper_processed_audio)
 
     def _check_for_reaper_processed_audio(self) -> None:
-        """Detect an unseen processed REAPER render and offer a one-click non-destructive swap."""
+        """Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread."""
         self._reaper_processed_check_pending = False
         if getattr(self, "_is_closing", False) or os.environ.get("RTVS_TEST_MODE"):
             return
@@ -2093,7 +2210,7 @@ class ProjectLifecycleMixin:
         cur_audio = getattr(self, "audio_file", None)
         if not cur_audio:
             return
-        if getattr(self, "_reaper_processed_prompt_open", False):
+        if getattr(self, "_reaper_processed_prompt_open", False) or getattr(self, "_reaper_processed_scan_active", False):
             return
 
         seen = getattr(self, "_seen_reaper_processed_renders", None)
@@ -2101,27 +2218,61 @@ class ProjectLifecycleMixin:
             seen = set()
             self._seen_reaper_processed_renders = seen
 
-        try:
-            from audio_replacement import (
-                find_reaper_processed_audio_candidate,
-                validate_replacement_audio,
-            )
+        import threading
 
-            found = find_reaper_processed_audio_candidate(
-                getattr(self, "project_file", None),
-                cur_audio,
-                getattr(self, "original_audio_file", None),
-                seen_signatures=seen,
-            )
-        except Exception:
-            return
-
-        if not found:
-            return
-
-        cand_path, mtime_ns, _source_kind = found
+        proj_file_snap = getattr(self, "project_file", None)
+        orig_audio_snap = getattr(self, "original_audio_file", None)
         orig_dur = float(getattr(self, "duration", 0.0) or 0.0)
-        val = validate_replacement_audio(cand_path, orig_dur)
+        seen_snap = set(seen)
+        self._reaper_processed_scan_active = True
+
+        def _scan_worker() -> None:
+            found_payload = None
+            try:
+                from audio_replacement import (
+                    find_reaper_processed_audio_candidate,
+                    validate_replacement_audio,
+                )
+
+                found = find_reaper_processed_audio_candidate(
+                    proj_file_snap,
+                    cur_audio,
+                    orig_audio_snap,
+                    seen_signatures=seen_snap,
+                )
+                if found:
+                    cand_path, mtime_ns, _source_kind = found
+                    val = validate_replacement_audio(cand_path, orig_dur)
+                    found_payload = (cand_path, int(mtime_ns), val)
+            except Exception:
+                found_payload = None
+            try:
+                QTimer.singleShot(
+                    0,
+                    self,
+                    lambda: self._on_reaper_processed_scan_done(cur_audio, found_payload),
+                )
+            except Exception:
+                self._reaper_processed_scan_active = False
+
+        threading.Thread(target=_scan_worker, name="rtvs_reaper_focus_scan", daemon=True).start()
+
+    def _on_reaper_processed_scan_done(self, expected_audio: Any, found_payload: Any) -> None:
+        self._reaper_processed_scan_active = False
+        if not found_payload or getattr(self, "_is_closing", False):
+            return
+        if getattr(self, "project_type", PROJECT_TYPE_STANDARD) != PROJECT_TYPE_STANDARD:
+            return
+        if getattr(self, "audio_file", None) != expected_audio or getattr(self, "_reaper_processed_prompt_open", False):
+            return
+
+        cand_path, mtime_ns, val = found_payload
+        seen = getattr(self, "_seen_reaper_processed_renders", None)
+        if seen is None:
+            seen = set()
+            self._seen_reaper_processed_renders = seen
+        if (str(cand_path), int(mtime_ns)) in seen:
+            return
         if val.status == "error":
             # Do NOT add to `seen` yet: REAPER may still be flushing the render to disk.
             if hasattr(self, "log_activity"):

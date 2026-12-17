@@ -520,6 +520,8 @@ class PreferencesResetMixin:
                     lw["sensitivity_combo"].setCurrentIndex(idx_s)
             if "ask_speakers_chk" in lw and lw["ask_speakers_chk"]:
                 lw["ask_speakers_chk"].setChecked(True)
+            if "story_scoped_diarization_chk" in lw and lw["story_scoped_diarization_chk"]:
+                lw["story_scoped_diarization_chk"].setChecked(True)
             if "sample_dur_spin" in lw and lw["sample_dur_spin"]:
                 lw["sample_dur_spin"].setValue(3.0)
 

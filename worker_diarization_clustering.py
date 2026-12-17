@@ -256,7 +256,178 @@ def smooth_short_speaker_islands(
             speakers[i] = surround_spk
             merged_count += 1
 
+    # Second pass: smooth 2-fragment ambient/SFX bursts (A -> B -> C -> A) where both
+    # interior turns are brief (<= gated_max_duration) and tightly embedded between Speaker A.
+    for i in range(1, len(segments) - 2):
+        surround_spk = speakers[i - 1]
+        if not surround_spk or speakers[i + 2] != surround_spk:
+            continue
+        spk_b = speakers[i]
+        spk_c = speakers[i + 1]
+        if spk_b == surround_spk and spk_c == surround_spk:
+            continue
+        if durations[i] > gated_max_duration or durations[i + 1] > gated_max_duration:
+            continue
+        if (
+            max(0.0, float(starts[i] - ends[i - 1])) > max_gap
+            or max(0.0, float(starts[i + 1] - ends[i])) > max_gap
+            or max(0.0, float(starts[i + 2] - ends[i + 1])) > max_gap
+        ):
+            continue
+        c_surround = centroids.get(surround_spk)
+        if c_surround is None:
+            continue
+        ok_both = True
+        for idx_j in (i, i + 1):
+            if durations[idx_j] <= unconditional_threshold:
+                continue
+            emb = segments[idx_j].get("embedding")
+            c_for = centroids.get(speakers[idx_j])
+            if emb is None or c_for is None:
+                ok_both = False
+                break
+            try:
+                vec = np.asarray(emb, dtype=np.float32)
+                nrm = float(np.linalg.norm(vec))
+                if nrm <= 1e-9:
+                    ok_both = False
+                    break
+                vec = vec / nrm
+                sim_s = float(np.dot(vec, c_surround))
+                sim_f = float(np.dot(vec, c_for))
+                if not (sim_s >= min_surround_sim and (sim_f - sim_s) <= max_foreign_margin):
+                    ok_both = False
+                    break
+            except Exception:
+                ok_both = False
+                break
+        if ok_both:
+            if speakers[i] != surround_spk:
+                segments[i]["speaker"] = surround_spk
+                speakers[i] = surround_spk
+                merged_count += 1
+            if speakers[i + 1] != surround_spk:
+                segments[i + 1]["speaker"] = surround_spk
+                speakers[i + 1] = surround_spk
+                merged_count += 1
+
     return merged_count
+
+
+def cluster_embeddings_story_scoped(
+    subsegments: List[Any],
+    embeddings: Any,
+    story_ranges: List[Tuple[float, float]],
+    *,
+    distance_threshold: float,
+    sensitivity: str = "normal",
+    cluster_kwargs: Optional[Dict[str, Any]] = None,
+    cross_story_link_threshold: float = 0.78,
+) -> Tuple[Any, Dict[str, Any]]:
+    """Cluster speaker embeddings independently per story range to prevent cross-story bleed.
+
+    Windows are bucketed by midpoint into their owning story range (plus an optional
+    'outside' bucket for intros/outros outside story boundaries). Each bucket runs
+    `cluster_speakers_ahc()` independently, then recurring show hosts whose cluster
+    centroids match an earlier story's centroid with cosine similarity >= `cross_story_link_threshold`
+    are linked to the same global speaker ID.
+    """
+    import numpy as np
+
+    n_total = len(embeddings)
+    if n_total == 0:
+        return np.array([], dtype=int), {"story_scoped": True, "buckets": 0}
+
+    clean_ranges = sorted(
+        [(float(a), float(b)) for a, b in story_ranges if float(b) > float(a)],
+        key=lambda r: r[0],
+    )
+    if len(clean_ranges) < 2 or len(subsegments) != n_total:
+        labels, details = cluster_speakers_ahc(
+            embeddings,
+            distance_threshold=distance_threshold,
+            sensitivity=sensitivity,
+            **(cluster_kwargs or {}),
+        )
+        return labels, details
+
+    buckets: Dict[int, List[int]] = {}
+    for idx, seg in enumerate(subsegments):
+        st = float(getattr(seg, "start", seg.get("start", 0.0) if isinstance(seg, dict) else 0.0))
+        en = float(getattr(seg, "end", seg.get("end", st) if isinstance(seg, dict) else st))
+        mid = 0.5 * (st + en)
+        b_id = -1
+        for r_idx, (r_start, r_end) in enumerate(clean_ranges):
+            if r_start <= mid <= r_end:
+                b_id = r_idx
+                break
+        buckets.setdefault(b_id, []).append(idx)
+
+    global_labels = np.zeros(n_total, dtype=int)
+    global_centroids: List[Tuple[int, Any]] = []  # (global_id, unit_centroid)
+    next_global_id = 0
+    base_kwargs = dict(cluster_kwargs or {})
+
+    for b_id in sorted(buckets.keys()):
+        idxs = buckets[b_id]
+        if not idxs:
+            continue
+        sub_embs = embeddings[idxs]
+        if len(idxs) == 1:
+            local_labels = np.array([0], dtype=int)
+        else:
+            local_kw = dict(base_kwargs)
+            if "num_speakers" in local_kw and local_kw["num_speakers"] > len(idxs):
+                local_kw["num_speakers"] = len(idxs)
+            if "min_speakers" in local_kw and local_kw["min_speakers"] > len(idxs):
+                local_kw["min_speakers"] = max(1, len(idxs))
+            local_labels, _ = cluster_speakers_ahc(
+                sub_embs,
+                distance_threshold=distance_threshold,
+                sensitivity=sensitivity,
+                **local_kw,
+            )
+
+        # Map each local cluster to a global speaker ID (linking recurring hosts >= cross_story_link_threshold)
+        local_to_global: Dict[int, int] = {}
+        used_globals_in_bucket: set[int] = set()
+        for loc_lbl in sorted(int(x) for x in np.unique(local_labels)):
+            mask = (local_labels == loc_lbl)
+            c_embs = sub_embs[mask]
+            mean_v = np.mean(c_embs, axis=0)
+            nrm = float(np.linalg.norm(mean_v))
+            if nrm > 1e-9:
+                mean_v = mean_v / nrm
+            best_gid = None
+            best_sim = -1.0
+            if nrm > 1e-9 and global_centroids:
+                for gid, g_vec in global_centroids:
+                    if gid in used_globals_in_bucket:
+                        continue
+                    sim = float(np.dot(mean_v, g_vec))
+                    if sim >= cross_story_link_threshold and sim > best_sim:
+                        best_sim = sim
+                        best_gid = gid
+            if best_gid is not None:
+                local_to_global[loc_lbl] = best_gid
+                used_globals_in_bucket.add(best_gid)
+            else:
+                gid = next_global_id
+                next_global_id += 1
+                local_to_global[loc_lbl] = gid
+                used_globals_in_bucket.add(gid)
+                if nrm > 1e-9:
+                    global_centroids.append((gid, mean_v))
+
+        for pos_in_bucket, orig_idx in enumerate(idxs):
+            global_labels[orig_idx] = local_to_global[int(local_labels[pos_in_bucket])]
+
+    return global_labels, {
+        "story_scoped": True,
+        "buckets": len(buckets),
+        "story_ranges": len(clean_ranges),
+        "global_speakers": next_global_id,
+    }
 
 
 def prepare_transcript_speech_segments(

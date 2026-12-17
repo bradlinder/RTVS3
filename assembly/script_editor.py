@@ -10,7 +10,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from PySide6.QtCore import QByteArray, QMimeData, QPointF, QRectF, QSettings, Qt, QTimer, Signal
+from PySide6.QtCore import QByteArray, QMimeData, QPoint, QPointF, QRectF, QSettings, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QAction,
     QColor,
@@ -1368,7 +1368,9 @@ class StoryScriptDocumentEdit(QTextEdit):
                 else:
                     nar_fill = QColor(63, 185, 80, 24)
                     nar_bar = QColor("#3fb950")
-                blk = self.document().begin()
+                blk = self.cursorForPosition(QPoint(0, 0)).block()
+                if blk.previous().isValid():
+                    blk = blk.previous()
                 while blk.isValid():
                     bnum = blk.blockNumber()
                     if bnum in self._narration_block_nums:
@@ -1377,6 +1379,8 @@ class StoryScriptDocumentEdit(QTextEdit):
                         y_bot = float(brect.bottom()) - float(bg_scroll_y)
                         if bnum in self._header_entries:
                             y_top -= (_HEADER_TOP_MARGIN - 4.0)
+                        if y_top > bg_vp_h + 48.0:
+                            break
                         if y_bot >= -24.0 and y_top <= bg_vp_h + 24.0:
                             card_x = max(4.0, float(brect.left()) - 10.0)
                             card_w = max(24.0, float(bg_vp_w) - card_x - 8.0)
@@ -1415,7 +1419,10 @@ class StoryScriptDocumentEdit(QTextEdit):
         assigner = SpeakerColorAssigner() if colorize_spk else None
         self._speaker_color_assigner = assigner
 
-        block = self.document().begin()
+        vp_h = self.viewport().height()
+        block = self.cursorForPosition(QPoint(0, 0)).block()
+        if block.previous().isValid():
+            block = block.previous()
         while block.isValid():
             blk_num = block.blockNumber()
             entry = self._header_entries.get(blk_num)
@@ -1424,7 +1431,9 @@ class StoryScriptDocumentEdit(QTextEdit):
                 # blockBoundingRect().top() is the top of the text; header sits in the 28px topMargin above it
                 y_text_top = rect.top() - scroll_y
                 y_header_base = int(y_text_top - 7)
-                if -24 <= y_header_base <= self.viewport().height() + 24:
+                if y_header_base > vp_h + 48:
+                    break
+                if -24 <= y_header_base <= vp_h + 24:
                     x = int(rect.left())
                     is_cont = bool(entry.get("is_continuation", False))
                     show_entry_speaker = bool(entry.get("show_speaker", True)) and (

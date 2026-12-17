@@ -659,6 +659,7 @@ class PreferencesResetMixin:
             self.settings_store.setValue("default_expected_speakers", "auto")
             self.settings_store.setValue("ask_expected_speakers", True)
             self.settings_store.setValue("diarization_sensitivity", "normal")
+            self.settings_store.setValue("story_scoped_diarization", "true")
             self.settings_store.setValue("speaker_sample_duration", 3.0)
             self.story_detection_mode = "voice"
             self.silence_threshold = 3.0
@@ -692,6 +693,8 @@ class PreferencesResetMixin:
                     lw["sensitivity_combo"].setCurrentIndex(idx_s)
             if "ask_speakers_chk" in lw and lw["ask_speakers_chk"]:
                 lw["ask_speakers_chk"].setChecked(True)
+            if "story_scoped_diarization_chk" in lw and lw["story_scoped_diarization_chk"]:
+                lw["story_scoped_diarization_chk"].setChecked(True)
             if "sample_dur_spin" in lw and lw["sample_dur_spin"]:
                 lw["sample_dur_spin"].setValue(3.0)
 

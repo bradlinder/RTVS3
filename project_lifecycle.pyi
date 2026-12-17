@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from core_utils import safe_replace
 from utils.constants import MEDIA_INGEST_MODE_ASK, MEDIA_INGEST_MODE_COPY, MEDIA_INGEST_MODE_REFERENCE
-from PySide6.QtCore import QDir, QTime, QTimer, QUrl, Qt
+from PySide6.QtCore import QCoreApplication, QDir, QTime, QTimer, QUrl, Qt
 from PySide6.QtWidgets import QCheckBox, QDialog, QFileDialog, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMessageBox, QPushButton, QVBoxLayout
 from prs_shared import PROJECT_VERSION, cleanup_old_thumbnail_cache, format_time, read_rtvs_project_file, safe_filename, write_rtvs_project_file, write_waveform_peak_cache, make_dialog_maximizable, ProjectMetadataDict
 from transcript_story import Story
@@ -85,7 +85,13 @@ class ProjectLifecycleMixin:
     def cancel_pending_project_save(self):
         ...
 
+    def _wait_for_bg_project_save(self, timeout_sec: float=...) -> None:
+        ...
+
     def flush_pending_project_save(self) -> bool:
+        ...
+
+    def _on_bg_project_save_done(self, proj_file: Path, backup_name: Optional[str], proj_key: Optional[str], backup_ts: float, err_msg: Optional[str]) -> None:
         ...
 
     def save_project(self, force=..., *, prompt_ingest=...):
@@ -119,4 +125,7 @@ class ProjectLifecycleMixin:
         ...
 
     def _check_for_reaper_processed_audio(self) -> None:
+        ...
+
+    def _on_reaper_processed_scan_done(self, expected_audio: Any, found_payload: Any) -> None:
         ...

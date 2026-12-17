@@ -603,7 +603,8 @@ class PlaybackControllerMixin:
         else:
             rate = float(getattr(self, "playback_rate", 1.0) or 1.0)
             try:
-                self.player.setPlaybackRate(rate)
+                if abs(float(self.player.playbackRate()) - rate) > 1e-3:
+                    self.player.setPlaybackRate(rate)
             except Exception:
                 pass
             self.player.play()

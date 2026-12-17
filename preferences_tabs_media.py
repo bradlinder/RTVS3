@@ -275,6 +275,17 @@ def build_detection_tab(win, dialog, live_widgets, add_custom_defaults_btn) -> Q
     det_form.addRow("Speaker Separation Sensitivity:", sensitivity_combo)
     live_widgets["sensitivity_combo"] = sensitivity_combo
 
+    story_scoped_chk = QCheckBox("Scope speaker detection to individual stories when stories exist")
+    story_scoped_val = win.settings_store.value("story_scoped_diarization", "true")
+    story_scoped_chk.setChecked(str(story_scoped_val).strip().lower() in ("1", "true", "yes"))
+    story_scoped_chk.setToolTip(
+        "Clusters speakers separately inside each story so guests from earlier stories cannot bleed into noisy "
+        "or ambient-sound stories (while still linking recurring hosts across stories). When no stories are "
+        "segmented, speaker detection automatically runs across the entire audio file."
+    )
+    det_form.addRow("Story-Scoped Speakers:", story_scoped_chk)
+    live_widgets["story_scoped_diarization_chk"] = story_scoped_chk
+
     sample_dur_spin = QDoubleSpinBox()
     sample_dur_spin.setRange(1.0, 15.0)
     sample_dur_spin.setSingleStep(0.5)

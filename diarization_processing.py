@@ -269,20 +269,42 @@ class DiarizationProcessingMixin:
             "--expected-speakers", str(expected_speakers),
             "--diarization-sensitivity", str(sens)
         ]
-        if transcript_segments:
+        story_scoped_enabled = str(
+            self.settings_store.value("story_scoped_diarization", "true")
+        ).strip().lower() in ("1", "true", "yes")
+        story_ranges = []
+        if story_scoped_enabled:
+            for st in (getattr(self, "stories", None) or []):
+                try:
+                    sa = float(getattr(st, "start", 0.0) or 0.0)
+                    sb = float(getattr(st, "end", 0.0) or 0.0)
+                    if sb > sa:
+                        story_ranges.append([sa, sb])
+                except (TypeError, ValueError):
+                    pass
+
+        if transcript_segments or len(story_ranges) >= 2:
             try:
                 import tempfile
                 import json
                 tf = tempfile.NamedTemporaryFile(
                     prefix="diarize_transcript_", suffix=".json", delete=False, mode="w", encoding="utf-8"
                 )
-                json.dump({"segments": transcript_segments}, tf)
+                payload = {"segments": transcript_segments or []}
+                if len(story_ranges) >= 2:
+                    payload["story_ranges"] = story_ranges
+                json.dump(payload, tf)
                 tf.close()
                 self.diarization_transcript_file = tf.name
                 worker_cmd.extend(["--transcript-file", str(tf.name)])
-                self.log_activity(
-                    f"[SPEAKER DETECT] Fast transcript-guided diarization enabled ({len(transcript_segments)} segments)."
-                )
+                if transcript_segments:
+                    self.log_activity(
+                        f"[SPEAKER DETECT] Fast transcript-guided diarization enabled ({len(transcript_segments)} segments)."
+                    )
+                if len(story_ranges) >= 2:
+                    self.log_activity(
+                        f"[SPEAKER DETECT] Story-scoped speaker detection enabled across {len(story_ranges)} stories."
+                    )
             except Exception as exc:
                 self.log_activity(f"[SPEAKER DETECT] Could not write temporary transcript file: {exc}")
 

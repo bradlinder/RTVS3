@@ -2473,6 +2473,46 @@ class DiagnosticAuditCoverageTestsMixin:
             assert _FRD114._segment_speaker_label(_fake_win114, 0, _fake_win114.transcript["segments"][0]) == "Alice"
             assert _FRD114._segment_speaker_label(_fake_win114, 1, _fake_win114.transcript["segments"][1]) == "Bob"
 
+            # v3.12.115: Responsiveness & latency pass (async debounced saves, off-thread focus scan, resize debounce, Spacebar resume)
+            from project_lifecycle import ProjectLifecycleMixin as _PLM115
+            from timeline_widgets import TimelineCanvas as _TC115
+            assert hasattr(_PLM115, "_wait_for_bg_project_save")
+            assert hasattr(_PLM115, "_on_bg_project_save_done")
+            assert hasattr(_PLM115, "_on_reaper_processed_scan_done")
+            assert hasattr(_TC115, "_on_resize_debounce_timeout")
+            _sp_src115 = (Path(__file__).resolve().parent.parent / "assembly" / "streaming_player.py").read_text(encoding="utf-8")
+            assert "self._sink.suspend()" in _sp_src115 and "self._sink.resume()" in _sp_src115
+            _pc_src115 = (Path(__file__).resolve().parent.parent / "playback_controller.py").read_text(encoding="utf-8")
+            assert "abs(float(self.player.playbackRate()) - rate) > 1e-3" in _pc_src115
+
+            # v3.12.115: Story-scoped diarization clustering + 2-fragment ambient burst smoothing
+            from types import SimpleNamespace as _SN115
+            from worker_diarization_clustering import (
+                cluster_embeddings_story_scoped as _scoped_ahc115,
+                smooth_short_speaker_islands as _smooth115,
+            )
+            _host_v = _np109.array([1.0, 0.0, 0.0, 0.0], dtype=_np109.float32)
+            _g1_v = _np109.array([0.0, 1.0, 0.0, 0.0], dtype=_np109.float32)
+            _g2_v = _np109.array([0.0, 0.0, 1.0, 0.0], dtype=_np109.float32)
+            _subs115 = [
+                _SN115(start=1.0, end=3.0), _SN115(start=4.0, end=6.0),  # Story 1: Host + Guest 1
+                _SN115(start=11.0, end=13.0), _SN115(start=14.0, end=16.0),  # Story 2: Host + Guest 2
+            ]
+            _embs115 = _np109.stack([_host_v, _g1_v, _host_v, _g2_v])
+            _lbls115, _det115 = _scoped_ahc115(_subs115, _embs115, [(0.0, 10.0), (10.0, 20.0)], distance_threshold=0.5)
+            assert _det115.get("story_scoped") is True
+            assert _lbls115[0] == _lbls115[2], "Recurring host should link across stories"
+            assert _lbls115[1] != _lbls115[3] and _lbls115[1] != _lbls115[0] and _lbls115[3] != _lbls115[0]
+            _burst_segs115 = [
+                {"start": 0.0, "end": 5.0, "speaker": "SPEAKER_00", "embedding": _host_v},
+                {"start": 5.1, "end": 5.6, "speaker": "SPEAKER_01", "embedding": _g1_v},
+                {"start": 5.7, "end": 6.2, "speaker": "SPEAKER_02", "embedding": _g2_v},
+                {"start": 6.3, "end": 12.0, "speaker": "SPEAKER_00", "embedding": _host_v},
+            ]
+            assert _smooth115(_burst_segs115) == 2
+            assert all(s["speaker"] == "SPEAKER_00" for s in _burst_segs115)
+            assert _i18n100.tr_ui("Scope speaker detection to individual stories when stories exist", "es") == "Limitar la detección de locutores a cada nota cuando existan notas"
+
 
 
 

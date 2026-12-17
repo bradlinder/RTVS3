@@ -176,6 +176,10 @@ class TimelineCanvas(QWidget):
 
         self.waveform_pixmap = None
         self.pixmap_dirty = True
+        self._resizing_active = False
+        self._resize_debounce_timer = QTimer(self)
+        self._resize_debounce_timer.setSingleShot(True)
+        self._resize_debounce_timer.timeout.connect(self._on_resize_debounce_timeout)
         self.buffered_total_width = 0
         self._last_rendered_width = 0
         self._last_rendered_height = 0
@@ -683,8 +687,17 @@ class TimelineCanvas(QWidget):
         self.pixmap_dirty = True
         self.update()
 
-    def resizeEvent(self, event):
+    def _on_resize_debounce_timeout(self):
+        self._resizing_active = False
         self.pixmap_dirty = True
+        self.update()
+
+    def resizeEvent(self, event):
+        if self.waveform_pixmap is not None and not self.waveform_pixmap.isNull():
+            self._resizing_active = True
+            self._resize_debounce_timer.start(80)
+        else:
+            self.pixmap_dirty = True
         super().resizeEvent(event)
 
     def wheelEvent(self, event):

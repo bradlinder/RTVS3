@@ -39,11 +39,12 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.12.113-beta — REAPER Ripple Edit Support for `Alt+Shift+V` Clip Pasting (`scripts/reaper/rtvs_reaper_companion.lua`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.113-beta]
-   [x] 1.1 Added `RTVS3.get_ripple_edit_mode()` and `RTVS3.apply_ripple_space_for_insert()` to `scripts/reaper/rtvs_reaper_companion.lua` so `Alt+Shift+V` and Transcript Dock clip insertion respect REAPER's active Ripple Editing mode (Off, Per-Track `40310`, and All-Tracks `40311` including splitting straddling items and shifting project markers/regions) inside a single undo block (Completed in v3.12.113-beta).
+1. Immediate Predecessor Release: v3.12.114-beta — Speaker-Filtered Find & Replace (`transcript_editor_dialogs.py`, `playback_preferences.py`, `assembly/canvas_widget.py`, `assembly/script_editor.py`, `assembly/script_ergonomics.py`, `ui_i18n.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.114-beta]
+   [x] 1.1 Added a checkable **Speaker** dropdown (`All Speakers` + detected/renamed speakers) to `FindReplaceDialog` so **Find Next**, **Find Prev**, live match counts/highlights, **Replace**, and **Replace All** can be scoped to one or more specific speakers across both Standard View and Story Builder, with EN/ES localization and regression tests (Completed in v3.12.114-beta).
 
-2. Active Release: v3.12.114-beta — Speaker-Filtered Find & Replace (`transcript_editor_dialogs.py`, `playback_preferences.py`, `assembly/canvas_widget.py`, `assembly/script_editor.py`, `assembly/script_ergonomics.py`, `ui_i18n.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.114-beta]
-   [x] 2.1 Added a checkable **Speaker** dropdown (`All Speakers` + detected/renamed speakers) to `FindReplaceDialog` so **Find Next**, **Find Prev**, live match counts/highlights, **Replace**, and **Replace All** can be scoped to one or more specific speakers across both Standard View and Story Builder, with EN/ES localization and regression tests (Completed in v3.12.114-beta).
+2. Active Release: v3.12.115-beta — UI Responsiveness, Instant Spacebar Resume, Background Auto-Save & Story-Scoped Speaker Detection (`project_lifecycle.py`, `playback_controller.py`, `assembly/streaming_player.py`, `timeline_widgets.py`, `timeline_painter.py`, `assembly/script_editor.py`, `worker_diarization_clustering.py`, `worker_diarization_engine.py`, `processing.py`, `diarization_processing.py`, `preferences_tabs_media.py`, `preferences_dialog.py`, `preferences_reset.py`, `preferences_reset_dialog.py`, `ui_i18n.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.12.115-beta]
+   [x] 2.1 Moved debounced `.rtvs` gzip/disk/backup writes and `ActivationChange` REAPER processed-audio folder scans off the GUI thread, added `QAudioSink.suspend()`/`resume()` + ~100ms buffer in `StreamingPreviewPlayer`, guarded redundant `setPlaybackRate()` in `playback_controller.py`, debounced `TimelineCanvas` waveform resize rebuilds, and added viewport culling to `StoryScriptDocumentEdit.paintEvent()` (Completed in v3.12.115-beta).
+   [x] 2.2 Added Story-Scoped Diarization (`cluster_embeddings_story_scoped`, default on, configurable via `story_scoped_diarization` under Preferences → Detection & Speakers, auto-ordering Story Detection before Diarization in Run Processing and falling back to full-file diarization when no stories exist) + 2-fragment ambient burst smoothing in `smooth_short_speaker_islands()` (Completed in v3.12.115-beta).
 
 3. Planned Performance & Async Milestone: Multi-Hour Audio RAM & Streaming Optimization (`background_workers.py`, `audio_normalization.py`, `batch_dialog.py`) [-] [IN-PROGRESS]
    - *(Earlier completed WordPress Async UI/Upload Refactor and `WaveformWorker` / Parakeet mmap / AHC pre-clustering deliverables are archived in `docs/ROADMAP_ARCHIVE.md`.)*
@@ -83,15 +84,15 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: REAPER RIPPLE EDIT SUPPORT FOR `Alt+Shift+V` CLIP PASTING:
-- Purpose: Make `Alt+Shift+V` and Transcript Dock clip insertion in `scripts/reaper/rtvs_reaper_companion.lua` honor REAPER's active Ripple Editing state (Off, Per-Track `40310`, and All-Tracks `40311` including splitting straddling items and shifting project markers/regions) in a single REAPER undo block.
-- Target Release: v3.12.113-beta (Completed)
-- Technical References: `scripts/reaper/rtvs_reaper_companion.lua`, `diagnostics/audit_coverage_tests.py`.
-
-2. ACTIVE RELEASE: SPEAKER-FILTERED FIND & REPLACE:
+1. IMMEDIATE PREDECESSOR RELEASE: SPEAKER-FILTERED FIND & REPLACE:
 - Purpose: Allow limiting Find & Replace searches, match counts/highlights, and replacements to words spoken by one or more specific speakers (chosen via a compact checkable **Speaker** dropdown populated after diarization) across both Standard View and Story Builder.
 - Target Release: v3.12.114-beta (Completed)
 - Technical References: `transcript_editor_dialogs.py`, `playback_preferences.py`, `assembly/canvas_widget.py`, `assembly/script_editor.py`, `assembly/script_ergonomics.py`, `ui_i18n.py`, `diagnostics/audit_coverage_tests.py`.
+
+2. ACTIVE RELEASE: UI RESPONSIVENESS, INSTANT SPACEBAR RESUME & BACKGROUND AUTO-SAVE PASS:
+- Purpose: Eliminate GUI-thread freezes during story boundary drags (off-thread debounced `.rtvs` gzip/disk/backup writes), window resizes (debounced waveform pixmap), window focus returns (off-thread REAPER render scan), Spacebar playback (`QAudioSink.suspend()`/`resume()` + guarded `setPlaybackRate()`), and long Story Builder repaints (viewport-culled `paintEvent()`).
+- Target Release: v3.12.115-beta (Completed)
+- Technical References: `project_lifecycle.py`, `playback_controller.py`, `assembly/streaming_player.py`, `timeline_widgets.py`, `timeline_painter.py`, `assembly/script_editor.py`, `diagnostics/audit_coverage_tests.py`.
 
 3. PLANNED PERFORMANCE & ASYNC MILESTONE (MULTI-HOUR AUDIO STREAMING - REMAINING OPTIONAL TAIL):
 - Purpose: Eliminate remaining GUI-thread I/O stalls and bound RAM usage on 3–5+ hour broadcast recordings.

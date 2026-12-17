@@ -881,9 +881,19 @@ class ProcessingMixin(
             self._save_pipeline_stage_prefs(
                 [(k, cb.isChecked(), existing_map.get(k, False), k in user_toggled) for k, cb in boxes]
             )
-            self.pipeline_queue = list(selected)
-            self.pipeline_total_stages = len(selected)
-            self.pipeline_all_stages = list(selected)
+            ordered_selected = list(selected)
+            story_scoped_on = str(
+                self.settings_store.value("story_scoped_diarization", "true")
+            ).strip().lower() in ("1", "true", "yes")
+            if story_scoped_on and "stories" in ordered_selected and "diarization" in ordered_selected:
+                s_idx = ordered_selected.index("stories")
+                d_idx = ordered_selected.index("diarization")
+                if s_idx > d_idx:
+                    ordered_selected.pop(s_idx)
+                    ordered_selected.insert(d_idx, "stories")
+            self.pipeline_queue = list(ordered_selected)
+            self.pipeline_total_stages = len(ordered_selected)
+            self.pipeline_all_stages = list(ordered_selected)
             self.pipeline_current_stage_idx = 0
             self.pipeline_active = True
             import time

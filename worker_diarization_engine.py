@@ -41,6 +41,7 @@ from worker_diarization_clustering import (
     _sensitivity_distance_threshold,
     apply_clustering_patches,
     assign_short_segments_to_centroids,
+    cluster_embeddings_story_scoped,
     cluster_speakers_ahc,
     fast_cluster_ahc,
     merge_adjacent_diarization_segments,
@@ -505,6 +506,16 @@ def run_transcript_guided_diarization(
     with open(transcript_file, "r", encoding="utf-8") as f:
         t_data = json.load(f)
     raw_transcript_segments = t_data.get("segments", [])
+    raw_story_ranges = t_data.get("story_ranges") or []
+    story_ranges = []
+    for sr in raw_story_ranges:
+        if isinstance(sr, (list, tuple)) and len(sr) >= 2:
+            try:
+                sa, sb = float(sr[0]), float(sr[1])
+                if sb > sa:
+                    story_ranges.append((sa, sb))
+            except (TypeError, ValueError):
+                pass
 
     valid_segments = []
     for s in raw_transcript_segments:
@@ -587,15 +598,26 @@ def run_transcript_guided_diarization(
     elif expected_speakers == "3+":
         cluster_kwargs["min_speakers"] = 3
 
-    if progress_callback:
-        progress_callback(78, "Clustering speaker signatures (fast AHC)...")
-
-    labels, estimation_details = cluster_speakers_ahc(
-        embeddings,
-        distance_threshold=_sensitivity_distance_threshold(sensitivity),
-        sensitivity=sensitivity,
-        **cluster_kwargs,
-    )
+    if len(story_ranges) >= 2:
+        if progress_callback:
+            progress_callback(78, f"Clustering speaker signatures per story ({len(story_ranges)} stories)...")
+        labels, estimation_details = cluster_embeddings_story_scoped(
+            subsegments,
+            embeddings,
+            story_ranges,
+            distance_threshold=_sensitivity_distance_threshold(sensitivity),
+            sensitivity=sensitivity,
+            cluster_kwargs=cluster_kwargs,
+        )
+    else:
+        if progress_callback:
+            progress_callback(78, "Clustering speaker signatures (fast AHC)...")
+        labels, estimation_details = cluster_speakers_ahc(
+            embeddings,
+            distance_threshold=_sensitivity_distance_threshold(sensitivity),
+            sensitivity=sensitivity,
+            **cluster_kwargs,
+        )
 
     unique_labels = sorted(np.unique(labels))
     centroids_list = []

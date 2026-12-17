@@ -70,6 +70,8 @@ EN_TO_ES: Dict[str, str] = {
     "Export EDL (Premiere / Audition / Pro Tools)...": "Exportar EDL (Premiere / Audition / Pro Tools)...",
     "Speaker:": "Locutor:",
     "All Speakers": "Todos los locutores",
+    "Story-Scoped Speakers:": "Locutores por nota:",
+    "Scope speaker detection to individual stories when stories exist": "Limitar la detección de locutores a cada nota cuando existan notas",
 
     # --- Edit Menu Actions ---
     "&Undo": "&Deshacer",
