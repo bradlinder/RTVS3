@@ -194,13 +194,13 @@ class StoryScriptDocumentEdit(QTextEdit):
     def _seek_time_for_doc_pos(self, pos: int) -> Optional[float]:
         ...
 
-    def _apply_active_search_match(self) -> Tuple[int, int]:
+    def _apply_active_search_match(self, *, emit_seek: bool=...) -> Tuple[int, int]:
         ...
 
     def _position_speaker_key(self, pos: int) -> str:
         ...
 
-    def set_search_query(self, query: str, *, case_sensitive: bool=..., whole_word: bool=..., preserve_index: Optional[int]=..., allowed_speakers: Optional[Sequence[str]]=...) -> Tuple[int, int]:
+    def set_search_query(self, query: str, *, case_sensitive: bool=..., whole_word: bool=..., preserve_index: Optional[int]=..., allowed_speakers: Optional[Sequence[str]]=..., emit_seek: bool=...) -> Tuple[int, int]:
         ...
 
     def step_search_match(self, delta: int) -> Tuple[int, int]:

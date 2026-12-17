@@ -387,7 +387,68 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
         self._search_match_index = active_idx
         self._sync_search_match_ui(scroll_to_match=True)
 
-    def _sync_search_match_ui(self, scroll_to_match: bool = True):
+    def _resolve_transcript_time_at_pos(self, sel_start: int, sel_end: int):
+        """Resolve the audio timestamp (seconds) corresponding to a transcript char span."""
+        tv = getattr(self, "transcript_view", None)
+        if tv is None:
+            return None
+        try:
+            doc = tv.document() if hasattr(tv, "document") else None
+            if doc is not None and doc.characterCount() > 0:
+                from PySide6.QtGui import QTextCursor
+                probe = QTextCursor(doc)
+                clamped = max(0, min(int(sel_start), doc.characterCount() - 1))
+                probe.setPosition(clamped)
+                href = probe.charFormat().anchorHref() or ""
+                if not href and clamped + 1 < doc.characterCount():
+                    probe.setPosition(clamped + 1)
+                    href = probe.charFormat().anchorHref() or ""
+                if href.startswith("word:") or href.startswith("time:"):
+                    parts = href.split(":")
+                    if len(parts) >= 2:
+                        return max(0.0, float(parts[1]))
+            for entry in getattr(tv, "char_timestamp_map", []) or []:
+                c_start, c_end, ws = entry[0], entry[1], entry[2]
+                if (c_start <= sel_start < c_end) or (c_start >= sel_start and c_end <= sel_end):
+                    return max(0.0, float(ws))
+            if doc is not None:
+                blk_num = doc.findBlock(max(0, int(sel_start))).blockNumber()
+                block_groups = getattr(self, "_block_segment_groups", []) or []
+                segments = (getattr(self, "transcript", None) or {}).get("segments", [])
+                if 0 <= blk_num < len(block_groups) and block_groups[blk_num]:
+                    seg_idx = block_groups[blk_num][0][0]
+                    if 0 <= seg_idx < len(segments):
+                        st = segments[seg_idx].get("start")
+                        if st is not None:
+                            return max(0.0, float(st))
+        except Exception:
+            return None
+        return None
+
+    def _seek_playhead_to_search_match(self, sel_start: int, sel_end: int, *, explicit_step: bool = False) -> bool:
+        """Move timeline playhead to a search match without auto-starting playback.
+
+        When paused, syncs on every match jump (including live typing). When playing,
+        skips per-keystroke seeks and only seeks on explicit Find Next/Prev/Enter steps.
+        """
+        player = getattr(self, "player", None)
+        is_playing = False
+        if player is not None and hasattr(player, "playbackState"):
+            try:
+                from PySide6.QtMultimedia import QMediaPlayer
+                is_playing = player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
+            except Exception:
+                is_playing = False
+        if is_playing and not explicit_step:
+            return False
+
+        seek_sec = self._resolve_transcript_time_at_pos(sel_start, sel_end)
+        if seek_sec is None or not hasattr(self, "seek_to"):
+            return False
+        self.seek_to(seek_sec)
+        return True
+
+    def _sync_search_match_ui(self, scroll_to_match: bool = True, explicit_step: bool = False):
         matches = getattr(self, "_search_match_ranges", [])
         active_idx = getattr(self, "_search_match_index", -1)
         count_lbl = getattr(self, "transcript_search_count_lbl", None)
@@ -427,6 +488,7 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
             cur.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
             tv.setTextCursor(cur)
             tv.ensureCursorVisible()
+            self._seek_playhead_to_search_match(start, end, explicit_step=explicit_step)
 
     def trigger_find_next(self):
         """Find Next shortcut (Ctrl+G) handler: advances to next search match in transcript."""
@@ -438,7 +500,7 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
         matches = getattr(self, "_search_match_ranges", [])
         if matches:
             self._search_match_index = (self._search_match_index + 1) % len(matches)
-            self._sync_search_match_ui(scroll_to_match=True)
+            self._sync_search_match_ui(scroll_to_match=True, explicit_step=True)
             msg = f"Match {self._search_match_index + 1} of {len(matches)}"
             if self._search_match_index == 0 and len(matches) > 1:
                 msg += " (wrapped to start)"
@@ -470,7 +532,7 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
         matches = getattr(self, "_search_match_ranges", [])
         if matches:
             self._search_match_index = (self._search_match_index - 1) % len(matches)
-            self._sync_search_match_ui(scroll_to_match=True)
+            self._sync_search_match_ui(scroll_to_match=True, explicit_step=True)
             msg = f"Match {self._search_match_index + 1} of {len(matches)}"
             if self._search_match_index == len(matches) - 1 and len(matches) > 1:
                 msg += " (wrapped to end)"

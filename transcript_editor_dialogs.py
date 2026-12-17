@@ -611,7 +611,7 @@ class FindReplaceDialog(QDialog):
                 if not isinstance(curr_idx, int):
                     curr_idx = 0
                 parent._search_match_index = (curr_idx + 1) % len(parent._search_match_ranges)
-                parent._sync_search_match_ui(scroll_to_match=True)
+                parent._sync_search_match_ui(scroll_to_match=True, explicit_step=True)
                 self._update_local_match_count()
                 return True
 
@@ -641,6 +641,8 @@ class FindReplaceDialog(QDialog):
 
         if found:
             self.text_edit.ensureCursorVisible()
+            if parent and hasattr(parent, "_seek_playhead_to_search_match"):
+                parent._seek_playhead_to_search_match(cur.selectionStart(), cur.selectionEnd(), explicit_step=True)
 
         if parent and hasattr(parent, "statusBar") and parent.statusBar():
             if found:
@@ -698,7 +700,7 @@ class FindReplaceDialog(QDialog):
                 if not isinstance(curr_idx, int):
                     curr_idx = 0
                 parent._search_match_index = (curr_idx - 1) % len(parent._search_match_ranges)
-                parent._sync_search_match_ui(scroll_to_match=True)
+                parent._sync_search_match_ui(scroll_to_match=True, explicit_step=True)
                 self._update_local_match_count()
                 return True
 
@@ -730,6 +732,8 @@ class FindReplaceDialog(QDialog):
 
         if found:
             self.text_edit.ensureCursorVisible()
+            if parent and hasattr(parent, "_seek_playhead_to_search_match"):
+                parent._seek_playhead_to_search_match(cur.selectionStart(), cur.selectionEnd(), explicit_step=True)
 
         if parent and hasattr(parent, "statusBar") and parent.statusBar():
             if found:

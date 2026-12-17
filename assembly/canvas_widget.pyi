@@ -177,7 +177,7 @@ class StoryBuilderWorkspace(QWidget):
     def open_find_bar(self) -> None:
         ...
 
-    def set_script_search_query(self, query: str, *, case_sensitive: Optional[bool]=..., whole_word: Optional[bool]=..., preserve_index: Optional[int]=..., sync_find_input: bool=..., allowed_speakers: Any=...) -> Tuple[int, int]:
+    def set_script_search_query(self, query: str, *, case_sensitive: Optional[bool]=..., whole_word: Optional[bool]=..., preserve_index: Optional[int]=..., sync_find_input: bool=..., allowed_speakers: Any=..., emit_seek: bool=...) -> Tuple[int, int]:
         ...
 
     def _on_search_text_changed(self, text: str) -> None:

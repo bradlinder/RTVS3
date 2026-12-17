@@ -292,10 +292,10 @@ def format_parent_episode_notice(
         notice_html = f"This story was broadcast as part of {link_html}."
 
     return (
-        f'<!-- wp:paragraph -->\n'
+        f'<!-- wp:html -->\n'
         f'<p class="rtvs-parent-episode-notice" style="font-size: 0.95em; opacity: 0.9; margin: 12px 0 16px 0;">\n'
         f'  <em>{notice_html}</em>\n'
-        f'</p>\n<!-- /wp:paragraph -->'
+        f'</p>\n<!-- /wp:html -->'
     )
 
 
@@ -323,15 +323,15 @@ def build_episode_stories_toc(stories: list[dict]) -> str:
         else:
             link_item = f'<strong>{title}</strong>{time_str}'
 
-        items_html.append(f'  <li>{link_item}</li>')
+        items_html.append(f'<!-- wp:list-item -->\n<li>{link_item}</li>\n<!-- /wp:list-item -->')
 
     list_content = "\n".join(items_html)
     return (
-        f'<!-- wp:heading {{"level":3}} -->\n'
-        f'<h3 class="rtvs-episode-stories-heading" style="margin-top: 28px; margin-bottom: 12px;">Stories in this Episode</h3>\n'
+        f'<!-- wp:heading {{"level":3,"className":"rtvs-episode-stories-heading"}} -->\n'
+        f'<h3 class="wp-block-heading rtvs-episode-stories-heading">Stories in this Episode</h3>\n'
         f'<!-- /wp:heading -->\n'
-        f'<!-- wp:list -->\n'
-        f'<ul class="rtvs-episode-stories-list">\n'
+        f'<!-- wp:list {{"className":"rtvs-episode-stories-list"}} -->\n'
+        f'<ul class="wp-block-list rtvs-episode-stories-list">\n'
         f'{list_content}\n'
         f'</ul>\n<!-- /wp:list -->'
     )
@@ -2160,17 +2160,21 @@ def execute_wordpress_upload(
                 "color: #ffffff; border-radius: 4px; font-weight: bold; cursor: pointer; "
                 "margin-bottom: 16px; user-select: none; list-style: none; outline: none;"
             )
-            # Valid Gutenberg Details block container with direct child paragraph blocks
-            details_opening = (
-                f'<!-- wp:details {{"showContent":false}} -->\n'
-                f'<details class="wp-block-details rtvs-language-accordion" style="margin-top: 24px; margin-bottom: 24px;">\n'
-                f'<summary role="button" style="{summary_btn_style}">{btn_text}</summary>'
+            # Wrap styled <details>/<summary> in a Custom HTML block so WordPress
+            # preserves the blue button styling without Gutenberg block validation warnings.
+            secondary_inner_html = []
+            for blk in secondary_blocks:
+                clean_blk = re.sub(r"<!--\s*/?wp:paragraph(?:\s+\{.*?\})?\s*-->", "", blk).strip()
+                if clean_blk:
+                    secondary_inner_html.append(clean_blk)
+            accordion_html = (
+                f'<!-- wp:html -->\n'
+                f'<details class="rtvs-language-accordion" style="margin-top: 24px; margin-bottom: 24px;">\n'
+                f'<summary role="button" style="{summary_btn_style}">{btn_text}</summary>\n'
+                + "\n".join(secondary_inner_html)
+                + '\n</details>\n<!-- /wp:html -->'
             )
-            accordion_blocks = [
-                details_opening,
-                *secondary_blocks,
-                '</details>\n<!-- /wp:details -->',
-            ]
+            accordion_blocks = [accordion_html]
 
             pos_choice = str(accordion_pos or "top").strip().lower()
             if pos_choice == "bottom":
@@ -2184,17 +2188,17 @@ def execute_wordpress_upload(
         elif spanish_presentation == "es_first":
             # User explicitly chose Spanish first
             content_parts.extend(es_blocks)
-            content_parts.append('<!-- wp:heading -->\n<h2>English</h2>\n<!-- /wp:heading -->')
+            content_parts.append('<!-- wp:heading -->\n<h2 class="wp-block-heading">English</h2>\n<!-- /wp:heading -->')
             content_parts.extend(en_blocks)
         elif spanish_presentation == "en_first":
             # User explicitly chose English first
             content_parts.extend(en_blocks)
-            content_parts.append('<!-- wp:heading -->\n<h2>Español</h2>\n<!-- /wp:heading -->')
+            content_parts.append('<!-- wp:heading -->\n<h2 class="wp-block-heading">Español</h2>\n<!-- /wp:heading -->')
             content_parts.extend(es_blocks)
         else:
             # Default to primary language first
             content_parts.extend(primary_blocks)
-            content_parts.append(f'<!-- wp:heading -->\n<h2>{secondary_heading}</h2>\n<!-- /wp:heading -->')
+            content_parts.append(f'<!-- wp:heading -->\n<h2 class="wp-block-heading">{secondary_heading}</h2>\n<!-- /wp:heading -->')
             content_parts.extend(secondary_blocks)
     elif en_blocks:
         content_parts.extend(en_blocks)

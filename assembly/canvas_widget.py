@@ -1795,6 +1795,7 @@ class StoryBuilderWorkspace(QWidget):
         preserve_index: Optional[int] = None,
         sync_find_input: bool = False,
         allowed_speakers: Any = _UNSET_SPEAKERS_ARG,
+        emit_seek: bool = True,
     ) -> Tuple[int, int]:
         if case_sensitive is not None:
             self._search_case_sensitive = bool(case_sensitive)
@@ -1812,12 +1813,14 @@ class StoryBuilderWorkspace(QWidget):
             whole_word=self._search_whole_word,
             preserve_index=preserve_index,
             allowed_speakers=self._search_allowed_speakers,
+            emit_seek=emit_seek,
         )
         self.find_count_label.setText(f"{cur_idx} / {total}")
         return (cur_idx, total)
 
     def _on_search_text_changed(self, text: str) -> None:
-        cur_idx, total = self.set_script_search_query(text)
+        is_playing = bool(getattr(self, "_stream_player", None) and self._stream_player.is_playing())
+        cur_idx, total = self.set_script_search_query(text, emit_seek=not is_playing)
         win = self.window()
         find_dialog = getattr(win, "find_dialog", None) if win is not None else None
         if find_dialog is not None and getattr(find_dialog, "text_edit", None) is self.script_editor:
@@ -1825,7 +1828,9 @@ class StoryBuilderWorkspace(QWidget):
                 find_dialog.count_label.setText(f"{cur_idx} / {total}" if str(text or "").strip() else "")
 
     def _on_search_return_pressed(self) -> None:
-        """Exit the search box on Enter and focus the timeline so Space toggles play/pause."""
+        """Seek to active search match, exit the search box on Enter, and focus the timeline so Space toggles play/pause."""
+        if getattr(self.script_editor, "_search_matches", None):
+            self.script_editor._apply_active_search_match(emit_seek=True)
         if hasattr(self.find_input, "clearFocus"):
             self.find_input.clearFocus()
         canvas = getattr(self.preview_timeline, "canvas", None)

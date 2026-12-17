@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.12.118-beta
+- **Fixed — WordPress "Unexpected or Invalid Content" Block Warning**: Wrapped the blue **Leer en Español / Read in English** expandable accordion and parent-episode notice in WordPress Custom HTML blocks (and updated episode table-of-contents headings and lists to match modern WordPress block markup), preserving the exact visual styling while eliminating the *"Block contains unexpected or invalid content"* warning in the WordPress Block Editor.
+- **Improved — Search-to-Playhead Sync (`Ctrl+F` & Inline Find Box)**: Navigating transcript search matches in Standard View and Story Builder now moves the timeline playhead and time readout to the matched word's timestamp without auto-starting playback—syncing immediately while paused, and skipping per-keystroke seeks during active playback until you explicitly step with **Enter**, **Find Next**, or **Find Prev**.
+
 ## v3.12.117-beta
 - **Fixed — WordPress Draft Publication Date Preservation**: WordPress exports now send the matching UTC timestamp alongside the local publication date when creating or updating drafts, so publishing a draft in WordPress keeps the date you assigned instead of resetting it to the current date and time.
 - **Added — Save Local MP3 Copy During WordPress Export**: Added a **Save local MP3 copy** dropdown (`None (upload only)`, `Full Episode only`, `Individual Stories only`, or `Full Episode & Stories`) under the WordPress export audio options. When enabled, RTVS3 saves copies of the exported MP3 files directly into your project's `Exports` folder without re-encoding.

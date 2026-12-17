@@ -1000,7 +1000,7 @@ class StoryScriptDocumentEdit(QTextEdit):
         w_start = float(cf.property(PROP_WORD_START) or eff_start)
         return max(p_start, min(p_end, p_start + max(0.0, w_start - eff_start)))
 
-    def _apply_active_search_match(self) -> Tuple[int, int]:
+    def _apply_active_search_match(self, *, emit_seek: bool = True) -> Tuple[int, int]:
         total = len(self._search_matches)
         if total == 0 or not (0 <= self._search_index < total):
             self._search_sels = []
@@ -1029,9 +1029,10 @@ class StoryScriptDocumentEdit(QTextEdit):
         self.setTextCursor(view_cur)
         self.ensureCursorVisible()
 
-        seek_sec = self._seek_time_for_doc_pos(act_s)
-        if seek_sec is not None:
-            self.word_clicked.emit(seek_sec)
+        if emit_seek:
+            seek_sec = self._seek_time_for_doc_pos(act_s)
+            if seek_sec is not None:
+                self.word_clicked.emit(seek_sec)
 
         return (self._search_index + 1, total)
 
@@ -1057,6 +1058,7 @@ class StoryScriptDocumentEdit(QTextEdit):
         whole_word: bool = False,
         preserve_index: Optional[int] = None,
         allowed_speakers: Optional[Sequence[str]] = None,
+        emit_seek: bool = True,
     ) -> Tuple[int, int]:
         q = str(query or "").strip()
         if not q:
@@ -1086,14 +1088,14 @@ class StoryScriptDocumentEdit(QTextEdit):
             self._search_index = max(0, min(len(matches) - 1, int(preserve_index)))
         else:
             self._search_index = 0
-        return self._apply_active_search_match()
+        return self._apply_active_search_match(emit_seek=emit_seek)
 
     def step_search_match(self, delta: int) -> Tuple[int, int]:
         total = len(self._search_matches)
         if total == 0:
             return (0, 0)
         self._search_index = (self._search_index + int(delta)) % total
-        return self._apply_active_search_match()
+        return self._apply_active_search_match(emit_seek=True)
 
     def clear_search(self) -> None:
         self._search_matches = []

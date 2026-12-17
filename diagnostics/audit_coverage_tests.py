@@ -2580,6 +2580,64 @@ class DiagnosticAuditCoverageTestsMixin:
                 assert _res117.get("_local_mp3_path") == str(_out_dir117 / "my_episode.mp3")
             assert _i18n100.tr_ui("Save local MP3 copy:", "es") == "Guardar copia local MP3:"
 
+            # v3.12.118: WordPress Gutenberg block validity (Custom HTML accordion, parent notice, TOC)
+            from plugins.wordpress.client import (
+                build_episode_stories_toc as _toc118,
+                format_parent_episode_notice as _pnotice118,
+            )
+            _pn118 = _pnotice118("Full Ep", "https://example.org/ep")
+            assert _pn118.startswith("<!-- wp:html -->") and "rtvs-parent-episode-notice" in _pn118
+            _t118 = _toc118([{"title": "Story 1", "link": "https://example.org/s1", "start": 0.0, "end": 60.0}])
+            assert 'class="wp-block-heading rtvs-episode-stories-heading"' in _t118
+            assert 'class="wp-block-list rtvs-episode-stories-list"' in _t118
+            assert "<!-- wp:list-item -->" in _t118
+            _mw118 = type("_MW118", (), {
+                "audio_file": None,
+                "duration": 10.0,
+                "transcript": {"segments": [{"start": 0.0, "end": 5.0, "speaker": "Host", "text": "Hello world.", "translations": {"es": "Hola mundo."}}]},
+                "stories": [],
+                "log_activity": lambda *_a, **_kw: None,
+            })()
+            _res118 = _wp_exec117(
+                main_window=_mw118,
+                client=_up_client117,
+                post_title="Bilingual Test",
+                include_audio=False,
+                include_english=True,
+                include_spanish=True,
+                spanish_presentation="accordion",
+                primary_language="en",
+            )
+            _gen118 = _res118.get("_generated_content") or ""
+            assert "<!-- wp:details" not in _gen118
+            assert "<!-- wp:html -->\n<details class=\"rtvs-language-accordion\"" in _gen118
+            _acc_body118 = _gen118.split("<details", 1)[1].split("</details>", 1)[0]
+            assert "<!-- wp:paragraph" not in _acc_body118 and "Hola mundo." in _acc_body118
+
+            # v3.12.118: Search-to-playhead sync (paused seeks on typing & step; playing skips typing, seeks on explicit step)
+            from playback_preferences import PlaybackPreferencesMixin as _PPM118
+            from PySide6.QtMultimedia import QMediaPlayer as _QMP118
+            _seeks118 = []
+            class _FakePlayer118:
+                def __init__(self, st): self._st = st
+                def playbackState(self): return self._st
+            class _FakeTV118:
+                char_timestamp_map = [(0, 5, 12.5, 13.0, 0, 0), (6, 12, 42.25, 43.0, 1, 0)]
+                def document(self): return None
+            _host118 = type("_Host118", (), {
+                "transcript_view": _FakeTV118(),
+                "player": _FakePlayer118(_QMP118.PlaybackState.PausedState),
+                "seek_to": lambda _s, t: _seeks118.append(t),
+                "_resolve_transcript_time_at_pos": _PPM118._resolve_transcript_time_at_pos,
+            })()
+            assert _PPM118._seek_playhead_to_search_match(_host118, 6, 12, explicit_step=False) is True
+            assert _seeks118 == [42.25]
+            _host118.player = _FakePlayer118(_QMP118.PlaybackState.PlayingState)
+            assert _PPM118._seek_playhead_to_search_match(_host118, 0, 5, explicit_step=False) is False
+            assert _seeks118 == [42.25]
+            assert _PPM118._seek_playhead_to_search_match(_host118, 0, 5, explicit_step=True) is True
+            assert _seeks118 == [42.25, 12.5]
+
 
 
 

@@ -50,7 +50,13 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
     def _on_transcript_search_text_changed(self, text: str):
         ...
 
-    def _sync_search_match_ui(self, scroll_to_match: bool=...):
+    def _resolve_transcript_time_at_pos(self, sel_start: int, sel_end: int):
+        ...
+
+    def _seek_playhead_to_search_match(self, sel_start: int, sel_end: int, *, explicit_step: bool=...) -> bool:
+        ...
+
+    def _sync_search_match_ui(self, scroll_to_match: bool=..., explicit_step: bool=...):
         ...
 
     def trigger_find_next(self):
