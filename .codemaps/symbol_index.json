@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-17 13:36:12",
+  "generated_at": "2026-12-17 14:23:46",
   "total_files": 260,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 836,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.115-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.12.116-beta",
       "exports": null,
       "classes": [
         {
@@ -7536,7 +7536,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 2478,
+      "lines": 2530,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -7588,7 +7588,7 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 2474,
+          "end_line": 2526,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
@@ -7616,7 +7616,7 @@
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
               "start_line": 249,
-              "end_line": 2474,
+              "end_line": 2526,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -8504,7 +8504,7 @@
     },
     "diarization_processing.py": {
       "path": "diarization_processing.py",
-      "lines": 849,
+      "lines": 871,
       "summary": "Speaker diarization process management for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -8512,7 +8512,7 @@
           "name": "DiarizationProcessingMixin",
           "bases": [],
           "start_line": 24,
-          "end_line": 849,
+          "end_line": 871,
           "doc": "",
           "methods": [
             {
@@ -8533,91 +8533,91 @@
               "name": "_start_diarization_body",
               "sig": "_start_diarization_body(self)",
               "start_line": 108,
-              "end_line": 315,
+              "end_line": 337,
               "doc": ""
             },
             {
               "name": "on_diarization_output",
               "sig": "on_diarization_output(self, force_flush)",
-              "start_line": 317,
-              "end_line": 423,
+              "start_line": 339,
+              "end_line": 445,
               "doc": ""
             },
             {
               "name": "on_diarization_stderr",
               "sig": "on_diarization_stderr(self)",
-              "start_line": 425,
-              "end_line": 444,
+              "start_line": 447,
+              "end_line": 466,
               "doc": "Route the worker's stderr straight to the log, separate from the"
             },
             {
               "name": "on_diarization_process_finished",
               "sig": "on_diarization_process_finished(self, exit_code, exit_status)",
-              "start_line": 446,
-              "end_line": 479,
+              "start_line": 468,
+              "end_line": 501,
               "doc": ""
             },
             {
               "name": "cleanup_diarization_process",
               "sig": "cleanup_diarization_process(self)",
-              "start_line": 481,
-              "end_line": 517,
+              "start_line": 503,
+              "end_line": 539,
               "doc": ""
             },
             {
               "name": "diarization_progress",
               "sig": "diarization_progress(self, message, percent)",
-              "start_line": 519,
-              "end_line": 520,
+              "start_line": 541,
+              "end_line": 542,
               "doc": ""
             },
             {
               "name": "diarization_finished",
               "sig": "diarization_finished(self, result)",
-              "start_line": 522,
-              "end_line": 561,
+              "start_line": 544,
+              "end_line": 583,
               "doc": ""
             },
             {
               "name": "_apply_diarization_result",
               "sig": "_apply_diarization_result(self, result)",
-              "start_line": 563,
-              "end_line": 713,
+              "start_line": 585,
+              "end_line": 735,
               "doc": ""
             },
             {
               "name": "diarization_error",
               "sig": "diarization_error(self, message)",
-              "start_line": 715,
-              "end_line": 769,
+              "start_line": 737,
+              "end_line": 791,
               "doc": ""
             },
             {
               "name": "_diar_segments_cache_key",
               "sig": "_diar_segments_cache_key(self)",
-              "start_line": 772,
-              "end_line": 776,
+              "start_line": 794,
+              "end_line": 798,
               "doc": ""
             },
             {
               "name": "_ensure_diar_speaker_index",
               "sig": "_ensure_diar_speaker_index(self)",
-              "start_line": 778,
-              "end_line": 808,
+              "start_line": 800,
+              "end_line": 830,
               "doc": ""
             },
             {
               "name": "speaker_at_time",
               "sig": "speaker_at_time(self, start, end)",
-              "start_line": 810,
-              "end_line": 843,
+              "start_line": 832,
+              "end_line": 865,
               "doc": ""
             },
             {
               "name": "get_effective_speaker_name",
               "sig": "get_effective_speaker_name(self, seg_idx, segment)",
-              "start_line": 845,
-              "end_line": 849,
+              "start_line": 867,
+              "end_line": 871,
               "doc": ""
             }
           ]
@@ -17138,7 +17138,7 @@
     },
     "preferences_dialog.py": {
       "path": "preferences_dialog.py",
-      "lines": 1087,
+      "lines": 1093,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Modal Dialog.",
       "exports": null,
       "classes": [
@@ -17148,14 +17148,14 @@
             "PreferencesResetMixin"
           ],
           "start_line": 34,
-          "end_line": 1087,
+          "end_line": 1093,
           "doc": "Provides the main open_preferences_dialog method and settings persistence.",
           "methods": [
             {
               "name": "open_preferences_dialog",
               "sig": "open_preferences_dialog(self, initial_category, modal)",
               "start_line": 37,
-              "end_line": 1087,
+              "end_line": 1093,
               "doc": "Open the multi-category Preferences dialog as a non-modal floating inspector."
             }
           ]
@@ -17165,7 +17165,7 @@
     },
     "preferences_reset.py": {
       "path": "preferences_reset.py",
-      "lines": 810,
+      "lines": 813,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Reset & Factory Defaults Engine.",
       "exports": null,
       "classes": [
@@ -17212,21 +17212,21 @@
           "name": "PreferencesResetMixin",
           "bases": [],
           "start_line": 169,
-          "end_line": 810,
+          "end_line": 813,
           "doc": "Provides methods for resetting settings to defaults across all app categories.",
           "methods": [
             {
               "name": "apply_settings_reset",
               "sig": "apply_settings_reset(self, selected_ids, live_widgets)",
               "start_line": 172,
-              "end_line": 799,
+              "end_line": 802,
               "doc": "Apply factory default settings to the requested categories and update live widgets if present."
             },
             {
               "name": "open_restore_system_defaults_dialog",
               "sig": "open_restore_system_defaults_dialog(self)",
-              "start_line": 801,
-              "end_line": 810,
+              "start_line": 804,
+              "end_line": 813,
               "doc": "Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center."
             }
           ]
@@ -17236,7 +17236,7 @@
     },
     "preferences_reset_dialog.py": {
       "path": "preferences_reset_dialog.py",
-      "lines": 642,
+      "lines": 644,
       "summary": "Radio & TV Segmenter \u2014 Preferences reset and factory default restore engine.",
       "exports": null,
       "classes": [
@@ -17283,21 +17283,21 @@
           "name": "PreferencesResetMixin",
           "bases": [],
           "start_line": 166,
-          "end_line": 641,
+          "end_line": 643,
           "doc": "Mixin providing settings reset and restore dialog actions.",
           "methods": [
             {
               "name": "apply_settings_reset",
               "sig": "apply_settings_reset(self, selected_ids, live_widgets)",
               "start_line": 169,
-              "end_line": 630,
+              "end_line": 632,
               "doc": "Apply factory default settings to the requested categories and update live widgets if present."
             },
             {
               "name": "open_restore_system_defaults_dialog",
               "sig": "open_restore_system_defaults_dialog(self)",
-              "start_line": 632,
-              "end_line": 641,
+              "start_line": 634,
+              "end_line": 643,
               "doc": "Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center."
             }
           ]
@@ -17397,7 +17397,7 @@
     },
     "preferences_tabs_media.py": {
       "path": "preferences_tabs_media.py",
-      "lines": 731,
+      "lines": 742,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Modal Media & Workflow Tab Builders.",
       "exports": null,
       "classes": [],
@@ -17413,28 +17413,28 @@
           "name": "build_detection_tab",
           "sig": "build_detection_tab(win, dialog, live_widgets, add_custom_defaults_btn)",
           "start_line": 185,
-          "end_line": 310,
+          "end_line": 321,
           "doc": ""
         },
         {
           "name": "build_batch_tab",
           "sig": "build_batch_tab(win, dialog, live_widgets, add_custom_defaults_btn)",
-          "start_line": 313,
-          "end_line": 436,
+          "start_line": 324,
+          "end_line": 447,
           "doc": ""
         },
         {
           "name": "build_cleanup_tab",
           "sig": "build_cleanup_tab(win, dialog, live_widgets, add_custom_defaults_btn)",
-          "start_line": 439,
-          "end_line": 646,
+          "start_line": 450,
+          "end_line": 657,
           "doc": ""
         },
         {
           "name": "build_youtube_tab",
           "sig": "build_youtube_tab(win, dialog, live_widgets, add_custom_defaults_btn)",
-          "start_line": 649,
-          "end_line": 731,
+          "start_line": 660,
+          "end_line": 742,
           "doc": ""
         }
       ]
@@ -17536,7 +17536,7 @@
     },
     "processing.py": {
       "path": "processing.py",
-      "lines": 1335,
+      "lines": 1345,
       "summary": "Radio & TV Segmenter v3.3.29 \u2014 processing responsibilities.",
       "exports": null,
       "classes": [
@@ -17580,7 +17580,7 @@
             "StoryDetectionProcessingMixin"
           ],
           "start_line": 92,
-          "end_line": 1334,
+          "end_line": 1344,
           "doc": "",
           "methods": [
             {
@@ -17699,91 +17699,91 @@
               "name": "start_full_auto_pipeline",
               "sig": "start_full_auto_pipeline(self)",
               "start_line": 711,
-              "end_line": 900,
+              "end_line": 910,
               "doc": "Open a chooser for the processing stages to run, then run them in order."
             },
             {
               "name": "_confirm_pipeline_rerun_if_needed",
               "sig": "_confirm_pipeline_rerun_if_needed(self, stages, parent)",
-              "start_line": 902,
-              "end_line": 971,
+              "start_line": 912,
+              "end_line": 981,
               "doc": "Look ahead at stages about to run in a pipeline. If any have already"
             },
             {
               "name": "_run_next_selected_processing",
               "sig": "_run_next_selected_processing(self)",
-              "start_line": 973,
-              "end_line": 1058,
+              "start_line": 983,
+              "end_line": 1068,
               "doc": ""
             },
             {
               "name": "start_transcribe_and_diarize",
               "sig": "start_transcribe_and_diarize(self)",
-              "start_line": 1060,
-              "end_line": 1079,
+              "start_line": 1070,
+              "end_line": 1089,
               "doc": ""
             },
             {
               "name": "_processing_choice",
               "sig": "_processing_choice(self, kind)",
-              "start_line": 1081,
-              "end_line": 1120,
+              "start_line": 1091,
+              "end_line": 1130,
               "doc": "Return: run, continue, start_over, or cancel based on current state."
             },
             {
               "name": "_worker_command",
               "sig": "_worker_command(self, args)",
-              "start_line": 1122,
-              "end_line": 1141,
+              "start_line": 1132,
+              "end_line": 1151,
               "doc": "Return (executable, args, env_overrides) for the local AI worker,"
             },
             {
               "name": "_resolve_worker_command",
               "sig": "_resolve_worker_command(self, args)",
-              "start_line": 1143,
-              "end_line": 1190,
+              "start_line": 1153,
+              "end_line": 1200,
               "doc": "Return (executable, args, env_overrides) for the local AI worker."
             },
             {
               "name": "_apply_worker_env_overrides",
               "sig": "_apply_worker_env_overrides(self, process, env_overrides)",
-              "start_line": 1193,
-              "end_line": 1229,
+              "start_line": 1203,
+              "end_line": 1239,
               "doc": "Applies extra environment variables (e.g. GPU device selection, SSL certs,"
             },
             {
               "name": "_download_model_and_continue_transcription",
               "sig": "_download_model_and_continue_transcription(self, model_name, label)",
-              "start_line": 1231,
-              "end_line": 1264,
+              "start_line": 1241,
+              "end_line": 1274,
               "doc": "Asynchronously download a missing model with responsive in-dialog progress and auto-resume."
             },
             {
               "name": "_on_transcription_dl_progress",
               "sig": "_on_transcription_dl_progress(self, pct, msg)",
-              "start_line": 1266,
-              "end_line": 1276,
+              "start_line": 1276,
+              "end_line": 1286,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_cancel",
               "sig": "_on_transcription_dl_cancel(self)",
-              "start_line": 1278,
-              "end_line": 1285,
+              "start_line": 1288,
+              "end_line": 1295,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_finished",
               "sig": "_on_transcription_dl_finished(self, err)",
-              "start_line": 1287,
-              "end_line": 1320,
+              "start_line": 1297,
+              "end_line": 1330,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_thread_cleanup",
               "sig": "_on_transcription_dl_thread_cleanup(self)",
-              "start_line": 1322,
-              "end_line": 1334,
+              "start_line": 1332,
+              "end_line": 1344,
               "doc": ""
             }
           ]
@@ -17900,7 +17900,7 @@
     },
     "project_lifecycle.py": {
       "path": "project_lifecycle.py",
-      "lines": 2318,
+      "lines": 2319,
       "summary": "Radio & TV Story Segmenter \u2014 Project Lifecycle & Persistence Management.",
       "exports": [
         "ProjectLifecycleMixin",
@@ -17911,7 +17911,7 @@
           "name": "ProjectLifecycleMixin",
           "bases": [],
           "start_line": 65,
-          "end_line": 2315,
+          "end_line": 2316,
           "doc": "Provides project lifecycle and persistence methods for MainWindow.",
           "methods": [
             {
@@ -18079,98 +18079,98 @@
               "name": "flush_pending_project_save",
               "sig": "flush_pending_project_save(self)",
               "start_line": 1215,
-              "end_line": 1225,
+              "end_line": 1226,
               "doc": "Immediately execute any pending debounced project save."
             },
             {
               "name": "_on_bg_project_save_done",
               "sig": "_on_bg_project_save_done(self, proj_file, backup_name, proj_key, backup_ts, err_msg)",
-              "start_line": 1227,
-              "end_line": 1269,
+              "start_line": 1228,
+              "end_line": 1270,
               "doc": "Finalize UI state on the GUI thread after a background debounced save completes."
             },
             {
               "name": "save_project",
               "sig": "save_project(self, force, *, prompt_ingest)",
-              "start_line": 1271,
-              "end_line": 1488,
+              "start_line": 1272,
+              "end_line": 1489,
               "doc": ""
             },
             {
               "name": "open_backup_restore_dialog",
               "sig": "open_backup_restore_dialog(self)",
-              "start_line": 1490,
-              "end_line": 1497,
+              "start_line": 1491,
+              "end_line": 1498,
               "doc": "Opens the unified Backup & Restore Center dialog."
             },
             {
               "name": "load_project_file",
               "sig": "load_project_file(self, filename, prompt, preserve_media, preloaded_data)",
-              "start_line": 1499,
-              "end_line": 1753,
+              "start_line": 1500,
+              "end_line": 1754,
               "doc": ""
             },
             {
               "name": "load_project",
               "sig": "load_project(self, filename)",
-              "start_line": 1755,
-              "end_line": 1769,
+              "start_line": 1756,
+              "end_line": 1770,
               "doc": ""
             },
             {
               "name": "open_purge_project_data_dialog",
               "sig": "open_purge_project_data_dialog(self)",
-              "start_line": 1771,
-              "end_line": 1783,
+              "start_line": 1772,
+              "end_line": 1784,
               "doc": "Open the modal dialog allowing users to selectively wipe project data."
             },
             {
               "name": "purge_project_data",
               "sig": "purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)",
-              "start_line": 1785,
-              "end_line": 1914,
+              "start_line": 1786,
+              "end_line": 1915,
               "doc": "Selectively wipe project components while preserving user undo history."
             },
             {
               "name": "_swap_project_media_file",
               "sig": "_swap_project_media_file(self, new_media_path, *, new_duration, reason)",
-              "start_line": 1916,
-              "end_line": 1990,
+              "start_line": 1917,
+              "end_line": 1991,
               "doc": "Release active QMediaPlayer handles, swap `self.audio_file`, and refresh waveform/UI."
             },
             {
               "name": "replace_project_audio_file",
               "sig": "replace_project_audio_file(self, candidate_path, *, interactive, allow_drift_override, skip_confirm)",
-              "start_line": 1992,
-              "end_line": 2160,
+              "start_line": 1993,
+              "end_line": 2161,
               "doc": "Non-destructively replace the active Standard View project's audio while keeping transcript & stories."
             },
             {
               "name": "revert_to_original_audio_file",
               "sig": "revert_to_original_audio_file(self, *, interactive)",
-              "start_line": 2162,
-              "end_line": 2187,
+              "start_line": 2163,
+              "end_line": 2188,
               "doc": "Restore the original pre-replacement media file while keeping transcript & stories."
             },
             {
               "name": "schedule_reaper_processed_audio_check",
               "sig": "schedule_reaper_processed_audio_check(self)",
-              "start_line": 2189,
-              "end_line": 2200,
+              "start_line": 2190,
+              "end_line": 2201,
               "doc": "Schedule a non-blocking check for newly rendered REAPER audio on window activation."
             },
             {
               "name": "_check_for_reaper_processed_audio",
               "sig": "_check_for_reaper_processed_audio(self)",
-              "start_line": 2202,
-              "end_line": 2257,
+              "start_line": 2203,
+              "end_line": 2258,
               "doc": "Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread."
             },
             {
               "name": "_on_reaper_processed_scan_done",
               "sig": "_on_reaper_processed_scan_done(self, expected_audio, found_payload)",
-              "start_line": 2259,
-              "end_line": 2315,
+              "start_line": 2260,
+              "end_line": 2316,
               "doc": ""
             }
           ]
@@ -24413,7 +24413,7 @@
     },
     "story_crud_mixin.py": {
       "path": "story_crud_mixin.py",
-      "lines": 936,
+      "lines": 937,
       "summary": "Radio & TV Story Segmenter \u2014 Story CRUD & Timeline Selection Mixin.",
       "exports": null,
       "classes": [
@@ -24421,7 +24421,7 @@
           "name": "StoryCrudMixin",
           "bases": [],
           "start_line": 47,
-          "end_line": 936,
+          "end_line": 937,
           "doc": "Mixin providing story list UI management, CRUD operations, and fade handling.",
           "methods": [
             {
@@ -24561,49 +24561,49 @@
               "name": "open_story_fades_dialog",
               "sig": "open_story_fades_dialog(self, story_index)",
               "start_line": 749,
-              "end_line": 794,
+              "end_line": 795,
               "doc": ""
             },
             {
               "name": "apply_fades_to_selected_stories",
               "sig": "apply_fades_to_selected_stories(self, fade_in, fade_out, fade_curve)",
-              "start_line": 796,
-              "end_line": 832,
+              "start_line": 797,
+              "end_line": 833,
               "doc": ""
             },
             {
               "name": "remove_fades_from_selected_stories",
               "sig": "remove_fades_from_selected_stories(self)",
-              "start_line": 834,
-              "end_line": 835,
+              "start_line": 835,
+              "end_line": 836,
               "doc": ""
             },
             {
               "name": "set_fade_curve_for_selected_stories",
               "sig": "set_fade_curve_for_selected_stories(self, curve_type)",
-              "start_line": 837,
-              "end_line": 863,
+              "start_line": 838,
+              "end_line": 864,
               "doc": ""
             },
             {
               "name": "open_story_metadata_dialog",
               "sig": "open_story_metadata_dialog(self, target_story_index, modal)",
-              "start_line": 865,
-              "end_line": 902,
+              "start_line": 866,
+              "end_line": 903,
               "doc": ""
             },
             {
               "name": "_notify_floating_dialogs",
               "sig": "_notify_floating_dialogs(self)",
-              "start_line": 904,
-              "end_line": 918,
+              "start_line": 905,
+              "end_line": 919,
               "doc": "Refresh any open non-modal export, metadata, or speaker management floating windows after main window edits."
             },
             {
               "name": "_close_floating_dialogs",
               "sig": "_close_floating_dialogs(self, persist_drafts)",
-              "start_line": 920,
-              "end_line": 936,
+              "start_line": 921,
+              "end_line": 937,
               "doc": "Persist drafts and close any active non-modal floating windows on project close or shutdown."
             }
           ]
@@ -28095,7 +28095,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.12.115-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.12.116-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -28889,7 +28889,7 @@
     },
     "ui_i18n.py": {
       "path": "ui_i18n.py",
-      "lines": 611,
+      "lines": 613,
       "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
       "exports": null,
       "classes": [],
@@ -28897,36 +28897,36 @@
         {
           "name": "normalize_ui_language",
           "sig": "normalize_ui_language(lang)",
-          "start_line": 455,
-          "end_line": 458,
+          "start_line": 457,
+          "end_line": 460,
           "doc": "Normalize any UI language code to 'en' or 'es'."
         },
         {
           "name": "get_ui_language",
           "sig": "get_ui_language(obj)",
-          "start_line": 461,
-          "end_line": 478,
+          "start_line": 463,
+          "end_line": 480,
           "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
         },
         {
           "name": "tr_ui",
           "sig": "tr_ui(text, lang)",
-          "start_line": 481,
-          "end_line": 493,
+          "start_line": 483,
+          "end_line": 495,
           "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
         },
         {
           "name": "localize_widget_tree",
           "sig": "localize_widget_tree(root, lang)",
-          "start_line": 496,
-          "end_line": 611,
+          "start_line": 498,
+          "end_line": 613,
           "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
         }
       ]
     },
     "ui_layout.py": {
       "path": "ui_layout.py",
-      "lines": 1316,
+      "lines": 1309,
       "summary": "Radio & TV Segmenter \u2014 UI Layout & Menu Construction Mixin.",
       "exports": null,
       "classes": [
@@ -28976,7 +28976,7 @@
             "UiDialogLaunchersMixin"
           ],
           "start_line": 96,
-          "end_line": 1312,
+          "end_line": 1305,
           "doc": "Mixin class providing UI construction, menu assembly, and UI event binding.",
           "methods": [
             {
@@ -28997,119 +28997,119 @@
               "name": "resizeEvent",
               "sig": "resizeEvent(self, event)",
               "start_line": 941,
-              "end_line": 955,
+              "end_line": 946,
               "doc": ""
             },
             {
               "name": "filter_transcript_search",
               "sig": "filter_transcript_search(self, target)",
-              "start_line": 957,
-              "end_line": 974,
+              "start_line": 948,
+              "end_line": 965,
               "doc": "Highlight and focus next occurrence of search term in transcript text view."
             },
             {
               "name": "toggle_transcript_editing_mode",
               "sig": "toggle_transcript_editing_mode(self, *args, **kwargs)",
-              "start_line": 976,
-              "end_line": 998,
+              "start_line": 967,
+              "end_line": 989,
               "doc": "Toggle between Viewing Mode (navigation/click-to-seek) and Editing Mode (text editing)."
             },
             {
               "name": "_on_transcript_editing_mode_changed",
               "sig": "_on_transcript_editing_mode_changed(self, is_editing)",
-              "start_line": 1000,
-              "end_line": 1035,
+              "start_line": 991,
+              "end_line": 1026,
               "doc": "Respond to changes in transcript edit vs view mode."
             },
             {
               "name": "_sync_format_toolbar_buttons",
               "sig": "_sync_format_toolbar_buttons(self)",
-              "start_line": 1037,
-              "end_line": 1057,
+              "start_line": 1028,
+              "end_line": 1048,
               "doc": ""
             },
             {
               "name": "_on_toolbar_split_speaker",
               "sig": "_on_toolbar_split_speaker(self)",
-              "start_line": 1059,
-              "end_line": 1068,
+              "start_line": 1050,
+              "end_line": 1059,
               "doc": ""
             },
             {
               "name": "_apply_transcript_font_scale",
               "sig": "_apply_transcript_font_scale(self, scale, persist)",
-              "start_line": 1070,
-              "end_line": 1094,
+              "start_line": 1061,
+              "end_line": 1085,
               "doc": "Apply a transcript-only font scale and optionally persist it."
             },
             {
               "name": "_on_font_size_combo_changed",
               "sig": "_on_font_size_combo_changed(self, index)",
-              "start_line": 1096,
-              "end_line": 1100,
+              "start_line": 1087,
+              "end_line": 1091,
               "doc": ""
             },
             {
               "name": "adjust_transcript_font_size",
               "sig": "adjust_transcript_font_size(self, direction)",
-              "start_line": 1102,
-              "end_line": 1104,
+              "start_line": 1093,
+              "end_line": 1095,
               "doc": "Increase or decrease transcript font size by one 5% step."
             },
             {
               "name": "reset_transcript_font_size",
               "sig": "reset_transcript_font_size(self)",
-              "start_line": 1106,
-              "end_line": 1108,
+              "start_line": 1097,
+              "end_line": 1099,
               "doc": "Restore the default transcript font size."
             },
             {
               "name": "update_story_list_height",
               "sig": "update_story_list_height(self)",
-              "start_line": 1110,
-              "end_line": 1125,
+              "start_line": 1101,
+              "end_line": 1116,
               "doc": "Size the story list to fit the current number of stories, leaving space for metadata and export fields."
             },
             {
               "name": "auto_generate_selected_story_excerpt",
               "sig": "auto_generate_selected_story_excerpt(self)",
-              "start_line": 1127,
-              "end_line": 1172,
+              "start_line": 1118,
+              "end_line": 1164,
               "doc": "Auto-generate an excerpt from the story transcript text for the currently selected story."
             },
             {
               "name": "_flush_story_excerpt_undo",
               "sig": "_flush_story_excerpt_undo(self)",
-              "start_line": 1174,
-              "end_line": 1185,
+              "start_line": 1166,
+              "end_line": 1177,
               "doc": "Commit any pending debounced story-excerpt undo snapshot."
             },
             {
               "name": "_on_story_excerpt_text_changed",
               "sig": "_on_story_excerpt_text_changed(self)",
-              "start_line": 1187,
-              "end_line": 1223,
+              "start_line": 1179,
+              "end_line": 1216,
               "doc": "Synchronize excerpt edits from the inline editor into story metadata (debounced undo)."
             },
             {
               "name": "toggle_maximize_stories_panel",
               "sig": "toggle_maximize_stories_panel(self)",
-              "start_line": 1225,
-              "end_line": 1278,
+              "start_line": 1218,
+              "end_line": 1271,
               "doc": "Toggle maximize/restore of the stories panel across the full application window."
             },
             {
               "name": "setup_plugin_story_extensions",
               "sig": "setup_plugin_story_extensions(self)",
-              "start_line": 1280,
-              "end_line": 1302,
+              "start_line": 1273,
+              "end_line": 1295,
               "doc": "Populate plugin-provided widgets in the story panel."
             },
             {
               "name": "notify_story_selection_to_plugins",
               "sig": "notify_story_selection_to_plugins(self, selected_story)",
-              "start_line": 1304,
-              "end_line": 1312,
+              "start_line": 1297,
+              "end_line": 1305,
               "doc": "Notify all enabled plugins when the active story selection changes."
             }
           ]
@@ -31103,7 +31103,7 @@
     },
     "worker_diarization_clustering.py": {
       "path": "worker_diarization_clustering.py",
-      "lines": 668,
+      "lines": 839,
       "summary": "worker_diarization_clustering.py - Speaker Clustering, Centroid Matching & Math Helpers.",
       "exports": null,
       "classes": [],
@@ -31154,56 +31154,63 @@
           "name": "smooth_short_speaker_islands",
           "sig": "smooth_short_speaker_islands(segments, unconditional_threshold, gated_max_duration, max_foreign_margin, min_surround_sim, max_gap)",
           "start_line": 154,
-          "end_line": 259,
+          "end_line": 314,
           "doc": "Smooth brief A -> B -> A mid-turn speaker islands in place."
+        },
+        {
+          "name": "cluster_embeddings_story_scoped",
+          "sig": "cluster_embeddings_story_scoped(subsegments, embeddings, story_ranges, *, distance_threshold, sensitivity, cluster_kwargs, cross_story_link_threshold)",
+          "start_line": 317,
+          "end_line": 430,
+          "doc": "Cluster speaker embeddings independently per story range to prevent cross-story bleed."
         },
         {
           "name": "prepare_transcript_speech_segments",
           "sig": "prepare_transcript_speech_segments(valid_segments, vad_segments, speech_segment_cls, min_primary_duration, min_vad_span, vad_bridge_gap, min_total_vad_coverage)",
-          "start_line": 262,
-          "end_line": 347,
+          "start_line": 433,
+          "end_line": 518,
           "doc": "Split transcript segments into primary (>= min_primary_duration) and short segments,"
         },
         {
           "name": "cluster_speakers_ahc",
           "sig": "cluster_speakers_ahc(embeddings, min_speakers, max_speakers, num_speakers, distance_threshold, sensitivity)",
-          "start_line": 350,
-          "end_line": 382,
+          "start_line": 521,
+          "end_line": 553,
           "doc": "Cluster speaker embeddings with O(N^2) cosine AHC, honoring sensitivity and speaker bounds."
         },
         {
           "name": "fast_cluster_ahc",
           "sig": "fast_cluster_ahc(embeddings, k, distance_threshold)",
-          "start_line": 385,
-          "end_line": 475,
+          "start_line": 556,
+          "end_line": 646,
           "doc": "Agglomerative Hierarchical Clustering with cosine metric and average linkage (O(N^2))."
         },
         {
           "name": "apply_clustering_patches",
           "sig": "apply_clustering_patches()",
-          "start_line": 478,
-          "end_line": 515,
+          "start_line": 649,
+          "end_line": 686,
           "doc": "Globally monkey-patch SpectralClustering and diarize.clustering to use O(N^2) AHC."
         },
         {
           "name": "assign_short_segments_to_centroids",
           "sig": "assign_short_segments_to_centroids(short_segments, audio_path, centroids, label_values, raw_segments, min_confidence, get_wespeaker_model_fn, safe_tensor_fn)",
-          "start_line": 518,
-          "end_line": 640,
+          "start_line": 689,
+          "end_line": 811,
           "doc": "Extract acoustic embeddings for short segments (< 0.8s) with symmetric context padding,"
         },
         {
           "name": "_calculate_embedding_for_interval",
           "sig": "_calculate_embedding_for_interval(start, end, subsegments, embeddings)",
-          "start_line": 643,
-          "end_line": 668,
+          "start_line": 814,
+          "end_line": 839,
           "doc": "Compute unit-normalized 256-dimensional embedding vector for an interval [start, end]."
         }
       ]
     },
     "worker_diarization_engine.py": {
       "path": "worker_diarization_engine.py",
-      "lines": 985,
+      "lines": 1007,
       "summary": "worker_diarization_engine.py - Speaker Diarization, Neural VAD & Embedding Pipeline.",
       "exports": null,
       "classes": [],
@@ -31211,78 +31218,78 @@
         {
           "name": "set_emit_callback",
           "sig": "set_emit_callback(fn)",
-          "start_line": 55,
-          "end_line": 58,
+          "start_line": 56,
+          "end_line": 59,
           "doc": "Set custom IPC emitter function."
         },
         {
           "name": "_emit",
           "sig": "_emit(message_type, **payload)",
-          "start_line": 64,
-          "end_line": 73,
+          "start_line": 65,
+          "end_line": 74,
           "doc": ""
         },
         {
           "name": "_safe_tensor_from_numpy",
           "sig": "_safe_tensor_from_numpy(arr)",
-          "start_line": 76,
-          "end_line": 91,
+          "start_line": 77,
+          "end_line": 92,
           "doc": "Safely convert a numpy float32 array into a PyTorch tensor."
         },
         {
           "name": "normalize_audio_for_diarization",
           "sig": "normalize_audio_for_diarization(source_path, apply_bandpass)",
-          "start_line": 94,
-          "end_line": 157,
+          "start_line": 95,
+          "end_line": 158,
           "doc": "Extract a normalized 16 kHz mono WAV using the local FFmpeg binary."
         },
         {
           "name": "configure_optimal_pytorch_threads",
           "sig": "configure_optimal_pytorch_threads()",
-          "start_line": 160,
-          "end_line": 173,
+          "start_line": 161,
+          "end_line": 174,
           "doc": "Clamp torch's intra-op/inter-op thread pools to match the"
         },
         {
           "name": "_diarize_solo_fast_path",
           "sig": "_diarize_solo_fast_path(audio_file, transcript_file)",
-          "start_line": 176,
-          "end_line": 250,
+          "start_line": 177,
+          "end_line": 251,
           "doc": "Solo fast-path: a single expected speaker means there is nothing to"
         },
         {
           "name": "_get_wespeaker_model",
           "sig": "_get_wespeaker_model()",
-          "start_line": 258,
-          "end_line": 266,
+          "start_line": 259,
+          "end_line": 267,
           "doc": "Retrieve or initialize the cached WeSpeaker ONNX model instance."
         },
         {
           "name": "extract_embeddings_batched",
           "sig": "extract_embeddings_batched(audio_path, speech_segments, batch_size, min_segment_duration, embedding_window, embedding_step, progress_callback)",
-          "start_line": 269,
-          "end_line": 413,
+          "start_line": 270,
+          "end_line": 414,
           "doc": "Extract 256-dim speaker embeddings using WeSpeaker ResNet34-LM (ONNX)"
         },
         {
           "name": "run_vad_two_pass",
           "sig": "run_vad_two_pass(audio_path, threshold, min_speech_duration_ms, min_silence_duration_ms, speech_pad_ms, bridge_pause_threshold_sec)",
-          "start_line": 416,
-          "end_line": 486,
+          "start_line": 417,
+          "end_line": 487,
           "doc": "Silero VAD with Pass 1 Pause Bridging (< 100ms)."
         },
         {
           "name": "run_transcript_guided_diarization",
           "sig": "run_transcript_guided_diarization(normalized_wav, transcript_file, expected_speakers, sensitivity, progress_callback)",
-          "start_line": 489,
-          "end_line": 638,
+          "start_line": 490,
+          "end_line": 660,
           "doc": "Execute transcript-guided speaker diarization directly from sentence boundaries."
         },
         {
           "name": "diarize",
           "sig": "diarize(audio_file, expected_speakers, transcript_file, sensitivity)",
-          "start_line": 641,
-          "end_line": 985,
+          "start_line": 663,
+          "end_line": 1007,
           "doc": "Execute complete speaker diarization pipeline on an audio media file."
         }
       ]

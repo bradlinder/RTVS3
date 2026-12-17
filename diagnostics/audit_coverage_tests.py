@@ -2513,6 +2513,18 @@ class DiagnosticAuditCoverageTestsMixin:
             assert all(s["speaker"] == "SPEAKER_00" for s in _burst_segs115)
             assert _i18n100.tr_ui("Scope speaker detection to individual stories when stories exist", "es") == "Limitar la detección de locutores a cada nota cuando existan notas"
 
+            # v3.12.116: Restored project selection must be a list & update_story_form_duration handles sets safely
+            from story_crud_mixin import StoryCrudMixin as _SCM116
+            from story_model import Story as _Story116
+            _dur_out116 = []
+            _scm_host116 = type("_ScmHost116", (), {
+                "duration_input": type("_DI116", (), {"setText": lambda _s, v: _dur_out116.append(v), "clear": lambda _s: _dur_out116.append("")})(),
+                "current_selected_story_indices": {0},
+                "stories": [_Story116(start=10.0, end=25.0, title="S1")],
+            })()
+            _SCM116.update_story_form_duration(_scm_host116)
+            assert _dur_out116 and "15" in _dur_out116[-1], f"Unexpected duration output: {_dur_out116}"
+
 
 
 

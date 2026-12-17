@@ -93,7 +93,7 @@ class StoryCrudMixin:
         """Update Duration field in the story edit form below Range."""
         if not hasattr(self, "duration_input") or self.duration_input is None:
             return
-        selected = getattr(self, "current_selected_story_indices", []) or []
+        selected = sorted(getattr(self, "current_selected_story_indices", []) or [])
         stories = getattr(self, "stories", []) or []
         if len(selected) == 1 and 0 <= selected[0] < len(stories):
             story = stories[selected[0]]
@@ -752,8 +752,9 @@ class StoryCrudMixin:
             return
 
         if story_index is None:
-            if hasattr(self, "current_selected_story_indices") and self.current_selected_story_indices:
-                story_index = self.current_selected_story_indices[0]
+            sel_list = sorted(getattr(self, "current_selected_story_indices", []) or [])
+            if sel_list:
+                story_index = sel_list[0]
             else:
                 story_index = 0
 
@@ -865,7 +866,7 @@ class StoryCrudMixin:
     def open_story_metadata_dialog(self, target_story_index: Optional[int] = None, modal: bool = False):
         from story_metadata_dialog import StoryMetadataDialog
         if target_story_index is None and getattr(self, "current_selected_story_indices", None):
-            target_story_index = self.current_selected_story_indices[0]
+            target_story_index = sorted(self.current_selected_story_indices)[0]
 
         if getattr(self, "_stories_panel_maximized", False) and hasattr(self, "toggle_maximize_stories_panel"):
             self.toggle_maximize_stories_panel()

@@ -1712,7 +1712,7 @@ class ProjectLifecycleMixin:
         if isinstance(raw_sel_stories, list):
             valid_sel = sorted({int(i) for i in raw_sel_stories if isinstance(i, int) and 0 <= i < len(self.stories)})
             if valid_sel:
-                self.current_selected_story_indices = set(valid_sel)
+                self.current_selected_story_indices = list(valid_sel)
                 self.timeline.set_stories(self.stories, self.current_selected_story_indices)
         if hasattr(self.timeline, "set_zoom"):
             self.timeline.set_zoom(float(session.get("timeline_zoom", 1.0) or 1.0))

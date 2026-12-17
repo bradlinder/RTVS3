@@ -1117,9 +1117,10 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
 
     def auto_generate_selected_story_excerpt(self):
         """Auto-generate an excerpt from the story transcript text for the currently selected story."""
-        if not getattr(self, "current_selected_story_indices", None) or len(self.current_selected_story_indices) != 1:
+        sel_list = sorted(getattr(self, "current_selected_story_indices", None) or [])
+        if len(sel_list) != 1:
             return
-        idx = self.current_selected_story_indices[0]
+        idx = sel_list[0]
         if not (0 <= idx < len(self.stories)):
             return
         st = self.stories[idx]
@@ -1179,9 +1180,10 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         """Synchronize excerpt edits from the inline editor into story metadata (debounced undo)."""
         if getattr(self, "is_updating_selection", False):
             return
-        if not getattr(self, "current_selected_story_indices", None) or len(self.current_selected_story_indices) != 1:
+        sel_list = sorted(getattr(self, "current_selected_story_indices", None) or [])
+        if len(sel_list) != 1:
             return
-        idx = self.current_selected_story_indices[0]
+        idx = sel_list[0]
         if 0 <= idx < len(self.stories):
             st = self.stories[idx]
             txt = self.excerpt_edit.toPlainText().strip()

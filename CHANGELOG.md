@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.12.116-beta
+- **Fixed — Crash & Freeze When Editing Story Titles After Reopening a Project**: Fixed an error where restoring a saved project's selected story stored the selection as a set instead of a list, causing a crash-recovery snapshot write on every keystroke when editing a story title in the WordPress tab (or updating story duration, fades, metadata, or excerpts) before clicking a story in the list.
+
 ## v3.12.115-beta
 - **Improved — UI Responsiveness, Faster Spacebar Playback & Background Auto-Saves**:
   - **Non-Blocking Auto-Saves & Recovery Backups**: Moved debounced project saves (gzip compression, disk writes, and `.rtvs.backup` copies) off the main UI thread so adjusting story boundaries on large or translated episodes stays completely responsive while still flushing synchronously on manual Save (`Ctrl+S`) and app exit.
