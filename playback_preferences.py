@@ -554,6 +554,55 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
 
         self._on_transcript_search_text_changed(query)
 
+    def _exit_inline_transcript_search(self) -> bool:
+        """Exit focus from Standard View's inline transcript search box back to the transcript/timeline.
+
+        In viewing mode (read-only transcript), focuses ``transcript_view`` so Spacebar immediately
+        toggles playback. In Edit Mode (writable transcript), focuses ``timeline`` instead so
+        Spacebar still toggles playback rather than inserting spaces into the transcript.
+        """
+        search_input = getattr(self, "transcript_search_input", None)
+        if search_input is not None and hasattr(search_input, "clearFocus"):
+            try:
+                search_input.clearFocus()
+            except Exception:
+                pass
+
+        tv = getattr(self, "transcript_view", None)
+        tl = getattr(self, "timeline", None)
+
+        tv_writable = False
+        if tv is not None and hasattr(tv, "isReadOnly"):
+            try:
+                tv_writable = not bool(tv.isReadOnly())
+            except Exception:
+                tv_writable = False
+
+        target = None
+        if tv_writable and tl is not None and hasattr(tl, "setFocus"):
+            target = tl
+        elif tv is not None and hasattr(tv, "setFocus"):
+            tv_visible = True
+            if hasattr(tv, "isVisible"):
+                try:
+                    tv_visible = bool(tv.isVisible())
+                except Exception:
+                    tv_visible = True
+            if tv_visible:
+                target = tv
+        if target is None and tl is not None and hasattr(tl, "setFocus"):
+            target = tl
+        if target is None and hasattr(self, "setFocus"):
+            target = self
+
+        if target is not None:
+            try:
+                target.setFocus()
+                return True
+            except Exception:
+                pass
+        return False
+
     def open_diagnostic_log_folder(self):
         folder = getattr(self, "log_dir", get_app_data_dir() / "logs")
         try:

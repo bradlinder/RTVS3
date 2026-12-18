@@ -279,10 +279,23 @@ class UiLayoutMixin(UiMenusMixin, UiDialogLaunchersMixin):
         self.transcript_search_input.setObjectName("transcript_search_input")
         self.transcript_search_input.setMinimumWidth(140)
         self.transcript_search_input.setPlaceholderText("Search transcript...")
-        self.transcript_search_input.setToolTip("Search transcript text (Enter / Ctrl+G: Find Next, Shift+Enter / Ctrl+Shift+G: Find Previous)")
+        self.transcript_search_input.setToolTip(
+            "Search transcript text (Enter / Ctrl+G: Find Next, Shift+Enter / Ctrl+Shift+G: Find Previous, Esc: Return to transcript/timeline)"
+        )
 
         orig_search_key_press = self.transcript_search_input.keyPressEvent
         def _search_key_press(event):
+            if event.key() == Qt.Key_Escape:
+                exit_fn = getattr(self, "_exit_inline_transcript_search", None)
+                if callable(exit_fn):
+                    exit_fn()
+                else:
+                    self.transcript_search_input.clearFocus()
+                    target = getattr(self, "transcript_view", None) or getattr(self, "timeline", None)
+                    if target is not None and hasattr(target, "setFocus"):
+                        target.setFocus()
+                event.accept()
+                return
             if event.key() in (Qt.Key_Return, Qt.Key_Enter):
                 if event.modifiers() & Qt.ShiftModifier:
                     self.trigger_find_prev()

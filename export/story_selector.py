@@ -98,9 +98,13 @@ class ExportStorySelectorSidebar(QWidget):
         self.story_list = QListWidget()
         self.story_list.setObjectName("export_story_selector_list")
         self.story_list.setMinimumWidth(175)
+        self.story_list.setToolTip("Double-click an item to jump the main timeline playhead to its start time.")
         self.story_list.itemChanged.connect(self._on_item_changed)
         self.story_list.itemClicked.connect(self._on_item_clicked)
+        self.story_list.itemDoubleClicked.connect(self._on_item_double_clicked)
         self.story_list.currentRowChanged.connect(self._on_current_row_changed)
+        self._story_starts: Dict[int, float] = {}
+        self._story_titles: Dict[int, str] = {}
         layout.addWidget(self.story_list, 1)
 
     def _resolve_full_episode_title(self) -> str:
@@ -137,10 +141,13 @@ class ExportStorySelectorSidebar(QWidget):
         try:
             self.story_list.clear()
             self._stories_count = len(stories)
+            self._story_starts = {FULL_EPISODE_ROLE_VALUE: 0.0}
+            self._story_titles = {}
 
             # Row 0: Checkable Full Episode option
             ep_title = self._resolve_full_episode_title()
             full_label = f"Full Episode: {ep_title}" if ep_title else "Full Episode"
+            self._story_titles[FULL_EPISODE_ROLE_VALUE] = full_label
             full_item = QListWidgetItem(full_label)
             full_item.setData(Qt.ItemDataRole.UserRole, FULL_EPISODE_ROLE_VALUE)
             full_tooltip = (
@@ -167,6 +174,13 @@ class ExportStorySelectorSidebar(QWidget):
                 st_start = getattr(st, "start", None)
                 st_end = getattr(st, "end", None)
                 time_suffix = ""
+                if st_start is not None:
+                    try:
+                        self._story_starts[idx] = max(0.0, float(st_start))
+                    except Exception:
+                        self._story_starts[idx] = 0.0
+                else:
+                    self._story_starts[idx] = 0.0
                 if st_start is not None and st_end is not None:
                     try:
                         time_suffix = f" ({format_time(float(st_start))} - {format_time(float(st_end))})"
@@ -178,6 +192,7 @@ class ExportStorySelectorSidebar(QWidget):
                     label = f"{prefix}: {raw_title}"
                 else:
                     label = prefix
+                self._story_titles[idx] = label
 
                 item = QListWidgetItem(label)
                 item.setData(Qt.ItemDataRole.UserRole, idx)
@@ -397,6 +412,50 @@ class ExportStorySelectorSidebar(QWidget):
         role_val = item.data(Qt.ItemDataRole.UserRole)
         if role_val is not None:
             self.story_activated.emit(int(role_val))
+
+    def seek_to_role(self, role_val: int) -> bool:
+        """Move the main window timeline playhead to the start of *role_val* (-1 = Full Episode)."""
+        mw = getattr(self, "main_window", None)
+        if mw is None:
+            return False
+        role_int = int(role_val)
+        if role_int == FULL_EPISODE_ROLE_VALUE:
+            target_sec = 0.0
+            label = self._story_titles.get(FULL_EPISODE_ROLE_VALUE, "Full Episode")
+        elif role_int in self._story_starts:
+            target_sec = self._story_starts[role_int]
+            label = self._story_titles.get(role_int, f"Story {role_int + 1}")
+        else:
+            stories = getattr(mw, "stories", None) or []
+            if not (0 <= role_int < len(stories)):
+                return False
+            st = stories[role_int]
+            st_start = getattr(st, "start", None)
+            target_sec = max(0.0, float(st_start)) if st_start is not None else 0.0
+            label = str(getattr(st, "title", "") or f"Story {role_int + 1}").strip()
+        if callable(getattr(mw, "seek_to", None)):
+            mw.seek_to(target_sec)
+        else:
+            if hasattr(mw, "current_position"):
+                mw.current_position = target_sec
+            if hasattr(mw, "player") and hasattr(mw.player, "setPosition"):
+                mw.player.setPosition(int(target_sec * 1000))
+            if hasattr(mw, "timeline") and hasattr(mw.timeline, "set_position"):
+                mw.timeline.set_position(target_sec)
+                if hasattr(mw.timeline, "ensure_position_visible"):
+                    mw.timeline.ensure_position_visible(target_sec)
+        if hasattr(mw, "statusBar") and callable(mw.statusBar):
+            bar = mw.statusBar()
+            if bar is not None:
+                bar.showMessage(f"Jumped to {label} ({format_time(target_sec)})", 4000)
+        return True
+
+    def _on_item_double_clicked(self, item: QListWidgetItem) -> None:
+        if self._syncing or item is None:
+            return
+        role_val = item.data(Qt.ItemDataRole.UserRole)
+        if role_val is not None:
+            self.seek_to_role(int(role_val))
 
     def _on_current_row_changed(self, row: int) -> None:
         if self._syncing or row < 0 or row >= self.story_list.count():

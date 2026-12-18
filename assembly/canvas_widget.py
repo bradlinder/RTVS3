@@ -1783,6 +1783,15 @@ class StoryBuilderWorkspace(QWidget):
         self.script_editor.refresh_spellcheck(main_window=win, clips=self._project.clips)
 
     def open_find_bar(self) -> None:
+        if hasattr(self, "script_editor") and self.script_editor is not None:
+            try:
+                cur = self.script_editor.textCursor()
+                if cur.hasSelection():
+                    sel = str(cur.selectedText() or "").strip()
+                    if sel and "\u2029" not in sel and "\n" not in sel and "\r" not in sel and len(sel) <= 120:
+                        self.find_input.setText(sel)
+            except Exception:
+                pass
         self.find_input.setFocus()
         self.find_input.selectAll()
 

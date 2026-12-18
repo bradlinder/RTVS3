@@ -13,6 +13,9 @@ from plugins.wordpress.authors import expand_legacy_author_term_ids
 from plugins.wordpress.wp_post_builder import capture_video_frame, build_wp_post_items
 from plugins.wordpress.wp_tab_widget import WordPressExportTabWidget
 
+def _open_exports_folder(folder_path: Path) -> bool:
+    ...
+
 class WordPressExportDestination(ExportDestination):
 
     def __init__(self, plugin: Any=...):

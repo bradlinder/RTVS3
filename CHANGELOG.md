@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.12.119-beta
+- **Improved — Usability & Workflow Ergonomics Polish**:
+  - **Inline Find Box `Esc`-to-Timeline Focus (Standard View)**: Pressing `Esc` in Standard View's inline transcript search box now cleanly clears focus and returns you to the transcript (or timeline while in Edit Mode) so pressing `Space` immediately toggles playback instead of typing into the search box.
+  - **One-Click "Open Exports Folder" on WordPress Export Completion**: Whenever local MP3 copies are saved during a WordPress export, the completion dialog now includes an **Open Exports Folder** button for instant access to `<project>/Exports/`.
+  - **Click-to-Seek on WordPress Export Story List**: Double-clicking a story in the WordPress export list (or in the shared Unified Export story selector sidebar) or clicking the new **Jump to Start** button moves the main timeline playhead directly to that story's start time for fast spot-checks before publishing.
+  - **Auto-Prepopulate `Ctrl+F` / `Ctrl+H` with Selected Transcript Text**: Highlighting text in Standard View or Story Builder and opening **Find and Replace** (or Story Builder's inline find bar) now pre-fills the **Find** field with your active selection, taking priority over stale inline search text.
+
 ## v3.12.118-beta
 - **Fixed — WordPress "Unexpected or Invalid Content" Block Warning**: Wrapped the blue **Leer en Español / Read in English** expandable accordion and parent-episode notice in WordPress Custom HTML blocks (and updated episode table-of-contents headings and lists to match modern WordPress block markup), preserving the exact visual styling while eliminating the *"Block contains unexpected or invalid content"* warning in the WordPress Block Editor.
 - **Improved — Search-to-Playhead Sync (`Ctrl+F` & Inline Find Box)**: Navigating transcript search matches in Standard View and Story Builder now moves the timeline playhead and time readout to the matched word's timestamp without auto-starting playback—syncing immediately while paused, and skipping per-keystroke seeks during active playback until you explicitly step with **Enter**, **Find Next**, or **Find Prev**.

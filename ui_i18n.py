@@ -77,6 +77,12 @@ EN_TO_ES: Dict[str, str] = {
     "Full Episode only": "Solo episodio completo",
     "Individual Stories only": "Solo notas individuales",
     "Full Episode & Stories": "Episodio completo y notas",
+    "Open Exports Folder": "Abrir carpeta de exportaciones",
+    "Jump to Start": "Ir al inicio",
+    "Move the main timeline playhead to this story's start time": "Mover el cabezal de la línea de tiempo principal al inicio de esta nota",
+    "Double-click a story to jump the main timeline playhead to its start time.": "Haga doble clic en una nota para mover el cabezal de la línea de tiempo principal a su inicio.",
+    "Double-click an item to jump the main timeline playhead to its start time.": "Haga doble clic en un elemento para mover el cabezal de la línea de tiempo principal a su inicio.",
+    "Type to search transcript (Enter = next, Shift+Enter = prev, Esc = exit to timeline)": "Escriba para buscar en la transcripción (Intro = siguiente, Mayús+Intro = anterior, Esc = salir a la línea de tiempo)",
 
     # --- Edit Menu Actions ---
     "&Undo": "&Deshacer",

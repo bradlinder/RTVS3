@@ -62,21 +62,22 @@ class UiDialogLaunchersMixin:
             self.find_dialog.text_edit = target_edit
 
         search_term = ""
-        if is_sb and ws is not None:
-            if hasattr(ws, "find_input") and ws.find_input is not None:
-                search_term = ws.find_input.text().strip()
-        elif hasattr(self, "transcript_search_input") and self.transcript_search_input:
-            search_term = self.transcript_search_input.text().strip()
-
-        if not search_term and target_edit is not None:
+        if target_edit is not None:
             try:
                 cursor = target_edit.textCursor()
                 if cursor.hasSelection():
-                    sel = cursor.selectedText()
-                    if sel and "\u2029" not in sel and len(sel) <= 120:
+                    sel = str(cursor.selectedText() or "").strip()
+                    if sel and "\u2029" not in sel and "\n" not in sel and "\r" not in sel and len(sel) <= 120:
                         search_term = sel
             except Exception:
                 pass
+
+        if not search_term:
+            if is_sb and ws is not None:
+                if hasattr(ws, "find_input") and ws.find_input is not None:
+                    search_term = ws.find_input.text().strip()
+            elif hasattr(self, "transcript_search_input") and self.transcript_search_input:
+                search_term = self.transcript_search_input.text().strip()
 
         if search_term:
             self.find_dialog.find_input.setText(search_term)

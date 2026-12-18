@@ -81,6 +81,7 @@ def setup_wp_tab_ui(self: Any):
     nav_label = QLabel("<b>Posts to Export:</b>")
     self.wp_posts_list = QListWidget()
     self.wp_posts_list.setMinimumWidth(160)
+    self.wp_posts_list.setToolTip("Double-click a story to jump the main timeline playhead to its start time.")
     self.wp_autofill_all_excerpts_btn = QPushButton("Auto-fill All Excerpts")
     self.wp_autofill_all_excerpts_btn.setToolTip("Auto-generate snippet (≤55 words) from transcript for every post")
     self.wp_autofill_all_excerpts_btn.clicked.connect(self._autofill_all_excerpts)
@@ -96,9 +97,18 @@ def setup_wp_tab_ui(self: Any):
     editor_layout.setContentsMargins(0, 0, 0, 0)
     editor_layout.setSpacing(6)
 
-    self.wp_current_post_header = QLabel("<b>Post Settings</b>")
+    post_header_row = QHBoxLayout()
+    post_header_row.setContentsMargins(0, 0, 0, 0)
+    post_header_row.setSpacing(6)
+    self.wp_current_post_header = QLabel("<b>Post Settings</b>", self.wp_post_editor_widget)
     self.wp_current_post_header.setStyleSheet("color: #38bdf8; font-size: 12px;")
-    editor_layout.addWidget(self.wp_current_post_header)
+    post_header_row.addWidget(self.wp_current_post_header, 1)
+    self.wp_jump_to_start_btn = QPushButton("Jump to Start", self.wp_post_editor_widget)
+    self.wp_jump_to_start_btn.setToolTip("Move the main timeline playhead to this story's start time")
+    self.wp_jump_to_start_btn.setStyleSheet("padding: 2px 8px; font-size: 11px;")
+    self.wp_jump_to_start_btn.clicked.connect(lambda: self._seek_main_timeline_to_post())
+    post_header_row.addWidget(self.wp_jump_to_start_btn)
+    editor_layout.addLayout(post_header_row)
 
     self.wp_post_editor_stack = QStackedWidget()
     self.wp_editor_body_page = QWidget()
@@ -877,6 +887,7 @@ def setup_wp_tab_ui(self: Any):
     self.wp_info_section.add_widget(self.wp_posts_container)
 
     self.wp_posts_list.currentRowChanged.connect(self._on_wp_post_selection_changed)
+    self.wp_posts_list.itemDoubleClicked.connect(self._on_wp_post_double_clicked)
 
     # Load cached metadata
     self._populate_wp_export_metadata(force_refresh=False)

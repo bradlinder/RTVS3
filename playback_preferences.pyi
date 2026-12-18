@@ -65,6 +65,9 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
     def trigger_find_prev(self):
         ...
 
+    def _exit_inline_transcript_search(self) -> bool:
+        ...
+
     def open_diagnostic_log_folder(self):
         ...
 
