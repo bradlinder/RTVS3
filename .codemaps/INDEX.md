@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-18 14:25:12 | Total Files: 260
+> Generated: 2026-12-18 11:19:51 | Total Files: 261
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 836 | Radio & TV Segmenter — v3.12.119-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 836 | Radio & TV Segmenter — v3.13.0 | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -63,7 +63,7 @@
 | `diagnostic_wordpress_tests.py` | 109 | Diagnostic tests for WordPress PublishPress Author mappin... | `DiagnosticWordPressTestsMixin` |
 | `diagnostics/__init__.py` | 28 | Modular diagnostic test mixin components for the RTVS Tes... | - |
 | `diagnostics/assembly_model_clipboard_tests.py` | 1536 | Diagnostic tests for Milestone 4.1: Story Builder Model, ... | `_MockMimeData`, `_MockClipboard`, `_StubStatusBar`, `DiagnosticAssemblyModelClipboardTestsMixin` |
-| `diagnostics/audit_coverage_tests.py` | 2754 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
+| `diagnostics/audit_coverage_tests.py` | 2788 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
 | `diagnostics/batch_export_tests.py` | 559 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
 | `diagnostics/cloud_storage_tests.py` | 736 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
 | `diagnostics/desktop_runtime_tests.py` | 443 | Desktop-runtime diagnostic tests requiring real PySide6, ... | `DiagnosticDesktopRuntimeTestsMixin` |
@@ -132,10 +132,11 @@
 | `plugins/wordpress/episode_lookup.py` | 498 | Headless WordPress episode lookup, REST parsing, slug/dat... | `extract_slug_or_id_from_url()`, `clean_html_to_plain_excerpt()`, `build_story_slug()`, `normalize_wp_iso_date()` *(+3 more)* |
 | `plugins/wordpress/episode_updater.py` | 56 | Backward-compatible facade for WordPress Existing Episode... | - |
 | `plugins/wordpress/episode_updater_ui.py` | 728 | Qt UI panels and dialog for WordPress existing episode lo... | `LoadWordPressEpisodeDialog`, `sync_wp_audio_checkbox_label()`, `load_episode_updater_from_post()`, `apply_fetched_post_to_tab()` *(+2 more)* |
-| `plugins/wordpress/export_destination.py` | 1022 | WordPress Export Destination for UnifiedExportDialog. | `WordPressExportDestination`, `WordPressPostMetadataDialog` |
+| `plugins/wordpress/export_destination.py` | 899 | WordPress Export Destination for UnifiedExportDialog. | `WordPressExportDestination`, `WordPressPostMetadataDialog` |
 | `plugins/wordpress/plugin.py` | 105 | WordPress Publisher Plugin for Radio & TV Segmenter. | `Plugin` |
 | `plugins/wordpress/pub_date_picker.py` | 341 | Non-focus-stealing click-to-drop-down calendar & time pic... | `_PublicationDatePickerPopup`, `PublicationDateLineEdit` |
 | `plugins/wordpress/wordpress_dialog.py` | 28 | Backward-compatible facade for legacy WordPress dialog im... | `generate_wp_excerpt()` |
+| `plugins/wordpress/wp_completion_dialog.py` | 175 | Completion and error summary dialogs for WordPress exports. | `open_exports_folder()`, `show_wordpress_export_summary()` |
 | `plugins/wordpress/wp_metadata_ui.py` | 43 | UI helper for populating WordPress author, category, and ... | `apply_wp_metadata_lists()` |
 | `plugins/wordpress/wp_post_builder.py` | 477 | Post item builder, transcript slicing, and video frame ex... | `capture_video_frame()`, `get_primary_text_slice()`, `build_wp_post_items()`, `sync_featured_image_meta()` |
 | `plugins/wordpress/wp_publish_dialog.py` | 638 | WordPress single-story publish dialog with featured image... | `WordPressPublishDialog` |
@@ -165,7 +166,7 @@
 | `processing.py` | 1345 | Radio & TV Segmenter v3.3.29 — processing responsibilities. | `RuntimeSetupWorker`, `ProcessingMixin` |
 | `project_data_purge_dialog.py` | 169 | Modal dialog allowing users to selectively clear/purge pr... | `ProjectDataPurgeDialog` |
 | `project_export.py` | 517 | Radio & TV Story Segmenter — Unified Project & Media Expo... | `ProjectExportMixin` |
-| `project_lifecycle.py` | 2319 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
+| `project_lifecycle.py` | 2333 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
 | `project_serialization.py` | 126 | Radio & TV Segmenter — Project file serialization and saf... | `sanitize_project_data_for_storage()`, `serialize_rtvs_project()`, `deserialize_rtvs_project()`, `read_rtvs_project_file()` *(+1 more)* |
 | `project_state_mixin.py` | 375 | Radio & TV Story Segmenter — Project State, Undo/Redo & P... | `ProjectStateMixin` |
 | `prs_shared.py` | 1538 |  | `ProjectMetadataDict`, `ResizableTextEdit`, `CollapsibleSection`, `ExportDialog` *(+9 more)* |
@@ -236,7 +237,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 969 | Radio & TV Segmenter v3.12.119-beta — transcript story re... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.0 — transcript story responsib... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -271,7 +272,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (836 lines)
-*Radio & TV Segmenter — v3.12.119-beta*
+*Radio & TV Segmenter — v3.13.0*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–691):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L419]
@@ -1488,7 +1489,7 @@
   *Validates Milestone 4.1 headless model, clipboard, and .rtvs serialization.*
   - `_test_story_builder_model_dual_format_clipboard_and_rtvs_serialization(self, item)` [L56-L1536]
 
-### `diagnostics/audit_coverage_tests.py` (2754 lines)
+### `diagnostics/audit_coverage_tests.py` (2788 lines)
 *Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.*
 - **class `_InMemorySettingsStore`** (lines 12–38):
   *Minimal QSettings-compatible in-memory store for headless Preferences reset verification.*
@@ -1497,12 +1498,12 @@
   - `setValue(self, key, val)` [L31-L32]
   - `contains(self, key)` [L34-L35]
   - `remove(self, key)` [L37-L38]
-- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–2749):
+- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–2783):
   *Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.*
   - `_test_preferences_reset_and_static_wiring_contracts(self, item)` [L44-L116] — *Verify Tier 1 QSettings/worker static audits and PreferencesResetMixin scoped category resets.*
   - `_test_ai_benchmark_engine_and_hardware_estimation_models(self, item)` [L118-L164] — *Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models.*
   - `_test_worker_constructors_and_dialog_launcher_contracts(self, item)` [L166-L247] — *Verify previously-untested QThread worker constructors and dialog launcher module imports cleanly.*
-  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L2749] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
+  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L2783] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
 
 ### `diagnostics/batch_export_tests.py` (559 lines)
 *Batch processing, drag-and-drop ingestion, PDF, and DAW export structure tests.*
@@ -2613,33 +2614,31 @@
   - `setup_wp_mode_and_date_ui(tab_widget, parent_section)` [L197-L460] — *Build workflow mode toggle, existing post URL lookup, publication date, and status controls.*
   - `prompt_load_existing_wp_episode_dialog(main_window, parent)` [L714-L717] — *Launch the Load Existing WordPress Episode dialog and return True if accepted.*
 
-### `plugins/wordpress/export_destination.py` (1022 lines)
+### `plugins/wordpress/export_destination.py` (899 lines)
 *WordPress Export Destination for UnifiedExportDialog.*
 - **Public Exports (`__all__`)**: WordPressExportDestination, WordPressExportTabWidget, WordPressPostMetadataDialog, capture_video_frame, build_wp_post_items, build_episode_stories_toc, format_parent_episode_notice, is_wp_auth_error, SS_PODCAST_AUDIO_FILE, SS_PODCAST_AUDIO_FILE_ID, SS_PODCAST_DURATION, SS_PODCAST_FILESIZE, SS_PODCAST_FEED, SS_PODCAST_EPISODE_TYPE, CASTOS_SHORTCODE, CASTOS_PLAYER_BLOCK, build_castos_post_meta, format_castos_duration, fetch_castos_feeds
-- **class `WordPressExportDestination(ExportDestination)`** (lines 51–884):
+- **class `WordPressExportDestination(ExportDestination)`** (lines 42–761):
   *Export destination handler for WordPress REST API Draft Posts.*
-  - `__init__(self, plugin)` [L54-L62]
-  - `button_label(self)` [L65-L75]
-  - `button_label(self, val)` [L78-L79]
-  - `get_export_button_label(self)` [L81-L82]
-  - `widget(self)` [L85-L86]
-  - `widget(self, val)` [L89-L90]
-  - `create_widget(self, parent, main_window)` [L92-L94]
-  - `_ensure_tab_widget(self)` [L96-L112] — *Defensive resolver to bind tab_widget from cached dialog entries if unlinked.*
-  - `on_scope_changed(self, scope, stories)` [L114-L117]
-  - `validate(self)` [L119-L155]
-  - `get_export_data(self)` [L157-L191]
-  - `execute_export(self, main_window, export_data, progress_dialog)` [L193-L884]
-- **class `WordPressPostMetadataDialog(QDialog)`** (lines 887–984):
+  - `__init__(self, plugin)` [L45-L53]
+  - `button_label(self)` [L56-L66]
+  - `button_label(self, val)` [L69-L70]
+  - `get_export_button_label(self)` [L72-L73]
+  - `widget(self)` [L76-L77]
+  - `widget(self, val)` [L80-L81]
+  - `create_widget(self, parent, main_window)` [L83-L85]
+  - `_ensure_tab_widget(self)` [L87-L103] — *Defensive resolver to bind tab_widget from cached dialog entries if unlinked.*
+  - `on_scope_changed(self, scope, stories)` [L105-L108]
+  - `validate(self)` [L110-L146]
+  - `get_export_data(self)` [L148-L182]
+  - `execute_export(self, main_window, export_data, progress_dialog)` [L184-L761]
+- **class `WordPressPostMetadataDialog(QDialog)`** (lines 764–861):
   *Full-featured WordPress post & story metadata editor dialog.*
-  - `__init__(self, parent, main_window, target_story_index)` [L890-L946]
-  - `_on_save_clicked(self)` [L948-L953]
-  - `_on_close_clicked(self)` [L955-L957]
-  - `_on_save_and_close(self)` [L959-L960]
-  - `done(self, r)` [L962-L972]
-  - `closeEvent(self, event)` [L974-L984]
-- **Functions**:
-  - `_open_exports_folder(folder_path)` [L38-L48] — *Open the local Exports directory in the system file manager.*
+  - `__init__(self, parent, main_window, target_story_index)` [L767-L823]
+  - `_on_save_clicked(self)` [L825-L830]
+  - `_on_close_clicked(self)` [L832-L834]
+  - `_on_save_and_close(self)` [L836-L837]
+  - `done(self, r)` [L839-L849]
+  - `closeEvent(self, event)` [L851-L861]
 
 ### `plugins/wordpress/plugin.py` (105 lines)
 *WordPress Publisher Plugin for Radio & TV Segmenter.*
@@ -2700,6 +2699,12 @@
 - **Public Exports (`__all__`)**: WordPressExportTabWidget, WordPressPostMetadataDialog, capture_video_frame, generate_wp_excerpt
 - **Functions**:
   - `generate_wp_excerpt(transcript_words, start_t, end_t)` [L15-L20] — *Legacy wrapper preserving the historical `(transcript_words, start_t, end_t)` signature.*
+
+### `plugins/wordpress/wp_completion_dialog.py` (175 lines)
+*Completion and error summary dialogs for WordPress exports.*
+- **Functions**:
+  - `open_exports_folder(folder_path)` [L12-L22] — *Open the local Exports directory in the system file manager.*
+  - `show_wordpress_export_summary(parent_widget, main_window, tab_widget, site_url, created_posts, failed_posts, total_posts, saved_local_mp3_paths, local_mp3_dir, cached_entry)` [L25-L175] — *Display WordPress export completion, partial-error, or failure dialogs.*
 
 ### `plugins/wordpress/wp_metadata_ui.py` (43 lines)
 *UI helper for populating WordPress author, category, and podcast feed lists.*
@@ -3217,10 +3222,10 @@
   - `resolve_project_media(self, project_file, audio_reference, audio_file_abs)` [L205-L263] — *Resolves portable or absolute project media reference with security extension validation.*
   - `closeEvent(self, event)` [L265-L517] — *MainWindow close event handling shutdown, worker cancellation, and QSettings sync.*
 
-### `project_lifecycle.py` (2319 lines)
+### `project_lifecycle.py` (2333 lines)
 *Radio & TV Story Segmenter — Project Lifecycle & Persistence Management.*
 - **Public Exports (`__all__`)**: ProjectLifecycleMixin, ProjectDataPurgeDialog
-- **class `ProjectLifecycleMixin`** (lines 65–2316):
+- **class `ProjectLifecycleMixin`** (lines 65–2330):
   *Provides project lifecycle and persistence methods for MainWindow.*
   - `close_project(self, prompt, confirm_if_open)` [L68-L248]
   - `new_project(self)` [L250-L252]
@@ -3244,21 +3249,21 @@
   - `schedule_project_save(self, delay_ms)` [L1166-L1188] — *Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects.*
   - `_run_debounced_save(self)` [L1190-L1196]
   - `cancel_pending_project_save(self)` [L1198-L1203] — *Cancel any queued debounced save timer without writing to disk.*
-  - `_wait_for_bg_project_save(self, timeout_sec)` [L1205-L1213] — *Wait for any in-flight background debounced save thread to finish before synchronous I/O or exit.*
-  - `flush_pending_project_save(self)` [L1215-L1226] — *Immediately execute any pending debounced project save.*
-  - `_on_bg_project_save_done(self, proj_file, backup_name, proj_key, backup_ts, err_msg)` [L1228-L1270] — *Finalize UI state on the GUI thread after a background debounced save completes.*
-  - `save_project(self, force, *, prompt_ingest)` [L1272-L1489]
-  - `open_backup_restore_dialog(self)` [L1491-L1498] — *Opens the unified Backup & Restore Center dialog.*
-  - `load_project_file(self, filename, prompt, preserve_media, preloaded_data)` [L1500-L1754]
-  - `load_project(self, filename)` [L1756-L1770]
-  - `open_purge_project_data_dialog(self)` [L1772-L1784] — *Open the modal dialog allowing users to selectively wipe project data.*
-  - `purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)` [L1786-L1915] — *Selectively wipe project components while preserving user undo history.*
-  - `_swap_project_media_file(self, new_media_path, *, new_duration, reason)` [L1917-L1991] — *Release active QMediaPlayer handles, swap `self.audio_file`, and refresh waveform/UI.*
-  - `replace_project_audio_file(self, candidate_path, *, interactive, allow_drift_override, skip_confirm)` [L1993-L2161] — *Non-destructively replace the active Standard View project's audio while keeping transcript & stories.*
-  - `revert_to_original_audio_file(self, *, interactive)` [L2163-L2188] — *Restore the original pre-replacement media file while keeping transcript & stories.*
-  - `schedule_reaper_processed_audio_check(self)` [L2190-L2201] — *Schedule a non-blocking check for newly rendered REAPER audio on window activation.*
-  - `_check_for_reaper_processed_audio(self)` [L2203-L2258] — *Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread.*
-  - `_on_reaper_processed_scan_done(self, expected_audio, found_payload)` [L2260-L2316]
+  - `_wait_for_bg_project_save(self, timeout_sec)` [L1205-L1221] — *Wait for any in-flight background debounced save thread to finish before synchronous I/O or exit.*
+  - `flush_pending_project_save(self)` [L1223-L1234] — *Immediately execute any pending debounced project save.*
+  - `_on_bg_project_save_done(self, proj_file, backup_name, proj_key, backup_ts, err_msg, save_gen)` [L1236-L1281] — *Finalize UI state on the GUI thread after a background debounced save completes.*
+  - `save_project(self, force, *, prompt_ingest)` [L1283-L1503]
+  - `open_backup_restore_dialog(self)` [L1505-L1512] — *Opens the unified Backup & Restore Center dialog.*
+  - `load_project_file(self, filename, prompt, preserve_media, preloaded_data)` [L1514-L1768]
+  - `load_project(self, filename)` [L1770-L1784]
+  - `open_purge_project_data_dialog(self)` [L1786-L1798] — *Open the modal dialog allowing users to selectively wipe project data.*
+  - `purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)` [L1800-L1929] — *Selectively wipe project components while preserving user undo history.*
+  - `_swap_project_media_file(self, new_media_path, *, new_duration, reason)` [L1931-L2005] — *Release active QMediaPlayer handles, swap `self.audio_file`, and refresh waveform/UI.*
+  - `replace_project_audio_file(self, candidate_path, *, interactive, allow_drift_override, skip_confirm)` [L2007-L2175] — *Non-destructively replace the active Standard View project's audio while keeping transcript & stories.*
+  - `revert_to_original_audio_file(self, *, interactive)` [L2177-L2202] — *Restore the original pre-replacement media file while keeping transcript & stories.*
+  - `schedule_reaper_processed_audio_check(self)` [L2204-L2215] — *Schedule a non-blocking check for newly rendered REAPER audio on window activation.*
+  - `_check_for_reaper_processed_audio(self)` [L2217-L2272] — *Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread.*
+  - `_on_reaper_processed_scan_done(self, expected_audio, found_payload)` [L2274-L2330]
 
 ### `project_serialization.py` (126 lines)
 *Radio & TV Segmenter — Project file serialization and safe decompression.*
@@ -4851,7 +4856,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (969 lines)
-*Radio & TV Segmenter v3.12.119-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.13.0 — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–968):
   - `render_transcript(self)` [L64-L497]

@@ -1205,12 +1205,20 @@ class ProjectLifecycleMixin:
     def _wait_for_bg_project_save(self, timeout_sec: float = 10.0) -> None:
         """Wait for any in-flight background debounced save thread to finish before synchronous I/O or exit."""
         t = getattr(self, "_bg_save_thread", None)
+        joined_cleanly = True
         if t is not None and t.is_alive():
             try:
                 t.join(timeout=timeout_sec)
             except Exception:
                 pass
-        self._bg_save_thread = None
+            joined_cleanly = not t.is_alive()
+        if joined_cleanly:
+            self._bg_save_thread = None
+            # The worker's QTimer.singleShot(0, _on_bg_project_save_done) is still queued on the
+            # event loop until we return; clear save_in_progress and bump _bg_save_gen now so a
+            # synchronous Ctrl+S / exit flush isn't dropped and the stale callback becomes a no-op.
+            self.save_in_progress = False
+            self._bg_save_gen = int(getattr(self, "_bg_save_gen", 0)) + 1
 
     def flush_pending_project_save(self) -> bool:
         """Immediately execute any pending debounced project save."""
@@ -1232,8 +1240,11 @@ class ProjectLifecycleMixin:
         proj_key: Optional[str],
         backup_ts: float,
         err_msg: Optional[str],
+        save_gen: Optional[int] = None,
     ) -> None:
         """Finalize UI state on the GUI thread after a background debounced save completes."""
+        if save_gen is not None and save_gen != getattr(self, "_bg_save_gen", save_gen):
+            return
         self.save_in_progress = False
         self._bg_save_thread = None
         if getattr(self, "_is_closing", False):
@@ -1402,6 +1413,8 @@ class ProjectLifecycleMixin:
                 do_backup = bool(need_backup)
                 bk_key = proj_key
                 bk_ts = now_mono
+                save_gen = int(getattr(self, "_bg_save_gen", 0)) + 1
+                self._bg_save_gen = save_gen
 
                 def _bg_save_worker() -> None:
                     err_s: Optional[str] = None
@@ -1427,11 +1440,12 @@ class ProjectLifecycleMixin:
                             0,
                             self,
                             lambda: self._on_bg_project_save_done(
-                                proj_file_snap, wrote_bk_name, bk_key, bk_ts, err_s
+                                proj_file_snap, wrote_bk_name, bk_key, bk_ts, err_s, save_gen
                             ),
                         )
                     except Exception:
-                        self.save_in_progress = False
+                        if getattr(self, "_bg_save_gen", save_gen) == save_gen:
+                            self.save_in_progress = False
 
                 t_save = threading.Thread(target=_bg_save_worker, name="rtvs_bg_project_save", daemon=True)
                 self._bg_save_thread = t_save

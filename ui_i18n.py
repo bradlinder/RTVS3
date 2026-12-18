@@ -82,7 +82,7 @@ EN_TO_ES: Dict[str, str] = {
     "Move the main timeline playhead to this story's start time": "Mover el cabezal de la línea de tiempo principal al inicio de esta nota",
     "Double-click a story to jump the main timeline playhead to its start time.": "Haga doble clic en una nota para mover el cabezal de la línea de tiempo principal a su inicio.",
     "Double-click an item to jump the main timeline playhead to its start time.": "Haga doble clic en un elemento para mover el cabezal de la línea de tiempo principal a su inicio.",
-    "Type to search transcript (Enter = next, Shift+Enter = prev, Esc = exit to timeline)": "Escriba para buscar en la transcripción (Intro = siguiente, Mayús+Intro = anterior, Esc = salir a la línea de tiempo)",
+    "Search transcript text (Enter / Ctrl+G: Find Next, Shift+Enter / Ctrl+Shift+G: Find Previous, Esc: Return to transcript/timeline)": "Buscar en la transcripción (Intro / Ctrl+G: Siguiente, Mayús+Intro / Ctrl+Mayús+G: Anterior, Esc: Volver a la transcripción/línea de tiempo)",
 
     # --- Edit Menu Actions ---
     "&Undo": "&Deshacer",

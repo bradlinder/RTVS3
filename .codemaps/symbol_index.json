@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-18 14:25:12",
-  "total_files": 260,
+  "generated_at": "2026-12-18 11:19:51",
+  "total_files": 261,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 836,
-      "summary": "Radio & TV Segmenter \u2014 v3.12.119-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.0",
       "exports": null,
       "classes": [
         {
@@ -7536,7 +7536,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 2754,
+      "lines": 2788,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -7588,7 +7588,7 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 2749,
+          "end_line": 2783,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
@@ -7616,7 +7616,7 @@
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
               "start_line": 249,
-              "end_line": 2749,
+              "end_line": 2783,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -14342,7 +14342,7 @@
     },
     "plugins/wordpress/export_destination.py": {
       "path": "plugins/wordpress/export_destination.py",
-      "lines": 1022,
+      "lines": 899,
       "summary": "WordPress Export Destination for UnifiedExportDialog.",
       "exports": [
         "WordPressExportDestination",
@@ -14371,92 +14371,92 @@
           "bases": [
             "ExportDestination"
           ],
-          "start_line": 51,
-          "end_line": 884,
+          "start_line": 42,
+          "end_line": 761,
           "doc": "Export destination handler for WordPress REST API Draft Posts.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, plugin)",
-              "start_line": 54,
-              "end_line": 62,
+              "start_line": 45,
+              "end_line": 53,
               "doc": ""
             },
             {
               "name": "button_label",
               "sig": "button_label(self)",
-              "start_line": 65,
-              "end_line": 75,
+              "start_line": 56,
+              "end_line": 66,
               "doc": ""
             },
             {
               "name": "button_label",
               "sig": "button_label(self, val)",
-              "start_line": 78,
-              "end_line": 79,
+              "start_line": 69,
+              "end_line": 70,
               "doc": ""
             },
             {
               "name": "get_export_button_label",
               "sig": "get_export_button_label(self)",
-              "start_line": 81,
-              "end_line": 82,
+              "start_line": 72,
+              "end_line": 73,
               "doc": ""
             },
             {
               "name": "widget",
               "sig": "widget(self)",
-              "start_line": 85,
-              "end_line": 86,
+              "start_line": 76,
+              "end_line": 77,
               "doc": ""
             },
             {
               "name": "widget",
               "sig": "widget(self, val)",
-              "start_line": 89,
-              "end_line": 90,
+              "start_line": 80,
+              "end_line": 81,
               "doc": ""
             },
             {
               "name": "create_widget",
               "sig": "create_widget(self, parent, main_window)",
-              "start_line": 92,
-              "end_line": 94,
+              "start_line": 83,
+              "end_line": 85,
               "doc": ""
             },
             {
               "name": "_ensure_tab_widget",
               "sig": "_ensure_tab_widget(self)",
-              "start_line": 96,
-              "end_line": 112,
+              "start_line": 87,
+              "end_line": 103,
               "doc": "Defensive resolver to bind tab_widget from cached dialog entries if unlinked."
             },
             {
               "name": "on_scope_changed",
               "sig": "on_scope_changed(self, scope, stories)",
-              "start_line": 114,
-              "end_line": 117,
+              "start_line": 105,
+              "end_line": 108,
               "doc": ""
             },
             {
               "name": "validate",
               "sig": "validate(self)",
-              "start_line": 119,
-              "end_line": 155,
+              "start_line": 110,
+              "end_line": 146,
               "doc": ""
             },
             {
               "name": "get_export_data",
               "sig": "get_export_data(self)",
-              "start_line": 157,
-              "end_line": 191,
+              "start_line": 148,
+              "end_line": 182,
               "doc": ""
             },
             {
               "name": "execute_export",
               "sig": "execute_export(self, main_window, export_data, progress_dialog)",
-              "start_line": 193,
-              "end_line": 884,
+              "start_line": 184,
+              "end_line": 761,
               "doc": ""
             }
           ]
@@ -14466,64 +14466,56 @@
           "bases": [
             "QDialog"
           ],
-          "start_line": 887,
-          "end_line": 984,
+          "start_line": 764,
+          "end_line": 861,
           "doc": "Full-featured WordPress post & story metadata editor dialog.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent, main_window, target_story_index)",
-              "start_line": 890,
-              "end_line": 946,
+              "start_line": 767,
+              "end_line": 823,
               "doc": ""
             },
             {
               "name": "_on_save_clicked",
               "sig": "_on_save_clicked(self)",
-              "start_line": 948,
-              "end_line": 953,
+              "start_line": 825,
+              "end_line": 830,
               "doc": ""
             },
             {
               "name": "_on_close_clicked",
               "sig": "_on_close_clicked(self)",
-              "start_line": 955,
-              "end_line": 957,
+              "start_line": 832,
+              "end_line": 834,
               "doc": ""
             },
             {
               "name": "_on_save_and_close",
               "sig": "_on_save_and_close(self)",
-              "start_line": 959,
-              "end_line": 960,
+              "start_line": 836,
+              "end_line": 837,
               "doc": ""
             },
             {
               "name": "done",
               "sig": "done(self, r)",
-              "start_line": 962,
-              "end_line": 972,
+              "start_line": 839,
+              "end_line": 849,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 974,
-              "end_line": 984,
+              "start_line": 851,
+              "end_line": 861,
               "doc": ""
             }
           ]
         }
       ],
-      "functions": [
-        {
-          "name": "_open_exports_folder",
-          "sig": "_open_exports_folder(folder_path)",
-          "start_line": 38,
-          "end_line": 48,
-          "doc": "Open the local Exports directory in the system file manager."
-        }
-      ]
+      "functions": []
     },
     "plugins/wordpress/plugin.py": {
       "path": "plugins/wordpress/plugin.py",
@@ -14875,6 +14867,29 @@
           "start_line": 15,
           "end_line": 20,
           "doc": "Legacy wrapper preserving the historical `(transcript_words, start_t, end_t)` signature."
+        }
+      ]
+    },
+    "plugins/wordpress/wp_completion_dialog.py": {
+      "path": "plugins/wordpress/wp_completion_dialog.py",
+      "lines": 175,
+      "summary": "Completion and error summary dialogs for WordPress exports.",
+      "exports": null,
+      "classes": [],
+      "functions": [
+        {
+          "name": "open_exports_folder",
+          "sig": "open_exports_folder(folder_path)",
+          "start_line": 12,
+          "end_line": 22,
+          "doc": "Open the local Exports directory in the system file manager."
+        },
+        {
+          "name": "show_wordpress_export_summary",
+          "sig": "show_wordpress_export_summary(parent_widget, main_window, tab_widget, site_url, created_posts, failed_posts, total_posts, saved_local_mp3_paths, local_mp3_dir, cached_entry)",
+          "start_line": 25,
+          "end_line": 175,
+          "doc": "Display WordPress export completion, partial-error, or failure dialogs."
         }
       ]
     },
@@ -17964,7 +17979,7 @@
     },
     "project_lifecycle.py": {
       "path": "project_lifecycle.py",
-      "lines": 2319,
+      "lines": 2333,
       "summary": "Radio & TV Story Segmenter \u2014 Project Lifecycle & Persistence Management.",
       "exports": [
         "ProjectLifecycleMixin",
@@ -17975,7 +17990,7 @@
           "name": "ProjectLifecycleMixin",
           "bases": [],
           "start_line": 65,
-          "end_line": 2316,
+          "end_line": 2330,
           "doc": "Provides project lifecycle and persistence methods for MainWindow.",
           "methods": [
             {
@@ -18136,105 +18151,105 @@
               "name": "_wait_for_bg_project_save",
               "sig": "_wait_for_bg_project_save(self, timeout_sec)",
               "start_line": 1205,
-              "end_line": 1213,
+              "end_line": 1221,
               "doc": "Wait for any in-flight background debounced save thread to finish before synchronous I/O or exit."
             },
             {
               "name": "flush_pending_project_save",
               "sig": "flush_pending_project_save(self)",
-              "start_line": 1215,
-              "end_line": 1226,
+              "start_line": 1223,
+              "end_line": 1234,
               "doc": "Immediately execute any pending debounced project save."
             },
             {
               "name": "_on_bg_project_save_done",
-              "sig": "_on_bg_project_save_done(self, proj_file, backup_name, proj_key, backup_ts, err_msg)",
-              "start_line": 1228,
-              "end_line": 1270,
+              "sig": "_on_bg_project_save_done(self, proj_file, backup_name, proj_key, backup_ts, err_msg, save_gen)",
+              "start_line": 1236,
+              "end_line": 1281,
               "doc": "Finalize UI state on the GUI thread after a background debounced save completes."
             },
             {
               "name": "save_project",
               "sig": "save_project(self, force, *, prompt_ingest)",
-              "start_line": 1272,
-              "end_line": 1489,
+              "start_line": 1283,
+              "end_line": 1503,
               "doc": ""
             },
             {
               "name": "open_backup_restore_dialog",
               "sig": "open_backup_restore_dialog(self)",
-              "start_line": 1491,
-              "end_line": 1498,
+              "start_line": 1505,
+              "end_line": 1512,
               "doc": "Opens the unified Backup & Restore Center dialog."
             },
             {
               "name": "load_project_file",
               "sig": "load_project_file(self, filename, prompt, preserve_media, preloaded_data)",
-              "start_line": 1500,
-              "end_line": 1754,
+              "start_line": 1514,
+              "end_line": 1768,
               "doc": ""
             },
             {
               "name": "load_project",
               "sig": "load_project(self, filename)",
-              "start_line": 1756,
-              "end_line": 1770,
+              "start_line": 1770,
+              "end_line": 1784,
               "doc": ""
             },
             {
               "name": "open_purge_project_data_dialog",
               "sig": "open_purge_project_data_dialog(self)",
-              "start_line": 1772,
-              "end_line": 1784,
+              "start_line": 1786,
+              "end_line": 1798,
               "doc": "Open the modal dialog allowing users to selectively wipe project data."
             },
             {
               "name": "purge_project_data",
               "sig": "purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)",
-              "start_line": 1786,
-              "end_line": 1915,
+              "start_line": 1800,
+              "end_line": 1929,
               "doc": "Selectively wipe project components while preserving user undo history."
             },
             {
               "name": "_swap_project_media_file",
               "sig": "_swap_project_media_file(self, new_media_path, *, new_duration, reason)",
-              "start_line": 1917,
-              "end_line": 1991,
+              "start_line": 1931,
+              "end_line": 2005,
               "doc": "Release active QMediaPlayer handles, swap `self.audio_file`, and refresh waveform/UI."
             },
             {
               "name": "replace_project_audio_file",
               "sig": "replace_project_audio_file(self, candidate_path, *, interactive, allow_drift_override, skip_confirm)",
-              "start_line": 1993,
-              "end_line": 2161,
+              "start_line": 2007,
+              "end_line": 2175,
               "doc": "Non-destructively replace the active Standard View project's audio while keeping transcript & stories."
             },
             {
               "name": "revert_to_original_audio_file",
               "sig": "revert_to_original_audio_file(self, *, interactive)",
-              "start_line": 2163,
-              "end_line": 2188,
+              "start_line": 2177,
+              "end_line": 2202,
               "doc": "Restore the original pre-replacement media file while keeping transcript & stories."
             },
             {
               "name": "schedule_reaper_processed_audio_check",
               "sig": "schedule_reaper_processed_audio_check(self)",
-              "start_line": 2190,
-              "end_line": 2201,
+              "start_line": 2204,
+              "end_line": 2215,
               "doc": "Schedule a non-blocking check for newly rendered REAPER audio on window activation."
             },
             {
               "name": "_check_for_reaper_processed_audio",
               "sig": "_check_for_reaper_processed_audio(self)",
-              "start_line": 2203,
-              "end_line": 2258,
+              "start_line": 2217,
+              "end_line": 2272,
               "doc": "Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread."
             },
             {
               "name": "_on_reaper_processed_scan_done",
               "sig": "_on_reaper_processed_scan_done(self, expected_audio, found_payload)",
-              "start_line": 2260,
-              "end_line": 2316,
+              "start_line": 2274,
+              "end_line": 2330,
               "doc": ""
             }
           ]
@@ -28159,7 +28174,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.12.119-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.0 \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

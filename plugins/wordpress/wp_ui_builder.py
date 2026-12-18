@@ -106,7 +106,7 @@ def setup_wp_tab_ui(self: Any):
     self.wp_jump_to_start_btn = QPushButton("Jump to Start", self.wp_post_editor_widget)
     self.wp_jump_to_start_btn.setToolTip("Move the main timeline playhead to this story's start time")
     self.wp_jump_to_start_btn.setStyleSheet("padding: 2px 8px; font-size: 11px;")
-    self.wp_jump_to_start_btn.clicked.connect(lambda: self._seek_main_timeline_to_post())
+    self.wp_jump_to_start_btn.clicked.connect(lambda _checked=False: self._seek_main_timeline_to_post())
     post_header_row.addWidget(self.wp_jump_to_start_btn)
     editor_layout.addLayout(post_header_row)
 

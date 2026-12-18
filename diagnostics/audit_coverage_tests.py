@@ -2753,6 +2753,35 @@ class DiagnosticAuditCoverageTestsMixin:
             assert _i18n100.tr_ui("Open Exports Folder", "es") == "Abrir carpeta de exportaciones"
             assert _i18n100.tr_ui("Jump to Start", "es") == "Ir al inicio"
 
+            # v3.12.120: Background save race fix + Spanish i18n parity on WP completion dialog & search tooltip
+            class _FakeJoinedThread120:
+                def __init__(self):
+                    self._alive = True
+                def is_alive(self):
+                    return self._alive
+                def join(self, timeout=None):
+                    self._alive = False
+            _bg_host120 = type("_BgHost120", (), {
+                "_bg_save_thread": _FakeJoinedThread120(),
+                "save_in_progress": True,
+                "project_dirty": True,
+                "_bg_save_gen": 1,
+                "_is_closing": False,
+                "_remember_saved_project": lambda _s, _p: None,
+            })()
+            _PLM115._wait_for_bg_project_save(_bg_host120)
+            assert _bg_host120.save_in_progress is False
+            assert _bg_host120._bg_save_gen == 2
+            # Stale queued callback from save_gen=1 must be ignored
+            _bg_host120.save_in_progress = True
+            _PLM115._on_bg_project_save_done(_bg_host120, Path("demo.rtvs"), None, None, 0.0, None, save_gen=1)
+            assert _bg_host120.save_in_progress is True and _bg_host120.project_dirty is True
+            assert "localize_widget_tree" in (Path(__file__).resolve().parent.parent / "plugins" / "wordpress" / "wp_completion_dialog.py").read_text(encoding="utf-8")
+            assert _i18n100.tr_ui(
+                "Search transcript text (Enter / Ctrl+G: Find Next, Shift+Enter / Ctrl+Shift+G: Find Previous, Esc: Return to transcript/timeline)",
+                "es",
+            ).startswith("Buscar en la transcripción")
+
 
 
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.13.0
+- **Stable Release — Major Broadcast Workflow, Story Builder, REAPER & WordPress Milestone**: Promotes the `v3.12.x` beta cycle (including Story Builder narration timing/styling, generic DAW/NLE exports & optional REAPER integration, REAPER Ripple Editing & word-level Dock highlighting, speaker-filtered Find & Replace, search-to-playhead sync, story-scoped speaker detection, background auto-saves, WordPress draft date preservation, local MP3 export copies, and Gutenberg-valid WordPress blocks) to **v3.13.0 Stable**.
+- **Fixed — Manual Save & Exit Flush Reliability During Background Auto-Save**: Fixed a race condition where pressing `Ctrl+S` or closing the app while a background auto-save was still finishing could silently skip the forced save; waiting for the background save now clears the in-progress lock cleanly and ignores stale completion callbacks.
+- **Fixed — Spanish UI Localization on WordPress Export Summary & Search Tooltip**: Localized the **Open Exports Folder** WordPress export completion dialogs and aligned the Spanish translation for the inline transcript search box tooltip.
+
 ## v3.12.119-beta
 - **Improved — Usability & Workflow Ergonomics Polish**:
   - **Inline Find Box `Esc`-to-Timeline Focus (Standard View)**: Pressing `Esc` in Standard View's inline transcript search box now cleanly clears focus and returns you to the transcript (or timeline while in Edit Mode) so pressing `Space` immediately toggles playback instead of typing into the search box.

@@ -91,7 +91,7 @@ class ProjectLifecycleMixin:
     def flush_pending_project_save(self) -> bool:
         ...
 
-    def _on_bg_project_save_done(self, proj_file: Path, backup_name: Optional[str], proj_key: Optional[str], backup_ts: float, err_msg: Optional[str]) -> None:
+    def _on_bg_project_save_done(self, proj_file: Path, backup_name: Optional[str], proj_key: Optional[str], backup_ts: float, err_msg: Optional[str], save_gen: Optional[int]=...) -> None:
         ...
 
     def save_project(self, force=..., *, prompt_ingest=...):
