@@ -46,7 +46,7 @@ TABLE OF CONTENTS & STATUS OVERVIEW
    [x] 2.1 Wrapped the styled bilingual `<details class="rtvs-language-accordion">` button and `rtvs-parent-episode-notice` in `<!-- wp:html -->` blocks (stripping inner `<!-- wp:paragraph -->` comments inside `wp:html`) and upgraded `build_episode_stories_toc()` and language headings to modern WordPress `wp-block-heading`, `wp-block-list`, and `wp:list-item` markup to eliminate Gutenberg "Block contains unexpected or invalid content" warnings.
    [x] 2.2 Added pause-aware search-to-playhead sync across Standard View (`_resolve_transcript_time_at_pos()` / `_seek_playhead_to_search_match()` in `playback_preferences.py` + `transcript_editor_dialogs.py`) and Story Builder (`emit_seek` guard in `assembly/script_editor.py` + `assembly/canvas_widget.py`), updating timeline playhead and timestamp without auto-starting playback.
 
-3. Planned Usability & Workflow Ergonomics Polish (`playback_preferences.py`, `transcript_editor_dialogs.py`, `plugins/wordpress/export_destination.py`, `plugins/wordpress/wp_tab_widget.py`, `ui_i18n.py`) [PLANNED] [NOT STARTED]
+3. Planned Usability & Workflow Ergonomics Polish (`playback_preferences.py`, `transcript_editor_dialogs.py`, `plugins/wordpress/export_destination.py`, `plugins/wordpress/wp_tab_widget.py`, `assembly/canvas_widget.py`, `assembly/script_ergonomics.py`, `ui_i18n.py`) [PLANNED] [NOT STARTED]
    [ ] 3.1 Inline Find Box Escape-to-Timeline Focus (Standard View): Pressing `Esc` in Standard View's inline transcript search box cleanly exits focus back to the transcript/timeline so `Space` immediately toggles playback instead of typing into the search box.
    [ ] 3.2 One-Click "Open Exports Folder" Button in WordPress Export Completion Dialog: When local MP3 copies are saved during a WordPress export, surface an **Open Exports Folder** button directly on the completion dialog for instant access to `<project>/Exports/`.
    [ ] 3.3 Click-to-Seek on WordPress Export Story List: Allow double-clicking a story (or clicking a quick Jump button) in the WordPress export tab to move the main timeline playhead to that story's start time for fast spot-checks before publishing.
@@ -94,20 +94,20 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: WORDPRESS DRAFT DATE PRESERVATION & LOCAL MP3 COPY:
-- Purpose: Send `date_gmt` alongside `date` in `WordPressClient.create_post()`/`update_post()` so drafts preserve their assigned publication date, and add a `Save local MP3 copy:` dropdown in the WordPress export tab to copy prepared MP3s to `<project>/Exports/` before temp cleanup.
+1. IMMEDIATE PREDECESSOR RELEASE: WORDPRESS DRAFT DATE_GMT PRESERVATION & LOCAL MP3 COPY OPTION:
+- Purpose: Send UTC `date_gmt` alongside local `date` when creating/updating WordPress drafts so publishing preserves the assigned date, and add a `Save local MP3 copy` dropdown (`none` / `full_only` / `stories_only` / `both`) saving non-re-encoded copies into `<project>/Exports/`.
 - Target Release: v3.12.117-beta (Completed)
 - Technical References: `plugins/wordpress/client.py`, `plugins/wordpress/wp_ui_builder.py`, `plugins/wordpress/export_destination.py`, `plugins/wordpress/manifest.json`, `ui_i18n.py`, `diagnostics/audit_coverage_tests.py`.
 
 2. ACTIVE RELEASE: GUTENBERG-VALID WORDPRESS MARKUP & SEARCH-TO-PLAYHEAD SYNC:
-- Purpose: Wrap styled WordPress language accordion and parent-episode notice in `<!-- wp:html -->` blocks and upgrade TOC/headings to modern WordPress block markup to eliminate Gutenberg validation warnings; add pause-aware search-to-playhead sync across Standard View and Story Builder.
+- Purpose: Wrap the bilingual `<details class="rtvs-language-accordion">` toggle and parent-episode notice in `<!-- wp:html -->` blocks with modern `wp-block-heading` / `wp-block-list` / `wp:list-item` TOC markup to eliminate Gutenberg invalid-block warnings, and add pause-aware search-to-playhead sync across Standard View and Story Builder.
 - Target Release: v3.12.118-beta (Completed)
 - Technical References: `plugins/wordpress/client.py`, `plugins/wordpress/manifest.json`, `playback_preferences.py`, `transcript_editor_dialogs.py`, `assembly/script_editor.py`, `assembly/canvas_widget.py`, `diagnostics/audit_coverage_tests.py`.
 
 3. PLANNED USABILITY & WORKFLOW ERGONOMICS POLISH:
-- Purpose: Four focused day-to-day broadcast editing quality-of-life improvements: Esc-to-timeline focus from Standard View's inline find box (3.1), one-click **Open Exports Folder** button on the WordPress export completion dialog when local MP3 copies are saved (3.2), double-click/jump-to-story seek in the WordPress export story list (3.3), and auto-prepopulating `Ctrl+F` / `Ctrl+H` with the active transcript selection (3.4).
-- Target Release: Next minor release
-- Technical References: `playback_preferences.py`, `transcript_editor_dialogs.py`, `plugins/wordpress/export_destination.py`, `plugins/wordpress/wp_tab_widget.py`, `ui_i18n.py`.
+- Purpose: Deliver four small, high-leverage daily workflow improvements — `Esc` focus exit from Standard View's inline find box, one-click **Open Exports Folder** on WordPress export completion when local MP3s are saved, click-to-seek on the WordPress export story list, and auto-prepopulating `Ctrl+F` / `Ctrl+H` from active transcript selections.
+- Target Release: Next point release (suitable for AI Studio or Antigravity).
+- Technical References: `playback_preferences.py`, `transcript_editor_dialogs.py`, `plugins/wordpress/export_destination.py`, `plugins/wordpress/wp_tab_widget.py`, `assembly/canvas_widget.py`, `assembly/script_ergonomics.py`, `ui_i18n.py`.
 
 4. PLANNED PERFORMANCE & ASYNC MILESTONE (MULTI-HOUR AUDIO STREAMING - REMAINING OPTIONAL TAIL):
 - Purpose: Eliminate remaining GUI-thread I/O stalls and bound RAM usage on 3–5+ hour broadcast recordings.
