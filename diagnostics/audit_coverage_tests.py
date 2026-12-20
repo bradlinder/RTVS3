@@ -2970,3 +2970,164 @@ class DiagnosticAuditCoverageTestsMixin:
             assert _i18n100.tr_ui("Export Audio Quality", "es") == "Calidad de audio de exportación"
             assert _i18n100.tr_ui("MP3 Quality:", "es") == "Calidad MP3:"
             assert _i18n100.tr_ui("128 kbps CBR (Recommended)", "es") == "128 kbps CBR (Recomendado)"
+
+            # v3.13.2: Story Builder <-> REAPER Render & Return (zero re-transcription) & Source Audio Auto-Sync
+            import json as _json3132
+            from assembly.exporter import export_assembly_reaper_rpp as _exp_rpp3132
+            from assembly.model import AssemblySourceRef as _ASrc3132
+            from assembly.standard_flatten import (
+                build_standard_project_from_reaper_render as _build_rr3132,
+                write_standard_project_from_reaper_render as _write_rr3132,
+            )
+            from audio_replacement import (
+                find_story_builder_reaper_render_candidate as _find_sb_rr3132,
+                find_updated_story_builder_sources as _find_sb_src3132,
+            )
+
+            # 1. Story Builder RPP pre-configures RENDER_FILE & RENDER_PATTERN
+            _rpp3132 = _td109_p / "12-20_edit_reaper.rpp"
+            _exp_rpp3132(_rc_proj3131, _rpp3132)
+            _rpp_txt3132 = _rpp3132.read_text(encoding="utf-8")
+            assert "RENDER_FILE " in _rpp_txt3132
+            assert 'RENDER_PATTERN "12-20_edit_reaper_processed"' in _rpp_txt3132
+
+            # 2. Lua script exports project_mode + [RTVS_CLIP_ID:...] items
+            _lua3132 = (root_dir / "scripts" / "reaper" / "rtvs_reaper_return_audio.lua").read_text(encoding="utf-8")
+            assert "collect_rtvs_story_builder_items" in _lua3132
+            assert '"project_mode"' in _lua3132 and '"items"' in _lua3132
+
+            # 3. build_standard_project_from_reaper_render remaps words, timestamps & speakers onto rendered WAV
+            _sb_proj3132 = _AProj3131(
+                title="Episode 12-20",
+                clips=[
+                    _AClip3131(
+                        id="clip_a",
+                        clip_type="audio",
+                        source_audio=str(_aud_a109),
+                        source_audio_abs=str(_aud_a109),
+                        start=10.0,
+                        end=12.0,
+                        speaker="Sultan Smalley",
+                        text="Good afternoon everyone",
+                        words=[
+                            {"word": "Good", "start": 10.0, "end": 10.5},
+                            {"word": "afternoon", "start": 10.6, "end": 11.2},
+                            {"word": "everyone", "start": 11.3, "end": 11.9},
+                        ],
+                    ),
+                    _AClip3131(
+                        id="clip_b",
+                        clip_type="audio",
+                        source_audio=str(_aud_a109),
+                        source_audio_abs=str(_aud_a109),
+                        start=20.0,
+                        end=22.0,
+                        speaker="Kristen Scalise",
+                        text="Thanks for having me",
+                        words=[
+                            {"word": "Thanks", "start": 20.0, "end": 20.4},
+                            {"word": "for", "start": 20.5, "end": 20.7},
+                            {"word": "having", "start": 20.8, "end": 21.3},
+                            {"word": "me", "start": 21.4, "end": 21.8},
+                        ],
+                    ),
+                ],
+            )
+            _rend_wav3132 = _td109_p / "12-20_edit_reaper_processed.wav"
+            _rend_wav3132.write_bytes(_aud_a109.read_bytes())
+            _reaper_items3132 = [
+                {
+                    "rtvs_clip_id": "clip_b",
+                    "timeline_pos": 0.5,
+                    "timeline_len": 2.0,
+                    "source_file": str(_aud_a109),
+                    "source_in": 20.0,
+                    "source_out": 22.0,
+                    "playrate": 1.0,
+                    "muted": False,
+                },
+                {
+                    "rtvs_clip_id": "clip_a",
+                    "timeline_pos": 3.0,
+                    "timeline_len": 1.5,
+                    "source_file": str(_aud_a109),
+                    "source_in": 10.0,
+                    "source_out": 11.5,
+                    "playrate": 1.0,
+                    "muted": False,
+                },
+                {
+                    "rtvs_clip_id": "clip_a",
+                    "timeline_pos": 6.0,
+                    "timeline_len": 1.0,
+                    "source_file": str(_aud_a109),
+                    "source_in": 10.0,
+                    "source_out": 11.0,
+                    "playrate": 1.0,
+                    "muted": True,
+                },
+            ]
+            _out_rtvs3132 = _td109_p / "12-20_edit_reaper_processed.rtvs"
+            _written3132, _stats3132 = _write_rr3132(
+                _sb_proj3132,
+                _rend_wav3132,
+                _out_rtvs3132,
+                reaper_items=_reaper_items3132,
+                audio_duration_override=5.0,
+            )
+            assert _written3132.is_file()
+            _loaded_rr3132 = _json3132.loads(_written3132.read_text(encoding="utf-8"))
+            assert _loaded_rr3132["project_type"] == "standard"
+            assert _loaded_rr3132["duration"] == 5.0
+            assert len(_loaded_rr3132["transcript"]["segments"]) == 2
+            assert _loaded_rr3132["transcript"]["segments"][0]["speaker"] == "Kristen Scalise"
+            assert _loaded_rr3132["transcript"]["segments"][0]["start"] == 0.5
+            assert _loaded_rr3132["transcript"]["segments"][0]["words"][0]["start"] == 0.5
+            assert _loaded_rr3132["transcript"]["segments"][1]["speaker"] == "Sultan Smalley"
+            assert _loaded_rr3132["transcript"]["segments"][1]["start"] == 3.0
+            assert _loaded_rr3132["custom_speakers"] == ["Kristen Scalise", "Sultan Smalley"]
+
+            # 4. find_story_builder_reaper_render_candidate matches IPC payload and deduplicates seen signatures
+            _ipc3132 = _td109_p / "reaper_processed_audio.json"
+            _ipc3132.write_text(
+                _json3132.dumps(
+                    {
+                        "rendered_audio": str(_rend_wav3132),
+                        "source_audio": str(_aud_a109),
+                        "rpp_path": str(_rpp3132),
+                        "project_mode": "story_builder",
+                        "items": _reaper_items3132,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            _hit3132 = _find_sb_rr3132(_td109_p / "12-20_edit.rtvs", [_aud_a109], ipc_path=_ipc3132)
+            assert _hit3132 is not None and _hit3132[0] == _rend_wav3132.resolve()
+            assert _find_sb_rr3132(
+                _td109_p / "12-20_edit.rtvs",
+                [_aud_a109],
+                seen_signatures={(str(_hit3132[0]), _hit3132[1])},
+                ipc_path=_ipc3132,
+            ) is None
+
+            # 5. find_updated_story_builder_sources detects swapped audio inside a source .rtvs project
+            _clean_wav3132 = _td109_p / "12-20_reaper_processed.wav"
+            _clean_wav3132.write_bytes(_aud_a109.read_bytes())
+            _src_rtvs3132 = _td109_p / "12-20.rtvs"
+            _src_rtvs3132.write_text(
+                _json3132.dumps({"project_type": "standard", "audio_file": _clean_wav3132.name, "audio_file_abs": str(_clean_wav3132)}),
+                encoding="utf-8",
+            )
+            _sb_proj3132.sources = [
+                _ASrc3132(
+                    project_path=str(_src_rtvs3132),
+                    project_path_abs=str(_src_rtvs3132),
+                    audio_path=str(_aud_a109),
+                    audio_path_abs=str(_aud_a109),
+                )
+            ]
+            _src_upds3132 = _find_sb_src3132(_sb_proj3132, base_dir=_td109_p)
+            assert len(_src_upds3132) == 1
+            assert _src_upds3132[0]["new_audio"] == _clean_wav3132.resolve()
+            assert _src_upds3132[0]["clip_count"] == 2
+            assert _i18n100.tr_ui("Sync Updated Audio from Source Project", "es") == "Sincronizar audio actualizado del proyecto fuente"

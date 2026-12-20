@@ -1,11 +1,14 @@
 -- @description RTVS3: Render & Return Processed Audio to RTVS
--- @version 1.0.0
+-- @version 1.1.0
 -- @author Radio & TV Story Segmenter
 -- @about
 --   Renders the active REAPER project using its pre-configured RTVS3 render
 --   target (snapping and restoring render settings cleanly if needed) and writes
 --   an IPC handoff payload (reaper_processed_audio.json) so Radio & TV Story
---   Segmenter automatically detects and offers to swap in the processed audio.
+--   Segmenter automatically detects and applies the processed audio—both for
+--   Standard View (1:1 audio swap) and Story Builder sequences (remapping every
+--   [RTVS_CLIP_ID:...] item's words, timestamps, and speaker labels onto the
+--   rendered WAV with zero re-transcription).
 --   Requires zero third-party REAPER extensions (no ReaImGui or ReaPack needed).
 
 local ReturnAudio = {}
@@ -143,6 +146,92 @@ local function find_rendered_output(render_dir, render_pattern, before_snap)
     return nil
 end
 
+local function json_num(val)
+    local n = tonumber(val) or 0.0
+    if n ~= n or n == math.huge or n == -math.huge then
+        return "0.0"
+    end
+    return string.format("%.6f", n)
+end
+
+local function extract_clip_id(notes)
+    if type(notes) ~= "string" or notes == "" then return "" end
+    local cid = string.match(notes, "%[RTVS_CLIP_ID:([^%]]+)%]")
+    return cid or ""
+end
+
+local function collect_rtvs_story_builder_items()
+    local items_json = {}
+    if not reaper then return items_json end
+    local track_count = reaper.CountTracks(0)
+    for t_idx = 0, track_count - 1 do
+        local tr = reaper.GetTrack(0, t_idx)
+        local _, track_name = reaper.GetSetMediaTrackInfo_String(tr, "P_NAME", "", false)
+        local track_muted = (reaper.GetMediaTrackInfo_Value(tr, "B_MUTE") or 0) >= 0.5
+        local item_count = reaper.CountTrackMediaItems(tr)
+        for i_idx = 0, item_count - 1 do
+            local item = reaper.GetTrackMediaItem(tr, i_idx)
+            local _, notes = reaper.GetSetMediaItemInfo_String(item, "P_NOTES", "", false)
+            local clip_id = extract_clip_id(notes)
+            if clip_id ~= "" then
+                local pos = reaper.GetMediaItemInfo_Value(item, "D_POSITION") or 0.0
+                local len = reaper.GetMediaItemInfo_Value(item, "D_LENGTH") or 0.0
+                local item_muted = ((reaper.GetMediaItemInfo_Value(item, "B_MUTE") or 0) >= 0.5) or track_muted
+                local take = reaper.GetActiveTake(item)
+                local soffs = 0.0
+                local playrate = 1.0
+                local src_file = ""
+                local item_name = ""
+                if take then
+                    soffs = reaper.GetMediaItemTakeInfo_Value(take, "D_STARTOFFS") or 0.0
+                    playrate = reaper.GetMediaItemTakeInfo_Value(take, "D_PLAYRATE") or 1.0
+                    if playrate <= 0.0 then playrate = 1.0 end
+                    local _, tname = reaper.GetSetMediaItemTakeInfo_String(take, "P_NAME", "", false)
+                    item_name = tname or ""
+                    local src = reaper.GetMediaItemTake_Source(take)
+                    if src then
+                        src_file = reaper.GetMediaSourceFileName(src, "") or ""
+                    end
+                end
+                local src_in = soffs
+                local src_out = soffs + (len * playrate)
+                items_json[#items_json + 1] = string.format(
+                    '    {\n' ..
+                    '      "rtvs_clip_id": "%s",\n' ..
+                    '      "timeline_pos": %s,\n' ..
+                    '      "timeline_len": %s,\n' ..
+                    '      "source_file": "%s",\n' ..
+                    '      "source_in": %s,\n' ..
+                    '      "source_out": %s,\n' ..
+                    '      "playrate": %s,\n' ..
+                    '      "muted": %s,\n' ..
+                    '      "track_name": "%s",\n' ..
+                    '      "item_name": "%s"\n' ..
+                    '    }',
+                    json_escape(clip_id),
+                    json_num(pos),
+                    json_num(len),
+                    json_escape(src_file),
+                    json_num(src_in),
+                    json_num(src_out),
+                    json_num(playrate),
+                    item_muted and "true" or "false",
+                    json_escape(track_name or ""),
+                    json_escape(item_name)
+                )
+            end
+        end
+    end
+    return items_json
+end
+
+local function strip_reaper_suffix(stem)
+    local s = tostring(stem or "")
+    local stripped = s:gsub("_[Rr][Ee][Aa][Pp][Ee][Rr]$", "")
+    if stripped ~= "" then return stripped end
+    return s
+end
+
 function ReturnAudio.run(silent)
     if not reaper then
         return false, "REAPER API unavailable."
@@ -150,6 +239,10 @@ function ReturnAudio.run(silent)
 
     local _, rpp_path = reaper.EnumProjects(-1, "")
     local source_audio = find_first_audio_source()
+    local rtvs_items_json = collect_rtvs_story_builder_items()
+    local project_mode = (#rtvs_items_json > 0) and "story_builder" or "standard"
+    local proj_len = (reaper.GetProjectLength and reaper.GetProjectLength(0)) or 0.0
+
     local _, orig_render_file = reaper.GetSetProjectInfo_String(0, "RENDER_FILE", "", false)
     local _, orig_render_pattern = reaper.GetSetProjectInfo_String(0, "RENDER_PATTERN", "", false)
 
@@ -165,7 +258,12 @@ function ReturnAudio.run(silent)
         if reaper.RecursiveCreateDirectory then
             reaper.RecursiveCreateDirectory(media_dir, 0)
         end
-        local stem = stem_of(source_audio ~= "" and source_audio or rpp_path)
+        local stem
+        if project_mode == "story_builder" and rpp_path and rpp_path ~= "" then
+            stem = strip_reaper_suffix(stem_of(rpp_path))
+        else
+            stem = stem_of(source_audio ~= "" and source_audio or rpp_path)
+        end
         if eff_dir == "" then eff_dir = media_dir end
         if eff_pat == "" then eff_pat = stem .. "_reaper_processed" end
         reaper.GetSetProjectInfo_String(0, "RENDER_FILE", eff_dir, true)
@@ -194,11 +292,18 @@ function ReturnAudio.run(silent)
 
     local ipc_path = get_ipc_handoff_path()
     local ts_utc = os.date("!%Y-%m-%dT%H:%M:%SZ")
+    local items_block = "[]"
+    if #rtvs_items_json > 0 then
+        items_block = "[\n" .. table.concat(rtvs_items_json, ",\n") .. "\n  ]"
+    end
     local payload = string.format(
-        '{\n  "rendered_audio": "%s",\n  "source_audio": "%s",\n  "rpp_path": "%s",\n  "timestamp_utc": "%s",\n  "epoch": %d\n}\n',
+        '{\n  "rendered_audio": "%s",\n  "source_audio": "%s",\n  "rpp_path": "%s",\n  "project_mode": "%s",\n  "project_length": %s,\n  "items": %s,\n  "timestamp_utc": "%s",\n  "epoch": %d\n}\n',
         json_escape(rendered),
         json_escape(source_audio),
         json_escape(rpp_path or ""),
+        json_escape(project_mode),
+        json_num(proj_len),
+        items_block,
         json_escape(ts_utc),
         os.time()
     )

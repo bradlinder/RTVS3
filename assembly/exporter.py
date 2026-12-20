@@ -362,12 +362,21 @@ def export_assembly_reaper_rpp(
         norm_layout = "per_speaker"
     norm_mstyle = str(marker_style or "speakers").strip().lower()
 
+    render_dir = str((out_path.parent / "Media").resolve()).replace("\\", "/")
+    rpp_stem = out_path.stem
+    if rpp_stem.lower().endswith("_reaper") and len(rpp_stem) > 7:
+        rpp_stem = rpp_stem[:-7]
+    render_pattern = _rpp_escape(f"{rpp_stem}_reaper_processed")
+
     lines: List[str] = [
         '<REAPER_PROJECT 0.1 "7.0" 1700000000',
         "  RIPPLE 0",
         "  GROUPOVERRIDE 0 0 0",
         "  AUTOXFADE 1",
         "  SAMPLERATE 44100 0 0",
+        f'  RENDER_FILE "{_rpp_escape(render_dir)}"',
+        f'  RENDER_PATTERN "{render_pattern}"',
+        "  RENDER_FMT 0 2 44100",
         "  <NOTES",
         f"    |RTVS_PROJECT: {proj_title}",
         "  >",

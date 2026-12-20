@@ -350,10 +350,15 @@ def format_kb_registration_summary(res: ReaperKbRegistrationResult) -> str:
     lines: List[str] = []
     total_reg = len(res.registered_scripts) + len(res.already_registered)
     if total_reg:
-        lines.append(
-            f"REAPER Action List: {len(res.registered_scripts)} new action(s) registered "
-            f"({len(res.already_registered)} already registered)."
-        )
+        if len(res.registered_scripts) == 0:
+            lines.append(
+                f"REAPER Action List: All {len(res.already_registered)} action(s) are already registered and up to date."
+            )
+        else:
+            lines.append(
+                f"REAPER Action List: {len(res.registered_scripts)} new action(s) registered "
+                f"({len(res.already_registered)} already registered)."
+            )
     if res.assigned_shortcuts:
         lines.append("Default shortcuts assigned (non-overwriting):")
         for label, shortcut in res.assigned_shortcuts:

@@ -2205,9 +2205,15 @@ class ProjectLifecycleMixin:
         """Schedule a non-blocking check for newly rendered REAPER audio on window activation."""
         if getattr(self, "_is_closing", False) or os.environ.get("RTVS_TEST_MODE"):
             return
-        if getattr(self, "project_type", PROJECT_TYPE_STANDARD) != PROJECT_TYPE_STANDARD:
-            return
-        if not getattr(self, "audio_file", None):
+        ptype = getattr(self, "project_type", PROJECT_TYPE_STANDARD)
+        if ptype == PROJECT_TYPE_STANDARD:
+            if not getattr(self, "audio_file", None):
+                return
+        elif ptype == PROJECT_TYPE_ASSEMBLY:
+            asm = getattr(self, "assembly_project", None)
+            if asm is None or (not getattr(asm, "clips", None) and not getattr(asm, "sources", None)):
+                return
+        else:
             return
         if getattr(self, "_reaper_processed_check_pending", False) or getattr(self, "_reaper_processed_prompt_open", False):
             return
@@ -2219,12 +2225,16 @@ class ProjectLifecycleMixin:
         self._reaper_processed_check_pending = False
         if getattr(self, "_is_closing", False) or os.environ.get("RTVS_TEST_MODE"):
             return
-        if getattr(self, "project_type", PROJECT_TYPE_STANDARD) != PROJECT_TYPE_STANDARD:
+        if getattr(self, "_reaper_processed_prompt_open", False) or getattr(self, "_reaper_processed_scan_active", False):
+            return
+        ptype = getattr(self, "project_type", PROJECT_TYPE_STANDARD)
+        if ptype == PROJECT_TYPE_ASSEMBLY:
+            self._check_for_story_builder_reaper_updates()
+            return
+        if ptype != PROJECT_TYPE_STANDARD:
             return
         cur_audio = getattr(self, "audio_file", None)
         if not cur_audio:
-            return
-        if getattr(self, "_reaper_processed_prompt_open", False) or getattr(self, "_reaper_processed_scan_active", False):
             return
 
         seen = getattr(self, "_seen_reaper_processed_renders", None)
@@ -2326,6 +2336,190 @@ class ProjectLifecycleMixin:
                     allow_drift_override=False,
                     skip_confirm=True,
                 )
+        finally:
+            self._reaper_processed_prompt_open = False
+
+    def _check_for_story_builder_reaper_updates(self) -> None:
+        """Off-thread check for Story Builder REAPER Render & Return or updated source `.rtvs` audio."""
+        asm = getattr(self, "assembly_project", None)
+        if asm is None:
+            return
+        seen_renders = getattr(self, "_seen_reaper_processed_renders", None)
+        if seen_renders is None:
+            seen_renders = set()
+            self._seen_reaper_processed_renders = seen_renders
+        seen_sources = getattr(self, "_seen_sb_source_audio_updates", None)
+        if seen_sources is None:
+            seen_sources = set()
+            self._seen_sb_source_audio_updates = seen_sources
+
+        import threading
+
+        proj_file_snap = getattr(self, "project_file", None)
+        base_dir_snap = Path(str(proj_file_snap)).parent if proj_file_snap else None
+        src_audio_paths: list[str] = []
+        for s in getattr(asm, "sources", None) or []:
+            p = s.resolve_audio_path(base_dir=base_dir_snap)
+            if p is not None:
+                src_audio_paths.append(str(p))
+            elif getattr(s, "audio_path_abs", ""):
+                src_audio_paths.append(str(s.audio_path_abs))
+        for c in getattr(asm, "clips", None) or []:
+            if getattr(c, "is_audio", False):
+                p = c.resolve_audio_path(base_dir=base_dir_snap)
+                if p is not None:
+                    src_audio_paths.append(str(p))
+                elif getattr(c, "source_audio_abs", ""):
+                    src_audio_paths.append(str(c.source_audio_abs))
+
+        seen_renders_snap = set(seen_renders)
+        seen_sources_snap = set(seen_sources)
+        self._reaper_processed_scan_active = True
+
+        def _sb_scan_worker() -> None:
+            sb_render_payload = None
+            src_updates: list[dict[str, Any]] = []
+            try:
+                from audio_replacement import (
+                    find_story_builder_reaper_render_candidate,
+                    find_updated_story_builder_sources,
+                    probe_media_streams_and_duration,
+                )
+
+                found = find_story_builder_reaper_render_candidate(
+                    proj_file_snap,
+                    src_audio_paths,
+                    seen_signatures=seen_renders_snap,
+                )
+                if found:
+                    cand_path, mtime_ns, payload = found
+                    dur, has_audio, _has_video, _err = probe_media_streams_and_duration(cand_path)
+                    if has_audio and dur and dur > 0.0:
+                        sb_render_payload = (cand_path, int(mtime_ns), payload, float(dur))
+                src_updates = find_updated_story_builder_sources(
+                    asm,
+                    base_dir=base_dir_snap,
+                    seen_signatures=seen_sources_snap,
+                )
+            except Exception:
+                sb_render_payload = None
+                src_updates = []
+            try:
+                QTimer.singleShot(
+                    0,
+                    self,
+                    lambda: self._on_story_builder_reaper_scan_done(sb_render_payload, src_updates),
+                )
+            except Exception:
+                self._reaper_processed_scan_active = False
+
+        threading.Thread(target=_sb_scan_worker, name="rtvs_sb_reaper_focus_scan", daemon=True).start()
+
+    def _on_story_builder_reaper_scan_done(self, sb_render_payload: Any, src_updates: list[dict[str, Any]]) -> None:
+        self._reaper_processed_scan_active = False
+        if getattr(self, "_is_closing", False) or getattr(self, "_reaper_processed_prompt_open", False):
+            return
+        if getattr(self, "project_type", PROJECT_TYPE_STANDARD) != PROJECT_TYPE_ASSEMBLY:
+            return
+        asm = getattr(self, "assembly_project", None)
+        if asm is None:
+            return
+
+        self._reaper_processed_prompt_open = True
+        try:
+            # 1. Story Builder Render & Return (create flattened Standard View .rtvs aligned to rendered WAV)
+            if sb_render_payload:
+                cand_path, mtime_ns, payload, probed_dur = sb_render_payload
+                seen_renders = getattr(self, "_seen_reaper_processed_renders", set())
+                sig = (str(cand_path), int(mtime_ns))
+                if sig not in seen_renders:
+                    seen_renders.add(sig)
+                    items = payload.get("items") if isinstance(payload, dict) else None
+                    item_count = len([it for it in (items or []) if isinstance(it, dict) and not it.get("muted")])
+                    reply = QMessageBox.question(
+                        self,
+                        "Processed REAPER Render Detected",
+                        f"A processed audio render from REAPER was detected for this Story Builder sequence:\n"
+                        f"{cand_path.name}\n\n"
+                        "Create and open a Standard View project (.rtvs) backed by this processed audio "
+                        "with all transcript text, word timestamps, and speaker labels automatically aligned "
+                        "(no re-transcription required)?",
+                        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                        QMessageBox.StandardButton.Yes,
+                    )
+                    if reply == QMessageBox.StandardButton.Yes:
+                        try:
+                            from assembly.standard_flatten import write_standard_project_from_reaper_render
+
+                            proj_file = getattr(self, "project_file", None)
+                            base_dir = Path(str(proj_file)).parent if proj_file else cand_path.parent
+                            out_dir = Path(str(proj_file)).parent if proj_file else cand_path.parent
+                            out_rtvs = out_dir / f"{cand_path.stem}.rtvs"
+                            written_rtvs, stats = write_standard_project_from_reaper_render(
+                                asm,
+                                cand_path,
+                                out_rtvs,
+                                reaper_items=items if isinstance(items, list) else None,
+                                base_dir=base_dir,
+                                audio_duration_override=probed_dur,
+                            )
+                            if hasattr(self, "log_activity"):
+                                self.log_activity(
+                                    f"[REAPER] Created processed Standard project {written_rtvs.name} "
+                                    f"({stats.get('segments_count', 0)} segments, {item_count} REAPER item(s)) from {cand_path.name}.",
+                                    mark_dirty=False,
+                                )
+                            if hasattr(self, "statusBar"):
+                                self.statusBar().showMessage(
+                                    f"Created {written_rtvs.name} aligned to {cand_path.name} (zero re-transcription).",
+                                    6000,
+                                )
+                            if hasattr(self, "open_new_window"):
+                                self.open_new_window(open_file=str(written_rtvs))
+                        except Exception as exc:
+                            QMessageBox.warning(
+                                self,
+                                "REAPER Return Error",
+                                f"Could not create processed project from {cand_path.name}:\n{exc}",
+                            )
+                    return
+
+            # 2. Story Builder Source Audio Auto-Sync (e.g. source .rtvs swapped via Standard View Render & Return)
+            if src_updates:
+                seen_sources = getattr(self, "_seen_sb_source_audio_updates", set())
+                fresh = [u for u in src_updates if u.get("signature") not in seen_sources]
+                if fresh:
+                    for u in fresh:
+                        seen_sources.add(u["signature"])
+                    summary_lines = [
+                        f"• {u['source_project'].name} → {u['new_audio'].name} ({u['clip_count']} clip(s))"
+                        for u in fresh
+                    ]
+                    reply = QMessageBox.question(
+                        self,
+                        "Updated Source Audio Detected",
+                        "One or more source projects used in Story Builder now point to updated/processed audio:\n\n"
+                        + "\n".join(summary_lines)
+                        + "\n\nRelink Story Builder clips to use the updated audio now? "
+                        "(Your edits, cuts, speakers, and notes will be preserved and can be undone with Ctrl+Z.)",
+                        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                        QMessageBox.StandardButton.Yes,
+                    )
+                    if reply == QMessageBox.StandardButton.Yes:
+                        ws = getattr(self, "story_builder_workspace", None)
+                        if ws is not None and hasattr(ws, "apply_source_audio_relink"):
+                            total_relinked = 0
+                            for u in fresh:
+                                total_relinked += ws.apply_source_audio_relink(
+                                    u["old_audio"],
+                                    u["new_audio"],
+                                    description=f"Sync source audio to {u['new_audio'].name}",
+                                )
+                            if hasattr(self, "log_activity"):
+                                self.log_activity(
+                                    f"[STORY BUILDER] Auto-synced {total_relinked} clip(s) to updated source audio.",
+                                    mark_dirty=False,
+                                )
         finally:
             self._reaper_processed_prompt_open = False
 

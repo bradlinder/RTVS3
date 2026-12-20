@@ -325,7 +325,254 @@ def flatten_assembly_to_standard_project(
     return proj_path, audio_path, stats
 
 
+def build_standard_project_from_reaper_render(
+    project: AssemblyProject,
+    rendered_audio_path: str | Path,
+    output_project_path: str | Path,
+    *,
+    reaper_items: Optional[List[Dict[str, Any]]] = None,
+    base_dir: Optional[Path] = None,
+    include_narration_silence: bool = True,
+    audio_duration_override: Optional[float] = None,
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """Build a Standard `.rtvs` project aligned to a REAPER-rendered Story Builder WAV.
+
+    When `reaper_items` (exported by `rtvs_reaper_return_audio.lua`) are provided,
+    every unmuted `[RTVS_CLIP_ID:...]` item's words, timestamps, formatting, comments,
+    and speaker labels are remapped directly onto its exact REAPER timeline position
+    (`D_POSITION` / `D_LENGTH` / `D_STARTOFFS` / `D_PLAYRATE`) with zero re-transcription.
+    Falls back to `build_standard_project_from_assembly()` when no item list is supplied.
+    """
+    active_items = [
+        it for it in (reaper_items or [])
+        if isinstance(it, dict)
+        and not bool(it.get("muted", False))
+        and float(it.get("timeline_len", 0.0) or 0.0) > 0.01
+    ]
+    if not active_items:
+        payload, stats = build_standard_project_from_assembly(
+            project,
+            rendered_audio_path,
+            output_project_path,
+            base_dir=base_dir,
+            include_narration_silence=include_narration_silence,
+        )
+        if audio_duration_override is not None and float(audio_duration_override) > 0.0:
+            payload["duration"] = round(float(audio_duration_override), 3)
+            stats["duration"] = payload["duration"]
+        meta = payload.setdefault("project_metadata", {})
+        if isinstance(meta, dict):
+            meta["reaper_processed_return"] = True
+        return payload, stats
+
+    audio_p = Path(rendered_audio_path).expanduser().resolve()
+    proj_p = Path(output_project_path).expanduser().resolve()
+
+    clip_by_id: Dict[str, AssemblyClip] = {c.id: c for c in project.clips}
+    audio_clips: List[AssemblyClip] = [c for c in project.clips if c.is_audio]
+
+    def _find_matching_clip(it: Dict[str, Any]) -> Optional[AssemblyClip]:
+        cid = str(it.get("rtvs_clip_id") or "").strip()
+        if cid and cid in clip_by_id:
+            return clip_by_id[cid]
+        src_name = Path(str(it.get("source_file") or "")).name.lower()
+        s_in = float(it.get("source_in", 0.0) or 0.0)
+        s_out = float(it.get("source_out", s_in) or s_in)
+        best: Optional[AssemblyClip] = None
+        best_overlap = 0.0
+        for c in audio_clips:
+            c_name = Path(c.source_audio_abs or c.source_audio or "").name.lower()
+            if src_name and c_name and src_name != c_name:
+                continue
+            ov = min(float(c.effective_end), s_out) - max(float(c.effective_start), s_in)
+            if ov > best_overlap:
+                best_overlap = ov
+                best = c
+        return best
+
+    active_items.sort(key=lambda x: (float(x.get("timeline_pos", 0.0) or 0.0), float(x.get("source_in", 0.0) or 0.0)))
+
+    std_segments: List[Dict[str, Any]] = []
+    custom_speakers: List[str] = []
+    seen_speakers: set[str] = set()
+    audio_clips_kept = 0
+    max_timeline_end = 0.0
+
+    for it in active_items:
+        clip = _find_matching_clip(it)
+        if clip is None or not clip.is_audio:
+            continue
+        t_start = round(max(0.0, float(it.get("timeline_pos", 0.0) or 0.0)), 3)
+        t_len = float(it.get("timeline_len", 0.0) or 0.0)
+        t_end = round(t_start + max(0.01, t_len), 3)
+        max_timeline_end = max(max_timeline_end, t_end)
+        playrate = float(it.get("playrate", 1.0) or 1.0)
+        if playrate <= 0.0:
+            playrate = 1.0
+        s_in = float(it.get("source_in", clip.effective_start) or 0.0)
+        s_out = float(it.get("source_out", s_in + t_len * playrate) or (s_in + t_len * playrate))
+
+        src_words = ensure_clip_words(clip)
+        remapped_words: List[Dict[str, Any]] = []
+        for w in src_words:
+            if not isinstance(w, dict):
+                continue
+            w_txt = str(w.get("word") or "").strip()
+            if not w_txt:
+                continue
+            w_s = float(w.get("start", s_in) or s_in)
+            w_e = float(w.get("end", w_s) or w_s)
+            if w_e < s_in - 0.05 or w_s > s_out + 0.05:
+                continue
+            new_s = round(t_start + max(0.0, (w_s - s_in) / playrate), 3)
+            new_e = round(min(t_end, max(new_s, t_start + max(0.0, (min(s_out, w_e) - s_in) / playrate))), 3)
+            w_copy = dict(w)
+            w_copy["word"] = w_txt
+            w_copy["start"] = new_s
+            w_copy["end"] = new_e
+            remapped_words.append(w_copy)
+
+        seg_text = " ".join(w["word"] for w in remapped_words).strip()
+        if not seg_text:
+            seg_text = str(getattr(clip, "text", "") or "").strip()
+        if not seg_text:
+            continue
+
+        _apply_formatting_spans_to_words(seg_text, remapped_words, list(getattr(clip, "formatting", None) or []))
+        audio_clips_kept += 1
+        speaker = str(getattr(clip, "speaker", "") or "").strip()
+        seg_rec: Dict[str, Any] = {
+            "start": t_start,
+            "end": t_end,
+            "text": seg_text,
+            "words": remapped_words,
+        }
+        if speaker:
+            seg_rec["speaker"] = speaker
+            if speaker not in seen_speakers:
+                seen_speakers.add(speaker)
+                custom_speakers.append(speaker)
+        comment_txt = _extract_clip_comment_text(clip)
+        if comment_txt:
+            seg_rec["comment"] = comment_txt
+        std_segments.append(seg_rec)
+
+    if not std_segments:
+        return build_standard_project_from_reaper_render(
+            project,
+            rendered_audio_path,
+            output_project_path,
+            reaper_items=None,
+            base_dir=base_dir,
+            include_narration_silence=include_narration_silence,
+            audio_duration_override=audio_duration_override,
+        )
+
+    total_duration = round(
+        float(audio_duration_override) if (audio_duration_override and float(audio_duration_override) > 0.0) else max_timeline_end,
+        3,
+    )
+    full_text = " ".join(s.get("text", "") for s in std_segments if s.get("text")).strip()
+
+    try:
+        rel_audio = os.path.relpath(str(audio_p), str(proj_p.parent))
+    except ValueError:
+        rel_audio = str(audio_p)
+
+    payload: Dict[str, Any] = {
+        "format": "Radio & TV Story Segmenter Project",
+        "version": "3.13",
+        "project_type": "standard",
+        "audio_file": rel_audio,
+        "audio_file_abs": str(audio_p),
+        "duration": total_duration,
+        "transcript": {
+            "language": "en",
+            "text": full_text,
+            "segments": std_segments,
+        },
+        "transcript_notes": str(getattr(project, "notes", "") or ""),
+        "diarization": None,
+        "speaker_names": {spk: spk for spk in custom_speakers},
+        "segment_speaker_overrides": {},
+        "translations": {},
+        "translation_display_mode": "en",
+        "stories": [],
+        "project_metadata": {
+            "title": str(getattr(project, "title", "") or proj_p.stem),
+            "flattened_from_story_builder": True,
+            "reaper_processed_return": True,
+        },
+        "custom_speakers": custom_speakers,
+        "processing_status": {
+            "transcription": bool(std_segments),
+            "diarization": bool(custom_speakers),
+            "story_detection": False,
+        },
+        "session": {
+            "position": 0.0,
+            "timeline_zoom": 1.0,
+            "timeline_scroll_offset": 0.0,
+        },
+    }
+
+    stats = {
+        "duration": total_duration,
+        "segments_count": len(std_segments),
+        "audio_clips_kept": audio_clips_kept,
+        "narration_cards_kept": 0,
+        "silence_gaps_kept": 0,
+        "speakers_count": len(custom_speakers),
+    }
+    return payload, stats
+
+
+def write_standard_project_from_reaper_render(
+    project: AssemblyProject,
+    rendered_audio_path: str | Path,
+    output_project_path: str | Path,
+    *,
+    reaper_items: Optional[List[Dict[str, Any]]] = None,
+    base_dir: Optional[Path] = None,
+    include_narration_silence: bool = True,
+    audio_duration_override: Optional[float] = None,
+) -> Tuple[Path, Dict[str, Any]]:
+    """Atomically write a Standard `.rtvs` project aligned to a REAPER-rendered WAV."""
+    proj_path = Path(output_project_path).expanduser().resolve()
+    if proj_path.suffix.lower() != ".rtvs":
+        proj_path = proj_path.with_suffix(".rtvs")
+    proj_path.parent.mkdir(parents=True, exist_ok=True)
+
+    payload, stats = build_standard_project_from_reaper_render(
+        project,
+        rendered_audio_path,
+        proj_path,
+        reaper_items=reaper_items,
+        base_dir=base_dir,
+        include_narration_silence=include_narration_silence,
+        audio_duration_override=audio_duration_override,
+    )
+
+    tmp_path = proj_path.with_suffix(".rtvs.tmp")
+    try:
+        with open(tmp_path, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, indent=2, ensure_ascii=False)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_path, proj_path)
+    finally:
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+    return proj_path, stats
+
+
 __all__ = [
     "build_standard_project_from_assembly",
+    "build_standard_project_from_reaper_render",
     "flatten_assembly_to_standard_project",
+    "write_standard_project_from_reaper_render",
 ]

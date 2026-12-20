@@ -922,12 +922,19 @@ def install_reaper_scripts_to_resource_path(
         return False, msg, []
 
     installed_files: List[Path] = []
+    updated_count = 0
+    new_count = 0
     import shutil
     for fname, src_path in bundled.items():
         out_path = dest_dir / fname
+        existed = out_path.is_file()
         try:
             shutil.copy2(src_path, out_path)
             installed_files.append(out_path)
+            if existed:
+                updated_count += 1
+            else:
+                new_count += 1
         except Exception as exc:
             msg = f"Failed to copy {fname} to {dest_dir}: {exc}"
             return False, msg, installed_files
@@ -951,8 +958,17 @@ def install_reaper_scripts_to_resource_path(
     except Exception as exc:
         logger.debug(f"[REAPER BRIDGE] reaper-kb.ini sync skipped: {exc}")
 
+    if updated_count > 0 and new_count == 0:
+        header_line = f"Updated {updated_count} RTVS3 ReaScript file(s) on disk to the latest version in:\n{dest_dir}"
+    elif updated_count > 0 and new_count > 0:
+        header_line = (
+            f"Installed {new_count} new and updated {updated_count} existing RTVS3 ReaScript file(s) in:\n{dest_dir}"
+        )
+    else:
+        header_line = f"Successfully installed {len(installed_files)} RTVS3 ReaScript file(s) to:\n{dest_dir}"
+
     summary = (
-        f"Successfully installed {len(installed_files)} RTVS3 ReaScript file(s) to:\n{dest_dir}"
+        f"{header_line}"
         f"{kb_section}\n\n"
         "In REAPER (if actions were not auto-registered, or to customize shortcuts):\n"
         "1. Open Actions > Show action list (or press '?') and search 'RTVS3'\n"

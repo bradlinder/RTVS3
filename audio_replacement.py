@@ -530,3 +530,210 @@ def find_reaper_processed_audio_candidate(
     if best_cand is not None:
         return best_cand, best_mtime_ns, "media_folder"
     return None
+
+
+def _strip_reaper_stem_suffix(stem: str) -> str:
+    s = str(stem or "").strip()
+    if s.lower().endswith("_reaper") and len(s) > 7:
+        return s[:-7]
+    return s
+
+
+def find_story_builder_reaper_render_candidate(
+    project_file: Any,
+    source_audio_paths: list[Any],
+    *,
+    seen_signatures: Optional[set[tuple[str, int]]] = None,
+    ipc_path: Optional[Path] = None,
+) -> Optional[tuple[Path, int, dict[str, Any]]]:
+    """Detect an unseen REAPER Render & Return payload for a Story Builder sequence.
+
+    Returns `(rendered_audio_path, mtime_ns, payload_dict)` or `None`.
+    """
+    ipc_p = Path(ipc_path) if ipc_path is not None else get_reaper_processed_ipc_path()
+    if not ipc_p.is_file():
+        return None
+    try:
+        payload = json.loads(ipc_p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    if not isinstance(payload, dict):
+        return None
+
+    items = payload.get("items")
+    mode = str(payload.get("project_mode") or "").strip().lower()
+    if mode != "story_builder" and not (isinstance(items, list) and len(items) > 0):
+        return None
+
+    rendered_raw = str(payload.get("rendered_audio") or "").strip()
+    if not rendered_raw:
+        return None
+    try:
+        cand = Path(rendered_raw).expanduser().resolve()
+        if not cand.is_file():
+            return None
+        st = cand.stat()
+        if st.st_size <= 0:
+            return None
+        mtime_ns = int(st.st_mtime_ns)
+    except OSError:
+        return None
+
+    seen = seen_signatures or set()
+    if (str(cand), mtime_ns) in seen:
+        return None
+
+    # Match against project_file stem or any known source audio path/name
+    matched = False
+    proj_stem = ""
+    if project_file:
+        try:
+            proj_stem = _strip_reaper_stem_suffix(Path(str(project_file)).stem).lower()
+        except Exception:
+            proj_stem = ""
+    rpp_raw = str(payload.get("rpp_path") or "").strip()
+    if rpp_raw and proj_stem:
+        rpp_stem = _strip_reaper_stem_suffix(Path(rpp_raw).stem).lower()
+        if rpp_stem == proj_stem or rpp_stem.startswith(f"{proj_stem}_"):
+            matched = True
+
+    if not matched and source_audio_paths:
+        known_names: set[str] = set()
+        known_resolved: set[str] = set()
+        for sp in source_audio_paths:
+            if not sp:
+                continue
+            try:
+                p_obj = Path(str(sp)).expanduser().resolve()
+                known_names.add(p_obj.name.lower())
+                known_resolved.add(str(p_obj).lower())
+            except Exception:
+                known_names.add(Path(str(sp)).name.lower())
+        cand_sources = [str(payload.get("source_audio") or "").strip()]
+        if isinstance(items, list):
+            for it in items:
+                if isinstance(it, dict) and it.get("source_file"):
+                    cand_sources.append(str(it.get("source_file")).strip())
+        for src_raw in cand_sources:
+            if not src_raw:
+                continue
+            try:
+                sp_obj = Path(src_raw).expanduser().resolve()
+                if str(sp_obj).lower() in known_resolved or sp_obj.name.lower() in known_names:
+                    matched = True
+                    break
+            except Exception:
+                if Path(src_raw).name.lower() in known_names:
+                    matched = True
+                    break
+
+    if not matched:
+        return None
+    return cand, mtime_ns, payload
+
+
+def _read_rtvs_audio_file_ref(rtvs_path: Path) -> Optional[Path]:
+    """Read `audio_file` / `audio_file_abs` from a `.rtvs` project (plain JSON or gzip)."""
+    import gzip
+
+    raw_bytes = rtvs_path.read_bytes()
+    if raw_bytes[:2] == b"\x1f\x8b":
+        text = gzip.decompress(raw_bytes).decode("utf-8", errors="replace")
+    else:
+        text = raw_bytes.decode("utf-8", errors="replace")
+    data = json.loads(text)
+    if not isinstance(data, dict):
+        return None
+    for key in ("audio_file_abs", "audio_file"):
+        val = str(data.get(key) or "").strip()
+        if not val:
+            continue
+        p = Path(val).expanduser()
+        if not p.is_absolute():
+            p = (rtvs_path.parent / p)
+        try:
+            resolved = p.resolve()
+            if resolved.is_file() and resolved.stat().st_size > 0:
+                return resolved
+        except OSError:
+            continue
+    return None
+
+
+def find_updated_story_builder_sources(
+    project: Any,
+    *,
+    base_dir: Optional[Path] = None,
+    seen_signatures: Optional[set[tuple[str, str, int]]] = None,
+) -> list[dict[str, Any]]:
+    """Detect Story Builder source `.rtvs` projects whose active audio file changed on disk.
+
+    Enables automatic one-click relinking when a source recording is processed via
+    Standard View REAPER Render & Return (`<stem>_reaper_processed.wav`).
+    """
+    updates: list[dict[str, Any]] = []
+    sources = getattr(project, "sources", None) or []
+    clips = getattr(project, "clips", None) or []
+    seen = seen_signatures or set()
+
+    for src in sources:
+        try:
+            proj_p = src.resolve_project_path(base_dir=base_dir)
+            cur_audio_p = src.resolve_audio_path(base_dir=base_dir)
+        except Exception:
+            continue
+        if proj_p is None or not proj_p.is_file() or proj_p.suffix.lower() != ".rtvs":
+            continue
+        try:
+            new_audio_p = _read_rtvs_audio_file_ref(proj_p)
+        except Exception:
+            continue
+        if new_audio_p is None:
+            continue
+        try:
+            cur_resolved = cur_audio_p.resolve() if cur_audio_p is not None else None
+        except OSError:
+            cur_resolved = cur_audio_p
+        if cur_resolved is not None and str(cur_resolved).lower() == str(new_audio_p).lower():
+            continue
+        try:
+            mtime_ns = int(new_audio_p.stat().st_mtime_ns)
+        except OSError:
+            continue
+        sig = (str(proj_p), str(new_audio_p), mtime_ns)
+        if sig in seen:
+            continue
+
+        # Count matching audio clips referencing the previous audio path
+        old_keys = set()
+        if cur_resolved is not None:
+            old_keys.add(str(cur_resolved).lower())
+            old_keys.add(cur_resolved.name.lower())
+        if getattr(src, "audio_path", ""):
+            old_keys.add(Path(src.audio_path).name.lower())
+        if getattr(src, "audio_path_abs", ""):
+            old_keys.add(str(src.audio_path_abs).lower())
+        clip_count = 0
+        for c in clips:
+            if not getattr(c, "is_audio", False):
+                continue
+            c_abs = str(getattr(c, "source_audio_abs", "") or "").lower()
+            c_rel = str(getattr(c, "source_audio", "") or "").lower()
+            c_name = Path(c_abs or c_rel).name.lower() if (c_abs or c_rel) else ""
+            if (c_abs and c_abs in old_keys) or (c_name and c_name in old_keys):
+                clip_count += 1
+
+        if clip_count <= 0 and cur_resolved is None:
+            continue
+
+        updates.append(
+            {
+                "source_project": proj_p,
+                "old_audio": cur_resolved or Path(str(getattr(src, "audio_path_abs", "") or getattr(src, "audio_path", ""))),
+                "new_audio": new_audio_p,
+                "clip_count": clip_count,
+                "mtime_ns": mtime_ns,
+                "signature": sig,
+            }
+        )
+    return updates

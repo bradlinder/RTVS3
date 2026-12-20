@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.13.2
+- **Added — Story Builder ↔ REAPER Processed Audio Round-Trip (No Re-Transcription)**:
+  - **Story Builder Render & Return (`Alt+Shift+R`)**: Exporting a Story Builder sequence to REAPER now pre-configures the render destination (`Media/<project>_reaper_processed`), and running **Render & Return Audio to RTVS** (`Alt+Shift+R`) in REAPER exports your processed mix along with every dialogue clip's timeline position. Switching back to Story Builder automatically detects the render and offers to create and open a Standard View project backed by the processed audio with all transcript text, word-level timestamps, and speaker labels already aligned—no re-transcription or speaker re-labeling needed.
+  - **Story Builder Source Audio Auto-Sync**: If you process a full-length source recording in REAPER via Standard View's **Render & Return** (noise reduction, EQ, compression), Story Builder now automatically detects that the underlying source project's audio changed and offers a one-click, undoable relink so all Story Builder clips immediately use the cleaned audio. Also available on demand via right-click → **Sync Updated Audio from Source Project** in the Source Bin.
+
 ## v3.13.1
 - **Added — Configurable MP3 Export Bitrate & Presets (`Preferences → Audio Settings` & Story Builder)**:
   - **Global Default MP3 Export Quality (128 kbps CBR)**: Added an **Export Audio Quality** section under **Settings → Preferences... → Audio Settings** defaulting to **128 kbps CBR (Recommended)**, with presets covering spoken-word and broadcast music needs (`64 kbps CBR (Mono - Voice)`, `96 kbps CBR (Mono - News / Talk)`, `128 kbps CBR (Recommended)`, `192 kbps CBR (High / Music)`, and `256 kbps CBR (Broadcast Master)`), wired into **Save as Custom Defaults** and **Restore Defaults**.

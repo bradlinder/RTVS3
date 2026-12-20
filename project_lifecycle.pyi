@@ -129,3 +129,9 @@ class ProjectLifecycleMixin:
 
     def _on_reaper_processed_scan_done(self, expected_audio: Any, found_payload: Any) -> None:
         ...
+
+    def _check_for_story_builder_reaper_updates(self) -> None:
+        ...
+
+    def _on_story_builder_reaper_scan_done(self, sb_render_payload: Any, src_updates: list[dict[str, Any]]) -> None:
+        ...

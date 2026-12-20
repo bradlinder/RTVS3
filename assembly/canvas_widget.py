@@ -2447,13 +2447,96 @@ class StoryBuilderWorkspace(QWidget):
         imp_full_act.triggered.connect(lambda: self.import_full_transcript_from_source(src))
         menu.addAction(imp_full_act)
         open_act = QAction("Open Source Project in New Window", menu)
-        open_act.triggered.connect(lambda: self._open_source_ref(src))
+        open_act.triggered.connect(lambda _checked=False: self._open_source_ref(src))
         menu.addAction(open_act)
+        sync_audio_act = QAction("Sync Updated Audio from Source Project", menu)
+        sync_audio_act.triggered.connect(lambda _checked=False: self.sync_updated_source_audio(src, interactive=True))
+        menu.addAction(sync_audio_act)
         menu.addSeparator()
         rem_act = QAction("Remove from Source Bin", menu)
-        rem_act.triggered.connect(lambda: self._remove_source_row(row))
+        rem_act.triggered.connect(lambda _checked=False: self._remove_source_row(row))
         menu.addAction(rem_act)
         menu.exec(self.source_list.mapToGlobal(pos))
+
+    def apply_source_audio_relink(
+        self,
+        old_audio_path: Any,
+        new_audio_path: Any,
+        *,
+        description: Optional[str] = None,
+    ) -> int:
+        """Relink clips/sources from `old_audio_path` to `new_audio_path` with full undo & preview refresh."""
+        self.flush_pending_text_undo()
+        before_snap = list(self._committed_clips_snapshot)
+        relinked = self._project.relink_media(
+            str(old_audio_path),
+            str(new_audio_path),
+            base_dir=self._project_base_dir,
+        )
+        new_name = Path(str(new_audio_path)).name
+        desc = description or f"Relink {relinked} clip(s) to {new_name}"
+        after_snap = serialize_clips_snapshot(self._project.clips)
+        if after_snap != before_snap:
+            self._committed_clips_snapshot = after_snap
+            self.undo_stack.push(
+                StoryBuilderClipsCommand(
+                    before_snap,
+                    after_snap,
+                    self._apply_undo_snapshot,
+                    desc,
+                    already_applied=True,
+                )
+            )
+            self._sync_undo_buttons()
+        self._preview_session.clear_cache()
+        self._edge_peak_cache.clear()
+        self._last_audio_sig = None
+        self.script_editor.load_clips(self._project.clips, preserve_cursor_scroll=True)
+        self._refresh_source_list()
+        self._update_runtime_and_missing_indicators()
+        self.project_modified.emit(desc)
+        self.schedule_preview_render(delay_ms=0)
+        return relinked
+
+    def sync_updated_source_audio(
+        self,
+        src: Optional[AssemblySourceRef] = None,
+        *,
+        interactive: bool = True,
+    ) -> int:
+        """Check source `.rtvs` project(s) for swapped/processed audio and relink clips."""
+        from audio_replacement import find_updated_story_builder_sources
+
+        class _SingleSourceProxy:
+            def __init__(self, sources_list, clips_list):
+                self.sources = sources_list
+                self.clips = clips_list
+
+        target = _SingleSourceProxy([src], self._project.clips) if src is not None else self._project
+        updates = find_updated_story_builder_sources(target, base_dir=self._project_base_dir)
+        if not updates:
+            if interactive:
+                QMessageBox.information(
+                    self,
+                    "Source Audio Up to Date",
+                    "The selected source project's audio file is already in sync with Story Builder.",
+                )
+            return 0
+        total_relinked = 0
+        for upd in updates:
+            total_relinked += self.apply_source_audio_relink(
+                upd["old_audio"],
+                upd["new_audio"],
+                description=f"Sync source audio to {upd['new_audio'].name}",
+            )
+        if interactive and total_relinked > 0:
+            names = ", ".join(u["new_audio"].name for u in updates)
+            QMessageBox.information(
+                self,
+                "Source Audio Updated",
+                f"Updated {total_relinked} clip(s) to use the latest processed source audio:\n{names}",
+            )
+        return total_relinked
 
     def _open_source_ref(self, src: AssemblySourceRef) -> None:
         target = src.resolve_project_path(base_dir=self._project_base_dir) or src.resolve_audio_path(
