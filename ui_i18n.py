@@ -89,6 +89,16 @@ EN_TO_ES: Dict[str, str] = {
     "Double-click a story to jump the main timeline playhead to its start time.": "Haga doble clic en una nota para mover el cabezal de la línea de tiempo principal a su inicio.",
     "Double-click an item to jump the main timeline playhead to its start time.": "Haga doble clic en un elemento para mover el cabezal de la línea de tiempo principal a su inicio.",
     "Search transcript text (Enter / Ctrl+G: Find Next, Shift+Enter / Ctrl+Shift+G: Find Previous, Esc: Return to transcript/timeline)": "Buscar en la transcripción (Intro / Ctrl+G: Siguiente, Mayús+Intro / Ctrl+Mayús+G: Anterior, Esc: Volver a la transcripción/línea de tiempo)",
+    "Export Audio Quality": "Calidad de audio de exportación",
+    "Default MP3 Export Quality:": "Calidad predeterminada de exportación MP3:",
+    "MP3 Quality:": "Calidad MP3:",
+    "64 kbps CBR (Mono - Voice)": "64 kbps CBR (Mono - Voz)",
+    "96 kbps CBR (Mono - News / Talk)": "96 kbps CBR (Mono - Noticias / Entrevistas)",
+    "128 kbps CBR (Recommended)": "128 kbps CBR (Recomendado)",
+    "192 kbps CBR (High / Music)": "192 kbps CBR (Alta / Música)",
+    "256 kbps CBR (Broadcast Master)": "256 kbps CBR (Máster de transmisión)",
+    "Default CBR bitrate and channel preset used when exporting MP3 files (Local Files, WordPress, and Story Builder). Unmodified Full Episode MP3 uploads to WordPress skip re-encoding.": "Tasa de bits CBR y canales predeterminados al exportar archivos MP3 (Archivos locales, WordPress y Story Builder). Las subidas de episodios completos en MP3 sin modificaciones a WordPress omiten la recodificación.",
+    "CBR bitrate and channel preset for this MP3 export (defaults to Preferences -> Audio Settings).": "Tasa de bits CBR y canales para esta exportación MP3 (usa por defecto Preferencias -> Configuración de audio).",
 
     # --- Edit Menu Actions ---
     "&Undo": "&Deshacer",

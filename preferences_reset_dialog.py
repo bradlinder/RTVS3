@@ -25,7 +25,7 @@ class RestoreSelectedSettingsDialog(QDialog):
         ("general_project_dirs", "Default Project Directory & Bundling", "Default projects folder, project subfolders (Transcripts/Media), and media copy settings."),
         ("general_autosave", "Auto-save Interval", "Automatic project save interval (5 minutes)."),
         ("keyboard_shortcuts", "Keyboard Shortcuts", "Custom keyboard shortcut assignments for all menu actions, tools, navigation, and editing commands."),
-        ("audio_hardware", "Audio Settings & Volume", "Audio output device (System Default), default volume (100%), and automatic loudness normalization settings."),
+        ("audio_hardware", "Audio Settings & Volume", "Audio output device (System Default), default volume (100%), automatic loudness normalization, and default MP3 export quality (128 kbps CBR)."),
         ("software_updates", "Software Updates & Repository", "Automatic update checks (Enabled), release channel (Stable), and official GitHub repository."),
         ("ai_models", "AI Models & Storage Directory", "Speech recognition model (parakeet-onnx, beam size 5), translation model (OPUS-MT), and models storage folder."),
         ("gpu_acceleration", "Hardware / GPU Acceleration", "GPU and DirectML hardware acceleration settings."),
@@ -303,6 +303,7 @@ class PreferencesResetMixin:
         if "audio_hardware" in selected_set:
             self.settings_store.setValue("audio_output_device", "System Default")
             self.settings_store.setValue("audio_output_volume", 100)
+            self.settings_store.setValue("mp3_export_quality", "128k")
             self.master_volume = 1.0
             if hasattr(self, "apply_audio_output_device"):
                 try:
@@ -313,6 +314,10 @@ class PreferencesResetMixin:
                 lw["audio_dev_combo"].setCurrentIndex(0)
             if "vol_slider" in lw and lw["vol_slider"]:
                 lw["vol_slider"].setValue(100)
+            if "mp3_quality_combo" in lw and lw["mp3_quality_combo"]:
+                idx_mp3 = lw["mp3_quality_combo"].findData("128k")
+                if idx_mp3 >= 0:
+                    lw["mp3_quality_combo"].setCurrentIndex(idx_mp3)
 
         # 5. Software Updates
         if "software_updates" in selected_set:

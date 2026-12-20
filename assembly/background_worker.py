@@ -45,6 +45,7 @@ class StoryBuilderExportWorker(QThread):
         normalize_loudness: bool = False,
         target_lufs: float = -16.0,
         embed_chapters: bool = False,
+        mp3_quality: Optional[str] = None,
         reaper_prefs: Optional[dict] = None,
         parent: Optional[QObject] = None,
     ):
@@ -57,6 +58,7 @@ class StoryBuilderExportWorker(QThread):
         self._normalize_loudness = bool(normalize_loudness)
         self._target_lufs = float(target_lufs)
         self._embed_chapters = bool(embed_chapters)
+        self._mp3_quality = mp3_quality
         self._reaper_prefs = dict(reaper_prefs) if isinstance(reaper_prefs, dict) else {}
 
     def run(self) -> None:
@@ -72,6 +74,7 @@ class StoryBuilderExportWorker(QThread):
                     normalize_loudness=self._normalize_loudness,
                     target_lufs=self._target_lufs,
                     embed_chapters=self._embed_chapters,
+                    mp3_quality=self._mp3_quality if ext == "mp3" else None,
                 )
             elif ext == "rpp":
                 rp = self._reaper_prefs
@@ -103,6 +106,7 @@ class StoryBuilderExportWorker(QThread):
                     target_lufs=self._target_lufs,
                     embed_chapters=(self._embed_chapters and audio_fmt == "mp3"),
                     include_narration_silence=True,
+                    mp3_quality=self._mp3_quality if audio_fmt == "mp3" else None,
                 )
                 self.export_finished.emit(str(proj_out))
                 return

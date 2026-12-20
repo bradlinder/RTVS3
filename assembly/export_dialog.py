@@ -127,6 +127,20 @@ class StoryBuilderExportDialog(QDialog):
         self.room_tone_note.setWordWrap(True)
         opt_form.addRow(self.room_tone_note)
 
+        from export.mp3_quality import MP3_QUALITY_PRESETS, get_saved_mp3_export_quality
+
+        self.mp3_quality_label = QLabel("MP3 Quality:", opt_box)
+        self.mp3_quality_combo = QComboBox(opt_box)
+        for preset_id, preset_label, _br, _ch in MP3_QUALITY_PRESETS:
+            self.mp3_quality_combo.addItem(preset_label, preset_id)
+        saved_mp3_q = get_saved_mp3_export_quality()
+        mp3_idx = self.mp3_quality_combo.findData(saved_mp3_q)
+        self.mp3_quality_combo.setCurrentIndex(mp3_idx if mp3_idx >= 0 else 2)
+        self.mp3_quality_combo.setToolTip(
+            "CBR bitrate and channel preset for this MP3 export (defaults to Preferences -> Audio Settings)."
+        )
+        opt_form.addRow(self.mp3_quality_label, self.mp3_quality_combo)
+
         self.embed_chapters_check = QCheckBox("Embed MP3 chapter markers (CHAP/CTOC)", opt_box)
         self.embed_chapters_check.setToolTip(
             "Write ID3v2.3 chapter markers for each playable clip into the exported MP3 file"
@@ -186,6 +200,8 @@ class StoryBuilderExportDialog(QDialog):
         self.loudnorm_check.setVisible(is_audio)
         self.lufs_spin.setVisible(is_audio)
         self.room_tone_note.setVisible(is_audio and self._has_room_tone)
+        self.mp3_quality_label.setVisible(is_mp3)
+        self.mp3_quality_combo.setVisible(is_mp3)
         self.embed_chapters_check.setVisible(is_mp3)
         self.edit_id3_btn.setVisible(is_mp3)
         self.open_in_standard_check.setVisible(is_standard)
@@ -224,6 +240,7 @@ class StoryBuilderExportDialog(QDialog):
         self.format_combo.setEnabled(not busy)
         self.loudnorm_check.setEnabled(not busy)
         self.lufs_spin.setEnabled(not busy)
+        self.mp3_quality_combo.setEnabled(not busy)
         self.embed_chapters_check.setEnabled(not busy)
         self.open_in_standard_check.setEnabled(not busy)
         self.edit_id3_btn.setEnabled(not busy)
@@ -288,6 +305,7 @@ class StoryBuilderExportDialog(QDialog):
         self._active_export_label = label
         self._active_export_ext = ext
         self._set_busy(True, f"Exporting {label}...")
+        mp3_quality = str(self.mp3_quality_combo.currentData() or "128k") if ext in ("mp3", "standard_mp3") else None
         worker = StoryBuilderExportWorker(
             self._project,
             out_path,
@@ -297,6 +315,7 @@ class StoryBuilderExportDialog(QDialog):
             normalize_loudness=self.loudnorm_check.isChecked(),
             target_lufs=self.lufs_spin.value(),
             embed_chapters=embed_chapters,
+            mp3_quality=mp3_quality,
             reaper_prefs=reaper_prefs,
             parent=self,
         )

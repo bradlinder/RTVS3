@@ -581,6 +581,13 @@ class PreferencesDialogMixin(PreferencesResetMixin):
             apply_boost_playback_chk = live_widgets.get("apply_boost_playback_chk")
             if apply_boost_playback_chk is not None:
                 self.settings_store.setValue("apply_boost_playback", "true" if apply_boost_playback_chk.isChecked() else "false")
+            mp3_quality_combo = live_widgets.get("mp3_quality_combo")
+            if mp3_quality_combo is not None:
+                from export.mp3_quality import MP3_EXPORT_QUALITY_KEY, normalize_mp3_quality_preset
+                self.settings_store.setValue(
+                    MP3_EXPORT_QUALITY_KEY,
+                    normalize_mp3_quality_preset(mp3_quality_combo.currentData()),
+                )
 
             # Save Updates
             auto_update_chk = live_widgets.get("auto_update_chk")

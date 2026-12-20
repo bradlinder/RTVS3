@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.13.1
+- **Added — Configurable MP3 Export Bitrate & Presets (`Preferences → Audio Settings` & Story Builder)**:
+  - **Global Default MP3 Export Quality (128 kbps CBR)**: Added an **Export Audio Quality** section under **Settings → Preferences... → Audio Settings** defaulting to **128 kbps CBR (Recommended)**, with presets covering spoken-word and broadcast music needs (`64 kbps CBR (Mono - Voice)`, `96 kbps CBR (Mono - News / Talk)`, `128 kbps CBR (Recommended)`, `192 kbps CBR (High / Music)`, and `256 kbps CBR (Broadcast Master)`), wired into **Save as Custom Defaults** and **Restore Defaults**.
+  - **Unified Podcast-Safe CBR Across All Exporters**: Routed Local Files MP3 exports (replacing `-q:a 2` VBR with podcast-safe CBR to prevent player scrubbing drift), WordPress audio exports (replacing hardcoded `192k` while keeping lossless pass-through for unmodified Full Episode `.mp3` uploads with no fades/clipping), and Story Builder MP3 exports through a shared MP3 codec helper (`export/mp3_quality.py`).
+  - **Story Builder Per-Export MP3 Quality Picker**: Added a compact **MP3 Quality** dropdown inside Story Builder's **Export Story** dialog (pre-filled from your Preferences default and shown only when exporting to MP3 or Standard Project MP3), complete with English/Spanish UI localization.
+
 ## v3.13.0
 - **Stable Release — Major Broadcast Workflow, Story Builder, REAPER & WordPress Milestone**: Promotes the `v3.12.x` beta cycle (including Story Builder narration timing/styling, generic DAW/NLE exports & optional REAPER integration, REAPER Ripple Editing & word-level Dock highlighting, speaker-filtered Find & Replace, search-to-playhead sync, story-scoped speaker detection, background auto-saves, WordPress draft date preservation, local MP3 export copies, and Gutenberg-valid WordPress blocks) to **v3.13.0 Stable**.
 - **Fixed — Manual Save & Exit Flush Reliability During Background Auto-Save**: Fixed a race condition where pressing `Ctrl+S` or closing the app while a background auto-save was still finishing could silently skip the forced save; waiting for the background save now clears the in-progress lock cleanly and ignores stale completion callbacks.

@@ -98,6 +98,7 @@ def build_rough_cut_ffmpeg_command(
     target_lufs: float = -16.0,
     filter_script_path: Optional[Path] = None,
     include_narration_silence: bool = False,
+    mp3_quality: Optional[str] = None,
 ) -> List[str]:
     """Build an FFmpeg command for stitched rough-cut WAV or MP3 export."""
     segments, _ = resolve_playable_preview_segments(
@@ -129,12 +130,22 @@ def build_rough_cut_ffmpeg_command(
         if lufs_cache:
             per_file_gain = build_per_file_gain_map(lufs_cache, target_lufs=target_lufs)
 
+    mp3_spec: Optional[Dict[str, Any]] = None
+    out_channels = DEFAULT_PREVIEW_CHANNELS
+    if fmt == "mp3":
+        from export.mp3_quality import get_mp3_quality_spec, get_saved_mp3_export_quality
+
+        resolved_mp3_q = mp3_quality if mp3_quality is not None else get_saved_mp3_export_quality()
+        mp3_spec = get_mp3_quality_spec(resolved_mp3_q)
+        if mp3_spec.get("channels") is not None:
+            out_channels = int(mp3_spec["channels"])
+
     base_cmd = build_preview_ffmpeg_command(
         segments,
         output_wav=out_path,
         ffmpeg_exe=ffmpeg_exe,
         sample_rate=DEFAULT_PREVIEW_SAMPLE_RATE,
-        channels=DEFAULT_PREVIEW_CHANNELS,
+        channels=out_channels,
         room_tone=rt_spec,
         per_file_gain_db=per_file_gain,
     )
@@ -158,10 +169,11 @@ def build_rough_cut_ffmpeg_command(
         base_cmd[fc_flag_idx + 1] = str(script_p)
 
     if fmt == "mp3":
+        bitrate_val = str(mp3_spec["bitrate"]) if mp3_spec else "128k"
         codec_idx = base_cmd.index("-c:a") + 1
         base_cmd[codec_idx] = "libmp3lame"
         base_cmd.insert(codec_idx + 1, "-b:a")
-        base_cmd.insert(codec_idx + 2, "192k")
+        base_cmd.insert(codec_idx + 2, bitrate_val)
 
     return base_cmd
 
@@ -177,6 +189,7 @@ def export_assembly_rough_cut_audio(
     target_lufs: float = -16.0,
     embed_chapters: bool = False,
     include_narration_silence: bool = False,
+    mp3_quality: Optional[str] = None,
     timeout: float = 1800.0,
     cancel_check: Optional[Any] = None,
 ) -> Path:
@@ -207,6 +220,7 @@ def export_assembly_rough_cut_audio(
             target_lufs=target_lufs,
             filter_script_path=tmp_script,
             include_narration_silence=include_narration_silence,
+            mp3_quality=mp3_quality,
         )
         creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if os.name == "nt" else 0
         import threading as _threading

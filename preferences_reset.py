@@ -26,7 +26,7 @@ class RestoreSelectedSettingsDialog(QDialog):
         ("general_project_dirs", "Default Project Directory & Bundling", "Default projects folder, project subfolders (Transcripts/Media), and media copy settings."),
         ("general_autosave", "Auto-save Interval", "Automatic project save interval (5 minutes)."),
         ("keyboard_shortcuts", "Keyboard Shortcuts", "Custom keyboard shortcut assignments for all menu actions, tools, navigation, and editing commands."),
-        ("audio_hardware", "Audio Settings & Volume", "Audio output device (System Default), default volume (100%), and automatic loudness normalization settings."),
+        ("audio_hardware", "Audio Settings & Volume", "Audio output device (System Default), default volume (100%), automatic loudness normalization, and default MP3 export quality (128 kbps CBR)."),
         ("software_updates", "Software Updates & Repository", "Automatic update checks (Enabled), release channel (Stable), and official GitHub repository."),
         ("ai_models", "AI Models & Storage Directory", "Whisper speech recognition model (small, beam size 5), translation model (OPUS-MT), and models storage folder."),
         ("gpu_acceleration", "Hardware / GPU Acceleration", "GPU and DirectML hardware acceleration settings."),
@@ -313,6 +313,7 @@ class PreferencesResetMixin:
             self.settings_store.setValue("quiet_threshold_lufs", -24.0)
             self.settings_store.setValue("quiet_threshold_dbfs", -6.0)
             self.settings_store.setValue("apply_boost_playback", "false")
+            self.settings_store.setValue("mp3_export_quality", "128k")
             self.master_volume = 1.0
             if hasattr(self, "apply_audio_output_device"):
                 try:
@@ -337,6 +338,10 @@ class PreferencesResetMixin:
                 lw["quiet_threshold_dbfs_spin"].setValue(-6.0)
             if "apply_boost_playback_chk" in lw and lw["apply_boost_playback_chk"]:
                 lw["apply_boost_playback_chk"].setChecked(False)
+            if "mp3_quality_combo" in lw and lw["mp3_quality_combo"]:
+                idx_mp3 = lw["mp3_quality_combo"].findData("128k")
+                if idx_mp3 >= 0:
+                    lw["mp3_quality_combo"].setCurrentIndex(idx_mp3)
 
         # 5. Software Updates
         if "software_updates" in selected_set:

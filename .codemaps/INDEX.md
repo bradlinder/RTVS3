@@ -1,22 +1,22 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-18 11:19:51 | Total Files: 261
+> Generated: 2026-12-20 11:48:41 | Total Files: 262
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 836 | Radio & TV Segmenter — v3.13.0 | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 836 | Radio & TV Segmenter — v3.13.1 | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
-| `assembly/background_worker.py` | 317 | assembly/background_worker.py — Background QThread Worker... | `StoryBuilderExportWorker`, `ClipWaveformPeaksWorker`, `ClipAuditionRenderWorker`, `LoudnessProbeWorker` *(+1 more)* |
+| `assembly/background_worker.py` | 321 | assembly/background_worker.py — Background QThread Worker... | `StoryBuilderExportWorker`, `ClipWaveformPeaksWorker`, `ClipAuditionRenderWorker`, `LoudnessProbeWorker` *(+1 more)* |
 | `assembly/canvas_widget.py` | 4640 | assembly/canvas_widget.py — Single-Document Word-Processo... | `StoryBuilderWorkspace`, `compute_adjacent_edit_point()`, `format_broadcast_runtime()` |
 | `assembly/clipboard.py` | 931 | assembly/clipboard.py — Dual-Format OS Clipboard & Smart ... | `build_clip_from_transcript_selection()`, `extract_clips_from_main_window()`, `extract_clip_from_main_window()`, `extract_full_transcript_clips()` *(+7 more)* |
 | `assembly/cut_pause_ops.py` | 439 | assembly/cut_pause_ops.py — Headless Soft-Cut & Long-Paus... | `count_soft_cuts()`, `capture_hidden_soft_cut_anchors()`, `reinterleave_hidden_soft_cuts()`, `soft_cut_clip_by_id()` *(+9 more)* |
-| `assembly/export_dialog.py` | 365 | assembly/export_dialog.py — Story Builder Export Dialog. | `StoryBuilderExportDialog` |
-| `assembly/exporter.py` | 840 | assembly/exporter.py — Headless Story Builder Multi-Track... | `build_rough_cut_ffmpeg_command()`, `export_assembly_rough_cut_audio()`, `export_assembly_reaper_rpp()`, `export_assembly_edl()` *(+4 more)* |
+| `assembly/export_dialog.py` | 384 | assembly/export_dialog.py — Story Builder Export Dialog. | `StoryBuilderExportDialog` |
+| `assembly/exporter.py` | 854 | assembly/exporter.py — Headless Story Builder Multi-Track... | `build_rough_cut_ffmpeg_command()`, `export_assembly_rough_cut_audio()`, `export_assembly_reaper_rpp()`, `export_assembly_edl()` *(+4 more)* |
 | `assembly/model.py` | 752 | assembly/model.py — Headless Story Builder / Assembly Pro... | `AssemblyClip`, `AssemblySourceRef`, `AssemblyProject`, `story_builder_title_tag()` *(+4 more)* |
 | `assembly/peak_slicer.py` | 215 | assembly/peak_slicer.py — Headless Source-File Waveform P... | `SourcePeakCache`, `slice_assembly_peaks_from_sources()` |
 | `assembly/preferences.py` | 486 | assembly/preferences.py — Headless Story Builder Preferen... | `sanitize_filename_suffix()`, `apply_story_builder_filename_suffix()`, `resolve_story_builder_default_save_path()`, `parse_silence_duration_input()` *(+7 more)* |
@@ -28,7 +28,7 @@
 | `assembly/silence_ops.py` | 261 | assembly/silence_ops.py — Headless Story Builder Silence ... | `format_silence_duration()`, `format_silence_marker()`, `insert_silence_at_timeline_time()`, `replace_time_range_with_silence()` *(+4 more)* |
 | `assembly/source_bin.py` | 288 | assembly/source_bin.py — Headless Source Bin .rtvs Projec... | `extract_transcript_snippet()`, `build_source_ref_from_rtvs()`, `extract_marked_clips_from_source()`, `extract_full_transcript_clips_from_source()` |
 | `assembly/speaker_relabel.py` | 295 | assembly/speaker_relabel.py — Speaker Picker & Source-Awa... | `StoryBuilderSpeakerScopeDialog`, `SpeakerNamePickerDialog`, `apply_speaker_relabel()`, `prompt_relabel_story_speaker()` |
-| `assembly/standard_flatten.py` | 329 | assembly/standard_flatten.py — Headless Story Builder → S... | `build_standard_project_from_assembly()`, `flatten_assembly_to_standard_project()` |
+| `assembly/standard_flatten.py` | 331 | assembly/standard_flatten.py — Headless Story Builder → S... | `build_standard_project_from_assembly()`, `flatten_assembly_to_standard_project()` |
 | `assembly/streaming_player.py` | 964 | assembly/streaming_player.py — On-Demand Streaming PCM Pl... | `StreamingTimelineBuffer`, `StoryBuilderStreamPlayer`, `build_atempo_filter_chain()`, `synthesize_silence_pcm16()` *(+4 more)* |
 | `assembly/trim_dialog.py` | 424 | assembly/trim_dialog.py — Visual Mini-Waveform Trimmer Di... | `_TrimWaveformCanvas`, `ClipTrimDialog` |
 | `assembly/trim_engine.py` | 1231 | assembly/trim_engine.py — Headless Word-Level Trimming, C... | `ensure_clip_words()`, `trim_or_split_clip_by_word_indices()`, `split_clip_at_word_index()`, `reconcile_runs_to_clips()` *(+11 more)* |
@@ -63,7 +63,7 @@
 | `diagnostic_wordpress_tests.py` | 109 | Diagnostic tests for WordPress PublishPress Author mappin... | `DiagnosticWordPressTestsMixin` |
 | `diagnostics/__init__.py` | 28 | Modular diagnostic test mixin components for the RTVS Tes... | - |
 | `diagnostics/assembly_model_clipboard_tests.py` | 1536 | Diagnostic tests for Milestone 4.1: Story Builder Model, ... | `_MockMimeData`, `_MockClipboard`, `_StubStatusBar`, `DiagnosticAssemblyModelClipboardTestsMixin` |
-| `diagnostics/audit_coverage_tests.py` | 2788 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
+| `diagnostics/audit_coverage_tests.py` | 2972 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
 | `diagnostics/batch_export_tests.py` | 559 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
 | `diagnostics/cloud_storage_tests.py` | 736 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
 | `diagnostics/desktop_runtime_tests.py` | 443 | Desktop-runtime diagnostic tests requiring real PySide6, ... | `DiagnosticDesktopRuntimeTestsMixin` |
@@ -83,10 +83,11 @@
 | `diarization_processing.py` | 871 | Speaker diarization process management for Radio & TV Sto... | `DiarizationProcessingMixin` |
 | `embedded_guides.py` | 38 | Auto-generated offline fallback user guides synchronized ... | `get_embedded_guide()`, `get_all_embedded_guide_ids()` |
 | `export/__init__.py` | 67 | Export package for Radio & TV Story Segmenter. | - |
-| `export/audio.py` | 318 | Radio & TV Story Segmenter — Broadcast Audio Rendering & ... | `build_audio_fade_filter()`, `export_audio_track()`, `extract_audio_clip()` |
+| `export/audio.py` | 337 | Radio & TV Story Segmenter — Broadcast Audio Rendering & ... | `build_audio_fade_filter()`, `export_audio_track()`, `extract_audio_clip()` |
 | `export/daw.py` | 37 | DAW and NLE timeline interchange formatters for Radio & T... | - |
 | `export/dialog.py` | 1812 | Unified Export Dialog for Radio & TV Story Segmenter. | `UnifiedExportDialog` |
 | `export/docx.py` | 584 | Word (.docx) export formatter for Radio & TV Story Segmen... | `inject_native_comments_to_docx()`, `create_story_docx()`, `filter_story_source_segments()` |
+| `export/mp3_quality.py` | 123 | Headless MP3 export quality presets and FFmpeg codec argu... | `normalize_mp3_quality_preset()`, `get_mp3_quality_spec()`, `get_saved_mp3_export_quality()`, `build_mp3_ffmpeg_codec_args()` |
 | `export/pdf.py` | 477 | PDF export formatter for Radio & TV Story Segmenter. | `TranscriptPdfWriter` |
 | `export/reorder_dialog.py` | 255 | export/reorder_dialog.py — Dialog for customizing the dis... | `ReorderExportDestinationsDialog`, `get_export_destinations_order()`, `save_export_destinations_order()` |
 | `export/rpp_writer.py` | 210 | export/rpp_writer.py — Shared Headless Cockos REAPER (.rp... | `sanitize_rpp_token()`, `sanitize_rpp_path()`, `sanitize_rpp_note_line()`, `reaper_source_type()` *(+4 more)* |
@@ -128,7 +129,7 @@
 | `plugins/wordpress/__init__.py` | 6 | WordPress Publisher Plugin for Radio & TV Segmenter. | - |
 | `plugins/wordpress/authors.py` | 143 | Pure-Python helpers for WordPress user and PublishPress A... | `extract_checked_author_ids()`, `is_author_item_selected()`, `resolve_selected_author_names()`, `count_selected_authors()` *(+1 more)* |
 | `plugins/wordpress/castos.py` | 725 | Seriously Simple Podcasting (Castos) integration for Word... | `format_castos_duration()`, `build_castos_post_meta()`, `copy_podcast_meta()`, `fetch_castos_feeds()` *(+5 more)* |
-| `plugins/wordpress/client.py` | 2388 | WordPress Plugin — Client, Credential Storage, and Upload... | `WordPressClient`, `WordPressSettingsDialog`, `WordPressPreferencesPage`, `format_rich_text_to_html()` *(+6 more)* |
+| `plugins/wordpress/client.py` | 2394 | WordPress Plugin — Client, Credential Storage, and Upload... | `WordPressClient`, `WordPressSettingsDialog`, `WordPressPreferencesPage`, `format_rich_text_to_html()` *(+6 more)* |
 | `plugins/wordpress/episode_lookup.py` | 498 | Headless WordPress episode lookup, REST parsing, slug/dat... | `extract_slug_or_id_from_url()`, `clean_html_to_plain_excerpt()`, `build_story_slug()`, `normalize_wp_iso_date()` *(+3 more)* |
 | `plugins/wordpress/episode_updater.py` | 56 | Backward-compatible facade for WordPress Existing Episode... | - |
 | `plugins/wordpress/episode_updater_ui.py` | 728 | Qt UI panels and dialog for WordPress existing episode lo... | `LoadWordPressEpisodeDialog`, `sync_wp_audio_checkbox_label()`, `load_episode_updater_from_post()`, `apply_fetched_post_to_tab()` *(+2 more)* |
@@ -136,14 +137,14 @@
 | `plugins/wordpress/plugin.py` | 105 | WordPress Publisher Plugin for Radio & TV Segmenter. | `Plugin` |
 | `plugins/wordpress/pub_date_picker.py` | 341 | Non-focus-stealing click-to-drop-down calendar & time pic... | `_PublicationDatePickerPopup`, `PublicationDateLineEdit` |
 | `plugins/wordpress/wordpress_dialog.py` | 28 | Backward-compatible facade for legacy WordPress dialog im... | `generate_wp_excerpt()` |
-| `plugins/wordpress/wp_completion_dialog.py` | 175 | Completion and error summary dialogs for WordPress exports. | `open_exports_folder()`, `show_wordpress_export_summary()` |
+| `plugins/wordpress/wp_completion_dialog.py` | 165 | Completion and error summary dialogs for WordPress exports. | `open_exports_folder()`, `show_wordpress_export_summary()` |
 | `plugins/wordpress/wp_metadata_ui.py` | 43 | UI helper for populating WordPress author, category, and ... | `apply_wp_metadata_lists()` |
 | `plugins/wordpress/wp_post_builder.py` | 477 | Post item builder, transcript slicing, and video frame ex... | `capture_video_frame()`, `get_primary_text_slice()`, `build_wp_post_items()`, `sync_featured_image_meta()` |
 | `plugins/wordpress/wp_publish_dialog.py` | 638 | WordPress single-story publish dialog with featured image... | `WordPressPublishDialog` |
-| `plugins/wordpress/wp_tab_widget.py` | 1133 | WordPress export tab configuration widget and preview con... | `WordPressExportTabWidget` |
+| `plugins/wordpress/wp_tab_widget.py` | 1185 | WordPress export tab configuration widget and preview con... | `WordPressExportTabWidget` |
 | `plugins/wordpress/wp_thumb_ui.py` | 414 | UI presentation controller for WordPress Featured Image c... | `ClickableThumbnailLabel`, `FeaturedImageLightboxDialog`, `set_preview_pixmap()`, `clear_preview_pixmap()` *(+4 more)* |
 | `plugins/wordpress/wp_thumbnail_defaults.py` | 445 | Headless YouTube-source featured image defaults, thumbnai... | `extract_youtube_id_headless()`, `get_youtube_thumbnail_cache_path()`, `get_youtube_source_info()`, `resolve_post_youtube_video_id()` *(+6 more)* |
-| `plugins/wordpress/wp_ui_builder.py` | 1057 | UI layout construction and widget setup for WordPressExpo... | `setup_wp_tab_ui()`, `show_wp_excluded_placeholder()`, `hide_wp_excluded_placeholder()`, `include_excluded_item_in_export()` *(+1 more)* |
+| `plugins/wordpress/wp_ui_builder.py` | 1058 | UI layout construction and widget setup for WordPressExpo... | `setup_wp_tab_ui()`, `show_wp_excluded_placeholder()`, `hide_wp_excluded_placeholder()`, `include_excluded_item_in_export()` *(+1 more)* |
 | `plugins/wordpress/wp_workers.py` | 362 | Background QThread worker for publishing individual WordP... | `WordPressPublishWorker`, `YouTubeThumbnailFetchWorker`, `WordPressMetadataWorker`, `WPVideoFrameCaptureWorker` *(+4 more)* |
 | `plugins/wordpress/youtube_embed.py` | 672 | YouTube Video Embed helpers, Gutenberg iframe generator, ... | `extract_youtube_video_id()`, `build_youtube_embed_block()`, `setup_wp_youtube_ui()`, `update_youtube_status_label()` *(+4 more)* |
 | `plugins/youtube/__init__.py` | 9 | YouTube Video Publisher Plugin for Radio & TV Segmenter. | - |
@@ -154,12 +155,12 @@
 | `plugins/youtube/yt_dlp_runner.py` | 902 | Headless yt-dlp runtime provisioner, URL parser, metadata... | `extract_youtube_id_strict()`, `normalize_quality_preset()`, `normalize_cookie_browser()`, `get_format_selector_for_preset()` *(+18 more)* |
 | `plugins/youtube/yt_import_dialog.py` | 828 | Qt Dialogs for importing existing YouTube videos, re-down... | `LoadYouTubeEpisodeDialog`, `populate_project_from_youtube_import()`, `open_yt_dlp_updater_dialog()`, `prompt_load_youtube_episode_dialog()` *(+1 more)* |
 | `plugins/youtube/yt_import_workers.py` | 269 | Background QThread workers for yt-dlp provisioning, YouTu... | `YtDlpInstallWorker`, `YouTubeProbeWorker`, `YouTubeDownloadWorker`, `YtDlpVersionWorker` |
-| `preferences_dialog.py` | 1093 | Radio & TV Story Segmenter — Preferences Modal Dialog. | `PreferencesDialogMixin` |
-| `preferences_reset.py` | 813 | Radio & TV Story Segmenter — Preferences Reset & Factory ... | `RestoreSelectedSettingsDialog`, `PreferencesResetMixin` |
-| `preferences_reset_dialog.py` | 644 | Radio & TV Segmenter — Preferences reset and factory defa... | `RestoreSelectedSettingsDialog`, `PreferencesResetMixin` |
+| `preferences_dialog.py` | 1100 | Radio & TV Story Segmenter — Preferences Modal Dialog. | `PreferencesDialogMixin` |
+| `preferences_reset.py` | 818 | Radio & TV Story Segmenter — Preferences Reset & Factory ... | `RestoreSelectedSettingsDialog`, `PreferencesResetMixin` |
+| `preferences_reset_dialog.py` | 649 | Radio & TV Segmenter — Preferences reset and factory defa... | `RestoreSelectedSettingsDialog`, `PreferencesResetMixin` |
 | `preferences_tab_daw.py` | 339 | preferences_tab_daw.py — External Audio & Video Editors P... | `build_external_editors_tab()` |
 | `preferences_tab_story_builder.py` | 450 | preferences_tab_story_builder.py — Story Builder Preferen... | `build_story_builder_tab()` |
-| `preferences_tabs_core.py` | 671 | Radio & TV Story Segmenter — Preferences Modal Core Tab B... | `build_general_tab()`, `build_shortcuts_tab()`, `build_audio_hardware_tab()`, `build_updates_tab()` *(+2 more)* |
+| `preferences_tabs_core.py` | 691 | Radio & TV Story Segmenter — Preferences Modal Core Tab B... | `build_general_tab()`, `build_shortcuts_tab()`, `build_audio_hardware_tab()`, `build_updates_tab()` *(+2 more)* |
 | `preferences_tabs_media.py` | 742 | Radio & TV Story Segmenter — Preferences Modal Media & Wo... | `build_playback_timeline_tab()`, `build_detection_tab()`, `build_batch_tab()`, `build_cleanup_tab()` *(+1 more)* |
 | `preview_manager.py` | 270 | AI Studio Web Preview Manager for Radio & TV Story Segmen... | `get_project_version()`, `restore_preview()`, `sync_version()`, `main()` |
 | `process_lifecycle.py` | 254 | Radio & TV Segmenter — Subprocess tracking and OS-level j... | `init_child_process_job_isolation()`, `bind_subprocess_to_job()`, `register_process()`, `unregister_process()` *(+3 more)* |
@@ -237,13 +238,13 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.0 — transcript story responsib... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.1 — transcript story responsib... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
 | `translation.py` | 1032 | Radio & TV Segmenter — Local Translation Mixin. | `TranslationEnvSetupWorker`, `TranslationMixin` |
 | `ui_dialog_launchers.py` | 589 | Dialog launchers and external modal helpers for Radio & T... | `UiDialogLaunchersMixin` |
-| `ui_i18n.py` | 624 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
+| `ui_i18n.py` | 640 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
 | `ui_layout.py` | 1322 | Radio & TV Segmenter — UI Layout & Menu Construction Mixin. | `_LeftWordCountStatusBar`, `UiLayoutMixin` |
 | `ui_menus.py` | 1583 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
 | `ui_responsive.py` | 135 | Responsive Qt layout utilities (FlowLayout & narrow-windo... | `FlowLayout` |
@@ -272,7 +273,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (836 lines)
-*Radio & TV Segmenter — v3.13.0*
+*Radio & TV Segmenter — v3.13.1*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–691):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L419]
@@ -317,32 +318,32 @@
   - `probe_project_source_loudness(clips, *, base_dir, ffmpeg_exe, existing_cache)` [L346-L367] — *Measure integrated LUFS for each unique active audio source file in `clips`.*
   - `build_per_file_gain_map(source_lufs_cache, target_lufs)` [L370-L382] — *Convert `{source_key: measured_lufs}` into `{source_key: gain_db}` for leveling.*
 
-### `assembly/background_worker.py` (317 lines)
+### `assembly/background_worker.py` (321 lines)
 *assembly/background_worker.py — Background QThread Workers for Story Builder.*
-- **class `StoryBuilderExportWorker(QThread)`** (lines 31–115):
+- **class `StoryBuilderExportWorker(QThread)`** (lines 31–119):
   *Background worker for all Story Builder export formats (audio, DAW/NLE, scripts).*
-  - `__init__(self, project, out_path, ext, *, base_dir, ffmpeg_exe, normalize_loudness, target_lufs, embed_chapters, reaper_prefs, parent)` [L37-L60]
-  - `run(self)` [L62-L115]
-- **class `ClipWaveformPeaksWorker(QThread)`** (lines 118–160):
+  - `__init__(self, project, out_path, ext, *, base_dir, ffmpeg_exe, normalize_loudness, target_lufs, embed_chapters, mp3_quality, reaper_prefs, parent)` [L37-L62]
+  - `run(self)` [L64-L119]
+- **class `ClipWaveformPeaksWorker(QThread)`** (lines 122–164):
   *Background worker that extracts waveform peaks for a single clip audio window.*
-  - `__init__(self, token, audio_path, start_sec, end_sec, *, ffmpeg_exe, num_bins, parent)` [L123-L141]
-  - `cancel(self)` [L143-L144]
-  - `run(self)` [L146-L160]
-- **class `ClipAuditionRenderWorker(QThread)`** (lines 163–227):
+  - `__init__(self, token, audio_path, start_sec, end_sec, *, ffmpeg_exe, num_bins, parent)` [L127-L145]
+  - `cancel(self)` [L147-L148]
+  - `run(self)` [L150-L164]
+- **class `ClipAuditionRenderWorker(QThread)`** (lines 167–231):
   *Background worker that renders a trimmed clip audition WAV via FFmpeg.*
-  - `__init__(self, token, audio_path, eff_start, eff_end, output_wav, *, ffmpeg_exe, parent)` [L169-L188]
-  - `cancel(self)` [L190-L197]
-  - `run(self)` [L199-L227]
-- **class `LoudnessProbeWorker(QThread)`** (lines 230–271):
+  - `__init__(self, token, audio_path, eff_start, eff_end, output_wav, *, ffmpeg_exe, parent)` [L173-L192]
+  - `cancel(self)` [L194-L201]
+  - `run(self)` [L203-L231]
+- **class `LoudnessProbeWorker(QThread)`** (lines 234–275):
   *Background worker that probes integrated EBU R128 loudness (LUFS) for Story Builder sources.*
-  - `__init__(self, clips, *, base_dir, ffmpeg_exe, existing_cache, parent)` [L236-L250]
-  - `cancel(self)` [L252-L253]
-  - `run(self)` [L255-L271]
-- **class `RoomToneDecodeWorker(QThread)`** (lines 274–317):
+  - `__init__(self, clips, *, base_dir, ffmpeg_exe, existing_cache, parent)` [L240-L254]
+  - `cancel(self)` [L256-L257]
+  - `run(self)` [L259-L275]
+- **class `RoomToneDecodeWorker(QThread)`** (lines 278–321):
   *Background worker that decodes a Story Builder room-tone sample to PCM16 off the GUI thread.*
-  - `__init__(self, spec_key, audio_path, start_sec, end_sec, *, ffmpeg_exe, parent)` [L280-L296]
-  - `cancel(self)` [L298-L299]
-  - `run(self)` [L301-L317]
+  - `__init__(self, spec_key, audio_path, start_sec, end_sec, *, ffmpeg_exe, parent)` [L284-L300]
+  - `cancel(self)` [L302-L303]
+  - `run(self)` [L305-L321]
 
 ### `assembly/canvas_widget.py` (4640 lines)
 *assembly/canvas_widget.py — Single-Document Word-Processor Story Builder Workspace.*
@@ -573,41 +574,41 @@
   - `shorten_all_long_pauses_in_clips(clips, threshold_sec, target_sec)` [L305-L344] — *Batch-shorten all detected long pauses >= `threshold_sec` down to `target_sec`.*
   - `compute_auto_paragraph_break_indices(words, *, min_words, silence_threshold, initial_word_count, language, trailing_same_speaker_words, prev_word)` [L350-L416] — *Return word indices where a new visual paragraph should begin within a same-speaker turn.*
 
-### `assembly/export_dialog.py` (365 lines)
+### `assembly/export_dialog.py` (384 lines)
 *assembly/export_dialog.py — Story Builder Export Dialog.*
-- **class `StoryBuilderExportDialog(QDialog)`** (lines 46–365):
+- **class `StoryBuilderExportDialog(QDialog)`** (lines 46–384):
   *Clean modal dialog for exporting a Story Builder project.*
   - `__init__(self, project, *, base_dir, initial_format, parent)` [L49-L71]
-  - `_build_ui(self)` [L73-L179]
-  - `_on_format_changed(self, idx)` [L181-L202]
-  - `_open_id3_editor(self)` [L204-L221]
-  - `_set_busy(self, busy, message)` [L223-L232]
-  - `_suggest_standard_project_stem(self, default_dir)` [L234-L255] — *Build a distinct default `.rtvs` filename stem that never collides with the open Story Builder file.*
-  - `_run_export(self)` [L257-L306]
-  - `_load_reaper_export_prefs(settings)` [L309-L332] — *Read REAPER export preferences from QSettings for Story Builder .rpp exports.*
-  - `_on_export_finished(self, out_path_str)` [L334-L342]
-  - `_on_export_failed(self, error_msg)` [L344-L348]
-  - `accept(self)` [L350-L353]
-  - `reject(self)` [L355-L358]
-  - `closeEvent(self, event)` [L360-L365]
+  - `_build_ui(self)` [L73-L193]
+  - `_on_format_changed(self, idx)` [L195-L218]
+  - `_open_id3_editor(self)` [L220-L237]
+  - `_set_busy(self, busy, message)` [L239-L249]
+  - `_suggest_standard_project_stem(self, default_dir)` [L251-L272] — *Build a distinct default `.rtvs` filename stem that never collides with the open Story Builder file.*
+  - `_run_export(self)` [L274-L325]
+  - `_load_reaper_export_prefs(settings)` [L328-L351] — *Read REAPER export preferences from QSettings for Story Builder .rpp exports.*
+  - `_on_export_finished(self, out_path_str)` [L353-L361]
+  - `_on_export_failed(self, error_msg)` [L363-L367]
+  - `accept(self)` [L369-L372]
+  - `reject(self)` [L374-L377]
+  - `closeEvent(self, event)` [L379-L384]
 
-### `assembly/exporter.py` (840 lines)
+### `assembly/exporter.py` (854 lines)
 *assembly/exporter.py — Headless Story Builder Multi-Track DAW, Rough-Cut Audio & Script Exporter.*
 - **Functions**:
   - `_format_tc_smpte(seconds, fps)` [L35-L46] — *Format seconds as HH:MM:SS:FF SMPTE timecode for EDL.*
   - `_format_runtime_hms(seconds)` [L49-L56]
   - `_build_timeline_entries(project, base_dir)` [L59-L84] — *Compute sequential timeline positions for every clip and narration placeholder.*
-  - `build_rough_cut_ffmpeg_command(project, output_path, *, base_dir, ffmpeg_exe, audio_format, normalize_loudness, target_lufs, filter_script_path, include_narration_silence)` [L90-L166] — *Build an FFmpeg command for stitched rough-cut WAV or MP3 export.*
-  - `export_assembly_rough_cut_audio(project, output_path, *, base_dir, ffmpeg_exe, audio_format, normalize_loudness, target_lufs, embed_chapters, include_narration_silence, timeout, cancel_check)` [L169-L287] — *Render a stitched rough-cut WAV or MP3 file from all playable clips.*
-  - `_rpp_escape(text)` [L293-L294]
-  - `_reaper_source_type(src_path)` [L297-L312] — *Map audio/video file extension to Cockos REAPER `<SOURCE ...>` block type.*
-  - `_speaker_track_name(clip)` [L315-L320] — *Return the DAW/NLE track name for a clip: Nat Sound, speaker name, or track role.*
-  - `export_assembly_reaper_rpp(project, output_path, *, base_dir, embed_clip_ids, include_notes, color_items, include_markers, marker_style, track_layout)` [L323-L485] — *Export a non-destructive REAPER `.rpp` using the shared `export.rpp_writer` emitter.*
-  - `export_assembly_edl(project, output_path, *, base_dir)` [L491-L532] — *Export a CMX 3600 `.edl` referencing full original source media.*
-  - `export_assembly_fcpxml(project, output_path, *, base_dir)` [L538-L615] — *Export a non-destructive multi-track FCPXML 1.9 timeline grouped by Track Role.*
-  - `format_broadcast_script_lines(project, base_dir)` [L621-L644] — *Build clean broadcast script lines for printable DOCX/PDF/TXT export.*
-  - `export_assembly_script_docx(project, output_path, *, base_dir)` [L647-L766] — *Export a formatted printable broadcast script `.docx` with emphasis formatting and native Word comments.*
-  - `export_assembly_script_pdf(project, output_path, *, base_dir)` [L769-L840] — *Export a formatted printable broadcast script `.pdf` preserving emphasis formatting and producer notes.*
+  - `build_rough_cut_ffmpeg_command(project, output_path, *, base_dir, ffmpeg_exe, audio_format, normalize_loudness, target_lufs, filter_script_path, include_narration_silence, mp3_quality)` [L90-L178] — *Build an FFmpeg command for stitched rough-cut WAV or MP3 export.*
+  - `export_assembly_rough_cut_audio(project, output_path, *, base_dir, ffmpeg_exe, audio_format, normalize_loudness, target_lufs, embed_chapters, include_narration_silence, mp3_quality, timeout, cancel_check)` [L181-L301] — *Render a stitched rough-cut WAV or MP3 file from all playable clips.*
+  - `_rpp_escape(text)` [L307-L308]
+  - `_reaper_source_type(src_path)` [L311-L326] — *Map audio/video file extension to Cockos REAPER `<SOURCE ...>` block type.*
+  - `_speaker_track_name(clip)` [L329-L334] — *Return the DAW/NLE track name for a clip: Nat Sound, speaker name, or track role.*
+  - `export_assembly_reaper_rpp(project, output_path, *, base_dir, embed_clip_ids, include_notes, color_items, include_markers, marker_style, track_layout)` [L337-L499] — *Export a non-destructive REAPER `.rpp` using the shared `export.rpp_writer` emitter.*
+  - `export_assembly_edl(project, output_path, *, base_dir)` [L505-L546] — *Export a CMX 3600 `.edl` referencing full original source media.*
+  - `export_assembly_fcpxml(project, output_path, *, base_dir)` [L552-L629] — *Export a non-destructive multi-track FCPXML 1.9 timeline grouped by Track Role.*
+  - `format_broadcast_script_lines(project, base_dir)` [L635-L658] — *Build clean broadcast script lines for printable DOCX/PDF/TXT export.*
+  - `export_assembly_script_docx(project, output_path, *, base_dir)` [L661-L780] — *Export a formatted printable broadcast script `.docx` with emphasis formatting and native Word comments.*
+  - `export_assembly_script_pdf(project, output_path, *, base_dir)` [L783-L854] — *Export a formatted printable broadcast script `.pdf` preserving emphasis formatting and producer notes.*
 
 ### `assembly/model.py` (752 lines)
 *assembly/model.py — Headless Story Builder / Assembly Project Data Model.*
@@ -923,14 +924,14 @@
   - `apply_speaker_relabel(clips, target_clip_id, new_speaker, scope)` [L177-L219] — *Pure headless helper: return `(updated_clips, changed_count)` for scope in {'single','source','all'}.*
   - `prompt_relabel_story_speaker(parent, clips, target_clip_id, current_speaker, *, preset_new_speaker, voice_profile_names)` [L222-L287] — *Interactive picker + source-aware scope prompt returning `(new_clips, undo_description)` or None.*
 
-### `assembly/standard_flatten.py` (329 lines)
+### `assembly/standard_flatten.py` (331 lines)
 *assembly/standard_flatten.py — Headless Story Builder → Standard Project Flattener.*
 - **Public Exports (`__all__`)**: build_standard_project_from_assembly, flatten_assembly_to_standard_project
 - **Functions**:
   - `_apply_formatting_spans_to_words(text, words, formatting)` [L24-L66] — *Map Story Builder character-offset formatting spans onto Standard View word dicts.*
   - `_extract_clip_comment_text(clip)` [L69-L82] — *Combine producer comments and notes attached to an AssemblyClip into a clean string.*
   - `build_standard_project_from_assembly(project, rendered_audio_path, output_project_path, *, base_dir, include_narration_silence)` [L85-L262] — *Build a valid Standard `.rtvs` project dict aligned to `rendered_audio_path`.*
-  - `flatten_assembly_to_standard_project(project, output_project_path, *, audio_format, base_dir, ffmpeg_exe, normalize_loudness, target_lufs, embed_chapters, include_narration_silence, timeout, cancel_check)` [L265-L323] — *Render stitched master audio and write a matching Standard `.rtvs` project atomically.*
+  - `flatten_assembly_to_standard_project(project, output_project_path, *, audio_format, base_dir, ffmpeg_exe, normalize_loudness, target_lufs, embed_chapters, include_narration_silence, mp3_quality, timeout, cancel_check)` [L265-L325] — *Render stitched master audio and write a matching Standard `.rtvs` project atomically.*
 
 ### `assembly/streaming_player.py` (964 lines)
 *assembly/streaming_player.py — On-Demand Streaming PCM Playback Engine for Story Builder.*
@@ -1489,7 +1490,7 @@
   *Validates Milestone 4.1 headless model, clipboard, and .rtvs serialization.*
   - `_test_story_builder_model_dual_format_clipboard_and_rtvs_serialization(self, item)` [L56-L1536]
 
-### `diagnostics/audit_coverage_tests.py` (2788 lines)
+### `diagnostics/audit_coverage_tests.py` (2972 lines)
 *Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.*
 - **class `_InMemorySettingsStore`** (lines 12–38):
   *Minimal QSettings-compatible in-memory store for headless Preferences reset verification.*
@@ -1498,12 +1499,12 @@
   - `setValue(self, key, val)` [L31-L32]
   - `contains(self, key)` [L34-L35]
   - `remove(self, key)` [L37-L38]
-- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–2783):
+- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–2972):
   *Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.*
   - `_test_preferences_reset_and_static_wiring_contracts(self, item)` [L44-L116] — *Verify Tier 1 QSettings/worker static audits and PreferencesResetMixin scoped category resets.*
   - `_test_ai_benchmark_engine_and_hardware_estimation_models(self, item)` [L118-L164] — *Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models.*
   - `_test_worker_constructors_and_dialog_launcher_contracts(self, item)` [L166-L247] — *Verify previously-untested QThread worker constructors and dialog launcher module imports cleanly.*
-  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L2783] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
+  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L2972] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
 
 ### `diagnostics/batch_export_tests.py` (559 lines)
 *Batch processing, drag-and-drop ingestion, PDF, and DAW export structure tests.*
@@ -1689,13 +1690,13 @@
 *Export package for Radio & TV Story Segmenter.*
 - **Public Exports (`__all__`)**: UnifiedExportDialog, TranscriptPdfWriter, format_srt_timestamp, format_vtt_timestamp, format_cue_timestamp, format_youtube_timestamp, format_edl_timestamp, generate_srt_content, generate_vtt_content, generate_cue_content, generate_youtube_chapters, build_timeline_clips, generate_reaper_project, generate_samplitude_edl, generate_fcp7_xml, generate_audition_xml, generate_fcpxml, generate_aaf_interchange, generate_hindenburg_session, generate_audacity_labels, generate_cue_sheet, generate_daw_marker_csv, create_story_docx
 
-### `export/audio.py` (318 lines)
+### `export/audio.py` (337 lines)
 *Radio & TV Story Segmenter — Broadcast Audio Rendering & Stem Processing.*
 - **Functions**:
-  - `build_audio_fade_filter(duration, fade_in, fade_out, fade_curve)` [L19-L45] — *Build FFmpeg audio filter strings for fade in and fade out.*
-  - `_run_ffmpeg_export(command, timeout_sec, cancel_check, output_file)` [L48-L168] — *Run an FFmpeg command non-blockingly with cancellation checks and event processing.*
-  - `export_audio_track(source_media, output_file, start, end, fade_in, fade_out, fade_curve, fades_enabled, is_video, timeout_sec, cancel_check, **kwargs)` [L171-L280] — *Render a segmented audio or video track with optional audio fades.*
-  - `extract_audio_clip(source_media, start, end, output_file, timeout_sec, cancel_check)` [L283-L318] — *Extract an audio clip without filtering (fast helper).*
+  - `build_audio_fade_filter(duration, fade_in, fade_out, fade_curve)` [L28-L54] — *Build FFmpeg audio filter strings for fade in and fade out.*
+  - `_run_ffmpeg_export(command, timeout_sec, cancel_check, output_file)` [L57-L177] — *Run an FFmpeg command non-blockingly with cancellation checks and event processing.*
+  - `export_audio_track(source_media, output_file, start, end, fade_in, fade_out, fade_curve, fades_enabled, is_video, timeout_sec, cancel_check, **kwargs)` [L180-L297] — *Render a segmented audio or video track with optional audio fades.*
+  - `extract_audio_clip(source_media, start, end, output_file, timeout_sec, cancel_check, mp3_quality, settings_store)` [L300-L337] — *Extract an audio clip without filtering (fast helper).*
 
 ### `export/daw.py` (37 lines)
 *DAW and NLE timeline interchange formatters for Radio & TV Story Segmenter.*
@@ -1750,6 +1751,15 @@
   - `inject_native_comments_to_docx(docx_bytes, comments_map, author, initials)` [L131-L377] — *Injects native OpenXML comment structures into a .docx ZIP archive.*
   - `create_story_docx(title, blocks, output_path, media_name, start_time, end_time, include_speakers, include_timestamps, include_milliseconds, include_comments, include_highlights, lang_code, source_segments, color_speakers)` [L380-L546] — *Creates a formatted Word (.docx) document with native OpenXML comments from story blocks and metadata.*
   - `filter_story_source_segments(all_source_segs, segments, blocks, start_time, end_time)` [L549-L583] — *Return an index-preserving masked copy of `all_source_segs` containing only segments belonging to the story.*
+
+### `export/mp3_quality.py` (123 lines)
+*Headless MP3 export quality presets and FFmpeg codec argument builder.*
+- **Public Exports (`__all__`)**: DEFAULT_MP3_EXPORT_QUALITY, MP3_EXPORT_QUALITY_KEY, MP3_QUALITY_PRESETS, build_mp3_ffmpeg_codec_args, get_mp3_quality_spec, get_saved_mp3_export_quality, normalize_mp3_quality_preset
+- **Functions**:
+  - `normalize_mp3_quality_preset(preset_id)` [L59-L68] — *Normalize a preset identifier or bitrate string to a valid canonical preset ID.*
+  - `get_mp3_quality_spec(preset_id)` [L71-L74] — *Return the normalized preset metadata dict (id, label, bitrate, channels).*
+  - `get_saved_mp3_export_quality(settings_store)` [L77-L93] — *Read the saved global MP3 export quality preset from QSettings (default: 128k).*
+  - `build_mp3_ffmpeg_codec_args(preset_id, *, settings_store, include_channels)` [L96-L112] — *Build FFmpeg libmp3lame CBR codec arguments for the requested or saved MP3 preset.*
 
 ### `export/pdf.py` (477 lines)
 *PDF export formatter for Radio & TV Story Segmenter.*
@@ -2507,7 +2517,7 @@
   - `sync_castos_to_post(tab_widget, post)` [L549-L612] — *Extract Castos UI state and write into post dictionary.*
   - `load_castos_from_post(tab_widget, post)` [L615-L691] — *Set Castos UI controls from post dictionary.*
 
-### `plugins/wordpress/client.py` (2388 lines)
+### `plugins/wordpress/client.py` (2394 lines)
 *WordPress Plugin — Client, Credential Storage, and Upload Engine.*
 - **class `WordPressClient`** (lines 365–1085):
   *Client for WordPress REST API using Application Passwords.*
@@ -2561,7 +2571,7 @@
   - `get_wp_client()` [L1357-L1365] — *Instantiate WordPressClient from stored settings if configured.*
   - `_group_segments_into_paragraphs(segments, min_words)` [L1613-L1675] — *Group consecutive segments with same speaker into natural paragraph blocks.*
   - `_build_audio_fade_filter(duration, fade_in, fade_out, fade_curve)` [L1678-L1706] — *Construct FFmpeg afade audio filter chain for story clips.*
-  - `execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement, save_local_mp3_dir)` [L1709-L2388] — *Extract media clip, upload to WordPress media library, and create or update a post.*
+  - `execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement, save_local_mp3_dir, mp3_quality)` [L1709-L2394] — *Extract media clip, upload to WordPress media library, and create or update a post.*
 
 ### `plugins/wordpress/episode_lookup.py` (498 lines)
 *Headless WordPress episode lookup, REST parsing, slug/date helpers, and MP3 download.*
@@ -2700,11 +2710,11 @@
 - **Functions**:
   - `generate_wp_excerpt(transcript_words, start_t, end_t)` [L15-L20] — *Legacy wrapper preserving the historical `(transcript_words, start_t, end_t)` signature.*
 
-### `plugins/wordpress/wp_completion_dialog.py` (175 lines)
+### `plugins/wordpress/wp_completion_dialog.py` (165 lines)
 *Completion and error summary dialogs for WordPress exports.*
 - **Functions**:
   - `open_exports_folder(folder_path)` [L12-L22] — *Open the local Exports directory in the system file manager.*
-  - `show_wordpress_export_summary(parent_widget, main_window, tab_widget, site_url, created_posts, failed_posts, total_posts, saved_local_mp3_paths, local_mp3_dir, cached_entry)` [L25-L175] — *Display WordPress export completion, partial-error, or failure dialogs.*
+  - `show_wordpress_export_summary(parent_widget, main_window, tab_widget, site_url, created_posts, failed_posts, total_posts, saved_local_mp3_paths, local_mp3_dir, cached_entry)` [L25-L165] — *Display WordPress export completion, partial-error, or failure dialogs.*
 
 ### `plugins/wordpress/wp_metadata_ui.py` (43 lines)
 *UI helper for populating WordPress author, category, and podcast feed lists.*
@@ -2743,9 +2753,9 @@
   - `reject(self)` [L626-L628]
   - `closeEvent(self, event)` [L630-L632]
 
-### `plugins/wordpress/wp_tab_widget.py` (1133 lines)
+### `plugins/wordpress/wp_tab_widget.py` (1185 lines)
 *WordPress export tab configuration widget and preview controller.*
-- **class `WordPressExportTabWidget(QWidget)`** (lines 43–1132):
+- **class `WordPressExportTabWidget(QWidget)`** (lines 43–1184):
   *Configuration and preview panel for WordPress Draft Posts.*
   - `__init__(self, parent, main_window, metadata_editor_mode)` [L55-L76]
   - `_setup_ui(self)` [L78-L79]
@@ -2784,36 +2794,38 @@
   - `_on_wp_post_selection_changed(self, row)` [L542-L545]
   - `_seek_main_timeline_to_post(self, post_index)` [L547-L590] — *Move the main timeline playhead to the selected story's start time without starting playback.*
   - `_on_wp_post_double_clicked(self, item)` [L592-L597]
-  - `_get_editor_checked_authors(self)` [L599-L607]
-  - `_set_editor_checked_authors(self, author_ids, author_term_ids)` [L609-L616]
-  - `_get_editor_checked_categories(self)` [L618-L626]
-  - `_set_editor_checked_categories(self, cat_ids)` [L628-L636]
-  - `_get_wp_post_bounds(self, post_index)` [L638-L647]
-  - `_sync_wp_slider_to_pos(self, pos)` [L649-L659]
-  - `_on_wp_slider_value_changed(self, val)` [L661-L670]
-  - `_on_wp_scrub_timer_timeout(self)` [L672-L690]
-  - `_on_wp_frame_captured_async(self, gen, idx, pos, out_path, ok)` [L692-L706]
-  - `_on_wp_step(self, delta_secs)` [L708-L716]
-  - `_on_wp_sync_playhead(self)` [L718-L725]
-  - `_load_post_editor_state(self, index)` [L727-L761]
-  - `_on_wp_thumb_mode_changed(self)` [L763-L764]
-  - `_on_wp_thumb_meta_changed(self)` [L766-L773]
-  - `_capture_wp_frame(self, pos, user_initiated)` [L775-L832]
-  - `_on_wp_browse_thumb(self)` [L834-L856]
-  - `_cleanup_temp_files(self)` [L858-L867] — *Purge temporary frame grabs and preview images.*
-  - `_detach_running_worker(self, worker)` [L869-L886] — *Keep a still-running QThread alive after widget teardown until OS exit.*
-  - `_stop_bg_worker(self, attr, wait_ms)` [L888-L910]
-  - `cleanup(self)` [L912-L946] — *Stop timers, background thumbnail/metadata workers, and clean up temp files.*
-  - `closeEvent(self, event)` [L948-L950]
-  - `select_full_episode(self)` [L952-L961]
-  - `select_story_index(self, story_idx)` [L963-L972]
-  - `rebuild_post_items(self, scope)` [L974-L1046]
-  - `_apply_wp_metadata_lists(self, categories, authors, podcast_feeds)` [L1048-L1050]
-  - `_start_wp_metadata_fetch(self, client, test_conn, feeds_only, notify)` [L1052-L1091]
-  - `_populate_wp_export_metadata(self, force_refresh)` [L1093-L1113]
-  - `_prompt_wp_credentials(self, title, message)` [L1115-L1118]
-  - `_refresh_castos_feeds(self)` [L1120-L1125]
-  - `_refresh_wp_metadata(self)` [L1127-L1132]
+  - `_seek_main_timeline_to_post(self, post_index)` [L599-L642] — *Move the main timeline playhead to the selected story's start time without starting playback.*
+  - `_on_wp_post_double_clicked(self, item)` [L644-L649]
+  - `_get_editor_checked_authors(self)` [L651-L659]
+  - `_set_editor_checked_authors(self, author_ids, author_term_ids)` [L661-L668]
+  - `_get_editor_checked_categories(self)` [L670-L678]
+  - `_set_editor_checked_categories(self, cat_ids)` [L680-L688]
+  - `_get_wp_post_bounds(self, post_index)` [L690-L699]
+  - `_sync_wp_slider_to_pos(self, pos)` [L701-L711]
+  - `_on_wp_slider_value_changed(self, val)` [L713-L722]
+  - `_on_wp_scrub_timer_timeout(self)` [L724-L742]
+  - `_on_wp_frame_captured_async(self, gen, idx, pos, out_path, ok)` [L744-L758]
+  - `_on_wp_step(self, delta_secs)` [L760-L768]
+  - `_on_wp_sync_playhead(self)` [L770-L777]
+  - `_load_post_editor_state(self, index)` [L779-L813]
+  - `_on_wp_thumb_mode_changed(self)` [L815-L816]
+  - `_on_wp_thumb_meta_changed(self)` [L818-L825]
+  - `_capture_wp_frame(self, pos, user_initiated)` [L827-L884]
+  - `_on_wp_browse_thumb(self)` [L886-L908]
+  - `_cleanup_temp_files(self)` [L910-L919] — *Purge temporary frame grabs and preview images.*
+  - `_detach_running_worker(self, worker)` [L921-L938] — *Keep a still-running QThread alive after widget teardown until OS exit.*
+  - `_stop_bg_worker(self, attr, wait_ms)` [L940-L962]
+  - `cleanup(self)` [L964-L998] — *Stop timers, background thumbnail/metadata workers, and clean up temp files.*
+  - `closeEvent(self, event)` [L1000-L1002]
+  - `select_full_episode(self)` [L1004-L1013]
+  - `select_story_index(self, story_idx)` [L1015-L1024]
+  - `rebuild_post_items(self, scope)` [L1026-L1098]
+  - `_apply_wp_metadata_lists(self, categories, authors, podcast_feeds)` [L1100-L1102]
+  - `_start_wp_metadata_fetch(self, client, test_conn, feeds_only, notify)` [L1104-L1143]
+  - `_populate_wp_export_metadata(self, force_refresh)` [L1145-L1165]
+  - `_prompt_wp_credentials(self, title, message)` [L1167-L1170]
+  - `_refresh_castos_feeds(self)` [L1172-L1177]
+  - `_refresh_wp_metadata(self)` [L1179-L1184]
 
 ### `plugins/wordpress/wp_thumb_ui.py` (414 lines)
 *UI presentation controller for WordPress Featured Image controls and preview.*
@@ -2857,15 +2869,15 @@
   - `ensure_youtube_thumbnail_cached(video_id, thumbnail_url, timeout, cache_dir, fetcher)` [L315-L346] — *Download (if needed) and atomically cache a YouTube video's default thumbnail.*
   - `materialize_post_featured_image(post, main_window, post_index, temp_files_out, allow_network, cache_dir, fetcher, frame_capturer)` [L349-L431] — *Ensure a post's configured featured image exists on disk and return its path.*
 
-### `plugins/wordpress/wp_ui_builder.py` (1057 lines)
+### `plugins/wordpress/wp_ui_builder.py` (1058 lines)
 *UI layout construction and widget setup for WordPressExportTabWidget.*
 - **Functions**:
-  - `setup_wp_tab_ui(self)` [L39-L946] — *Construct all controls, forms, sliders, list widgets, and tabbed panels for the WordPress export tab.*
-  - `_format_excluded_role_label(tab_widget, role_value)` [L949-L964] — *Return a clean human-readable name for a sidebar role value (-1 or story index).*
-  - `show_wp_excluded_placeholder(tab_widget, role_value)` [L967-L992] — *Hide per-post metadata controls and explain that the focused item is unchecked for export.*
-  - `hide_wp_excluded_placeholder(tab_widget)` [L995-L1000] — *Restore the active WordPress post metadata editor controls.*
-  - `include_excluded_item_in_export(tab_widget)` [L1003-L1022] — *Check the currently focused excluded item in ExportStorySelectorSidebar and open its editor.*
-  - `sync_wp_excluded_state_for_sidebar(tab_widget, ext_sidebar, fallback_row)` [L1025-L1057] — *Return the wp_post_items row to display, or None if the Not Included placeholder was shown.*
+  - `setup_wp_tab_ui(self)` [L39-L947] — *Construct all controls, forms, sliders, list widgets, and tabbed panels for the WordPress export tab.*
+  - `_format_excluded_role_label(tab_widget, role_value)` [L950-L965] — *Return a clean human-readable name for a sidebar role value (-1 or story index).*
+  - `show_wp_excluded_placeholder(tab_widget, role_value)` [L968-L993] — *Hide per-post metadata controls and explain that the focused item is unchecked for export.*
+  - `hide_wp_excluded_placeholder(tab_widget)` [L996-L1001] — *Restore the active WordPress post metadata editor controls.*
+  - `include_excluded_item_in_export(tab_widget)` [L1004-L1023] — *Check the currently focused excluded item in ExportStorySelectorSidebar and open its editor.*
+  - `sync_wp_excluded_state_for_sidebar(tab_widget, ext_sidebar, fallback_row)` [L1026-L1058] — *Return the wp_post_items row to display, or None if the Not Included placeholder was shown.*
 
 ### `plugins/wordpress/wp_workers.py` (362 lines)
 *Background QThread worker for publishing individual WordPress stories.*
@@ -3084,13 +3096,13 @@
   - `__init__(self, bin_path, parent)` [L251-L253]
   - `run(self)` [L255-L261]
 
-### `preferences_dialog.py` (1093 lines)
+### `preferences_dialog.py` (1100 lines)
 *Radio & TV Story Segmenter — Preferences Modal Dialog.*
-- **class `PreferencesDialogMixin(PreferencesResetMixin)`** (lines 34–1093):
+- **class `PreferencesDialogMixin(PreferencesResetMixin)`** (lines 34–1100):
   *Provides the main open_preferences_dialog method and settings persistence.*
-  - `open_preferences_dialog(self, initial_category, modal)` [L37-L1093] — *Open the multi-category Preferences dialog as a non-modal floating inspector.*
+  - `open_preferences_dialog(self, initial_category, modal)` [L37-L1100] — *Open the multi-category Preferences dialog as a non-modal floating inspector.*
 
-### `preferences_reset.py` (813 lines)
+### `preferences_reset.py` (818 lines)
 *Radio & TV Story Segmenter — Preferences Reset & Factory Defaults Engine.*
 - **class `RestoreSelectedSettingsDialog(QDialog)`** (lines 21–166):
   *Presents users with a list of customizable settings that can be restored to defaults.*
@@ -3098,12 +3110,12 @@
   - `_select_all(self)` [L129-L131]
   - `_deselect_all(self)` [L133-L135]
   - `_handle_reset(self)` [L137-L166]
-- **class `PreferencesResetMixin`** (lines 169–813):
+- **class `PreferencesResetMixin`** (lines 169–818):
   *Provides methods for resetting settings to defaults across all app categories.*
-  - `apply_settings_reset(self, selected_ids, live_widgets)` [L172-L802] — *Apply factory default settings to the requested categories and update live widgets if present.*
-  - `open_restore_system_defaults_dialog(self)` [L804-L813] — *Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center.*
+  - `apply_settings_reset(self, selected_ids, live_widgets)` [L172-L807] — *Apply factory default settings to the requested categories and update live widgets if present.*
+  - `open_restore_system_defaults_dialog(self)` [L809-L818] — *Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center.*
 
-### `preferences_reset_dialog.py` (644 lines)
+### `preferences_reset_dialog.py` (649 lines)
 *Radio & TV Segmenter — Preferences reset and factory default restore engine.*
 - **class `RestoreSelectedSettingsDialog(QDialog)`** (lines 20–163):
   *Presents users with a list of customizable settings that can be restored to defaults.*
@@ -3111,10 +3123,10 @@
   - `_select_all(self)` [L126-L128]
   - `_deselect_all(self)` [L130-L132]
   - `_handle_reset(self)` [L134-L163]
-- **class `PreferencesResetMixin`** (lines 166–643):
+- **class `PreferencesResetMixin`** (lines 166–648):
   *Mixin providing settings reset and restore dialog actions.*
-  - `apply_settings_reset(self, selected_ids, live_widgets)` [L169-L632] — *Apply factory default settings to the requested categories and update live widgets if present.*
-  - `open_restore_system_defaults_dialog(self)` [L634-L643] — *Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center.*
+  - `apply_settings_reset(self, selected_ids, live_widgets)` [L169-L637] — *Apply factory default settings to the requested categories and update live widgets if present.*
+  - `open_restore_system_defaults_dialog(self)` [L639-L648] — *Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center.*
 
 ### `preferences_tab_daw.py` (339 lines)
 *preferences_tab_daw.py — External Audio & Video Editors Preferences Tab.*
@@ -3127,15 +3139,15 @@
   - `_shortcut_suffix(win, action_id)` [L28-L37] — *Return ' (Key)' for the user's currently assigned shortcut, or '' if unbound.*
   - `build_story_builder_tab(win, dialog, live_widgets, add_custom_defaults_btn)` [L40-L450] — *Construct the Story Builder preferences tab.*
 
-### `preferences_tabs_core.py` (671 lines)
+### `preferences_tabs_core.py` (691 lines)
 *Radio & TV Story Segmenter — Preferences Modal Core Tab Builders.*
 - **Functions**:
   - `build_general_tab(win, dialog, live_widgets, add_custom_defaults_btn)` [L26-L193]
   - `build_shortcuts_tab(win, dialog, live_widgets)` [L196-L204]
-  - `build_audio_hardware_tab(win, dialog, live_widgets, add_custom_defaults_btn)` [L207-L350]
-  - `build_updates_tab(win, dialog, live_widgets, add_custom_defaults_btn)` [L353-L392]
-  - `build_ai_models_tab(win, dialog, live_widgets, add_custom_defaults_btn)` [L395-L521]
-  - `build_gpu_tab(win, dialog, live_widgets, add_custom_defaults_btn)` [L524-L671]
+  - `build_audio_hardware_tab(win, dialog, live_widgets, add_custom_defaults_btn)` [L207-L370]
+  - `build_updates_tab(win, dialog, live_widgets, add_custom_defaults_btn)` [L373-L412]
+  - `build_ai_models_tab(win, dialog, live_widgets, add_custom_defaults_btn)` [L415-L541]
+  - `build_gpu_tab(win, dialog, live_widgets, add_custom_defaults_btn)` [L544-L691]
 
 ### `preferences_tabs_media.py` (742 lines)
 *Radio & TV Story Segmenter — Preferences Modal Media & Workflow Tab Builders.*
@@ -4856,7 +4868,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (969 lines)
-*Radio & TV Segmenter v3.13.0 — transcript story responsibilities.*
+*Radio & TV Segmenter v3.13.1 — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–968):
   - `render_transcript(self)` [L64-L497]
@@ -4981,13 +4993,13 @@
   - `toggle_word_count(self, checked)` [L559-L569] — *Toggle live status-bar word count visibility and persist the setting.*
   - `open_word_count_dialog(self)` [L571-L586] — *Open the Word Count & Timing breakdown dialog for the active mode.*
 
-### `ui_i18n.py` (624 lines)
+### `ui_i18n.py` (640 lines)
 *Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.*
 - **Functions**:
-  - `normalize_ui_language(lang)` [L468-L471] — *Normalize any UI language code to 'en' or 'es'.*
-  - `get_ui_language(obj)` [L474-L491] — *Resolve active UI language ('en' or 'es') from widget ancestry or QSettings.*
-  - `tr_ui(text, lang)` [L494-L506] — *Translate a known UI string into the target UI language ('en' or 'es').*
-  - `localize_widget_tree(root, lang)` [L509-L624] — *Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es').*
+  - `normalize_ui_language(lang)` [L484-L487] — *Normalize any UI language code to 'en' or 'es'.*
+  - `get_ui_language(obj)` [L490-L507] — *Resolve active UI language ('en' or 'es') from widget ancestry or QSettings.*
+  - `tr_ui(text, lang)` [L510-L522] — *Translate a known UI string into the target UI language ('en' or 'es').*
+  - `localize_widget_tree(root, lang)` [L525-L640] — *Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es').*
 
 ### `ui_layout.py` (1322 lines)
 *Radio & TV Segmenter — UI Layout & Menu Construction Mixin.*

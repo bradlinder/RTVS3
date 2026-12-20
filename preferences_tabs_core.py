@@ -345,6 +345,26 @@ def build_audio_hardware_tab(win, dialog, live_widgets, add_custom_defaults_btn)
     norm_layout.addLayout(norm_form)
     audio_layout.addWidget(norm_group)
 
+    # --- Export Audio Quality Group ---
+    from export.mp3_quality import MP3_QUALITY_PRESETS, get_saved_mp3_export_quality
+
+    export_qual_group = QGroupBox("Export Audio Quality")
+    export_qual_form = QFormLayout(export_qual_group)
+    mp3_quality_combo = QComboBox(export_qual_group)
+    for preset_id, label, _br, _ch in MP3_QUALITY_PRESETS:
+        mp3_quality_combo.addItem(label, preset_id)
+    saved_mp3_q = get_saved_mp3_export_quality(win.settings_store)
+    mp3_q_idx = mp3_quality_combo.findData(saved_mp3_q)
+    mp3_quality_combo.setCurrentIndex(mp3_q_idx if mp3_q_idx >= 0 else 2)
+    mp3_quality_combo.setToolTip(
+        "Default CBR bitrate and channel preset used when exporting MP3 files "
+        "(Local Files, WordPress, and Story Builder). Unmodified Full Episode MP3 "
+        "uploads to WordPress skip re-encoding."
+    )
+    export_qual_form.addRow("Default MP3 Export Quality:", mp3_quality_combo)
+    live_widgets["mp3_quality_combo"] = mp3_quality_combo
+    audio_layout.addWidget(export_qual_group)
+
     add_custom_defaults_btn(audio_layout, "Audio Settings", ["audio_hardware", "audio_normalization"])
     audio_layout.addStretch()
     return page_audio

@@ -273,6 +273,7 @@ def flatten_assembly_to_standard_project(
     target_lufs: float = -16.0,
     embed_chapters: bool = False,
     include_narration_silence: bool = True,
+    mp3_quality: Optional[str] = None,
     timeout: float = 1800.0,
     cancel_check: Optional[Any] = None,
 ) -> Tuple[Path, Path, Dict[str, Any]]:
@@ -294,6 +295,7 @@ def flatten_assembly_to_standard_project(
         target_lufs=target_lufs,
         embed_chapters=(embed_chapters and fmt == "mp3"),
         include_narration_silence=include_narration_silence,
+        mp3_quality=mp3_quality if fmt == "mp3" else None,
         timeout=timeout,
         cancel_check=cancel_check,
     )

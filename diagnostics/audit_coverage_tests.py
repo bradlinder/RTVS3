@@ -2898,7 +2898,75 @@ class DiagnosticAuditCoverageTestsMixin:
                 "es",
             ).startswith("Buscar en la transcripción")
 
+            # v3.13.1: Configurable MP3 Export Bitrate & Presets (Preferences, Local Files, WordPress, Story Builder)
+            from export.mp3_quality import (
+                DEFAULT_MP3_EXPORT_QUALITY as _DEF_MP3_Q,
+                MP3_EXPORT_QUALITY_KEY as _MP3_Q_KEY,
+                MP3_QUALITY_PRESETS as _MP3_PRESETS,
+                build_mp3_ffmpeg_codec_args as _build_mp3_args,
+                get_saved_mp3_export_quality as _get_mp3_q,
+                normalize_mp3_quality_preset as _norm_mp3_q,
+            )
+            assert _DEF_MP3_Q == "128k"
+            assert len(_MP3_PRESETS) == 5
+            assert _norm_mp3_q(None) == "128k"
+            assert _norm_mp3_q("96") == "96k_mono"
+            assert _norm_mp3_q("64kbps") == "64k_mono"
+            assert _norm_mp3_q("192kbps") == "192k"
+            assert _norm_mp3_q("256") == "256k"
+            assert _norm_mp3_q("invalid_preset") == "128k"
 
+            class _MemStore3131:
+                def __init__(self, initial=None):
+                    self._d = dict(initial or {})
+                def value(self, k, default=None):
+                    return self._d.get(k, default)
+                def setValue(self, k, v):
+                    self._d[k] = v
+                def sync(self):
+                    pass
 
+            _store3131 = _MemStore3131()
+            assert _get_mp3_q(_store3131) == "128k"
+            assert _build_mp3_args(settings_store=_store3131) == ["-c:a", "libmp3lame", "-b:a", "128k"]
+            _store3131.setValue(_MP3_Q_KEY, "96k_mono")
+            assert _get_mp3_q(_store3131) == "96k_mono"
+            assert _build_mp3_args(settings_store=_store3131) == ["-c:a", "libmp3lame", "-b:a", "96k", "-ac", "1"]
+            assert _build_mp3_args("256k", settings_store=_store3131) == ["-c:a", "libmp3lame", "-b:a", "256k"]
+            assert _build_mp3_args("64k_mono", include_channels=False) == ["-c:a", "libmp3lame", "-b:a", "64k"]
 
+            # Story Builder rough-cut FFmpeg command: default 128k CBR (no 192k), Mono sets -ac 1 without duplicates
+            from assembly.exporter import build_rough_cut_ffmpeg_command as _build_rc3131
+            from assembly.model import AssemblyClip as _AClip3131, AssemblyProject as _AProj3131
+            _rc_proj3131 = _AProj3131(
+                title="News Brief",
+                clips=[_AClip3131(id="c1", clip_type="audio", source_audio=str(_aud_a109), source_audio_abs=str(_aud_a109), start=0.0, end=2.0, text="Hello")],
+            )
+            _rc_cmd_def = _build_rc3131(_rc_proj3131, _td109_p / "out_128.mp3", audio_format="mp3", mp3_quality="128k")
+            assert "-c:a" in _rc_cmd_def and "libmp3lame" in _rc_cmd_def and "-b:a" in _rc_cmd_def
+            assert _rc_cmd_def[_rc_cmd_def.index("-b:a") + 1] == "128k"
+            assert "192k" not in _rc_cmd_def
+            _rc_cmd_mono = _build_rc3131(_rc_proj3131, _td109_p / "out_96m.mp3", audio_format="mp3", mp3_quality="96k_mono")
+            assert _rc_cmd_mono[_rc_cmd_mono.index("-b:a") + 1] == "96k"
+            assert _rc_cmd_mono.count("-ac") == 1 and _rc_cmd_mono[_rc_cmd_mono.index("-ac") + 1] == "1"
 
+            # Local Files & WordPress source contracts: CBR helper replaces -q:a 2 VBR and hardcoded 192k while preserving pass-through
+            _exp_aud_src = (root_dir / "export" / "audio.py").read_text(encoding="utf-8")
+            assert "-q:a" not in _exp_aud_src and "build_mp3_ffmpeg_codec_args" in _exp_aud_src
+            _wp_cli_src = (root_dir / "plugins" / "wordpress" / "client.py").read_text(encoding="utf-8")
+            assert "build_mp3_ffmpeg_codec_args" in _wp_cli_src
+            assert '"-b:a", "192k"' not in _wp_cli_src
+            assert "needs_clip or needs_mp3 or has_fades" in _wp_cli_src
+            _sb_dlg_src = (root_dir / "assembly" / "export_dialog.py").read_text(encoding="utf-8")
+            assert "mp3_quality_combo" in _sb_dlg_src and "get_saved_mp3_export_quality" in _sb_dlg_src
+
+            # Preferences reset restores mp3_export_quality to 128k
+            from preferences_reset import PreferencesResetMixin as _PrefReset3131
+            _reset_win3131 = type("_ResetWin3131", (), {"settings_store": _store3131, "log_activity": lambda _s, _m: None})()
+            _PrefReset3131.apply_settings_reset(_reset_win3131, ["audio_hardware"])
+            assert _store3131.value(_MP3_Q_KEY) == "128k"
+
+            # Spanish translations for Export Audio Quality & MP3 Quality
+            assert _i18n100.tr_ui("Export Audio Quality", "es") == "Calidad de audio de exportación"
+            assert _i18n100.tr_ui("MP3 Quality:", "es") == "Calidad MP3:"
+            assert _i18n100.tr_ui("128 kbps CBR (Recommended)", "es") == "128 kbps CBR (Recomendado)"

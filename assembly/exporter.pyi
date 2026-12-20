@@ -18,10 +18,10 @@ def _format_runtime_hms(seconds: float) -> str:
 def _build_timeline_entries(project: AssemblyProject, base_dir: Optional[Path]=...) -> List[Dict[str, Any]]:
     ...
 
-def build_rough_cut_ffmpeg_command(project: AssemblyProject, output_path: Path, *, base_dir: Optional[Path]=..., ffmpeg_exe: str=..., audio_format: str=..., normalize_loudness: bool=..., target_lufs: float=..., filter_script_path: Optional[Path]=..., include_narration_silence: bool=...) -> List[str]:
+def build_rough_cut_ffmpeg_command(project: AssemblyProject, output_path: Path, *, base_dir: Optional[Path]=..., ffmpeg_exe: str=..., audio_format: str=..., normalize_loudness: bool=..., target_lufs: float=..., filter_script_path: Optional[Path]=..., include_narration_silence: bool=..., mp3_quality: Optional[str]=...) -> List[str]:
     ...
 
-def export_assembly_rough_cut_audio(project: AssemblyProject, output_path: str | Path, *, base_dir: Optional[Path]=..., ffmpeg_exe: str=..., audio_format: str=..., normalize_loudness: bool=..., target_lufs: float=..., embed_chapters: bool=..., include_narration_silence: bool=..., timeout: float=..., cancel_check: Optional[Any]=...) -> Path:
+def export_assembly_rough_cut_audio(project: AssemblyProject, output_path: str | Path, *, base_dir: Optional[Path]=..., ffmpeg_exe: str=..., audio_format: str=..., normalize_loudness: bool=..., target_lufs: float=..., embed_chapters: bool=..., include_narration_silence: bool=..., mp3_quality: Optional[str]=..., timeout: float=..., cancel_check: Optional[Any]=...) -> Path:
     ...
 
 def _rpp_escape(text: str) -> str:

@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-18 11:19:51",
-  "total_files": 261,
+  "generated_at": "2026-12-20 11:48:41",
+  "total_files": 262,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 836,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.0",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.1",
       "exports": null,
       "classes": [
         {
@@ -300,7 +300,7 @@
     },
     "assembly/background_worker.py": {
       "path": "assembly/background_worker.py",
-      "lines": 317,
+      "lines": 321,
       "summary": "assembly/background_worker.py \u2014 Background QThread Workers for Story Builder.",
       "exports": null,
       "classes": [
@@ -310,21 +310,21 @@
             "QThread"
           ],
           "start_line": 31,
-          "end_line": 115,
+          "end_line": 119,
           "doc": "Background worker for all Story Builder export formats (audio, DAW/NLE, scripts).",
           "methods": [
             {
               "name": "__init__",
-              "sig": "__init__(self, project, out_path, ext, *, base_dir, ffmpeg_exe, normalize_loudness, target_lufs, embed_chapters, reaper_prefs, parent)",
+              "sig": "__init__(self, project, out_path, ext, *, base_dir, ffmpeg_exe, normalize_loudness, target_lufs, embed_chapters, mp3_quality, reaper_prefs, parent)",
               "start_line": 37,
-              "end_line": 60,
+              "end_line": 62,
               "doc": ""
             },
             {
               "name": "run",
               "sig": "run(self)",
-              "start_line": 62,
-              "end_line": 115,
+              "start_line": 64,
+              "end_line": 119,
               "doc": ""
             }
           ]
@@ -334,29 +334,29 @@
           "bases": [
             "QThread"
           ],
-          "start_line": 118,
-          "end_line": 160,
+          "start_line": 122,
+          "end_line": 164,
           "doc": "Background worker that extracts waveform peaks for a single clip audio window.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, token, audio_path, start_sec, end_sec, *, ffmpeg_exe, num_bins, parent)",
-              "start_line": 123,
-              "end_line": 141,
+              "start_line": 127,
+              "end_line": 145,
               "doc": ""
             },
             {
               "name": "cancel",
               "sig": "cancel(self)",
-              "start_line": 143,
-              "end_line": 144,
+              "start_line": 147,
+              "end_line": 148,
               "doc": ""
             },
             {
               "name": "run",
               "sig": "run(self)",
-              "start_line": 146,
-              "end_line": 160,
+              "start_line": 150,
+              "end_line": 164,
               "doc": ""
             }
           ]
@@ -366,29 +366,29 @@
           "bases": [
             "QThread"
           ],
-          "start_line": 163,
-          "end_line": 227,
+          "start_line": 167,
+          "end_line": 231,
           "doc": "Background worker that renders a trimmed clip audition WAV via FFmpeg.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, token, audio_path, eff_start, eff_end, output_wav, *, ffmpeg_exe, parent)",
-              "start_line": 169,
-              "end_line": 188,
+              "start_line": 173,
+              "end_line": 192,
               "doc": ""
             },
             {
               "name": "cancel",
               "sig": "cancel(self)",
-              "start_line": 190,
-              "end_line": 197,
+              "start_line": 194,
+              "end_line": 201,
               "doc": ""
             },
             {
               "name": "run",
               "sig": "run(self)",
-              "start_line": 199,
-              "end_line": 227,
+              "start_line": 203,
+              "end_line": 231,
               "doc": ""
             }
           ]
@@ -398,29 +398,29 @@
           "bases": [
             "QThread"
           ],
-          "start_line": 230,
-          "end_line": 271,
+          "start_line": 234,
+          "end_line": 275,
           "doc": "Background worker that probes integrated EBU R128 loudness (LUFS) for Story Builder sources.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, clips, *, base_dir, ffmpeg_exe, existing_cache, parent)",
-              "start_line": 236,
-              "end_line": 250,
+              "start_line": 240,
+              "end_line": 254,
               "doc": ""
             },
             {
               "name": "cancel",
               "sig": "cancel(self)",
-              "start_line": 252,
-              "end_line": 253,
+              "start_line": 256,
+              "end_line": 257,
               "doc": ""
             },
             {
               "name": "run",
               "sig": "run(self)",
-              "start_line": 255,
-              "end_line": 271,
+              "start_line": 259,
+              "end_line": 275,
               "doc": ""
             }
           ]
@@ -430,29 +430,29 @@
           "bases": [
             "QThread"
           ],
-          "start_line": 274,
-          "end_line": 317,
+          "start_line": 278,
+          "end_line": 321,
           "doc": "Background worker that decodes a Story Builder room-tone sample to PCM16 off the GUI thread.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, spec_key, audio_path, start_sec, end_sec, *, ffmpeg_exe, parent)",
-              "start_line": 280,
-              "end_line": 296,
+              "start_line": 284,
+              "end_line": 300,
               "doc": ""
             },
             {
               "name": "cancel",
               "sig": "cancel(self)",
-              "start_line": 298,
-              "end_line": 299,
+              "start_line": 302,
+              "end_line": 303,
               "doc": ""
             },
             {
               "name": "run",
               "sig": "run(self)",
-              "start_line": 301,
-              "end_line": 317,
+              "start_line": 305,
+              "end_line": 321,
               "doc": ""
             }
           ]
@@ -2019,7 +2019,7 @@
     },
     "assembly/export_dialog.py": {
       "path": "assembly/export_dialog.py",
-      "lines": 365,
+      "lines": 384,
       "summary": "assembly/export_dialog.py \u2014 Story Builder Export Dialog.",
       "exports": null,
       "classes": [
@@ -2029,7 +2029,7 @@
             "QDialog"
           ],
           "start_line": 46,
-          "end_line": 365,
+          "end_line": 384,
           "doc": "Clean modal dialog for exporting a Story Builder project.",
           "methods": [
             {
@@ -2043,84 +2043,84 @@
               "name": "_build_ui",
               "sig": "_build_ui(self)",
               "start_line": 73,
-              "end_line": 179,
+              "end_line": 193,
               "doc": ""
             },
             {
               "name": "_on_format_changed",
               "sig": "_on_format_changed(self, idx)",
-              "start_line": 181,
-              "end_line": 202,
+              "start_line": 195,
+              "end_line": 218,
               "doc": ""
             },
             {
               "name": "_open_id3_editor",
               "sig": "_open_id3_editor(self)",
-              "start_line": 204,
-              "end_line": 221,
+              "start_line": 220,
+              "end_line": 237,
               "doc": ""
             },
             {
               "name": "_set_busy",
               "sig": "_set_busy(self, busy, message)",
-              "start_line": 223,
-              "end_line": 232,
+              "start_line": 239,
+              "end_line": 249,
               "doc": ""
             },
             {
               "name": "_suggest_standard_project_stem",
               "sig": "_suggest_standard_project_stem(self, default_dir)",
-              "start_line": 234,
-              "end_line": 255,
+              "start_line": 251,
+              "end_line": 272,
               "doc": "Build a distinct default `.rtvs` filename stem that never collides with the open Story Builder file."
             },
             {
               "name": "_run_export",
               "sig": "_run_export(self)",
-              "start_line": 257,
-              "end_line": 306,
+              "start_line": 274,
+              "end_line": 325,
               "doc": ""
             },
             {
               "name": "_load_reaper_export_prefs",
               "sig": "_load_reaper_export_prefs(settings)",
-              "start_line": 309,
-              "end_line": 332,
+              "start_line": 328,
+              "end_line": 351,
               "doc": "Read REAPER export preferences from QSettings for Story Builder .rpp exports."
             },
             {
               "name": "_on_export_finished",
               "sig": "_on_export_finished(self, out_path_str)",
-              "start_line": 334,
-              "end_line": 342,
+              "start_line": 353,
+              "end_line": 361,
               "doc": ""
             },
             {
               "name": "_on_export_failed",
               "sig": "_on_export_failed(self, error_msg)",
-              "start_line": 344,
-              "end_line": 348,
+              "start_line": 363,
+              "end_line": 367,
               "doc": ""
             },
             {
               "name": "accept",
               "sig": "accept(self)",
-              "start_line": 350,
-              "end_line": 353,
+              "start_line": 369,
+              "end_line": 372,
               "doc": ""
             },
             {
               "name": "reject",
               "sig": "reject(self)",
-              "start_line": 355,
-              "end_line": 358,
+              "start_line": 374,
+              "end_line": 377,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 360,
-              "end_line": 365,
+              "start_line": 379,
+              "end_line": 384,
               "doc": ""
             }
           ]
@@ -2130,7 +2130,7 @@
     },
     "assembly/exporter.py": {
       "path": "assembly/exporter.py",
-      "lines": 840,
+      "lines": 854,
       "summary": "assembly/exporter.py \u2014 Headless Story Builder Multi-Track DAW, Rough-Cut Audio & Script Exporter.",
       "exports": null,
       "classes": [],
@@ -2158,79 +2158,79 @@
         },
         {
           "name": "build_rough_cut_ffmpeg_command",
-          "sig": "build_rough_cut_ffmpeg_command(project, output_path, *, base_dir, ffmpeg_exe, audio_format, normalize_loudness, target_lufs, filter_script_path, include_narration_silence)",
+          "sig": "build_rough_cut_ffmpeg_command(project, output_path, *, base_dir, ffmpeg_exe, audio_format, normalize_loudness, target_lufs, filter_script_path, include_narration_silence, mp3_quality)",
           "start_line": 90,
-          "end_line": 166,
+          "end_line": 178,
           "doc": "Build an FFmpeg command for stitched rough-cut WAV or MP3 export."
         },
         {
           "name": "export_assembly_rough_cut_audio",
-          "sig": "export_assembly_rough_cut_audio(project, output_path, *, base_dir, ffmpeg_exe, audio_format, normalize_loudness, target_lufs, embed_chapters, include_narration_silence, timeout, cancel_check)",
-          "start_line": 169,
-          "end_line": 287,
+          "sig": "export_assembly_rough_cut_audio(project, output_path, *, base_dir, ffmpeg_exe, audio_format, normalize_loudness, target_lufs, embed_chapters, include_narration_silence, mp3_quality, timeout, cancel_check)",
+          "start_line": 181,
+          "end_line": 301,
           "doc": "Render a stitched rough-cut WAV or MP3 file from all playable clips."
         },
         {
           "name": "_rpp_escape",
           "sig": "_rpp_escape(text)",
-          "start_line": 293,
-          "end_line": 294,
+          "start_line": 307,
+          "end_line": 308,
           "doc": ""
         },
         {
           "name": "_reaper_source_type",
           "sig": "_reaper_source_type(src_path)",
-          "start_line": 297,
-          "end_line": 312,
+          "start_line": 311,
+          "end_line": 326,
           "doc": "Map audio/video file extension to Cockos REAPER `<SOURCE ...>` block type."
         },
         {
           "name": "_speaker_track_name",
           "sig": "_speaker_track_name(clip)",
-          "start_line": 315,
-          "end_line": 320,
+          "start_line": 329,
+          "end_line": 334,
           "doc": "Return the DAW/NLE track name for a clip: Nat Sound, speaker name, or track role."
         },
         {
           "name": "export_assembly_reaper_rpp",
           "sig": "export_assembly_reaper_rpp(project, output_path, *, base_dir, embed_clip_ids, include_notes, color_items, include_markers, marker_style, track_layout)",
-          "start_line": 323,
-          "end_line": 485,
+          "start_line": 337,
+          "end_line": 499,
           "doc": "Export a non-destructive REAPER `.rpp` using the shared `export.rpp_writer` emitter."
         },
         {
           "name": "export_assembly_edl",
           "sig": "export_assembly_edl(project, output_path, *, base_dir)",
-          "start_line": 491,
-          "end_line": 532,
+          "start_line": 505,
+          "end_line": 546,
           "doc": "Export a CMX 3600 `.edl` referencing full original source media."
         },
         {
           "name": "export_assembly_fcpxml",
           "sig": "export_assembly_fcpxml(project, output_path, *, base_dir)",
-          "start_line": 538,
-          "end_line": 615,
+          "start_line": 552,
+          "end_line": 629,
           "doc": "Export a non-destructive multi-track FCPXML 1.9 timeline grouped by Track Role."
         },
         {
           "name": "format_broadcast_script_lines",
           "sig": "format_broadcast_script_lines(project, base_dir)",
-          "start_line": 621,
-          "end_line": 644,
+          "start_line": 635,
+          "end_line": 658,
           "doc": "Build clean broadcast script lines for printable DOCX/PDF/TXT export."
         },
         {
           "name": "export_assembly_script_docx",
           "sig": "export_assembly_script_docx(project, output_path, *, base_dir)",
-          "start_line": 647,
-          "end_line": 766,
+          "start_line": 661,
+          "end_line": 780,
           "doc": "Export a formatted printable broadcast script `.docx` with emphasis formatting and native Word comments."
         },
         {
           "name": "export_assembly_script_pdf",
           "sig": "export_assembly_script_pdf(project, output_path, *, base_dir)",
-          "start_line": 769,
-          "end_line": 840,
+          "start_line": 783,
+          "end_line": 854,
           "doc": "Export a formatted printable broadcast script `.pdf` preserving emphasis formatting and producer notes."
         }
       ]
@@ -4201,7 +4201,7 @@
     },
     "assembly/standard_flatten.py": {
       "path": "assembly/standard_flatten.py",
-      "lines": 329,
+      "lines": 331,
       "summary": "assembly/standard_flatten.py \u2014 Headless Story Builder \u2192 Standard Project Flattener.",
       "exports": [
         "build_standard_project_from_assembly",
@@ -4232,9 +4232,9 @@
         },
         {
           "name": "flatten_assembly_to_standard_project",
-          "sig": "flatten_assembly_to_standard_project(project, output_project_path, *, audio_format, base_dir, ffmpeg_exe, normalize_loudness, target_lufs, embed_chapters, include_narration_silence, timeout, cancel_check)",
+          "sig": "flatten_assembly_to_standard_project(project, output_project_path, *, audio_format, base_dir, ffmpeg_exe, normalize_loudness, target_lufs, embed_chapters, include_narration_silence, mp3_quality, timeout, cancel_check)",
           "start_line": 265,
-          "end_line": 323,
+          "end_line": 325,
           "doc": "Render stitched master audio and write a matching Standard `.rtvs` project atomically."
         }
       ]
@@ -7536,7 +7536,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 2788,
+      "lines": 2972,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -7588,7 +7588,7 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 2783,
+          "end_line": 2972,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
@@ -7616,7 +7616,7 @@
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
               "start_line": 249,
-              "end_line": 2783,
+              "end_line": 2972,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -8682,7 +8682,7 @@
     },
     "export/audio.py": {
       "path": "export/audio.py",
-      "lines": 318,
+      "lines": 337,
       "summary": "Radio & TV Story Segmenter \u2014 Broadcast Audio Rendering & Stem Processing.",
       "exports": null,
       "classes": [],
@@ -8690,29 +8690,29 @@
         {
           "name": "build_audio_fade_filter",
           "sig": "build_audio_fade_filter(duration, fade_in, fade_out, fade_curve)",
-          "start_line": 19,
-          "end_line": 45,
+          "start_line": 28,
+          "end_line": 54,
           "doc": "Build FFmpeg audio filter strings for fade in and fade out."
         },
         {
           "name": "_run_ffmpeg_export",
           "sig": "_run_ffmpeg_export(command, timeout_sec, cancel_check, output_file)",
-          "start_line": 48,
-          "end_line": 168,
+          "start_line": 57,
+          "end_line": 177,
           "doc": "Run an FFmpeg command non-blockingly with cancellation checks and event processing."
         },
         {
           "name": "export_audio_track",
           "sig": "export_audio_track(source_media, output_file, start, end, fade_in, fade_out, fade_curve, fades_enabled, is_video, timeout_sec, cancel_check, **kwargs)",
-          "start_line": 171,
-          "end_line": 280,
+          "start_line": 180,
+          "end_line": 297,
           "doc": "Render a segmented audio or video track with optional audio fades."
         },
         {
           "name": "extract_audio_clip",
-          "sig": "extract_audio_clip(source_media, start, end, output_file, timeout_sec, cancel_check)",
-          "start_line": 283,
-          "end_line": 318,
+          "sig": "extract_audio_clip(source_media, start, end, output_file, timeout_sec, cancel_check, mp3_quality, settings_store)",
+          "start_line": 300,
+          "end_line": 337,
           "doc": "Extract an audio clip without filtering (fast helper)."
         }
       ]
@@ -9051,6 +9051,51 @@
           "start_line": 549,
           "end_line": 583,
           "doc": "Return an index-preserving masked copy of `all_source_segs` containing only segments belonging to the story."
+        }
+      ]
+    },
+    "export/mp3_quality.py": {
+      "path": "export/mp3_quality.py",
+      "lines": 123,
+      "summary": "Headless MP3 export quality presets and FFmpeg codec argument builder.",
+      "exports": [
+        "DEFAULT_MP3_EXPORT_QUALITY",
+        "MP3_EXPORT_QUALITY_KEY",
+        "MP3_QUALITY_PRESETS",
+        "build_mp3_ffmpeg_codec_args",
+        "get_mp3_quality_spec",
+        "get_saved_mp3_export_quality",
+        "normalize_mp3_quality_preset"
+      ],
+      "classes": [],
+      "functions": [
+        {
+          "name": "normalize_mp3_quality_preset",
+          "sig": "normalize_mp3_quality_preset(preset_id)",
+          "start_line": 59,
+          "end_line": 68,
+          "doc": "Normalize a preset identifier or bitrate string to a valid canonical preset ID."
+        },
+        {
+          "name": "get_mp3_quality_spec",
+          "sig": "get_mp3_quality_spec(preset_id)",
+          "start_line": 71,
+          "end_line": 74,
+          "doc": "Return the normalized preset metadata dict (id, label, bitrate, channels)."
+        },
+        {
+          "name": "get_saved_mp3_export_quality",
+          "sig": "get_saved_mp3_export_quality(settings_store)",
+          "start_line": 77,
+          "end_line": 93,
+          "doc": "Read the saved global MP3 export quality preset from QSettings (default: 128k)."
+        },
+        {
+          "name": "build_mp3_ffmpeg_codec_args",
+          "sig": "build_mp3_ffmpeg_codec_args(preset_id, *, settings_store, include_channels)",
+          "start_line": 96,
+          "end_line": 112,
+          "doc": "Build FFmpeg libmp3lame CBR codec arguments for the requested or saved MP3 preset."
         }
       ]
     },
@@ -13662,7 +13707,7 @@
     },
     "plugins/wordpress/client.py": {
       "path": "plugins/wordpress/client.py",
-      "lines": 2388,
+      "lines": 2394,
       "summary": "WordPress Plugin \u2014 Client, Credential Storage, and Upload Engine.",
       "exports": null,
       "classes": [
@@ -14016,9 +14061,9 @@
         },
         {
           "name": "execute_wordpress_upload",
-          "sig": "execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement, save_local_mp3_dir)",
+          "sig": "execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement, save_local_mp3_dir, mp3_quality)",
           "start_line": 1709,
-          "end_line": 2388,
+          "end_line": 2394,
           "doc": "Extract media clip, upload to WordPress media library, and create or update a post."
         }
       ]
@@ -14872,7 +14917,7 @@
     },
     "plugins/wordpress/wp_completion_dialog.py": {
       "path": "plugins/wordpress/wp_completion_dialog.py",
-      "lines": 175,
+      "lines": 165,
       "summary": "Completion and error summary dialogs for WordPress exports.",
       "exports": null,
       "classes": [],
@@ -14888,7 +14933,7 @@
           "name": "show_wordpress_export_summary",
           "sig": "show_wordpress_export_summary(parent_widget, main_window, tab_widget, site_url, created_posts, failed_posts, total_posts, saved_local_mp3_paths, local_mp3_dir, cached_entry)",
           "start_line": 25,
-          "end_line": 175,
+          "end_line": 165,
           "doc": "Display WordPress export completion, partial-error, or failure dialogs."
         }
       ]
@@ -15096,7 +15141,7 @@
     },
     "plugins/wordpress/wp_tab_widget.py": {
       "path": "plugins/wordpress/wp_tab_widget.py",
-      "lines": 1133,
+      "lines": 1185,
       "summary": "WordPress export tab configuration widget and preview controller.",
       "exports": null,
       "classes": [
@@ -15106,7 +15151,7 @@
             "QWidget"
           ],
           "start_line": 43,
-          "end_line": 1132,
+          "end_line": 1184,
           "doc": "Configuration and preview panel for WordPress Draft Posts.",
           "methods": [
             {
@@ -15369,213 +15414,227 @@
               "doc": ""
             },
             {
+              "name": "_seek_main_timeline_to_post",
+              "sig": "_seek_main_timeline_to_post(self, post_index)",
+              "start_line": 599,
+              "end_line": 642,
+              "doc": "Move the main timeline playhead to the selected story's start time without starting playback."
+            },
+            {
+              "name": "_on_wp_post_double_clicked",
+              "sig": "_on_wp_post_double_clicked(self, item)",
+              "start_line": 644,
+              "end_line": 649,
+              "doc": ""
+            },
+            {
               "name": "_get_editor_checked_authors",
               "sig": "_get_editor_checked_authors(self)",
-              "start_line": 599,
-              "end_line": 607,
+              "start_line": 651,
+              "end_line": 659,
               "doc": ""
             },
             {
               "name": "_set_editor_checked_authors",
               "sig": "_set_editor_checked_authors(self, author_ids, author_term_ids)",
-              "start_line": 609,
-              "end_line": 616,
+              "start_line": 661,
+              "end_line": 668,
               "doc": ""
             },
             {
               "name": "_get_editor_checked_categories",
               "sig": "_get_editor_checked_categories(self)",
-              "start_line": 618,
-              "end_line": 626,
+              "start_line": 670,
+              "end_line": 678,
               "doc": ""
             },
             {
               "name": "_set_editor_checked_categories",
               "sig": "_set_editor_checked_categories(self, cat_ids)",
-              "start_line": 628,
-              "end_line": 636,
+              "start_line": 680,
+              "end_line": 688,
               "doc": ""
             },
             {
               "name": "_get_wp_post_bounds",
               "sig": "_get_wp_post_bounds(self, post_index)",
-              "start_line": 638,
-              "end_line": 647,
+              "start_line": 690,
+              "end_line": 699,
               "doc": ""
             },
             {
               "name": "_sync_wp_slider_to_pos",
               "sig": "_sync_wp_slider_to_pos(self, pos)",
-              "start_line": 649,
-              "end_line": 659,
+              "start_line": 701,
+              "end_line": 711,
               "doc": ""
             },
             {
               "name": "_on_wp_slider_value_changed",
               "sig": "_on_wp_slider_value_changed(self, val)",
-              "start_line": 661,
-              "end_line": 670,
+              "start_line": 713,
+              "end_line": 722,
               "doc": ""
             },
             {
               "name": "_on_wp_scrub_timer_timeout",
               "sig": "_on_wp_scrub_timer_timeout(self)",
-              "start_line": 672,
-              "end_line": 690,
+              "start_line": 724,
+              "end_line": 742,
               "doc": ""
             },
             {
               "name": "_on_wp_frame_captured_async",
               "sig": "_on_wp_frame_captured_async(self, gen, idx, pos, out_path, ok)",
-              "start_line": 692,
-              "end_line": 706,
+              "start_line": 744,
+              "end_line": 758,
               "doc": ""
             },
             {
               "name": "_on_wp_step",
               "sig": "_on_wp_step(self, delta_secs)",
-              "start_line": 708,
-              "end_line": 716,
+              "start_line": 760,
+              "end_line": 768,
               "doc": ""
             },
             {
               "name": "_on_wp_sync_playhead",
               "sig": "_on_wp_sync_playhead(self)",
-              "start_line": 718,
-              "end_line": 725,
+              "start_line": 770,
+              "end_line": 777,
               "doc": ""
             },
             {
               "name": "_load_post_editor_state",
               "sig": "_load_post_editor_state(self, index)",
-              "start_line": 727,
-              "end_line": 761,
+              "start_line": 779,
+              "end_line": 813,
               "doc": ""
             },
             {
               "name": "_on_wp_thumb_mode_changed",
               "sig": "_on_wp_thumb_mode_changed(self)",
-              "start_line": 763,
-              "end_line": 764,
+              "start_line": 815,
+              "end_line": 816,
               "doc": ""
             },
             {
               "name": "_on_wp_thumb_meta_changed",
               "sig": "_on_wp_thumb_meta_changed(self)",
-              "start_line": 766,
-              "end_line": 773,
+              "start_line": 818,
+              "end_line": 825,
               "doc": ""
             },
             {
               "name": "_capture_wp_frame",
               "sig": "_capture_wp_frame(self, pos, user_initiated)",
-              "start_line": 775,
-              "end_line": 832,
+              "start_line": 827,
+              "end_line": 884,
               "doc": ""
             },
             {
               "name": "_on_wp_browse_thumb",
               "sig": "_on_wp_browse_thumb(self)",
-              "start_line": 834,
-              "end_line": 856,
+              "start_line": 886,
+              "end_line": 908,
               "doc": ""
             },
             {
               "name": "_cleanup_temp_files",
               "sig": "_cleanup_temp_files(self)",
-              "start_line": 858,
-              "end_line": 867,
+              "start_line": 910,
+              "end_line": 919,
               "doc": "Purge temporary frame grabs and preview images."
             },
             {
               "name": "_detach_running_worker",
               "sig": "_detach_running_worker(self, worker)",
-              "start_line": 869,
-              "end_line": 886,
+              "start_line": 921,
+              "end_line": 938,
               "doc": "Keep a still-running QThread alive after widget teardown until OS exit."
             },
             {
               "name": "_stop_bg_worker",
               "sig": "_stop_bg_worker(self, attr, wait_ms)",
-              "start_line": 888,
-              "end_line": 910,
+              "start_line": 940,
+              "end_line": 962,
               "doc": ""
             },
             {
               "name": "cleanup",
               "sig": "cleanup(self)",
-              "start_line": 912,
-              "end_line": 946,
+              "start_line": 964,
+              "end_line": 998,
               "doc": "Stop timers, background thumbnail/metadata workers, and clean up temp files."
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 948,
-              "end_line": 950,
+              "start_line": 1000,
+              "end_line": 1002,
               "doc": ""
             },
             {
               "name": "select_full_episode",
               "sig": "select_full_episode(self)",
-              "start_line": 952,
-              "end_line": 961,
+              "start_line": 1004,
+              "end_line": 1013,
               "doc": ""
             },
             {
               "name": "select_story_index",
               "sig": "select_story_index(self, story_idx)",
-              "start_line": 963,
-              "end_line": 972,
+              "start_line": 1015,
+              "end_line": 1024,
               "doc": ""
             },
             {
               "name": "rebuild_post_items",
               "sig": "rebuild_post_items(self, scope)",
-              "start_line": 974,
-              "end_line": 1046,
+              "start_line": 1026,
+              "end_line": 1098,
               "doc": ""
             },
             {
               "name": "_apply_wp_metadata_lists",
               "sig": "_apply_wp_metadata_lists(self, categories, authors, podcast_feeds)",
-              "start_line": 1048,
-              "end_line": 1050,
+              "start_line": 1100,
+              "end_line": 1102,
               "doc": ""
             },
             {
               "name": "_start_wp_metadata_fetch",
               "sig": "_start_wp_metadata_fetch(self, client, test_conn, feeds_only, notify)",
-              "start_line": 1052,
-              "end_line": 1091,
+              "start_line": 1104,
+              "end_line": 1143,
               "doc": ""
             },
             {
               "name": "_populate_wp_export_metadata",
               "sig": "_populate_wp_export_metadata(self, force_refresh)",
-              "start_line": 1093,
-              "end_line": 1113,
+              "start_line": 1145,
+              "end_line": 1165,
               "doc": ""
             },
             {
               "name": "_prompt_wp_credentials",
               "sig": "_prompt_wp_credentials(self, title, message)",
-              "start_line": 1115,
-              "end_line": 1118,
+              "start_line": 1167,
+              "end_line": 1170,
               "doc": ""
             },
             {
               "name": "_refresh_castos_feeds",
               "sig": "_refresh_castos_feeds(self)",
-              "start_line": 1120,
-              "end_line": 1125,
+              "start_line": 1172,
+              "end_line": 1177,
               "doc": ""
             },
             {
               "name": "_refresh_wp_metadata",
               "sig": "_refresh_wp_metadata(self)",
-              "start_line": 1127,
-              "end_line": 1132,
+              "start_line": 1179,
+              "end_line": 1184,
               "doc": ""
             }
           ]
@@ -15842,7 +15901,7 @@
     },
     "plugins/wordpress/wp_ui_builder.py": {
       "path": "plugins/wordpress/wp_ui_builder.py",
-      "lines": 1057,
+      "lines": 1058,
       "summary": "UI layout construction and widget setup for WordPressExportTabWidget.",
       "exports": null,
       "classes": [],
@@ -15851,42 +15910,42 @@
           "name": "setup_wp_tab_ui",
           "sig": "setup_wp_tab_ui(self)",
           "start_line": 39,
-          "end_line": 946,
+          "end_line": 947,
           "doc": "Construct all controls, forms, sliders, list widgets, and tabbed panels for the WordPress export tab."
         },
         {
           "name": "_format_excluded_role_label",
           "sig": "_format_excluded_role_label(tab_widget, role_value)",
-          "start_line": 949,
-          "end_line": 964,
+          "start_line": 950,
+          "end_line": 965,
           "doc": "Return a clean human-readable name for a sidebar role value (-1 or story index)."
         },
         {
           "name": "show_wp_excluded_placeholder",
           "sig": "show_wp_excluded_placeholder(tab_widget, role_value)",
-          "start_line": 967,
-          "end_line": 992,
+          "start_line": 968,
+          "end_line": 993,
           "doc": "Hide per-post metadata controls and explain that the focused item is unchecked for export."
         },
         {
           "name": "hide_wp_excluded_placeholder",
           "sig": "hide_wp_excluded_placeholder(tab_widget)",
-          "start_line": 995,
-          "end_line": 1000,
+          "start_line": 996,
+          "end_line": 1001,
           "doc": "Restore the active WordPress post metadata editor controls."
         },
         {
           "name": "include_excluded_item_in_export",
           "sig": "include_excluded_item_in_export(tab_widget)",
-          "start_line": 1003,
-          "end_line": 1022,
+          "start_line": 1004,
+          "end_line": 1023,
           "doc": "Check the currently focused excluded item in ExportStorySelectorSidebar and open its editor."
         },
         {
           "name": "sync_wp_excluded_state_for_sidebar",
           "sig": "sync_wp_excluded_state_for_sidebar(tab_widget, ext_sidebar, fallback_row)",
-          "start_line": 1025,
-          "end_line": 1057,
+          "start_line": 1026,
+          "end_line": 1058,
           "doc": "Return the wp_post_items row to display, or None if the Not Included placeholder was shown."
         }
       ]
@@ -17217,7 +17276,7 @@
     },
     "preferences_dialog.py": {
       "path": "preferences_dialog.py",
-      "lines": 1093,
+      "lines": 1100,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Modal Dialog.",
       "exports": null,
       "classes": [
@@ -17227,14 +17286,14 @@
             "PreferencesResetMixin"
           ],
           "start_line": 34,
-          "end_line": 1093,
+          "end_line": 1100,
           "doc": "Provides the main open_preferences_dialog method and settings persistence.",
           "methods": [
             {
               "name": "open_preferences_dialog",
               "sig": "open_preferences_dialog(self, initial_category, modal)",
               "start_line": 37,
-              "end_line": 1093,
+              "end_line": 1100,
               "doc": "Open the multi-category Preferences dialog as a non-modal floating inspector."
             }
           ]
@@ -17244,7 +17303,7 @@
     },
     "preferences_reset.py": {
       "path": "preferences_reset.py",
-      "lines": 813,
+      "lines": 818,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Reset & Factory Defaults Engine.",
       "exports": null,
       "classes": [
@@ -17291,21 +17350,21 @@
           "name": "PreferencesResetMixin",
           "bases": [],
           "start_line": 169,
-          "end_line": 813,
+          "end_line": 818,
           "doc": "Provides methods for resetting settings to defaults across all app categories.",
           "methods": [
             {
               "name": "apply_settings_reset",
               "sig": "apply_settings_reset(self, selected_ids, live_widgets)",
               "start_line": 172,
-              "end_line": 802,
+              "end_line": 807,
               "doc": "Apply factory default settings to the requested categories and update live widgets if present."
             },
             {
               "name": "open_restore_system_defaults_dialog",
               "sig": "open_restore_system_defaults_dialog(self)",
-              "start_line": 804,
-              "end_line": 813,
+              "start_line": 809,
+              "end_line": 818,
               "doc": "Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center."
             }
           ]
@@ -17315,7 +17374,7 @@
     },
     "preferences_reset_dialog.py": {
       "path": "preferences_reset_dialog.py",
-      "lines": 644,
+      "lines": 649,
       "summary": "Radio & TV Segmenter \u2014 Preferences reset and factory default restore engine.",
       "exports": null,
       "classes": [
@@ -17362,21 +17421,21 @@
           "name": "PreferencesResetMixin",
           "bases": [],
           "start_line": 166,
-          "end_line": 643,
+          "end_line": 648,
           "doc": "Mixin providing settings reset and restore dialog actions.",
           "methods": [
             {
               "name": "apply_settings_reset",
               "sig": "apply_settings_reset(self, selected_ids, live_widgets)",
               "start_line": 169,
-              "end_line": 632,
+              "end_line": 637,
               "doc": "Apply factory default settings to the requested categories and update live widgets if present."
             },
             {
               "name": "open_restore_system_defaults_dialog",
               "sig": "open_restore_system_defaults_dialog(self)",
-              "start_line": 634,
-              "end_line": 643,
+              "start_line": 639,
+              "end_line": 648,
               "doc": "Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center."
             }
           ]
@@ -17425,7 +17484,7 @@
     },
     "preferences_tabs_core.py": {
       "path": "preferences_tabs_core.py",
-      "lines": 671,
+      "lines": 691,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Modal Core Tab Builders.",
       "exports": null,
       "classes": [],
@@ -17448,28 +17507,28 @@
           "name": "build_audio_hardware_tab",
           "sig": "build_audio_hardware_tab(win, dialog, live_widgets, add_custom_defaults_btn)",
           "start_line": 207,
-          "end_line": 350,
+          "end_line": 370,
           "doc": ""
         },
         {
           "name": "build_updates_tab",
           "sig": "build_updates_tab(win, dialog, live_widgets, add_custom_defaults_btn)",
-          "start_line": 353,
-          "end_line": 392,
+          "start_line": 373,
+          "end_line": 412,
           "doc": ""
         },
         {
           "name": "build_ai_models_tab",
           "sig": "build_ai_models_tab(win, dialog, live_widgets, add_custom_defaults_btn)",
-          "start_line": 395,
-          "end_line": 521,
+          "start_line": 415,
+          "end_line": 541,
           "doc": ""
         },
         {
           "name": "build_gpu_tab",
           "sig": "build_gpu_tab(win, dialog, live_widgets, add_custom_defaults_btn)",
-          "start_line": 524,
-          "end_line": 671,
+          "start_line": 544,
+          "end_line": 691,
           "doc": ""
         }
       ]
@@ -28174,7 +28233,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.13.0 \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.1 \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -28968,7 +29027,7 @@
     },
     "ui_i18n.py": {
       "path": "ui_i18n.py",
-      "lines": 624,
+      "lines": 640,
       "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
       "exports": null,
       "classes": [],
@@ -28976,29 +29035,29 @@
         {
           "name": "normalize_ui_language",
           "sig": "normalize_ui_language(lang)",
-          "start_line": 468,
-          "end_line": 471,
+          "start_line": 484,
+          "end_line": 487,
           "doc": "Normalize any UI language code to 'en' or 'es'."
         },
         {
           "name": "get_ui_language",
           "sig": "get_ui_language(obj)",
-          "start_line": 474,
-          "end_line": 491,
+          "start_line": 490,
+          "end_line": 507,
           "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
         },
         {
           "name": "tr_ui",
           "sig": "tr_ui(text, lang)",
-          "start_line": 494,
-          "end_line": 506,
+          "start_line": 510,
+          "end_line": 522,
           "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
         },
         {
           "name": "localize_widget_tree",
           "sig": "localize_widget_tree(root, lang)",
-          "start_line": 509,
-          "end_line": 624,
+          "start_line": 525,
+          "end_line": 640,
           "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
         }
       ]

@@ -14,6 +14,15 @@ from typing import Any, Callable, List, Optional, Tuple, Union
 
 from prs_shared import ffmpeg_path, safe_filename, safe_process_events
 from process_lifecycle import register_process, unregister_process
+from export.mp3_quality import (
+    DEFAULT_MP3_EXPORT_QUALITY,
+    MP3_EXPORT_QUALITY_KEY,
+    MP3_QUALITY_PRESETS,
+    build_mp3_ffmpeg_codec_args,
+    get_mp3_quality_spec,
+    get_saved_mp3_export_quality,
+    normalize_mp3_quality_preset,
+)
 
 
 def build_audio_fade_filter(
@@ -210,8 +219,16 @@ def export_audio_track(
 
     audio_only_out_exts = {".mp3", ".wav", ".flac", ".m4a", ".ogg", ".aac"}
 
-    # Fast-path: stream-copy only when no audio filters are needed and container format matches
-    if not af_chain and source_path.suffix.lower() == ext and not (is_video and ext in audio_only_out_exts):
+    mp3_quality = kwargs.get("mp3_quality")
+    settings_store = kwargs.get("settings_store")
+
+    # Fast-path: stream-copy only when no audio filters or explicit MP3 re-encode preset are requested
+    if (
+        not af_chain
+        and source_path.suffix.lower() == ext
+        and not (is_video and ext in audio_only_out_exts)
+        and not (ext == ".mp3" and mp3_quality is not None)
+    ):
         copy_cmd = [
             ff_bin, "-y", "-nostats", "-loglevel", "error", "-ss", str(start), "-i", str(source_path),
             "-t", str(duration), "-map", "0", "-c", "copy", str(output_path),
@@ -261,7 +278,7 @@ def export_audio_track(
     # Audio-only containers
     audio_codecs = {
         ".wav": ["-c:a", "pcm_s16le"],
-        ".mp3": ["-c:a", "libmp3lame", "-q:a", "2"],
+        ".mp3": build_mp3_ffmpeg_codec_args(mp3_quality, settings_store=settings_store),
         ".flac": ["-c:a", "flac"],
         ".m4a": ["-c:a", "aac", "-b:a", "192k"],
         ".ogg": ["-c:a", "libvorbis"],
@@ -287,6 +304,8 @@ def extract_audio_clip(
     output_file: str | Path,
     timeout_sec: int = 600,
     cancel_check: Optional[Callable[[], bool]] = None,
+    mp3_quality: Optional[str] = None,
+    settings_store: Any = None,
 ) -> None:
     """Extract an audio clip without filtering (fast helper)."""
     duration = float(end) - float(start)
@@ -305,7 +324,7 @@ def extract_audio_clip(
     elif ext == ".opus":
         codec_args = ["-codec:a", "libopus", "-b:a", "128k"]
     else:
-        codec_args = ["-codec:a", "libmp3lame", "-q:a", "2"]
+        codec_args = build_mp3_ffmpeg_codec_args(mp3_quality, settings_store=settings_store)
     command = [
         ff_bin, "-y", "-ss", str(max(0.0, float(start))), "-i", str(source_media),
         "-t", f"{duration:.6f}", "-vn", *codec_args,

@@ -1757,6 +1757,7 @@ def execute_wordpress_upload(
     custom_notice: str | None = None,
     notice_placement: str | None = None,
     save_local_mp3_dir: str | Path | None = None,
+    mp3_quality: str | None = None,
 ) -> dict:
     """Extract media clip, upload to WordPress media library, and create or update a post."""
     def report_progress(step: int, description: str) -> None:
@@ -1848,7 +1849,12 @@ def execute_wordpress_upload(
                     if af_chain:
                         cmd.extend(["-af", ",".join(af_chain)])
 
-                cmd.extend(["-vn", "-c:a", "libmp3lame", "-b:a", "192k", str(temp_audio)])
+                from export.mp3_quality import build_mp3_ffmpeg_codec_args
+                mp3_codec_args = build_mp3_ffmpeg_codec_args(
+                    mp3_quality,
+                    settings_store=getattr(main_window, "settings_store", None),
+                )
+                cmd.extend(["-vn", *mp3_codec_args, str(temp_audio)])
                 flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
                 res = subprocess.run(
                     cmd,
