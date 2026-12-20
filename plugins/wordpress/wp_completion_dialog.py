@@ -87,11 +87,6 @@ def show_wordpress_export_summary(
                 open_exports_btn = box.addButton("Open Exports Folder", QMessageBox.ButtonRole.ActionRole)
             ok_btn = box.addButton(QMessageBox.StandardButton.Ok)
             box.setDefaultButton(ok_btn)
-            try:
-                import ui_i18n
-                ui_i18n.localize_widget_tree(box, ui_i18n.get_ui_language(parent_widget))
-            except Exception:
-                pass
             box.exec()
             clicked = box.clickedButton()
             if open_exports_btn is not None and clicked == open_exports_btn and local_mp3_dir is not None:
@@ -138,11 +133,6 @@ def show_wordpress_export_summary(
             open_exports_btn = box.addButton("Open Exports Folder", QMessageBox.ButtonRole.ActionRole)
             ok_btn = box.addButton(QMessageBox.StandardButton.Ok)
             box.setDefaultButton(ok_btn)
-            try:
-                import ui_i18n
-                ui_i18n.localize_widget_tree(box, ui_i18n.get_ui_language(parent_widget))
-            except Exception:
-                pass
             box.exec()
             if box.clickedButton() == open_exports_btn:
                 open_exports_folder(local_mp3_dir)

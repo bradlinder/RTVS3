@@ -888,6 +888,7 @@ def setup_wp_tab_ui(self: Any):
 
     self.wp_posts_list.currentRowChanged.connect(self._on_wp_post_selection_changed)
     self.wp_posts_list.itemDoubleClicked.connect(self._on_wp_post_double_clicked)
+    self.wp_posts_list.itemDoubleClicked.connect(self._on_wp_post_double_clicked)
 
     # Load cached metadata
     self._populate_wp_export_metadata(force_refresh=False)

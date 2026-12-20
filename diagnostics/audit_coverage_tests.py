@@ -2753,6 +2753,122 @@ class DiagnosticAuditCoverageTestsMixin:
             assert _i18n100.tr_ui("Open Exports Folder", "es") == "Abrir carpeta de exportaciones"
             assert _i18n100.tr_ui("Jump to Start", "es") == "Ir al inicio"
 
+
+            # v3.12.119: Usability & Workflow Ergonomics Polish (3.1, 3.2, 3.3, 3.4)
+            # 3.1 Inline Find Box Escape-to-Timeline Focus (Read-only focuses transcript; Edit Mode focuses timeline)
+            _focus_log119 = []
+            class _FocusBox119:
+                def __init__(self, name, ro=True, vis=True):
+                    self._name, self._ro, self._vis = name, ro, vis
+                def clearFocus(self): _focus_log119.append(f"clear:{self._name}")
+                def setFocus(self): _focus_log119.append(f"focus:{self._name}")
+                def isReadOnly(self): return self._ro
+                def isVisible(self): return self._vis
+
+            _host119_ro = type("_Host119RO", (), {
+                "transcript_search_input": _FocusBox119("search"),
+                "transcript_view": _FocusBox119("transcript", ro=True, vis=True),
+                "timeline": _FocusBox119("timeline", vis=True),
+                "setFocus": lambda _s: _focus_log119.append("focus:main"),
+            })()
+            assert _PPM118._exit_inline_transcript_search(_host119_ro) is True
+            assert _focus_log119 == ["clear:search", "focus:transcript"], f"Unexpected focus path: {_focus_log119}"
+
+            _focus_log119.clear()
+            _host119_edit = type("_Host119Edit", (), {
+                "transcript_search_input": _FocusBox119("search"),
+                "transcript_view": _FocusBox119("transcript", ro=False, vis=True),
+                "timeline": _FocusBox119("timeline", vis=True),
+                "setFocus": lambda _s: _focus_log119.append("focus:main"),
+            })()
+            assert _PPM118._exit_inline_transcript_search(_host119_edit) is True
+            assert _focus_log119 == ["clear:search", "focus:timeline"], f"Edit mode should focus timeline: {_focus_log119}"
+
+            # 3.2 Open Exports Folder helper + WordPress completion dialog button source contract
+            from plugins.wordpress import export_destination as _wp_ed119
+            from plugins.wordpress import wp_completion_dialog as _wp_cd119
+            assert hasattr(_wp_ed119, "_open_exports_folder")
+            assert hasattr(_wp_cd119, "open_exports_folder")
+            assert hasattr(_wp_cd119, "show_wordpress_export_summary")
+            _wp_cd_src119 = (root_dir / "plugins" / "wordpress" / "wp_completion_dialog.py").read_text(encoding="utf-8")
+            assert '"Open Exports Folder"' in _wp_cd_src119
+            assert "open_exports_folder(local_mp3_dir)" in _wp_cd_src119
+
+            # 3.3 Click-to-Seek on WordPress Export Story List & Shared Export Story Selector Sidebar
+            from plugins.wordpress.wp_tab_widget import WordPressExportTabWidget as _WPTab119
+            from export.story_selector import ExportStorySelectorSidebar as _Sel119, FULL_EPISODE_ROLE_VALUE as _FULL119
+            _wp_seeks119 = []
+            _wp_msgs119 = []
+            _wp_mw119 = type("_WPMW119", (), {
+                "seek_to": lambda _s, sec: _wp_seeks119.append(sec),
+                "statusBar": lambda _s: type("_SB119", (), {"showMessage": lambda _sb, m, *_a: _wp_msgs119.append(m)})(),
+                "stories": [type("_St119", (), {"title": "Lead Story", "start": 83.5, "end": 140.0})()],
+            })()
+            _wp_tab_stub119 = type("_WPTabStub119", (), {
+                "main_window": _wp_mw119,
+                "_current_post_index": 1,
+                "_excluded_role_value": None,
+                "wp_post_items": [
+                    {"title": "Full Episode", "task_label": "Full Episode", "start": None},
+                    {"title": "City Council Vote", "task_label": "Story 1", "start": 124.25},
+                ],
+            })()
+            assert _WPTab119._seek_main_timeline_to_post(_wp_tab_stub119) is True
+            assert _wp_seeks119 == [124.25]
+            assert _WPTab119._seek_main_timeline_to_post(_wp_tab_stub119, 0) is True
+            assert _wp_seeks119 == [124.25, 0.0]
+            _wp_tab_stub119._excluded_role_value = 0
+            assert _WPTab119._seek_main_timeline_to_post(_wp_tab_stub119) is True
+            assert _wp_seeks119 == [124.25, 0.0, 83.5]
+
+            _sel_stub119 = type("_SelStub119", (), {
+                "main_window": _wp_mw119,
+                "_story_starts": {_FULL119: 0.0, 0: 83.5},
+                "_story_titles": {_FULL119: "Full Episode", 0: "Story 1: Lead Story"},
+            })()
+            assert _Sel119.seek_to_role(_sel_stub119, 0) is True
+            assert _Sel119.seek_to_role(_sel_stub119, _FULL119) is True
+            assert _wp_seeks119 == [124.25, 0.0, 83.5, 83.5, 0.0]
+
+            # 3.4 Auto-Prepopulate Ctrl+F / Ctrl+H with Selected Transcript Text (takes priority over stale inline text)
+            from ui_dialog_launchers import UiDialogLaunchersMixin as _DLM119
+            _captured_prefill119 = []
+            class _FakeCursor119:
+                def __init__(self, txt): self._txt = txt
+                def hasSelection(self): return bool(self._txt)
+                def selectedText(self): return self._txt
+            class _FakeEdit119:
+                def __init__(self, txt): self._txt = txt
+                def textCursor(self): return _FakeCursor119(self._txt)
+            class _FakeFindDlg119:
+                def __init__(self): self.find_input = type("_FI", (), {"setText": lambda _s, t: _captured_prefill119.append(t), "selectAll": lambda _s: None, "setFocus": lambda _s: None})()
+                def set_target_text_edit(self, *_a): pass
+                def setAttribute(self, *_a): pass
+                def isMinimized(self): return False
+                def show(self): pass
+                def raise_(self): pass
+                def activateWindow(self): pass
+                def _update_local_match_count(self): pass
+
+            _dlg_host119 = type("_DlgHost119", (), {
+                "transcript_view": _FakeEdit119("highlighted quote"),
+                "transcript_search_input": type("_SI", (), {"text": lambda _s: "stale inline query"})(),
+                "find_dialog": _FakeFindDlg119(),
+                "view_mode_stack": None,
+                "story_builder_workspace": None,
+            })()
+            _DLM119.open_find_dialog(_dlg_host119)
+            assert _captured_prefill119 == ["highlighted quote"], f"Selection must override stale inline text: {_captured_prefill119}"
+
+            # Multi-line selection falls back to inline search box text
+            _captured_prefill119.clear()
+            _dlg_host119.transcript_view = _FakeEdit119("line one\u2029line two")
+            _DLM119.open_find_dialog(_dlg_host119)
+            assert _captured_prefill119 == ["stale inline query"], f"Multi-line selection should fall back to inline query: {_captured_prefill119}"
+
+            assert _i18n100.tr_ui("Open Exports Folder", "es") == "Abrir carpeta de exportaciones"
+            assert _i18n100.tr_ui("Jump to Start", "es") == "Ir al inicio"
+
             # v3.12.120: Background save race fix + Spanish i18n parity on WP completion dialog & search tooltip
             class _FakeJoinedThread120:
                 def __init__(self):
