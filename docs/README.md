@@ -24,3 +24,4 @@ Welcome to the documentation library for Radio & TV Segmenter (RTVS3).
 - [AGENTS.md](../AGENTS.md) — AI developer directives, code audit requirements, and documentation maintenance policies.
 - [CHANGELOG.md](../CHANGELOG.md) — Release notes for the active release ($N$) and its predecessor ($N-1$).
 - [CHANGELOG_ARCHIVE.md](../CHANGELOG_ARCHIVE.md) — Historical release archive for past releases.
+- [reaper_workflow_design_notes.md](reaper_workflow_design_notes.md) — Saved exploratory design notes for future REAPER, Story Builder, and newsroom reporting workflow improvements.

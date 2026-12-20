@@ -4,17 +4,62 @@ Esta guía explica cómo configurar y utilizar la integración de copiar y pegar
 
 ---
 
-## 1. Descripción general
+## 1. Descripción general y guía rápida: ¿Qué flujo de trabajo con REAPER debo usar?
 
-RTVS3 se encarga de la transcripción, el etiquetado de locutores, la búsqueda de citas y el registro de segmentos, mientras que REAPER y otros DAWs realizan el montaje multipista, la nivelación, la reducción de ruido, el ducking musical y la masterización final. En lugar de exportar archivos intermedios e importarlos manualmente, puedes copiar diálogos o selecciones de la línea de tiempo directamente desde RTVS3 y pegarlos en tu DAW.
+RTVS3 se encarga de la transcripción, el etiquetado de locutores, la edición de guion y montaje preliminar, la traducción y la publicación (MP3, DOCX/PDF, WordPress, YouTube), mientras que **Cockos REAPER** realiza la mezcla multipista, ecualización, compresión, reducción de ruido, ducking musical, ajuste fino de fundidos/silencios y masterización final.
+
+Antes de tu primera sesión, instala una sola vez los scripts complementarios incluidos (ver **Sección 2** más abajo)—toma unos 30 segundos y no requiere complementos de pago ni extensiones.
+
+### Elige el flujo de trabajo adecuado para tu proyecto
+
+#### Flujo A: Limpiar y masterizar un episodio completo en REAPER (Vista estándar <-> REAPER)
+Ideal cuando deseas reducir ruido, ecualizar, comprimir o nivelar una grabación completa *sin* reordenar clips ni cambiar la duración total:
+1. Abre tu archivo de audio o video en la **Vista estándar**, transcríbelo, identifica a los locutores y marca las notas si lo deseas.
+2. Presiona **`Ctrl+Shift+R`** (**Archivo > Enviar a REAPER**) para abrir el episodio en REAPER con regiones, pistas por locutor (opcional) y destino de renderizado WAV de 24 bits preconfigurado (`Media/<stem>_reaper_processed`).
+3. Aplica tu cadena de reducción de ruido, EQ, compresión y nivelación en REAPER.
+4. Presiona **`Alt+Shift+R`** (**RTVS3: Render & Return Audio to RTVS**) en REAPER.
+5. Vuelve a RTVS3. La aplicación detecta automáticamente el archivo WAV procesado y ofrece reemplazarlo en un clic conservando tu transcripción, tiempos por palabra, etiquetas de locutores y límites de notas (en proyectos de video, RTVS3 vuelve a multiplexar automáticamente el audio procesado con el video original).
+   - *Ventaja adicional en Constructor de notas:* Si un proyecto del Constructor de notas usa ese archivo `.rtvs` de origen, al cambiar al Constructor de notas detecta automáticamente el audio actualizado y ofrece revincularlo en un clic (deshacible con `Ctrl+Z`) para que todos los clips usen de inmediato el audio limpio.
+
+#### Flujo B: Montaje preliminar en Constructor de notas -> Ajuste fino y mezcla en REAPER -> Publicar (sin volver a transcribir)
+Ideal cuando cortas, eliminas o reordenas diálogos en el **Constructor de notas** y luego afinas cortes, silencios, fundidos, EQ, compresión o camas musicales en REAPER antes de segmentar, traducir o publicar en WordPress/YouTube:
+1. Abre tus grabaciones de origen en la **Vista estándar**, transcríbelas y etiqueta a los locutores.
+2. Abre el **Constructor de notas** (`Ctrl+Alt+E` para editar una transcripción completa, o `Ctrl+Shift+Alt+S` en vista lado a lado para extraer citas de varias entrevistas) y arma tu montaje preliminar (elimina palabras, acorta pausas, reordena clips).
+3. Haz clic en **Enviar a REAPER** en la barra superior del Constructor de notas (o presiona **`Ctrl+Shift+R`**). RTVS3 genera un proyecto `.rpp` no destructivo que apunta directamente a tus grabaciones originales, etiqueta cada ítem de diálogo con `[RTVS_CLIP_ID:...]` y preconfigura la ruta de renderizado (`Media/<proyecto>_reaper_processed`).
+4. En REAPER, afina los bordes de los clips, fundidos y silencios, añade música o efectos y aplica EQ, compresión, reducción de ruido o nivelación.
+5. Cuando termines la mezcla, presiona **`Alt+Shift+R`** (**RTVS3: Render & Return Audio to RTVS**) en REAPER. REAPER renderiza tu mezcla procesada y guarda la posición exacta en la línea de tiempo de cada clip de diálogo de RTVS.
+6. Regresa al **Constructor de notas**. RTVS3 detecta la mezcla renderizada y te ofrece **Crear y abrir un proyecto de Vista estándar** respaldado por el audio procesado de REAPER, reasignando automáticamente cada palabra, marca de tiempo y etiqueta de locutor sobre el audio final **sin volver a transcribir**.
+7. Desde ese proyecto de **Vista estándar**, divide en notas si es necesario, traduce, edita etiquetas ID3 y exporta a MP3, DOCX/PDF, WordPress o YouTube.
+
+#### Flujo C: Copiar y pegar citas en vivo dentro de una sesión existente de REAPER
+Ideal cuando ya tienes una plantilla abierta en REAPER y quieres insertar citas o notas una por una:
+1. Resalta cualquier fragmento en la transcripción de RTVS3 (o arrastra un rango en la línea de tiempo) y presiona **`Ctrl+C`**.
+2. Cambia a REAPER, coloca el cursor de edición en la pista deseada y presiona **`Alt+Shift+V`** (**Paste Latest Clip**).
+   - Respeta el modo activo de **Ripple Editing** en REAPER (**Desactivado**, **Por pista** o **Todas las pistas**), dividiendo automáticamente ítems bajo el cursor y desplazando ítems y marcadores posteriores cuando está activado.
+3. Como alternativa, presiona **`Alt+Shift+D`** en REAPER (si tienes ReaImGui instalado) para buscar, escuchar e insertar notas directamente desde el panel acoplable de transcripción.
+
+### Tabla rápida de atajos y acciones
+
+| Dónde | Atajo predeterminado | Acción | Cuándo usarla |
+| :--- | :--- | :--- | :--- |
+| **RTVS3** | `Ctrl+Shift+R` | **Enviar a REAPER** | Exportar Vista estándar o Constructor de notas a `.rpp` y abrir en REAPER |
+| **RTVS3** | `Ctrl+C` | **Copiar selección** | Copiar texto limpio + señal de clip sin pérdida para REAPER a la vez |
+| **RTVS3** | `Ctrl+Shift+C` | **Copiar como clip WAV** | Pegar fragmento WAV sin pérdida en Audition, Premiere, Resolve o Pro Tools |
+| **RTVS3** | `Alt+Shift+A` / `Alt+Shift+O` | **Reemplazar / Revertir audio** | Importar manualmente audio procesado de cualquier DAW o volver al original |
+| **REAPER** | `Alt+Shift+R` | **Render & Return Audio to RTVS** | Renderizar la mezcla procesada y volver a Vista estándar (o Constructor de notas -> Vista estándar) |
+| **REAPER** | `Alt+Shift+V` | **Paste Latest Clip** | Insertar la última cita copiada con `Ctrl+C` en el cursor (compatible con Ripple Editing) |
+| **REAPER** | `Alt+Shift+D` | **Open Transcript Dock** | Panel acoplable de transcripción con seguimiento palabra por palabra en REAPER (ReaImGui) |
+| **REAPER** | `Alt+Shift+B` | **Pull Editorial Cut** | Traer recortes, divisiones y reordenamientos de diálogo al Constructor de notas sin renderizar |
+| **REAPER** | `Alt+Shift+U` | **Sync Dialogue Update** | Enviar cambios de diálogo del Constructor de notas a REAPER sin tocar música ni FX |
+| **REAPER** | `Alt+Shift+L` | **Toggle Live Playhead Sync** | Espejar cabezal y clics de palabras en vivo entre Constructor de notas y REAPER |
 
 ### Ventajas principales:
-1. **No destructivo y sin pérdida en REAPER**: Al pegar un clip en REAPER, este referencia directamente tu archivo de audio maestro original en los códigos de tiempo exactos de inicio y fin, sin recodificación ni pérdida de calidad.
+1. **No destructivo y sin pérdida en REAPER**: Al pegar o enviar clips a REAPER, estos referencian directamente tu archivo de audio maestro original en los códigos de tiempo exactos de inicio y fin, sin recodificación intermedia.
 2. **Transcripción literal en Notas del ítem (Item Notes)**: El diálogo completo con atribución de locutores se coloca automáticamente en las **Item Notes** de REAPER, manteniendo la transcripción vinculada al clip dondequiera que lo muevas en la línea de tiempo.
 3. **Marcadores de toma (Take Markers)**: Marcadores visuales opcionales directamente sobre la toma multimedia indican los cambios de locutor o breves pistas de oración.
-4. **Sincronización automática en vivo al recortar, extender o dividir**: Arrastrar el borde izquierdo o derecho de un clip en REAPER para ampliar o ajustar el contexto —o dividir un clip con `S`— actualiza automáticamente la transcripción de Item Notes, los códigos de tiempo del nombre de toma y los marcadores de toma para coincidir con los nuevos límites.
-5. **Portapapeles universal de audio (`Ctrl+Shift+C`)**: Para Adobe Audition, DaVinci Resolve, Premiere Pro y Pro Tools, activa **Habilitar renderizado de clips WAV (Ctrl+Shift+C) para DAWs distintos de REAPER** en **Configuración > Preferencias... > Editores externos de audio y video**, y luego presiona **Ctrl+Shift+C** para pegar fragmentos WAV sin pérdida directamente con **Ctrl+V**.
-6. **Enviar a REAPER con un clic (`Ctrl+Shift+R`)**: Envía un episodio completo de la **Vista estándar** o un montaje preliminar del **Constructor de notas** directamente a Cockos REAPER en un solo clic, creando un proyecto complementario `.rpp` y abriéndolo en una nueva pestaña si REAPER ya está en ejecución.
+4. **Sincronización automática en vivo al recortar, extender o dividir**: Arrastrar el borde izquierdo o derecho de un clip en REAPER para ampliar o ajustar el contexto —o dividir un clip con `S`— actualiza automáticamente la transcripción de Item Notes, los códigos de tiempo del nombre de toma y los marcadores de toma.
+5. **Ida y vuelta sin volver a transcribir**: Tanto la masterización de episodios completos (Vista estándar) como las mezclas reordenadas del Constructor de notas regresan desde REAPER con todas las palabras, marcas de tiempo y locutores ya alineados.
+6. **Portapapeles universal de audio (`Ctrl+Shift+C`)**: Para Adobe Audition, DaVinci Resolve, Premiere Pro y Pro Tools, activa **Habilitar renderizado de clips WAV (Ctrl+Shift+C) para DAWs distintos de REAPER** en **Configuración > Preferencias... > Editores externos de audio y video**, y luego presiona **Ctrl+Shift+C** para pegar fragmentos WAV sin pérdida directamente con **Ctrl+V**.
 
 ---
 
@@ -42,37 +87,49 @@ RTVS3 detecta automáticamente las instalaciones estándar de REAPER en Windows,
 
 En el **Constructor de notas** (mediante el menú desplegable **`DAW / NLE`** en la barra superior o **`Herramientas > Sincronización REAPER`** en la barra de menús), dispones tanto de sincronización bidireccional solo de diálogo con REAPER como de accesos directos para exportar líneas de tiempo **FCPXML (DaVinci Resolve / Final Cut Pro)** y **EDL (Premiere Pro / Audition / Pro Tools)**:
 - **Enviar actualización de diálogo a REAPER (`Alt+Shift+U`)** (ejecuta `rtvs_reaper_sync_dialogue.lua` / `Alt+Shift+U` en REAPER): Actualiza o añade únicamente ítems de diálogo gestionados por RTVS (`[RTVS_CLIP_ID:...]`) sin alterar camas musicales, efectos, cadenas FX, envíos ni envolventes.
-- **Importar corte editorial desde REAPER (`Alt+Shift+B`)** (ejecuta primero `rtvs_reaper_pull_editorial.lua` / `Alt+Shift+B` en REAPER): Importa recortes, divisiones, reordenamientos, eliminaciones y pausas de silencio al Constructor de notas (deshacible con `Ctrl+Z`), resincronizando el texto de la transcripción a los códigos de tiempo originales, conservando fundidos y estados silenciados, y marcando de forma segura ítems pegados (*glued*), estirados en tiempo, alterados en tono o invertidos.
-- **Sincronización de cabezal en vivo (`Alt+Shift+L`)**: Activa **Live Playhead Sync** en el Constructor de notas (o **Herramientas > Sincronización REAPER**) y presiona `Alt+Shift+L` en REAPER para espejar el cursor y los clics en palabras en modo solo lectura (REAPER muestra una etiqueta breve de encendido/apagado). Usa **Importar corte editorial (`Alt+Shift+B`)** cuando quieras importar tus ediciones de REAPER al Constructor de notas.
+- **Importar corte editorial desde REAPER (`Alt+Shift+B`)** (ejecuta primero `rtvs_reaper_pull_editorial.lua` / `Alt+Shift+B` en REAPER): Importa recortes, divisiones, reordenamientos, eliminaciones y pausas de silencio al Constructor de notas (deshacible con `Ctrl+Z`) **sin** renderizar audio—resincronizando el texto de la transcripción a los códigos de tiempo originales, conservando fundidos y estados silenciados, y marcando de forma segura ítems pegados (*glued*), estirados en tiempo, alterados en tono o invertidos. *(Si ya terminaste la mezcla y deseas traer de vuelta tanto tu audio procesado como los cortes finales juntos, utiliza **`Alt+Shift+R`** en la Sección 1c).*
+- **Sincronización de cabezal en vivo (`Alt+Shift+L`)**: Activa **Live Playhead Sync** en el Constructor de notas (o **Herramientas > Sincronización REAPER**) y presiona `Alt+Shift+L` en REAPER para espejar el cursor y los clics en palabras en modo solo lectura (REAPER muestra una etiqueta breve de encendido/apagado).
 
 ---
 
-## 1c. Ciclo de ida y vuelta de audio procesado (Masterización en REAPER y reemplazo de audio)
+## 1c. Ciclo de ida y vuelta de audio procesado (Vista estándar, Constructor de notas y sincronización automática)
 
-Si limpias, nivelas, reduces ruido o masterizas el audio de tu episodio en REAPER (u otro editor de audio) y quieres traer el audio pulido de vuelta a tu proyecto de **Vista estándar** sin volver a transcribir ni perder tus notas:
+RTVS3 permite traer audio procesado de vuelta desde REAPER sin pérdida de transcripción tanto para la **Vista estándar** como para el **Constructor de notas**, sin requerir extensiones de terceros en REAPER.
 
+### Vista estándar: Masterización de episodio completo y reemplazo de audio
 1. **Enviar a REAPER (Destino de renderizado preconfigurado)**: Al usar **Archivo > Enviar a REAPER** desde la Vista estándar, RTVS3 preconfigura el proyecto `.rpp` para renderizar un WAV de 24 bits en la carpeta `Media/` de tu proyecto con el nombre `<stem>_reaper_processed`.
 2. **Procesar y devolver a RTVS3**:
    - Aplica ecualización, compresión, reducción de ruido o nivelación en REAPER.
-   - Ejecuta **RTVS3: Render & Return Audio to RTVS** (atajo predeterminado **`Alt+Shift+R`**, o haz clic en **Render & Return Audio to RTVS** en el panel acoplable)—no requiere extensiones de REAPER. También puedes renderizar manualmente desde **File > Render...** en REAPER usando el destino preconfigurado.
+   - Presiona **`Alt+Shift+R`** (**RTVS3: Render & Return Audio to RTVS**), o haz clic en **Render & Return Audio to RTVS** en el panel acoplable. También puedes renderizar manualmente desde **File > Render...** en REAPER usando el destino preconfigurado.
 3. **Detección automática al volver**: Al regresar a la ventana de RTVS3, la aplicación detecta el audio procesado y ofrece reemplazarlo en un clic conservando tu transcripción, tiempos por palabra, etiquetas de locutores y límites de notas.
    - **Protección de duración**: Las diferencias dentro de `0.15s` se aplican de inmediato; pequeñas colas de reverberación o limitador (`0.15s–2.0s`) muestran una confirmación; los desfases grandes (`> 2.0s`) bloquean el reemplazo automático para proteger la sincronización de la transcripción.
    - **Protección de proyectos de video**: Si el archivo original es un video (`.mp4`, `.mov`, `.mkv`, etc.), RTVS3 vuelve a multiplexar automáticamente el audio procesado con el flujo de video original (`-c:v copy`) en un nuevo archivo hermano para que la vista previa de video, las miniaturas y las exportaciones sigan funcionando.
    - **Reemplazo manual y reversión no destructiva**: Puedes importar audio procesado desde *cualquier* editor externo en cualquier momento con **Herramientas > Reemplazar archivo de audio (conservar transcripción y notas)... (`Alt+Shift+A`)**, y restaurar el archivo original intacto con **Herramientas > Revertir al audio original (`Alt+Shift+O`)** (ambos atajos son personalizables en **Personalizar atajos de teclado**).
+
+### Constructor de notas: Renderizar y devolver a Vista estándar (`Alt+Shift+R`)
+1. Al usar **Enviar a REAPER** desde el Constructor de notas, RTVS3 preconfigura el destino de renderizado (`Media/<proyecto>_reaper_processed`) y añade etiquetas `[RTVS_CLIP_ID:...]` en cada ítem de diálogo.
+2. Ajusta cortes, silencios o fundidos, añade música o efectos y aplica tu cadena de procesamiento en REAPER.
+3. Presiona **`Alt+Shift+R`** en REAPER. El script renderiza tu mezcla final y exporta las posiciones exactas tras la edición de cada ítem de diálogo de RTVS.
+4. Regresa al Constructor de notas. RTVS3 detecta el archivo renderizado y ofrece **Crear y abrir un proyecto `.rtvs` de Vista estándar** con el WAV procesado—con toda la transcripción, tiempos por palabra y etiquetas de locutores ya alineados y listos para segmentar, traducir o publicar en WordPress/YouTube.
+
+### Constructor de notas: Sincronización automática de audio de origen
+Si limpias una grabación original en REAPER desde la **Vista estándar** después de haber llevado clips de ella al Constructor de notas:
+- Al cambiar al Constructor de notas, RTVS3 detecta automáticamente que el audio del proyecto de origen cambió y te ofrece **Revincular al audio actualizado** (totalmente deshacible con `Ctrl+Z`).
+- También puedes ejecutarlo en cualquier momento desde la **Bandeja de fuentes**, haciendo clic derecho sobre un proyecto de origen y eligiendo **Sincronizar audio actualizado del proyecto de origen**.
 
 ---
 
 ## 2. Instalación de los scripts complementarios de REAPER
 
 RTVS3 incluye ocho scripts nativos ReaScript en Lua:
-- **`rtvs_reaper_return_audio.lua`**: Acción de un clic para renderizar audio procesado de vuelta a la carpeta `Media/` de RTVS3 y notificar a RTVS3 (no requiere extensiones de REAPER).
-- **`rtvs_reaper_companion.lua`**: Acción de una sola tecla para pegar la última selección copiada de RTVS3 en el cursor de edición de REAPER (y mantener activa la sincronización automática en segundo plano).
+- **`rtvs_reaper_return_audio.lua`**: Acción de un clic (`Alt+Shift+R`) para renderizar audio procesado de vuelta a la carpeta `Media/` de RTVS3 y notificar a RTVS3—compatible tanto con reemplazos 1:1 de Vista estándar como con reasignación de tiempos del Constructor de notas (no requiere extensiones de REAPER).
+- **`rtvs_reaper_companion.lua`**: Acción de una sola tecla (`Alt+Shift+V`) para pegar la última selección copiada de RTVS3 en el cursor de edición de REAPER (respetando el modo Ripple Editing activo y manteniendo la sincronización automática en segundo plano).
 - **`rtvs_reaper_auto_sync.lua`**: Acción opcional de activación/desactivación para iniciar o detener la sincronización automática en segundo plano (puede colocarse en una barra de herramientas de REAPER).
 - **`rtvs_reaper_sync.lua`**: Acción manual puntual para actualizar inmediatamente todos los clips recortados o divididos en la línea de tiempo.
-- **`rtvs_reaper_dock.lua`**: Panel acoplable opcional ReaImGui dentro de REAPER para buscar, explorar, insertar segmentos y devolver audio procesado.
-- **`rtvs_reaper_sync_dialogue.lua`**: Sincronización no destructiva de diálogo desde Constructor de notas hacia REAPER.
-- **`rtvs_reaper_pull_editorial.lua`**: Exportación editorial de diálogo desde REAPER hacia Constructor de notas.
-- **`rtvs_reaper_live_playhead.lua`**: Script en segundo plano opcional para espejar el cabezal de reproducción y saltos por palabra.
+- **`rtvs_reaper_dock.lua`**: Panel acoplable opcional ReaImGui (`Alt+Shift+D`) dentro de REAPER para buscar, explorar, insertar segmentos, seguir el cabezal palabra por palabra y devolver audio procesado.
+- **`rtvs_reaper_sync_dialogue.lua`**: Sincronización no destructiva de diálogo desde Constructor de notas hacia REAPER (`Alt+Shift+U`).
+- **`rtvs_reaper_pull_editorial.lua`**: Exportación editorial de diálogo desde REAPER hacia Constructor de notas (`Alt+Shift+B`).
+- **`rtvs_reaper_live_playhead.lua`**: Script en segundo plano opcional (`Alt+Shift+L`) para espejar el cabezal de reproducción y saltos por palabra.
 
 ### Paso 1: Instalar los scripts y atajos seguros desde RTVS3
 1. **Cierra REAPER primero** (para que RTVS3 pueda registrar de forma segura las acciones y atajos predeterminados en `reaper-kb.ini`).
@@ -108,13 +165,14 @@ Puedes copiar selecciones desde la vista de **Transcripción** o desde la **Lín
 
 > **Pegado limpio de texto:** El atajo estándar `Ctrl+C` copia a la vez texto limpio de la transcripción (para pegar en documentos, chats o correos) y la señal de clip de REAPER; nunca adjunta archivos de audio al portapapeles de texto.
 
-### Pegar en REAPER:
+### Pegar en REAPER (compatible con Ripple Editing):
 1. Cambia a REAPER.
 2. Haz clic en la pista donde deseas colocar el clip y ubica tu cursor de edición.
    *(Si no hay ninguna pista seleccionada, el script complementario crea o dirige automáticamente el clip a una pista llamada `"RTVS3 Assemble"`).*
-3. Presiona el atajo asignado a `rtvs_reaper_companion.lua` (por ejemplo, `Alt+V`).
+3. Presiona **`Alt+Shift+V`** (o tu atajo personalizado para `rtvs_reaper_companion.lua`).
 4. El ítem multimedia aparece de inmediato en la línea de tiempo:
    - Alineado al rango exacto copiado desde RTVS3.
+   - Respeta el modo activo de **Ripple Editing** en REAPER (**Desactivado** pega en el cursor; **Por pista** divide cualquier ítem bajo el cursor y desplaza los ítems posteriores de esa pista; **Todas las pistas** desplaza ítems y marcadores del proyecto en todas las pistas).
    - Codificado con el color asignado al locutor (si está habilitado).
    - Con fundidos no destructivos aplicados si están configurados en RTVS3.
    - El cursor de edición avanza al final del clip pegado, listo para el montaje secuencial.

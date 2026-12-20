@@ -4,17 +4,62 @@ This guide explains how to configure and use the real-time copy/paste integratio
 
 ---
 
-## 1. Overview
+## 1. Overview & Quick Start: Which REAPER Workflow Should I Use?
 
-RTVS3 handles transcription, speaker labeling, quote finding, and segment logging, while REAPER and other DAWs handle multi-track assembly, leveling, noise reduction, music ducking, and final mastering. Instead of exporting intermediate audio files and manually re-importing them, you can copy dialogue or timeline selections straight from RTVS3 and paste them into your DAW.
+RTVS3 handles transcription, speaker labeling, rough-cut script editing, translation, and publishing (MP3, DOCX/PDF, WordPress, YouTube), while **Cockos REAPER** handles multi-track mixing, EQ, compression, noise reduction, music ducking, surgical fade/silence tuning, and final mastering.
+
+Before your first session, install the bundled REAPER companion scripts once (see **Section 2** below)—only takes 30 seconds and requires no paid plugins or extensions.
+
+### Choose the Workflow That Fits Your Project
+
+#### Workflow A: Clean & Master a Full Episode in REAPER (Standard View <-> REAPER)
+Best when you want to denoise, EQ, compress, or level an entire recording *without* rearranging clips or changing the overall duration:
+1. Open your audio or video file in **Standard View**, transcribe it, identify speakers, and optionally mark stories.
+2. Press **`Ctrl+Shift+R`** (**File > Send to REAPER**) to open the episode in REAPER with regions, speaker tracks (optional), and a pre-configured 24-bit WAV render destination (`Media/<stem>_reaper_processed`).
+3. Apply your noise reduction, EQ, compression, and loudness chain in REAPER.
+4. Press **`Alt+Shift+R`** (**RTVS3: Render & Return Audio to RTVS**) in REAPER.
+5. Switch back to RTVS3. It automatically detects the processed WAV and offers a one-click swap that preserves your transcript, word timestamps, speaker labels, and story boundaries (for video projects, RTVS3 automatically remuxes the processed audio with the original video stream).
+   - *Bonus if you also use Story Builder:* If a Story Builder project references that source `.rtvs` file, switching to Story Builder automatically detects the updated source audio and offers a one-click, undoable relink so all clips immediately use the cleaned audio.
+
+#### Workflow B: Rough Cut in Story Builder -> Fine-Tune & Master in REAPER -> Publish (No Re-Transcription)
+Best when you are cutting, deleting, or rearranging dialogue in **Story Builder**, then polishing cuts, silences, fades, EQ, compression, or music beds in REAPER before segmenting, translating, or publishing to WordPress/YouTube:
+1. Open your source recording(s) in **Standard View** and transcribe/label speakers.
+2. Open **Story Builder** (`Ctrl+Alt+E` to edit a full transcript, or `Ctrl+Shift+Alt+S` side-by-side to pull quotes from multiple interviews) and build your rough cut (delete words, trim pauses, reorder clips).
+3. Click **Send to REAPER** in the Story Builder header bar (or press **`Ctrl+Shift+R`**). RTVS3 writes a non-destructive `.rpp` project pointing directly at your original recordings, tags each dialogue item with `[RTVS_CLIP_ID:...]`, and pre-configures the render path (`Media/<project>_reaper_processed`).
+4. In REAPER, fine-tune clip boundaries, fades, and silences, add music beds or SFX tracks, and apply EQ, compression, noise reduction, or loudness FX.
+5. When your mix is finished, press **`Alt+Shift+R`** (**RTVS3: Render & Return Audio to RTVS**) in REAPER. REAPER renders your processed mix and records the final timeline position of every RTVS dialogue clip.
+6. Switch back to **Story Builder**. RTVS3 detects the rendered mix and prompts you to **Create & Open Standard Project** backed by your processed REAPER audio—automatically remapping every word's timestamp, speaker label, and transcript paragraph onto the finished audio with **zero re-transcription**.
+7. From that **Standard View** project, divide into stories (if needed), translate, edit ID3 tags, and export to MP3, DOCX/PDF, WordPress, or YouTube.
+
+#### Workflow C: Live Copy & Paste Quotes into an Existing REAPER Session
+Best when you already have a REAPER template open and want to grab quotes or stories one by one:
+1. Highlight any dialogue in RTVS3's transcript (or drag a range on the timeline) and press **`Ctrl+C`**.
+2. Switch to REAPER, place the edit cursor on the desired track, and press **`Alt+Shift+V`** (**Paste Latest Clip**).
+   - Respects REAPER's active **Ripple Editing** mode (**Off**, **Per-Track**, or **All-Tracks**), automatically splitting items under the cursor and shifting downstream items/markers when Ripple Editing is enabled.
+3. Alternatively, press **`Alt+Shift+D`** in REAPER (if ReaImGui is installed) to browse, search, audition, and insert stories directly from the dockable Transcript Browser.
+
+### Quick-Reference Shortcut Cheat Sheet
+
+| Where | Default Shortcut | Action | When to Use It |
+| :--- | :--- | :--- | :--- |
+| **RTVS3** | `Ctrl+Shift+R` | **Send to REAPER** | Export Standard View or Story Builder to `.rpp` and open in REAPER |
+| **RTVS3** | `Ctrl+C` | **Copy Selection** | Copy clean text + lossless REAPER clip cue simultaneously |
+| **RTVS3** | `Ctrl+Shift+C` | **Copy as WAV Clip** | Paste lossless WAV slice into Audition, Premiere, Resolve, or Pro Tools |
+| **RTVS3** | `Alt+Shift+A` / `Alt+Shift+O` | **Replace / Revert Audio** | Manually swap in processed audio from any DAW or revert to original |
+| **REAPER** | `Alt+Shift+R` | **Render & Return Audio to RTVS** | Render final processed mix & return to Standard View (or Story Builder -> Standard View) |
+| **REAPER** | `Alt+Shift+V` | **Paste Latest Clip** | Insert latest `Ctrl+C` quote from RTVS3 at the edit cursor (Ripple-aware) |
+| **REAPER** | `Alt+Shift+D` | **Open Transcript Dock** | Dockable word-highlighted transcript browser & search inside REAPER (ReaImGui) |
+| **REAPER** | `Alt+Shift+B` | **Pull Editorial Cut** | Send REAPER dialogue trims/splits/reorders back into Story Builder without rendering |
+| **REAPER** | `Alt+Shift+U` | **Sync Dialogue Update** | Push Story Builder dialogue edits into an open REAPER project without touching music/FX |
+| **REAPER** | `Alt+Shift+L` | **Toggle Live Playhead Sync** | Mirror playhead & word-clicks live between Story Builder and REAPER |
 
 ### Key Benefits:
-1. **Non-Destructive & Lossless in REAPER**: Pasting a clip into REAPER references your original master audio file directly at the exact start and end timecodes, with zero re-encoding or quality loss.
+1. **Non-Destructive & Lossless in REAPER**: Pasting or sending clips into REAPER references your original master audio file directly at the exact start and end timecodes, with zero intermediate re-encoding.
 2. **Verbatim Transcript in Item Notes**: Full speaker-attributed dialogue is automatically placed into REAPER's **Item Notes**, keeping the transcript attached to the audio clip wherever you move it on the timeline.
 3. **Take Markers**: Optional visual markers placed directly on the media take indicate speaker turns or short sentence cues.
 4. **Live Trim, Extend & Split Auto-Sync**: Dragging a clip's left or right edge in REAPER to expand or tighten context—or splitting a clip with `S`—automatically updates the Item Notes transcript, Take Name timecodes, and Take Markers to match the new boundaries.
-5. **Universal Audio Clipboard (`Ctrl+Shift+C`)**: For Adobe Audition, DaVinci Resolve, Premiere Pro, and Pro Tools, enable **Enable WAV audio clip rendering (Ctrl+Shift+C) for non-REAPER DAWs** under **Settings > Preferences... > External Audio & Video Editors**, then press **Ctrl+Shift+C** to paste lossless WAV slices directly with **Ctrl+V**.
-6. **One-Click "Send to REAPER" (`Ctrl+Shift+R`)**: Send an entire **Standard View** episode or **Story Builder** rough cut straight into Cockos REAPER in one click—automatically writing a companion `.rpp` project and opening it in a new project tab if REAPER is already running.
+5. **Zero Re-Transcription Round-Trips**: Both full-episode mastering (Standard View) and rearranged Story Builder mixes return from REAPER with all words, timestamps, and speaker labels already aligned.
+6. **Universal Audio Clipboard (`Ctrl+Shift+C`)**: For Adobe Audition, DaVinci Resolve, Premiere Pro, and Pro Tools, enable **Enable WAV audio clip rendering (Ctrl+Shift+C) for non-REAPER DAWs** under **Settings > Preferences... > External Audio & Video Editors**, then press **Ctrl+Shift+C** to paste lossless WAV slices directly with **Ctrl+V**.
 
 ---
 
@@ -42,37 +87,49 @@ RTVS3 automatically detects standard REAPER installations on Windows, macOS, and
 
 In **Story Builder** (via the **`DAW / NLE`** dropdown on the top header bar, or **`Tools > REAPER Sync`** in the main menu bar), you have both non-destructive REAPER dialogue round-tripping and quick timeline exports for **DaVinci Resolve / Final Cut Pro (`.fcpxml`)** and **Premiere Pro / Audition / Pro Tools (`.edl`)**:
 - **Push Dialogue Update to REAPER (`Alt+Shift+U`)** (run `rtvs_reaper_sync_dialogue.lua` / `Alt+Shift+U` in REAPER): Updates or appends only RTVS-managed dialogue items (`[RTVS_CLIP_ID:...]`) without disturbing music beds, SFX tracks, FX chains, sends, or envelopes.
-- **Pull Editorial Cut from REAPER (`Alt+Shift+B`)** (run `rtvs_reaper_pull_editorial.lua` / `Alt+Shift+B` in REAPER first): Imports dialogue trims, splits, reorders, deletions, and silence gaps back into Story Builder (undoable with `Ctrl+Z`), automatically re-syncing transcript text to source timestamps while preserving clip fades/mutes and flagging glued, time-stretched, pitch-shifted, or reversed items safely.
-- **Live Playhead Sync (`Alt+Shift+L`)**: Toggle **Live Playhead Sync** in Story Builder (or **Tools > REAPER Sync**) and press `Alt+Shift+L` in REAPER for fast, read-only cursor & word-click mirroring (REAPER displays a brief ON/OFF cursor tooltip and toolbar toggle state). Use **Pull Editorial Cut (`Alt+Shift+B`)** whenever you're ready to import a batch of REAPER edits cleanly into Story Builder.
+- **Pull Editorial Cut from REAPER (`Alt+Shift+B`)** (run `rtvs_reaper_pull_editorial.lua` / `Alt+Shift+B` in REAPER first): Imports dialogue trims, splits, reorders, deletions, and silence gaps back into Story Builder (undoable with `Ctrl+Z`) **without** rendering audio—automatically re-syncing transcript text to source timestamps while preserving clip fades/mutes and flagging glued, time-stretched, pitch-shifted, or reversed items safely. *(If you are finished mixing and want to bring back your processed audio + final cuts together, use **`Alt+Shift+R`** in Section 1c instead.)*
+- **Live Playhead Sync (`Alt+Shift+L`)**: Toggle **Live Playhead Sync** in Story Builder (or **Tools > REAPER Sync**) and press `Alt+Shift+L` in REAPER for fast, read-only cursor & word-click mirroring (REAPER displays a brief ON/OFF cursor tooltip and toolbar toggle state).
 
 ---
 
-## 1c. Processed Audio Round-Trip (REAPER Mastering & Audio Replacement)
+## 1c. Processed Audio Round-Trip (Standard View, Story Builder & Source Auto-Sync)
 
-If you clean, level, denoise, or master your episode's audio in REAPER (or another audio editor) and want to bring the polished audio back into your existing **Standard View** project without re-transcribing or losing your stories:
+RTVS3 supports lossless processed-audio round-trips from REAPER for both **Standard View** and **Story Builder**—requiring zero third-party REAPER extensions.
 
+### Standard View: Full-Episode Mastering & Audio Swap
 1. **Send to REAPER (Pre-Configured Render Target)**: When you use **File > Send to REAPER** from Standard View, RTVS3 pre-configures the `.rpp` project's render settings to output a 24-bit WAV into your project's `Media/` folder named `<stem>_reaper_processed`.
 2. **Process & Render Back to RTVS3**:
    - Apply your EQ, compression, noise reduction, or loudness processing in REAPER.
-   - Trigger **RTVS3: Render & Return Audio to RTVS** (default shortcut **`Alt+Shift+R`**, or click **Render & Return Audio to RTVS** in the Transcript Dock)—no REAPER extensions required. You can also render manually via REAPER's **File > Render...** using the pre-configured destination.
+   - Press **`Alt+Shift+R`** (**RTVS3: Render & Return Audio to RTVS**), or click **Render & Return Audio to RTVS** in the Transcript Dock. You can also render manually via REAPER's **File > Render...** using the pre-configured destination.
 3. **Automatic Detection on Return**: When you switch back to RTVS3, it detects the newly rendered processed audio and offers a one-click swap that preserves your transcript, word timestamps, speaker labels, and story boundaries.
    - **Duration Safeguards**: Matches within `0.15s` swap seamlessly; small reverb/limiter tails (`0.15s–2.0s`) show a gentle confirmation; large timing shifts (`> 2.0s`) block automatic swapping so your transcript timestamps never drift out of sync.
    - **Video Project Protection**: If your project's original media is a video file (`.mp4`, `.mov`, `.mkv`, etc.), RTVS3 automatically remuxes the processed audio with the original video stream (`-c:v copy`) into a new sibling video file so video preview, thumbnails, and video exports keep working.
    - **Manual Replace & Non-Destructive Revert**: You can swap in processed audio from *any* external editor at any time via **Tools > Replace Audio File (Keep Transcript & Stories)... (`Alt+Shift+A`)**, and restore the untouched original media anytime via **Tools > Revert to Original Audio (`Alt+Shift+O`)** (both shortcuts are editable in **Customize Keyboard Shortcuts**).
+
+### Story Builder: Render & Return to Standard View (`Alt+Shift+R`)
+1. When you **Send to REAPER** from Story Builder, RTVS3 pre-configures the `.rpp` render target (`Media/<project>_reaper_processed`) and embeds `[RTVS_CLIP_ID:...]` tags on every dialogue item.
+2. Fine-tune edits, adjust silences or crossfades, add music/SFX, and apply your FX chain in REAPER.
+3. Press **`Alt+Shift+R`** in REAPER. The script renders your final mix and exports the exact post-edit timeline coordinates of every RTVS dialogue item.
+4. Switch back to Story Builder. RTVS3 detects the render and offers to **Create & Open a Standard View `.rtvs` Project** backed by the processed WAV—with all transcript text, word-level timestamps, and speaker labels already aligned and ready for segmentation, translation, or WordPress/YouTube publishing.
+
+### Story Builder: Automatic Source Audio Sync
+If you clean a raw source recording in REAPER through **Standard View** after you have already pulled clips from it into Story Builder:
+- Switching back to Story Builder automatically detects that the underlying source project's audio changed and prompts you to **Relink to Updated Audio** (fully undoable with `Ctrl+Z`).
+- You can also trigger this anytime by opening the **Source Bin**, right-clicking a source project, and choosing **Sync Updated Audio from Source Project**.
 
 ---
 
 ## 2. Setting Up the REAPER Companion Scripts
 
 RTVS3 bundles eight native ReaScript Lua scripts:
-- **`rtvs_reaper_return_audio.lua`**: One-click action to render processed audio back into RTVS3's project `Media/` folder and notify RTVS3 (requires no REAPER extensions).
-- **`rtvs_reaper_companion.lua`**: One-key action to paste the latest copied RTVS3 selection at the REAPER edit cursor (and keep auto-sync active in the background).
+- **`rtvs_reaper_return_audio.lua`**: One-click action (`Alt+Shift+R`) to render processed audio back into RTVS3's project `Media/` folder and notify RTVS3—supporting both Standard View 1:1 swaps and Story Builder post-edit timeline remapping (requires no REAPER extensions).
+- **`rtvs_reaper_companion.lua`**: One-key action (`Alt+Shift+V`) to paste the latest copied RTVS3 selection at the REAPER edit cursor (respecting REAPER's active Ripple Editing mode and keeping auto-sync active in the background).
 - **`rtvs_reaper_auto_sync.lua`**: Optional toggle action to start or stop background auto-sync on demand (can be placed on a REAPER toolbar).
 - **`rtvs_reaper_sync.lua`**: Manual one-shot action to immediately refresh all trimmed or split clips on the timeline.
-- **`rtvs_reaper_dock.lua`**: Optional dockable ReaImGui browser panel inside REAPER to search, browse, insert segments, and return processed audio.
-- **`rtvs_reaper_sync_dialogue.lua`**: Non-destructive Story Builder -> REAPER dialogue push sync.
-- **`rtvs_reaper_pull_editorial.lua`**: Scoped REAPER -> Story Builder editorial cut export.
-- **`rtvs_reaper_live_playhead.lua`**: Optional background toggle for live playhead & word-click companion mirroring.
+- **`rtvs_reaper_dock.lua`**: Optional dockable ReaImGui browser panel (`Alt+Shift+D`) inside REAPER to search, browse, insert segments, follow playhead word-by-word, and return processed audio.
+- **`rtvs_reaper_sync_dialogue.lua`**: Non-destructive Story Builder -> REAPER dialogue push sync (`Alt+Shift+U`).
+- **`rtvs_reaper_pull_editorial.lua`**: Scoped REAPER -> Story Builder editorial cut export (`Alt+Shift+B`).
+- **`rtvs_reaper_live_playhead.lua`**: Optional background toggle (`Alt+Shift+L`) for live playhead & word-click companion mirroring.
 
 ### Step 1: Install Scripts & Safe Default Shortcuts from RTVS3
 1. **Close REAPER first** (so RTVS3 can safely register the actions and default shortcuts in `reaper-kb.ini`).
@@ -108,13 +165,14 @@ You can copy selections from either the **Transcript** or **Timeline** view:
 
 > **Clean Text Pasting:** Standard `Ctrl+C` copies both clean transcript text (for pasting into docs, chat, or email) and the REAPER clip cue at the same time—it never attaches audio files to your text clipboard.
 
-### Pasting into REAPER:
+### Pasting into REAPER (Ripple-Editing Aware):
 1. Switch to REAPER.
 2. Click the track where you want the clip placed and position your edit cursor.
    *(If no track is selected, the companion script automatically creates or routes to a track named `"RTVS3 Assemble"`).*
-3. Press your assigned shortcut for `rtvs_reaper_companion.lua` (e.g., `Alt+V`).
+3. Press **`Alt+Shift+V`** (or your custom shortcut for `rtvs_reaper_companion.lua`).
 4. The media item appears immediately on the timeline:
    - Aligned to the exact range copied from RTVS3.
+   - Respects REAPER's active **Ripple Editing** mode (**Off** places at cursor; **Per-Track** splits any item under the cursor and shifts downstream items on that track; **All-Tracks** shifts downstream items and project markers across all tracks).
    - Color-coded with the speaker's assigned color (if enabled).
    - Non-destructive fade handles applied if configured in RTVS3.
    - The edit cursor advances to the end of the pasted clip, ready for sequential assembly.
