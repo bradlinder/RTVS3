@@ -37,6 +37,10 @@ from plugins.wordpress.wp_completion_dialog import (
     open_exports_folder as _open_exports_folder,
     show_wordpress_export_summary,
 )
+from plugins.wordpress.wp_preflight import (
+    resolve_wp_mp3_filename,
+    run_wp_preflight_check,
+)
 
 
 class WordPressExportDestination(ExportDestination):
@@ -179,7 +183,30 @@ class WordPressExportDestination(ExportDestination):
             "story_status": (w.wp_story_status_combo.currentData() or "draft") if hasattr(w, "wp_story_status_combo") else "draft",
             "replace_existing_audio": w.wp_cb_replace_existing_audio.isChecked() if hasattr(w, "wp_cb_replace_existing_audio") else False,
             "existing_post_url": w.wp_existing_url_edit.text().strip() if hasattr(w, "wp_existing_url_edit") else "",
+            "_preflight_completed": bool(getattr(self, "_preflight_done_for_export", False)),
         }
+
+    def run_preflight(self, parent: Optional[QWidget] = None) -> bool:
+        """Run the non-blocking pre-flight checklist before closing the export dialog."""
+        self._preflight_done_for_export = False
+        if not self._ensure_tab_widget():
+            return True
+        if os.environ.get("RTVS_TEST_MODE") and not os.environ.get("RTVS_FORCE_WP_PREFLIGHT"):
+            return True
+        w = self.tab_widget
+        main_win = getattr(w, "main_window", None)
+        export_data = self.get_export_data()
+        export_data["_preflight_completed"] = False
+        ok = run_wp_preflight_check(
+            main_win,
+            export_data,
+            tab_widget=w,
+            parent=parent or w,
+            settings=getattr(w, "settings", None),
+        )
+        if ok:
+            self._preflight_done_for_export = True
+        return ok
 
     def execute_export(self, main_window: Any, export_data: Dict[str, Any], progress_dialog: Any = None) -> bool:
         settings = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
@@ -267,6 +294,25 @@ class WordPressExportDestination(ExportDestination):
             if show_summary_dialog:
                 QMessageBox.warning(parent_widget, "No Posts", "No posts were configured for export.")
             return False
+
+        preflight_already_done = bool(
+            export_data.get("_preflight_completed")
+            or getattr(self, "_preflight_done_for_export", False)
+        )
+        self._preflight_done_for_export = False
+        if (
+            not preflight_already_done
+            and show_summary_dialog
+            and (not os.environ.get("RTVS_TEST_MODE") or os.environ.get("RTVS_FORCE_WP_PREFLIGHT"))
+        ):
+            if not run_wp_preflight_check(
+                main_window,
+                export_data,
+                tab_widget=self.tab_widget,
+                parent=parent_widget,
+                settings=settings,
+            ):
+                return False
 
         # Save user preferences
         settings.setValue("wp_link_parent_episode", export_data.get("link_parent_episode", True))
@@ -484,6 +530,7 @@ class WordPressExportDestination(ExportDestination):
             resolve_inherited_youtube_embed,
         )
 
+        used_media_filenames: set[str] = set()
         try:
             for idx, post in enumerate(ordered_wp_posts):
                 if getattr(main_window, "export_cancelled", False):
@@ -493,12 +540,18 @@ class WordPressExportDestination(ExportDestination):
 
                 post_title = post.get("title") or "Untitled Post"
                 task_label = post.get("task_label") or post_title
-                media_name = safe_filename(post_title) if post_title else "audio"
                 is_parent_episode = (post in parent_posts) if parent_posts else _is_parent(post, idx)
-                if not is_parent_episode and len(ordered_wp_posts) > 1:
-                    media_filename = f"{media_name}_{idx + 1}.mp3"
-                else:
-                    media_filename = f"{media_name}.mp3"
+                custom_mp3_name = str(post.get("mp3_filename") or "").strip()
+                if not custom_mp3_name and total_posts == 1:
+                    custom_mp3_name = str(export_data.get("mp3_filename") or "").strip()
+                media_filename = resolve_wp_mp3_filename(
+                    custom_mp3_name,
+                    post_title,
+                    is_parent_episode=is_parent_episode,
+                    post_index=idx,
+                    total_posts=total_posts,
+                    used_filenames=used_media_filenames,
+                )
 
                 pct = int((idx / max(1, total_posts)) * 100)
                 if hasattr(main_window, "set_processing_stage"):

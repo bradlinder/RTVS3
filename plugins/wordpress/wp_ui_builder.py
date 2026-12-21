@@ -502,6 +502,26 @@ def setup_wp_tab_ui(self: Any):
     local_mp3_row.addWidget(self.wp_local_mp3_mode_combo, 1)
     media_section_layout.addLayout(local_mp3_row)
 
+    mp3_name_row = QHBoxLayout()
+    mp3_name_row.setContentsMargins(0, 0, 0, 0)
+    mp3_name_row.setSpacing(6)
+    self.wp_mp3_filename_label = QLabel("MP3 Filename:")
+    self.wp_mp3_filename_edit = QLineEdit()
+    self.wp_mp3_filename_edit.setObjectName("wp_mp3_filename_edit")
+    self.wp_mp3_filename_edit.setPlaceholderText("Automatic (from post title, e.g. my-episode.mp3)")
+    self.wp_mp3_filename_edit.setToolTip(
+        "Optional custom MP3 filename for this post (used for both the WordPress Media Library upload "
+        "and the local Exports/ copy). Leave blank to generate automatically from the post title."
+    )
+    self.wp_mp3_filename_edit.textEdited.connect(self._on_wp_mp3_filename_edited)
+    self.wp_cb_include_audio.toggled.connect(self.wp_mp3_filename_edit.setEnabled)
+    self.wp_cb_include_audio.toggled.connect(self.wp_mp3_filename_label.setEnabled)
+    self.wp_mp3_filename_edit.setEnabled(self.wp_cb_include_audio.isChecked())
+    self.wp_mp3_filename_label.setEnabled(self.wp_cb_include_audio.isChecked())
+    mp3_name_row.addWidget(self.wp_mp3_filename_label)
+    mp3_name_row.addWidget(self.wp_mp3_filename_edit, 1)
+    media_section_layout.addLayout(mp3_name_row)
+
     self.wp_media_section.add_layout(media_section_layout)
 
     # YouTube Video Embed section container
@@ -887,7 +907,6 @@ def setup_wp_tab_ui(self: Any):
     self.wp_info_section.add_widget(self.wp_posts_container)
 
     self.wp_posts_list.currentRowChanged.connect(self._on_wp_post_selection_changed)
-    self.wp_posts_list.itemDoubleClicked.connect(self._on_wp_post_double_clicked)
     self.wp_posts_list.itemDoubleClicked.connect(self._on_wp_post_double_clicked)
 
     # Load cached metadata

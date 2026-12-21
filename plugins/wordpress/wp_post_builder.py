@@ -211,6 +211,7 @@ def build_wp_post_items(
             "existing_post_date": str(wp_meta.get("existing_post_date") or ""),
             "replace_existing_audio": bool(wp_meta.get("replace_existing_audio", False)),
             "excerpt_from_existing": bool(wp_meta.get("excerpt_from_existing", False)),
+            "mp3_filename": str(wp_meta.get("mp3_filename") or ""),
         }
         existing = existing_by_start.get((item["task_label"], item["start"])) or existing_by_start.get(item["start"])
         if existing:
@@ -268,7 +269,7 @@ def build_wp_post_items(
                 item["youtube_stop_at_end"] = bool(existing.get("youtube_stop_at_end", False))
             if "youtube_placement" in existing:
                 item["youtube_placement"] = str(existing.get("youtube_placement") or "top")
-            for k in ("existing_post_url", "existing_post_id", "existing_post_slug", "existing_post_status", "existing_post_date", "replace_existing_audio", "excerpt_from_existing"):
+            for k in ("existing_post_url", "existing_post_id", "existing_post_slug", "existing_post_status", "existing_post_date", "replace_existing_audio", "excerpt_from_existing", "mp3_filename"):
                 if k in existing:
                     item[k] = existing[k]
         return item
@@ -345,6 +346,7 @@ def build_wp_post_items(
             "existing_post_date": str(wp_meta.get("existing_post_date") or ""),
             "replace_existing_audio": bool(wp_meta.get("replace_existing_audio", False)),
             "excerpt_from_existing": bool(wp_meta.get("excerpt_from_existing", False)),
+            "mp3_filename": str(wp_meta.get("mp3_filename") or ""),
         }
         existing = existing_by_start.get("full")
         is_full_existing = bool(existing and (existing.get("task_label") == "Full Episode" or existing.get("start") is None))
@@ -388,7 +390,7 @@ def build_wp_post_items(
                     item["youtube_stop_at_end"] = bool(existing.get("youtube_stop_at_end", False))
                 if "youtube_placement" in existing:
                     item["youtube_placement"] = str(existing.get("youtube_placement") or "top")
-                for k in ("existing_post_url", "existing_post_id", "existing_post_slug", "existing_post_status", "existing_post_date", "replace_existing_audio", "excerpt_from_existing"):
+                for k in ("existing_post_url", "existing_post_id", "existing_post_slug", "existing_post_status", "existing_post_date", "replace_existing_audio", "excerpt_from_existing", "mp3_filename"):
                     if k in existing:
                         item[k] = existing[k]
                 ex_feat_mode = existing.get("featured_image_mode")
@@ -447,6 +449,7 @@ def build_wp_post_items(
             "podcast_episode_type": "full",
             "podcast_season": None,
             "podcast_episode_number": None,
+            "mp3_filename": "",
         })
 
     return new_items

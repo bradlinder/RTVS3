@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.13.4-beta
+- **Added — Non-Blocking WordPress Pre-Flight Checklist (`plugins/wordpress/wp_preflight.py`)**:
+  - Runs a fast check before WordPress uploads that stays completely invisible when everything is already configured, and only prompts when commonly missed items are detected: missing MP3 ID3 tags / Show Preset or cover art, optional featured images (softly worded and non-mandatory), unrenamed generic speaker labels (`Speaker 1`, `Speaker 2`), `Save local MP3 copy` left on `None (upload only)` when uploading audio, and newly created posts set to **Publish Immediately** instead of **Draft**.
+  - Includes one-click fix buttons (**Edit ID3 Tags...**, **Go to Media Tab**, **Rename Speakers...**, **Save Local Copy**, **Switch to Draft**), a **Publish Anyway** button, and a **Don't show pre-flight checks again** option (toggleable anytime in **WordPress Settings**), fully localized in English and Spanish.
+- **Added — Optional Custom MP3 Filename for WordPress Uploads & Local Copies**:
+  - Added an optional per-post **MP3 Filename** field under **Media → Audio & Media Attachments** in the WordPress export tab (leave blank to generate automatically from the post title). Applies consistently to both the WordPress Media Library upload and the saved local `Exports/` MP3 copy, with automatic `.mp3` normalization, path-traversal sanitization, and batch collision deduplication.
+
 ## v3.13.3
 - **Fixed — WordPress MP3 Uploads & Local Copies Now Embed Project ID3 Tags, Artwork & Chapters**:
   - WordPress audio exports now embed your project's ID3 metadata (title, artist, show/album, year, genre, cover art) and full-episode ID3v2.3 chapter markers into prepared `.mp3` files before saving local `Exports/` copies and uploading to WordPress—including lossless pass-through `.mp3` uploads (via a temporary copy so your original source file on disk is never modified).

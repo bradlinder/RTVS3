@@ -171,6 +171,12 @@ class WordPressExportTabWidget(QWidget):
         self.wp_post_items[self._current_post_index]["_excerpt_user_edited"] = True
         self._sync_to_proj(self._current_post_index)
 
+    def _on_wp_mp3_filename_edited(self, text: str):
+        if self._syncing_post_editor or not (0 <= self._current_post_index < len(self.wp_post_items)):
+            return
+        self.wp_post_items[self._current_post_index]["mp3_filename"] = text.strip()
+        self._sync_to_proj(self._current_post_index)
+
     def _auto_generate_current_excerpt(self):
         if not (0 <= self._current_post_index < len(self.wp_post_items)):
             return
@@ -402,7 +408,7 @@ class WordPressExportTabWidget(QWidget):
             wp_meta["status"] = post.get("status", "draft")
             wp_meta["slug"] = post.get("slug", "")
             wp_meta["tags"] = list(post.get("tags") or [])
-            for ex_k in ("existing_post_url", "existing_post_id", "existing_post_slug", "existing_post_status", "existing_post_date", "replace_existing_audio", "excerpt_from_existing"):
+            for ex_k in ("existing_post_url", "existing_post_id", "existing_post_slug", "existing_post_status", "existing_post_date", "replace_existing_audio", "excerpt_from_existing", "mp3_filename"):
                 if ex_k in post:
                     wp_meta[ex_k] = post[ex_k]
             from plugins.wordpress.castos import copy_podcast_meta
@@ -456,7 +462,7 @@ class WordPressExportTabWidget(QWidget):
                 wp_meta["status"] = post.get("status", "draft")
                 wp_meta["slug"] = post.get("slug", "")
                 wp_meta["tags"] = list(post.get("tags") or [])
-                for ex_k in ("existing_post_url", "existing_post_id", "existing_post_slug", "existing_post_status", "existing_post_date", "replace_existing_audio", "excerpt_from_existing"):
+                for ex_k in ("existing_post_url", "existing_post_id", "existing_post_slug", "existing_post_status", "existing_post_date", "replace_existing_audio", "excerpt_from_existing", "mp3_filename"):
                     if ex_k in post:
                         wp_meta[ex_k] = post[ex_k]
                 from plugins.wordpress.castos import copy_podcast_meta
@@ -543,58 +549,6 @@ class WordPressExportTabWidget(QWidget):
         if row < 0 or row >= len(self.wp_post_items):
             return
         self._load_post_editor_state(row)
-
-    def _seek_main_timeline_to_post(self, post_index: Optional[int] = None) -> bool:
-        """Move the main timeline playhead to the selected story's start time without starting playback."""
-        mw = getattr(self, "main_window", None)
-        if mw is None:
-            return False
-        target_sec: Optional[float] = None
-        label = "Story"
-        excl_role = getattr(self, "_excluded_role_value", None)
-        if post_index is None and excl_role is not None:
-            role_int = int(excl_role)
-            if role_int < 0:
-                target_sec = 0.0
-                label = "Full Episode"
-            else:
-                stories = getattr(mw, "stories", None) or []
-                if 0 <= role_int < len(stories):
-                    st = stories[role_int]
-                    st_start = getattr(st, "start", None)
-                    target_sec = max(0.0, float(st_start)) if st_start is not None else 0.0
-                    label = str(getattr(st, "title", "") or f"Story {role_int + 1}").strip()
-        if target_sec is None:
-            idx = self._current_post_index if post_index is None else int(post_index)
-            if not (0 <= idx < len(self.wp_post_items)):
-                return False
-            post = self.wp_post_items[idx]
-            start_val = post.get("start")
-            target_sec = max(0.0, float(start_val)) if start_val is not None else 0.0
-            label = str(post.get("title") or post.get("task_label") or "Story").strip()
-        if callable(getattr(mw, "seek_to", None)):
-            mw.seek_to(target_sec)
-        else:
-            if hasattr(mw, "current_position"):
-                mw.current_position = target_sec
-            if hasattr(mw, "player") and hasattr(mw.player, "setPosition"):
-                mw.player.setPosition(int(target_sec * 1000))
-            if hasattr(mw, "timeline") and hasattr(mw.timeline, "set_position"):
-                mw.timeline.set_position(target_sec)
-                if hasattr(mw.timeline, "ensure_position_visible"):
-                    mw.timeline.ensure_position_visible(target_sec)
-        if hasattr(mw, "statusBar") and callable(mw.statusBar):
-            bar = mw.statusBar()
-            if bar is not None:
-                bar.showMessage(f"Jumped to {label} ({format_time(target_sec)})", 4000)
-        return True
-
-    def _on_wp_post_double_clicked(self, item) -> None:
-        if item is None or not hasattr(self, "wp_posts_list"):
-            return
-        row = self.wp_posts_list.row(item)
-        if 0 <= row < len(self.wp_post_items):
-            self._seek_main_timeline_to_post(row)
 
     def _seek_main_timeline_to_post(self, post_index: Optional[int] = None) -> bool:
         """Move the main timeline playhead to the selected story's start time without starting playback."""
@@ -795,6 +749,8 @@ class WordPressExportTabWidget(QWidget):
         self.wp_current_post_header.setText(f"<b>Post Settings: {html.escape(header_str)}</b>")
         self.wp_title_edit.setText(post.get("title", ""))
         self.wp_excerpt_edit.setPlainText(post.get("excerpt", ""))
+        if hasattr(self, "wp_mp3_filename_edit") and self.wp_mp3_filename_edit is not None:
+            self.wp_mp3_filename_edit.setText(str(post.get("mp3_filename") or ""))
         load_featured_image_from_post(self, index, post)
         self._syncing_post_editor = False
 

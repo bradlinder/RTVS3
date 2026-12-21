@@ -3136,3 +3136,124 @@ class DiagnosticAuditCoverageTestsMixin:
             _wp_src3133 = (root_dir / "plugins" / "wordpress" / "client.py").read_text(encoding="utf-8")
             assert "apply_mp3_export_id3_tags" in _wp_src3133
             assert "build_chapters_from_stories" in _wp_src3133
+
+            # v3.13.4-beta: WordPress Pre-Flight Checklist (3.1) & Custom MP3 Filename (3.2)
+            from plugins.wordpress.wp_preflight import (
+                apply_preflight_draft_fix as _pf_draft_fix,
+                apply_preflight_local_mp3_fix as _pf_local_fix,
+                evaluate_wp_preflight as _eval_pf,
+                is_wp_preflight_enabled as _pf_enabled,
+                resolve_wp_mp3_filename as _resolve_mp3,
+                run_wp_preflight_check as _run_pf,
+                set_wp_preflight_enabled as _set_pf_enabled,
+            )
+            from plugins.wordpress.wp_post_builder import build_wp_post_items as _build_wp_items3134
+
+            # 3.2: Custom MP3 filename normalization, fallback, path-traversal safety, and deduplication
+            _used3134: set[str] = set()
+            assert _resolve_mp3("2026-12-21-morning-show", "Ignored Title", used_filenames=_used3134) == "2026-12-21-morning-show.mp3"
+            assert _resolve_mp3("episode-42.MP3", "Ignored Title", used_filenames=_used3134) == "episode-42.mp3"
+            assert _resolve_mp3("../../evil/custom_clip", "Ignored Title", used_filenames=_used3134) == "custom_clip.mp3"
+            assert _resolve_mp3("episode-42", "Ignored Title", used_filenames=_used3134) == "episode-42_2.mp3"
+            assert _resolve_mp3("", "Morning News", is_parent_episode=True, post_index=0, total_posts=2) == "Morning_News.mp3"
+            assert _resolve_mp3("", "City Council", is_parent_episode=False, post_index=1, total_posts=2) == "City_Council_2.mp3"
+
+            # 3.2: build_wp_post_items preserves mp3_filename from metadata and existing_items
+            class _MockStory3134:
+                def __init__(self):
+                    self.title = "Budget Vote"
+                    self.start = 10.0
+                    self.end = 30.0
+                    self.fade_in = 0.0
+                    self.fade_out = 0.0
+                    self.fade_curve = "linear"
+                    self.metadata = {"wordpress": {"mp3_filename": "budget-vote-clip"}}
+
+            class _MockSettings3134:
+                def __init__(self):
+                    self.data = {}
+                def value(self, key, default=None):
+                    return self.data.get(key, default)
+                def setValue(self, key, val):
+                    self.data[key] = val
+
+            class _MockMW3134:
+                audio_file = None
+                current_media_is_video = False
+                current_position = 0.0
+                project_type = "standard"
+                stories = [_MockStory3134()]
+                project_metadata = {
+                    "wordpress": {"mp3_filename": "full-show-2026-12-21"},
+                    "id3_tags": {"title": "Show", "artist": "Host", "cover_b64": "AAAA"},
+                }
+                transcript = {
+                    "segments": [
+                        {"start": 0.0, "end": 10.0, "speaker": "SPEAKER_00", "text": "Intro"},
+                        {"start": 10.0, "end": 30.0, "speaker": "SPEAKER_01", "text": "Story"},
+                    ]
+                }
+                segment_speaker_overrides = {}
+                speaker_names = {"SPEAKER_00": "Brad Linder", "SPEAKER_01": "Jane Doe"}
+                def get_effective_speaker_name(self, idx, seg):
+                    raw = seg.get("speaker", "")
+                    return self.speaker_names.get(raw, raw)
+                def _get_transcript_text_slice(self, s, e):
+                    return "Transcript text"
+                def source_language_code(self):
+                    return "en"
+
+            _mw3134 = _MockMW3134()
+            _built3134 = _build_wp_items3134(_mw3134, "full_and_all_stories")
+            assert _built3134[0]["mp3_filename"] == "full-show-2026-12-21"
+            assert _built3134[1]["mp3_filename"] == "budget-vote-clip"
+
+            # 3.1: Pre-flight stays invisible (empty) when everything is filled in cleanly
+            _clean_export3134 = {
+                "wp_posts": [
+                    {"task_label": "Full Episode", "is_parent_episode": True, "start": None, "end": None, "featured_image_mode": "file", "featured_image": "/tmp/a.jpg"},
+                    {"task_label": "Story 1", "is_parent_episode": False, "start": 10.0, "end": 30.0, "featured_image_mode": "file", "featured_image": "/tmp/b.jpg"},
+                ],
+                "include_audio": True,
+                "save_local_mp3_mode": "both",
+                "export_mode": "new_episode",
+                "full_episode_status": "draft",
+                "story_status": "draft",
+            }
+            assert _eval_pf(_mw3134, _clean_export3134) == [], f"Expected empty preflight, got {_eval_pf(_mw3134, _clean_export3134)}"
+
+            # 3.1: Pre-flight catches all 5 commonly missed items and fixes clear them
+            _mw3134.project_metadata["id3_tags"] = {}
+            _mw3134.speaker_names = {"SPEAKER_00": "Speaker 1", "SPEAKER_01": "Speaker 2"}
+            _dirty_export3134 = {
+                "wp_posts": [
+                    {"task_label": "Full Episode", "is_parent_episode": True, "start": None, "end": None, "featured_image_mode": "none", "featured_image": None},
+                    {"task_label": "Story 1", "is_parent_episode": False, "start": 10.0, "end": 30.0, "featured_image_mode": "none", "featured_image": None},
+                ],
+                "include_audio": True,
+                "save_local_mp3_mode": "none",
+                "export_mode": "new_episode",
+                "full_episode_status": "publish",
+                "story_status": "publish",
+            }
+            _keys3134 = [it.key for it in _eval_pf(_mw3134, _dirty_export3134)]
+            assert _keys3134 == ["id3_metadata", "featured_image", "generic_speakers", "local_mp3_copy", "publish_status"], _keys3134
+
+            _st3134 = _MockSettings3134()
+            assert _pf_local_fix(_dirty_export3134, settings=_st3134) == "both"
+            _pf_draft_fix(_dirty_export3134)
+            _keys_after3134 = [it.key for it in _eval_pf(_mw3134, _dirty_export3134)]
+            assert "local_mp3_copy" not in _keys_after3134 and "publish_status" not in _keys_after3134
+
+            # Preference toggle ("Don't show pre-flight checks again")
+            assert _pf_enabled(_st3134) is True
+            _set_pf_enabled(False, _st3134)
+            assert _pf_enabled(_st3134) is False
+            assert _run_pf(_mw3134, dict(_dirty_export3134), settings=_st3134) is True
+            _set_pf_enabled(True, _st3134)
+            assert _pf_enabled(_st3134) is True
+
+            # i18n parity check
+            assert _i18n100.tr_ui("MP3 Filename:", "es") == "Nombre de archivo MP3:"
+            assert _i18n100.tr_ui("Publish Anyway", "es") == "Publicar de todos modos"
+

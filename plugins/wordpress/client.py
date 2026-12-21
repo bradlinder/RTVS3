@@ -1221,6 +1221,16 @@ class WordPressSettingsDialog(QDialog):
         self.layout_style_combo.setCurrentIndex(max(0, idx))
         lg_form.addRow("View Layout:", self.layout_style_combo)
         lg_layout.addLayout(lg_form)
+
+        self.chk_wp_show_preflight = QCheckBox("Show pre-flight checklist before WordPress export")
+        self.chk_wp_show_preflight.setToolTip(
+            "When enabled, runs a fast check before uploading to WordPress and prompts only if commonly missed items "
+            "(such as ID3 tags, generic speaker labels, local MP3 copy, or immediate publish status) are detected."
+        )
+        self.chk_wp_show_preflight.setChecked(
+            str(self.settings.value("wp_show_preflight_checks", "true") or "true").strip().lower() not in ("false", "0", "no", "off")
+        )
+        lg_layout.addWidget(self.chk_wp_show_preflight)
         layout.addWidget(layout_group)
 
         self.status_label = QLabel("")
@@ -1336,6 +1346,8 @@ class WordPressSettingsDialog(QDialog):
         if hasattr(self, "layout_style_combo") and self.layout_style_combo:
             style_val = self.layout_style_combo.currentData() or "tabs"
             self.settings.setValue("wordpress_layout_style", style_val)
+        if hasattr(self, "chk_wp_show_preflight"):
+            self.settings.setValue("wp_show_preflight_checks", "true" if self.chk_wp_show_preflight.isChecked() else "false")
         if user and pwd:
             saved_in_keyring = _set_wp_password(user, pwd)
             if not saved_in_keyring:
@@ -1500,6 +1512,16 @@ class WordPressPreferencesPage(QWidget):
         self.layout_style_combo.setCurrentIndex(max(0, idx))
         lg_form.addRow("View Layout:", self.layout_style_combo)
         lg_layout.addLayout(lg_form)
+
+        self.chk_wp_show_preflight = QCheckBox("Show pre-flight checklist before WordPress export")
+        self.chk_wp_show_preflight.setToolTip(
+            "When enabled, runs a fast check before uploading to WordPress and prompts only if commonly missed items "
+            "(such as ID3 tags, generic speaker labels, local MP3 copy, or immediate publish status) are detected."
+        )
+        self.chk_wp_show_preflight.setChecked(
+            str(self.settings.value("wp_show_preflight_checks", "true") or "true").strip().lower() not in ("false", "0", "no", "off")
+        )
+        lg_layout.addWidget(self.chk_wp_show_preflight)
         layout.addWidget(layout_group)
 
         self.status_label = QLabel("")
@@ -1596,6 +1618,8 @@ class WordPressPreferencesPage(QWidget):
         if hasattr(self, "layout_style_combo") and self.layout_style_combo:
             style_val = self.layout_style_combo.currentData() or "tabs"
             self.settings.setValue("wordpress_layout_style", style_val)
+        if hasattr(self, "chk_wp_show_preflight"):
+            self.settings.setValue("wp_show_preflight_checks", "true" if self.chk_wp_show_preflight.isChecked() else "false")
 
         if wp_user and wp_pwd and (wp_user != self.orig_user or wp_pwd != self.orig_pwd):
             saved_in_keyring = _set_wp_password(wp_user, wp_pwd)

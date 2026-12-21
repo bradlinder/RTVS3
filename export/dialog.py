@@ -1567,6 +1567,14 @@ class UnifiedExportDialog(QDialog):
                     if not valid:
                         QMessageBox.warning(self, "Export", err or "Export validation failed.")
                         return
+                    preflight_fn = getattr(dest, "run_preflight", None)
+                    if callable(preflight_fn):
+                        try:
+                            if not preflight_fn(self):
+                                return
+                        except Exception as exc:
+                            QMessageBox.warning(self, "Export", f"Pre-flight check failed: {exc}")
+                            return
                     break
 
         self.accept()

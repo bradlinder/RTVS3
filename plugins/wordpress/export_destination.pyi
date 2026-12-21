@@ -13,6 +13,7 @@ from plugins.wordpress.authors import expand_legacy_author_term_ids
 from plugins.wordpress.wp_post_builder import capture_video_frame, build_wp_post_items
 from plugins.wordpress.wp_tab_widget import WordPressExportTabWidget
 from plugins.wordpress.wp_completion_dialog import open_exports_folder as _open_exports_folder, show_wordpress_export_summary
+from plugins.wordpress.wp_preflight import resolve_wp_mp3_filename, run_wp_preflight_check
 
 class WordPressExportDestination(ExportDestination):
 
@@ -51,6 +52,9 @@ class WordPressExportDestination(ExportDestination):
         ...
 
     def get_export_data(self) -> Dict[str, Any]:
+        ...
+
+    def run_preflight(self, parent: Optional[QWidget]=...) -> bool:
         ...
 
     def execute_export(self, main_window: Any, export_data: Dict[str, Any], progress_dialog: Any=...) -> bool:
