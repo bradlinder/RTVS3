@@ -1238,11 +1238,15 @@ class StoryScriptDocumentEdit(QTextEdit):
             fallback_audio_cid: Optional[str] = None
             fallback_word_start: Optional[float] = None
             is_silence_blk = False
+            is_section_blk = False
             has_text = bool(block.text().strip())
             while not it.atEnd():
                 frag = it.fragment()
                 if frag.isValid() and frag.text().strip():
                     fmt = frag.charFormat()
+                    if bool(fmt.property(PROP_IS_SECTION)):
+                        is_section_blk = True
+                        break
                     if bool(fmt.property(PROP_IS_SILENCE)):
                         is_silence_blk = True
                         break
@@ -1262,6 +1266,12 @@ class StoryScriptDocumentEdit(QTextEdit):
             if first_audio_cid is None and fallback_audio_cid is not None:
                 first_audio_cid = fallback_audio_cid
                 first_word_start = fallback_word_start
+
+            if is_section_blk:
+                prev_key = None
+                active_nar_header_blk = None
+                block = block.next()
+                continue
 
             if is_silence_blk:
                 block = block.next()

@@ -4138,6 +4138,21 @@ class StoryBuilderWorkspace(QWidget):
                 else:
                     st.sb_contiguous_right = False
             stories.append(st)
+
+        # Sync Story / Section Divider flags onto the waveform timeline canvas
+        offset_by_cid = {str(off.get("clip_id") or ""): float(off.get("timeline_start", 0.0) or 0.0) for off in offsets}
+        sec_markers: List[tuple[float, str]] = []
+        pending_secs: List[str] = []
+        for cl in clips:
+            if getattr(cl, "is_section_divider", False):
+                pending_secs.append(str(cl.text or "Section").strip() or "Section")
+            elif pending_secs and cl.id in offset_by_cid:
+                t_start = offset_by_cid[cl.id]
+                for title in pending_secs:
+                    sec_markers.append((t_start, title))
+                pending_secs.clear()
+        if hasattr(self, "preview_timeline") and hasattr(self.preview_timeline, "canvas"):
+            self.preview_timeline.canvas.sb_section_markers = sec_markers
         return stories
 
     def _open_story_builder_preferences(self) -> None:

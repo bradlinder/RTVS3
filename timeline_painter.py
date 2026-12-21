@@ -770,3 +770,44 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
                         _draw_blue_marker(raw_e_x)
             finally:
                 painter.restore()
+
+    # Story Builder Section / Story Divider flags on waveform timeline
+    sb_sec_markers = getattr(canvas, "sb_section_markers", None)
+    if getattr(canvas, "story_builder_mode", False) and sb_sec_markers and width > 0:
+        painter.save()
+        try:
+            y0 = float(canvas.RULER_HEIGHT)
+            flag_font = painter.font()
+            flag_font.setPointSizeF(8.5)
+            flag_font.setBold(True)
+            painter.setFont(flag_font)
+            fm = painter.fontMetrics()
+            line_pen = QPen(QColor("#38bdf8"), 1.75, Qt.PenStyle.DashLine)
+            pill_bg = QColor("#0284c7")
+            pill_border = QColor("#7dd3fc")
+            pill_fg = QColor("#ffffff")
+            for sec_t, sec_title in sb_sec_markers:
+                mx = float(canvas.time_to_x(float(sec_t), width))
+                if mx < -8.0 or mx > float(width) + 8.0:
+                    continue
+                clamped_x = max(1.0, min(float(width) - 1.0, mx))
+                painter.setPen(line_pen)
+                painter.drawLine(QPointF(clamped_x, y0), QPointF(clamped_x, float(height)))
+                lbl = str(sec_title or "Section").strip()
+                if len(lbl) > 22:
+                    lbl = lbl[:20].rstrip() + "..."
+                tw = fm.horizontalAdvance(lbl)
+                th = fm.height()
+                pw = float(tw + 10)
+                ph = float(th + 4)
+                px = min(float(width) - pw - 2.0, clamped_x + 3.0)
+                px = max(2.0, px)
+                py = y0 + 2.0
+                pill_rect = QRectF(px, py, pw, ph)
+                painter.setPen(QPen(pill_border, 1.0))
+                painter.setBrush(pill_bg)
+                painter.drawRoundedRect(pill_rect, 3.0, 3.0)
+                painter.setPen(pill_fg)
+                painter.drawText(pill_rect, Qt.AlignmentFlag.AlignCenter, lbl)
+        finally:
+            painter.restore()

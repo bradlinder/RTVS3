@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.13.31-beta
+- **Fixed & Improved — Story Builder Section Divider Display**:
+  - Fixed Story / Section Divider headings in the Story Builder script editor so they no longer display a false **Narration (Unrecorded)** label above them.
+  - Added visual **Story / Section Divider flags** (vertical dashed cyan marker lines and top pill badges) directly on the Story Builder waveform timeline so story boundaries are visible at a glance without scrolling the script.
+
 ## v3.13.30-beta
 - **Added — Auto-Import Standard View Stories as Story Builder Section Dividers**:
   - Opening a Standard project in Story Builder (**Edit in Story Builder**) now automatically inserts a **Story / Section Divider** heading at the start of each existing Story so story boundaries carry cleanly through Story Builder, REAPER Regions, MP3 Chapters, and back into Standard View.
