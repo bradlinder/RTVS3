@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 09:20:08",
+  "generated_at": "2026-12-21 09:29:07",
   "total_files": 267,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 868,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.9-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.10-beta",
       "exports": null,
       "classes": [
         {
@@ -2047,7 +2047,7 @@
     },
     "assembly/export_dialog.py": {
       "path": "assembly/export_dialog.py",
-      "lines": 384,
+      "lines": 424,
       "summary": "assembly/export_dialog.py \u2014 Story Builder Export Dialog.",
       "exports": null,
       "classes": [
@@ -2056,99 +2056,113 @@
           "bases": [
             "QDialog"
           ],
-          "start_line": 46,
-          "end_line": 384,
+          "start_line": 48,
+          "end_line": 424,
           "doc": "Clean modal dialog for exporting a Story Builder project.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, project, *, base_dir, initial_format, parent)",
-              "start_line": 49,
-              "end_line": 71,
+              "start_line": 51,
+              "end_line": 78,
               "doc": ""
             },
             {
               "name": "_build_ui",
               "sig": "_build_ui(self)",
-              "start_line": 73,
-              "end_line": 193,
+              "start_line": 80,
+              "end_line": 207,
               "doc": ""
             },
             {
               "name": "_on_format_changed",
               "sig": "_on_format_changed(self, idx)",
-              "start_line": 195,
-              "end_line": 218,
+              "start_line": 209,
+              "end_line": 237,
               "doc": ""
             },
             {
               "name": "_open_id3_editor",
               "sig": "_open_id3_editor(self)",
-              "start_line": 220,
-              "end_line": 237,
+              "start_line": 239,
+              "end_line": 256,
+              "doc": ""
+            },
+            {
+              "name": "_update_elapsed_status",
+              "sig": "_update_elapsed_status(self)",
+              "start_line": 258,
+              "end_line": 263,
               "doc": ""
             },
             {
               "name": "_set_busy",
               "sig": "_set_busy(self, busy, message)",
-              "start_line": 239,
-              "end_line": 249,
+              "start_line": 265,
+              "end_line": 285,
+              "doc": ""
+            },
+            {
+              "name": "done",
+              "sig": "done(self, result)",
+              "start_line": 287,
+              "end_line": 289,
               "doc": ""
             },
             {
               "name": "_suggest_standard_project_stem",
               "sig": "_suggest_standard_project_stem(self, default_dir)",
-              "start_line": 251,
-              "end_line": 272,
+              "start_line": 291,
+              "end_line": 312,
               "doc": "Build a distinct default `.rtvs` filename stem that never collides with the open Story Builder file."
             },
             {
               "name": "_run_export",
               "sig": "_run_export(self)",
-              "start_line": 274,
-              "end_line": 325,
+              "start_line": 314,
+              "end_line": 365,
               "doc": ""
             },
             {
               "name": "_load_reaper_export_prefs",
               "sig": "_load_reaper_export_prefs(settings)",
-              "start_line": 328,
-              "end_line": 351,
+              "start_line": 368,
+              "end_line": 391,
               "doc": "Read REAPER export preferences from QSettings for Story Builder .rpp exports."
             },
             {
               "name": "_on_export_finished",
               "sig": "_on_export_finished(self, out_path_str)",
-              "start_line": 353,
-              "end_line": 361,
+              "start_line": 393,
+              "end_line": 401,
               "doc": ""
             },
             {
               "name": "_on_export_failed",
               "sig": "_on_export_failed(self, error_msg)",
-              "start_line": 363,
-              "end_line": 367,
+              "start_line": 403,
+              "end_line": 407,
               "doc": ""
             },
             {
               "name": "accept",
               "sig": "accept(self)",
-              "start_line": 369,
-              "end_line": 372,
+              "start_line": 409,
+              "end_line": 412,
               "doc": ""
             },
             {
               "name": "reject",
               "sig": "reject(self)",
-              "start_line": 374,
-              "end_line": 377,
+              "start_line": 414,
+              "end_line": 417,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 379,
-              "end_line": 384,
+              "start_line": 419,
+              "end_line": 424,
               "doc": ""
             }
           ]
@@ -28880,7 +28894,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.13.9-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.10-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -29674,7 +29688,7 @@
     },
     "ui_i18n.py": {
       "path": "ui_i18n.py",
-      "lines": 688,
+      "lines": 690,
       "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
       "exports": null,
       "classes": [],
@@ -29682,29 +29696,29 @@
         {
           "name": "normalize_ui_language",
           "sig": "normalize_ui_language(lang)",
-          "start_line": 532,
-          "end_line": 535,
+          "start_line": 534,
+          "end_line": 537,
           "doc": "Normalize any UI language code to 'en' or 'es'."
         },
         {
           "name": "get_ui_language",
           "sig": "get_ui_language(obj)",
-          "start_line": 538,
-          "end_line": 555,
+          "start_line": 540,
+          "end_line": 557,
           "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
         },
         {
           "name": "tr_ui",
           "sig": "tr_ui(text, lang)",
-          "start_line": 558,
-          "end_line": 570,
+          "start_line": 560,
+          "end_line": 572,
           "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
         },
         {
           "name": "localize_widget_tree",
           "sig": "localize_widget_tree(root, lang)",
-          "start_line": 573,
-          "end_line": 688,
+          "start_line": 575,
+          "end_line": 690,
           "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
         }
       ]

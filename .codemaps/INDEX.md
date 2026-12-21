@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-21 09:20:08 | Total Files: 267
+> Generated: 2026-12-21 09:29:07 | Total Files: 267
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 868 | Radio & TV Segmenter — v3.13.9-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 868 | Radio & TV Segmenter — v3.13.10-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -15,7 +15,7 @@
 | `assembly/canvas_widget.py` | 4781 | assembly/canvas_widget.py — Single-Document Word-Processo... | `StoryBuilderWorkspace`, `compute_adjacent_edit_point()`, `format_broadcast_runtime()` |
 | `assembly/clipboard.py` | 931 | assembly/clipboard.py — Dual-Format OS Clipboard & Smart ... | `build_clip_from_transcript_selection()`, `extract_clips_from_main_window()`, `extract_clip_from_main_window()`, `extract_full_transcript_clips()` *(+7 more)* |
 | `assembly/cut_pause_ops.py` | 439 | assembly/cut_pause_ops.py — Headless Soft-Cut & Long-Paus... | `count_soft_cuts()`, `capture_hidden_soft_cut_anchors()`, `reinterleave_hidden_soft_cuts()`, `soft_cut_clip_by_id()` *(+9 more)* |
-| `assembly/export_dialog.py` | 384 | assembly/export_dialog.py — Story Builder Export Dialog. | `StoryBuilderExportDialog` |
+| `assembly/export_dialog.py` | 424 | assembly/export_dialog.py — Story Builder Export Dialog. | `StoryBuilderExportDialog` |
 | `assembly/exporter.py` | 873 | assembly/exporter.py — Headless Story Builder Multi-Track... | `build_rough_cut_ffmpeg_command()`, `export_assembly_rough_cut_audio()`, `export_assembly_reaper_rpp()`, `export_assembly_edl()` *(+4 more)* |
 | `assembly/model.py` | 752 | assembly/model.py — Headless Story Builder / Assembly Pro... | `AssemblyClip`, `AssemblySourceRef`, `AssemblyProject`, `story_builder_title_tag()` *(+4 more)* |
 | `assembly/peak_slicer.py` | 215 | assembly/peak_slicer.py — Headless Source-File Waveform P... | `SourcePeakCache`, `slice_assembly_peaks_from_sources()` |
@@ -243,13 +243,13 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.9-beta — transcript story resp... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.10-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
 | `translation.py` | 1032 | Radio & TV Segmenter — Local Translation Mixin. | `TranslationEnvSetupWorker`, `TranslationMixin` |
 | `ui_dialog_launchers.py` | 589 | Dialog launchers and external modal helpers for Radio & T... | `UiDialogLaunchersMixin` |
-| `ui_i18n.py` | 688 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
+| `ui_i18n.py` | 690 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
 | `ui_layout.py` | 1322 | Radio & TV Segmenter — UI Layout & Menu Construction Mixin. | `_LeftWordCountStatusBar`, `UiLayoutMixin` |
 | `ui_menus.py` | 1599 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
 | `ui_responsive.py` | 135 | Responsive Qt layout utilities (FlowLayout & narrow-windo... | `FlowLayout` |
@@ -278,7 +278,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (868 lines)
-*Radio & TV Segmenter — v3.13.9-beta*
+*Radio & TV Segmenter — v3.13.10-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–718):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L433]
@@ -583,23 +583,25 @@
   - `shorten_all_long_pauses_in_clips(clips, threshold_sec, target_sec)` [L305-L344] — *Batch-shorten all detected long pauses >= `threshold_sec` down to `target_sec`.*
   - `compute_auto_paragraph_break_indices(words, *, min_words, silence_threshold, initial_word_count, language, trailing_same_speaker_words, prev_word)` [L350-L416] — *Return word indices where a new visual paragraph should begin within a same-speaker turn.*
 
-### `assembly/export_dialog.py` (384 lines)
+### `assembly/export_dialog.py` (424 lines)
 *assembly/export_dialog.py — Story Builder Export Dialog.*
-- **class `StoryBuilderExportDialog(QDialog)`** (lines 46–384):
+- **class `StoryBuilderExportDialog(QDialog)`** (lines 48–424):
   *Clean modal dialog for exporting a Story Builder project.*
-  - `__init__(self, project, *, base_dir, initial_format, parent)` [L49-L71]
-  - `_build_ui(self)` [L73-L193]
-  - `_on_format_changed(self, idx)` [L195-L218]
-  - `_open_id3_editor(self)` [L220-L237]
-  - `_set_busy(self, busy, message)` [L239-L249]
-  - `_suggest_standard_project_stem(self, default_dir)` [L251-L272] — *Build a distinct default `.rtvs` filename stem that never collides with the open Story Builder file.*
-  - `_run_export(self)` [L274-L325]
-  - `_load_reaper_export_prefs(settings)` [L328-L351] — *Read REAPER export preferences from QSettings for Story Builder .rpp exports.*
-  - `_on_export_finished(self, out_path_str)` [L353-L361]
-  - `_on_export_failed(self, error_msg)` [L363-L367]
-  - `accept(self)` [L369-L372]
-  - `reject(self)` [L374-L377]
-  - `closeEvent(self, event)` [L379-L384]
+  - `__init__(self, project, *, base_dir, initial_format, parent)` [L51-L78]
+  - `_build_ui(self)` [L80-L207]
+  - `_on_format_changed(self, idx)` [L209-L237]
+  - `_open_id3_editor(self)` [L239-L256]
+  - `_update_elapsed_status(self)` [L258-L263]
+  - `_set_busy(self, busy, message)` [L265-L285]
+  - `done(self, result)` [L287-L289]
+  - `_suggest_standard_project_stem(self, default_dir)` [L291-L312] — *Build a distinct default `.rtvs` filename stem that never collides with the open Story Builder file.*
+  - `_run_export(self)` [L314-L365]
+  - `_load_reaper_export_prefs(settings)` [L368-L391] — *Read REAPER export preferences from QSettings for Story Builder .rpp exports.*
+  - `_on_export_finished(self, out_path_str)` [L393-L401]
+  - `_on_export_failed(self, error_msg)` [L403-L407]
+  - `accept(self)` [L409-L412]
+  - `reject(self)` [L414-L417]
+  - `closeEvent(self, event)` [L419-L424]
 
 ### `assembly/exporter.py` (873 lines)
 *assembly/exporter.py — Headless Story Builder Multi-Track DAW, Rough-Cut Audio & Script Exporter.*
@@ -4982,7 +4984,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (969 lines)
-*Radio & TV Segmenter v3.13.9-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.13.10-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–968):
   - `render_transcript(self)` [L64-L497]
@@ -5107,13 +5109,13 @@
   - `toggle_word_count(self, checked)` [L559-L569] — *Toggle live status-bar word count visibility and persist the setting.*
   - `open_word_count_dialog(self)` [L571-L586] — *Open the Word Count & Timing breakdown dialog for the active mode.*
 
-### `ui_i18n.py` (688 lines)
+### `ui_i18n.py` (690 lines)
 *Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.*
 - **Functions**:
-  - `normalize_ui_language(lang)` [L532-L535] — *Normalize any UI language code to 'en' or 'es'.*
-  - `get_ui_language(obj)` [L538-L555] — *Resolve active UI language ('en' or 'es') from widget ancestry or QSettings.*
-  - `tr_ui(text, lang)` [L558-L570] — *Translate a known UI string into the target UI language ('en' or 'es').*
-  - `localize_widget_tree(root, lang)` [L573-L688] — *Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es').*
+  - `normalize_ui_language(lang)` [L534-L537] — *Normalize any UI language code to 'en' or 'es'.*
+  - `get_ui_language(obj)` [L540-L557] — *Resolve active UI language ('en' or 'es') from widget ancestry or QSettings.*
+  - `tr_ui(text, lang)` [L560-L572] — *Translate a known UI string into the target UI language ('en' or 'es').*
+  - `localize_widget_tree(root, lang)` [L575-L690] — *Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es').*
 
 ### `ui_layout.py` (1322 lines)
 *Radio & TV Segmenter — UI Layout & Menu Construction Mixin.*

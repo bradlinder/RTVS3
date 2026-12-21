@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.13.10-beta
+- **Improved — Story Builder Export Progress Indicator & "Audio Mixdown" Labels**:
+  - Added an animated progress bar and live elapsed-time indicator inside the Story Builder Export dialog so long audio renders clearly show progress while encoding.
+  - Renamed Story Builder's direct audio exports from `"Rough-Cut Audio"` to **`Audio Mixdown (WAV)`** and **`Audio Mixdown (MP3)`** (with English/Spanish translations and a clearer description explaining that all Story Builder cuts, fades, room tone, and audio polish are rendered into the exported file).
+
 ## v3.13.9-beta
 - **Fixed — Boundary Echo Words & Duplicate Lines After REAPER Round-Trip**:
   - Switched Story Builder and REAPER clip word-slicing from loose edge-overlap matching to strict word-midpoint containment so small REAPER fade handles and exact cut boundaries no longer pull ghost echo words from adjacent sentences (such as trailing words repeating at the start of the next speaker turn).

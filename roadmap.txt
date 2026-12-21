@@ -40,12 +40,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.13.8-beta — Single-Folder Zero-Prompt REAPER Handoff, One-Click "Finish in REAPER" & Unified Menu Workflow (`reaper_bundle_paths.py`, `assembly/canvas_widget.py`, `assembly/exporter.py`, `export_dialogs.py`, `reaper_launcher.py`, `project_lifecycle.py`, `ui_menus.py`, `ui_i18n.py`, `scripts/reaper/rtvs_reaper_return_audio.lua`) [x] [COMPLETED in v3.13.8-beta]
-   [x] 1.1 Single-Folder Zero-Prompt Handoff, One-Click **Finish in REAPER**, and unified `Alt+Shift+R` / **Advanced REAPER Sync** menu workflow (Completed in v3.13.8-beta).
+1. Immediate Predecessor Release: v3.13.9-beta — Story Builder & REAPER Word-Midpoint Slicing and Split-Item Remap Fix (`assembly/source_bin.py`, `assembly/reaper_sync.py`, `assembly/standard_flatten.py`) [x] [COMPLETED in v3.13.9-beta]
+   [x] 1.1 Replaced loose edge-overlap word slicing with word-midpoint containment and added split/extended REAPER item source-overlap guards (Completed in v3.13.9-beta).
 
-2. Active Release: v3.13.9-beta — Story Builder & REAPER Word-Midpoint Slicing and Split-Item Remap Fix (`assembly/source_bin.py`, `assembly/reaper_sync.py`, `assembly/standard_flatten.py`) [x] [COMPLETED in v3.13.9-beta]
-   [x] 2.1 Midpoint Word-Boundary Filtering: Replaced loose edge-overlap word slicing with word-midpoint containment (`start <= 0.5 * (ws + we) <= end`) across `extract_transcript_snippet()`, `_resync_clip_text_and_words()`, `build_standard_project_from_assembly()`, and `build_standard_project_from_reaper_render()` so REAPER fade handles and exact cut boundaries never pull ghost echo words from adjacent turns.
-   [x] 2.2 Split/Extended REAPER Item Source-Overlap Guard: Verified tagged `rtvs_clip_id` source-range overlap inside `build_standard_project_from_reaper_render()` and prevented blind `clip.text` fallback when timed words exist outside the item's `[source_in, source_out]` range, eliminating duplicated sentences on split REAPER items.
+2. Active Release: v3.13.10-beta — Story Builder Export Progress Bar & "Audio Mixdown" Labels (`assembly/export_dialog.py`, `ui_i18n.py`) [x] [COMPLETED in v3.13.10-beta]
+   [x] 2.1 Added an animated indeterminate `QProgressBar` and live elapsed-time ticker to `StoryBuilderExportDialog`, renamed `"Rough-Cut Audio (WAV/MP3)"` to **`Audio Mixdown (WAV/MP3)`** with tailored format notes and EN/ES translations.
 
 3. In-Progress Milestone: Streamlined REAPER Round-Trip UX & Single-Folder Workflow (`scripts/reaper/rtvs_reaper_return_audio.lua`, `reaper_bundle_paths.py`, `reaper_return_mapper.py`, `reaper_return_dialog.py`, `window_ipc.py`, `project_lifecycle.py`, `assembly/canvas_widget.py`, `assembly/standard_flatten.py`, `audio_replacement.py`, `ui_menus.py`, `ui_i18n.py`) [-] [IN-PROGRESS]
    - *Environment Split*: Core IPC routing, single-folder auto-naming, toolbar/menu reorganization, EN/ES localization, and unit tests safe in **AI Studio**; live multi-window focus/foreground raise and real REAPER `Alt+Shift+R` round-trip verification in **Antigravity**.
@@ -105,15 +104,15 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: SINGLE-FOLDER ZERO-PROMPT REAPER HANDOFF, ONE-CLICK "FINISH IN REAPER" & UNIFIED MENU WORKFLOW:
-- Purpose: Deliver Milestones 3.2 and 3.3 by consolidating `.rtvs-story`, `REAPER/<Project>.rpp`, `Media/<Project>_reaper_processed.wav`, and `<Project>_Final.rtvs` inside a single bundle folder with zero Save-As prompts, adding a one-click **Finish in REAPER** Story Builder toolbar button, and streamlining `Tools > REAPER Sync` and Story Builder's `DAW / NLE` menu around `Alt+Shift+R`.
-- Target Release: v3.13.8-beta (Completed)
-- Technical References: `reaper_bundle_paths.py`, `assembly/canvas_widget.py`, `assembly/exporter.py`, `export_dialogs.py`, `reaper_launcher.py`, `project_lifecycle.py`, `ui_menus.py`, `ui_i18n.py`, `scripts/reaper/rtvs_reaper_return_audio.lua`, `diagnostics/audit_coverage_tests.py`.
-
-2. ACTIVE RELEASE: STORY BUILDER & REAPER WORD-MIDPOINT SLICING AND SPLIT-ITEM REMAP FIX:
-- Purpose: Eliminate boundary ghost echo words (`doing?`, `Port`, `yourselves?`) caused by loose edge-overlap word slicing across REAPER/Story Builder round-trips, and prevent split/extended REAPER items inheriting an adjacent `rtvs_clip_id` from duplicating the previous clip's text.
+1. IMMEDIATE PREDECESSOR RELEASE: STORY BUILDER & REAPER WORD-MIDPOINT SLICING AND SPLIT-ITEM REMAP FIX:
+- Purpose: Eliminate boundary ghost echo words caused by loose edge-overlap word slicing across REAPER/Story Builder round-trips, and prevent split/extended REAPER items inheriting an adjacent `rtvs_clip_id` from duplicating the previous clip's text.
 - Target Release: v3.13.9-beta (Completed)
 - Technical References: `assembly/source_bin.py`, `assembly/reaper_sync.py`, `assembly/standard_flatten.py`.
+
+2. ACTIVE RELEASE: STORY BUILDER EXPORT PROGRESS BAR & "AUDIO MIXDOWN" LABELS:
+- Purpose: Show clear animated progress and live elapsed time while Story Builder renders long audio exports, and adopt neutral `Audio Mixdown (WAV)` / `Audio Mixdown (MP3)` labels with EN/ES translations.
+- Target Release: v3.13.10-beta (Completed)
+- Technical References: `assembly/export_dialog.py`, `ui_i18n.py`.
 
 3. IN-PROGRESS MILESTONE: STREAMLINED REAPER ROUND-TRIP UX & SINGLE-FOLDER WORKFLOW:
 - Purpose: Collapse the multi-hop Standard View → Story Builder → REAPER → Story Builder → Standard View round-trip into an intuitive 3-step linear workflow (*Transcribe & Rough Cut → 1-Click Finish in REAPER / `Alt+Shift+R` → Publish*) by routing `Alt+Shift+R` returns directly to Standard View from any open RTVS window (with IPC window raise — 3.1 Done in `v3.13.7-beta`), keeping intermediate `.rtvs-story`, `.rpp`, and `_Final.rtvs` artifacts neatly inside one project folder with zero Save-As friction and one-click **Finish in REAPER** (3.2 Done in `v3.13.8-beta`), unifying on `Alt+Shift+R` as the primary REAPER finish command with Push/Pull tucked into **Advanced REAPER Sync** (3.3 Done in `v3.13.8-beta`), allowing direct raw-media entry into Story Builder (3.4), adding safe intermediate WAV cleanup / optional lossless FLAC rendering (3.5), and importing REAPER Regions (as Stories) and Point Markers (as timestamped Editorial Comments in the Comments Sidebar — 3.6 Done in `v3.13.7-beta`). Additional exploratory ideas saved for future review in `docs/reaper_workflow_design_notes.md`.

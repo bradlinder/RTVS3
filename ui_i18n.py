@@ -92,6 +92,8 @@ EN_TO_ES: Dict[str, str] = {
     "Export Audio Quality": "Calidad de audio de exportación",
     "Default MP3 Export Quality:": "Calidad predeterminada de exportación MP3:",
     "MP3 Quality:": "Calidad MP3:",
+    "Audio Mixdown (WAV)": "Mezcla de audio (WAV)",
+    "Audio Mixdown (MP3)": "Mezcla de audio (MP3)",
     "64 kbps CBR (Mono - Voice)": "64 kbps CBR (Mono - Voz)",
     "96 kbps CBR (Mono - News / Talk)": "96 kbps CBR (Mono - Noticias / Entrevistas)",
     "128 kbps CBR (Recommended)": "128 kbps CBR (Recomendado)",

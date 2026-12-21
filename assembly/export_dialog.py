@@ -7,10 +7,11 @@ Lets users export a Story Builder project as:
 """
 from __future__ import annotations
 
+import time
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QSettings, QTimer
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -21,6 +22,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMessageBox,
+    QProgressBar,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -31,8 +33,8 @@ from .background_worker import StoryBuilderExportWorker
 from .model import STORY_BUILDER_NAME, AssemblyProject
 
 _EXPORT_TARGETS = [
-    ("Rough-Cut Audio (WAV)", "wav", "WAV Audio (*.wav)"),
-    ("Rough-Cut Audio (MP3)", "mp3", "MP3 Audio (*.mp3)"),
+    ("Audio Mixdown (WAV)", "wav", "WAV Audio (*.wav)"),
+    ("Audio Mixdown (MP3)", "mp3", "MP3 Audio (*.mp3)"),
     ("Standard Project (.rtvs + Lossless WAV)", "standard_wav", "RTVS Project (*.rtvs)"),
     ("Standard Project (.rtvs + MP3)", "standard_mp3", "RTVS Project (*.rtvs)"),
     ("REAPER Multi-Track Project (.rpp)", "rpp", "REAPER Project (*.rpp)"),
@@ -61,6 +63,11 @@ class StoryBuilderExportDialog(QDialog):
         self._export_worker: Optional[StoryBuilderExportWorker] = None
         self._active_export_label: str = ""
         self._active_export_ext: str = ""
+        self._busy_base_msg: str = ""
+        self._export_started_at: float = 0.0
+        self._elapsed_timer = QTimer(self)
+        self._elapsed_timer.setInterval(1000)
+        self._elapsed_timer.timeout.connect(self._update_elapsed_status)
         self.open_standard_project_path: Optional[Path] = None
         if self._initial_format in ("standard_wav", "standard_mp3"):
             self.setWindowTitle("Export to Standard Project")
@@ -164,6 +171,13 @@ class StoryBuilderExportDialog(QDialog):
 
         layout.addLayout(columns, 1)
 
+        self.progress_bar = QProgressBar(self)
+        self.progress_bar.setRange(0, 0)
+        self.progress_bar.setTextVisible(False)
+        self.progress_bar.setFixedHeight(10)
+        self.progress_bar.setVisible(False)
+        layout.addWidget(self.progress_bar)
+
         self.status_label = QLabel("", self)
         self.status_label.setWordWrap(True)
         layout.addWidget(self.status_label)
@@ -207,10 +221,15 @@ class StoryBuilderExportDialog(QDialog):
         self.open_in_standard_check.setVisible(is_standard)
         if is_standard:
             self.note_label.setText(
-                "Renders a stitched master audio file and saves a Standard .rtvs project with all word timestamps, "
+                "Renders a finished audio mixdown and saves a Standard .rtvs project with all word timestamps, "
                 "speakers, formatting, comments, and narration placeholders remapped (no re-transcription needed)."
             )
             self.export_btn.setText("Render & Open..." if self.open_in_standard_check.isChecked() else "Export...")
+        elif ext in ("wav", "mp3"):
+            self.note_label.setText(
+                "Renders all Story Builder edits, cuts, crossfades, room tone, and audio polish into a single finished audio file."
+            )
+            self.export_btn.setText("Export...")
         else:
             self.note_label.setText(
                 "DAW/NLE exports reference your full original source media with non-destructive handles, grouped by Track Role."
@@ -236,6 +255,13 @@ class StoryBuilderExportDialog(QDialog):
         except Exception as exc:
             QMessageBox.critical(self, "ID3 Tag Editor Error", f"Failed to open ID3 Tag Editor:\n\n{exc}")
 
+    def _update_elapsed_status(self) -> None:
+        if not self._busy_base_msg or self._export_started_at <= 0.0:
+            return
+        secs = max(0, int(time.monotonic() - self._export_started_at))
+        mins, rem = divmod(secs, 60)
+        self.status_label.setText(f"{self._busy_base_msg} ({mins}:{rem:02d})")
+
     def _set_busy(self, busy: bool, message: str = "") -> None:
         self.format_combo.setEnabled(not busy)
         self.loudnorm_check.setEnabled(not busy)
@@ -246,7 +272,21 @@ class StoryBuilderExportDialog(QDialog):
         self.edit_id3_btn.setEnabled(not busy)
         self.export_btn.setEnabled(not busy)
         self.cancel_btn.setEnabled(not busy)
-        self.status_label.setText(message)
+        self.progress_bar.setVisible(bool(busy))
+        if busy:
+            self._busy_base_msg = message
+            self._export_started_at = time.monotonic()
+            self.status_label.setText(message)
+            self._elapsed_timer.start()
+        else:
+            self._elapsed_timer.stop()
+            self._busy_base_msg = ""
+            self._export_started_at = 0.0
+            self.status_label.setText(message)
+
+    def done(self, result: int) -> None:
+        self._elapsed_timer.stop()
+        super().done(result)
 
     def _suggest_standard_project_stem(self, default_dir: Path) -> str:
         """Build a distinct default `.rtvs` filename stem that never collides with the open Story Builder file."""
