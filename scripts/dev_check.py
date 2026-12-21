@@ -1,13 +1,10 @@
 """
 scripts/dev_check.py - Ultra-Fast Pre-Flight Development & AI Safety Gate
 
-Executes a complete 6-pillar verification sweep in <2s:
-  1. Python Syntax Integrity (py_compile)
-  2. Typing Stub Synchronization (generate_pyi_stubs.py --check)
-  3. Zero-Dependency Web Preview State (preview_manager.py --sync)
-  4. Modular File Budget Guard (modular_audit.py --budget-guard)
-  5. Qt Orphan-Window Flash Guard (AST pre-attach visibility check)
-  6. Change-Aware Tier 2 Regression Suite (test_runner.py --quiet)
+Executes an 18-pillar verification sweep covering syntax, `.pyi` stubs, preview sync,
+modular/SRP budgets, Qt orphan-window & signal hygiene, Windows/archive/pipe safety,
+QSettings & constructor call-signature parity, static reliability invariants, embedded
+EN/ES user guide parity, live offscreen Qt E2E/layout audits, and Tier 2 regression tests.
 
 Use this script:
   - Before committing or merging any AI task branch into dev
@@ -825,6 +822,16 @@ def check_reliability_invariants(root_dir: Path = ROOT_DIR) -> Tuple[bool, str]:
     return check_static_reliability_invariants(root_dir)
 
 
+def check_embedded_guides_sync(root_dir: Path = ROOT_DIR) -> Tuple[bool, str]:
+    """Verify embedded_guides.py matches all EN and ES markdown guides in docs/guides/."""
+    cmd = [sys.executable, str(root_dir / "scripts" / "sync_embedded_guides.py"), "--check"]
+    res = subprocess.run(cmd, capture_output=True, text=True, cwd=str(root_dir))
+    if res.returncode != 0:
+        msg = (res.stderr or res.stdout or "").strip()
+        return False, msg or "embedded_guides.py out of sync. Run: python scripts/sync_embedded_guides.py"
+    return True, (res.stdout or "All EN/ES embedded guides synchronized").strip()
+
+
 def check_regression_tests() -> Tuple[bool, str]:
     """Executes change-aware Tier 2 diagnostic test suite."""
     cmd = [sys.executable, str(ROOT_DIR / "test_runner.py"), "--quiet"]
@@ -857,9 +864,10 @@ def main() -> None:
         ("12. QSettings Key Parity Audit", check_qsettings_parity),
         ("13. Worker & Dialog Call-Signature Audit", check_worker_dialog_signatures),
         ("14. Static Reliability Invariants", check_reliability_invariants),
-        ("15. Live Qt E2E Shortcuts, Handoff & Models", check_live_shortcut_and_handoff_e2e),
-        ("16. Responsive Layout & Clipping Audit", check_responsive_layout_audit),
-        ("17. Change-Aware Regression Tests", check_regression_tests),
+        ("15. Embedded User Guides (EN/ES) Sync", check_embedded_guides_sync),
+        ("16. Live Qt E2E Shortcuts, Handoff & Models", check_live_shortcut_and_handoff_e2e),
+        ("17. Responsive Layout & Clipping Audit", check_responsive_layout_audit),
+        ("18. Change-Aware Regression Tests", check_regression_tests),
     ]
 
     all_passed = True

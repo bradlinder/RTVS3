@@ -4,6 +4,9 @@
 - **Improved — Updated English & Spanish REAPER and Story Builder User Guides (With Real App Screenshots)**:
   - Updated the English and Spanish **REAPER & DAW Live Bridge** user guides (and synchronized offline in-app Help guides) to match the latest workflow: default lossless **24-bit FLAC** render target, **Direct-to-Story-Builder** media entry, single-folder project bundle & unified **Send to REAPER**, direct `Alt+Shift+R` auto-raise & **Returned from REAPER** confirmation, REAPER **Regions** & named **Point Markers** (auto-opening the Comments Sidebar), explicit `Alt+Shift+R` / `Alt+Shift+B` action labels & **Advanced REAPER Sync**, and **Reclaim Project WAV Space...** / **Archive Finished Episode...**.
   - Added 4 real PySide6 dialog screenshots (**Send to REAPER**, **Returned from REAPER**, **External Audio & Video Editors Preferences**, and **Reclaim Project WAV Space**) and aligned Story Builder guides with **Audio Mixdown (WAV / MP3)** and the updated REAPER workflow.
+- **Improved — Expanded Full & Partial Audit Coverage for `v3.13.x` Subsystems**:
+  - Updated the 4-stage deep audit playbook to run the full EN/ES × 100%/150% DPI layout matrix and embedded-guide parity check, added a destructive-file-ops probe, and expanded all 6 audit scopes to explicitly cover recent REAPER round-trip, WAV space-reclaimer/archive, cross-window handoff, dialog auto-fit, and audio hot-swap modules.
+  - Registered the **Reclaim Project WAV Space** dialog in the automated layout audit (42 dialogs) and added an automated **Embedded User Guides (EN/ES) Sync** pre-flight gate.
 
 ## v3.13.19-beta
 - **Added — REAPER Sidecar Pruning, Superseded Render Detection & One-Click Episode Archive**:

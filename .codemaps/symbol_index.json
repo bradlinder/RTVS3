@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21 13:17:43",
+  "generated_at": "2026-12-21 18:15:54",
   "total_files": 269,
   "files": {
     "RadioTVSegmenter.py": {
@@ -22359,7 +22359,7 @@
     },
     "scripts/dev_check.py": {
       "path": "scripts/dev_check.py",
-      "lines": 893,
+      "lines": 901,
       "summary": "scripts/dev_check.py - Ultra-Fast Pre-Flight Development & AI Safety Gate",
       "exports": null,
       "classes": [],
@@ -22367,155 +22367,162 @@
         {
           "name": "check_syntax",
           "sig": "check_syntax()",
-          "start_line": 34,
-          "end_line": 45,
+          "start_line": 31,
+          "end_line": 42,
           "doc": "Compiles all tracked python files in root and scripts."
         },
         {
           "name": "check_typing_stubs",
           "sig": "check_typing_stubs()",
-          "start_line": 48,
-          "end_line": 54,
+          "start_line": 45,
+          "end_line": 51,
           "doc": "Verifies interface stubs for modules exceeding 800 lines."
         },
         {
           "name": "check_preview_sync",
           "sig": "check_preview_sync()",
-          "start_line": 57,
-          "end_line": 63,
+          "start_line": 54,
+          "end_line": 60,
           "doc": "Ensures zero-dependency preview files match prs_shared.py."
         },
         {
           "name": "check_modular_budget",
           "sig": "check_modular_budget()",
-          "start_line": 66,
-          "end_line": 100,
+          "start_line": 63,
+          "end_line": 97,
           "doc": "Guards against new monolithic files exceeding the 1,000 line ceiling."
         },
         {
           "name": "_ctor_has_explicit_parent",
           "sig": "_ctor_has_explicit_parent(call_node, cname)",
-          "start_line": 113,
-          "end_line": 130,
+          "start_line": 110,
+          "end_line": 127,
           "doc": "Return True if a Qt widget constructor call passes an explicit parent argument."
         },
         {
           "name": "_is_literal_false_visibility",
           "sig": "_is_literal_false_visibility(call_node, attr)",
-          "start_line": 133,
-          "end_line": 138,
+          "start_line": 130,
+          "end_line": 135,
           "doc": ""
         },
         {
           "name": "_iter_direct_nodes",
           "sig": "_iter_direct_nodes(stmts)",
-          "start_line": 141,
-          "end_line": 153,
+          "start_line": 138,
+          "end_line": 150,
           "doc": "Yield AST nodes inside *stmts* without descending into nested def/class definitions."
         },
         {
           "name": "check_qt_orphan_widget_flashes",
           "sig": "check_qt_orphan_widget_flashes(root_dir)",
-          "start_line": 156,
-          "end_line": 281,
+          "start_line": 153,
+          "end_line": 278,
           "doc": "Static AST guard: flag setVisible(non-False) / setRowVisible(..., non-False) on unparented"
         },
         {
           "name": "_iter_prod_py_files",
           "sig": "_iter_prod_py_files(root_dir)",
-          "start_line": 284,
-          "end_line": 293,
+          "start_line": 281,
+          "end_line": 290,
           "doc": ""
         },
         {
           "name": "check_mainwindow_contracts",
           "sig": "check_mainwindow_contracts(root_dir)",
-          "start_line": 296,
-          "end_line": 360,
+          "start_line": 293,
+          "end_line": 357,
           "doc": "Static contract guard: verify MainWindow mixin self.<method>() and main_window/app/owner calls exist."
         },
         {
           "name": "check_qt_safety_hygiene",
           "sig": "check_qt_safety_hygiene(root_dir)",
-          "start_line": 363,
-          "end_line": 413,
+          "start_line": 360,
+          "end_line": 410,
           "doc": "Static guard: QDialog QThread teardown, QPixmap.scaled, QWidget reject/done, and triggered(bool) traps."
         },
         {
           "name": "check_security_and_pipe_hygiene",
           "sig": "check_security_and_pipe_hygiene(root_dir)",
-          "start_line": 416,
-          "end_line": 440,
+          "start_line": 413,
+          "end_line": 437,
           "doc": "Static guard: tarfile extraction link/filter safety and subprocess dual-pipe deadlock checks."
         },
         {
           "name": "check_windows_and_frozen_hygiene",
           "sig": "check_windows_and_frozen_hygiene(root_dir)",
-          "start_line": 443,
-          "end_line": 484,
+          "start_line": 440,
+          "end_line": 481,
           "doc": "Static guard: Windows subprocess CREATE_NO_WINDOW flags and frozen-safe diagnostic tests."
         },
         {
           "name": "check_shortcut_and_class_hygiene",
           "sig": "check_shortcut_and_class_hygiene(root_dir)",
-          "start_line": 487,
-          "end_line": 521,
+          "start_line": 484,
+          "end_line": 518,
           "doc": "Verify shortcut alias disjointness and zero duplicate method definitions in classes."
         },
         {
           "name": "check_async_and_import_hygiene",
           "sig": "check_async_and_import_hygiene(root_dir)",
-          "start_line": 524,
-          "end_line": 656,
+          "start_line": 521,
+          "end_line": 653,
           "doc": "Static guard: missing stdlib imports (os/json/re/etc.) and callback-before-state-clear in finished handlers."
         },
         {
           "name": "check_live_shortcut_and_handoff_e2e",
           "sig": "check_live_shortcut_and_handoff_e2e(root_dir)",
-          "start_line": 659,
-          "end_line": 795,
+          "start_line": 656,
+          "end_line": 792,
           "doc": "Run an isolated offscreen Qt E2E probe verifying live shortcut dispatch and Story Builder handoff."
         },
         {
           "name": "check_responsive_layout_audit",
           "sig": "check_responsive_layout_audit(root_dir)",
-          "start_line": 798,
-          "end_line": 804,
+          "start_line": 795,
+          "end_line": 801,
           "doc": "Run static fixed-size AST check and (when PySide6 is available) live offscreen multi-resolution layout audit."
         },
         {
           "name": "check_qsettings_parity",
           "sig": "check_qsettings_parity(root_dir)",
-          "start_line": 807,
-          "end_line": 811,
+          "start_line": 804,
+          "end_line": 808,
           "doc": "Verify QSettings keys written in Preferences/UI match keys read across production code."
         },
         {
           "name": "check_worker_dialog_signatures",
           "sig": "check_worker_dialog_signatures(root_dir)",
-          "start_line": 814,
-          "end_line": 818,
+          "start_line": 811,
+          "end_line": 815,
           "doc": "Verify QThread/Worker/QDialog instantiations match their __init__ signatures."
         },
         {
           "name": "check_reliability_invariants",
           "sig": "check_reliability_invariants(root_dir)",
-          "start_line": 821,
-          "end_line": 825,
+          "start_line": 818,
+          "end_line": 822,
           "doc": "Verify undefined common imports, invalid Qt APIs, shortcut IDs, trim metadata, and packaging parity."
+        },
+        {
+          "name": "check_embedded_guides_sync",
+          "sig": "check_embedded_guides_sync(root_dir)",
+          "start_line": 825,
+          "end_line": 832,
+          "doc": "Verify embedded_guides.py matches all EN and ES markdown guides in docs/guides/."
         },
         {
           "name": "check_regression_tests",
           "sig": "check_regression_tests()",
-          "start_line": 828,
-          "end_line": 836,
+          "start_line": 835,
+          "end_line": 843,
           "doc": "Executes change-aware Tier 2 diagnostic test suite."
         },
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 839,
-          "end_line": 889,
+          "start_line": 846,
+          "end_line": 897,
           "doc": ""
         }
       ]
@@ -22743,7 +22750,7 @@
     },
     "scripts/layout_audit_dialogs.py": {
       "path": "scripts/layout_audit_dialogs.py",
-      "lines": 742,
+      "lines": 749,
       "summary": "Dialog Probe Registry & Live Offscreen Qt Probe Runner for Layout Audits.",
       "exports": null,
       "classes": [
@@ -22762,36 +22769,36 @@
         {
           "name": "_resolve_module_path",
           "sig": "_resolve_module_path(root_dir, module_name)",
-          "start_line": 84,
-          "end_line": 92,
+          "start_line": 85,
+          "end_line": 93,
           "doc": ""
         },
         {
           "name": "verify_dialog_probe_registry",
           "sig": "verify_dialog_probe_registry(root_dir, specs)",
-          "start_line": 95,
-          "end_line": 182,
+          "start_line": 96,
+          "end_line": 183,
           "doc": "Statically verify every dialog spec points to an existing module and class/method symbol."
         },
         {
           "name": "evaluate_dialog_geometry_issues",
           "sig": "evaluate_dialog_geometry_issues(label, viewport, *, init_size, shown_size, size_hint, min_size_hint, has_explicit_init_size, has_scroll_area, tall_threshold, tolerance)",
-          "start_line": 185,
-          "end_line": 257,
+          "start_line": 186,
+          "end_line": 258,
           "doc": "Pure-Python evaluator checking a dialog's default start size and post-show geometry."
         },
         {
           "name": "_instantiate_dialog",
           "sig": "_instantiate_dialog(spec, win, lang)",
-          "start_line": 260,
-          "end_line": 437,
+          "start_line": 261,
+          "end_line": 444,
           "doc": "Instantiate a dialog from ``DIALOG_PROBE_SPECS`` with lightweight offline fixtures."
         },
         {
           "name": "run_live_offscreen_probe",
           "sig": "run_live_offscreen_probe()",
-          "start_line": 440,
-          "end_line": 738,
+          "start_line": 447,
+          "end_line": 745,
           "doc": "Execute the live offscreen PySide6 multi-viewport & multi-dialog geometry audit."
         }
       ]
