@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.13.19-beta
+- **Added — REAPER Sidecar Pruning, Superseded Render Detection & One-Click Episode Archive**:
+  - Expanded **Tools → Media & Cache Maintenance → Reclaim Project WAV Space...** with opt-in, previewed cleanup for regenerable REAPER sidecars and backups (`.reapeaks`, `.rpp-bak`, `.rpp-undo`) and automatic detection of superseded `*_reaper_processed.wav` files when a newer lossless `.flac` render is already in place.
+  - Added **Archive Finished Episode...** inside the space reclaimer dialog: converts any remaining referenced master WAVs to lossless stereo FLAC (safely relinking `.rtvs`, `.rtvs-story`, and REAPER `.rpp` projects), removes unreferenced/superseded WAVs and REAPER sidecars, and preserves your `.rtvs`, `.rpp`, `.flac`, and final `.mp3` files.
+  - Localized all new cleanup and archive controls in English and Spanish.
+
 ## v3.13.18-beta
 - **Improved — Lossless 24-bit FLAC Default for REAPER Renders & Auto-Open Comments on Imported Markers**:
   - Switched the default **REAPER Render Target** to **24-bit FLAC (Lossless, ~50% smaller)** so `Alt+Shift+R` round-trips stay bit-for-bit lossless for re-editing while cutting file sizes roughly in half (24-bit WAV remains one click away in **Settings → Preferences → External Audio & Video Editors**).

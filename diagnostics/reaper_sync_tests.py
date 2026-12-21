@@ -514,5 +514,78 @@ class DiagnosticReaperSyncTestsMixin:
             if "COLOR " in min_txt:
                 raise AssertionError("Item COLOR leaked when color_items=False and apply_story_colors=False")
 
+            # 6. Milestone 5: REAPER sidecar pruning, superseded WAV detection, .rpp FLAC relink, and Archive Finished Episode
+            import wave as _wave
+            from wav_space_reclaimer import archive_finished_episode, scan_project_wav_candidates
+
+            ep_dir = tmp_dir / "ep_archive_test"
+            media_dir = ep_dir / "Media"
+            reaper_dir = ep_dir / "REAPER"
+            exports_dir = ep_dir / "Exports"
+            for d in (media_dir, reaper_dir, exports_dir):
+                d.mkdir(parents=True, exist_ok=True)
+
+            master_wav = media_dir / "ep_master.wav"
+            with _wave.open(str(master_wav), "wb") as wf:
+                wf.setnchannels(2)
+                wf.setsampwidth(2)
+                wf.setframerate(16000)
+                wf.writeframes(b"\x00\x00\x01\x00" * 16000)
+
+            sup_wav = media_dir / "ep_reaper_processed.wav"
+            sup_wav.write_bytes(b"RIFF" + b"\x00" * 128)
+            sup_flac = media_dir / "ep_reaper_processed.flac"
+            sup_flac.write_bytes(b"fLaC" + b"\x00" * 128)
+            scratch_wav = media_dir / "ep_scratch.wav"
+            scratch_wav.write_bytes(b"RIFF" + b"\x00" * 128)
+            peak_file = media_dir / "ep_master.wav.reapeaks"
+            peak_file.write_bytes(b"PEAK" * 16)
+            bak_file = reaper_dir / "ep.rpp-bak"
+            bak_file.write_text("<REAPER_PROJECT 0.1\n>\n", encoding="utf-8")
+            undo_file = reaper_dir / "ep.rpp-undo"
+            undo_file.write_bytes(b"UNDO" * 8)
+            final_mp3 = exports_dir / "ep_final.mp3"
+            final_mp3.write_bytes(b"ID3" + b"\x00" * 64)
+
+            rtvs_file = ep_dir / "ep.rtvs"
+            rtvs_file.write_text(
+                json.dumps({"audio_file": "Media/ep_master.wav", "audio_file_abs": str(master_wav)}),
+                encoding="utf-8",
+            )
+            rpp_file = reaper_dir / "ep.rpp"
+            rpp_file.write_text(
+                '<REAPER_PROJECT 0.1\n  <TRACK\n    <ITEM\n      <SOURCE WAVE\n        FILE "../Media/ep_master.wav"\n      >\n    >\n  >\n>\n',
+                encoding="utf-8",
+            )
+
+            scan_res = scan_project_wav_candidates(ep_dir)
+            if len(scan_res["referenced_masters"]) != 1:
+                raise AssertionError(f"Expected 1 referenced master WAV, got {scan_res['referenced_masters']}")
+            if len(scan_res["superseded_reaper_wavs"]) != 1:
+                raise AssertionError(f"Expected 1 superseded REAPER WAV, got {scan_res['superseded_reaper_wavs']}")
+            if len(scan_res["unreferenced_intermediates"]) != 1:
+                raise AssertionError(f"Expected 1 unreferenced WAV, got {scan_res['unreferenced_intermediates']}")
+            if len(scan_res["reaper_sidecars"]) != 3:
+                raise AssertionError(f"Expected 3 REAPER sidecars, got {scan_res['reaper_sidecars']}")
+
+            arch_res = archive_finished_episode(ep_dir)
+            if arch_res["errors"]:
+                raise AssertionError(f"archive_finished_episode errors: {arch_res['errors']}")
+            if arch_res["converted_count"] != 1 or arch_res["deleted_wavs_count"] != 2 or arch_res["deleted_sidecars_count"] != 3:
+                raise AssertionError(f"Unexpected archive summary: {arch_res}")
+            if master_wav.exists() or not (media_dir / "ep_master.flac").is_file():
+                raise AssertionError("Master WAV should be replaced by verified lossless FLAC")
+            if sup_wav.exists() or scratch_wav.exists() or peak_file.exists() or bak_file.exists() or undo_file.exists():
+                raise AssertionError("Superseded WAVs and REAPER sidecars should be deleted")
+            if not final_mp3.is_file() or not sup_flac.is_file() or not rtvs_file.is_file() or not rpp_file.is_file():
+                raise AssertionError("Archive must preserve .rtvs, .rpp, .flac, and .mp3 files")
+
+            rtvs_after = json.loads(rtvs_file.read_text(encoding="utf-8"))
+            if not str(rtvs_after.get("audio_file", "")).lower().endswith("ep_master.flac"):
+                raise AssertionError(f".rtvs was not relinked to FLAC: {rtvs_after}")
+            rpp_after = rpp_file.read_text(encoding="utf-8")
+            if "<SOURCE FLAC" not in rpp_after or "ep_master.flac" not in rpp_after:
+                raise AssertionError(f".rpp was not relinked to <SOURCE FLAC / ep_master.flac: {rpp_after}")
+
         item.status = "PASS"
-        item.message = "REAPER scoped editorial round-trip sync, TKM source offsets, tail audio & live playhead mirroring verified"
+        item.message = "REAPER scoped editorial round-trip sync, TKM source offsets, tail audio, live playhead mirroring & episode archive verified"

@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 12:45:57",
+  "generated_at": "2026-12-21 13:03:25",
   "total_files": 269,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 870,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.18-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.19-beta",
       "exports": null,
       "classes": [
         {
@@ -8264,7 +8264,7 @@
     },
     "diagnostics/reaper_sync_tests.py": {
       "path": "diagnostics/reaper_sync_tests.py",
-      "lines": 518,
+      "lines": 591,
       "summary": "diagnostics/reaper_sync_tests.py \u2014 Scoped REAPER Editorial Round-Trip Sync Tests.",
       "exports": null,
       "classes": [
@@ -8272,14 +8272,14 @@
           "name": "DiagnosticReaperSyncTestsMixin",
           "bases": [],
           "start_line": 11,
-          "end_line": 518,
+          "end_line": 591,
           "doc": "Tests for Story Builder <-> REAPER scoped dialogue-only round-trip sync.",
           "methods": [
             {
               "name": "_test_reaper_scoped_editorial_round_trip_sync",
               "sig": "_test_reaper_scoped_editorial_round_trip_sync(self, item)",
               "start_line": 14,
-              "end_line": 518,
+              "end_line": 591,
               "doc": ""
             }
           ]
@@ -25864,7 +25864,7 @@
     },
     "story_model.py": {
       "path": "story_model.py",
-      "lines": 286,
+      "lines": 285,
       "summary": "Radio & TV Story Segmenter \u2014 Story Model, Boundaries & Undo Commands.",
       "exports": null,
       "classes": [
@@ -25918,7 +25918,7 @@
             "QUndoCommand"
           ],
           "start_line": 190,
-          "end_line": 226,
+          "end_line": 225,
           "doc": "Undo/redo command for wholesale updates to the project's story list.",
           "methods": [
             {
@@ -25932,21 +25932,21 @@
               "name": "_apply_stories_state",
               "sig": "_apply_stories_state(self, stories_snapshot, reason)",
               "start_line": 199,
-              "end_line": 220,
+              "end_line": 219,
               "doc": ""
             },
             {
               "name": "undo",
               "sig": "undo(self)",
-              "start_line": 222,
-              "end_line": 223,
+              "start_line": 221,
+              "end_line": 222,
               "doc": ""
             },
             {
               "name": "redo",
               "sig": "redo(self)",
-              "start_line": 225,
-              "end_line": 226,
+              "start_line": 224,
+              "end_line": 225,
               "doc": ""
             }
           ]
@@ -25956,36 +25956,36 @@
           "bases": [
             "QUndoCommand"
           ],
-          "start_line": 229,
-          "end_line": 268,
+          "start_line": 228,
+          "end_line": 267,
           "doc": "Discrete undo/redo command for story boundary adjustments (start/end times).",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, main_window, story_index, old_start, old_end, new_start, new_end, description)",
-              "start_line": 232,
-              "end_line": 239,
+              "start_line": 231,
+              "end_line": 238,
               "doc": ""
             },
             {
               "name": "undo",
               "sig": "undo(self)",
-              "start_line": 241,
-              "end_line": 245,
+              "start_line": 240,
+              "end_line": 244,
               "doc": ""
             },
             {
               "name": "redo",
               "sig": "redo(self)",
-              "start_line": 247,
-              "end_line": 251,
+              "start_line": 246,
+              "end_line": 250,
               "doc": ""
             },
             {
               "name": "_sync_ui",
               "sig": "_sync_ui(self, start, end)",
-              "start_line": 253,
-              "end_line": 268,
+              "start_line": 252,
+              "end_line": 267,
               "doc": ""
             }
           ]
@@ -25995,29 +25995,29 @@
           "bases": [
             "QUndoCommand"
           ],
-          "start_line": 271,
-          "end_line": 286,
+          "start_line": 270,
+          "end_line": 285,
           "doc": "Undo/redo command for active story selection index changes.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, main_window, old_selection, new_selection, description)",
-              "start_line": 274,
-              "end_line": 278,
+              "start_line": 273,
+              "end_line": 277,
               "doc": ""
             },
             {
               "name": "undo",
               "sig": "undo(self)",
-              "start_line": 280,
-              "end_line": 282,
+              "start_line": 279,
+              "end_line": 281,
               "doc": ""
             },
             {
               "name": "redo",
               "sig": "redo(self)",
-              "start_line": 284,
-              "end_line": 286,
+              "start_line": 283,
+              "end_line": 285,
               "doc": ""
             }
           ]
@@ -28957,7 +28957,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.13.18-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.19-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -29751,7 +29751,7 @@
     },
     "ui_i18n.py": {
       "path": "ui_i18n.py",
-      "lines": 703,
+      "lines": 712,
       "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
       "exports": null,
       "classes": [],
@@ -29759,29 +29759,29 @@
         {
           "name": "normalize_ui_language",
           "sig": "normalize_ui_language(lang)",
-          "start_line": 547,
-          "end_line": 550,
+          "start_line": 556,
+          "end_line": 559,
           "doc": "Normalize any UI language code to 'en' or 'es'."
         },
         {
           "name": "get_ui_language",
           "sig": "get_ui_language(obj)",
-          "start_line": 553,
-          "end_line": 570,
+          "start_line": 562,
+          "end_line": 579,
           "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
         },
         {
           "name": "tr_ui",
           "sig": "tr_ui(text, lang)",
-          "start_line": 573,
-          "end_line": 585,
+          "start_line": 582,
+          "end_line": 594,
           "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
         },
         {
           "name": "localize_widget_tree",
           "sig": "localize_widget_tree(root, lang)",
-          "start_line": 588,
-          "end_line": 703,
+          "start_line": 597,
+          "end_line": 712,
           "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
         }
       ]
@@ -31611,10 +31611,12 @@
     },
     "wav_space_reclaimer.py": {
       "path": "wav_space_reclaimer.py",
-      "lines": 320,
-      "summary": "wav_space_reclaimer.py \u2014 Headless Intermediate WAV Cleanup & FLAC Space Reclaimer.",
+      "lines": 571,
+      "summary": "wav_space_reclaimer.py \u2014 Headless Intermediate WAV Cleanup, REAPER Sidecar Pruning & Episode Archive Engine.",
       "exports": [
+        "archive_finished_episode",
         "convert_wav_to_flac_and_relink",
+        "delete_reaper_sidecars",
         "delete_unreferenced_wavs",
         "scan_project_wav_candidates"
       ],
@@ -31623,65 +31625,93 @@
         {
           "name": "_norm_key",
           "sig": "_norm_key(p)",
-          "start_line": 28,
-          "end_line": 32,
+          "start_line": 39,
+          "end_line": 43,
           "doc": ""
         },
         {
           "name": "_read_json_or_gzip",
           "sig": "_read_json_or_gzip(path)",
-          "start_line": 35,
-          "end_line": 45,
+          "start_line": 46,
+          "end_line": 56,
           "doc": ""
         },
         {
           "name": "_write_rtvs_preserving_format",
           "sig": "_write_rtvs_preserving_format(path, data)",
-          "start_line": 48,
-          "end_line": 73,
+          "start_line": 59,
+          "end_line": 84,
           "doc": "Atomically write updated `.rtvs` preserving gzip vs plain JSON encoding."
         },
         {
           "name": "_collect_rtvs_audio_refs",
           "sig": "_collect_rtvs_audio_refs(proj_path)",
-          "start_line": 76,
-          "end_line": 109,
+          "start_line": 87,
+          "end_line": 120,
           "doc": "Return normalized audio path keys referenced by a `.rtvs` or `.rtvs-story` file."
         },
         {
           "name": "_collect_rpp_audio_refs",
           "sig": "_collect_rpp_audio_refs(rpp_path)",
-          "start_line": 112,
-          "end_line": 127,
+          "start_line": 123,
+          "end_line": 138,
           "doc": "Return normalized audio path keys referenced by a REAPER `.rpp` project."
+        },
+        {
+          "name": "_relink_rpp_wav_to_flac",
+          "sig": "_relink_rpp_wav_to_flac(rpp_path, src_wav, dest_flac)",
+          "start_line": 141,
+          "end_line": 205,
+          "doc": "Atomically relink `src_wav` -> `dest_flac` inside a REAPER `.rpp` file (including `<SOURCE WAVE` -> `<SOURCE FLAC`)."
+        },
+        {
+          "name": "_relink_rtvs_dict_audio",
+          "sig": "_relink_rtvs_dict_audio(data, proj_parent, old_key, dest_flac)",
+          "start_line": 208,
+          "end_line": 244,
+          "doc": "Update matching audio references in an `.rtvs` or `.rtvs-story` JSON dict in place."
         },
         {
           "name": "scan_project_wav_candidates",
           "sig": "scan_project_wav_candidates(project_dir, *, active_audio_paths)",
-          "start_line": 130,
-          "end_line": 224,
-          "doc": "Scan `project_dir` (and immediate `Media/`, `Exports/`, `REAPER/` subfolders) for `.wav` cleanup candidates."
+          "start_line": 247,
+          "end_line": 397,
+          "doc": "Scan `project_dir` (and `Media/`, `Exports/`, `REAPER/` subfolders) for WAV & REAPER sidecar cleanup candidates."
         },
         {
           "name": "delete_unreferenced_wavs",
           "sig": "delete_unreferenced_wavs(paths)",
-          "start_line": 227,
-          "end_line": 243,
+          "start_line": 400,
+          "end_line": 416,
           "doc": "Safely delete selected unreferenced `.wav` files. Returns `(deleted_count, bytes_reclaimed, errors)`."
         },
         {
+          "name": "delete_reaper_sidecars",
+          "sig": "delete_reaper_sidecars(paths)",
+          "start_line": 419,
+          "end_line": 435,
+          "doc": "Safely delete selected REAPER sidecar files (`.reapeaks`, `.rpp-bak`, `.rpp-undo`)."
+        },
+        {
           "name": "convert_wav_to_flac_and_relink",
-          "sig": "convert_wav_to_flac_and_relink(wav_path, rtvs_files, *, ffmpeg_exe)",
-          "start_line": 246,
-          "end_line": 313,
-          "doc": "Convert `wav_path` to lossless FLAC, verify on disk, relink `.rtvs` files, then delete `.wav`."
+          "sig": "convert_wav_to_flac_and_relink(wav_path, rtvs_files, *, rpp_files, ffmpeg_exe)",
+          "start_line": 438,
+          "end_line": 497,
+          "doc": "Convert `wav_path` to lossless FLAC, verify on disk, relink `.rtvs`/`.rtvs-story`/`.rpp` files, then delete `.wav`."
+        },
+        {
+          "name": "archive_finished_episode",
+          "sig": "archive_finished_episode(project_dir, *, active_audio_paths, ffmpeg_exe, progress_callback)",
+          "start_line": 500,
+          "end_line": 562,
+          "doc": "One-click post-publish cleanup for a finished episode folder."
         }
       ]
     },
     "wav_space_reclaimer_dialog.py": {
       "path": "wav_space_reclaimer_dialog.py",
-      "lines": 250,
-      "summary": "wav_space_reclaimer_dialog.py \u2014 Reclaim Project WAV Space dialog.",
+      "lines": 454,
+      "summary": "wav_space_reclaimer_dialog.py \u2014 Reclaim Project WAV Space & Episode Archive dialog.",
       "exports": [
         "ReclaimWavSpaceDialog"
       ],
@@ -31691,50 +31721,71 @@
           "bases": [
             "QDialog"
           ],
-          "start_line": 35,
-          "end_line": 247,
-          "doc": "Dialog to safely delete unreferenced intermediate WAVs or convert master WAVs to lossless FLAC.",
+          "start_line": 42,
+          "end_line": 451,
+          "doc": "Dialog to delete unreferenced/superseded WAVs, prune REAPER sidecars, convert masters to FLAC, or archive an episode.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent, *, initial_dir, active_audio_paths)",
-              "start_line": 38,
-              "end_line": 68,
+              "start_line": 45,
+              "end_line": 75,
               "doc": ""
             },
             {
               "name": "_build_ui",
               "sig": "_build_ui(self)",
-              "start_line": 70,
-              "end_line": 127,
+              "start_line": 77,
+              "end_line": 173,
               "doc": ""
             },
             {
               "name": "_choose_folder",
               "sig": "_choose_folder(self)",
-              "start_line": 129,
-              "end_line": 134,
+              "start_line": 175,
+              "end_line": 180,
               "doc": ""
             },
             {
               "name": "_refresh_scan",
               "sig": "_refresh_scan(self)",
-              "start_line": 136,
-              "end_line": 172,
+              "start_line": 182,
+              "end_line": 268,
+              "doc": ""
+            },
+            {
+              "name": "_on_select_all_sidecars",
+              "sig": "_on_select_all_sidecars(self)",
+              "start_line": 270,
+              "end_line": 281,
               "doc": ""
             },
             {
               "name": "_on_delete_unreferenced",
               "sig": "_on_delete_unreferenced(self)",
-              "start_line": 174,
-              "end_line": 200,
+              "start_line": 283,
+              "end_line": 309,
+              "doc": ""
+            },
+            {
+              "name": "_on_delete_sidecars",
+              "sig": "_on_delete_sidecars(self)",
+              "start_line": 311,
+              "end_line": 339,
               "doc": ""
             },
             {
               "name": "_on_convert_to_flac",
               "sig": "_on_convert_to_flac(self)",
-              "start_line": 202,
-              "end_line": 247,
+              "start_line": 341,
+              "end_line": 387,
+              "doc": ""
+            },
+            {
+              "name": "_on_archive_finished_episode",
+              "sig": "_on_archive_finished_episode(self)",
+              "start_line": 389,
+              "end_line": 451,
               "doc": ""
             }
           ]
@@ -31744,8 +31795,8 @@
         {
           "name": "_fmt_mb",
           "sig": "_fmt_mb(num_bytes)",
-          "start_line": 31,
-          "end_line": 32,
+          "start_line": 35,
+          "end_line": 39,
           "doc": ""
         }
       ]

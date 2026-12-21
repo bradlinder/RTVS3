@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-21 12:45:57 | Total Files: 269
+> Generated: 2026-12-21 13:03:25 | Total Files: 269
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 870 | Radio & TV Segmenter — v3.13.18-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 870 | Radio & TV Segmenter — v3.13.19-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -74,7 +74,7 @@
 | `diagnostics/export_wordpress_core.py` | 850 | WordPress export scope, content formatting, and YouTube e... | `DiagnosticExportWordPressCoreMixin` |
 | `diagnostics/export_wordpress_media.py` | 826 | WordPress featured image metadata and Castos podcast diag... | `DiagnosticExportWordPressMediaMixin` |
 | `diagnostics/export_wordpress_upload.py` | 685 | WordPress multi-story upload, Gutenberg hygiene, and audi... | `DiagnosticExportWordPressUploadMixin` |
-| `diagnostics/reaper_sync_tests.py` | 518 | diagnostics/reaper_sync_tests.py — Scoped REAPER Editoria... | `DiagnosticReaperSyncTestsMixin` |
+| `diagnostics/reaper_sync_tests.py` | 591 | diagnostics/reaper_sync_tests.py — Scoped REAPER Editoria... | `DiagnosticReaperSyncTestsMixin` |
 | `diagnostics/story_builder_ergonomics_tests.py` | 327 | diagnostics/story_builder_ergonomics_tests.py — Headless ... | `_MemSettings`, `DiagnosticStoryBuilderErgonomicsTestsMixin` |
 | `diagnostics/system_runtime_tests.py` | 610 | System runtime, updater, theme, packaging, roadmap, and m... | `DiagnosticSystemRuntimeTestsMixin` |
 | `diagnostics/voice_and_media_tests.py` | 595 | Voice profile matching, waveform peak cache, and playback... | `DiagnosticVoiceAndMediaTestsMixin` |
@@ -221,7 +221,7 @@
 | `story_detection_processing.py` | 325 | Story boundary detection processing mixin for Radio & TV ... | `StoryDetectionProcessingMixin` |
 | `story_fades_dialog.py` | 215 | story_fades_dialog.py — Dialog for fine-grained audio fad... | `StoryFadesDialog` |
 | `story_metadata_dialog.py` | 336 | Radio & TV Story Segmenter — Universal Story & Post Metad... | `StoryMetadataDialog`, `generate_story_excerpt()` |
-| `story_model.py` | 286 | Radio & TV Story Segmenter — Story Model, Boundaries & Un... | `Story`, `SetStoriesCommand`, `StoryBoundaryChangeCommand`, `SelectStoriesCommand` *(+3 more)* |
+| `story_model.py` | 285 | Radio & TV Story Segmenter — Story Model, Boundaries & Un... | `Story`, `SetStoriesCommand`, `StoryBoundaryChangeCommand`, `SelectStoriesCommand` *(+3 more)* |
 | `story_widgets.py` | 594 | Radio & TV Story Segmenter — Story Sidebar Widgets, Item ... | `FadeCurveVisualSelector`, `StoryFadesChangeCommand`, `SetStoriesCommand`, `StoryBoundaryChangeCommand` *(+3 more)* |
 | `sync.py` | 161 | 2-Way Synchronization Engine for Radio & TV Story Segmenter. | `get_current_version()`, `run_cmd()`, `cmd_status()`, `cmd_pull()` *(+2 more)* |
 | `terminology.py` | 882 | Model-independent terminology and glossary support. | `split_source_variants()`, `format_source_variants()`, `parse_glossary()`, `expand_glossary_rules()` *(+11 more)* |
@@ -243,13 +243,13 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.18-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.19-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
 | `translation.py` | 1032 | Radio & TV Segmenter — Local Translation Mixin. | `TranslationEnvSetupWorker`, `TranslationMixin` |
 | `ui_dialog_launchers.py` | 589 | Dialog launchers and external modal helpers for Radio & T... | `UiDialogLaunchersMixin` |
-| `ui_i18n.py` | 703 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
+| `ui_i18n.py` | 712 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
 | `ui_layout.py` | 1322 | Radio & TV Segmenter — UI Layout & Menu Construction Mixin. | `_LeftWordCountStatusBar`, `UiLayoutMixin` |
 | `ui_menus.py` | 1624 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
 | `ui_responsive.py` | 135 | Responsive Qt layout utilities (FlowLayout & narrow-windo... | `FlowLayout` |
@@ -264,8 +264,8 @@
 | `utils/time_format.py` | 19 | Time formatting and parsing utilities. | - |
 | `voice_profile_dialog.py` | 1033 | voice_profile_dialog.py — Dialog for finding and reassign... | `VoiceProfileMatchDialog` |
 | `voice_profile_ops_mixin.py` | 802 | Radio & TV Story Segmenter — Voice Profile Matching & Emb... | `VoiceProfileOpsMixin` |
-| `wav_space_reclaimer.py` | 320 | wav_space_reclaimer.py — Headless Intermediate WAV Cleanu... | `scan_project_wav_candidates()`, `delete_unreferenced_wavs()`, `convert_wav_to_flac_and_relink()` |
-| `wav_space_reclaimer_dialog.py` | 250 | wav_space_reclaimer_dialog.py — Reclaim Project WAV Space... | `ReclaimWavSpaceDialog` |
+| `wav_space_reclaimer.py` | 571 | wav_space_reclaimer.py — Headless Intermediate WAV Cleanu... | `scan_project_wav_candidates()`, `delete_unreferenced_wavs()`, `delete_reaper_sidecars()`, `convert_wav_to_flac_and_relink()` *(+1 more)* |
+| `wav_space_reclaimer_dialog.py` | 454 | wav_space_reclaimer_dialog.py — Reclaim Project WAV Space... | `ReclaimWavSpaceDialog` |
 | `waveform_envelope.py` | 61 | Waveform envelope data structures, downsampling pyramids,... | `WaveformEnvelope`, `build_waveform_pyramid()` |
 | `window_ipc.py` | 401 | Cross-window graceful Close All Windows IPC using Qt QLoc... | `WindowCloseListener`, `get_window_registry_dir()`, `list_sibling_rtvs_windows()`, `has_other_open_windows()` *(+4 more)* |
 | `word_count_dialog.py` | 264 | Word Count & Timing dialog for Standard View and Story Bu... | `WordCountDialog`, `build_plain_text_stats_report()` |
@@ -280,7 +280,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (870 lines)
-*Radio & TV Segmenter — v3.13.18-beta*
+*Radio & TV Segmenter — v3.13.19-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–720):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L435]
@@ -1620,11 +1620,11 @@
   - `_test_gutenberg_html_structural_hygiene_audit(self, item)` [L315-L351]
   - `_test_wordpress_audio_inclusion_toggle_and_error_resilience(self, item)` [L353-L685]
 
-### `diagnostics/reaper_sync_tests.py` (518 lines)
+### `diagnostics/reaper_sync_tests.py` (591 lines)
 *diagnostics/reaper_sync_tests.py — Scoped REAPER Editorial Round-Trip Sync Tests.*
-- **class `DiagnosticReaperSyncTestsMixin`** (lines 11–518):
+- **class `DiagnosticReaperSyncTestsMixin`** (lines 11–591):
   *Tests for Story Builder <-> REAPER scoped dialogue-only round-trip sync.*
-  - `_test_reaper_scoped_editorial_round_trip_sync(self, item)` [L14-L518]
+  - `_test_reaper_scoped_editorial_round_trip_sync(self, item)` [L14-L591]
 
 ### `diagnostics/story_builder_ergonomics_tests.py` (327 lines)
 *diagnostics/story_builder_ergonomics_tests.py — Headless Milestone 4.10 Tests.*
@@ -4496,7 +4496,7 @@
   - `_get_metadata_theme_mode()` [L47-L49] — *Retrieve active theme mode ('light', 'dark', or 'high_contrast').*
   - `generate_story_excerpt(text, max_words)` [L52-L63] — *Generate a clean, readable excerpt of up to max_words from transcript text.*
 
-### `story_model.py` (286 lines)
+### `story_model.py` (285 lines)
 *Radio & TV Story Segmenter — Story Model, Boundaries & Undo Commands.*
 - **class `Story`** (lines 67–162):
   *Represents a segmented radio or TV news/broadcast story with boundaries and fade metadata.*
@@ -4505,23 +4505,23 @@
   - `to_dict(self)` [L129-L141]
   - `from_dict(cls, data)` [L144-L159]
   - `__repr__(self)` [L161-L162]
-- **class `SetStoriesCommand(QUndoCommand)`** (lines 190–226):
+- **class `SetStoriesCommand(QUndoCommand)`** (lines 190–225):
   *Undo/redo command for wholesale updates to the project's story list.*
   - `__init__(self, main_window, old_stories, new_stories, description)` [L193-L197]
-  - `_apply_stories_state(self, stories_snapshot, reason)` [L199-L220]
-  - `undo(self)` [L222-L223]
-  - `redo(self)` [L225-L226]
-- **class `StoryBoundaryChangeCommand(QUndoCommand)`** (lines 229–268):
+  - `_apply_stories_state(self, stories_snapshot, reason)` [L199-L219]
+  - `undo(self)` [L221-L222]
+  - `redo(self)` [L224-L225]
+- **class `StoryBoundaryChangeCommand(QUndoCommand)`** (lines 228–267):
   *Discrete undo/redo command for story boundary adjustments (start/end times).*
-  - `__init__(self, main_window, story_index, old_start, old_end, new_start, new_end, description)` [L232-L239]
-  - `undo(self)` [L241-L245]
-  - `redo(self)` [L247-L251]
-  - `_sync_ui(self, start, end)` [L253-L268]
-- **class `SelectStoriesCommand(QUndoCommand)`** (lines 271–286):
+  - `__init__(self, main_window, story_index, old_start, old_end, new_start, new_end, description)` [L231-L238]
+  - `undo(self)` [L240-L244]
+  - `redo(self)` [L246-L250]
+  - `_sync_ui(self, start, end)` [L252-L267]
+- **class `SelectStoriesCommand(QUndoCommand)`** (lines 270–285):
   *Undo/redo command for active story selection index changes.*
-  - `__init__(self, main_window, old_selection, new_selection, description)` [L274-L278]
-  - `undo(self)` [L280-L282]
-  - `redo(self)` [L284-L286]
+  - `__init__(self, main_window, old_selection, new_selection, description)` [L273-L277]
+  - `undo(self)` [L279-L281]
+  - `redo(self)` [L283-L285]
 - **Functions**:
   - `get_fade_curve_factors(progress, curve)` [L54-L64] — *Calculate gain factor (0.0 to 1.0) given normalized fade progress (0.0 to 1.0).*
   - `validate_story_boundaries(start, end, media_duration)` [L165-L174] — *Clamp and ensure start < end within [0.0, media_duration].*
@@ -4995,7 +4995,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (969 lines)
-*Radio & TV Segmenter v3.13.18-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.13.19-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–968):
   - `render_transcript(self)` [L64-L497]
@@ -5120,13 +5120,13 @@
   - `toggle_word_count(self, checked)` [L559-L569] — *Toggle live status-bar word count visibility and persist the setting.*
   - `open_word_count_dialog(self)` [L571-L586] — *Open the Word Count & Timing breakdown dialog for the active mode.*
 
-### `ui_i18n.py` (703 lines)
+### `ui_i18n.py` (712 lines)
 *Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.*
 - **Functions**:
-  - `normalize_ui_language(lang)` [L547-L550] — *Normalize any UI language code to 'en' or 'es'.*
-  - `get_ui_language(obj)` [L553-L570] — *Resolve active UI language ('en' or 'es') from widget ancestry or QSettings.*
-  - `tr_ui(text, lang)` [L573-L585] — *Translate a known UI string into the target UI language ('en' or 'es').*
-  - `localize_widget_tree(root, lang)` [L588-L703] — *Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es').*
+  - `normalize_ui_language(lang)` [L556-L559] — *Normalize any UI language code to 'en' or 'es'.*
+  - `get_ui_language(obj)` [L562-L579] — *Resolve active UI language ('en' or 'es') from widget ancestry or QSettings.*
+  - `tr_ui(text, lang)` [L582-L594] — *Translate a known UI string into the target UI language ('en' or 'es').*
+  - `localize_widget_tree(root, lang)` [L597-L712] — *Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es').*
 
 ### `ui_layout.py` (1322 lines)
 *Radio & TV Segmenter — UI Layout & Menu Construction Mixin.*
@@ -5413,32 +5413,39 @@
   - `assign_saved_voice_profile_to_speaker(self, seg_idx, raw_speaker, profile_id)` [L732-L781] — *Assign a saved station voice profile to a speaker and optionally strengthen the profile.*
   - `open_manage_voice_profiles_dialog(self)` [L783-L802]
 
-### `wav_space_reclaimer.py` (320 lines)
-*wav_space_reclaimer.py — Headless Intermediate WAV Cleanup & FLAC Space Reclaimer.*
-- **Public Exports (`__all__`)**: convert_wav_to_flac_and_relink, delete_unreferenced_wavs, scan_project_wav_candidates
+### `wav_space_reclaimer.py` (571 lines)
+*wav_space_reclaimer.py — Headless Intermediate WAV Cleanup, REAPER Sidecar Pruning & Episode Archive Engine.*
+- **Public Exports (`__all__`)**: archive_finished_episode, convert_wav_to_flac_and_relink, delete_reaper_sidecars, delete_unreferenced_wavs, scan_project_wav_candidates
 - **Functions**:
-  - `_norm_key(p)` [L28-L32]
-  - `_read_json_or_gzip(path)` [L35-L45]
-  - `_write_rtvs_preserving_format(path, data)` [L48-L73] — *Atomically write updated `.rtvs` preserving gzip vs plain JSON encoding.*
-  - `_collect_rtvs_audio_refs(proj_path)` [L76-L109] — *Return normalized audio path keys referenced by a `.rtvs` or `.rtvs-story` file.*
-  - `_collect_rpp_audio_refs(rpp_path)` [L112-L127] — *Return normalized audio path keys referenced by a REAPER `.rpp` project.*
-  - `scan_project_wav_candidates(project_dir, *, active_audio_paths)` [L130-L224] — *Scan `project_dir` (and immediate `Media/`, `Exports/`, `REAPER/` subfolders) for `.wav` cleanup candidates.*
-  - `delete_unreferenced_wavs(paths)` [L227-L243] — *Safely delete selected unreferenced `.wav` files. Returns `(deleted_count, bytes_reclaimed, errors)`.*
-  - `convert_wav_to_flac_and_relink(wav_path, rtvs_files, *, ffmpeg_exe)` [L246-L313] — *Convert `wav_path` to lossless FLAC, verify on disk, relink `.rtvs` files, then delete `.wav`.*
+  - `_norm_key(p)` [L39-L43]
+  - `_read_json_or_gzip(path)` [L46-L56]
+  - `_write_rtvs_preserving_format(path, data)` [L59-L84] — *Atomically write updated `.rtvs` preserving gzip vs plain JSON encoding.*
+  - `_collect_rtvs_audio_refs(proj_path)` [L87-L120] — *Return normalized audio path keys referenced by a `.rtvs` or `.rtvs-story` file.*
+  - `_collect_rpp_audio_refs(rpp_path)` [L123-L138] — *Return normalized audio path keys referenced by a REAPER `.rpp` project.*
+  - `_relink_rpp_wav_to_flac(rpp_path, src_wav, dest_flac)` [L141-L205] — *Atomically relink `src_wav` -> `dest_flac` inside a REAPER `.rpp` file (including `<SOURCE WAVE` -> `<SOURCE FLAC`).*
+  - `_relink_rtvs_dict_audio(data, proj_parent, old_key, dest_flac)` [L208-L244] — *Update matching audio references in an `.rtvs` or `.rtvs-story` JSON dict in place.*
+  - `scan_project_wav_candidates(project_dir, *, active_audio_paths)` [L247-L397] — *Scan `project_dir` (and `Media/`, `Exports/`, `REAPER/` subfolders) for WAV & REAPER sidecar cleanup candidates.*
+  - `delete_unreferenced_wavs(paths)` [L400-L416] — *Safely delete selected unreferenced `.wav` files. Returns `(deleted_count, bytes_reclaimed, errors)`.*
+  - `delete_reaper_sidecars(paths)` [L419-L435] — *Safely delete selected REAPER sidecar files (`.reapeaks`, `.rpp-bak`, `.rpp-undo`).*
+  - `convert_wav_to_flac_and_relink(wav_path, rtvs_files, *, rpp_files, ffmpeg_exe)` [L438-L497] — *Convert `wav_path` to lossless FLAC, verify on disk, relink `.rtvs`/`.rtvs-story`/`.rpp` files, then delete `.wav`.*
+  - `archive_finished_episode(project_dir, *, active_audio_paths, ffmpeg_exe, progress_callback)` [L500-L562] — *One-click post-publish cleanup for a finished episode folder.*
 
-### `wav_space_reclaimer_dialog.py` (250 lines)
-*wav_space_reclaimer_dialog.py — Reclaim Project WAV Space dialog.*
+### `wav_space_reclaimer_dialog.py` (454 lines)
+*wav_space_reclaimer_dialog.py — Reclaim Project WAV Space & Episode Archive dialog.*
 - **Public Exports (`__all__`)**: ReclaimWavSpaceDialog
-- **class `ReclaimWavSpaceDialog(QDialog)`** (lines 35–247):
-  *Dialog to safely delete unreferenced intermediate WAVs or convert master WAVs to lossless FLAC.*
-  - `__init__(self, parent, *, initial_dir, active_audio_paths)` [L38-L68]
-  - `_build_ui(self)` [L70-L127]
-  - `_choose_folder(self)` [L129-L134]
-  - `_refresh_scan(self)` [L136-L172]
-  - `_on_delete_unreferenced(self)` [L174-L200]
-  - `_on_convert_to_flac(self)` [L202-L247]
+- **class `ReclaimWavSpaceDialog(QDialog)`** (lines 42–451):
+  *Dialog to delete unreferenced/superseded WAVs, prune REAPER sidecars, convert masters to FLAC, or archive an episode.*
+  - `__init__(self, parent, *, initial_dir, active_audio_paths)` [L45-L75]
+  - `_build_ui(self)` [L77-L173]
+  - `_choose_folder(self)` [L175-L180]
+  - `_refresh_scan(self)` [L182-L268]
+  - `_on_select_all_sidecars(self)` [L270-L281]
+  - `_on_delete_unreferenced(self)` [L283-L309]
+  - `_on_delete_sidecars(self)` [L311-L339]
+  - `_on_convert_to_flac(self)` [L341-L387]
+  - `_on_archive_finished_episode(self)` [L389-L451]
 - **Functions**:
-  - `_fmt_mb(num_bytes)` [L31-L32]
+  - `_fmt_mb(num_bytes)` [L35-L39]
 
 ### `waveform_envelope.py` (61 lines)
 *Waveform envelope data structures, downsampling pyramids, and cache helpers.*
