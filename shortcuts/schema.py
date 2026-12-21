@@ -1176,7 +1176,7 @@ SHORTCUT_DEFINITIONS: List[ShortcutDef] = [
     ),
     ShortcutDef(
         action_id="sb_reaper_pull_editorial",
-        name="Story Builder: Pull Editorial Cut from REAPER",
+        name="Story Builder: Return Clip Edits Only from REAPER (No Audio Render)",
         category="Story Builder",
         default_seq="Alt+Shift+B",
         default_mac="Alt+Shift+B",

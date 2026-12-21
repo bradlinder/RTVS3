@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.13.26-beta
+- **Improved — Media Cleanup Naming, REAPER Clip-Edit Return Matching & In-App Diagnostic Stability**:
+  - Renamed **Reclaim Project WAV Space...** to **Clean Up & Archive Project Media...** across the menu, dialog, Spanish localization, and EN/ES user guides, and added a clear *"All linked project audio is already compressed (FLAC/MP3) — nothing left to convert"* status note when all linked masters are already compressed.
+  - Unified the **Return Clip Edits Only from REAPER (No Audio Render)** (`Alt+Shift+B`) label across the **Tools → REAPER Sync** menu, Story Builder toolbar, keyboard shortcuts, and REAPER Lua script popup.
+  - Fixed **Return Clip Edits Only from REAPER** so clip edits sent via `Alt+Shift+B` match Story Builder projects even when the REAPER session originated from Standard View or after master `.wav` files have been converted to lossless `.flac`.
+  - Fixed a main-thread event-loop race in the **Worker Constructors and Dialog Launcher Contracts** diagnostic check so it passes reliably inside the in-app **System Diagnostic Test Bench** as well as the CLI test runner.
+
 ## v3.13.25-beta
 - **Fixed — Export Dialog & Window Focus After Running the In-App Diagnostic Test Bench**:
   - Fixed a process-environment leak where opening **Tools → System Diagnostic Test Bench** left test-mode suppression active in the live desktop app, causing **File → Export & Publish... (`Ctrl+E`)** to open invisibly off-screen and disabling automatic foreground focus until restart.

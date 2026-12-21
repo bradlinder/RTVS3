@@ -196,7 +196,7 @@ local function main()
     if written == 0 then
         reaper.ShowMessageBox(
             "Failed to write REAPER editorial pull file to the RTVS3 IPC folder.",
-            "RTVS3: Pull Editorial Cut",
+            "RTVS3: Return Clip Edits Only to Story Builder",
             0
         )
         return
@@ -207,10 +207,11 @@ local function main()
             string.format(
                 "Exported %d RTVS3 dialogue item(s) to the RTVS3 sync folder.\n\n"
                     .. "Now switch to RTVS3 Story Builder and click:\n"
-                    .. "REAPER Sync > Pull Editorial Cut from REAPER",
+                    .. "Tools > REAPER Sync > Advanced REAPER Sync > Return Clip Edits Only from REAPER (No Audio Render)\n"
+                    .. "(or press Alt+Shift+B in Story Builder)",
                 exported_count
             ),
-            "RTVS3: Pull Editorial Cut",
+            "RTVS3: Return Clip Edits Only to Story Builder",
             0
         )
     end

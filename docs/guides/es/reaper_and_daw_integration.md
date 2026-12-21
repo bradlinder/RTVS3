@@ -314,9 +314,9 @@ Si tienes instalada la extensión gratuita **ReaImGui** en REAPER (disponible me
 
 ## 8. Mantenimiento de espacio en disco y archivo de episodios
 
-Los flujos con varias rondas entre RTVS3 y REAPER pueden acumular archivos `.wav` sin comprimir y archivos auxiliares de REAPER. RTVS3 incluye limpieza segura en **Herramientas > Mantenimiento de medios y caché > Recuperar espacio WAV del proyecto...**:
+Los flujos con varias rondas entre RTVS3 y REAPER pueden acumular archivos `.wav` sin comprimir y archivos auxiliares de REAPER. RTVS3 incluye limpieza segura en **Herramientas > Mantenimiento de medios y caché > Limpiar y archivar medios del proyecto...**:
 
-![Cuadro Recuperar espacio WAV del proyecto y Archivar episodio terminado](../../images/reaper_wav_space_reclaimer.png)
+![Cuadro Limpiar y archivar medios del proyecto](../../images/reaper_wav_space_reclaimer.png)
 
 - **WAV sin referencia ni vigencia (seguro eliminar)**: Detecta automáticamente archivos `.wav` intermedios sin uso y archivos `*_reaper_processed.wav` ya sustituidos por una versión `.flac` sin pérdida más reciente.
 - **Archivos auxiliares y copias de REAPER (`.reapeaks`, `.rpp-bak`, `.rpp-undo`)**: Lista opcional con vista previa de picos de forma de onda regenerables y copias de respaldo de REAPER (REAPER regenera `.reapeaks` automáticamente si vuelves a abrir la sesión).

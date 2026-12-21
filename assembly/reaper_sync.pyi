@@ -17,6 +17,9 @@ from .exporter import _build_timeline_entries, _speaker_track_name
 from .model import CLIP_TYPE_AUDIO, CLIP_TYPE_NARRATION, CLIP_TYPE_SILENCE, MAX_SILENCE_DURATION, MIN_SILENCE_DURATION, AssemblyClip, AssemblyProject, _new_clip_id, _normalize_path_key
 from .trim_engine import ensure_clip_words
 
+def _audio_lossless_stem_key(path_str: str) -> str:
+    ...
+
 @dataclass
 class DivergenceWarning:
     rtvs_clip_id: str
@@ -87,7 +90,7 @@ def resolve_live_playhead_target(project: AssemblyProject, playhead_payload: Dic
 def build_next_version_project_path(project_file: str | Path) -> Path:
     ...
 
-def has_matching_reaper_clip_ids(project: AssemblyProject, pull_payload: Dict[str, Any]) -> bool:
+def has_matching_reaper_clip_ids(project: AssemblyProject, pull_payload: Dict[str, Any], *, base_dir: Optional[Path]=...) -> bool:
     ...
 
 def get_newest_editorial_pull_mtime() -> float:

@@ -2180,6 +2180,8 @@ class DiagnosticAuditCoverageTestsMixin:
                         )()
                     def statusBar(self):
                         return type("_SB", (), {"showMessage": lambda *_a: None})()
+                    def save_project_as(self, *_a, **_kw):
+                        return False
 
                 assert _FakeHandoffHost102().load_story_builder_handoff(str(_hp102)) is True
                 assert _existed_during_load102 == [True], "Handoff file should stay present until set_project() finishes"
@@ -2662,29 +2664,42 @@ class DiagnosticAuditCoverageTestsMixin:
                 assert _lst111.start() is True
                 assert _has_others111(exclude_server_name=_lst111.server_name, registry_dir=_reg111) is False
                 assert _has_others111(exclude_server_name="rtvs3_win_sender", registry_dir=_reg111) is True
-                import threading as _th111, time as _tm111
+                from PySide6.QtCore import QCoreApplication as _QCA111, QThread as _QTh111, QTimer as _QTm111
                 _res111 = []
                 _loop111 = _QEvLoop111()
-                _t111 = _th111.Thread(
-                    target=lambda: _res111.append(
-                        _bcast111(exclude_server_name="rtvs3_win_sender", registry_dir=_reg111, timeout_ms=500)
-                    )
-                )
-                _t111.start()
-                for _ in range(40):
-                    if _lst111._server is not None and not _got_close111:
-                        if _lst111._server.hasPendingConnections() or _lst111._server.waitForNewConnection(50):
-                            _lst111._handle_connection()
+
+                def _on_close_111():
+                    _got_close111.append(True)
+                    if _loop111.isRunning():
+                        _loop111.quit()
+
+                _lst111._on_close_requested = _on_close_111
+
+                class _BcastThread111(_QTh111):
+                    def run(self_t):
+                        _res111.append(
+                            _bcast111(exclude_server_name="rtvs3_win_sender", registry_dir=_reg111, timeout_ms=1500)
+                        )
+
+                _t111 = _BcastThread111()
+                _t111.finished.connect(lambda: _loop111.quit() if _loop111.isRunning() else None)
+                if _QCA111.instance() is not None:
+                    _QTm111.singleShot(0, _t111.start)
+                    _QTm111.singleShot(3000, lambda: _loop111.quit() if _loop111.isRunning() else None)
+                    _loop111.exec()
+                else:
+                    _t111.start()
+                    import time as _tm111
+                    for _ in range(40):
+                        if _lst111._server is not None and not _got_close111:
+                            if _lst111._server.hasPendingConnections() or _lst111._server.waitForNewConnection(50):
+                                _lst111._handle_connection()
+                        if not _t111.isRunning() and _got_close111:
+                            break
+                        _tm111.sleep(0.02)
+                _t111.wait(3000)
+                if _QCA111.instance() is not None:
                     _loop111.processEvents()
-                    if not _t111.is_alive() and _got_close111:
-                        break
-                    _tm111.sleep(0.02)
-                _t111.join(timeout=2.0)
-                for _ in range(10):
-                    _loop111.processEvents()
-                    if _got_close111:
-                        break
-                    _tm111.sleep(0.01)
                 assert _res111 == [1], f"Expected [1], got {_res111}"
                 assert len(_got_close111) == 1, f"Expected close callback, got {_got_close111}"
                 assert not _stale111.exists(), "Stale window marker was not pruned"

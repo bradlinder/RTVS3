@@ -351,7 +351,7 @@ class StoryBuilderWorkspace(QWidget):
             lambda _chk=False: self.push_dialogue_to_reaper(),
         )
         self.reaper_pull_action = self.reaper_advanced_sync_menu.addAction(
-            "Return Clip Edits Only from REAPER — No Audio Render (Alt+Shift+B)",
+            "Return Clip Edits Only from REAPER (No Audio Render) (Alt+Shift+B)",
             lambda _chk=False: self.pull_editorial_from_reaper(),
         )
         self.reaper_pull_action.setToolTip(
@@ -1054,7 +1054,7 @@ class StoryBuilderWorkspace(QWidget):
             )
         if hasattr(self, "reaper_pull_action"):
             self.reaper_pull_action.setText(
-                f"Pull Editorial Cut from REAPER{self._shortcut_suffix('sb_reaper_pull_editorial', 'Alt+Shift+B')}"
+                f"Return Clip Edits Only from REAPER (No Audio Render){self._shortcut_suffix('sb_reaper_pull_editorial', 'Alt+Shift+B')}"
             )
         if hasattr(self, "reaper_live_sync_action"):
             self.reaper_live_sync_action.setText(
@@ -2274,17 +2274,17 @@ class StoryBuilderWorkspace(QWidget):
         if pull_payload is None:
             QMessageBox.information(
                 self,
-                "Pull Editorial Cut from REAPER",
+                "Return Clip Edits Only from REAPER",
                 err_msg or "No REAPER editorial pull file was found.",
             )
             return
 
-        if not has_matching_reaper_clip_ids(self._project, pull_payload):
+        if not has_matching_reaper_clip_ids(self._project, pull_payload, base_dir=self._project_base_dir):
             QMessageBox.warning(
                 self,
-                "Pull Editorial Cut from REAPER",
-                "The latest REAPER editorial pull file does not match any dialogue clips in this Story Builder project.\n\n"
-                "Make sure the matching project tab is active in REAPER and run 'RTVS3: Pull Editorial Cut' (Alt+Shift+B) first.",
+                "Return Clip Edits Only from REAPER",
+                "The latest REAPER editorial pull file does not match any dialogue clips or source audio in this Story Builder project.\n\n"
+                "Make sure the matching project tab is active in REAPER and run 'RTVS3: Return Clip Edits Only to Story Builder (No Audio Render)' (Alt+Shift+B) first.",
             )
             return
 
@@ -2332,9 +2332,9 @@ class StoryBuilderWorkspace(QWidget):
                 lines.append(f"  ... and {len(result.divergences) - 8} more.")
 
         if result.divergences:
-            QMessageBox.warning(self, "Pull Editorial Cut from REAPER", "\n".join(lines))
+            QMessageBox.warning(self, "Return Clip Edits Only from REAPER", "\n".join(lines))
         else:
-            QMessageBox.information(self, "Pull Editorial Cut from REAPER", "\n".join(lines))
+            QMessageBox.information(self, "Return Clip Edits Only from REAPER", "\n".join(lines))
 
     def install_reaper_lua_scripts(self) -> None:
         """Install or refresh all bundled RTVS3 REAPER Lua ReaScripts."""

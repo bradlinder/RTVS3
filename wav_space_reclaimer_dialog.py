@@ -60,7 +60,7 @@ class ReclaimWavSpaceDialog(QDialog):
         self._scan_result: dict = {}
         self.relinked_audio_map: dict[str, Path] = {}
 
-        self.setWindowTitle("Reclaim Project WAV Space")
+        self.setWindowTitle("Clean Up & Archive Project Media")
         self.setMinimumSize(680, 540)
         self.resize(780, 660)
         make_dialog_maximizable(self)
@@ -265,9 +265,14 @@ class ReclaimWavSpaceDialog(QDialog):
             item.setData(Qt.ItemDataRole.UserRole, entry)
             self.ref_list.addItem(item)
         total_r = int(self._scan_result.get("total_referenced_bytes", 0))
-        self.ref_summary_label.setText(
-            f"{len(refs)} file(s) ({_fmt_mb(total_r)})" if refs else "No referenced master WAVs found."
-        )
+        compressed_count = int(self._scan_result.get("referenced_compressed_count", 0))
+        if refs:
+            ref_summary = f"{len(refs)} file(s) ({_fmt_mb(total_r)})"
+        elif compressed_count > 0:
+            ref_summary = "All linked project audio is already compressed (FLAC/MP3) — nothing left to convert."
+        else:
+            ref_summary = "No uncompressed master WAVs left to convert."
+        self.ref_summary_label.setText(ref_summary)
         self.convert_flac_btn.setEnabled(bool(refs))
 
         has_any_work = bool(total_u_count or sidecars or refs)

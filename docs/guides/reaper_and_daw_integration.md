@@ -314,9 +314,9 @@ If you have the free **ReaImGui** extension installed in REAPER (available via R
 
 ## 8. Disk Space Maintenance & Episode Archiving
 
-Multi-round broadcast workflows can accumulate large uncompressed `.wav` files and REAPER sidecars. RTVS3 includes built-in, project-safe cleanup under **Tools > Media & Cache Maintenance > Reclaim Project WAV Space...**:
+Multi-round broadcast workflows can accumulate large uncompressed `.wav` files and REAPER sidecars. RTVS3 includes built-in, project-safe cleanup under **Tools > Media & Cache Maintenance > Clean Up & Archive Project Media...**:
 
-![Reclaim Project WAV Space and Episode Archive dialog](../images/reaper_wav_space_reclaimer.png)
+![Clean Up and Archive Project Media dialog](../images/reaper_wav_space_reclaimer.png)
 
 - **Unreferenced & Superseded WAVs (Safe to Delete)**: Automatically detects stray intermediate `.wav` files as well as superseded `*_reaper_processed.wav` files when a newer lossless `.flac` render is already in place.
 - **REAPER Sidecars & Backups (`.reapeaks`, `.rpp-bak`, `.rpp-undo`)**: Opt-in, previewed list of regenerable REAPER waveform peaks and session backups (REAPER rebuilds `.reapeaks` automatically if you reopen the session later).

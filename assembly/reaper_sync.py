@@ -52,6 +52,18 @@ _PLAYRATE_TOLERANCE = 0.005
 _PITCH_TOLERANCE_SEMITONES = 0.01
 _TIME_CHANGE_TOLERANCE_SEC = 0.02
 _GLUED_NAME_RE = re.compile(r"(?:[-_ ]glued\b|[-_ ]render(?:ed)?\b|[-_ ]stem\b|[-_ ]freeze\b)", re.IGNORECASE)
+_LOSSLESS_SIBLING_EXTS = {".wav", ".flac"}
+
+
+def _audio_lossless_stem_key(path_str: str) -> str:
+    """Return lowercase filename stem for lossless `.wav`/`.flac` paths (for post-conversion sibling matching)."""
+    raw = str(path_str or "").strip()
+    if not raw:
+        return ""
+    p = Path(raw)
+    if p.suffix.lower() not in _LOSSLESS_SIBLING_EXTS:
+        return ""
+    return p.stem.lower()
 
 
 @dataclass
@@ -286,9 +298,12 @@ def _detect_item_divergences(
         orig_candidates.discard("")
         pulled_key = _normalize_path_key(src_file)
         if orig_candidates and pulled_key and pulled_key not in orig_candidates:
-            # Also allow same basename in a relocated folder without flagging glue
+            # Also allow same basename in a relocated folder or lossless WAV<->FLAC sibling without flagging glue
             orig_names = {Path(p).name.lower() for p in orig_candidates if p}
-            if Path(src_file).name.lower() not in orig_names:
+            pulled_stem = _audio_lossless_stem_key(src_file)
+            orig_stems = {_audio_lossless_stem_key(p) for p in orig_candidates if p}
+            orig_stems.discard("")
+            if Path(src_file).name.lower() not in orig_names and not (pulled_stem and pulled_stem in orig_stems):
                 is_glued = True
 
     if is_glued:
@@ -414,13 +429,18 @@ def reconcile_reaper_editorial_pull(
     orig_audio_by_id: Dict[str, AssemblyClip] = {}
     orig_audio_order: List[str] = []
     known_audio_keys: Dict[str, AssemblyClip] = {}
+    known_audio_clips_by_stem: Dict[str, List[AssemblyClip]] = {}
     source_project_by_audio: Dict[str, Path] = {}
+    source_project_by_stem: Dict[str, Path] = {}
 
     for src in project.sources:
         audio_p = src.resolve_audio_path(base_dir=base_dir)
         proj_p = src.resolve_project_path(base_dir=base_dir)
         if audio_p and proj_p:
             source_project_by_audio[_normalize_path_key(str(audio_p))] = proj_p
+            st = _audio_lossless_stem_key(str(audio_p))
+            if st:
+                source_project_by_stem.setdefault(st, proj_p)
 
     # Record narration placeholders & soft-cut clips anchored to the audio clip immediately following them
     narration_before_anchor: Dict[Optional[str], List[AssemblyClip]] = {}
@@ -442,6 +462,12 @@ def reconcile_reaper_editorial_pull(
                     proj_p = clip.resolve_project_path(base_dir=base_dir)
                     if proj_p is not None:
                         source_project_by_audio.setdefault(key, proj_p)
+                stem_key = _audio_lossless_stem_key(candidate)
+                if stem_key:
+                    known_audio_clips_by_stem.setdefault(stem_key, []).append(clip)
+                    proj_p = clip.resolve_project_path(base_dir=base_dir)
+                    if proj_p is not None:
+                        source_project_by_stem.setdefault(stem_key, proj_p)
     if pending_narrations:
         narration_before_anchor.setdefault(None, []).extend(pending_narrations)
 
@@ -455,7 +481,8 @@ def reconcile_reaper_editorial_pull(
             clip_id = extract_rtvs_clip_id_from_notes(str(item.get("notes") or ""))
         src_file = str(item.get("source_file") or "").strip()
         src_key = _normalize_path_key(src_file)
-        if not clip_id and src_key not in known_audio_keys:
+        src_stem = _audio_lossless_stem_key(src_file)
+        if not clip_id and src_key not in known_audio_keys and src_stem not in known_audio_clips_by_stem:
             continue
         normalized = dict(item)
         normalized["_resolved_clip_id"] = clip_id
@@ -487,8 +514,23 @@ def reconcile_reaper_editorial_pull(
         clip_id = str(item.get("_resolved_clip_id") or "").strip()
         src_file = str(item.get("source_file") or "").strip()
         src_key = _normalize_path_key(src_file)
+        src_stem = _audio_lossless_stem_key(src_file)
         exact_orig_clip = orig_audio_by_id.get(clip_id) if clip_id else None
         source_template_clip = known_audio_keys.get(src_key) if (exact_orig_clip is None and src_key) else None
+        if exact_orig_clip is None and source_template_clip is None and src_stem:
+            stem_candidates = known_audio_clips_by_stem.get(src_stem) or []
+            if stem_candidates:
+                _it_in = max(0.0, float(item.get("source_in", 0.0) or 0.0))
+                _it_dur = max(0.05, float(item.get("duration", 0.0) or 0.0))
+                _it_out = max(_it_in + 0.05, float(item.get("source_out", _it_in + _it_dur) or (_it_in + _it_dur)))
+                best_overlap = 0.0
+                best_clip = stem_candidates[0]
+                for cand in stem_candidates:
+                    ov = min(_it_out, cand.effective_end) - max(_it_in, cand.effective_start)
+                    if ov > best_overlap:
+                        best_overlap = ov
+                        best_clip = cand
+                source_template_clip = best_clip
         orig_clip = exact_orig_clip or source_template_clip
 
         timeline_pos = max(0.0, float(item.get("timeline_pos", 0.0) or 0.0))
@@ -603,7 +645,7 @@ def reconcile_reaper_editorial_pull(
         src_proj_path = (
             orig_clip.resolve_project_path(base_dir=base_dir)
             if orig_clip is not None
-            else source_project_by_audio.get(src_key)
+            else (source_project_by_audio.get(src_key) or source_project_by_stem.get(src_stem))
         )
         new_text, new_words = _recover_transcript_for_range(
             orig_clip,
@@ -912,23 +954,45 @@ def build_next_version_project_path(project_file: str | Path) -> Path:
 def has_matching_reaper_clip_ids(
     project: AssemblyProject,
     pull_payload: Dict[str, Any],
+    *,
+    base_dir: Optional[Path] = None,
 ) -> bool:
-    """Return True if `pull_payload` shares at least one RTVS clip ID with `project`."""
+    """Return True if `pull_payload` matches `project` by RTVS clip ID or shared source audio (including WAV<->FLAC siblings)."""
     if project is None or not isinstance(pull_payload, dict):
         return False
-    proj_ids = {
-        str(c.id).strip()
+    audio_clips = [
+        c
         for c in (project.clips or [])
-        if (getattr(c, "is_audio", False) or getattr(c, "clip_type", "") == CLIP_TYPE_AUDIO) and c.id
-    }
-    if not proj_ids:
+        if getattr(c, "is_audio", False) or getattr(c, "clip_type", "") == CLIP_TYPE_AUDIO
+    ]
+    if not audio_clips:
         return False
+    proj_ids = {str(c.id).strip() for c in audio_clips if c.id}
+    proj_audio_keys: set[str] = set()
+    proj_audio_stems: set[str] = set()
+    for c in audio_clips:
+        resolved_a = c.resolve_audio_path(base_dir=base_dir)
+        for cand in (str(resolved_a) if resolved_a else "", c.source_audio_abs, c.source_audio):
+            k = _normalize_path_key(cand)
+            if k:
+                proj_audio_keys.add(k)
+            st = _audio_lossless_stem_key(cand)
+            if st:
+                proj_audio_stems.add(st)
+
     for item in pull_payload.get("dialogue_items") or []:
         if not isinstance(item, dict):
             continue
         cid = str(item.get("rtvs_clip_id") or "").strip()
         if cid and cid in proj_ids:
             return True
+        src_file = str(item.get("source_file") or "").strip()
+        if src_file:
+            if _normalize_path_key(src_file) in proj_audio_keys:
+                return True
+            st = _audio_lossless_stem_key(src_file)
+            if st and st in proj_audio_stems:
+                return True
     return False
 
 

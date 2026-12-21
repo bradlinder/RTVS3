@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-21 15:12:09 | Total Files: 269
+> Generated: 2026-12-21 15:48:14 | Total Files: 269
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 870 | Radio & TV Segmenter — v3.13.25-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 870 | Radio & TV Segmenter — v3.13.26-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -21,7 +21,7 @@
 | `assembly/peak_slicer.py` | 215 | assembly/peak_slicer.py — Headless Source-File Waveform P... | `SourcePeakCache`, `slice_assembly_peaks_from_sources()` |
 | `assembly/preferences.py` | 486 | assembly/preferences.py — Headless Story Builder Preferen... | `sanitize_filename_suffix()`, `apply_story_builder_filename_suffix()`, `resolve_story_builder_default_save_path()`, `parse_silence_duration_input()` *(+7 more)* |
 | `assembly/preview_renderer.py` | 704 | assembly/preview_renderer.py — Background FFmpeg Stitched... | `AssemblyPreviewSession`, `AssemblyPreviewRenderWorker`, `recommended_preview_peak_bins()`, `resolve_playable_preview_segments()` *(+4 more)* |
-| `assembly/reaper_sync.py` | 948 | assembly/reaper_sync.py — Headless Scoped Editorial Round... | `DivergenceWarning`, `EditorialReconcileResult`, `get_reaper_editorial_push_paths()`, `get_reaper_editorial_pull_paths()` *(+12 more)* |
+| `assembly/reaper_sync.py` | 1012 | assembly/reaper_sync.py — Headless Scoped Editorial Round... | `DivergenceWarning`, `EditorialReconcileResult`, `get_reaper_editorial_push_paths()`, `get_reaper_editorial_pull_paths()` *(+12 more)* |
 | `assembly/script_editor.py` | 3227 | assembly/script_editor.py — Descript-Style Single-Documen... | `StoryScriptSpellHighlighter`, `StoryScriptDocumentEdit`, `format_narration_estimate()` |
 | `assembly/script_ergonomics.py` | 526 | assembly/script_ergonomics.py — Headless Script Editor Er... | `clamp_font_scale_pct()`, `font_pt_for_scale()`, `format_font_scale_label()`, `parse_font_scale_label()` *(+8 more)* |
 | `assembly/script_formatting.py` | 463 | assembly/script_formatting.py — Headless Broadcast Script... | `sanitize_highlight_name()`, `normalize_format_spans()`, `split_text_into_styled_runs()`, `toggle_format_on_spans()` *(+5 more)* |
@@ -63,7 +63,7 @@
 | `diagnostic_wordpress_tests.py` | 109 | Diagnostic tests for WordPress PublishPress Author mappin... | `DiagnosticWordPressTestsMixin` |
 | `diagnostics/__init__.py` | 28 | Modular diagnostic test mixin components for the RTVS Tes... | - |
 | `diagnostics/assembly_model_clipboard_tests.py` | 1536 | Diagnostic tests for Milestone 4.1: Story Builder Model, ... | `_MockMimeData`, `_MockClipboard`, `_StubStatusBar`, `DiagnosticAssemblyModelClipboardTestsMixin` |
-| `diagnostics/audit_coverage_tests.py` | 3813 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
+| `diagnostics/audit_coverage_tests.py` | 3828 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
 | `diagnostics/batch_export_tests.py` | 559 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
 | `diagnostics/cloud_storage_tests.py` | 736 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
 | `diagnostics/desktop_runtime_tests.py` | 443 | Desktop-runtime diagnostic tests requiring real PySide6, ... | `DiagnosticDesktopRuntimeTestsMixin` |
@@ -243,13 +243,13 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 990 | Radio & TV Segmenter v3.13.25-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 990 | Radio & TV Segmenter v3.13.26-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
 | `translation.py` | 1032 | Radio & TV Segmenter — Local Translation Mixin. | `TranslationEnvSetupWorker`, `TranslationMixin` |
 | `ui_dialog_launchers.py` | 589 | Dialog launchers and external modal helpers for Radio & T... | `UiDialogLaunchersMixin` |
-| `ui_i18n.py` | 712 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
+| `ui_i18n.py` | 719 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
 | `ui_layout.py` | 1322 | Radio & TV Segmenter — UI Layout & Menu Construction Mixin. | `_LeftWordCountStatusBar`, `UiLayoutMixin` |
 | `ui_menus.py` | 1624 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
 | `ui_responsive.py` | 135 | Responsive Qt layout utilities (FlowLayout & narrow-windo... | `FlowLayout` |
@@ -264,8 +264,8 @@
 | `utils/time_format.py` | 19 | Time formatting and parsing utilities. | - |
 | `voice_profile_dialog.py` | 1033 | voice_profile_dialog.py — Dialog for finding and reassign... | `VoiceProfileMatchDialog` |
 | `voice_profile_ops_mixin.py` | 802 | Radio & TV Story Segmenter — Voice Profile Matching & Emb... | `VoiceProfileOpsMixin` |
-| `wav_space_reclaimer.py` | 571 | wav_space_reclaimer.py — Headless Intermediate WAV Cleanu... | `scan_project_wav_candidates()`, `delete_unreferenced_wavs()`, `delete_reaper_sidecars()`, `convert_wav_to_flac_and_relink()` *(+1 more)* |
-| `wav_space_reclaimer_dialog.py` | 460 | wav_space_reclaimer_dialog.py — Reclaim Project WAV Space... | `ReclaimWavSpaceDialog` |
+| `wav_space_reclaimer.py` | 579 | wav_space_reclaimer.py — Headless Intermediate WAV Cleanu... | `scan_project_wav_candidates()`, `delete_unreferenced_wavs()`, `delete_reaper_sidecars()`, `convert_wav_to_flac_and_relink()` *(+1 more)* |
+| `wav_space_reclaimer_dialog.py` | 465 | wav_space_reclaimer_dialog.py — Reclaim Project WAV Space... | `ReclaimWavSpaceDialog` |
 | `waveform_envelope.py` | 61 | Waveform envelope data structures, downsampling pyramids,... | `WaveformEnvelope`, `build_waveform_pyramid()` |
 | `window_ipc.py` | 405 | Cross-window graceful Close All Windows IPC using Qt QLoc... | `WindowCloseListener`, `get_window_registry_dir()`, `list_sibling_rtvs_windows()`, `has_other_open_windows()` *(+4 more)* |
 | `word_count_dialog.py` | 264 | Word Count & Timing dialog for Standard View and Story Bu... | `WordCountDialog`, `build_plain_text_stats_report()` |
@@ -280,7 +280,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (870 lines)
-*Radio & TV Segmenter — v3.13.25-beta*
+*Radio & TV Segmenter — v3.13.26-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–720):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L435]
@@ -727,31 +727,32 @@
   - `compute_wav_peaks(wav_path, num_bins)` [L465-L503] — *Read a 16-bit PCM WAV file into normalized `[0.0..1.0]` peak amplitudes.*
   - `extract_clip_waveform_peaks(audio_path, window_start, window_end, ffmpeg_exe, num_bins)` [L664-L704] — *Decode a short audio window via FFmpeg into normalized `[0.0..1.0]` peak amplitudes.*
 
-### `assembly/reaper_sync.py` (948 lines)
+### `assembly/reaper_sync.py` (1012 lines)
 *assembly/reaper_sync.py — Headless Scoped Editorial Round-Trip Sync for REAPER.*
-- **class `DivergenceWarning`** (lines 58–66):
+- **class `DivergenceWarning`** (lines 70–78):
   *Describes a REAPER dialogue item that diverged from raw source alignment.*
-- **class `EditorialReconcileResult`** (lines 70–82):
+- **class `EditorialReconcileResult`** (lines 82–94):
   *Structured outcome of reconciling a REAPER editorial pull into Story Builder.*
 - **Functions**:
-  - `get_reaper_editorial_push_paths()` [L85-L98] — *Return primary AppData and temp fallback IPC paths for RTVS -> REAPER dialogue push.*
-  - `get_reaper_editorial_pull_paths()` [L101-L114] — *Return primary AppData and temp fallback IPC paths for REAPER -> RTVS editorial pull.*
-  - `build_dialogue_push_payload(project, *, base_dir, project_path)` [L117-L176] — *Build a scoped dialogue-only JSON push payload for REAPER Lua ReaScript sync.*
-  - `write_dialogue_push_payload(project, *, base_dir, project_path, custom_paths)` [L179-L204] — *Atomically write the scoped dialogue push payload to the REAPER IPC folder.*
-  - `load_editorial_pull_payload(custom_paths)` [L207-L239] — *Load the newest valid REAPER -> RTVS editorial pull JSON payload from disk.*
-  - `_detect_item_divergences(raw_item, orig_clip, base_dir)` [L242-L300] — *Detect REAPER edits that break 1:1 raw source timestamp alignment.*
-  - `_recover_transcript_for_range(orig_clip, source_project_path, new_start, new_end, *, project_cache)` [L303-L360] — *Re-sync spoken text and word timestamps to `[new_start, new_end]` in source time.*
-  - `_count_reordered_ids(original_order, new_order)` [L363-L376] — *Count surviving clip IDs whose relative sequence changed vs. original_order.*
-  - `_format_divergence_note(reasons)` [L379-L387]
-  - `reconcile_reaper_editorial_pull(project, pull_payload, *, base_dir, silence_gap_threshold_sec, project_cache)` [L390-L695] — *Reconcile a scoped REAPER editorial pull into a new Story Builder clip list.*
-  - `get_reaper_live_playhead_paths()` [L702-L715] — *Return IPC paths for REAPER -> RTVS live playhead/selection snapshots.*
-  - `get_reaper_seek_command_paths()` [L718-L731] — *Return IPC paths for RTVS -> REAPER edit-cursor seek commands.*
-  - `write_reaper_seek_command(timeline_pos, *, clip_id, source_sec, seq, custom_paths)` [L734-L769] — *Atomically emit a read-only cursor seek command from RTVS to REAPER.*
-  - `load_reaper_live_playhead(custom_paths, *, max_age_sec, since_mtime)` [L772-L808] — *Load the newest REAPER live playhead snapshot, or None if unavailable/stale/unchanged.*
-  - `resolve_live_playhead_target(project, playhead_payload, preview_offsets)` [L811-L886] — *Map a REAPER live playhead payload to `(clip_id, source_sec, timeline_sec)` without mutating state.*
-  - `build_next_version_project_path(project_file)` [L892-L909] — *Return the next non-existing versioned `.rtvs` path (`_v2`, `_v3`, ...) next to `project_file`.*
-  - `has_matching_reaper_clip_ids(project, pull_payload)` [L912-L932] — *Return True if `pull_payload` shares at least one RTVS clip ID with `project`.*
-  - `get_newest_editorial_pull_mtime()` [L935-L946] — *Return the newest mtime across candidate `reaper_editorial_pull.json` files, or 0.0.*
+  - `_audio_lossless_stem_key(path_str)` [L58-L66] — *Return lowercase filename stem for lossless `.wav`/`.flac` paths (for post-conversion sibling matching).*
+  - `get_reaper_editorial_push_paths()` [L97-L110] — *Return primary AppData and temp fallback IPC paths for RTVS -> REAPER dialogue push.*
+  - `get_reaper_editorial_pull_paths()` [L113-L126] — *Return primary AppData and temp fallback IPC paths for REAPER -> RTVS editorial pull.*
+  - `build_dialogue_push_payload(project, *, base_dir, project_path)` [L129-L188] — *Build a scoped dialogue-only JSON push payload for REAPER Lua ReaScript sync.*
+  - `write_dialogue_push_payload(project, *, base_dir, project_path, custom_paths)` [L191-L216] — *Atomically write the scoped dialogue push payload to the REAPER IPC folder.*
+  - `load_editorial_pull_payload(custom_paths)` [L219-L251] — *Load the newest valid REAPER -> RTVS editorial pull JSON payload from disk.*
+  - `_detect_item_divergences(raw_item, orig_clip, base_dir)` [L254-L315] — *Detect REAPER edits that break 1:1 raw source timestamp alignment.*
+  - `_recover_transcript_for_range(orig_clip, source_project_path, new_start, new_end, *, project_cache)` [L318-L375] — *Re-sync spoken text and word timestamps to `[new_start, new_end]` in source time.*
+  - `_count_reordered_ids(original_order, new_order)` [L378-L391] — *Count surviving clip IDs whose relative sequence changed vs. original_order.*
+  - `_format_divergence_note(reasons)` [L394-L402]
+  - `reconcile_reaper_editorial_pull(project, pull_payload, *, base_dir, silence_gap_threshold_sec, project_cache)` [L405-L737] — *Reconcile a scoped REAPER editorial pull into a new Story Builder clip list.*
+  - `get_reaper_live_playhead_paths()` [L744-L757] — *Return IPC paths for REAPER -> RTVS live playhead/selection snapshots.*
+  - `get_reaper_seek_command_paths()` [L760-L773] — *Return IPC paths for RTVS -> REAPER edit-cursor seek commands.*
+  - `write_reaper_seek_command(timeline_pos, *, clip_id, source_sec, seq, custom_paths)` [L776-L811] — *Atomically emit a read-only cursor seek command from RTVS to REAPER.*
+  - `load_reaper_live_playhead(custom_paths, *, max_age_sec, since_mtime)` [L814-L850] — *Load the newest REAPER live playhead snapshot, or None if unavailable/stale/unchanged.*
+  - `resolve_live_playhead_target(project, playhead_payload, preview_offsets)` [L853-L928] — *Map a REAPER live playhead payload to `(clip_id, source_sec, timeline_sec)` without mutating state.*
+  - `build_next_version_project_path(project_file)` [L934-L951] — *Return the next non-existing versioned `.rtvs` path (`_v2`, `_v3`, ...) next to `project_file`.*
+  - `has_matching_reaper_clip_ids(project, pull_payload, *, base_dir)` [L954-L996] — *Return True if `pull_payload` matches `project` by RTVS clip ID or shared source audio (including WAV<->FLAC siblings).*
+  - `get_newest_editorial_pull_mtime()` [L999-L1010] — *Return the newest mtime across candidate `reaper_editorial_pull.json` files, or 0.0.*
 
 ### `assembly/script_editor.py` (3227 lines)
 *assembly/script_editor.py — Descript-Style Single-Document Word-Processor Editor.*
@@ -1518,7 +1519,7 @@
   *Validates Milestone 4.1 headless model, clipboard, and .rtvs serialization.*
   - `_test_story_builder_model_dual_format_clipboard_and_rtvs_serialization(self, item)` [L56-L1536]
 
-### `diagnostics/audit_coverage_tests.py` (3813 lines)
+### `diagnostics/audit_coverage_tests.py` (3828 lines)
 *Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.*
 - **class `_InMemorySettingsStore`** (lines 12–38):
   *Minimal QSettings-compatible in-memory store for headless Preferences reset verification.*
@@ -1527,12 +1528,12 @@
   - `setValue(self, key, val)` [L31-L32]
   - `contains(self, key)` [L34-L35]
   - `remove(self, key)` [L37-L38]
-- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–3810):
+- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–3825):
   *Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.*
   - `_test_preferences_reset_and_static_wiring_contracts(self, item)` [L44-L408] — *Verify Tier 1 QSettings/worker static audits and PreferencesResetMixin scoped category resets.*
   - `_test_ai_benchmark_engine_and_hardware_estimation_models(self, item)` [L410-L456] — *Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models.*
   - `_test_worker_constructors_and_dialog_launcher_contracts(self, item)` [L458-L539] — *Verify previously-untested QThread worker constructors and dialog launcher module imports cleanly.*
-  - `_verify_wave1_p0_hotfix_regressions(self)` [L541-L3810] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
+  - `_verify_wave1_p0_hotfix_regressions(self)` [L541-L3825] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
 
 ### `diagnostics/batch_export_tests.py` (559 lines)
 *Batch processing, drag-and-drop ingestion, PDF, and DAW export structure tests.*
@@ -4999,7 +5000,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (990 lines)
-*Radio & TV Segmenter v3.13.25-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.13.26-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–989):
   - `render_transcript(self)` [L64-L497]
@@ -5124,13 +5125,13 @@
   - `toggle_word_count(self, checked)` [L559-L569] — *Toggle live status-bar word count visibility and persist the setting.*
   - `open_word_count_dialog(self)` [L571-L586] — *Open the Word Count & Timing breakdown dialog for the active mode.*
 
-### `ui_i18n.py` (712 lines)
+### `ui_i18n.py` (719 lines)
 *Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.*
 - **Functions**:
-  - `normalize_ui_language(lang)` [L556-L559] — *Normalize any UI language code to 'en' or 'es'.*
-  - `get_ui_language(obj)` [L562-L579] — *Resolve active UI language ('en' or 'es') from widget ancestry or QSettings.*
-  - `tr_ui(text, lang)` [L582-L594] — *Translate a known UI string into the target UI language ('en' or 'es').*
-  - `localize_widget_tree(root, lang)` [L597-L712] — *Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es').*
+  - `normalize_ui_language(lang)` [L563-L566] — *Normalize any UI language code to 'en' or 'es'.*
+  - `get_ui_language(obj)` [L569-L586] — *Resolve active UI language ('en' or 'es') from widget ancestry or QSettings.*
+  - `tr_ui(text, lang)` [L589-L601] — *Translate a known UI string into the target UI language ('en' or 'es').*
+  - `localize_widget_tree(root, lang)` [L604-L719] — *Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es').*
 
 ### `ui_layout.py` (1322 lines)
 *Radio & TV Segmenter — UI Layout & Menu Construction Mixin.*
@@ -5417,7 +5418,7 @@
   - `assign_saved_voice_profile_to_speaker(self, seg_idx, raw_speaker, profile_id)` [L732-L781] — *Assign a saved station voice profile to a speaker and optionally strengthen the profile.*
   - `open_manage_voice_profiles_dialog(self)` [L783-L802]
 
-### `wav_space_reclaimer.py` (571 lines)
+### `wav_space_reclaimer.py` (579 lines)
 *wav_space_reclaimer.py — Headless Intermediate WAV Cleanup, REAPER Sidecar Pruning & Episode Archive Engine.*
 - **Public Exports (`__all__`)**: archive_finished_episode, convert_wav_to_flac_and_relink, delete_reaper_sidecars, delete_unreferenced_wavs, scan_project_wav_candidates
 - **Functions**:
@@ -5428,26 +5429,26 @@
   - `_collect_rpp_audio_refs(rpp_path)` [L123-L138] — *Return normalized audio path keys referenced by a REAPER `.rpp` project.*
   - `_relink_rpp_wav_to_flac(rpp_path, src_wav, dest_flac)` [L141-L205] — *Atomically relink `src_wav` -> `dest_flac` inside a REAPER `.rpp` file (including `<SOURCE WAVE` -> `<SOURCE FLAC`).*
   - `_relink_rtvs_dict_audio(data, proj_parent, old_key, dest_flac)` [L208-L244] — *Update matching audio references in an `.rtvs` or `.rtvs-story` JSON dict in place.*
-  - `scan_project_wav_candidates(project_dir, *, active_audio_paths)` [L247-L397] — *Scan `project_dir` (and `Media/`, `Exports/`, `REAPER/` subfolders) for WAV & REAPER sidecar cleanup candidates.*
-  - `delete_unreferenced_wavs(paths)` [L400-L416] — *Safely delete selected unreferenced `.wav` files. Returns `(deleted_count, bytes_reclaimed, errors)`.*
-  - `delete_reaper_sidecars(paths)` [L419-L435] — *Safely delete selected REAPER sidecar files (`.reapeaks`, `.rpp-bak`, `.rpp-undo`).*
-  - `convert_wav_to_flac_and_relink(wav_path, rtvs_files, *, rpp_files, ffmpeg_exe)` [L438-L497] — *Convert `wav_path` to lossless FLAC, verify on disk, relink `.rtvs`/`.rtvs-story`/`.rpp` files, then delete `.wav`.*
-  - `archive_finished_episode(project_dir, *, active_audio_paths, ffmpeg_exe, progress_callback)` [L500-L562] — *One-click post-publish cleanup for a finished episode folder.*
+  - `scan_project_wav_candidates(project_dir, *, active_audio_paths)` [L247-L405] — *Scan `project_dir` (and `Media/`, `Exports/`, `REAPER/` subfolders) for WAV & REAPER sidecar cleanup candidates.*
+  - `delete_unreferenced_wavs(paths)` [L408-L424] — *Safely delete selected unreferenced `.wav` files. Returns `(deleted_count, bytes_reclaimed, errors)`.*
+  - `delete_reaper_sidecars(paths)` [L427-L443] — *Safely delete selected REAPER sidecar files (`.reapeaks`, `.rpp-bak`, `.rpp-undo`).*
+  - `convert_wav_to_flac_and_relink(wav_path, rtvs_files, *, rpp_files, ffmpeg_exe)` [L446-L505] — *Convert `wav_path` to lossless FLAC, verify on disk, relink `.rtvs`/`.rtvs-story`/`.rpp` files, then delete `.wav`.*
+  - `archive_finished_episode(project_dir, *, active_audio_paths, ffmpeg_exe, progress_callback)` [L508-L570] — *One-click post-publish cleanup for a finished episode folder.*
 
-### `wav_space_reclaimer_dialog.py` (460 lines)
+### `wav_space_reclaimer_dialog.py` (465 lines)
 *wav_space_reclaimer_dialog.py — Reclaim Project WAV Space & Episode Archive dialog.*
 - **Public Exports (`__all__`)**: ReclaimWavSpaceDialog
-- **class `ReclaimWavSpaceDialog(QDialog)`** (lines 42–457):
+- **class `ReclaimWavSpaceDialog(QDialog)`** (lines 42–462):
   *Dialog to delete unreferenced/superseded WAVs, prune REAPER sidecars, convert masters to FLAC, or archive an episode.*
   - `__init__(self, parent, *, initial_dir, active_audio_paths)` [L45-L75]
   - `_build_ui(self)` [L77-L173]
   - `_choose_folder(self)` [L175-L180]
-  - `_refresh_scan(self)` [L182-L274]
-  - `_on_select_all_sidecars(self)` [L276-L287]
-  - `_on_delete_unreferenced(self)` [L289-L315]
-  - `_on_delete_sidecars(self)` [L317-L345]
-  - `_on_convert_to_flac(self)` [L347-L393]
-  - `_on_archive_finished_episode(self)` [L395-L457]
+  - `_refresh_scan(self)` [L182-L279]
+  - `_on_select_all_sidecars(self)` [L281-L292]
+  - `_on_delete_unreferenced(self)` [L294-L320]
+  - `_on_delete_sidecars(self)` [L322-L350]
+  - `_on_convert_to_flac(self)` [L352-L398]
+  - `_on_archive_finished_episode(self)` [L400-L462]
 - **Functions**:
   - `_fmt_mb(num_bytes)` [L35-L39]
 

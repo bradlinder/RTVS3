@@ -262,6 +262,7 @@ def scan_project_wav_candidates(
             "total_superseded_bytes": 0,
             "total_reaper_sidecars_bytes": 0,
             "total_referenced_bytes": 0,
+            "referenced_compressed_count": 0,
         }
 
     scan_dirs = [root]
@@ -384,6 +385,12 @@ def scan_project_wav_candidates(
                 )
                 total_ref += size_bytes
 
+    referenced_compressed_count = sum(
+        1
+        for rk in all_referenced
+        if Path(rk).suffix.lower() in {".flac", ".mp3", ".m4a", ".ogg", ".opus"}
+    )
+
     return {
         "project_dir": root,
         "unreferenced_intermediates": unreferenced,
@@ -394,6 +401,7 @@ def scan_project_wav_candidates(
         "total_superseded_bytes": total_superseded,
         "total_reaper_sidecars_bytes": total_sidecars,
         "total_referenced_bytes": total_ref,
+        "referenced_compressed_count": referenced_compressed_count,
     }
 
 

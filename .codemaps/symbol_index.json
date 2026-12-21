@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 15:12:09",
+  "generated_at": "2026-12-21 15:48:14",
   "total_files": 269,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 870,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.25-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.26-beta",
       "exports": null,
       "classes": [
         {
@@ -2912,152 +2912,159 @@
     },
     "assembly/reaper_sync.py": {
       "path": "assembly/reaper_sync.py",
-      "lines": 948,
+      "lines": 1012,
       "summary": "assembly/reaper_sync.py \u2014 Headless Scoped Editorial Round-Trip Sync for REAPER.",
       "exports": null,
       "classes": [
         {
           "name": "DivergenceWarning",
           "bases": [],
-          "start_line": 58,
-          "end_line": 66,
+          "start_line": 70,
+          "end_line": 78,
           "doc": "Describes a REAPER dialogue item that diverged from raw source alignment.",
           "methods": []
         },
         {
           "name": "EditorialReconcileResult",
           "bases": [],
-          "start_line": 70,
-          "end_line": 82,
+          "start_line": 82,
+          "end_line": 94,
           "doc": "Structured outcome of reconciling a REAPER editorial pull into Story Builder.",
           "methods": []
         }
       ],
       "functions": [
         {
+          "name": "_audio_lossless_stem_key",
+          "sig": "_audio_lossless_stem_key(path_str)",
+          "start_line": 58,
+          "end_line": 66,
+          "doc": "Return lowercase filename stem for lossless `.wav`/`.flac` paths (for post-conversion sibling matching)."
+        },
+        {
           "name": "get_reaper_editorial_push_paths",
           "sig": "get_reaper_editorial_push_paths()",
-          "start_line": 85,
-          "end_line": 98,
+          "start_line": 97,
+          "end_line": 110,
           "doc": "Return primary AppData and temp fallback IPC paths for RTVS -> REAPER dialogue push."
         },
         {
           "name": "get_reaper_editorial_pull_paths",
           "sig": "get_reaper_editorial_pull_paths()",
-          "start_line": 101,
-          "end_line": 114,
+          "start_line": 113,
+          "end_line": 126,
           "doc": "Return primary AppData and temp fallback IPC paths for REAPER -> RTVS editorial pull."
         },
         {
           "name": "build_dialogue_push_payload",
           "sig": "build_dialogue_push_payload(project, *, base_dir, project_path)",
-          "start_line": 117,
-          "end_line": 176,
+          "start_line": 129,
+          "end_line": 188,
           "doc": "Build a scoped dialogue-only JSON push payload for REAPER Lua ReaScript sync."
         },
         {
           "name": "write_dialogue_push_payload",
           "sig": "write_dialogue_push_payload(project, *, base_dir, project_path, custom_paths)",
-          "start_line": 179,
-          "end_line": 204,
+          "start_line": 191,
+          "end_line": 216,
           "doc": "Atomically write the scoped dialogue push payload to the REAPER IPC folder."
         },
         {
           "name": "load_editorial_pull_payload",
           "sig": "load_editorial_pull_payload(custom_paths)",
-          "start_line": 207,
-          "end_line": 239,
+          "start_line": 219,
+          "end_line": 251,
           "doc": "Load the newest valid REAPER -> RTVS editorial pull JSON payload from disk."
         },
         {
           "name": "_detect_item_divergences",
           "sig": "_detect_item_divergences(raw_item, orig_clip, base_dir)",
-          "start_line": 242,
-          "end_line": 300,
+          "start_line": 254,
+          "end_line": 315,
           "doc": "Detect REAPER edits that break 1:1 raw source timestamp alignment."
         },
         {
           "name": "_recover_transcript_for_range",
           "sig": "_recover_transcript_for_range(orig_clip, source_project_path, new_start, new_end, *, project_cache)",
-          "start_line": 303,
-          "end_line": 360,
+          "start_line": 318,
+          "end_line": 375,
           "doc": "Re-sync spoken text and word timestamps to `[new_start, new_end]` in source time."
         },
         {
           "name": "_count_reordered_ids",
           "sig": "_count_reordered_ids(original_order, new_order)",
-          "start_line": 363,
-          "end_line": 376,
+          "start_line": 378,
+          "end_line": 391,
           "doc": "Count surviving clip IDs whose relative sequence changed vs. original_order."
         },
         {
           "name": "_format_divergence_note",
           "sig": "_format_divergence_note(reasons)",
-          "start_line": 379,
-          "end_line": 387,
+          "start_line": 394,
+          "end_line": 402,
           "doc": ""
         },
         {
           "name": "reconcile_reaper_editorial_pull",
           "sig": "reconcile_reaper_editorial_pull(project, pull_payload, *, base_dir, silence_gap_threshold_sec, project_cache)",
-          "start_line": 390,
-          "end_line": 695,
+          "start_line": 405,
+          "end_line": 737,
           "doc": "Reconcile a scoped REAPER editorial pull into a new Story Builder clip list."
         },
         {
           "name": "get_reaper_live_playhead_paths",
           "sig": "get_reaper_live_playhead_paths()",
-          "start_line": 702,
-          "end_line": 715,
+          "start_line": 744,
+          "end_line": 757,
           "doc": "Return IPC paths for REAPER -> RTVS live playhead/selection snapshots."
         },
         {
           "name": "get_reaper_seek_command_paths",
           "sig": "get_reaper_seek_command_paths()",
-          "start_line": 718,
-          "end_line": 731,
+          "start_line": 760,
+          "end_line": 773,
           "doc": "Return IPC paths for RTVS -> REAPER edit-cursor seek commands."
         },
         {
           "name": "write_reaper_seek_command",
           "sig": "write_reaper_seek_command(timeline_pos, *, clip_id, source_sec, seq, custom_paths)",
-          "start_line": 734,
-          "end_line": 769,
+          "start_line": 776,
+          "end_line": 811,
           "doc": "Atomically emit a read-only cursor seek command from RTVS to REAPER."
         },
         {
           "name": "load_reaper_live_playhead",
           "sig": "load_reaper_live_playhead(custom_paths, *, max_age_sec, since_mtime)",
-          "start_line": 772,
-          "end_line": 808,
+          "start_line": 814,
+          "end_line": 850,
           "doc": "Load the newest REAPER live playhead snapshot, or None if unavailable/stale/unchanged."
         },
         {
           "name": "resolve_live_playhead_target",
           "sig": "resolve_live_playhead_target(project, playhead_payload, preview_offsets)",
-          "start_line": 811,
-          "end_line": 886,
+          "start_line": 853,
+          "end_line": 928,
           "doc": "Map a REAPER live playhead payload to `(clip_id, source_sec, timeline_sec)` without mutating state."
         },
         {
           "name": "build_next_version_project_path",
           "sig": "build_next_version_project_path(project_file)",
-          "start_line": 892,
-          "end_line": 909,
+          "start_line": 934,
+          "end_line": 951,
           "doc": "Return the next non-existing versioned `.rtvs` path (`_v2`, `_v3`, ...) next to `project_file`."
         },
         {
           "name": "has_matching_reaper_clip_ids",
-          "sig": "has_matching_reaper_clip_ids(project, pull_payload)",
-          "start_line": 912,
-          "end_line": 932,
-          "doc": "Return True if `pull_payload` shares at least one RTVS clip ID with `project`."
+          "sig": "has_matching_reaper_clip_ids(project, pull_payload, *, base_dir)",
+          "start_line": 954,
+          "end_line": 996,
+          "doc": "Return True if `pull_payload` matches `project` by RTVS clip ID or shared source audio (including WAV<->FLAC siblings)."
         },
         {
           "name": "get_newest_editorial_pull_mtime",
           "sig": "get_newest_editorial_pull_mtime()",
-          "start_line": 935,
-          "end_line": 946,
+          "start_line": 999,
+          "end_line": 1010,
           "doc": "Return the newest mtime across candidate `reaper_editorial_pull.json` files, or 0.0."
         }
       ]
@@ -7685,7 +7692,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 3813,
+      "lines": 3828,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -7737,7 +7744,7 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 3810,
+          "end_line": 3825,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
@@ -7765,7 +7772,7 @@
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
               "start_line": 541,
-              "end_line": 3810,
+              "end_line": 3825,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -28985,7 +28992,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 990,
-      "summary": "Radio & TV Segmenter v3.13.25-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.26-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -29779,7 +29786,7 @@
     },
     "ui_i18n.py": {
       "path": "ui_i18n.py",
-      "lines": 712,
+      "lines": 719,
       "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
       "exports": null,
       "classes": [],
@@ -29787,29 +29794,29 @@
         {
           "name": "normalize_ui_language",
           "sig": "normalize_ui_language(lang)",
-          "start_line": 556,
-          "end_line": 559,
+          "start_line": 563,
+          "end_line": 566,
           "doc": "Normalize any UI language code to 'en' or 'es'."
         },
         {
           "name": "get_ui_language",
           "sig": "get_ui_language(obj)",
-          "start_line": 562,
-          "end_line": 579,
+          "start_line": 569,
+          "end_line": 586,
           "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
         },
         {
           "name": "tr_ui",
           "sig": "tr_ui(text, lang)",
-          "start_line": 582,
-          "end_line": 594,
+          "start_line": 589,
+          "end_line": 601,
           "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
         },
         {
           "name": "localize_widget_tree",
           "sig": "localize_widget_tree(root, lang)",
-          "start_line": 597,
-          "end_line": 712,
+          "start_line": 604,
+          "end_line": 719,
           "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
         }
       ]
@@ -31639,7 +31646,7 @@
     },
     "wav_space_reclaimer.py": {
       "path": "wav_space_reclaimer.py",
-      "lines": 571,
+      "lines": 579,
       "summary": "wav_space_reclaimer.py \u2014 Headless Intermediate WAV Cleanup, REAPER Sidecar Pruning & Episode Archive Engine.",
       "exports": [
         "archive_finished_episode",
@@ -31703,42 +31710,42 @@
           "name": "scan_project_wav_candidates",
           "sig": "scan_project_wav_candidates(project_dir, *, active_audio_paths)",
           "start_line": 247,
-          "end_line": 397,
+          "end_line": 405,
           "doc": "Scan `project_dir` (and `Media/`, `Exports/`, `REAPER/` subfolders) for WAV & REAPER sidecar cleanup candidates."
         },
         {
           "name": "delete_unreferenced_wavs",
           "sig": "delete_unreferenced_wavs(paths)",
-          "start_line": 400,
-          "end_line": 416,
+          "start_line": 408,
+          "end_line": 424,
           "doc": "Safely delete selected unreferenced `.wav` files. Returns `(deleted_count, bytes_reclaimed, errors)`."
         },
         {
           "name": "delete_reaper_sidecars",
           "sig": "delete_reaper_sidecars(paths)",
-          "start_line": 419,
-          "end_line": 435,
+          "start_line": 427,
+          "end_line": 443,
           "doc": "Safely delete selected REAPER sidecar files (`.reapeaks`, `.rpp-bak`, `.rpp-undo`)."
         },
         {
           "name": "convert_wav_to_flac_and_relink",
           "sig": "convert_wav_to_flac_and_relink(wav_path, rtvs_files, *, rpp_files, ffmpeg_exe)",
-          "start_line": 438,
-          "end_line": 497,
+          "start_line": 446,
+          "end_line": 505,
           "doc": "Convert `wav_path` to lossless FLAC, verify on disk, relink `.rtvs`/`.rtvs-story`/`.rpp` files, then delete `.wav`."
         },
         {
           "name": "archive_finished_episode",
           "sig": "archive_finished_episode(project_dir, *, active_audio_paths, ffmpeg_exe, progress_callback)",
-          "start_line": 500,
-          "end_line": 562,
+          "start_line": 508,
+          "end_line": 570,
           "doc": "One-click post-publish cleanup for a finished episode folder."
         }
       ]
     },
     "wav_space_reclaimer_dialog.py": {
       "path": "wav_space_reclaimer_dialog.py",
-      "lines": 460,
+      "lines": 465,
       "summary": "wav_space_reclaimer_dialog.py \u2014 Reclaim Project WAV Space & Episode Archive dialog.",
       "exports": [
         "ReclaimWavSpaceDialog"
@@ -31750,7 +31757,7 @@
             "QDialog"
           ],
           "start_line": 42,
-          "end_line": 457,
+          "end_line": 462,
           "doc": "Dialog to delete unreferenced/superseded WAVs, prune REAPER sidecars, convert masters to FLAC, or archive an episode.",
           "methods": [
             {
@@ -31778,42 +31785,42 @@
               "name": "_refresh_scan",
               "sig": "_refresh_scan(self)",
               "start_line": 182,
-              "end_line": 274,
+              "end_line": 279,
               "doc": ""
             },
             {
               "name": "_on_select_all_sidecars",
               "sig": "_on_select_all_sidecars(self)",
-              "start_line": 276,
-              "end_line": 287,
+              "start_line": 281,
+              "end_line": 292,
               "doc": ""
             },
             {
               "name": "_on_delete_unreferenced",
               "sig": "_on_delete_unreferenced(self)",
-              "start_line": 289,
-              "end_line": 315,
+              "start_line": 294,
+              "end_line": 320,
               "doc": ""
             },
             {
               "name": "_on_delete_sidecars",
               "sig": "_on_delete_sidecars(self)",
-              "start_line": 317,
-              "end_line": 345,
+              "start_line": 322,
+              "end_line": 350,
               "doc": ""
             },
             {
               "name": "_on_convert_to_flac",
               "sig": "_on_convert_to_flac(self)",
-              "start_line": 347,
-              "end_line": 393,
+              "start_line": 352,
+              "end_line": 398,
               "doc": ""
             },
             {
               "name": "_on_archive_finished_episode",
               "sig": "_on_archive_finished_episode(self)",
-              "start_line": 395,
-              "end_line": 457,
+              "start_line": 400,
+              "end_line": 462,
               "doc": ""
             }
           ]
