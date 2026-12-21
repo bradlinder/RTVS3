@@ -20,22 +20,25 @@ Run a single in-memory `python -c` AST scan via PowerShell here-string (do **not
 
 ```powershell
 @'
-import ast, pathlib
+import ast, fnmatch, pathlib, re
 
-skip = {'.git','.archive','.snapshots','__pycache__','build','dist','node_modules','diagnostics','scripts','tests','.venv'}
+skip = {'.git','.archive','.snapshots','__pycache__','build','dist','node_modules','diagnostics','scripts','tests','.venv','installer'}
 hits = {k: [] for k in (
     'ui_blocking_io','timers','qthread_defs','subprocess_sync','silent_except',
     'worker_silent_except','relpath_unguarded','raw_div','qsettings_geom',
     'unbounded_read','archive_extract','signal_bool_traps',
-    'callback_before_clear','start_detached','destructive_file_ops'
+    'callback_before_clear','start_detached','destructive_file_ops','unassigned_audit_files'
 )}
 methods = {}
 connects = []
+prod_files = []
 
 for p in sorted(pathlib.Path('.').rglob('*.py')):
     if any(part in skip for part in p.parts) or p.name.startswith(('test_','diagnostic','bump_','sync','preview_','snapshot_','build_','roadmap_')):
         continue
     rel = p.as_posix()
+    if p.name != '__init__.py':
+        prod_files.append(rel)
     src = p.read_text(encoding='utf-8', errors='ignore')
     try:
         t = ast.parse(src)
@@ -127,6 +130,16 @@ for rel, ln, sig, mname in connects:
         if dval is None or (arg1 not in ('checked', '_checked', 'state', 'enabled')):
             hits['signal_bool_traps'].append(f'{rel}:{ln} .{sig}.connect(self.{mname}) -> {mrel}:{mln} def {mname}(self, {arg1}={dval})')
 
+# Auto-detect any new production .py / REAPER .lua files not yet covered by Stage 2 subagent scopes
+pb_path = pathlib.Path('scripts/perf_reliability_audit_playbook.md')
+if pb_path.is_file():
+    stage2_txt = pb_path.read_text(encoding='utf-8').split('\n## Stage 2', 1)[-1].split('\n## Stage 3', 1)[0]
+    stage2_pats = set(re.findall(r'`([A-Za-z0-9_./*-]+(?:\.py|\.lua|/\*))`', stage2_txt))
+    all_scope_files = prod_files + [p.as_posix() for p in sorted(pathlib.Path('scripts/reaper').glob('*.lua'))]
+    for f in all_scope_files:
+        if not any(fnmatch.fnmatch(f, pat) or (pat.endswith('/*') and f.startswith(pat[:-1])) for pat in stage2_pats):
+            hits['unassigned_audit_files'].append(f)
+
 for k, v in hits.items():
     print(f'=== {k} ({len(v)}) ===')
     for x in v[:50]:
@@ -147,32 +160,32 @@ python scripts/sync_embedded_guides.py --check
 ## Stage 2 — 6 Parallel `research` Subagents (`Model="flash"`)
 
 Launch all 6 `research` subagents **in parallel in a single turn** (`invoke_subagent(TypeName="research", Model="flash", ...)`). Pass each subagent:
-- Its assigned subsystem & file list below
+- Its assigned subsystem & file list below (plus any new file surfaced in Stage 1 `unassigned_audit_files`)
 - Relevant Stage 1 AST hits
 - A strict output budget: **max 15–20 concise bullet lines**, reporting **only** verified bugs/bottlenecks with `file:Lstart-Lend`, root cause, and concrete user impact (zero style nits or speculative padding).
 
 1. **Agent 1 — Core Qt UI, Timeline, Playback, Dialog Auto-Fit & Undo/Redo**
-   - Scope: `RadioTVSegmenter.py`, `ui_layout.py`, `ui_menus.py`, `ui_window_helpers.py`, `ui_responsive.py`, `ui_i18n.py`, `timeline_widgets.py`, `timeline_painter.py`, `timeline_overview_widget.py`, `transcript_editor.py`, `transcript_story.py`, `transcript_formatting_mixin.py`, `transcript_context_menu_mixin.py`, `story_crud_mixin.py`, `comment_widgets.py`, `playback_controller.py`, `playback_preferences.py`, `preferences_dialog.py`, `preferences_tabs_core.py`, `preferences_tabs_media.py`, `preferences_tab_daw.py`, `preferences_tab_story_builder.py`, `preferences_reset.py`, `preferences_reset_dialog.py`, `speaker_dialogs.py`, `voice_profile_dialog.py`, `voice_profile_ops_mixin.py`, `project_state_mixin.py`, `speaker_editing_mixin.py`, `shortcuts/*`.
+   - Scope: `RadioTVSegmenter.py`, `prs_shared.py`, `qt_compat.py`, `ui_*.py`, `theme_*.py`, `timeline_*.py`, `waveform_envelope.py`, `transcript_*.py`, `story_*.py`, `comment_widgets.py`, `playback_*.py`, `preferences_*.py`, `speaker_*.py`, `voice_profile_*.py`, `project_state_mixin.py`, `shortcuts/*`, `shortcuts_manager.py`, `dialogs.py`, `glossary_dialog.py`, `spellcheck_*.py`, `word_count_*.py`, `user_guide_dialog.py`, `embedded_guides.py`, `terminology.py`.
    - Focus: Event-loop stalls, unthrottled `paintEvent`/`update()` during playback/scrubbing, quadratic loops, `QTimer` leaks on close, undo/redo state-mutation gaps (`_commit_project_state_change` / `undo_stack` / `mark_project_dirty`), off-screen `QSettings` geometry restoration without `QGuiApplication.screens()` bounds check, global `QDialog` auto-fit / `QScrollArea` wrapping regressions in `ui_window_helpers.py`, audio output hot-swap device-change races in `playback_controller.py`, shortcut scope collisions, `QAction.triggered(bool)` / `clicked(bool)` parameter traps, tuple/dict producer-consumer shape parity (e.g. 6-tuple `char_timestamp_map`), read-only View-mode formatting re-renders, and child-widget `QMenu` parentage (`self.window() or self`).
 
 2. **Agent 2 — Media, Audio/Video, Thumbnails & AI Pipelines**
-   - Scope: `media_batch.py`, `batch_dialog.py`, `processing.py`, `background_workers.py`, `thumbnail_workers.py`, `worker_asr_engines.py`, `worker_diarization_engine.py`, `worker_diarization_clustering.py`, `worker_clustering.py`, `worker_story_engine.py`, `diarization_processing.py`, `radio_tv_story_segmenter_worker.py`, `audio_normalization.py`, `audio_normalization_worker.py`, `translation.py`.
+   - Scope: `ai_job_guard.py`, `media_batch.py`, `batch_dialog.py`, `processing.py`, `transcription_processing.py`, `diarization_processing.py`, `story_detection_processing.py`, `sentence_boundaries.py`, `background_workers.py`, `thumbnail_workers.py`, `worker_*.py`, `radio_tv_story_segmenter_worker.py`, `audio_normalization*.py`, `translation.py`.
    - Focus: Multi-hour media memory growth, synchronous FFmpeg/probe/`rglob`/`rmtree` calls on the GUI thread, stale worker signal completion after project/media switch (`self.audio_file` mismatch), async completion callbacks running before `*_process`/`*_thread` handles are cleared to `None`, double-click re-entrancy races, orphaned subprocesses on cancel/close, dual-pipe `stdout`/`stderr` deadlocks, and zero-duration / VBR MP3 `ZeroDivisionError` traps.
 
 3. **Agent 3 — Persistence, Storage Cleanup, IPC, Caches, Backup, Updater & Utility Dialogs**
-   - Scope: `core_utils.py`, `project_lifecycle.py`, `project_serialization.py`, `wav_space_reclaimer.py`, `wav_space_reclaimer_dialog.py`, `audio_replacement.py`, `window_ipc.py`, `process_lifecycle.py`, `project_data_purge_dialog.py`, `cache_manager.py`, `cache_workers.py`, `remote_media_cache.py`, `backup_manager.py`, `runtime_manager.py`, `bootstrap.py`, `updater_core.py`, `updater_workers.py`, `updater_dialog.py`, `model_management.py`, `model_cleanup_dialog.py`, `model_install_workers.py`, `gpu_acceleration.py`, `benchmark.py`, `benchmark_dialog.py`, `benchmark_engine.py`, `benchmark_models.py`, `diagnostic_dialog.py`.
+   - Scope: `core_utils.py`, `utils/*.py`, `project_lifecycle.py`, `project_serialization.py`, `wav_space_reclaimer*.py`, `audio_replacement.py`, `window_ipc.py`, `process_lifecycle.py`, `project_data_purge_dialog.py`, `cache_*.py`, `remote_media_cache*.py`, `backup_manager.py`, `runtime_manager.py`, `bootstrap.py`, `updater*.py`, `model_*.py`, `gpu_acceleration.py`, `benchmark*.py`, `diagnostic_dialog.py`.
    - Focus: Non-atomic disk writes (writing directly without temp+fsync+replace), **destructive cleanup & relink safety** (`wav_space_reclaimer.py` / `audio_replacement.py` verifying converted FLAC integrity and atomically relinking `.rtvs`, `.rtvs-story`, and `.rpp` before unlinking any WAV, plus safe sidecar/superseded detection and revert cleanup prompts), cross-window IPC handoff claim races & stale lock cleanup (`window_ipc.py`), cross-drive `os.path.relpath`/`Path.relative_to` `ValueError` crashes on Windows, path-traversal guards on `.zip`/`.tar.gz`/`.rtvs` loads, slow network/UNC share probes, `QProcess.startDetached` tuple-unpacking / missing `cwd`, model-install workers reporting success without post-download file verification, Qt thread-affinity violations, `load_project_file()` UI-control synchronization (toolbar combos/menus matching restored `.rtvs` state), subprocess isolation for benchmark/diagnostic dialogs, and `except Exception:` blocks silently hiding save/restore/update/download failures.
 
 4. **Agent 4 — Export Engines, REAPER Round-Trip & Lua Companion Parity**
-   - Scope: `project_export.py`, `export/dialog.py`, `export/audio.py`, `export/mp3_quality.py`, `export/docx.py`, `export/pdf.py`, `export/daw.py`, `export/rpp_writer.py`, `export/subtitles.py`, `export/timeline.py`, `export/story_selector.py`, `export/reorder_dialog.py`, `export_dialogs.py`, `export_media_clipper.py`, `export_story_pipeline.py`, `reaper_bridge.py`, `reaper_bundle_paths.py`, `reaper_launcher.py`, `reaper_kb_sync.py`, `reaper_send_dialog.py`, `reaper_return_dialog.py`, `reaper_return_mapper.py`, `scripts/reaper/*.lua`, `id3_editor.py`, `id3_tags.py`.
+   - Scope: `project_export.py`, `export/*.py`, `export_*.py`, `reaper_*.py`, `scripts/reaper/*.lua`, `id3_*.py`.
    - Focus: Synchronous FFmpeg/clipping/PDF/DOCX/DAW export on the GUI thread, non-ASCII/space/quote/XML-special-char escaping bugs in DAW/subtitle/metadata outputs (`.rpp`, `.edl`, FCPXML, Audacity labels, SRT/VTT, DOCX/PDF), **single-folder `REAPER/` → sibling `Media/` render target & 24-bit FLAC/WAV `.rpp` config parity**, **Python ↔ Lua `schema_version: 2` contract parity** (`rtvs_reaper_return_audio.lua` regions, point markers, clip timings, and fallback `Media/` paths vs `reaper_return_mapper.py` & `reaper_return_dialog.py`), **non-zero-origin multi-story coordinate checks** (verify Story 2+ starting well past `0.0s` emits valid source-media vs item-relative timestamps and `total_duration > last_story.end` preserves trailing audio), ID3 temp-copy hygiene (never mutating source `.mp3` files in place), story-slice boundary/empty-transcript edge cases, and unclosed temp files or silent export failures.
 
 5. **Agent 5 — Plugins & Frozen Build Packaging**
-   - Scope: `plugins/manager.py`, `plugins/manager_dialog.py`, `plugins/github_dialog.py`, `plugins/installer_workers.py`, `plugins/version_utils.py`, `plugins/base.py`, `plugins/wordpress/*`, `plugins/youtube/*`, `plugins/translation/*`, `installer/build_tools/*`, `installer/pyinstaller/torch_dll_hook.py`.
+   - Scope: `plugin_base.py`, `plugins/*`, `installer/build_tools/*`, `installer/pyinstaller/*`.
    - Focus: Synchronous HTTP requests/FFmpeg/`rmtree` in Qt UI/tab initialization, missing `QThread`/`QTimer` teardown on non-`QDialog` `QWidget` tabs, plugin error swallowing, WordPress pre-flight checklist (`wp_preflight.py`) & ID3/custom-filename temp-file cleanup, `manifest.id` path traversal, PyInstaller `HIDDEN_IMPORTS`/`COLLECT_ALL_PACKAGES` gaps (including new core modules like `wav_space_reclaimer*` / `reaper_*`), and `yt_dlp_runner.py` pipe deadlocks.
 
 6. **Agent 6 — Story Builder (`assembly/*`) & Multi-Window Handoff**
-   - Scope: `assembly/model.py`, `assembly/canvas_widget.py`, `assembly/script_editor.py`, `assembly/script_ergonomics.py`, `assembly/script_formatting.py`, `assembly/streaming_player.py`, `assembly/preview_renderer.py`, `assembly/peak_slicer.py`, `assembly/exporter.py`, `assembly/reaper_sync.py`, `assembly/standard_flatten.py`, `assembly/background_worker.py`, `assembly/source_bin.py`, `assembly/trim_engine.py`, `assembly/trim_dialog.py`, `assembly/cut_pause_ops.py`, `assembly/silence_ops.py`, `assembly/speaker_relabel.py`, `assembly/audio_polish.py`, `assembly/clipboard.py`, `assembly/undo_stack.py`, `assembly/export_dialog.py`, `assembly/preferences.py`.
+   - Scope: `assembly/*.py`.
    - Focus: Per-keystroke or per-tick SMB/network-drive I/O (`find_missing_media`, uncached `resolve_audio_path`), blocking `wait()` on preview render cancel, direct-to-Story-Builder raw media entry & progress-view transitions, strict word-midpoint clip slicing (guarding against boundary echo words / duplicate lines across REAPER round-trips), missing imports or nonexistent `MainWindow` method calls during handoff, shortcut/focus collisions with Standard View (`Esc`, `Ctrl+F`, `Ctrl+H`, `Ctrl+B`), streaming audio buffer/hot-swap/teardown leaks in `assembly/streaming_player.py`, and undo/redo snapshot integrity.
 
 ---

@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 18:15:54",
+  "generated_at": "2026-12-21 18:43:39",
   "total_files": 269,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 870,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.20-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.21-beta",
       "exports": null,
       "classes": [
         {
@@ -22750,7 +22750,7 @@
     },
     "scripts/layout_audit_dialogs.py": {
       "path": "scripts/layout_audit_dialogs.py",
-      "lines": 749,
+      "lines": 813,
       "summary": "Dialog Probe Registry & Live Offscreen Qt Probe Runner for Layout Audits.",
       "exports": null,
       "classes": [
@@ -22769,36 +22769,43 @@
         {
           "name": "_resolve_module_path",
           "sig": "_resolve_module_path(root_dir, module_name)",
-          "start_line": 85,
-          "end_line": 93,
+          "start_line": 104,
+          "end_line": 112,
           "doc": ""
+        },
+        {
+          "name": "_find_unregistered_dialogs",
+          "sig": "_find_unregistered_dialogs(root_dir, specs, exempt)",
+          "start_line": 115,
+          "end_line": 155,
+          "doc": "Auto-discover production QDialog subclasses missing from DIALOG_PROBE_SPECS."
         },
         {
           "name": "verify_dialog_probe_registry",
           "sig": "verify_dialog_probe_registry(root_dir, specs)",
-          "start_line": 96,
-          "end_line": 183,
-          "doc": "Statically verify every dialog spec points to an existing module and class/method symbol."
+          "start_line": 158,
+          "end_line": 247,
+          "doc": "Statically verify every dialog spec resolves cleanly and no new QDialog was left unregistered."
         },
         {
           "name": "evaluate_dialog_geometry_issues",
           "sig": "evaluate_dialog_geometry_issues(label, viewport, *, init_size, shown_size, size_hint, min_size_hint, has_explicit_init_size, has_scroll_area, tall_threshold, tolerance)",
-          "start_line": 186,
-          "end_line": 258,
+          "start_line": 250,
+          "end_line": 322,
           "doc": "Pure-Python evaluator checking a dialog's default start size and post-show geometry."
         },
         {
           "name": "_instantiate_dialog",
           "sig": "_instantiate_dialog(spec, win, lang)",
-          "start_line": 261,
-          "end_line": 444,
+          "start_line": 325,
+          "end_line": 508,
           "doc": "Instantiate a dialog from ``DIALOG_PROBE_SPECS`` with lightweight offline fixtures."
         },
         {
           "name": "run_live_offscreen_probe",
           "sig": "run_live_offscreen_probe()",
-          "start_line": 447,
-          "end_line": 745,
+          "start_line": 511,
+          "end_line": 809,
           "doc": "Execute the live offscreen PySide6 multi-viewport & multi-dialog geometry audit."
         }
       ]
@@ -28964,7 +28971,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.13.20-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.21-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

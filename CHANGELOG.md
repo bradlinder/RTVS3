@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.13.21-beta
+- **Improved — Self-Updating Audit Discovery Guards (`scripts/layout_audit_dialogs.py`, `scripts/perf_reliability_audit_playbook.md`)**:
+  - Added an automated AST guard to `scripts/layout_audit_dialogs.py` (enforced by `scripts/layout_audit.py --static` and `scripts/dev_check.py`) that flags any new production `QDialog` class not yet registered in `DIALOG_PROBE_SPECS` (with a documented allowlist for internal/live-network/lightbox modals).
+  - Consolidated Stage 2 of `scripts/perf_reliability_audit_playbook.md` onto clean directory/prefix globs covering 100% of production `.py` and REAPER `.lua` files, paired with a Stage 1 `unassigned_audit_files` auto-detector that flags any brand-new module outside existing globs automatically.
+
 ## v3.13.20-beta
 - **Improved — Updated English & Spanish REAPER and Story Builder User Guides (With Real App Screenshots)**:
   - Updated the English and Spanish **REAPER & DAW Live Bridge** user guides (and synchronized offline in-app Help guides) to match the latest workflow: default lossless **24-bit FLAC** render target, **Direct-to-Story-Builder** media entry, single-folder project bundle & unified **Send to REAPER**, direct `Alt+Shift+R` auto-raise & **Returned from REAPER** confirmation, REAPER **Regions** & named **Point Markers** (auto-opening the Comments Sidebar), explicit `Alt+Shift+R` / `Alt+Shift+B` action labels & **Advanced REAPER Sync**, and **Reclaim Project WAV Space...** / **Archive Finished Episode...**.

@@ -81,6 +81,25 @@ DIALOG_PROBE_SPECS: Tuple[DialogProbeSpec, ...] = (
     DialogProbeSpec("LoadYouTubeEpisodeDialog", "plugins.youtube.yt_import_dialog", "LoadYouTubeEpisodeDialog", True),
 )
 
+# Legitimate internal, live-network, lightbox, or facade-duplicate QDialogs
+# intentionally omitted from offline DIALOG_PROBE_SPECS.
+EXEMPT_INTERNAL_DIALOGS: Dict[Tuple[str, str], str] = {
+    ("assembly.trim_dialog", "ClipTrimDialog"): "Requires an active Story Builder clip and audio buffer",
+    ("plugins.github_dialog", "GitHubPluginsDialog"): "Fetches live GitHub release catalog over network",
+    ("plugins.wordpress.episode_updater_ui", "LoadWordPressEpisodeDialog"): "Requires live WordPress REST API connection",
+    ("plugins.wordpress.wp_publish_dialog", "WordPressPublishDialog"): "Live multi-step WordPress upload progress modal",
+    ("plugins.wordpress.wp_thumb_ui", "FeaturedImageLightboxDialog"): "Full-size featured image lightbox overlay",
+    ("preferences_reset_dialog", "RestoreSelectedSettingsDialog"): "Already probed via facade preferences_reset.RestoreSelectedSettingsDialog",
+}
+
+_DIALOG_SCAN_SKIP_DIRS = {
+    ".git", ".archive", ".snapshots", "__pycache__", "build", "dist",
+    "node_modules", "diagnostics", "scripts", "tests", ".venv", "venv", "installer",
+}
+_DIALOG_SCAN_SKIP_PREFIXES = (
+    "test_", "diagnostic", "bump_", "sync", "preview_", "snapshot_", "build_", "roadmap_",
+)
+
 
 def _resolve_module_path(root_dir: Path, module_name: str) -> Optional[Path]:
     parts = module_name.split(".")
@@ -93,11 +112,54 @@ def _resolve_module_path(root_dir: Path, module_name: str) -> Optional[Path]:
     return None
 
 
+def _find_unregistered_dialogs(
+    root_dir: Path,
+    specs: Sequence[DialogProbeSpec],
+    exempt: Dict[Tuple[str, str], str] = EXEMPT_INTERNAL_DIALOGS,
+) -> List[Dict[str, Any]]:
+    """Auto-discover production QDialog subclasses missing from DIALOG_PROBE_SPECS."""
+    registered = {(spec.module, spec.symbol.split(".")[0]) for spec in specs}
+    findings: List[Dict[str, Any]] = []
+    for py_path in sorted(root_dir.rglob("*.py")):
+        if any(part in _DIALOG_SCAN_SKIP_DIRS for part in py_path.parts):
+            continue
+        if py_path.name.startswith(_DIALOG_SCAN_SKIP_PREFIXES):
+            continue
+        rel_posix = py_path.relative_to(root_dir).as_posix()
+        mod_name = py_path.relative_to(root_dir).with_suffix("").as_posix().replace("/", ".")
+        if mod_name.endswith(".__init__"):
+            mod_name = mod_name[: -len(".__init__")]
+        try:
+            tree = ast.parse(py_path.read_text(encoding="utf-8", errors="ignore"), filename=str(py_path))
+        except SyntaxError:
+            continue
+        for node in tree.body:
+            if not isinstance(node, ast.ClassDef) or node.name.startswith("_"):
+                continue
+            bases = [ast.unparse(b) for b in node.bases]
+            if not any("QDialog" in b for b in bases):
+                continue
+            key = (mod_name, node.name)
+            if key in registered or key in exempt:
+                continue
+            findings.append({
+                "file": rel_posix,
+                "line": getattr(node, "lineno", 1),
+                "kind": "unregistered_dialog_spec",
+                "severity": "P1",
+                "detail": (
+                    f"{mod_name}.{node.name} inherits QDialog but is not registered in "
+                    "scripts/layout_audit_dialogs.py (add to DIALOG_PROBE_SPECS or EXEMPT_INTERNAL_DIALOGS)"
+                ),
+            })
+    return findings
+
+
 def verify_dialog_probe_registry(
     root_dir: Path = ROOT_DIR,
     specs: Sequence[DialogProbeSpec] = DIALOG_PROBE_SPECS,
 ) -> Tuple[bool, str, List[Dict[str, Any]]]:
-    """Statically verify every dialog spec points to an existing module and class/method symbol."""
+    """Statically verify every dialog spec resolves cleanly and no new QDialog was left unregistered."""
     findings: List[Dict[str, Any]] = []
     seen_labels: set[str] = set()
     ast_cache: Dict[Path, ast.AST] = {}
@@ -178,8 +240,10 @@ def verify_dialog_probe_registry(
                     "detail": f"{spec.label}: method '{method_name}' not found on '{cls_name}' in '{spec.module}'",
                 })
 
+    findings.extend(_find_unregistered_dialogs(root_dir, specs))
+
     if not findings:
-        return True, f"All {len(specs)} dialog probe specs verified against source AST", []
+        return True, f"All {len(specs)} dialog probe specs verified against source AST (0 unregistered QDialogs)", []
     return False, f"{len(findings)} dialog probe registry error(s)", findings
 
 
