@@ -326,6 +326,9 @@ class StoryScriptDocumentEdit(QTextEdit):
     def scroll_to_clip_id(self, clip_id: str) -> bool:
         ...
 
+    def scroll_to_timeline_time(self, timeline_sec: float, preview_offsets: Sequence[Dict[str, Any]]) -> bool:
+        ...
+
     def _prompt_custom_silence_and_insert(self) -> None:
         ...
 

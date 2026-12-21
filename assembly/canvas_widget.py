@@ -481,7 +481,7 @@ class StoryBuilderWorkspace(QWidget):
         # Standard-Window TimelineWidget (isolated via story_builder_mode=True)
         self.preview_timeline = TimelineWidget(self)
         self.preview_timeline.canvas.story_builder_mode = True
-        self.preview_timeline.canvas.positionClicked.connect(self._on_word_clicked)
+        self.preview_timeline.canvas.positionClicked.connect(self._on_timeline_position_clicked)
         self.preview_timeline.canvas.selectionRangeChanged.connect(self._on_waveform_selection_changed)
         self.preview_timeline.storyClicked.connect(self._on_timeline_story_clicked)
         self.preview_timeline.storyDoubleClicked.connect(self._on_timeline_story_double_clicked)
@@ -2894,6 +2894,18 @@ class StoryBuilderWorkspace(QWidget):
             return self._player.duration() / 1000.0
         return float(self._preview_offsets[-1]["timeline_end"]) if self._preview_offsets else 0.0
 
+    def _on_timeline_position_clicked(self, seek_sec: float) -> None:
+        """Seek playback from a timeline click and recenter the Script Editor on the matching section or word."""
+        self._on_word_clicked(seek_sec)
+        c_tl = self.preview_timeline.canvas
+        sec_cid = getattr(c_tl, "_sb_clicked_section_clip_id", None)
+        if sec_cid:
+            c_tl._sb_clicked_section_clip_id = None
+            self.script_editor.scroll_to_clip_id(str(sec_cid))
+            return
+        if not getattr(c_tl, "is_dragging", False) and self._preview_offsets:
+            self.script_editor.scroll_to_timeline_time(seek_sec, self._preview_offsets)
+
     def _on_word_clicked(self, seek_sec: float) -> None:
         if seek_sec < 0.0:
             return
@@ -3061,6 +3073,7 @@ class StoryBuilderWorkspace(QWidget):
             self._selected_timeline_clip_id = cid or None
             if cid:
                 self._active_clip_id = cid
+                self.script_editor.scroll_to_clip_id(cid)
         else:
             self._selected_timeline_clip_id = None
         self.delete_clip_btn.setEnabled(
@@ -4141,15 +4154,15 @@ class StoryBuilderWorkspace(QWidget):
 
         # Sync Story / Section Divider flags onto the waveform timeline canvas
         offset_by_cid = {str(off.get("clip_id") or ""): float(off.get("timeline_start", 0.0) or 0.0) for off in offsets}
-        sec_markers: List[tuple[float, str]] = []
-        pending_secs: List[str] = []
+        sec_markers: List[tuple[float, str, str]] = []
+        pending_secs: List[tuple[str, str]] = []
         for cl in clips:
             if getattr(cl, "is_section_divider", False):
-                pending_secs.append(str(cl.text or "Section").strip() or "Section")
+                pending_secs.append((str(cl.text or "Section").strip() or "Section", str(cl.id or "")))
             elif pending_secs and cl.id in offset_by_cid:
                 t_start = offset_by_cid[cl.id]
-                for title in pending_secs:
-                    sec_markers.append((t_start, title))
+                for title, sec_cid in pending_secs:
+                    sec_markers.append((t_start, title, sec_cid))
                 pending_secs.clear()
         if hasattr(self, "preview_timeline") and hasattr(self.preview_timeline, "canvas"):
             self.preview_timeline.canvas.sb_section_markers = sec_markers

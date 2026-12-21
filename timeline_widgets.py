@@ -834,6 +834,15 @@ class TimelineCanvas(QWidget):
         if event.button() == Qt.MouseButton.LeftButton:
             time = max(0, min(self.duration, self.x_to_time(pos_x, width)))
             if getattr(self, "story_builder_mode", False):
+                # Clicking a Story / Section Divider pill badge jumps directly to that section
+                for pill_rect, sec_t, sec_cid in getattr(self, "_sb_section_pill_rects", ()) or ():
+                    if pill_rect.contains(float(pos_x), float(pos_y)):
+                        self._sb_clicked_section_clip_id = sec_cid or None
+                        self.position = max(0.0, min(self.duration, float(sec_t)))
+                        self.positionClicked.emit(self.position)
+                        self.update()
+                        event.accept()
+                        return
                 is_alt = bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)
                 edge = (
                     self._sb_find_clip_edge(pos_x, width)

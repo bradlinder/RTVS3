@@ -773,6 +773,7 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
 
     # Story Builder Section / Story Divider flags on waveform timeline
     sb_sec_markers = getattr(canvas, "sb_section_markers", None)
+    pill_rects_hit: list = []
     if getattr(canvas, "story_builder_mode", False) and sb_sec_markers and width > 0:
         painter.save()
         try:
@@ -786,7 +787,11 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
             pill_bg = QColor("#0284c7")
             pill_border = QColor("#7dd3fc")
             pill_fg = QColor("#ffffff")
-            for sec_t, sec_title in sb_sec_markers:
+            for entry_m in sb_sec_markers:
+                if len(entry_m) >= 3:
+                    sec_t, sec_title, sec_cid = entry_m[0], entry_m[1], str(entry_m[2] or "")
+                else:
+                    sec_t, sec_title, sec_cid = entry_m[0], entry_m[1], ""
                 mx = float(canvas.time_to_x(float(sec_t), width))
                 if mx < -8.0 or mx > float(width) + 8.0:
                     continue
@@ -804,6 +809,7 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
                 px = max(2.0, px)
                 py = y0 + 2.0
                 pill_rect = QRectF(px, py, pw, ph)
+                pill_rects_hit.append((pill_rect, float(sec_t), sec_cid))
                 painter.setPen(QPen(pill_border, 1.0))
                 painter.setBrush(pill_bg)
                 painter.drawRoundedRect(pill_rect, 3.0, 3.0)
@@ -811,3 +817,4 @@ def paint_timeline_canvas(canvas: Any, painter: QPainter, event: Any):
                 painter.drawText(pill_rect, Qt.AlignmentFlag.AlignCenter, lbl)
         finally:
             painter.restore()
+    canvas._sb_section_pill_rects = pill_rects_hit

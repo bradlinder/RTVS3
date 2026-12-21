@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.13.32-beta
+- **Improved — Bidirectional Story Builder Timeline & Script Navigation**:
+  - Clicking a **Story / Section Divider pill badge**, a **clip**, or any **waveform point** on the Story Builder timeline now jumps and vertically centers the matching section or word in the Script Editor.
+  - Clicking a **Story / Section Divider heading** in the Story Builder script editor now seeks the timeline playhead to that section's start.
+  - Opening or loading a Story Builder project now starts scrolled cleanly at the top of the script (`00:00`) instead of leaving the view scrolled to the bottom.
+  - Jumping between **Search script...** matches in Story Builder now vertically centers the active match in the viewport.
+
 ## v3.13.31-beta
 - **Fixed & Improved — Story Builder Section Divider Display**:
   - Fixed Story / Section Divider headings in the Story Builder script editor so they no longer display a false **Narration (Unrecorded)** label above them.

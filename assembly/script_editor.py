@@ -1051,7 +1051,7 @@ class StoryScriptDocumentEdit(QTextEdit):
         view_cur.setPosition(act_s)
         view_cur.setPosition(act_e, QTextCursor.MoveMode.KeepAnchor)
         self.setTextCursor(view_cur)
-        self.ensureCursorVisible()
+        self._center_cursor_in_viewport()
 
         if emit_seek:
             seek_sec = self._seek_time_for_doc_pos(act_s)
@@ -1697,6 +1697,24 @@ class StoryScriptDocumentEdit(QTextEdit):
                 if cid and ge > gs + 0.05:
                     self.pause_trim_requested.emit(cid, gs, ge)
                     return
+            if cf is not None and bool(cf.property(PROP_IS_SECTION)):
+                sec_blk = self.document().findBlock(cur_pos).next()
+                while sec_blk.isValid():
+                    bit = sec_blk.begin()
+                    found_sec_t: Optional[float] = None
+                    while not bit.atEnd():
+                        fr = bit.fragment()
+                        if fr.isValid() and bool(fr.charFormat().property(PROP_IS_AUDIO)):
+                            nxt_cid = str(fr.charFormat().property(PROP_CLIP_ID) or "")
+                            if nxt_cid in self._preview_offset_map:
+                                found_sec_t = float(self._preview_offset_map[nxt_cid][0])
+                                break
+                        bit += 1
+                    if found_sec_t is not None:
+                        self.word_clicked.emit(found_sec_t)
+                        return
+                    sec_blk = sec_blk.next()
+                return
             info = self.active_audio_info()
             if info.get("is_audio") and not bool(cf.property(PROP_IS_SOFT_CUT) if cf is not None else False):
                 cid = str(info.get("clip_id") or "")
@@ -2015,6 +2033,8 @@ class StoryScriptDocumentEdit(QTextEdit):
                 end_cur = QTextCursor(self.document())
                 end_cur.movePosition(QTextCursor.MoveOperation.End)
                 cursor.setPosition(max(0, min(saved_pos, end_cur.position())))
+            else:
+                cursor.movePosition(QTextCursor.MoveOperation.Start)
             self.setTextCursor(cursor)
             self.setCurrentCharFormat(_plain_narration_format())
             self.document().clearUndoRedoStacks()
@@ -2022,6 +2042,13 @@ class StoryScriptDocumentEdit(QTextEdit):
             self._reconciling = False
         reconciled = self.reconcile_to_clips()
         self._rebuild_header_entries(reconciled)
+        if not preserve_cursor_scroll and target_pos is None and sb is not None:
+            sb.setValue(0)
+            QTimer.singleShot(
+                0,
+                self,
+                lambda: self.verticalScrollBar().setValue(0) if self.verticalScrollBar() is not None else None,
+            )
         if preserve_cursor_scroll and sb is not None:
             try:
                 # Force Qt document layout so sb.maximum() is accurate before restoring scroll
@@ -2642,8 +2669,19 @@ class StoryScriptDocumentEdit(QTextEdit):
             "end_char": max(0, e_pos - blk_start),
         }
 
+    def _center_cursor_in_viewport(self) -> None:
+        """Scroll the viewport so the current text cursor sits vertically centered."""
+        self.ensureCursorVisible()
+        sb = self.verticalScrollBar()
+        vp = self.viewport()
+        if sb is None or vp is None or sb.maximum() <= 0:
+            return
+        cr = self.cursorRect()
+        target = sb.value() + cr.center().y() - (vp.height() // 2)
+        sb.setValue(max(sb.minimum(), min(sb.maximum(), int(target))))
+
     def scroll_to_clip_id(self, clip_id: str) -> bool:
-        """Move the cursor and scroll smoothly to the first fragment belonging to `clip_id`."""
+        """Move the cursor and recenter the viewport on the first fragment belonging to `clip_id`."""
         target = str(clip_id or "")
         if not target:
             return False
@@ -2656,11 +2694,74 @@ class StoryScriptDocumentEdit(QTextEdit):
                     cur = QTextCursor(self.document())
                     cur.setPosition(frag.position())
                     self.setTextCursor(cur)
-                    self.ensureCursorVisible()
+                    self._center_cursor_in_viewport()
                     return True
                 it += 1
             block = block.next()
         return False
+
+    def scroll_to_timeline_time(self, timeline_sec: float, preview_offsets: Sequence[Dict[str, Any]]) -> bool:
+        """Jump cursor and recenter the viewport on the word/clip matching `timeline_sec`."""
+        if not preview_offsets:
+            return False
+        t_val = max(0.0, float(timeline_sec))
+        target_off: Optional[Dict[str, Any]] = None
+        for off in preview_offsets:
+            s_t = float(off.get("timeline_start", 0.0) or 0.0)
+            e_t = float(off.get("timeline_end", s_t) or s_t)
+            if s_t <= t_val <= e_t:
+                target_off = off
+                break
+        if target_off is None:
+            # Clamp to nearest offset if click landed slightly past the end
+            target_off = min(
+                preview_offsets,
+                key=lambda o: min(
+                    abs(t_val - float(o.get("timeline_start", 0.0) or 0.0)),
+                    abs(t_val - float(o.get("timeline_end", 0.0) or 0.0)),
+                ),
+            )
+        cid = str(target_off.get("clip_id") or "")
+        if not cid:
+            return False
+        p_start = float(target_off.get("timeline_start", 0.0) or 0.0)
+        eff_start = self._clip_eff_start_map.get(cid, 0.0)
+        target_src_t = eff_start + max(0.0, t_val - p_start)
+
+        best_pos: Optional[int] = None
+        best_dist = float("inf")
+        block = self.document().begin()
+        while block.isValid():
+            it = block.begin()
+            while not it.atEnd():
+                frag = it.fragment()
+                if frag.isValid() and str(frag.charFormat().property(PROP_CLIP_ID) or "") == cid:
+                    fmt = frag.charFormat()
+                    if bool(fmt.property(PROP_IS_AUDIO)):
+                        ws = float(fmt.property(PROP_WORD_START) or eff_start)
+                        we = float(fmt.property(PROP_WORD_END) or ws)
+                        if ws <= target_src_t <= we:
+                            best_pos = frag.position()
+                            best_dist = 0.0
+                            break
+                        dist = min(abs(target_src_t - ws), abs(target_src_t - we))
+                        if dist < best_dist:
+                            best_dist = dist
+                            best_pos = frag.position()
+                    elif best_pos is None:
+                        best_pos = frag.position()
+                it += 1
+            if best_dist == 0.0:
+                break
+            block = block.next()
+
+        if best_pos is not None:
+            cur = QTextCursor(self.document())
+            cur.setPosition(best_pos)
+            self.setTextCursor(cur)
+            self._center_cursor_in_viewport()
+            return True
+        return self.scroll_to_clip_id(cid)
 
     def _prompt_custom_silence_and_insert(self) -> None:
         raw, ok = QInputDialog.getText(

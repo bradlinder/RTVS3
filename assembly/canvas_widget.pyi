@@ -336,6 +336,9 @@ class StoryBuilderWorkspace(QWidget):
     def _active_playback_duration_sec(self) -> float:
         ...
 
+    def _on_timeline_position_clicked(self, seek_sec: float) -> None:
+        ...
+
     def _on_word_clicked(self, seek_sec: float) -> None:
         ...
 
