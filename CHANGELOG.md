@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.13.15-beta
+- **Fixed — Visible Processing Progress When Opening Raw Media From Story Builder**:
+  - Opening a raw audio or video file (via **File → Open → Media in Story Builder...** or **File → Open → Media File...**) while Story Builder is active now switches to the waveform/processing view so the live transcription and speaker detection progress bar and Cancel button are immediately visible, then automatically transitions into Story Builder once processing completes.
+
 ## v3.13.14-beta
 - **Added — Intermediate WAV Cleanup, Optional Lossless FLAC REAPER Renders & Space Reclaimer**:
   - **Reclaim Project WAV Space...** (**Tools → Media & Cache Maintenance**): Scans your project folder (`Media/`, `Exports/`, `REAPER/`) to safely delete unreferenced intermediate WAV files or convert referenced master WAVs to lossless 24-bit FLAC (~50% smaller), verifying the FLAC output before relinking `.rtvs` projects and removing the large WAV.

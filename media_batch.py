@@ -1811,6 +1811,15 @@ class MediaBatchMixin:
             self.stop_waveform_worker()
             self.stop_video_thumbnail_worker()
 
+            # If currently in Story Builder, switch to Standard View so the waveform and
+            # live transcription/diarization progress bar are immediately visible.
+            if str(getattr(self, "project_type", "standard") or "standard").strip().lower() == "assembly":
+                self.project_type = "standard"
+                if hasattr(self, "workspace_stack") and self.workspace_stack is not None:
+                    self.workspace_stack.setCurrentIndex(0)
+                if hasattr(self, "_sync_mode_ui_actions"):
+                    self._sync_mode_ui_actions()
+
             # Immediately clear existing transcript and project state so stale text doesn't linger
             self.transcript = None
             self.diarization = None
