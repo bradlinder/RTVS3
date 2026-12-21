@@ -218,9 +218,9 @@ def build_external_editors_tab(
     render_fmt_row = QHBoxLayout()
     render_fmt_lbl = QLabel("Default REAPER Render Target:")
     render_fmt_combo = QComboBox()
-    render_fmt_combo.addItem("24-bit WAV (Uncompressed)", "wav24")
     render_fmt_combo.addItem("24-bit FLAC (Lossless, ~50% smaller)", "flac")
-    cur_rfmt = str(win.settings_store.value("reaper_render_format", "wav24") or "wav24").strip().lower()
+    render_fmt_combo.addItem("24-bit WAV (Uncompressed)", "wav24")
+    cur_rfmt = str(win.settings_store.value("reaper_render_format", "flac") or "flac").strip().lower()
     idx_rf = render_fmt_combo.findData(cur_rfmt)
     if idx_rf >= 0:
         render_fmt_combo.setCurrentIndex(idx_rf)

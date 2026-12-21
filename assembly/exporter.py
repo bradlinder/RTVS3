@@ -380,12 +380,12 @@ def export_assembly_reaper_rpp(
 
     from export.rpp_writer import build_rpp_render_target_lines
 
-    sb_render_fmt = "wav24"
+    sb_render_fmt = "flac"
     try:
         from PySide6.QtCore import QSettings
         from prs_shared import INTERNAL_APP_ID
         _rset = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
-        _rf = str(_rset.value("reaper_render_format", "wav24") or "wav24").strip().lower()
+        _rf = str(_rset.value("reaper_render_format", "flac") or "flac").strip().lower()
         if _rf in ("wav24", "flac", "mp3"):
             sb_render_fmt = _rf
     except Exception:

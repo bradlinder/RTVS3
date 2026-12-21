@@ -422,8 +422,8 @@ def _read_reaper_export_prefs(main_win: Any) -> Dict[str, Any]:
         prefs["rpp_custom_dir"] = str(settings.value("reaper_rpp_custom_dir", "") or "").strip()
         prefs["include_regions"] = str(settings.value("reaper_include_regions", "true")).strip().lower() == "true"
         prefs["apply_story_colors"] = str(settings.value("reaper_apply_story_colors", "true")).strip().lower() == "true"
-        raw_rfmt = str(settings.value("reaper_render_format", "wav24") or "wav24").strip().lower()
-        prefs["render_format"] = raw_rfmt if raw_rfmt in ("wav24", "flac", "mp3") else "wav24"
+        raw_rfmt = str(settings.value("reaper_render_format", "flac") or "flac").strip().lower()
+        prefs["render_format"] = raw_rfmt if raw_rfmt in ("wav24", "flac", "mp3") else "flac"
     except Exception:
         pass
     return prefs
@@ -604,7 +604,7 @@ def export_companion_rpp_for_window(
         reaper_apply_story_colors=bool(prefs.get("apply_story_colors", True)),
         render_target_dir=str(render_dir),
         render_pattern=render_pattern,
-        render_format=str(prefs.get("render_format", "wav24") or "wav24"),
+        render_format=str(prefs.get("render_format", "flac") or "flac"),
     )
 
     rpp_path = Path(output_path) if output_path is not None else resolve_companion_rpp_path(

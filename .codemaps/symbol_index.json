@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 12:42:43",
+  "generated_at": "2026-12-21 12:45:57",
   "total_files": 269,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 870,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.17-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.18-beta",
       "exports": null,
       "classes": [
         {
@@ -17934,7 +17934,7 @@
     },
     "process_lifecycle.py": {
       "path": "process_lifecycle.py",
-      "lines": 254,
+      "lines": 256,
       "summary": "Radio & TV Segmenter \u2014 Subprocess tracking and OS-level job object lifecycle isolation.",
       "exports": null,
       "classes": [],
@@ -17985,7 +17985,7 @@
           "name": "spawn_independent_process",
           "sig": "spawn_independent_process(cmd, cwd)",
           "start_line": 187,
-          "end_line": 247,
+          "end_line": 249,
           "doc": "Spawn a detached, independent GUI/application process that outlives the parent window."
         }
       ]
@@ -18363,7 +18363,7 @@
     },
     "project_lifecycle.py": {
       "path": "project_lifecycle.py",
-      "lines": 2993,
+      "lines": 2998,
       "summary": "Radio & TV Story Segmenter \u2014 Project Lifecycle & Persistence Management.",
       "exports": [
         "ProjectLifecycleMixin",
@@ -18374,7 +18374,7 @@
           "name": "ProjectLifecycleMixin",
           "bases": [],
           "start_line": 65,
-          "end_line": 2990,
+          "end_line": 2995,
           "doc": "Provides project lifecycle and persistence methods for MainWindow.",
           "methods": [
             {
@@ -18647,42 +18647,42 @@
               "name": "_apply_reaper_regions_and_markers",
               "sig": "_apply_reaper_regions_and_markers(self, raw_regions, raw_markers, *, import_regions, import_markers)",
               "start_line": 2319,
-              "end_line": 2388,
+              "end_line": 2393,
               "doc": "Apply imported REAPER regions (as Stories) and point markers (as Editorial Comments) with undo."
             },
             {
               "name": "_check_for_reaper_processed_audio",
               "sig": "_check_for_reaper_processed_audio(self)",
-              "start_line": 2390,
-              "end_line": 2503,
+              "start_line": 2395,
+              "end_line": 2508,
               "doc": "Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread."
             },
             {
               "name": "_on_reaper_processed_scan_done",
               "sig": "_on_reaper_processed_scan_done(self, expected_audio, found_payload, *, cross_sb_payload, from_ipc_poll)",
-              "start_line": 2505,
-              "end_line": 2646,
+              "start_line": 2510,
+              "end_line": 2651,
               "doc": ""
             },
             {
               "name": "_handle_cross_window_story_builder_return",
               "sig": "_handle_cross_window_story_builder_return(self, cand_path, mtime_ns, raw_ipc, story_proj_path, probed_dur, *, from_ipc_poll)",
-              "start_line": 2648,
-              "end_line": 2755,
+              "start_line": 2653,
+              "end_line": 2760,
               "doc": "Catch a Story Builder Alt+Shift+R render directly in Standard View (Milestone 3.1)."
             },
             {
               "name": "_check_for_story_builder_reaper_updates",
               "sig": "_check_for_story_builder_reaper_updates(self, *, from_ipc_poll)",
-              "start_line": 2757,
-              "end_line": 2835,
+              "start_line": 2762,
+              "end_line": 2840,
               "doc": "Off-thread check for Story Builder REAPER Render & Return or updated source `.rtvs` audio."
             },
             {
               "name": "_on_story_builder_reaper_scan_done",
               "sig": "_on_story_builder_reaper_scan_done(self, sb_render_payload, src_updates, *, from_ipc_poll)",
-              "start_line": 2837,
-              "end_line": 2990,
+              "start_line": 2842,
+              "end_line": 2995,
               "doc": ""
             }
           ]
@@ -21169,7 +21169,7 @@
     },
     "reaper_kb_sync.py": {
       "path": "reaper_kb_sync.py",
-      "lines": 376,
+      "lines": 378,
       "summary": "Safe REAPER action registration and non-overwriting shortcut sync (`reaper-kb.ini`).",
       "exports": null,
       "classes": [
@@ -21210,35 +21210,35 @@
           "name": "is_reaper_running",
           "sig": "is_reaper_running()",
           "start_line": 150,
-          "end_line": 176,
+          "end_line": 178,
           "doc": "Return True if a REAPER desktop process is currently running."
         },
         {
           "name": "resolve_reaper_kb_ini_path",
           "sig": "resolve_reaper_kb_ini_path(scripts_dest_dir)",
-          "start_line": 179,
-          "end_line": 194,
+          "start_line": 181,
+          "end_line": 196,
           "doc": "Derive the REAPER resource root `reaper-kb.ini` path from a Scripts destination folder."
         },
         {
           "name": "_normalize_script_rel_path",
           "sig": "_normalize_script_rel_path(raw_path)",
-          "start_line": 197,
-          "end_line": 198,
+          "start_line": 199,
+          "end_line": 200,
           "doc": ""
         },
         {
           "name": "register_reaper_scripts_in_kb_ini",
           "sig": "register_reaper_scripts_in_kb_ini(scripts_dest_dir, installed_filenames, *, assign_default_shortcuts, check_running_reaper, kb_ini_path)",
-          "start_line": 201,
-          "end_line": 340,
+          "start_line": 203,
+          "end_line": 342,
           "doc": "Register installed RTVS3 Lua scripts in `reaper-kb.ini` without overwriting existing shortcuts."
         },
         {
           "name": "format_kb_registration_summary",
           "sig": "format_kb_registration_summary(res)",
-          "start_line": 343,
-          "end_line": 376,
+          "start_line": 345,
+          "end_line": 378,
           "doc": "Format a plain-language summary of `reaper-kb.ini` registration and shortcut results."
         }
       ]
@@ -25864,7 +25864,7 @@
     },
     "story_model.py": {
       "path": "story_model.py",
-      "lines": 285,
+      "lines": 286,
       "summary": "Radio & TV Story Segmenter \u2014 Story Model, Boundaries & Undo Commands.",
       "exports": null,
       "classes": [
@@ -25918,7 +25918,7 @@
             "QUndoCommand"
           ],
           "start_line": 190,
-          "end_line": 225,
+          "end_line": 226,
           "doc": "Undo/redo command for wholesale updates to the project's story list.",
           "methods": [
             {
@@ -25932,21 +25932,21 @@
               "name": "_apply_stories_state",
               "sig": "_apply_stories_state(self, stories_snapshot, reason)",
               "start_line": 199,
-              "end_line": 219,
+              "end_line": 220,
               "doc": ""
             },
             {
               "name": "undo",
               "sig": "undo(self)",
-              "start_line": 221,
-              "end_line": 222,
+              "start_line": 222,
+              "end_line": 223,
               "doc": ""
             },
             {
               "name": "redo",
               "sig": "redo(self)",
-              "start_line": 224,
-              "end_line": 225,
+              "start_line": 225,
+              "end_line": 226,
               "doc": ""
             }
           ]
@@ -25956,36 +25956,36 @@
           "bases": [
             "QUndoCommand"
           ],
-          "start_line": 228,
-          "end_line": 267,
+          "start_line": 229,
+          "end_line": 268,
           "doc": "Discrete undo/redo command for story boundary adjustments (start/end times).",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, main_window, story_index, old_start, old_end, new_start, new_end, description)",
-              "start_line": 231,
-              "end_line": 238,
+              "start_line": 232,
+              "end_line": 239,
               "doc": ""
             },
             {
               "name": "undo",
               "sig": "undo(self)",
-              "start_line": 240,
-              "end_line": 244,
+              "start_line": 241,
+              "end_line": 245,
               "doc": ""
             },
             {
               "name": "redo",
               "sig": "redo(self)",
-              "start_line": 246,
-              "end_line": 250,
+              "start_line": 247,
+              "end_line": 251,
               "doc": ""
             },
             {
               "name": "_sync_ui",
               "sig": "_sync_ui(self, start, end)",
-              "start_line": 252,
-              "end_line": 267,
+              "start_line": 253,
+              "end_line": 268,
               "doc": ""
             }
           ]
@@ -25995,29 +25995,29 @@
           "bases": [
             "QUndoCommand"
           ],
-          "start_line": 270,
-          "end_line": 285,
+          "start_line": 271,
+          "end_line": 286,
           "doc": "Undo/redo command for active story selection index changes.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, main_window, old_selection, new_selection, description)",
-              "start_line": 273,
-              "end_line": 277,
+              "start_line": 274,
+              "end_line": 278,
               "doc": ""
             },
             {
               "name": "undo",
               "sig": "undo(self)",
-              "start_line": 279,
-              "end_line": 281,
+              "start_line": 280,
+              "end_line": 282,
               "doc": ""
             },
             {
               "name": "redo",
               "sig": "redo(self)",
-              "start_line": 283,
-              "end_line": 285,
+              "start_line": 284,
+              "end_line": 286,
               "doc": ""
             }
           ]
@@ -28957,7 +28957,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.13.17-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.18-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

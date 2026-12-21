@@ -2376,6 +2376,11 @@ class ProjectLifecycleMixin:
                     self.transcript_view.update_extra_selections()
                 if hasattr(self, "comments_panel") and self.comments_panel is not None:
                     self.comments_panel.set_comments(segments)
+                    if not self.comments_panel.isVisible():
+                        if hasattr(self, "toggle_comments_action") and self.toggle_comments_action is not None:
+                            self.toggle_comments_action.setChecked(True)
+                        else:
+                            self.comments_panel.setVisible(True)
                 if hasattr(self, "render_transcript"):
                     self.render_transcript()
 

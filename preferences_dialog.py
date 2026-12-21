@@ -816,7 +816,7 @@ class PreferencesDialogMixin(PreferencesResetMixin):
             if reaper_rfmt_combo:
                 self.settings_store.setValue(
                     "reaper_render_format",
-                    str(reaper_rfmt_combo.currentData() or "wav24"),
+                    str(reaper_rfmt_combo.currentData() or "flac"),
                 )
             reaper_rpp_mode_combo = live_widgets.get("reaper_rpp_location_mode_combo")
             if reaper_rpp_mode_combo:

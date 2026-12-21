@@ -528,7 +528,7 @@ class PreferencesResetMixin:
             self.settings_store.setValue("reaper_default_scope", "full")
             self.settings_store.setValue("reaper_unselected_audio_mode", "split")
             self.settings_store.setValue("reaper_track_layout", "single")
-            self.settings_store.setValue("reaper_render_format", "wav24")
+            self.settings_store.setValue("reaper_render_format", "flac")
             self.settings_store.setValue("reaper_rpp_location_mode", "project_dir")
             self.settings_store.setValue("reaper_rpp_custom_dir", "")
             self.settings_store.setValue("reaper_include_regions", "true")
@@ -566,7 +566,7 @@ class PreferencesResetMixin:
                 if idx_ly >= 0:
                     lw["reaper_track_layout_combo"].setCurrentIndex(idx_ly)
             if "reaper_render_format_combo" in lw and lw["reaper_render_format_combo"]:
-                idx_rf = lw["reaper_render_format_combo"].findData("wav24")
+                idx_rf = lw["reaper_render_format_combo"].findData("flac")
                 if idx_rf >= 0:
                     lw["reaper_render_format_combo"].setCurrentIndex(idx_rf)
             if "reaper_rpp_location_mode_combo" in lw and lw["reaper_rpp_location_mode_combo"]:

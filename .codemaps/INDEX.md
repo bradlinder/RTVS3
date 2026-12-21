@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-21 12:42:43 | Total Files: 269
+> Generated: 2026-12-21 12:45:57 | Total Files: 269
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 870 | Radio & TV Segmenter — v3.13.17-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 870 | Radio & TV Segmenter — v3.13.18-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -164,11 +164,11 @@
 | `preferences_tabs_core.py` | 691 | Radio & TV Story Segmenter — Preferences Modal Core Tab B... | `build_general_tab()`, `build_shortcuts_tab()`, `build_audio_hardware_tab()`, `build_updates_tab()` *(+2 more)* |
 | `preferences_tabs_media.py` | 742 | Radio & TV Story Segmenter — Preferences Modal Media & Wo... | `build_playback_timeline_tab()`, `build_detection_tab()`, `build_batch_tab()`, `build_cleanup_tab()` *(+1 more)* |
 | `preview_manager.py` | 270 | AI Studio Web Preview Manager for Radio & TV Story Segmen... | `get_project_version()`, `restore_preview()`, `sync_version()`, `main()` |
-| `process_lifecycle.py` | 254 | Radio & TV Segmenter — Subprocess tracking and OS-level j... | `init_child_process_job_isolation()`, `bind_subprocess_to_job()`, `register_process()`, `unregister_process()` *(+3 more)* |
+| `process_lifecycle.py` | 256 | Radio & TV Segmenter — Subprocess tracking and OS-level j... | `init_child_process_job_isolation()`, `bind_subprocess_to_job()`, `register_process()`, `unregister_process()` *(+3 more)* |
 | `processing.py` | 1398 | Radio & TV Segmenter v3.3.29 — processing responsibilities. | `RuntimeSetupWorker`, `ProcessingMixin` |
 | `project_data_purge_dialog.py` | 169 | Modal dialog allowing users to selectively clear/purge pr... | `ProjectDataPurgeDialog` |
 | `project_export.py` | 524 | Radio & TV Story Segmenter — Unified Project & Media Expo... | `ProjectExportMixin` |
-| `project_lifecycle.py` | 2993 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
+| `project_lifecycle.py` | 2998 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
 | `project_serialization.py` | 126 | Radio & TV Segmenter — Project file serialization and saf... | `sanitize_project_data_for_storage()`, `serialize_rtvs_project()`, `deserialize_rtvs_project()`, `read_rtvs_project_file()` *(+1 more)* |
 | `project_state_mixin.py` | 375 | Radio & TV Story Segmenter — Project State, Undo/Redo & P... | `ProjectStateMixin` |
 | `prs_shared.py` | 1542 |  | `ProjectMetadataDict`, `ResizableTextEdit`, `CollapsibleSection`, `ExportDialog` *(+9 more)* |
@@ -176,7 +176,7 @@
 | `radio_tv_story_segmenter_worker.py` | 226 | Radio & TV Story Segmenter — AI Background Subprocess Wor... | `main()` |
 | `reaper_bridge.py` | 1181 | reaper_bridge.py — REAPER DAW Companion Bridge & Inter-Pr... | `get_reaper_ipc_paths()`, `reaper_color_from_hex()`, `get_reaper_clip_notes_and_markers()`, `build_reaper_cue_payload()` *(+12 more)* |
 | `reaper_bundle_paths.py` | 160 | reaper_bundle_paths.py — Single-Folder REAPER Round-Trip ... | `ReaperProjectBundle`, `normalize_bundle_stem()`, `resolve_bundle_render_dir()`, `resolve_final_standard_rtvs_path()` *(+1 more)* |
-| `reaper_kb_sync.py` | 376 | Safe REAPER action registration and non-overwriting short... | `ReaperScriptSpec`, `ReaperKbRegistrationResult`, `is_reaper_running()`, `resolve_reaper_kb_ini_path()` *(+2 more)* |
+| `reaper_kb_sync.py` | 378 | Safe REAPER action registration and non-overwriting short... | `ReaperScriptSpec`, `ReaperKbRegistrationResult`, `is_reaper_running()`, `resolve_reaper_kb_ini_path()` *(+2 more)* |
 | `reaper_launcher.py` | 708 | Radio & TV Story Segmenter — One-Click "Open in REAPER" E... | `format_rtvs_clip_id_tag()`, `extract_rtvs_clip_id_from_notes()`, `is_valid_reaper_executable()`, `get_default_reaper_candidate_paths()` *(+8 more)* |
 | `reaper_return_dialog.py` | 241 | reaper_return_dialog.py — Unified "Returned from REAPER" ... | `ReaperReturnDialog` |
 | `reaper_return_mapper.py` | 592 | reaper_return_mapper.py — Headless REAPER Return Region/M... | `ReaperRegion`, `ReaperPointMarker`, `parse_reaper_regions()`, `parse_reaper_point_markers()` *(+8 more)* |
@@ -221,7 +221,7 @@
 | `story_detection_processing.py` | 325 | Story boundary detection processing mixin for Radio & TV ... | `StoryDetectionProcessingMixin` |
 | `story_fades_dialog.py` | 215 | story_fades_dialog.py — Dialog for fine-grained audio fad... | `StoryFadesDialog` |
 | `story_metadata_dialog.py` | 336 | Radio & TV Story Segmenter — Universal Story & Post Metad... | `StoryMetadataDialog`, `generate_story_excerpt()` |
-| `story_model.py` | 285 | Radio & TV Story Segmenter — Story Model, Boundaries & Un... | `Story`, `SetStoriesCommand`, `StoryBoundaryChangeCommand`, `SelectStoriesCommand` *(+3 more)* |
+| `story_model.py` | 286 | Radio & TV Story Segmenter — Story Model, Boundaries & Un... | `Story`, `SetStoriesCommand`, `StoryBoundaryChangeCommand`, `SelectStoriesCommand` *(+3 more)* |
 | `story_widgets.py` | 594 | Radio & TV Story Segmenter — Story Sidebar Widgets, Item ... | `FadeCurveVisualSelector`, `StoryFadesChangeCommand`, `SetStoriesCommand`, `StoryBoundaryChangeCommand` *(+3 more)* |
 | `sync.py` | 161 | 2-Way Synchronization Engine for Radio & TV Story Segmenter. | `get_current_version()`, `run_cmd()`, `cmd_status()`, `cmd_pull()` *(+2 more)* |
 | `terminology.py` | 882 | Model-independent terminology and glossary support. | `split_source_variants()`, `format_source_variants()`, `parse_glossary()`, `expand_glossary_rules()` *(+11 more)* |
@@ -243,7 +243,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.17-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.18-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -280,7 +280,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (870 lines)
-*Radio & TV Segmenter — v3.13.17-beta*
+*Radio & TV Segmenter — v3.13.18-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–720):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L435]
@@ -3222,7 +3222,7 @@
   - `sync_version(version)` [L220-L252] — *Synchronize the application version into package.json, metadata.json, and index.html.*
   - `main()` [L255-L266]
 
-### `process_lifecycle.py` (254 lines)
+### `process_lifecycle.py` (256 lines)
 *Radio & TV Segmenter — Subprocess tracking and OS-level job object lifecycle isolation.*
 - **Functions**:
   - `init_child_process_job_isolation()` [L20-L102] — *Initialize OS-level guarantees that child processes terminate when parent exits.*
@@ -3231,7 +3231,7 @@
   - `unregister_process(proc)` [L147-L149] — *Unregister a process when it exits naturally or is cleaned up.*
   - `get_registered_processes()` [L152-L154] — *Return a snapshot list of currently registered processes.*
   - `terminate_all_registered_processes()` [L160-L184] — *Terminate and wait on all active child processes upon application close.*
-  - `spawn_independent_process(cmd, cwd)` [L187-L247] — *Spawn a detached, independent GUI/application process that outlives the parent window.*
+  - `spawn_independent_process(cmd, cwd)` [L187-L249] — *Spawn a detached, independent GUI/application process that outlives the parent window.*
 
 ### `processing.py` (1398 lines)
 *Radio & TV Segmenter v3.3.29 — processing responsibilities.*
@@ -3291,10 +3291,10 @@
   - `resolve_project_media(self, project_file, audio_reference, audio_file_abs)` [L205-L263] — *Resolves portable or absolute project media reference with security extension validation.*
   - `closeEvent(self, event)` [L265-L524] — *MainWindow close event handling shutdown, worker cancellation, and QSettings sync.*
 
-### `project_lifecycle.py` (2993 lines)
+### `project_lifecycle.py` (2998 lines)
 *Radio & TV Story Segmenter — Project Lifecycle & Persistence Management.*
 - **Public Exports (`__all__`)**: ProjectLifecycleMixin, ProjectDataPurgeDialog
-- **class `ProjectLifecycleMixin`** (lines 65–2990):
+- **class `ProjectLifecycleMixin`** (lines 65–2995):
   *Provides project lifecycle and persistence methods for MainWindow.*
   - `close_project(self, prompt, confirm_if_open)` [L68-L248]
   - `new_project(self)` [L250-L252]
@@ -3334,12 +3334,12 @@
   - `_sync_window_ipc_metadata(self)` [L2259-L2269] — *Keep this window's IPC discovery marker synchronized with active project mode/file.*
   - `_poll_reaper_handoff_ipc(self)` [L2271-L2299] — *Lightweight mtime poll on reaper_processed_audio.json to catch Alt+Shift+R automatically.*
   - `schedule_reaper_processed_audio_check(self, *, from_ipc_poll)` [L2301-L2317] — *Schedule a non-blocking check for newly rendered REAPER audio on focus or IPC update.*
-  - `_apply_reaper_regions_and_markers(self, raw_regions, raw_markers, *, import_regions, import_markers)` [L2319-L2388] — *Apply imported REAPER regions (as Stories) and point markers (as Editorial Comments) with undo.*
-  - `_check_for_reaper_processed_audio(self)` [L2390-L2503] — *Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread.*
-  - `_on_reaper_processed_scan_done(self, expected_audio, found_payload, *, cross_sb_payload, from_ipc_poll)` [L2505-L2646]
-  - `_handle_cross_window_story_builder_return(self, cand_path, mtime_ns, raw_ipc, story_proj_path, probed_dur, *, from_ipc_poll)` [L2648-L2755] — *Catch a Story Builder Alt+Shift+R render directly in Standard View (Milestone 3.1).*
-  - `_check_for_story_builder_reaper_updates(self, *, from_ipc_poll)` [L2757-L2835] — *Off-thread check for Story Builder REAPER Render & Return or updated source `.rtvs` audio.*
-  - `_on_story_builder_reaper_scan_done(self, sb_render_payload, src_updates, *, from_ipc_poll)` [L2837-L2990]
+  - `_apply_reaper_regions_and_markers(self, raw_regions, raw_markers, *, import_regions, import_markers)` [L2319-L2393] — *Apply imported REAPER regions (as Stories) and point markers (as Editorial Comments) with undo.*
+  - `_check_for_reaper_processed_audio(self)` [L2395-L2508] — *Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread.*
+  - `_on_reaper_processed_scan_done(self, expected_audio, found_payload, *, cross_sb_payload, from_ipc_poll)` [L2510-L2651]
+  - `_handle_cross_window_story_builder_return(self, cand_path, mtime_ns, raw_ipc, story_proj_path, probed_dur, *, from_ipc_poll)` [L2653-L2760] — *Catch a Story Builder Alt+Shift+R render directly in Standard View (Milestone 3.1).*
+  - `_check_for_story_builder_reaper_updates(self, *, from_ipc_poll)` [L2762-L2840] — *Off-thread check for Story Builder REAPER Render & Return or updated source `.rtvs` audio.*
+  - `_on_story_builder_reaper_scan_done(self, sb_render_payload, src_updates, *, from_ipc_poll)` [L2842-L2995]
 
 ### `project_serialization.py` (126 lines)
 *Radio & TV Segmenter — Project file serialization and safe decompression.*
@@ -3703,7 +3703,7 @@
   - `resolve_final_standard_rtvs_path(*, rendered_audio, story_project_path, project_title)` [L69-L93] — *Resolve `<bundle_dir>/<Project>_Final.rtvs` for a flattened REAPER master render.*
   - `resolve_story_builder_reaper_bundle(*, project_file, project_title, fallback_dir, location_mode, custom_dir)` [L96-L151] — *Compute the complete single-folder bundle paths for Story Builder -> REAPER handoff.*
 
-### `reaper_kb_sync.py` (376 lines)
+### `reaper_kb_sync.py` (378 lines)
 *Safe REAPER action registration and non-overwriting shortcut sync (`reaper-kb.ini`).*
 - **class `ReaperScriptSpec`** (lines 28–48):
   *Metadata and optional default shortcut for a bundled RTVS3 ReaScript.*
@@ -3712,11 +3712,11 @@
 - **class `ReaperKbRegistrationResult`** (lines 135–147):
   *Summary of registering RTVS3 Lua scripts and shortcuts in `reaper-kb.ini`.*
 - **Functions**:
-  - `is_reaper_running()` [L150-L176] — *Return True if a REAPER desktop process is currently running.*
-  - `resolve_reaper_kb_ini_path(scripts_dest_dir)` [L179-L194] — *Derive the REAPER resource root `reaper-kb.ini` path from a Scripts destination folder.*
-  - `_normalize_script_rel_path(raw_path)` [L197-L198]
-  - `register_reaper_scripts_in_kb_ini(scripts_dest_dir, installed_filenames, *, assign_default_shortcuts, check_running_reaper, kb_ini_path)` [L201-L340] — *Register installed RTVS3 Lua scripts in `reaper-kb.ini` without overwriting existing shortcuts.*
-  - `format_kb_registration_summary(res)` [L343-L376] — *Format a plain-language summary of `reaper-kb.ini` registration and shortcut results.*
+  - `is_reaper_running()` [L150-L178] — *Return True if a REAPER desktop process is currently running.*
+  - `resolve_reaper_kb_ini_path(scripts_dest_dir)` [L181-L196] — *Derive the REAPER resource root `reaper-kb.ini` path from a Scripts destination folder.*
+  - `_normalize_script_rel_path(raw_path)` [L199-L200]
+  - `register_reaper_scripts_in_kb_ini(scripts_dest_dir, installed_filenames, *, assign_default_shortcuts, check_running_reaper, kb_ini_path)` [L203-L342] — *Register installed RTVS3 Lua scripts in `reaper-kb.ini` without overwriting existing shortcuts.*
+  - `format_kb_registration_summary(res)` [L345-L378] — *Format a plain-language summary of `reaper-kb.ini` registration and shortcut results.*
 
 ### `reaper_launcher.py` (708 lines)
 *Radio & TV Story Segmenter — One-Click "Open in REAPER" Export & Launch.*
@@ -4496,7 +4496,7 @@
   - `_get_metadata_theme_mode()` [L47-L49] — *Retrieve active theme mode ('light', 'dark', or 'high_contrast').*
   - `generate_story_excerpt(text, max_words)` [L52-L63] — *Generate a clean, readable excerpt of up to max_words from transcript text.*
 
-### `story_model.py` (285 lines)
+### `story_model.py` (286 lines)
 *Radio & TV Story Segmenter — Story Model, Boundaries & Undo Commands.*
 - **class `Story`** (lines 67–162):
   *Represents a segmented radio or TV news/broadcast story with boundaries and fade metadata.*
@@ -4505,23 +4505,23 @@
   - `to_dict(self)` [L129-L141]
   - `from_dict(cls, data)` [L144-L159]
   - `__repr__(self)` [L161-L162]
-- **class `SetStoriesCommand(QUndoCommand)`** (lines 190–225):
+- **class `SetStoriesCommand(QUndoCommand)`** (lines 190–226):
   *Undo/redo command for wholesale updates to the project's story list.*
   - `__init__(self, main_window, old_stories, new_stories, description)` [L193-L197]
-  - `_apply_stories_state(self, stories_snapshot, reason)` [L199-L219]
-  - `undo(self)` [L221-L222]
-  - `redo(self)` [L224-L225]
-- **class `StoryBoundaryChangeCommand(QUndoCommand)`** (lines 228–267):
+  - `_apply_stories_state(self, stories_snapshot, reason)` [L199-L220]
+  - `undo(self)` [L222-L223]
+  - `redo(self)` [L225-L226]
+- **class `StoryBoundaryChangeCommand(QUndoCommand)`** (lines 229–268):
   *Discrete undo/redo command for story boundary adjustments (start/end times).*
-  - `__init__(self, main_window, story_index, old_start, old_end, new_start, new_end, description)` [L231-L238]
-  - `undo(self)` [L240-L244]
-  - `redo(self)` [L246-L250]
-  - `_sync_ui(self, start, end)` [L252-L267]
-- **class `SelectStoriesCommand(QUndoCommand)`** (lines 270–285):
+  - `__init__(self, main_window, story_index, old_start, old_end, new_start, new_end, description)` [L232-L239]
+  - `undo(self)` [L241-L245]
+  - `redo(self)` [L247-L251]
+  - `_sync_ui(self, start, end)` [L253-L268]
+- **class `SelectStoriesCommand(QUndoCommand)`** (lines 271–286):
   *Undo/redo command for active story selection index changes.*
-  - `__init__(self, main_window, old_selection, new_selection, description)` [L273-L277]
-  - `undo(self)` [L279-L281]
-  - `redo(self)` [L283-L285]
+  - `__init__(self, main_window, old_selection, new_selection, description)` [L274-L278]
+  - `undo(self)` [L280-L282]
+  - `redo(self)` [L284-L286]
 - **Functions**:
   - `get_fade_curve_factors(progress, curve)` [L54-L64] — *Calculate gain factor (0.0 to 1.0) given normalized fade progress (0.0 to 1.0).*
   - `validate_story_boundaries(start, end, media_duration)` [L165-L174] — *Clamp and ensure start < end within [0.0, media_duration].*
@@ -4995,7 +4995,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (969 lines)
-*Radio & TV Segmenter v3.13.17-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.13.18-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–968):
   - `render_transcript(self)` [L64-L497]

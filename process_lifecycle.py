@@ -235,10 +235,12 @@ def spawn_independent_process(cmd, cwd=None) -> bool:
             return False
 
     try:
+        posix_flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
         subprocess.Popen(
             cmd_list,
             cwd=cwd,
             start_new_session=True,
+            creationflags=posix_flags,
             close_fds=True,
             shell=False,
         )

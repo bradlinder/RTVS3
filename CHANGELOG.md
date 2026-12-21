@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.13.18-beta
+- **Improved — Lossless 24-bit FLAC Default for REAPER Renders & Auto-Open Comments on Imported Markers**:
+  - Switched the default **REAPER Render Target** to **24-bit FLAC (Lossless, ~50% smaller)** so `Alt+Shift+R` round-trips stay bit-for-bit lossless for re-editing while cutting file sizes roughly in half (24-bit WAV remains one click away in **Settings → Preferences → External Audio & Video Editors**).
+  - Automatically opens the **Comments Sidebar** when REAPER point markers are imported so newly returned markers are immediately visible.
+  - Cleaned up static subprocess and window-contract hygiene items.
+
 ## v3.13.17-beta
 - **Improved — Explicit REAPER Action & Menu Labels (`Alt+Shift+R` vs. `Alt+Shift+B`)**:
   - Updated REAPER Action List descriptions and RTVS menus to distinguish **`Render Processed Audio & Return to RTVS` (`Alt+Shift+R`)** from **`Return Clip Edits Only to Story Builder (No Audio Render)` (`Alt+Shift+B`)**, while preserving all existing REAPER command IDs and user shortcuts (localized in English and Spanish).

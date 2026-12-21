@@ -40,11 +40,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.13.16-beta — REAPER Return Marker/Region Fix & Unified "Send to REAPER" UX (`reaper_return_dialog.py`, `export_dialogs.py`, `assembly/canvas_widget.py`, `ui_menus.py`, `ui_i18n.py`) [x] [COMPLETED in v3.13.16-beta]
-   [x] 1.1 Fixed `ReaperReturnDialog.import_regions` / `import_markers` post-`exec()` `isVisible()` bug and unified REAPER labels under preference-driven **Send to REAPER** + **Send to REAPER with Options...** (Completed in v3.13.16-beta).
+1. Immediate Predecessor Release: v3.13.17-beta — Explicit REAPER Action & Menu Labels (`reaper_kb_sync.py`, `scripts/reaper/rtvs_reaper_pull_editorial.lua`, `assembly/canvas_widget.py`, `ui_menus.py`, `ui_i18n.py`) [x] [COMPLETED in v3.13.17-beta]
+   [x] 1.1 Clarified `Alt+Shift+R` as **Render Processed Audio & Return to RTVS** and `Alt+Shift+B` as **Return Clip Edits Only to Story Builder (No Audio Render)** across REAPER Action List specs and RTVS menus (Completed in v3.13.17-beta).
 
-2. Active Release: v3.13.17-beta — Explicit REAPER Action & Menu Labels (`reaper_kb_sync.py`, `scripts/reaper/rtvs_reaper_pull_editorial.lua`, `assembly/canvas_widget.py`, `ui_menus.py`, `ui_i18n.py`) [x] [COMPLETED in v3.13.17-beta]
-   [x] 2.1 Clarified `Alt+Shift+R` as **Render Processed Audio & Return to RTVS** and `Alt+Shift+B` as **Return Clip Edits Only to Story Builder (No Audio Render)** across REAPER Action List specs and RTVS menus (preserving command IDs and user shortcuts, with EN/ES translations).
+2. Active Release: v3.13.18-beta — Lossless 24-bit FLAC Default for REAPER Renders, Auto-Open Comments & Static Hygiene (`preferences_tab_daw.py`, `preferences_dialog.py`, `preferences_reset.py`, `reaper_launcher.py`, `assembly/exporter.py`, `project_lifecycle.py`, `process_lifecycle.py`, `reaper_kb_sync.py`, `story_model.py`) [x] [COMPLETED in v3.13.18-beta]
+   [x] 2.1 Switched default `reaper_render_format` to `flac` (24-bit lossless, ~50% smaller) with `wav24` selectable in Preferences, auto-opened the Comments Sidebar when REAPER point markers are imported, and cleaned up static `creationflags` / `on_story_selected` hygiene items.
 
 3. Completed Milestone: Streamlined REAPER Round-Trip UX & Single-Folder Workflow (`scripts/reaper/rtvs_reaper_return_audio.lua`, `reaper_bundle_paths.py`, `reaper_return_mapper.py`, `reaper_return_dialog.py`, `window_ipc.py`, `project_lifecycle.py`, `assembly/canvas_widget.py`, `assembly/standard_flatten.py`, `audio_replacement.py`, `wav_space_reclaimer.py`, `wav_space_reclaimer_dialog.py`, `ui_menus.py`, `ui_i18n.py`) [x] [COMPLETED in v3.13.14-beta]
    - *Environment Split*: Core IPC routing, single-folder auto-naming, toolbar/menu reorganization, EN/ES localization, and unit tests safe in **AI Studio**; live multi-window focus/foreground raise and real REAPER `Alt+Shift+R` round-trip verification in **Antigravity**.
@@ -103,15 +103,15 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: REAPER RETURN MARKER/REGION FIX & UNIFIED "SEND TO REAPER" UX:
-- Purpose: Fix `ReaperReturnDialog` post-`exec()` `isVisible()` check that dropped REAPER Regions and named Point Markers on return, and unify Story Builder / Standard View REAPER actions under preference-driven **Send to REAPER** + **Send to REAPER with Options...**.
-- Target Release: v3.13.16-beta (Completed)
-- Technical References: `reaper_return_dialog.py`, `export_dialogs.py`, `assembly/canvas_widget.py`, `ui_menus.py`, `ui_i18n.py`.
-
-2. ACTIVE RELEASE: EXPLICIT REAPER ACTION & MENU LABELS:
+1. IMMEDIATE PREDECESSOR RELEASE: EXPLICIT REAPER ACTION & MENU LABELS:
 - Purpose: Make the distinction between full audio rendering (`Alt+Shift+R`) and non-destructive clip-only editorial sync (`Alt+Shift+B`) unmistakable across REAPER's Action List and RTVS's menus while preserving all existing command IDs and shortcuts.
 - Target Release: v3.13.17-beta (Completed)
 - Technical References: `reaper_kb_sync.py`, `scripts/reaper/rtvs_reaper_pull_editorial.lua`, `assembly/canvas_widget.py`, `ui_menus.py`, `ui_i18n.py`.
+
+2. ACTIVE RELEASE: LOSSLESS 24-BIT FLAC DEFAULT FOR REAPER RENDERS, AUTO-OPEN COMMENTS & STATIC HYGIENE:
+- Purpose: Default `Alt+Shift+R` REAPER renders to lossless 24-bit FLAC (~50% smaller with zero quality loss), auto-open the Comments Sidebar when REAPER point markers are imported, and resolve remaining static subprocess/contract hygiene items.
+- Target Release: v3.13.18-beta (Completed)
+- Technical References: `preferences_tab_daw.py`, `preferences_dialog.py`, `preferences_reset.py`, `reaper_launcher.py`, `assembly/exporter.py`, `project_lifecycle.py`, `process_lifecycle.py`, `reaper_kb_sync.py`, `story_model.py`.
 
 3. IN-PROGRESS MILESTONE: STREAMLINED REAPER ROUND-TRIP UX & SINGLE-FOLDER WORKFLOW:
 - Purpose: Collapse the multi-hop Standard View → Story Builder → REAPER → Story Builder → Standard View round-trip into an intuitive 3-step linear workflow (*Transcribe & Rough Cut → 1-Click Finish in REAPER / `Alt+Shift+R` → Publish*) by routing `Alt+Shift+R` returns directly to Standard View from any open RTVS window (with IPC window raise — 3.1 Done in `v3.13.7-beta`), keeping intermediate `.rtvs-story`, `.rpp`, and `_Final.rtvs` artifacts neatly inside one project folder with zero Save-As friction and one-click **Finish in REAPER** (3.2 Done in `v3.13.8-beta`), unifying on `Alt+Shift+R` as the primary REAPER finish command with Push/Pull tucked into **Advanced REAPER Sync** (3.3 Done in `v3.13.8-beta`), allowing direct raw-media entry into Story Builder (3.4), adding safe intermediate WAV cleanup / optional lossless FLAC rendering (3.5), and importing REAPER Regions (as Stories) and Point Markers (as timestamped Editorial Comments in the Comments Sidebar — 3.6 Done in `v3.13.7-beta`). Additional exploratory ideas saved for future review in `docs/reaper_workflow_design_notes.md`.

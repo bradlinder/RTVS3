@@ -203,9 +203,9 @@ class SetStoriesCommand(QUndoCommand):
         clamped_sel = [i for i in cur_sel if 0 <= i < n]
         self.main_window.current_selected_story_indices = clamped_sel
         self.main_window.refresh_story_list()
-        if hasattr(self.main_window, "on_story_selected"):
+        if hasattr(self.main_window, "apply_story_selection_indices"):
             try:
-                self.main_window.on_story_selected()
+                self.main_window.apply_story_selection_indices(clamped_sel, seek=False)
             except Exception:
                 pass
         if hasattr(self.main_window, "timeline"):

@@ -164,11 +164,13 @@ def is_reaper_running() -> bool:
                 shell=False,
             )
             return res.returncode == 0 and "reaper.exe" in (res.stdout or "").lower()
+        posix_flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
         res = subprocess.run(
             ["pgrep", "-ix", "reaper"],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             timeout=5,
+            creationflags=posix_flags,
             shell=False,
         )
         return res.returncode == 0
