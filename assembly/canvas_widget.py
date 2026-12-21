@@ -1239,6 +1239,28 @@ class StoryBuilderWorkspace(QWidget):
         self._player.setSource(QUrl())
         self._preview_session.cleanup()
 
+    def apply_audio_output_device(
+        self,
+        audio_device: Any = None,
+        *,
+        device_name: str = "",
+        volume: Optional[float] = None,
+    ) -> None:
+        """Apply hot-swapped or user-selected audio output device to Story Builder players."""
+        try:
+            if audio_device is not None and not audio_device.isNull() and getattr(self, "_audio_output", None) is not None:
+                self._audio_output.setDevice(audio_device)
+            if volume is not None and getattr(self, "_audio_output", None) is not None:
+                self._audio_output.setVolume(max(0.0, min(1.0, float(volume))))
+        except Exception:
+            pass
+        sp = getattr(self, "_stream_player", None)
+        if sp is not None and hasattr(sp, "set_output_device"):
+            try:
+                sp.set_output_device(device_name, volume=volume)
+            except Exception:
+                pass
+
     def _on_toggle_source_bin(self, visible: bool) -> None:
         self.set_view_panel_visible("source_bin", bool(visible), persist=True)
 

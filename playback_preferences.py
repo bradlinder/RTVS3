@@ -724,8 +724,61 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
         except Exception:
             pass
 
+    def setup_audio_device_monitor(self):
+        """Watch OS audio output device changes (e.g. plugging in headphones) and hot-swap cleanly."""
+        if os.environ.get("RTVS_TEST_MODE"):
+            return
+        if getattr(self, "_media_devices", None) is not None:
+            return
+        try:
+            from PySide6.QtCore import QTimer
+            from PySide6.QtMultimedia import QMediaDevices
+
+            self._audio_device_change_timer = QTimer(self)
+            self._audio_device_change_timer.setSingleShot(True)
+            self._audio_device_change_timer.setInterval(200)
+            self._audio_device_change_timer.timeout.connect(self._apply_debounced_audio_output_change)
+
+            self._media_devices = QMediaDevices(self)
+            self._media_devices.audioOutputsChanged.connect(self._on_system_audio_outputs_changed)
+        except Exception as e:
+            logger.debug(f"Could not initialize audio output device monitor: {e}")
+
+    def _on_system_audio_outputs_changed(self):
+        """Debounce rapid OS audio device connect/disconnect notifications before re-binding."""
+        if getattr(self, "_is_closing", False):
+            return
+        timer = getattr(self, "_audio_device_change_timer", None)
+        if timer is not None:
+            timer.start()
+        else:
+            self._apply_debounced_audio_output_change()
+
+    def _apply_debounced_audio_output_change(self):
+        if getattr(self, "_is_closing", False):
+            return
+        prev_desc = ""
+        try:
+            if getattr(self, "audio_output", None) is not None:
+                prev_dev = self.audio_output.device()
+                if prev_dev is not None and not prev_dev.isNull():
+                    prev_desc = str(prev_dev.description() or "")
+        except Exception:
+            prev_desc = ""
+        self.apply_audio_output_device()
+        try:
+            new_desc = ""
+            if getattr(self, "audio_output", None) is not None:
+                cur_dev = self.audio_output.device()
+                if cur_dev is not None and not cur_dev.isNull():
+                    new_desc = str(cur_dev.description() or "")
+            if new_desc and new_desc != prev_desc and hasattr(self, "log_activity"):
+                self.log_activity(f"[AUDIO] Audio output switched to: {new_desc}", mark_dirty=False)
+        except Exception:
+            pass
+
     def apply_audio_output_device(self, device_name=None, volume=None):
-        """Apply selected audio output device and volume to the active player."""
+        """Apply selected audio output device and volume to Standard View and Story Builder players."""
         if not hasattr(self, "audio_output") or not self.audio_output:
             return
         if device_name is None:
@@ -738,15 +791,27 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
 
         try:
             from PySide6.QtMultimedia import QMediaDevices
+
+            target_dev = None
             if not device_name or device_name in ("System Default", "default"):
-                default_dev = QMediaDevices.defaultAudioOutput()
-                self.audio_output.setDevice(default_dev)
+                target_dev = QMediaDevices.defaultAudioOutput()
             else:
                 for dev in QMediaDevices.audioOutputs():
                     if dev.description() == device_name:
-                        self.audio_output.setDevice(dev)
+                        target_dev = dev
                         break
-            self.audio_output.setVolume(max(0.0, min(1.0, float(volume))))
+                if target_dev is None or target_dev.isNull():
+                    # Selected device was unplugged; fall back cleanly to current System Default
+                    target_dev = QMediaDevices.defaultAudioOutput()
+
+            if target_dev is not None and not target_dev.isNull():
+                self.audio_output.setDevice(target_dev)
+            clamped_vol = max(0.0, min(1.0, float(volume)))
+            self.audio_output.setVolume(clamped_vol)
+
+            ws = getattr(self, "story_builder_workspace", None)
+            if ws is not None and hasattr(ws, "apply_audio_output_device"):
+                ws.apply_audio_output_device(target_dev, device_name=device_name, volume=clamped_vol)
         except Exception as e:
             logger.warning(f"Could not set audio output device '{device_name}': {e}")
 

@@ -667,6 +667,8 @@ class StoryBuilderStreamPlayer(QObject):
         self._buffer: Optional[StreamingTimelineBuffer] = None
         self._room_tone_pcm: Optional[bytes] = None
         self._per_file_gain_db: Dict[str, float] = {}
+        self._preferred_device_name: str = ""
+        self._volume: float = 1.0
         self._available: bool = self._probe_audio_sink_support()
 
         self._tick_timer = QTimer(self)
@@ -690,6 +692,31 @@ class StoryBuilderStreamPlayer(QObject):
             return bool(dev.isFormatSupported(fmt))
         except Exception:
             return False
+
+    def _resolve_output_device(self):
+        from PySide6.QtMultimedia import QMediaDevices
+
+        pref = str(getattr(self, "_preferred_device_name", "") or "").strip()
+        if pref and pref not in ("System Default", "default"):
+            for d in QMediaDevices.audioOutputs():
+                if d.description() == pref:
+                    return d
+        return QMediaDevices.defaultAudioOutput()
+
+    def set_output_device(self, device_name: str = "", *, volume: Optional[float] = None) -> None:
+        """Update preferred output device/volume and hot-swap active streaming playback if playing."""
+        self._preferred_device_name = str(device_name or "")
+        if volume is not None:
+            self._volume = max(0.0, min(1.0, float(volume)))
+            if self._sink is not None:
+                try:
+                    self._sink.setVolume(self._volume)
+                except Exception:
+                    pass
+        if self._playing:
+            cur_sec = self.position() / 1000.0
+            stop_at = self._stop_at_sec
+            self.play(start_sec=cur_sec, stop_at_sec=stop_at)
 
     def is_available(self) -> bool:
         return bool(self._available)
@@ -815,9 +842,9 @@ class StoryBuilderStreamPlayer(QObject):
         self._position_ms = int(round(s_sec * 1000.0))
 
         try:
-            from PySide6.QtMultimedia import QAudioFormat, QAudioSink, QMediaDevices
+            from PySide6.QtMultimedia import QAudioFormat, QAudioSink
 
-            dev = QMediaDevices.defaultAudioOutput()
+            dev = self._resolve_output_device()
             if dev is None or dev.isNull():
                 raise RuntimeError("No default audio output device")
             fmt = QAudioFormat()
@@ -842,6 +869,10 @@ class StoryBuilderStreamPlayer(QObject):
             buf.start_prefetch()
 
             sink = QAudioSink(dev, fmt, self)
+            try:
+                sink.setVolume(float(getattr(self, "_volume", 1.0)))
+            except Exception:
+                pass
             self._sink = sink
             sink.setBufferSize(DEFAULT_PREVIEW_SAMPLE_RATE * DEFAULT_PREVIEW_CHANNELS * 2 // 10)
             sink.start(buf)

@@ -40,11 +40,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.13.9-beta — Story Builder & REAPER Word-Midpoint Slicing and Split-Item Remap Fix (`assembly/source_bin.py`, `assembly/reaper_sync.py`, `assembly/standard_flatten.py`) [x] [COMPLETED in v3.13.9-beta]
-   [x] 1.1 Replaced loose edge-overlap word slicing with word-midpoint containment and added split/extended REAPER item source-overlap guards (Completed in v3.13.9-beta).
+1. Immediate Predecessor Release: v3.13.10-beta — Story Builder Export Progress Bar & "Audio Mixdown" Labels (`assembly/export_dialog.py`, `ui_i18n.py`) [x] [COMPLETED in v3.13.10-beta]
+   [x] 1.1 Added an animated indeterminate `QProgressBar` and live elapsed-time ticker to `StoryBuilderExportDialog`, renamed `"Rough-Cut Audio (WAV/MP3)"` to **`Audio Mixdown (WAV/MP3)`** with tailored format notes and EN/ES translations (Completed in v3.13.10-beta).
 
-2. Active Release: v3.13.10-beta — Story Builder Export Progress Bar & "Audio Mixdown" Labels (`assembly/export_dialog.py`, `ui_i18n.py`) [x] [COMPLETED in v3.13.10-beta]
-   [x] 2.1 Added an animated indeterminate `QProgressBar` and live elapsed-time ticker to `StoryBuilderExportDialog`, renamed `"Rough-Cut Audio (WAV/MP3)"` to **`Audio Mixdown (WAV/MP3)`** with tailored format notes and EN/ES translations.
+2. Active Release: v3.13.11-beta — Automatic Audio Output Device Hot-Swap (`playback_preferences.py`, `RadioTVSegmenter.py`, `assembly/canvas_widget.py`, `assembly/streaming_player.py`) [x] [COMPLETED in v3.13.11-beta]
+   [x] 2.1 Connected persistent `QMediaDevices.audioOutputsChanged` monitoring with a 200ms debounce timer on `MainWindow` (`setup_audio_device_monitor()`), propagating live default-device hot-swaps and unplugged-device fallback to Standard View (`audio_output`), Story Builder's preview `QAudioOutput`, and Story Builder's streaming `QAudioSink` (`set_output_device()`).
 
 3. In-Progress Milestone: Streamlined REAPER Round-Trip UX & Single-Folder Workflow (`scripts/reaper/rtvs_reaper_return_audio.lua`, `reaper_bundle_paths.py`, `reaper_return_mapper.py`, `reaper_return_dialog.py`, `window_ipc.py`, `project_lifecycle.py`, `assembly/canvas_widget.py`, `assembly/standard_flatten.py`, `audio_replacement.py`, `ui_menus.py`, `ui_i18n.py`) [-] [IN-PROGRESS]
    - *Environment Split*: Core IPC routing, single-folder auto-naming, toolbar/menu reorganization, EN/ES localization, and unit tests safe in **AI Studio**; live multi-window focus/foreground raise and real REAPER `Alt+Shift+R` round-trip verification in **Antigravity**.
@@ -104,15 +104,15 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: STORY BUILDER & REAPER WORD-MIDPOINT SLICING AND SPLIT-ITEM REMAP FIX:
-- Purpose: Eliminate boundary ghost echo words caused by loose edge-overlap word slicing across REAPER/Story Builder round-trips, and prevent split/extended REAPER items inheriting an adjacent `rtvs_clip_id` from duplicating the previous clip's text.
-- Target Release: v3.13.9-beta (Completed)
-- Technical References: `assembly/source_bin.py`, `assembly/reaper_sync.py`, `assembly/standard_flatten.py`.
-
-2. ACTIVE RELEASE: STORY BUILDER EXPORT PROGRESS BAR & "AUDIO MIXDOWN" LABELS:
+1. IMMEDIATE PREDECESSOR RELEASE: STORY BUILDER EXPORT PROGRESS BAR & "AUDIO MIXDOWN" LABELS:
 - Purpose: Show clear animated progress and live elapsed time while Story Builder renders long audio exports, and adopt neutral `Audio Mixdown (WAV)` / `Audio Mixdown (MP3)` labels with EN/ES translations.
 - Target Release: v3.13.10-beta (Completed)
 - Technical References: `assembly/export_dialog.py`, `ui_i18n.py`.
+
+2. ACTIVE RELEASE: AUTOMATIC AUDIO OUTPUT DEVICE HOT-SWAP:
+- Purpose: Eliminate needing to restart RTVS when plugging/unplugging headphones or changing the Windows default audio device by monitoring `QMediaDevices.audioOutputsChanged` (debounced) and re-binding both Standard View and Story Builder audio outputs seamlessly.
+- Target Release: v3.13.11-beta (Completed)
+- Technical References: `playback_preferences.py`, `RadioTVSegmenter.py`, `assembly/canvas_widget.py`, `assembly/streaming_player.py`.
 
 3. IN-PROGRESS MILESTONE: STREAMLINED REAPER ROUND-TRIP UX & SINGLE-FOLDER WORKFLOW:
 - Purpose: Collapse the multi-hop Standard View → Story Builder → REAPER → Story Builder → Standard View round-trip into an intuitive 3-step linear workflow (*Transcribe & Rough Cut → 1-Click Finish in REAPER / `Alt+Shift+R` → Publish*) by routing `Alt+Shift+R` returns directly to Standard View from any open RTVS window (with IPC window raise — 3.1 Done in `v3.13.7-beta`), keeping intermediate `.rtvs-story`, `.rpp`, and `_Final.rtvs` artifacts neatly inside one project folder with zero Save-As friction and one-click **Finish in REAPER** (3.2 Done in `v3.13.8-beta`), unifying on `Alt+Shift+R` as the primary REAPER finish command with Push/Pull tucked into **Advanced REAPER Sync** (3.3 Done in `v3.13.8-beta`), allowing direct raw-media entry into Story Builder (3.4), adding safe intermediate WAV cleanup / optional lossless FLAC rendering (3.5), and importing REAPER Regions (as Stories) and Point Markers (as timestamped Editorial Comments in the Comments Sidebar — 3.6 Done in `v3.13.7-beta`). Additional exploratory ideas saved for future review in `docs/reaper_workflow_design_notes.md`.

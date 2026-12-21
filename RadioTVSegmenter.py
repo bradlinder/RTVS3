@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.13.10-beta
+"""Radio & TV Segmenter — v3.13.11-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -348,6 +348,8 @@ class MainWindow(
         self.player.setAudioOutput(self.audio_output)
         if hasattr(self, "apply_audio_output_device"):
             self.apply_audio_output_device()
+        if hasattr(self, "setup_audio_device_monitor"):
+            self.setup_audio_device_monitor()
         self.player.positionChanged.connect(self.audio_position_changed)
         self.player.durationChanged.connect(self.audio_duration_changed)
 

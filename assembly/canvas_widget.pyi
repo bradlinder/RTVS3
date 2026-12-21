@@ -93,6 +93,9 @@ class StoryBuilderWorkspace(QWidget):
     def cleanup(self) -> None:
         ...
 
+    def apply_audio_output_device(self, audio_device: Any=..., *, device_name: str=..., volume: Optional[float]=...) -> None:
+        ...
+
     def _on_toggle_source_bin(self, visible: bool) -> None:
         ...
 

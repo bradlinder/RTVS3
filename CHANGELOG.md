@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.13.11-beta
+- **Fixed — Automatic Audio Output Hot-Swap When Headphones or System Default Changes**:
+  - RTVS now monitors system audio output changes while open (with a brief debounce to absorb rapid USB/Bluetooth connect events) and automatically switches playback in both Standard View and Story Builder whenever your Windows/OS default output changes—no restart required.
+  - If a specific named audio output device is unplugged, RTVS now falls back cleanly to your current System Default and automatically re-binds when that device is reconnected.
+
 ## v3.13.10-beta
 - **Improved — Story Builder Export Progress Indicator & "Audio Mixdown" Labels**:
   - Added an animated progress bar and live elapsed-time indicator inside the Story Builder Export dialog so long audio renders clearly show progress while encoding.
