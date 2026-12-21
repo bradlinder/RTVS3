@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.13.6-beta
+"""Radio & TV Segmenter — v3.13.7-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -313,11 +313,24 @@ class MainWindow(
 
                 self._window_close_listener = WindowCloseListener(
                     self._on_external_close_requested,
+                    on_raise_requested=self._on_external_raise_requested,
+                    project_type=getattr(self, "project_type", "standard"),
+                    project_file=str(getattr(self, "project_file", "") or ""),
                     parent=self,
                 )
                 self._window_close_listener.start()
             except Exception:
                 self._window_close_listener = None
+
+        self._reaper_ipc_poll_timer = None
+        if not os.environ.get("RTVS_TEST_MODE"):
+            try:
+                self._reaper_ipc_poll_timer = QTimer(self)
+                self._reaper_ipc_poll_timer.setInterval(1800)
+                self._reaper_ipc_poll_timer.timeout.connect(self._poll_reaper_handoff_ipc)
+                self._reaper_ipc_poll_timer.start()
+            except Exception:
+                self._reaper_ipc_poll_timer = None
 
         QApplication.instance().installEventFilter(self)
 
@@ -635,6 +648,19 @@ class MainWindow(
         except Exception:
             pass
         self.close()
+
+    def _on_external_raise_requested(self):
+        """Bring this RTVS3 window to the foreground when requested by IPC/REAPER handoff."""
+        if getattr(self, "_is_closing", False):
+            return
+        try:
+            from window_ipc import bring_window_to_front
+
+            bring_window_to_front(self)
+            if hasattr(self, "schedule_reaper_processed_audio_check"):
+                self.schedule_reaper_processed_audio_check(from_ipc_poll=True)
+        except Exception:
+            pass
 
     def close_all_windows(self):
         """Gracefully close all open RTVS3 windows (each runs its own unsaved-changes check)."""

@@ -45,6 +45,9 @@ class MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin
     def _on_external_close_requested(self):
         ...
 
+    def _on_external_raise_requested(self):
+        ...
+
     def close_all_windows(self):
         ...
 

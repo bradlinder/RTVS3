@@ -1,14 +1,15 @@
 -- @description RTVS3: Render & Return Processed Audio to RTVS
--- @version 1.1.0
+-- @version 1.2.0
 -- @author Radio & TV Story Segmenter
 -- @about
 --   Renders the active REAPER project using its pre-configured RTVS3 render
 --   target (snapping and restoring render settings cleanly if needed) and writes
---   an IPC handoff payload (reaper_processed_audio.json) so Radio & TV Story
---   Segmenter automatically detects and applies the processed audio—both for
---   Standard View (1:1 audio swap) and Story Builder sequences (remapping every
---   [RTVS_CLIP_ID:...] item's words, timestamps, and speaker labels onto the
---   rendered WAV with zero re-transcription).
+--   an atomic IPC handoff payload (reaper_processed_audio.json) containing the
+--   rendered audio path, [RTVS_CLIP_ID:...] item remap table, REAPER Regions
+--   (imported as Standard View Segments), and named REAPER Point Markers
+--   (imported as timestamped Editorial Comments). Radio & TV Story Segmenter
+--   automatically detects the completed render, raises to the foreground, and
+--   offers direct Standard View handoff with zero re-transcription.
 --   Requires zero third-party REAPER extensions (no ReaImGui or ReaPack needed).
 
 local ReturnAudio = {}
@@ -225,6 +226,96 @@ local function collect_rtvs_story_builder_items()
     return items_json
 end
 
+local function color_to_hex(native_color)
+    local c = tonumber(native_color) or 0
+    if c == 0 or not reaper or not reaper.ColorFromNative then
+        return ""
+    end
+    local r, g, b = reaper.ColorFromNative(c)
+    if r == nil or g == nil or b == nil then
+        return ""
+    end
+    r = math.max(0, math.min(255, math.floor(r)))
+    g = math.max(0, math.min(255, math.floor(g)))
+    b = math.max(0, math.min(255, math.floor(b)))
+    return string.format("#%02x%02x%02x", r, g, b)
+end
+
+local function collect_reaper_regions_and_markers()
+    local regions_json = {}
+    local markers_json = {}
+    if not reaper or not reaper.CountProjectMarkers or not reaper.EnumProjectMarkers3 then
+        return regions_json, markers_json
+    end
+    local retval_total, num_markers, num_regions = reaper.CountProjectMarkers(0)
+    local total = tonumber(retval_total) or ((tonumber(num_markers) or 0) + (tonumber(num_regions) or 0))
+    for i = 0, total - 1 do
+        local rv, isrgn, pos, rgnend, name, markrgnindexnumber, color = reaper.EnumProjectMarkers3(0, i)
+        if rv and rv > 0 then
+            local hex_col = color_to_hex(color)
+            local idx_num = math.floor(tonumber(markrgnindexnumber) or (i + 1))
+            if isrgn then
+                local s_pos = tonumber(pos) or 0.0
+                local e_pos = tonumber(rgnend) or 0.0
+                if e_pos > s_pos then
+                    regions_json[#regions_json + 1] = string.format(
+                        '    {\n' ..
+                        '      "index": %d,\n' ..
+                        '      "name": "%s",\n' ..
+                        '      "start": %s,\n' ..
+                        '      "end": %s,\n' ..
+                        '      "color": "%s"\n' ..
+                        '    }',
+                        idx_num,
+                        json_escape(name or ""),
+                        json_num(s_pos),
+                        json_num(e_pos),
+                        json_escape(hex_col)
+                    )
+                end
+            else
+                markers_json[#markers_json + 1] = string.format(
+                    '    {\n' ..
+                    '      "index": %d,\n' ..
+                    '      "name": "%s",\n' ..
+                    '      "pos": %s,\n' ..
+                    '      "color": "%s"\n' ..
+                    '    }',
+                    idx_num,
+                    json_escape(name or ""),
+                    json_num(pos or 0.0),
+                    json_escape(hex_col)
+                )
+            end
+        end
+    end
+    return regions_json, markers_json
+end
+
+local function write_file_atomic(target_path, content)
+    local tmp_path = target_path .. ".tmp"
+    local f, err_open = io.open(tmp_path, "wb")
+    if f then
+        f:write(content)
+        f:flush()
+        f:close()
+        os.remove(target_path)
+        local ok_ren = os.rename(tmp_path, target_path)
+        if ok_ren then
+            return true, nil
+        end
+        os.remove(tmp_path)
+    end
+    local f2, err2 = io.open(target_path, "wb")
+    if not f2 then
+        return false, err2 or err_open
+    end
+    f2:write(content)
+    f2:flush()
+    f2:close()
+    return true, nil
+end
+
 local function strip_reaper_suffix(stem)
     local s = tostring(stem or "")
     local stripped = s:gsub("_[Rr][Ee][Aa][Pp][Ee][Rr]$", "")
@@ -240,6 +331,7 @@ function ReturnAudio.run(silent)
     local _, rpp_path = reaper.EnumProjects(-1, "")
     local source_audio = find_first_audio_source()
     local rtvs_items_json = collect_rtvs_story_builder_items()
+    local regions_json, markers_json = collect_reaper_regions_and_markers()
     local project_mode = (#rtvs_items_json > 0) and "story_builder" or "standard"
     local proj_len = (reaper.GetProjectLength and reaper.GetProjectLength(0)) or 0.0
 
@@ -291,34 +383,67 @@ function ReturnAudio.run(silent)
     end
 
     local ipc_path = get_ipc_handoff_path()
+    local epoch_now = os.time()
+    math.randomseed(epoch_now + math.floor((os.clock() or 0) * 100000))
+    local handoff_id = string.format("%d_%06d", epoch_now, math.random(0, 999999))
     local ts_utc = os.date("!%Y-%m-%dT%H:%M:%SZ")
     local items_block = "[]"
     if #rtvs_items_json > 0 then
         items_block = "[\n" .. table.concat(rtvs_items_json, ",\n") .. "\n  ]"
     end
+    local regions_block = "[]"
+    if #regions_json > 0 then
+        regions_block = "[\n" .. table.concat(regions_json, ",\n") .. "\n  ]"
+    end
+    local markers_block = "[]"
+    if #markers_json > 0 then
+        markers_block = "[\n" .. table.concat(markers_json, ",\n") .. "\n  ]"
+    end
     local payload = string.format(
-        '{\n  "rendered_audio": "%s",\n  "source_audio": "%s",\n  "rpp_path": "%s",\n  "project_mode": "%s",\n  "project_length": %s,\n  "items": %s,\n  "timestamp_utc": "%s",\n  "epoch": %d\n}\n',
+        '{\n' ..
+        '  "schema_version": 2,\n' ..
+        '  "handoff_id": "%s",\n' ..
+        '  "rendered_audio": "%s",\n' ..
+        '  "source_audio": "%s",\n' ..
+        '  "rpp_path": "%s",\n' ..
+        '  "project_mode": "%s",\n' ..
+        '  "project_length": %s,\n' ..
+        '  "items": %s,\n' ..
+        '  "regions": %s,\n' ..
+        '  "markers": %s,\n' ..
+        '  "timestamp_utc": "%s",\n' ..
+        '  "epoch": %d\n' ..
+        '}\n',
+        json_escape(handoff_id),
         json_escape(rendered),
         json_escape(source_audio),
         json_escape(rpp_path or ""),
         json_escape(project_mode),
         json_num(proj_len),
         items_block,
+        regions_block,
+        markers_block,
         json_escape(ts_utc),
-        os.time()
+        epoch_now
     )
-    local f, err_open = io.open(ipc_path, "wb")
-    if not f then
+    local ok_write, err_open = write_file_atomic(ipc_path, payload)
+    if not ok_write then
         local err_msg = "Rendered audio at:\n" .. rendered .. "\n\nCould not write RTVS3 IPC handoff (" .. tostring(err_open or "write error") .. ")."
         if not silent then
             reaper.ShowMessageBox(err_msg, "RTVS3 — Return Audio Warning", 0)
         end
         return false, err_msg
     end
-    f:write(payload)
-    f:close()
 
-    local ok_msg = "Rendered and queued for RTVS3:\n" .. rendered .. "\n\nSwitch back to RTVS3 to apply the processed audio."
+    local extras = {}
+    if #regions_json > 0 then
+        extras[#extras + 1] = string.format("%d region(s)", #regions_json)
+    end
+    if #markers_json > 0 then
+        extras[#extras + 1] = string.format("%d marker(s)", #markers_json)
+    end
+    local extra_summary = (#extras > 0) and (" (" .. table.concat(extras, ", ") .. ")") or ""
+    local ok_msg = "Rendered and queued for RTVS3" .. extra_summary .. ":\n" .. rendered .. "\n\nRTVS3 will detect this render automatically (or switch back to RTVS3 to confirm)."
     if not silent then
         reaper.ShowMessageBox(ok_msg, "RTVS3 — Return Audio Ready", 0)
     end

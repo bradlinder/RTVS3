@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.13.7-beta
+- **Added — Direct `Alt+Shift+R` Handoff to Standard View & Auto-Raise (`reaper_return_dialog.py`, `reaper_return_mapper.py`, `window_ipc.py`, `project_lifecycle.py`, `RadioTVSegmenter.py`)**:
+  - Either open RTVS window (Standard View or Story Builder) can now catch a REAPER `Alt+Shift+R` processed render automatically via lightweight IPC mtime monitoring and cross-window handoff claim deduplication, bringing RTVS to the foreground automatically when REAPER finishes rendering.
+  - Replaced plain `QMessageBox` return prompts with a unified **"Returned from REAPER"** confirmation dialog (`ReaperReturnDialog`, localized in English and Spanish) defaulting to **Open Master in Standard View (Ready to Publish)** (with **Keep Editing in Story Builder** as a secondary option when returning to Story Builder).
+- **Added — Return REAPER Regions & Point Markers to RTVS (`scripts/reaper/rtvs_reaper_return_audio.lua` v1.2.0, `reaper_return_mapper.py`, `assembly/standard_flatten.py`, `project_lifecycle.py`)**:
+  - Upgraded `rtvs_reaper_return_audio.lua` to export REAPER project **Regions** and **Point Markers (`M`)** atomically in `reaper_processed_audio.json` (`schema_version: 2`).
+  - REAPER Regions now import cleanly as Standard View **Segments/Stories** (preserving existing Standard View segments untouched when REAPER regions already match, unless explicitly opted in), and named REAPER Point Markers anchor automatically to the nearest transcript word and segment as timestamped **Editorial Comments** in the Comments Sidebar (fully undoable with `Ctrl+Z` and deduplicated across re-imports).
+
 ## v3.13.6-beta
 - **Improved — Hardened Multi-Dialog Layout Audit Engine (`scripts/layout_audit.py`, `scripts/layout_audit_dialogs.py`, `ui_window_helpers.py`)**:
   - Removed silent `except Exception: pass` skips during dialog probing so any broken import or constructor failure is surfaced explicitly as a `dialog_probe_error`, and fixed the broken `PreferencesDialog` probe to invoke `PreferencesDialogMixin.open_preferences_dialog()`.

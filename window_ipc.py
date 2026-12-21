@@ -36,25 +36,60 @@ def get_window_registry_dir() -> Path:
 
 
 class WindowCloseListener(QObject):
-    """Per-window QLocalServer listening for graceful cross-window close requests."""
+    """Per-window QLocalServer listening for graceful cross-window close and raise requests."""
 
     def __init__(
         self,
         on_close_requested: Callable[[], None],
         *,
+        on_raise_requested: Optional[Callable[[], None]] = None,
+        project_type: str = "standard",
+        project_file: str = "",
         registry_dir: Optional[Path] = None,
         parent: Optional[Any] = None,
     ) -> None:
         super().__init__(parent)
         self._on_close_requested = on_close_requested
+        self._on_raise_requested = on_raise_requested
+        self._project_type = str(project_type or "standard")
+        self._project_file = str(project_file or "")
         self._registry_dir = Path(registry_dir) if registry_dir is not None else get_window_registry_dir()
         self.server_name = f"rtvs3_win_{os.getpid()}_{uuid.uuid4().hex[:8]}"
         self._marker_path = self._registry_dir / f"{self.server_name}.json"
+        self._started_at: float = 0.0
         self._server: Optional[Any] = None
         self._closed = False
 
+    def _write_marker(self) -> None:
+        payload = {
+            "server_name": self.server_name,
+            "pid": os.getpid(),
+            "started_at": self._started_at or time.time(),
+            "project_type": self._project_type,
+            "project_file": self._project_file,
+        }
+        try:
+            self._registry_dir.mkdir(parents=True, exist_ok=True)
+            self._marker_path.write_text(json.dumps(payload), encoding="utf-8")
+        except OSError:
+            pass
+
+    def update_metadata(
+        self,
+        *,
+        project_type: Optional[str] = None,
+        project_file: Optional[str] = None,
+    ) -> None:
+        """Update the window's registered workspace mode and open project file path."""
+        if project_type is not None:
+            self._project_type = str(project_type or "standard")
+        if project_file is not None:
+            self._project_file = str(project_file or "")
+        if self._server is not None and not self._closed:
+            self._write_marker()
+
     def start(self) -> bool:
-        """Start listening for peer close commands and write the discovery marker."""
+        """Start listening for peer close/raise commands and write the discovery marker."""
         if QLocalServer is None or self._closed:
             return False
         try:
@@ -65,15 +100,25 @@ class WindowCloseListener(QObject):
                 return False
             srv.newConnection.connect(self._handle_connection)
             self._server = srv
-            payload = {
-                "server_name": self.server_name,
-                "pid": os.getpid(),
-                "started_at": time.time(),
-            }
-            self._marker_path.write_text(json.dumps(payload), encoding="utf-8")
+            self._started_at = time.time()
+            self._write_marker()
             return True
         except Exception:
             return False
+
+    def _invoke_gui_callback(self, callback: Optional[Callable[[], None]]) -> None:
+        if not callable(callback):
+            return
+        app = QCoreApplication.instance() if QCoreApplication is not None else None
+        on_gui_thread = (
+            app is not None
+            and QThread is not None
+            and QThread.currentThread() == app.thread()
+        )
+        if QTimer is not None and on_gui_thread:
+            QTimer.singleShot(0, self, callback)
+        else:
+            callback()
 
     def _handle_connection(self) -> None:
         if self._server is None:
@@ -86,7 +131,7 @@ class WindowCloseListener(QObject):
                 if sock.bytesAvailable() == 0:
                     sock.waitForReadyRead(250)
                 raw = bytes(sock.readAll().data()).decode("utf-8", errors="ignore").strip().upper()
-                if raw.startswith("CLOSE"):
+                if raw.startswith("CLOSE") or raw.startswith("RAISE") or raw.startswith("ACTIVATE"):
                     sock.write(b"OK\n")
                     sock.flush()
                     sock.waitForBytesWritten(150)
@@ -98,17 +143,10 @@ class WindowCloseListener(QObject):
                     sock.deleteLater()
                 except Exception:
                     pass
-            if raw.startswith("CLOSE") and callable(self._on_close_requested):
-                app = QCoreApplication.instance() if QCoreApplication is not None else None
-                on_gui_thread = (
-                    app is not None
-                    and QThread is not None
-                    and QThread.currentThread() == app.thread()
-                )
-                if QTimer is not None and on_gui_thread:
-                    QTimer.singleShot(0, self, self._on_close_requested)
-                else:
-                    self._on_close_requested()
+            if raw.startswith("CLOSE"):
+                self._invoke_gui_callback(self._on_close_requested)
+            elif raw.startswith("RAISE") or raw.startswith("ACTIVATE"):
+                self._invoke_gui_callback(self._on_raise_requested)
 
     def cleanup(self) -> None:
         """Stop the local IPC server and remove its discovery marker."""
@@ -167,25 +205,24 @@ def _is_pid_running(pid: int) -> bool:
         return False
 
 
-def has_other_open_windows(
+def list_sibling_rtvs_windows(
     *,
     exclude_server_name: Optional[str] = None,
     registry_dir: Optional[Path] = None,
-) -> bool:
-    """Return True if at least one other live RTVS3 window is registered.
-
-    Lazily prunes stale marker files whose owning process is no longer running.
-    """
+) -> list[dict[str, Any]]:
+    """Return live sibling RTVS3 window metadata dicts, pruning stale markers."""
     reg_dir = Path(registry_dir) if registry_dir is not None else get_window_registry_dir()
     if not reg_dir.is_dir():
-        return False
+        return []
 
-    found_sibling = False
-    for marker in reg_dir.glob("rtvs3_win_*.json"):
+    siblings: list[dict[str, Any]] = []
+    for marker in sorted(reg_dir.glob("rtvs3_win_*.json")):
         try:
             data = json.loads(marker.read_text(encoding="utf-8"))
-            srv_name = str((data or {}).get("server_name") or marker.stem).strip()
-            pid = int((data or {}).get("pid") or 0)
+            if not isinstance(data, dict):
+                raise ValueError("Invalid marker payload")
+            srv_name = str(data.get("server_name") or marker.stem).strip()
+            pid = int(data.get("pid") or 0)
         except Exception:
             try:
                 marker.unlink(missing_ok=True)
@@ -203,9 +240,75 @@ def has_other_open_windows(
                 pass
             continue
 
-        found_sibling = True
+        siblings.append(
+            {
+                "server_name": srv_name,
+                "pid": pid,
+                "project_type": str(data.get("project_type") or "standard"),
+                "project_file": str(data.get("project_file") or ""),
+                "started_at": float(data.get("started_at") or 0.0),
+            }
+        )
 
-    return found_sibling
+    return siblings
+
+
+def has_other_open_windows(
+    *,
+    exclude_server_name: Optional[str] = None,
+    registry_dir: Optional[Path] = None,
+) -> bool:
+    """Return True if at least one other live RTVS3 window is registered."""
+    return bool(
+        list_sibling_rtvs_windows(
+            exclude_server_name=exclude_server_name,
+            registry_dir=registry_dir,
+        )
+    )
+
+
+def raise_sibling_rtvs_window(
+    server_name: str,
+    *,
+    timeout_ms: int = 250,
+) -> bool:
+    """Send a `RAISE` command to a specific sibling RTVS3 window."""
+    if QLocalSocket is None or not server_name:
+        return False
+    sock = QLocalSocket()
+    try:
+        sock.connectToServer(server_name)
+        if not sock.waitForConnected(timeout_ms):
+            return False
+        sock.write(b"RAISE\n")
+        sock.flush()
+        sock.waitForBytesWritten(timeout_ms)
+        sock.waitForReadyRead(timeout_ms)
+        return True
+    except Exception:
+        return False
+    finally:
+        try:
+            sock.disconnectFromServer()
+            sock.close()
+        except Exception:
+            pass
+
+
+def bring_window_to_front(window: Any) -> None:
+    """Safely unminimize, raise, and activate an RTVS3 MainWindow."""
+    if window is None or os.environ.get("RTVS_TEST_MODE"):
+        return
+    try:
+        if hasattr(window, "isMinimized") and window.isMinimized():
+            if hasattr(window, "showNormal"):
+                window.showNormal()
+        if hasattr(window, "raise_"):
+            window.raise_()
+        if hasattr(window, "activateWindow"):
+            window.activateWindow()
+    except Exception:
+        pass
 
 
 def broadcast_graceful_close(
@@ -288,7 +391,11 @@ def close_all_rtvs_windows(
 
 __all__ = [
     "WindowCloseListener",
+    "bring_window_to_front",
     "broadcast_graceful_close",
     "close_all_rtvs_windows",
     "get_window_registry_dir",
+    "has_other_open_windows",
+    "list_sibling_rtvs_windows",
+    "raise_sibling_rtvs_window",
 ]

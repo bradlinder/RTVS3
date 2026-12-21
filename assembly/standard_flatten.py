@@ -205,6 +205,8 @@ def build_standard_project_from_assembly(
         comment_txt = _extract_clip_comment_text(clip)
         if comment_txt:
             seg_rec["comment"] = comment_txt
+            seg_rec["comments"] = comment_txt
+            seg_rec["notes"] = comment_txt
         std_segments.append(seg_rec)
 
     total_duration = round(float(offsets[-1].get("timeline_end", 0.0) or 0.0), 3)
@@ -325,12 +327,50 @@ def flatten_assembly_to_standard_project(
     return proj_path, audio_path, stats
 
 
+def _apply_reaper_regions_and_markers_to_payload(
+    payload: Dict[str, Any],
+    stats: Dict[str, Any],
+    *,
+    reaper_regions: Optional[List[Dict[str, Any]]] = None,
+    reaper_markers: Optional[List[Dict[str, Any]]] = None,
+) -> None:
+    """Apply optional REAPER regions (as Standard View stories) and point markers (as comments)."""
+    duration = float(payload.get("duration") or 0.0) or None
+    regions_imported = 0
+    markers_imported = 0
+
+    if reaper_regions:
+        from reaper_return_mapper import build_stories_from_reaper_regions
+
+        imported_stories = build_stories_from_reaper_regions(reaper_regions, duration=duration)
+        if imported_stories:
+            payload["stories"] = imported_stories
+            regions_imported = len(imported_stories)
+            ps = payload.get("processing_status")
+            if isinstance(ps, dict):
+                ps["story_detection"] = True
+
+    if reaper_markers:
+        from reaper_return_mapper import anchor_reaper_markers_to_segments
+
+        tr = payload.get("transcript")
+        segs = tr.get("segments") if isinstance(tr, dict) else None
+        if isinstance(segs, list) and segs:
+            res = anchor_reaper_markers_to_segments(reaper_markers, segs, duration=duration)
+            markers_imported = int(res.get("markers_imported", 0) or 0)
+
+    stats["regions_imported"] = regions_imported
+    stats["markers_imported"] = markers_imported
+
+
 def build_standard_project_from_reaper_render(
     project: AssemblyProject,
     rendered_audio_path: str | Path,
     output_project_path: str | Path,
     *,
     reaper_items: Optional[List[Dict[str, Any]]] = None,
+    reaper_regions: Optional[List[Dict[str, Any]]] = None,
+    reaper_markers: Optional[List[Dict[str, Any]]] = None,
     base_dir: Optional[Path] = None,
     include_narration_silence: bool = True,
     audio_duration_override: Optional[float] = None,
@@ -341,7 +381,10 @@ def build_standard_project_from_reaper_render(
     every unmuted `[RTVS_CLIP_ID:...]` item's words, timestamps, formatting, comments,
     and speaker labels are remapped directly onto its exact REAPER timeline position
     (`D_POSITION` / `D_LENGTH` / `D_STARTOFFS` / `D_PLAYRATE`) with zero re-transcription.
-    Falls back to `build_standard_project_from_assembly()` when no item list is supplied.
+    Optional `reaper_regions` are imported as Standard View stories and named
+    `reaper_markers` are anchored to the nearest transcript word/segment as editorial
+    comments. Falls back to `build_standard_project_from_assembly()` when no item list
+    is supplied.
     """
     active_items = [
         it for it in (reaper_items or [])
@@ -363,6 +406,12 @@ def build_standard_project_from_reaper_render(
         meta = payload.setdefault("project_metadata", {})
         if isinstance(meta, dict):
             meta["reaper_processed_return"] = True
+        _apply_reaper_regions_and_markers_to_payload(
+            payload,
+            stats,
+            reaper_regions=reaper_regions,
+            reaper_markers=reaper_markers,
+        )
         return payload, stats
 
     audio_p = Path(rendered_audio_path).expanduser().resolve()
@@ -455,6 +504,8 @@ def build_standard_project_from_reaper_render(
         comment_txt = _extract_clip_comment_text(clip)
         if comment_txt:
             seg_rec["comment"] = comment_txt
+            seg_rec["comments"] = comment_txt
+            seg_rec["notes"] = comment_txt
         std_segments.append(seg_rec)
 
     if not std_segments:
@@ -463,6 +514,8 @@ def build_standard_project_from_reaper_render(
             rendered_audio_path,
             output_project_path,
             reaper_items=None,
+            reaper_regions=reaper_regions,
+            reaper_markers=reaper_markers,
             base_dir=base_dir,
             include_narration_silence=include_narration_silence,
             audio_duration_override=audio_duration_override,
@@ -524,6 +577,12 @@ def build_standard_project_from_reaper_render(
         "silence_gaps_kept": 0,
         "speakers_count": len(custom_speakers),
     }
+    _apply_reaper_regions_and_markers_to_payload(
+        payload,
+        stats,
+        reaper_regions=reaper_regions,
+        reaper_markers=reaper_markers,
+    )
     return payload, stats
 
 
@@ -533,6 +592,8 @@ def write_standard_project_from_reaper_render(
     output_project_path: str | Path,
     *,
     reaper_items: Optional[List[Dict[str, Any]]] = None,
+    reaper_regions: Optional[List[Dict[str, Any]]] = None,
+    reaper_markers: Optional[List[Dict[str, Any]]] = None,
     base_dir: Optional[Path] = None,
     include_narration_silence: bool = True,
     audio_duration_override: Optional[float] = None,
@@ -548,6 +609,8 @@ def write_standard_project_from_reaper_render(
         rendered_audio_path,
         proj_path,
         reaper_items=reaper_items,
+        reaper_regions=reaper_regions,
+        reaper_markers=reaper_markers,
         base_dir=base_dir,
         include_narration_silence=include_narration_silence,
         audio_duration_override=audio_duration_override,

@@ -65,6 +65,7 @@ DIALOG_PROBE_SPECS: Tuple[DialogProbeSpec, ...] = (
     DialogProbeSpec("CheckUpdateDialog", "updater_dialog", "CheckUpdateDialog"),
     DialogProbeSpec("VoiceProfileMatchDialog", "voice_profile_dialog", "VoiceProfileMatchDialog"),
     DialogProbeSpec("WordCountDialog", "word_count_dialog", "WordCountDialog"),
+    DialogProbeSpec("ReaperReturnDialog", "reaper_return_dialog", "ReaperReturnDialog"),
     DialogProbeSpec("PluginManagerDialog", "plugins.manager_dialog", "PluginManagerDialog"),
     # --- Story Builder Dialogs ---
     DialogProbeSpec("StoryBuilderExportDialog", "assembly.export_dialog", "StoryBuilderExportDialog"),
@@ -388,6 +389,18 @@ def _instantiate_dialog(spec: DialogProbeSpec, win: Any, lang: str) -> Any:
     if lbl == "SpeakerNamePickerDialog":
         from assembly.speaker_relabel import SpeakerNamePickerDialog
         return SpeakerNamePickerDialog("Speaker 1", ["Jane Reporter", "John Host"], parent=win)
+    if lbl == "ReaperReturnDialog":
+        from reaper_return_dialog import ReaperReturnDialog
+        return ReaperReturnDialog(
+            win,
+            mode="story_builder",
+            rendered_audio="episode_reaper_processed.wav",
+            duration_sec=185.0,
+            item_count=5,
+            region_count=3,
+            marker_count=2,
+            show_keep_story_builder=True,
+        )
     if lbl == "WordPressSettingsDialog":
         from plugins.wordpress.client import WordPressSettingsDialog
         return WordPressSettingsDialog(win)

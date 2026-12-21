@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 12:51:55",
-  "total_files": 264,
+  "generated_at": "2026-12-21 13:07:00",
+  "total_files": 266,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
-      "lines": 842,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.6-beta",
+      "lines": 868,
+      "summary": "Radio & TV Segmenter \u2014 v3.13.7-beta",
       "exports": null,
       "classes": [
         {
@@ -23,84 +23,91 @@
             "QMainWindow"
           ],
           "start_line": 175,
-          "end_line": 692,
+          "end_line": 718,
           "doc": "Main application window for Radio & TV Segmenter.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self)",
               "start_line": 193,
-              "end_line": 420,
+              "end_line": 433,
               "doc": ""
             },
             {
               "name": "_setup_shortcuts_and_actions",
               "sig": "_setup_shortcuts_and_actions(self)",
-              "start_line": 422,
-              "end_line": 488,
+              "start_line": 435,
+              "end_line": 501,
               "doc": "Register customizable QShortcut and QAction objects on MainWindow."
             },
             {
               "name": "handle_external_open_request",
               "sig": "handle_external_open_request(self, file_path)",
-              "start_line": 490,
-              "end_line": 515,
+              "start_line": 503,
+              "end_line": 528,
               "doc": "Called when another instance attempts to open a project file in single-instance mode."
             },
             {
               "name": "load_persistent_settings",
               "sig": "load_persistent_settings(self)",
-              "start_line": 517,
-              "end_line": 613,
+              "start_line": 530,
+              "end_line": 626,
               "doc": "Loads all persistent user preferences from QSettings into MainWindow attributes."
             },
             {
               "name": "toggle_transcript_auto_scroll",
               "sig": "toggle_transcript_auto_scroll(self, checked)",
-              "start_line": 615,
-              "end_line": 625,
+              "start_line": 628,
+              "end_line": 638,
               "doc": "Toggle transcript auto-scrolling during playback and persist setting."
             },
             {
               "name": "_on_external_close_requested",
               "sig": "_on_external_close_requested(self)",
-              "start_line": 627,
-              "end_line": 637,
+              "start_line": 640,
+              "end_line": 650,
               "doc": "Handle a graceful Close All Windows broadcast from a sibling RTVS3 window."
+            },
+            {
+              "name": "_on_external_raise_requested",
+              "sig": "_on_external_raise_requested(self)",
+              "start_line": 652,
+              "end_line": 663,
+              "doc": "Bring this RTVS3 window to the foreground when requested by IPC/REAPER handoff."
             },
             {
               "name": "close_all_windows",
               "sig": "close_all_windows(self)",
-              "start_line": 639,
-              "end_line": 646,
+              "start_line": 665,
+              "end_line": 672,
               "doc": "Gracefully close all open RTVS3 windows (each runs its own unsaved-changes check)."
             },
             {
               "name": "changeEvent",
               "sig": "changeEvent(self, event)",
-              "start_line": 648,
-              "end_line": 658,
+              "start_line": 674,
+              "end_line": 684,
               "doc": "Handle window state and activation changes safely."
             },
             {
               "name": "dragEnterEvent",
               "sig": "dragEnterEvent(self, event)",
-              "start_line": 660,
-              "end_line": 667,
+              "start_line": 686,
+              "end_line": 693,
               "doc": ""
             },
             {
               "name": "dragMoveEvent",
               "sig": "dragMoveEvent(self, event)",
-              "start_line": 669,
-              "end_line": 676,
+              "start_line": 695,
+              "end_line": 702,
               "doc": ""
             },
             {
               "name": "dropEvent",
               "sig": "dropEvent(self, event)",
-              "start_line": 678,
-              "end_line": 692,
+              "start_line": 704,
+              "end_line": 718,
               "doc": ""
             }
           ]
@@ -110,8 +117,8 @@
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 695,
-          "end_line": 838,
+          "start_line": 721,
+          "end_line": 864,
           "doc": ""
         }
       ]
@@ -4215,7 +4222,7 @@
     },
     "assembly/standard_flatten.py": {
       "path": "assembly/standard_flatten.py",
-      "lines": 578,
+      "lines": 641,
       "summary": "assembly/standard_flatten.py \u2014 Headless Story Builder \u2192 Standard Project Flattener.",
       "exports": [
         "build_standard_project_from_assembly",
@@ -4243,28 +4250,35 @@
           "name": "build_standard_project_from_assembly",
           "sig": "build_standard_project_from_assembly(project, rendered_audio_path, output_project_path, *, base_dir, include_narration_silence)",
           "start_line": 85,
-          "end_line": 262,
+          "end_line": 264,
           "doc": "Build a valid Standard `.rtvs` project dict aligned to `rendered_audio_path`."
         },
         {
           "name": "flatten_assembly_to_standard_project",
           "sig": "flatten_assembly_to_standard_project(project, output_project_path, *, audio_format, base_dir, ffmpeg_exe, normalize_loudness, target_lufs, embed_chapters, include_narration_silence, mp3_quality, timeout, cancel_check)",
-          "start_line": 265,
-          "end_line": 325,
+          "start_line": 267,
+          "end_line": 327,
           "doc": "Render stitched master audio and write a matching Standard `.rtvs` project atomically."
         },
         {
+          "name": "_apply_reaper_regions_and_markers_to_payload",
+          "sig": "_apply_reaper_regions_and_markers_to_payload(payload, stats, *, reaper_regions, reaper_markers)",
+          "start_line": 330,
+          "end_line": 363,
+          "doc": "Apply optional REAPER regions (as Standard View stories) and point markers (as comments)."
+        },
+        {
           "name": "build_standard_project_from_reaper_render",
-          "sig": "build_standard_project_from_reaper_render(project, rendered_audio_path, output_project_path, *, reaper_items, base_dir, include_narration_silence, audio_duration_override)",
-          "start_line": 328,
-          "end_line": 527,
+          "sig": "build_standard_project_from_reaper_render(project, rendered_audio_path, output_project_path, *, reaper_items, reaper_regions, reaper_markers, base_dir, include_narration_silence, audio_duration_override)",
+          "start_line": 366,
+          "end_line": 586,
           "doc": "Build a Standard `.rtvs` project aligned to a REAPER-rendered Story Builder WAV."
         },
         {
           "name": "write_standard_project_from_reaper_render",
-          "sig": "write_standard_project_from_reaper_render(project, rendered_audio_path, output_project_path, *, reaper_items, base_dir, include_narration_silence, audio_duration_override)",
-          "start_line": 530,
-          "end_line": 570,
+          "sig": "write_standard_project_from_reaper_render(project, rendered_audio_path, output_project_path, *, reaper_items, reaper_regions, reaper_markers, base_dir, include_narration_silence, audio_duration_override)",
+          "start_line": 589,
+          "end_line": 633,
           "doc": "Atomically write a Standard `.rtvs` project aligned to a REAPER-rendered WAV."
         }
       ]
@@ -7622,7 +7636,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 3499,
+      "lines": 3666,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -7674,7 +7688,7 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 3498,
+          "end_line": 3664,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
@@ -7702,7 +7716,7 @@
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
               "start_line": 489,
-              "end_line": 3498,
+              "end_line": 3664,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -18213,7 +18227,7 @@
     },
     "project_export.py": {
       "path": "project_export.py",
-      "lines": 517,
+      "lines": 524,
       "summary": "Radio & TV Story Segmenter \u2014 Unified Project & Media Export Facade.",
       "exports": null,
       "classes": [
@@ -18227,7 +18241,7 @@
             "ProjectLifecycleMixin"
           ],
           "start_line": 87,
-          "end_line": 517,
+          "end_line": 524,
           "doc": "Unified application export mixin composed of focused export sub-mixins.",
           "methods": [
             {
@@ -18255,7 +18269,7 @@
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
               "start_line": 265,
-              "end_line": 517,
+              "end_line": 524,
               "doc": "MainWindow close event handling shutdown, worker cancellation, and QSettings sync."
             }
           ]
@@ -18265,7 +18279,7 @@
     },
     "project_lifecycle.py": {
       "path": "project_lifecycle.py",
-      "lines": 2527,
+      "lines": 2930,
       "summary": "Radio & TV Story Segmenter \u2014 Project Lifecycle & Persistence Management.",
       "exports": [
         "ProjectLifecycleMixin",
@@ -18276,7 +18290,7 @@
           "name": "ProjectLifecycleMixin",
           "bases": [],
           "start_line": 65,
-          "end_line": 2524,
+          "end_line": 2927,
           "doc": "Provides project lifecycle and persistence methods for MainWindow.",
           "methods": [
             {
@@ -18518,38 +18532,66 @@
               "doc": "Restore the original pre-replacement media file while keeping transcript & stories."
             },
             {
-              "name": "schedule_reaper_processed_audio_check",
-              "sig": "schedule_reaper_processed_audio_check(self)",
+              "name": "_sync_window_ipc_metadata",
+              "sig": "_sync_window_ipc_metadata(self)",
               "start_line": 2204,
-              "end_line": 2221,
-              "doc": "Schedule a non-blocking check for newly rendered REAPER audio on window activation."
+              "end_line": 2214,
+              "doc": "Keep this window's IPC discovery marker synchronized with active project mode/file."
+            },
+            {
+              "name": "_poll_reaper_handoff_ipc",
+              "sig": "_poll_reaper_handoff_ipc(self)",
+              "start_line": 2216,
+              "end_line": 2244,
+              "doc": "Lightweight mtime poll on reaper_processed_audio.json to catch Alt+Shift+R automatically."
+            },
+            {
+              "name": "schedule_reaper_processed_audio_check",
+              "sig": "schedule_reaper_processed_audio_check(self, *, from_ipc_poll)",
+              "start_line": 2246,
+              "end_line": 2262,
+              "doc": "Schedule a non-blocking check for newly rendered REAPER audio on focus or IPC update."
+            },
+            {
+              "name": "_apply_reaper_regions_and_markers",
+              "sig": "_apply_reaper_regions_and_markers(self, raw_regions, raw_markers, *, import_regions, import_markers)",
+              "start_line": 2264,
+              "end_line": 2333,
+              "doc": "Apply imported REAPER regions (as Stories) and point markers (as Editorial Comments) with undo."
             },
             {
               "name": "_check_for_reaper_processed_audio",
               "sig": "_check_for_reaper_processed_audio(self)",
-              "start_line": 2223,
-              "end_line": 2282,
+              "start_line": 2335,
+              "end_line": 2448,
               "doc": "Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread."
             },
             {
               "name": "_on_reaper_processed_scan_done",
-              "sig": "_on_reaper_processed_scan_done(self, expected_audio, found_payload)",
-              "start_line": 2284,
-              "end_line": 2340,
+              "sig": "_on_reaper_processed_scan_done(self, expected_audio, found_payload, *, cross_sb_payload, from_ipc_poll)",
+              "start_line": 2450,
+              "end_line": 2591,
               "doc": ""
             },
             {
+              "name": "_handle_cross_window_story_builder_return",
+              "sig": "_handle_cross_window_story_builder_return(self, cand_path, mtime_ns, raw_ipc, story_proj_path, probed_dur, *, from_ipc_poll)",
+              "start_line": 2593,
+              "end_line": 2696,
+              "doc": "Catch a Story Builder Alt+Shift+R render directly in Standard View (Milestone 3.1)."
+            },
+            {
               "name": "_check_for_story_builder_reaper_updates",
-              "sig": "_check_for_story_builder_reaper_updates(self)",
-              "start_line": 2342,
-              "end_line": 2416,
+              "sig": "_check_for_story_builder_reaper_updates(self, *, from_ipc_poll)",
+              "start_line": 2698,
+              "end_line": 2776,
               "doc": "Off-thread check for Story Builder REAPER Render & Return or updated source `.rtvs` audio."
             },
             {
               "name": "_on_story_builder_reaper_scan_done",
-              "sig": "_on_story_builder_reaper_scan_done(self, sb_render_payload, src_updates)",
-              "start_line": 2418,
-              "end_line": 2524,
+              "sig": "_on_story_builder_reaper_scan_done(self, sb_render_payload, src_updates, *, from_ipc_poll)",
+              "start_line": 2778,
+              "end_line": 2927,
               "doc": ""
             }
           ]
@@ -21179,6 +21221,242 @@
         }
       ]
     },
+    "reaper_return_dialog.py": {
+      "path": "reaper_return_dialog.py",
+      "lines": 239,
+      "summary": "reaper_return_dialog.py \u2014 Unified \"Returned from REAPER\" Confirmation Dialog.",
+      "exports": [
+        "ReaperReturnDialog"
+      ],
+      "classes": [
+        {
+          "name": "ReaperReturnDialog",
+          "bases": [
+            "QDialog"
+          ],
+          "start_line": 33,
+          "end_line": 236,
+          "doc": "Unified confirmation dialog for processed audio returned from REAPER.",
+          "methods": [
+            {
+              "name": "__init__",
+              "sig": "__init__(self, parent, *, mode, rendered_audio, duration_sec, item_count, region_count, marker_count, regions_match_existing, extra_note, show_keep_story_builder, language)",
+              "start_line": 41,
+              "end_line": 202,
+              "doc": ""
+            },
+            {
+              "name": "apply_language",
+              "sig": "apply_language(self, lang)",
+              "start_line": 204,
+              "end_line": 212,
+              "doc": ""
+            },
+            {
+              "name": "import_regions",
+              "sig": "import_regions(self)",
+              "start_line": 215,
+              "end_line": 216,
+              "doc": ""
+            },
+            {
+              "name": "import_markers",
+              "sig": "import_markers(self)",
+              "start_line": 219,
+              "end_line": 220,
+              "doc": ""
+            },
+            {
+              "name": "_on_primary",
+              "sig": "_on_primary(self)",
+              "start_line": 222,
+              "end_line": 228,
+              "doc": ""
+            },
+            {
+              "name": "_on_keep_story_builder",
+              "sig": "_on_keep_story_builder(self)",
+              "start_line": 230,
+              "end_line": 232,
+              "doc": ""
+            },
+            {
+              "name": "_on_cancel",
+              "sig": "_on_cancel(self)",
+              "start_line": 234,
+              "end_line": 236,
+              "doc": ""
+            }
+          ]
+        }
+      ],
+      "functions": []
+    },
+    "reaper_return_mapper.py": {
+      "path": "reaper_return_mapper.py",
+      "lines": 592,
+      "summary": "reaper_return_mapper.py \u2014 Headless REAPER Return Region/Marker Mapping & Cross-Window Handoff.",
+      "exports": [
+        "ReaperRegion",
+        "ReaperPointMarker",
+        "parse_reaper_regions",
+        "parse_reaper_point_markers",
+        "build_stories_from_reaper_regions",
+        "regions_match_existing_stories",
+        "anchor_reaper_markers_to_segments",
+        "resolve_companion_story_project_for_payload",
+        "find_cross_window_story_builder_handoff",
+        "build_handoff_claim_key",
+        "try_claim_reaper_handoff",
+        "read_reaper_ipc_payload_if_matches"
+      ],
+      "classes": [
+        {
+          "name": "ReaperRegion",
+          "bases": [],
+          "start_line": 28,
+          "end_line": 35,
+          "doc": "Normalized REAPER timeline region ready for Standard View segment import.",
+          "methods": []
+        },
+        {
+          "name": "ReaperPointMarker",
+          "bases": [],
+          "start_line": 39,
+          "end_line": 45,
+          "doc": "Normalized REAPER point marker (`M`) ready for editorial comment anchoring.",
+          "methods": []
+        }
+      ],
+      "functions": [
+        {
+          "name": "_safe_float",
+          "sig": "_safe_float(value, default)",
+          "start_line": 48,
+          "end_line": 55,
+          "doc": ""
+        },
+        {
+          "name": "_safe_int",
+          "sig": "_safe_int(value, default)",
+          "start_line": 58,
+          "end_line": 62,
+          "doc": ""
+        },
+        {
+          "name": "_clamp_time",
+          "sig": "_clamp_time(sec, duration)",
+          "start_line": 65,
+          "end_line": 69,
+          "doc": ""
+        },
+        {
+          "name": "_format_marker_timestamp",
+          "sig": "_format_marker_timestamp(sec)",
+          "start_line": 72,
+          "end_line": 80,
+          "doc": "Format a timestamp cleanly as MM:SS or H:MM:SS for editorial comment prefixes."
+        },
+        {
+          "name": "parse_reaper_regions",
+          "sig": "parse_reaper_regions(raw_regions, *, duration)",
+          "start_line": 83,
+          "end_line": 104,
+          "doc": "Parse, clamp, filter, and chronologically sort REAPER regions from IPC JSON."
+        },
+        {
+          "name": "parse_reaper_point_markers",
+          "sig": "parse_reaper_point_markers(raw_markers, *, duration, include_unnamed)",
+          "start_line": 107,
+          "end_line": 132,
+          "doc": "Parse, clamp, filter, and chronologically sort REAPER point markers (`M`)."
+        },
+        {
+          "name": "build_stories_from_reaper_regions",
+          "sig": "build_stories_from_reaper_regions(raw_regions, *, duration)",
+          "start_line": 135,
+          "end_line": 156,
+          "doc": "Convert REAPER regions into canonical Standard View `.rtvs` story dicts."
+        },
+        {
+          "name": "_extract_story_tuple",
+          "sig": "_extract_story_tuple(story_obj)",
+          "start_line": 159,
+          "end_line": 170,
+          "doc": ""
+        },
+        {
+          "name": "regions_match_existing_stories",
+          "sig": "regions_match_existing_stories(raw_regions, existing_stories, *, tolerance_sec, duration)",
+          "start_line": 173,
+          "end_line": 204,
+          "doc": "Return True when parsed REAPER regions match existing Standard View stories."
+        },
+        {
+          "name": "_segment_distance",
+          "sig": "_segment_distance(seg, pos)",
+          "start_line": 207,
+          "end_line": 215,
+          "doc": "Return `(tier, dist)` where tier=0 means `pos` falls inside `[start, end]`."
+        },
+        {
+          "name": "_nearest_word_context",
+          "sig": "_nearest_word_context(seg, pos)",
+          "start_line": 218,
+          "end_line": 268,
+          "doc": "Find nearest word/phrase in `seg` to `pos` and return quote + time/char span."
+        },
+        {
+          "name": "anchor_reaper_markers_to_segments",
+          "sig": "anchor_reaper_markers_to_segments(raw_markers, segments, *, duration)",
+          "start_line": 271,
+          "end_line": 341,
+          "doc": "Anchor named REAPER point markers onto the nearest transcript segments in-place."
+        },
+        {
+          "name": "_strip_reaper_suffix",
+          "sig": "_strip_reaper_suffix(stem)",
+          "start_line": 344,
+          "end_line": 350,
+          "doc": ""
+        },
+        {
+          "name": "resolve_companion_story_project_for_payload",
+          "sig": "resolve_companion_story_project_for_payload(payload)",
+          "start_line": 353,
+          "end_line": 411,
+          "doc": "Locate the companion `.rtvs-story` file for a Story Builder REAPER IPC payload."
+        },
+        {
+          "name": "find_cross_window_story_builder_handoff",
+          "sig": "find_cross_window_story_builder_handoff(*, seen_signatures, max_age_sec, ipc_path)",
+          "start_line": 414,
+          "end_line": 471,
+          "doc": "Check `reaper_processed_audio.json` for a fresh Story Builder render from any RTVS window."
+        },
+        {
+          "name": "build_handoff_claim_key",
+          "sig": "build_handoff_claim_key(payload, cand_path, mtime_ns)",
+          "start_line": 474,
+          "end_line": 487,
+          "doc": "Build a stable dedup key for a REAPER `Alt+Shift+R` handoff event."
+        },
+        {
+          "name": "try_claim_reaper_handoff",
+          "sig": "try_claim_reaper_handoff(claim_key, *, window_id, claim_dir, stale_sec)",
+          "start_line": 490,
+          "end_line": 546,
+          "doc": "Atomically claim a REAPER handoff across open RTVS windows."
+        },
+        {
+          "name": "read_reaper_ipc_payload_if_matches",
+          "sig": "read_reaper_ipc_payload_if_matches(cand_path, *, ipc_path)",
+          "start_line": 549,
+          "end_line": 576,
+          "doc": "Return the parsed `reaper_processed_audio.json` dict if it refers to `cand_path`."
+        }
+      ]
+    },
     "reaper_send_dialog.py": {
       "path": "reaper_send_dialog.py",
       "lines": 278,
@@ -22322,7 +22600,7 @@
     },
     "scripts/layout_audit_dialogs.py": {
       "path": "scripts/layout_audit_dialogs.py",
-      "lines": 727,
+      "lines": 740,
       "summary": "Dialog Probe Registry & Live Offscreen Qt Probe Runner for Layout Audits.",
       "exports": null,
       "classes": [
@@ -22341,36 +22619,36 @@
         {
           "name": "_resolve_module_path",
           "sig": "_resolve_module_path(root_dir, module_name)",
-          "start_line": 83,
-          "end_line": 91,
+          "start_line": 84,
+          "end_line": 92,
           "doc": ""
         },
         {
           "name": "verify_dialog_probe_registry",
           "sig": "verify_dialog_probe_registry(root_dir, specs)",
-          "start_line": 94,
-          "end_line": 181,
+          "start_line": 95,
+          "end_line": 182,
           "doc": "Statically verify every dialog spec points to an existing module and class/method symbol."
         },
         {
           "name": "evaluate_dialog_geometry_issues",
           "sig": "evaluate_dialog_geometry_issues(label, viewport, *, init_size, shown_size, size_hint, min_size_hint, has_explicit_init_size, has_scroll_area, tall_threshold, tolerance)",
-          "start_line": 184,
-          "end_line": 256,
+          "start_line": 185,
+          "end_line": 257,
           "doc": "Pure-Python evaluator checking a dialog's default start size and post-show geometry."
         },
         {
           "name": "_instantiate_dialog",
           "sig": "_instantiate_dialog(spec, win, lang)",
-          "start_line": 259,
-          "end_line": 424,
+          "start_line": 260,
+          "end_line": 437,
           "doc": "Instantiate a dialog from ``DIALOG_PROBE_SPECS`` with lightweight offline fixtures."
         },
         {
           "name": "run_live_offscreen_probe",
           "sig": "run_live_offscreen_probe()",
-          "start_line": 427,
-          "end_line": 723,
+          "start_line": 440,
+          "end_line": 736,
           "doc": "Execute the live offscreen PySide6 multi-viewport & multi-dialog geometry audit."
         }
       ]
@@ -28536,7 +28814,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.13.6-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.7-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -29330,7 +29608,7 @@
     },
     "ui_i18n.py": {
       "path": "ui_i18n.py",
-      "lines": 670,
+      "lines": 681,
       "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
       "exports": null,
       "classes": [],
@@ -29338,29 +29616,29 @@
         {
           "name": "normalize_ui_language",
           "sig": "normalize_ui_language(lang)",
-          "start_line": 514,
-          "end_line": 517,
+          "start_line": 525,
+          "end_line": 528,
           "doc": "Normalize any UI language code to 'en' or 'es'."
         },
         {
           "name": "get_ui_language",
           "sig": "get_ui_language(obj)",
-          "start_line": 520,
-          "end_line": 537,
+          "start_line": 531,
+          "end_line": 548,
           "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
         },
         {
           "name": "tr_ui",
           "sig": "tr_ui(text, lang)",
-          "start_line": 540,
-          "end_line": 552,
+          "start_line": 551,
+          "end_line": 563,
           "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
         },
         {
           "name": "localize_widget_tree",
           "sig": "localize_widget_tree(root, lang)",
-          "start_line": 555,
-          "end_line": 670,
+          "start_line": 566,
+          "end_line": 681,
           "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
         }
       ]
@@ -31225,13 +31503,17 @@
     },
     "window_ipc.py": {
       "path": "window_ipc.py",
-      "lines": 294,
+      "lines": 401,
       "summary": "Cross-window graceful Close All Windows IPC using Qt QLocalServer / QLocalSocket.",
       "exports": [
         "WindowCloseListener",
+        "bring_window_to_front",
         "broadcast_graceful_close",
         "close_all_rtvs_windows",
-        "get_window_registry_dir"
+        "get_window_registry_dir",
+        "has_other_open_windows",
+        "list_sibling_rtvs_windows",
+        "raise_sibling_rtvs_window"
       ],
       "classes": [
         {
@@ -31240,35 +31522,56 @@
             "QObject"
           ],
           "start_line": 38,
-          "end_line": 131,
-          "doc": "Per-window QLocalServer listening for graceful cross-window close requests.",
+          "end_line": 169,
+          "doc": "Per-window QLocalServer listening for graceful cross-window close and raise requests.",
           "methods": [
             {
               "name": "__init__",
-              "sig": "__init__(self, on_close_requested, *, registry_dir, parent)",
+              "sig": "__init__(self, on_close_requested, *, on_raise_requested, project_type, project_file, registry_dir, parent)",
               "start_line": 41,
-              "end_line": 54,
+              "end_line": 61,
               "doc": ""
+            },
+            {
+              "name": "_write_marker",
+              "sig": "_write_marker(self)",
+              "start_line": 63,
+              "end_line": 75,
+              "doc": ""
+            },
+            {
+              "name": "update_metadata",
+              "sig": "update_metadata(self, *, project_type, project_file)",
+              "start_line": 77,
+              "end_line": 89,
+              "doc": "Update the window's registered workspace mode and open project file path."
             },
             {
               "name": "start",
               "sig": "start(self)",
-              "start_line": 56,
-              "end_line": 76,
-              "doc": "Start listening for peer close commands and write the discovery marker."
+              "start_line": 91,
+              "end_line": 107,
+              "doc": "Start listening for peer close/raise commands and write the discovery marker."
+            },
+            {
+              "name": "_invoke_gui_callback",
+              "sig": "_invoke_gui_callback(self, callback)",
+              "start_line": 109,
+              "end_line": 121,
+              "doc": ""
             },
             {
               "name": "_handle_connection",
               "sig": "_handle_connection(self)",
-              "start_line": 78,
-              "end_line": 111,
+              "start_line": 123,
+              "end_line": 149,
               "doc": ""
             },
             {
               "name": "cleanup",
               "sig": "cleanup(self)",
-              "start_line": 113,
-              "end_line": 131,
+              "start_line": 151,
+              "end_line": 169,
               "doc": "Stop the local IPC server and remove its discovery marker."
             }
           ]
@@ -31285,29 +31588,50 @@
         {
           "name": "_is_pid_running",
           "sig": "_is_pid_running(pid)",
-          "start_line": 134,
-          "end_line": 167,
+          "start_line": 172,
+          "end_line": 205,
           "doc": "Return True if a process with `pid` is currently alive."
+        },
+        {
+          "name": "list_sibling_rtvs_windows",
+          "sig": "list_sibling_rtvs_windows(*, exclude_server_name, registry_dir)",
+          "start_line": 208,
+          "end_line": 253,
+          "doc": "Return live sibling RTVS3 window metadata dicts, pruning stale markers."
         },
         {
           "name": "has_other_open_windows",
           "sig": "has_other_open_windows(*, exclude_server_name, registry_dir)",
-          "start_line": 170,
-          "end_line": 208,
+          "start_line": 256,
+          "end_line": 267,
           "doc": "Return True if at least one other live RTVS3 window is registered."
+        },
+        {
+          "name": "raise_sibling_rtvs_window",
+          "sig": "raise_sibling_rtvs_window(server_name, *, timeout_ms)",
+          "start_line": 270,
+          "end_line": 295,
+          "doc": "Send a `RAISE` command to a specific sibling RTVS3 window."
+        },
+        {
+          "name": "bring_window_to_front",
+          "sig": "bring_window_to_front(window)",
+          "start_line": 298,
+          "end_line": 311,
+          "doc": "Safely unminimize, raise, and activate an RTVS3 MainWindow."
         },
         {
           "name": "broadcast_graceful_close",
           "sig": "broadcast_graceful_close(*, exclude_server_name, registry_dir, timeout_ms)",
-          "start_line": 211,
-          "end_line": 269,
+          "start_line": 314,
+          "end_line": 372,
           "doc": "Send a graceful `CLOSE` command to every sibling RTVS3 window and prune stale markers."
         },
         {
           "name": "close_all_rtvs_windows",
           "sig": "close_all_rtvs_windows(current_window, *, registry_dir)",
-          "start_line": 272,
-          "end_line": 286,
+          "start_line": 375,
+          "end_line": 389,
           "doc": "Gracefully close all sibling RTVS3 windows (each running its own closeEvent) and `current_window`."
         }
       ]

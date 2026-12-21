@@ -121,17 +121,29 @@ class ProjectLifecycleMixin:
     def revert_to_original_audio_file(self, *, interactive: bool=...) -> bool:
         ...
 
-    def schedule_reaper_processed_audio_check(self) -> None:
+    def _sync_window_ipc_metadata(self) -> None:
+        ...
+
+    def _poll_reaper_handoff_ipc(self) -> None:
+        ...
+
+    def schedule_reaper_processed_audio_check(self, *, from_ipc_poll: bool=...) -> None:
+        ...
+
+    def _apply_reaper_regions_and_markers(self, raw_regions: Any, raw_markers: Any, *, import_regions: bool=..., import_markers: bool=...) -> tuple[int, int]:
         ...
 
     def _check_for_reaper_processed_audio(self) -> None:
         ...
 
-    def _on_reaper_processed_scan_done(self, expected_audio: Any, found_payload: Any) -> None:
+    def _on_reaper_processed_scan_done(self, expected_audio: Any, found_payload: Any, *, cross_sb_payload: Any=..., from_ipc_poll: bool=...) -> None:
         ...
 
-    def _check_for_story_builder_reaper_updates(self) -> None:
+    def _handle_cross_window_story_builder_return(self, cand_path: Path, mtime_ns: int, raw_ipc: Dict[str, Any], story_proj_path: Optional[Path], probed_dur: float, *, from_ipc_poll: bool=...) -> None:
         ...
 
-    def _on_story_builder_reaper_scan_done(self, sb_render_payload: Any, src_updates: list[dict[str, Any]]) -> None:
+    def _check_for_story_builder_reaper_updates(self, *, from_ipc_poll: bool=...) -> None:
+        ...
+
+    def _on_story_builder_reaper_scan_done(self, sb_render_payload: Any, src_updates: list[dict[str, Any]], *, from_ipc_poll: bool=...) -> None:
         ...

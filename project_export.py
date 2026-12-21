@@ -396,6 +396,13 @@ class ProjectExportMixin(
         if hasattr(self, "_close_floating_dialogs"):
             self._close_floating_dialogs(persist_drafts=False)
 
+        if getattr(self, "_reaper_ipc_poll_timer", None) is not None:
+            try:
+                self._reaper_ipc_poll_timer.stop()
+            except Exception:
+                pass
+            self._reaper_ipc_poll_timer = None
+
         if getattr(self, "_window_close_listener", None) is not None:
             try:
                 self._window_close_listener.cleanup()

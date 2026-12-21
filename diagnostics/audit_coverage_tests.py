@@ -3497,3 +3497,170 @@ class DiagnosticAuditCoverageTestsMixin:
             assert _i18n100.tr_ui("MP3 Filename:", "es") == "Nombre de archivo MP3:"
             assert _i18n100.tr_ui("Publish Anyway", "es") == "Publicar de todos modos"
 
+            # v3.13.7-beta: Milestone 3.1 (Direct Alt+Shift+R Standard View Handoff) & Milestone 3.6 (REAPER Regions & Point Markers)
+            import reaper_return_mapper as _rrm3137
+            import window_ipc as _wipc3137
+
+            # 1. Lua script v1.2.0 exports regions, markers, schema_version, handoff_id, and atomic write
+            _lua3137 = (root_dir / "scripts" / "reaper" / "rtvs_reaper_return_audio.lua").read_text(encoding="utf-8")
+            assert "@version 1.2.0" in _lua3137
+            assert "EnumProjectMarkers3" in _lua3137
+            assert "collect_reaper_regions_and_markers" in _lua3137
+            assert '"schema_version": 2' in _lua3137
+            assert '"handoff_id"' in _lua3137
+            assert '"regions"' in _lua3137 and '"markers"' in _lua3137
+            assert "write_file_atomic" in _lua3137
+
+            # 2. Region parsing, clamping, sorting, and preservation check against existing stories
+            _raw_regs3137 = [
+                {"index": 2, "name": "City Council Vote", "start": 30.0, "end": 75.0, "color": "#22aa44"},
+                {"index": 1, "name": "Top Headlines", "start": -1.0, "end": 28.5, "color": "#3366cc"},
+                {"index": 3, "name": "Invalid Zero", "start": 40.0, "end": 40.0, "color": ""},
+            ]
+            _stories3137 = _rrm3137.build_stories_from_reaper_regions(_raw_regs3137, duration=60.0)
+            assert len(_stories3137) == 2
+            assert _stories3137[0]["title"] == "Top Headlines" and _stories3137[0]["start"] == 0.0 and _stories3137[0]["end"] == 28.5
+            assert _stories3137[1]["title"] == "City Council Vote" and _stories3137[1]["end"] == 60.0
+            assert _stories3137[1]["metadata"]["reaper_color"] == "#22aa44"
+            assert _rrm3137.regions_match_existing_stories(_raw_regs3137, _stories3137, duration=60.0) is True
+            _modified_stories3137 = [dict(_stories3137[0], title="Renamed Intro"), _stories3137[1]]
+            assert _rrm3137.regions_match_existing_stories(_raw_regs3137, _modified_stories3137, duration=60.0) is False
+
+            # 3. Point marker anchoring to nearest word/segment with Comments Sidebar fields & dedup
+            _segs3137 = [
+                {
+                    "start": 0.0,
+                    "end": 5.0,
+                    "text": "Good morning listeners welcome back",
+                    "words": [
+                        {"word": "Good", "start": 0.1, "end": 0.4},
+                        {"word": "morning", "start": 0.5, "end": 1.0},
+                        {"word": "listeners", "start": 1.1, "end": 1.8},
+                        {"word": "welcome", "start": 2.0, "end": 2.5},
+                        {"word": "back", "start": 2.6, "end": 3.1},
+                    ],
+                },
+                {
+                    "start": 10.0,
+                    "end": 15.0,
+                    "text": "The council voted unanimously today",
+                    "words": [
+                        {"word": "The", "start": 10.0, "end": 10.2},
+                        {"word": "council", "start": 10.3, "end": 10.9},
+                        {"word": "voted", "start": 11.0, "end": 11.5},
+                        {"word": "unanimously", "start": 11.6, "end": 12.4},
+                        {"word": "today", "start": 12.5, "end": 13.0},
+                    ],
+                },
+            ]
+            _raw_mrks3137 = [
+                {"index": 1, "name": "", "pos": 0.5},  # unnamed -> skipped by default
+                {"index": 2, "name": "Verify vote count", "pos": 11.2, "color": "#ff8800"},
+                {"index": 3, "name": "Trim breath here", "pos": 1.3, "color": ""},
+            ]
+            _res_m1 = _rrm3137.anchor_reaper_markers_to_segments(_raw_mrks3137, _segs3137, duration=20.0)
+            assert _res_m1["markers_imported"] == 2 and _res_m1["markers_skipped_duplicate"] == 0
+            assert "[REAPER Marker 00:01] Trim breath here" in _segs3137[0]["comments"]
+            assert _segs3137[0]["comments"] == _segs3137[0]["notes"]
+            assert "listeners" in _segs3137[0]["comment_selected_text"]
+            assert "[REAPER Marker 00:11] Verify vote count" in _segs3137[1]["comments"]
+            assert "voted" in _segs3137[1]["comment_selected_text"]
+            assert _segs3137[1]["comment_char_start"] is not None
+            # Re-importing the exact same markers deduplicates cleanly
+            _res_m2 = _rrm3137.anchor_reaper_markers_to_segments(_raw_mrks3137, _segs3137, duration=20.0)
+            assert _res_m2["markers_imported"] == 0 and _res_m2["markers_skipped_duplicate"] == 2
+
+            # 4. Story Builder REAPER flatten integrates regions & markers into Standard View .rtvs payload
+            _pay3137, _st3137 = _build_rr3132(
+                _sb_proj3132,
+                _rend_wav3132,
+                _out_rtvs3132,
+                reaper_items=_reaper_items3132,
+                reaper_regions=[{"index": 1, "name": "Segment A", "start": 0.5, "end": 4.5}],
+                reaper_markers=[{"index": 1, "name": "Check audio pop", "pos": 3.2}],
+                audio_duration_override=5.0,
+            )
+            assert _st3137["regions_imported"] == 1 and _st3137["markers_imported"] == 1
+            assert len(_pay3137["stories"]) == 1 and _pay3137["stories"][0]["title"] == "Segment A"
+            assert _pay3137["processing_status"]["story_detection"] is True
+            assert any("[REAPER Marker 00:03] Check audio pop" in (s.get("comments") or "") for s in _pay3137["transcript"]["segments"])
+
+            # 5. Cross-window Story Builder handoff resolution & atomic single-window claim dedup
+            _reaper_dir3137 = _td109_p / "REAPER"
+            _reaper_dir3137.mkdir(exist_ok=True)
+            _story_file3137 = _td109_p / "12-20_edit.rtvs-story"
+            _story_file3137.write_text('{"title": "12-20"}', encoding="utf-8")
+            _ipc_file3137 = _td109_p / "reaper_processed_audio.json"
+            _ipc_payload3137 = {
+                "schema_version": 2,
+                "handoff_id": "1734760000_123456",
+                "rendered_audio": str(_rend_wav3132),
+                "source_audio": str(_aud_a109),
+                "rpp_path": str(_reaper_dir3137 / "12-20_edit_reaper.rpp"),
+                "project_mode": "story_builder",
+                "items": _reaper_items3132,
+                "regions": [{"index": 1, "name": "Lead", "start": 0.5, "end": 4.5}],
+                "markers": [{"index": 1, "name": "Fix level", "pos": 1.0}],
+                "epoch": 1734760000,
+            }
+            _ipc_file3137.write_text(_json3132.dumps(_ipc_payload3137), encoding="utf-8")
+            _resolved_sp3137 = _rrm3137.resolve_companion_story_project_for_payload(_ipc_payload3137)
+            assert _resolved_sp3137 is not None and _resolved_sp3137.resolve() == _story_file3137.resolve()
+            _cross_hit3137 = _rrm3137.find_cross_window_story_builder_handoff(ipc_path=_ipc_file3137)
+            assert _cross_hit3137 is not None and _cross_hit3137[3].resolve() == _story_file3137.resolve()
+
+            _claim_dir3137 = _td109_p / "claims"
+            _ckey3137 = _rrm3137.build_handoff_claim_key(_ipc_payload3137, _rend_wav3132, 12345)
+            assert _ckey3137 == "hid:1734760000_123456"
+            assert _rrm3137.try_claim_reaper_handoff(_ckey3137, window_id="win_a", claim_dir=_claim_dir3137) is True
+            assert _rrm3137.try_claim_reaper_handoff(_ckey3137, window_id="win_b", claim_dir=_claim_dir3137) is False
+
+            # 6. WindowCloseListener metadata & sibling discovery + ReaperReturnDialog contract & Spanish i18n
+            _reg_dir3137 = _td109_p / "win_ipc_reg"
+            _raised3137 = []
+            _wl3137 = _wipc3137.WindowCloseListener(
+                lambda: None,
+                on_raise_requested=lambda: _raised3137.append(True),
+                project_type="assembly",
+                project_file=str(_story_file3137),
+                registry_dir=_reg_dir3137,
+            )
+            _wl3137._write_marker()
+            _sibs3137 = _wipc3137.list_sibling_rtvs_windows(exclude_server_name="other_win", registry_dir=_reg_dir3137)
+            assert len(_sibs3137) == 1 and _sibs3137[0]["project_type"] == "assembly"
+            assert _sibs3137[0]["project_file"] == str(_story_file3137)
+            _wl3137.cleanup()
+
+            from reaper_return_dialog import ReaperReturnDialog as _RRD3137
+            _dlg_sb3137 = _RRD3137(
+                None,
+                mode="story_builder",
+                rendered_audio=_rend_wav3132,
+                duration_sec=45.0,
+                item_count=2,
+                region_count=2,
+                marker_count=1,
+                show_keep_story_builder=True,
+            )
+            assert _dlg_sb3137.keep_sb_btn is not None
+            assert _dlg_sb3137.regions_checkbox.isChecked() is True
+            assert _dlg_sb3137.markers_checkbox.isChecked() is True
+            _dlg_std3137 = _RRD3137(
+                None,
+                mode="standard",
+                rendered_audio=_rend_wav3132,
+                duration_sec=45.0,
+                region_count=2,
+                marker_count=1,
+                regions_match_existing=True,
+                show_keep_story_builder=False,
+            )
+            assert _dlg_std3137.keep_sb_btn is None
+            assert _dlg_std3137.regions_checkbox.isChecked() is False
+            assert _dlg_std3137.markers_checkbox.isChecked() is True
+
+            assert _i18n100.tr_ui("Returned from REAPER", "es") == "Devuelto desde REAPER"
+            assert _i18n100.tr_ui("Open Master in Standard View (Ready to Publish)", "es") == "Abrir máster en Vista estándar (listo para publicar)"
+            assert _i18n100.tr_ui("Keep Editing in Story Builder", "es") == "Seguir editando en Story Builder"
+
+

@@ -2201,41 +2201,153 @@ class ProjectLifecycleMixin:
             self.statusBar().showMessage(f"Reverted to original audio: {orig_p.name}.", 5000)
         return True
 
-    def schedule_reaper_processed_audio_check(self) -> None:
-        """Schedule a non-blocking check for newly rendered REAPER audio on window activation."""
+    def _sync_window_ipc_metadata(self) -> None:
+        """Keep this window's IPC discovery marker synchronized with active project mode/file."""
+        listener = getattr(self, "_window_close_listener", None)
+        if listener is not None and hasattr(listener, "update_metadata"):
+            try:
+                listener.update_metadata(
+                    project_type=str(getattr(self, "project_type", PROJECT_TYPE_STANDARD) or PROJECT_TYPE_STANDARD),
+                    project_file=str(getattr(self, "project_file", "") or ""),
+                )
+            except Exception:
+                pass
+
+    def _poll_reaper_handoff_ipc(self) -> None:
+        """Lightweight mtime poll on reaper_processed_audio.json to catch Alt+Shift+R automatically."""
+        if getattr(self, "_is_closing", False) or os.environ.get("RTVS_TEST_MODE"):
+            return
+        self._sync_window_ipc_metadata()
+        if getattr(self, "_reaper_processed_prompt_open", False) or getattr(self, "_reaper_processed_scan_active", False):
+            return
+        try:
+            from audio_replacement import get_reaper_processed_ipc_path
+
+            ipc_p = get_reaper_processed_ipc_path()
+            if not ipc_p.is_file():
+                return
+            st = ipc_p.stat()
+            mtime_ns = int(st.st_mtime_ns)
+            last_seen = getattr(self, "_last_reaper_ipc_mtime_ns", None)
+            if last_seen is None:
+                # Seed baseline on first poll unless the handoff was just written (< 20s ago).
+                import time as _t
+
+                if (_t.time() - float(st.st_mtime)) > 20.0:
+                    self._last_reaper_ipc_mtime_ns = mtime_ns
+                    return
+            elif mtime_ns <= last_seen:
+                return
+            self._last_reaper_ipc_mtime_ns = mtime_ns
+            self.schedule_reaper_processed_audio_check(from_ipc_poll=True)
+        except Exception:
+            pass
+
+    def schedule_reaper_processed_audio_check(self, *, from_ipc_poll: bool = False) -> None:
+        """Schedule a non-blocking check for newly rendered REAPER audio on focus or IPC update."""
         if getattr(self, "_is_closing", False) or os.environ.get("RTVS_TEST_MODE"):
             return
         ptype = getattr(self, "project_type", PROJECT_TYPE_STANDARD)
-        if ptype == PROJECT_TYPE_STANDARD:
-            if not getattr(self, "audio_file", None):
-                return
-        elif ptype == PROJECT_TYPE_ASSEMBLY:
+        if ptype == PROJECT_TYPE_ASSEMBLY:
             asm = getattr(self, "assembly_project", None)
             if asm is None or (not getattr(asm, "clips", None) and not getattr(asm, "sources", None)):
                 return
-        else:
+        elif ptype != PROJECT_TYPE_STANDARD:
             return
         if getattr(self, "_reaper_processed_check_pending", False) or getattr(self, "_reaper_processed_prompt_open", False):
             return
         self._reaper_processed_check_pending = True
-        QTimer.singleShot(150, self._check_for_reaper_processed_audio)
+        self._reaper_check_from_ipc_poll = bool(from_ipc_poll)
+        delay_ms = 50 if from_ipc_poll else 150
+        QTimer.singleShot(delay_ms, self._check_for_reaper_processed_audio)
+
+    def _apply_reaper_regions_and_markers(
+        self,
+        raw_regions: Any,
+        raw_markers: Any,
+        *,
+        import_regions: bool = False,
+        import_markers: bool = False,
+    ) -> tuple[int, int]:
+        """Apply imported REAPER regions (as Stories) and point markers (as Editorial Comments) with undo."""
+        from reaper_return_mapper import (
+            anchor_reaper_markers_to_segments,
+            build_stories_from_reaper_regions,
+        )
+
+        dur = float(getattr(self, "duration", 0.0) or 0.0) or None
+        new_story_dicts = (
+            build_stories_from_reaper_regions(raw_regions, duration=dur)
+            if import_regions and raw_regions
+            else []
+        )
+        segments = (
+            self.transcript.get("segments")
+            if isinstance(getattr(self, "transcript", None), dict)
+            else None
+        )
+        has_markers_to_apply = bool(import_markers and raw_markers and isinstance(segments, list) and segments)
+        if not new_story_dicts and not has_markers_to_apply:
+            return (0, 0)
+
+        before_state = self._capture_project_state() if hasattr(self, "_capture_project_state") else None
+        regions_count = 0
+        markers_count = 0
+
+        if new_story_dicts:
+            from story_model import Story
+
+            self.stories = [
+                Story(
+                    start=float(d["start"]),
+                    end=float(d["end"]),
+                    title=str(d.get("title") or ""),
+                    metadata=dict(d.get("metadata") or {}),
+                )
+                for d in new_story_dicts
+            ]
+            regions_count = len(self.stories)
+            self.current_selected_story_indices = []
+            if hasattr(self, "timeline") and self.timeline is not None:
+                self.timeline.set_stories(self.stories)
+            if hasattr(self, "refresh_story_list"):
+                self.refresh_story_list()
+
+        if has_markers_to_apply and isinstance(segments, list):
+            res = anchor_reaper_markers_to_segments(raw_markers, segments, duration=dur)
+            markers_count = int(res.get("markers_imported", 0) or 0)
+            if markers_count > 0:
+                if hasattr(self, "transcript_view") and hasattr(self.transcript_view, "update_extra_selections"):
+                    self.transcript_view.update_extra_selections()
+                if hasattr(self, "comments_panel") and self.comments_panel is not None:
+                    self.comments_panel.set_comments(segments)
+                if hasattr(self, "render_transcript"):
+                    self.render_transcript()
+
+        if regions_count > 0 or markers_count > 0:
+            if hasattr(self, "mark_project_dirty"):
+                self.mark_project_dirty()
+            if before_state and hasattr(self, "_commit_project_state_change"):
+                self._commit_project_state_change(before_state, "Import REAPER Regions and Markers")
+
+        return (regions_count, markers_count)
 
     def _check_for_reaper_processed_audio(self) -> None:
         """Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread."""
         self._reaper_processed_check_pending = False
+        from_ipc_poll = bool(getattr(self, "_reaper_check_from_ipc_poll", False))
+        self._reaper_check_from_ipc_poll = False
         if getattr(self, "_is_closing", False) or os.environ.get("RTVS_TEST_MODE"):
             return
         if getattr(self, "_reaper_processed_prompt_open", False) or getattr(self, "_reaper_processed_scan_active", False):
             return
         ptype = getattr(self, "project_type", PROJECT_TYPE_STANDARD)
         if ptype == PROJECT_TYPE_ASSEMBLY:
-            self._check_for_story_builder_reaper_updates()
+            self._check_for_story_builder_reaper_updates(from_ipc_poll=from_ipc_poll)
             return
         if ptype != PROJECT_TYPE_STANDARD:
             return
         cur_audio = getattr(self, "audio_file", None)
-        if not cur_audio:
-            return
 
         seen = getattr(self, "_seen_reaper_processed_renders", None)
         if seen is None:
@@ -2248,53 +2360,146 @@ class ProjectLifecycleMixin:
         orig_audio_snap = getattr(self, "original_audio_file", None)
         orig_dur = float(getattr(self, "duration", 0.0) or 0.0)
         seen_snap = set(seen)
+        listener = getattr(self, "_window_close_listener", None)
+        my_server_name = getattr(listener, "server_name", None)
         self._reaper_processed_scan_active = True
 
         def _scan_worker() -> None:
             found_payload = None
+            cross_sb_payload = None
             try:
                 from audio_replacement import (
                     find_reaper_processed_audio_candidate,
+                    probe_media_streams_and_duration,
                     validate_replacement_audio,
                 )
-
-                found = find_reaper_processed_audio_candidate(
-                    proj_file_snap,
-                    cur_audio,
-                    orig_audio_snap,
-                    seen_signatures=seen_snap,
+                from reaper_return_mapper import (
+                    find_cross_window_story_builder_handoff,
+                    read_reaper_ipc_payload_if_matches,
                 )
-                if found:
-                    cand_path, mtime_ns, _source_kind = found
-                    val = validate_replacement_audio(cand_path, orig_dur)
-                    found_payload = (cand_path, int(mtime_ns), val)
+
+                if cur_audio:
+                    found = find_reaper_processed_audio_candidate(
+                        proj_file_snap,
+                        cur_audio,
+                        orig_audio_snap,
+                        seen_signatures=seen_snap,
+                    )
+                    if found:
+                        cand_path, mtime_ns, _source_kind = found
+                        val = validate_replacement_audio(cand_path, orig_dur)
+                        ipc_meta = read_reaper_ipc_payload_if_matches(cand_path)
+                        found_payload = (cand_path, int(mtime_ns), val, ipc_meta)
+
+                if found_payload is None:
+                    sb_hit = find_cross_window_story_builder_handoff(seen_signatures=seen_snap)
+                    if sb_hit:
+                        cand_path, mtime_ns, raw_ipc, story_proj_path = sb_hit
+                        # If a live sibling Story Builder window owns this exact sequence,
+                        # raise that sibling window instead of stealing its handoff.
+                        sibling_owner_srv = None
+                        try:
+                            from window_ipc import list_sibling_rtvs_windows
+
+                            target_norm = str(story_proj_path.resolve()).lower() if story_proj_path else ""
+                            for sib in list_sibling_rtvs_windows(exclude_server_name=my_server_name):
+                                if sib.get("project_type") == PROJECT_TYPE_ASSEMBLY:
+                                    sib_pf = str(sib.get("project_file") or "").strip()
+                                    if sib_pf and target_norm:
+                                        try:
+                                            if str(Path(sib_pf).resolve()).lower() == target_norm:
+                                                sibling_owner_srv = sib.get("server_name")
+                                                break
+                                        except OSError:
+                                            pass
+                        except Exception:
+                            sibling_owner_srv = None
+
+                        if sibling_owner_srv:
+                            cross_sb_payload = ("defer_to_sibling", sibling_owner_srv, cand_path, int(mtime_ns))
+                        else:
+                            dur, has_audio, _has_video, _err = probe_media_streams_and_duration(cand_path)
+                            if has_audio and dur and dur > 0.0:
+                                cross_sb_payload = (
+                                    "handle_here",
+                                    cand_path,
+                                    int(mtime_ns),
+                                    raw_ipc,
+                                    story_proj_path,
+                                    float(dur),
+                                )
             except Exception:
                 found_payload = None
+                cross_sb_payload = None
             try:
                 QTimer.singleShot(
                     0,
                     self,
-                    lambda: self._on_reaper_processed_scan_done(cur_audio, found_payload),
+                    lambda: self._on_reaper_processed_scan_done(
+                        cur_audio,
+                        found_payload,
+                        cross_sb_payload=cross_sb_payload,
+                        from_ipc_poll=from_ipc_poll,
+                    ),
                 )
             except Exception:
                 self._reaper_processed_scan_active = False
 
         threading.Thread(target=_scan_worker, name="rtvs_reaper_focus_scan", daemon=True).start()
 
-    def _on_reaper_processed_scan_done(self, expected_audio: Any, found_payload: Any) -> None:
+    def _on_reaper_processed_scan_done(
+        self,
+        expected_audio: Any,
+        found_payload: Any,
+        *,
+        cross_sb_payload: Any = None,
+        from_ipc_poll: bool = False,
+    ) -> None:
         self._reaper_processed_scan_active = False
-        if not found_payload or getattr(self, "_is_closing", False):
+        if getattr(self, "_is_closing", False) or getattr(self, "_reaper_processed_prompt_open", False):
             return
         if getattr(self, "project_type", PROJECT_TYPE_STANDARD) != PROJECT_TYPE_STANDARD:
             return
-        if getattr(self, "audio_file", None) != expected_audio or getattr(self, "_reaper_processed_prompt_open", False):
-            return
 
-        cand_path, mtime_ns, val = found_payload
         seen = getattr(self, "_seen_reaper_processed_renders", None)
         if seen is None:
             seen = set()
             self._seen_reaper_processed_renders = seen
+
+        # Cross-window Story Builder handoff caught directly by Standard View (Milestone 3.1)
+        if found_payload is None and cross_sb_payload:
+            kind = cross_sb_payload[0]
+            if kind == "defer_to_sibling":
+                _, sib_srv, cand_path, mtime_ns = cross_sb_payload
+                seen.add((str(cand_path), int(mtime_ns)))
+                try:
+                    from window_ipc import raise_sibling_rtvs_window
+
+                    raise_sibling_rtvs_window(sib_srv)
+                except Exception:
+                    pass
+                return
+            if kind == "handle_here":
+                _, cand_path, mtime_ns, raw_ipc, story_proj_path, probed_dur = cross_sb_payload
+                self._handle_cross_window_story_builder_return(
+                    cand_path,
+                    mtime_ns,
+                    raw_ipc,
+                    story_proj_path,
+                    probed_dur,
+                    from_ipc_poll=from_ipc_poll,
+                )
+                return
+
+        if not found_payload or getattr(self, "audio_file", None) != expected_audio:
+            return
+
+        if len(found_payload) == 4:
+            cand_path, mtime_ns, val, ipc_meta = found_payload
+        else:
+            cand_path, mtime_ns, val = found_payload
+            ipc_meta = None
+
         if (str(cand_path), int(mtime_ns)) in seen:
             return
         if val.status == "error":
@@ -2303,8 +2508,28 @@ class ProjectLifecycleMixin:
                 self.log_activity(f"[AUDIO REPLACE] Ignored unreadable/in-progress REAPER render {cand_path.name}: {val.message}", mark_dirty=False)
             return
 
-        # Record once readable so declining or switching windows never prompts repeatedly.
+        from reaper_return_mapper import (
+            build_handoff_claim_key,
+            parse_reaper_point_markers,
+            parse_reaper_regions,
+            regions_match_existing_stories,
+            try_claim_reaper_handoff,
+        )
+
+        listener = getattr(self, "_window_close_listener", None)
+        win_id = str(getattr(listener, "server_name", "") or "")
+        claim_key = build_handoff_claim_key(ipc_meta, cand_path, mtime_ns)
+        if not try_claim_reaper_handoff(claim_key, window_id=win_id):
+            seen.add((str(cand_path), int(mtime_ns)))
+            return
+
+        # Record once readable & claimed so declining or switching windows never prompts repeatedly.
         seen.add((str(cand_path), int(mtime_ns)))
+
+        if from_ipc_poll:
+            from window_ipc import bring_window_to_front
+
+            bring_window_to_front(self)
 
         self._reaper_processed_prompt_open = True
         try:
@@ -2318,28 +2543,159 @@ class ProjectLifecycleMixin:
                 )
                 return
 
-            extra_note = f"Note: {val.message}\n\n" if val.status == "warn_tail" else ""
-            reply = QMessageBox.question(
-                self,
-                "Processed REAPER Audio Detected",
-                f"A processed audio render from REAPER was detected:\n{cand_path.name}\n\n"
-                f"{extra_note}"
-                "Replace this project's audio now? Your transcript, timestamps, and stories will be preserved, "
-                "and you can revert to the original audio at any time.",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.Yes,
+            raw_regions = ipc_meta.get("regions") if isinstance(ipc_meta, dict) else None
+            raw_markers = ipc_meta.get("markers") if isinstance(ipc_meta, dict) else None
+            dur_val = float(val.candidate_duration or getattr(self, "duration", 0.0) or 0.0)
+            parsed_regions = parse_reaper_regions(raw_regions, duration=dur_val or None)
+            parsed_markers = parse_reaper_point_markers(raw_markers, duration=dur_val or None)
+            same_regions = regions_match_existing_stories(
+                raw_regions,
+                getattr(self, "stories", None) or [],
+                duration=dur_val or None,
             )
-            if reply == QMessageBox.StandardButton.Yes:
-                self.replace_project_audio_file(
+
+            from reaper_return_dialog import ReaperReturnDialog
+
+            dlg = ReaperReturnDialog(
+                self,
+                mode="standard",
+                rendered_audio=cand_path,
+                duration_sec=dur_val,
+                region_count=len(parsed_regions),
+                marker_count=len(parsed_markers),
+                regions_match_existing=same_regions,
+                extra_note=val.message if val.status == "warn_tail" else "",
+                show_keep_story_builder=False,
+                language=getattr(self, "language", "en"),
+            )
+            if dlg.exec() == QDialog.DialogCode.Accepted and dlg.selected_action == ReaperReturnDialog.ACTION_APPLY_STANDARD:
+                ok_swap = self.replace_project_audio_file(
                     cand_path,
                     interactive=True,
                     allow_drift_override=False,
                     skip_confirm=True,
                 )
+                if ok_swap and (dlg.import_regions or dlg.import_markers):
+                    reg_n, mrk_n = self._apply_reaper_regions_and_markers(
+                        raw_regions,
+                        raw_markers,
+                        import_regions=dlg.import_regions,
+                        import_markers=dlg.import_markers,
+                    )
+                    if (reg_n > 0 or mrk_n > 0) and hasattr(self, "log_activity"):
+                        self.log_activity(
+                            f"[REAPER] Imported {reg_n} region(s) and {mrk_n} point marker(s) from {cand_path.name}.",
+                            mark_dirty=False,
+                        )
         finally:
             self._reaper_processed_prompt_open = False
 
-    def _check_for_story_builder_reaper_updates(self) -> None:
+    def _handle_cross_window_story_builder_return(
+        self,
+        cand_path: Path,
+        mtime_ns: int,
+        raw_ipc: Dict[str, Any],
+        story_proj_path: Optional[Path],
+        probed_dur: float,
+        *,
+        from_ipc_poll: bool = False,
+    ) -> None:
+        """Catch a Story Builder Alt+Shift+R render directly in Standard View (Milestone 3.1)."""
+        seen = getattr(self, "_seen_reaper_processed_renders", None)
+        if seen is None:
+            seen = set()
+            self._seen_reaper_processed_renders = seen
+        sig = (str(cand_path), int(mtime_ns))
+        if sig in seen or story_proj_path is None:
+            return
+
+        from reaper_return_mapper import (
+            build_handoff_claim_key,
+            parse_reaper_point_markers,
+            parse_reaper_regions,
+            try_claim_reaper_handoff,
+        )
+
+        listener = getattr(self, "_window_close_listener", None)
+        win_id = str(getattr(listener, "server_name", "") or "")
+        claim_key = build_handoff_claim_key(raw_ipc, cand_path, mtime_ns)
+        if not try_claim_reaper_handoff(claim_key, window_id=win_id):
+            seen.add(sig)
+            return
+
+        seen.add(sig)
+        if from_ipc_poll:
+            from window_ipc import bring_window_to_front
+
+            bring_window_to_front(self)
+
+        items = raw_ipc.get("items") if isinstance(raw_ipc, dict) else None
+        raw_regions = raw_ipc.get("regions") if isinstance(raw_ipc, dict) else None
+        raw_markers = raw_ipc.get("markers") if isinstance(raw_ipc, dict) else None
+        item_count = len([it for it in (items or []) if isinstance(it, dict) and not it.get("muted")])
+        parsed_regions = parse_reaper_regions(raw_regions, duration=probed_dur or None)
+        parsed_markers = parse_reaper_point_markers(raw_markers, duration=probed_dur or None)
+
+        self._reaper_processed_prompt_open = True
+        try:
+            from reaper_return_dialog import ReaperReturnDialog
+
+            dlg = ReaperReturnDialog(
+                self,
+                mode="story_builder",
+                rendered_audio=cand_path,
+                duration_sec=probed_dur,
+                item_count=item_count,
+                region_count=len(parsed_regions),
+                marker_count=len(parsed_markers),
+                show_keep_story_builder=False,
+                language=getattr(self, "language", "en"),
+            )
+            if dlg.exec() == QDialog.DialogCode.Accepted and dlg.selected_action == ReaperReturnDialog.ACTION_OPEN_STANDARD:
+                try:
+                    from assembly.model import AssemblyProject
+                    from assembly.standard_flatten import write_standard_project_from_reaper_render
+
+                    asm = AssemblyProject.load(story_proj_path)
+                    out_dir = story_proj_path.parent
+                    out_rtvs = out_dir / f"{cand_path.stem}.rtvs"
+                    written_rtvs, stats = write_standard_project_from_reaper_render(
+                        asm,
+                        cand_path,
+                        out_rtvs,
+                        reaper_items=items if isinstance(items, list) else None,
+                        reaper_regions=raw_regions if (dlg.import_regions and isinstance(raw_regions, list)) else None,
+                        reaper_markers=raw_markers if (dlg.import_markers and isinstance(raw_markers, list)) else None,
+                        base_dir=story_proj_path.parent,
+                        audio_duration_override=probed_dur,
+                    )
+                    if hasattr(self, "log_activity"):
+                        self.log_activity(
+                            f"[REAPER] Direct handoff created {written_rtvs.name} "
+                            f"({stats.get('segments_count', 0)} segments, "
+                            f"{stats.get('regions_imported', 0)} region(s), "
+                            f"{stats.get('markers_imported', 0)} marker(s)) from {cand_path.name}.",
+                            mark_dirty=False,
+                        )
+                    can_load_in_place = (
+                        not getattr(self, "audio_file", None)
+                        and not getattr(self, "project_dirty", False)
+                        and hasattr(self, "load_project_file")
+                    )
+                    if can_load_in_place:
+                        self.load_project_file(str(written_rtvs), prompt=False)
+                    elif hasattr(self, "open_new_window"):
+                        self.open_new_window(open_file=str(written_rtvs))
+                except Exception as exc:
+                    QMessageBox.warning(
+                        self,
+                        "REAPER Return Error",
+                        f"Could not create processed project from {cand_path.name}:\n{exc}",
+                    )
+        finally:
+            self._reaper_processed_prompt_open = False
+
+    def _check_for_story_builder_reaper_updates(self, *, from_ipc_poll: bool = False) -> None:
         """Off-thread check for Story Builder REAPER Render & Return or updated source `.rtvs` audio."""
         asm = getattr(self, "assembly_project", None)
         if asm is None:
@@ -2408,14 +2764,24 @@ class ProjectLifecycleMixin:
                 QTimer.singleShot(
                     0,
                     self,
-                    lambda: self._on_story_builder_reaper_scan_done(sb_render_payload, src_updates),
+                    lambda: self._on_story_builder_reaper_scan_done(
+                        sb_render_payload,
+                        src_updates,
+                        from_ipc_poll=from_ipc_poll,
+                    ),
                 )
             except Exception:
                 self._reaper_processed_scan_active = False
 
         threading.Thread(target=_sb_scan_worker, name="rtvs_sb_reaper_focus_scan", daemon=True).start()
 
-    def _on_story_builder_reaper_scan_done(self, sb_render_payload: Any, src_updates: list[dict[str, Any]]) -> None:
+    def _on_story_builder_reaper_scan_done(
+        self,
+        sb_render_payload: Any,
+        src_updates: list[dict[str, Any]],
+        *,
+        from_ipc_poll: bool = False,
+    ) -> None:
         self._reaper_processed_scan_active = False
         if getattr(self, "_is_closing", False) or getattr(self, "_reaper_processed_prompt_open", False):
             return
@@ -2427,61 +2793,98 @@ class ProjectLifecycleMixin:
 
         self._reaper_processed_prompt_open = True
         try:
-            # 1. Story Builder Render & Return (create flattened Standard View .rtvs aligned to rendered WAV)
+            # 1. Story Builder Render & Return (direct Standard View handoff with regions/markers)
             if sb_render_payload:
                 cand_path, mtime_ns, payload, probed_dur = sb_render_payload
                 seen_renders = getattr(self, "_seen_reaper_processed_renders", set())
                 sig = (str(cand_path), int(mtime_ns))
                 if sig not in seen_renders:
-                    seen_renders.add(sig)
-                    items = payload.get("items") if isinstance(payload, dict) else None
-                    item_count = len([it for it in (items or []) if isinstance(it, dict) and not it.get("muted")])
-                    reply = QMessageBox.question(
-                        self,
-                        "Processed REAPER Render Detected",
-                        f"A processed audio render from REAPER was detected for this Story Builder sequence:\n"
-                        f"{cand_path.name}\n\n"
-                        "Create and open a Standard View project (.rtvs) backed by this processed audio "
-                        "with all transcript text, word timestamps, and speaker labels automatically aligned "
-                        "(no re-transcription required)?",
-                        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                        QMessageBox.StandardButton.Yes,
+                    from reaper_return_mapper import (
+                        build_handoff_claim_key,
+                        parse_reaper_point_markers,
+                        parse_reaper_regions,
+                        try_claim_reaper_handoff,
                     )
-                    if reply == QMessageBox.StandardButton.Yes:
-                        try:
-                            from assembly.standard_flatten import write_standard_project_from_reaper_render
 
-                            proj_file = getattr(self, "project_file", None)
-                            base_dir = Path(str(proj_file)).parent if proj_file else cand_path.parent
-                            out_dir = Path(str(proj_file)).parent if proj_file else cand_path.parent
-                            out_rtvs = out_dir / f"{cand_path.stem}.rtvs"
-                            written_rtvs, stats = write_standard_project_from_reaper_render(
-                                asm,
-                                cand_path,
-                                out_rtvs,
-                                reaper_items=items if isinstance(items, list) else None,
-                                base_dir=base_dir,
-                                audio_duration_override=probed_dur,
-                            )
-                            if hasattr(self, "log_activity"):
-                                self.log_activity(
-                                    f"[REAPER] Created processed Standard project {written_rtvs.name} "
-                                    f"({stats.get('segments_count', 0)} segments, {item_count} REAPER item(s)) from {cand_path.name}.",
-                                    mark_dirty=False,
+                    listener = getattr(self, "_window_close_listener", None)
+                    win_id = str(getattr(listener, "server_name", "") or "")
+                    claim_key = build_handoff_claim_key(payload, cand_path, mtime_ns)
+                    if not try_claim_reaper_handoff(claim_key, window_id=win_id):
+                        seen_renders.add(sig)
+                        return
+
+                    seen_renders.add(sig)
+                    if from_ipc_poll:
+                        from window_ipc import bring_window_to_front
+
+                        bring_window_to_front(self)
+
+                    items = payload.get("items") if isinstance(payload, dict) else None
+                    raw_regions = payload.get("regions") if isinstance(payload, dict) else None
+                    raw_markers = payload.get("markers") if isinstance(payload, dict) else None
+                    item_count = len([it for it in (items or []) if isinstance(it, dict) and not it.get("muted")])
+                    parsed_regions = parse_reaper_regions(raw_regions, duration=probed_dur or None)
+                    parsed_markers = parse_reaper_point_markers(raw_markers, duration=probed_dur or None)
+
+                    from reaper_return_dialog import ReaperReturnDialog
+
+                    dlg = ReaperReturnDialog(
+                        self,
+                        mode="story_builder",
+                        rendered_audio=cand_path,
+                        duration_sec=probed_dur,
+                        item_count=item_count,
+                        region_count=len(parsed_regions),
+                        marker_count=len(parsed_markers),
+                        show_keep_story_builder=True,
+                        language=getattr(self, "language", "en"),
+                    )
+                    if dlg.exec() == QDialog.DialogCode.Accepted:
+                        if dlg.selected_action == ReaperReturnDialog.ACTION_OPEN_STANDARD:
+                            try:
+                                from assembly.standard_flatten import write_standard_project_from_reaper_render
+
+                                proj_file = getattr(self, "project_file", None)
+                                base_dir = Path(str(proj_file)).parent if proj_file else cand_path.parent
+                                out_dir = Path(str(proj_file)).parent if proj_file else cand_path.parent
+                                out_rtvs = out_dir / f"{cand_path.stem}.rtvs"
+                                written_rtvs, stats = write_standard_project_from_reaper_render(
+                                    asm,
+                                    cand_path,
+                                    out_rtvs,
+                                    reaper_items=items if isinstance(items, list) else None,
+                                    reaper_regions=raw_regions if (dlg.import_regions and isinstance(raw_regions, list)) else None,
+                                    reaper_markers=raw_markers if (dlg.import_markers and isinstance(raw_markers, list)) else None,
+                                    base_dir=base_dir,
+                                    audio_duration_override=probed_dur,
                                 )
+                                if hasattr(self, "log_activity"):
+                                    self.log_activity(
+                                        f"[REAPER] Created processed Standard project {written_rtvs.name} "
+                                        f"({stats.get('segments_count', 0)} segments, {item_count} REAPER item(s), "
+                                        f"{stats.get('regions_imported', 0)} region(s), "
+                                        f"{stats.get('markers_imported', 0)} marker(s)) from {cand_path.name}.",
+                                        mark_dirty=False,
+                                    )
+                                if hasattr(self, "statusBar"):
+                                    self.statusBar().showMessage(
+                                        f"Created {written_rtvs.name} aligned to {cand_path.name} (zero re-transcription).",
+                                        6000,
+                                    )
+                                if hasattr(self, "open_new_window"):
+                                    self.open_new_window(open_file=str(written_rtvs))
+                            except Exception as exc:
+                                QMessageBox.warning(
+                                    self,
+                                    "REAPER Return Error",
+                                    f"Could not create processed project from {cand_path.name}:\n{exc}",
+                                )
+                        elif dlg.selected_action == ReaperReturnDialog.ACTION_KEEP_STORY_BUILDER:
                             if hasattr(self, "statusBar"):
                                 self.statusBar().showMessage(
-                                    f"Created {written_rtvs.name} aligned to {cand_path.name} (zero re-transcription).",
-                                    6000,
+                                    f"Continuing in Story Builder (REAPER render saved at {cand_path.name}).",
+                                    5000,
                                 )
-                            if hasattr(self, "open_new_window"):
-                                self.open_new_window(open_file=str(written_rtvs))
-                        except Exception as exc:
-                            QMessageBox.warning(
-                                self,
-                                "REAPER Return Error",
-                                f"Could not create processed project from {cand_path.name}:\n{exc}",
-                            )
                     return
 
             # 2. Story Builder Source Audio Auto-Sync (e.g. source .rtvs swapped via Standard View Render & Return)

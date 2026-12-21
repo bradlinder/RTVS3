@@ -496,6 +496,17 @@ EN_TO_ES: Dict[str, str] = {
     "Share": "Proporción",
     "Copy Summary": "Copiar resumen",
     "Copied": "Copiado",
+    # --- REAPER Render & Return Dialog (reaper_return_dialog.py) ---
+    "Returned from REAPER": "Devuelto desde REAPER",
+    "Processed REAPER Master Ready for Standard View": "Máster procesado de REAPER listo para Vista estándar",
+    "Processed REAPER Audio Ready": "Audio procesado de REAPER listo",
+    "Your REAPER mixdown finished rendering. Open the finished master directly in Standard View (Ready to Publish) with all transcript text, word timestamps, and speaker labels automatically aligned — no re-transcription required.": "La mezcla de REAPER terminó de renderizarse. Abra el máster terminado directamente en Vista estándar (listo para publicar) con todo el texto, las marcas de tiempo por palabra y las etiquetas de locutor alineadas automáticamente, sin volver a transcribir.",
+    "A processed audio render from REAPER was detected. Apply it in Standard View now? Your transcript, word timestamps, and segments will be preserved, and you can revert to the original audio at any time.": "Se detectó un audio procesado desde REAPER. ¿Aplicarlo ahora en Vista estándar? Se conservarán su transcripción, marcas de tiempo y segmentos, y podrá volver al audio original en cualquier momento.",
+    "Import REAPER regions as Segments": "Importar regiones de REAPER como segmentos",
+    "Import REAPER point markers as Editorial Comments": "Importar marcadores de punto de REAPER como comentarios editoriales",
+    "Open Master in Standard View (Ready to Publish)": "Abrir máster en Vista estándar (listo para publicar)",
+    "Keep Editing in Story Builder": "Seguir editando en Story Builder",
+    "Apply in Standard View": "Aplicar en Vista estándar",
 }
 
 # Build strict reverse mapping for collision-free ES -> EN switching.
