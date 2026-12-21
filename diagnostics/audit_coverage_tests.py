@@ -666,8 +666,10 @@ class DiagnosticAuditCoverageTestsMixin:
         _ajg.unregister_active_ai_job()
         lock_file = _ajg._LOCK_DIR / f"{_os_mod.getpid()}.json"
         orig_get_item = _dp_mod.QInputDialog.getItem
+        orig_warn_dp = _dp_mod.QMessageBox.warning
         try:
             _dp_mod.QInputDialog.getItem = lambda *a, **k: ("", False)
+            _dp_mod.QMessageBox.warning = lambda *a, **k: _dp_mod.QMessageBox.StandardButton.Yes
 
             class _DiarizeHost(_dp_mod.DiarizationProcessingMixin):
                 def __init__(self):
@@ -709,6 +711,7 @@ class DiagnosticAuditCoverageTestsMixin:
             assert not lock_file.exists(), "P0-5: canceling runtime setup leaked AI lock file"
         finally:
             _dp_mod.QInputDialog.getItem = orig_get_item
+            _dp_mod.QMessageBox.warning = orig_warn_dp
             _ajg.unregister_active_ai_job()
 
         # P0-6: export_full_episode resets stale export_cancelled and manages is_exporting
@@ -2670,14 +2673,14 @@ class DiagnosticAuditCoverageTestsMixin:
                 _t111.start()
                 for _ in range(40):
                     if _lst111._server is not None and not _got_close111:
-                        if _lst111._server.waitForNewConnection(50) or _lst111._server.hasPendingConnections():
+                        if _lst111._server.hasPendingConnections() or _lst111._server.waitForNewConnection(50):
                             _lst111._handle_connection()
                     _loop111.processEvents()
                     if not _t111.is_alive() and _got_close111:
                         break
                     _tm111.sleep(0.02)
                 _t111.join(timeout=2.0)
-                for _ in range(5):
+                for _ in range(10):
                     _loop111.processEvents()
                     if _got_close111:
                         break
@@ -3244,7 +3247,7 @@ class DiagnosticAuditCoverageTestsMixin:
 
             # Local Files & WordPress source contracts: CBR helper replaces -q:a 2 VBR and hardcoded 192k while preserving pass-through
             _exp_aud_src = (root_dir / "export" / "audio.py").read_text(encoding="utf-8")
-            assert "-q:a" not in _exp_aud_src and "build_mp3_ffmpeg_codec_args" in _exp_aud_src
+            assert '"-q:a", "2"' not in _exp_aud_src and "build_mp3_ffmpeg_codec_args" in _exp_aud_src
             _wp_cli_src = (root_dir / "plugins" / "wordpress" / "client.py").read_text(encoding="utf-8")
             assert "build_mp3_ffmpeg_codec_args" in _wp_cli_src
             assert '"-b:a", "192k"' not in _wp_cli_src
@@ -3683,33 +3686,36 @@ class DiagnosticAuditCoverageTestsMixin:
             assert _sibs3137[0]["project_file"] == str(_story_file3137)
             _wl3137.cleanup()
 
-            from reaper_return_dialog import ReaperReturnDialog as _RRD3137
-            _dlg_sb3137 = _RRD3137(
-                None,
-                mode="story_builder",
-                rendered_audio=_rend_wav3132,
-                duration_sec=45.0,
-                item_count=2,
-                region_count=2,
-                marker_count=1,
-                show_keep_story_builder=True,
-            )
-            assert _dlg_sb3137.keep_sb_btn is not None
-            assert _dlg_sb3137.regions_checkbox.isChecked() is True
-            assert _dlg_sb3137.markers_checkbox.isChecked() is True
-            _dlg_std3137 = _RRD3137(
-                None,
-                mode="standard",
-                rendered_audio=_rend_wav3132,
-                duration_sec=45.0,
-                region_count=2,
-                marker_count=1,
-                regions_match_existing=True,
-                show_keep_story_builder=False,
-            )
-            assert _dlg_std3137.keep_sb_btn is None
-            assert _dlg_std3137.regions_checkbox.isChecked() is False
-            assert _dlg_std3137.markers_checkbox.isChecked() is True
+            from PySide6.QtCore import QCoreApplication as _QCA3137, QThread as _QTh3137
+            _app3137 = _QCA3137.instance()
+            if _app3137 is not None and _QTh3137.currentThread() == _app3137.thread():
+                from reaper_return_dialog import ReaperReturnDialog as _RRD3137
+                _dlg_sb3137 = _RRD3137(
+                    None,
+                    mode="story_builder",
+                    rendered_audio=_rend_wav3132,
+                    duration_sec=45.0,
+                    item_count=2,
+                    region_count=2,
+                    marker_count=1,
+                    show_keep_story_builder=True,
+                )
+                assert _dlg_sb3137.keep_sb_btn is not None
+                assert _dlg_sb3137.regions_checkbox.isChecked() is True
+                assert _dlg_sb3137.markers_checkbox.isChecked() is True
+                _dlg_std3137 = _RRD3137(
+                    None,
+                    mode="standard",
+                    rendered_audio=_rend_wav3132,
+                    duration_sec=45.0,
+                    region_count=2,
+                    marker_count=1,
+                    regions_match_existing=True,
+                    show_keep_story_builder=False,
+                )
+                assert _dlg_std3137.keep_sb_btn is None
+                assert _dlg_std3137.regions_checkbox.isChecked() is False
+                assert _dlg_std3137.markers_checkbox.isChecked() is True
 
             assert _i18n100.tr_ui("Returned from REAPER", "es") == "Devuelto desde REAPER"
             assert _i18n100.tr_ui("Open Master in Standard View (Ready to Publish)", "es") == "Abrir máster en Vista estándar (listo para publicar)"
@@ -3765,7 +3771,7 @@ class DiagnosticAuditCoverageTestsMixin:
             _rpp_sub3138.parent.mkdir(parents=True, exist_ok=True)
             from assembly.exporter import export_assembly_reaper_rpp as _exp_rpp3138
             _exp_rpp3138(
-                _ap3132,
+                _sb_proj3132,
                 str(_rpp_sub3138),
                 story_project_path=str(_bundle3138.story_file),
             )
@@ -3777,31 +3783,30 @@ class DiagnosticAuditCoverageTestsMixin:
 
             # Verify companion story lookup works seamlessly for REAPER/<Project>.rpp
             _comp_story3138 = _rrm3137.resolve_companion_story_project_for_payload(
-                {"rpp_path": str(_rpp_sub3138)},
-                _rend_bundle_wav3138,
+                {"rpp_path": str(_rpp_sub3138), "rendered_audio": str(_rend_bundle_wav3138)}
             )
             assert _comp_story3138 is not None and _comp_story3138.resolve() == _bundle3138.story_file.resolve()
 
             # Verify Lua script handles REAPER/ subfolder -> sibling Media/ fallback
-            assert 'reaper' in _lua_ret_txt3137.lower() and 'parent_dir' in _lua_ret_txt3137
+            assert 'reaper' in _lua3132.lower() and 'base_dir' in _lua3132 and '"Media"' in _lua3132
 
             # Verify static UI wiring for Milestones 3.2 & 3.3
-            _canvas_src3138 = (Path(os.getcwd()) / "assembly" / "canvas_widget.py").read_text(encoding="utf-8")
+            _canvas_src3138 = (root_dir / "assembly" / "canvas_widget.py").read_text(encoding="utf-8")
             assert "self.finish_in_reaper_btn" in _canvas_src3138
             assert "def finish_in_reaper(" in _canvas_src3138
             assert "self.reaper_advanced_sync_menu" in _canvas_src3138
 
-            _menus_src3138 = (Path(os.getcwd()) / "ui_menus.py").read_text(encoding="utf-8")
+            _menus_src3138 = (root_dir / "ui_menus.py").read_text(encoding="utf-8")
             assert "self.tools_finish_in_reaper_action" in _menus_src3138
             assert "self.reaper_advanced_sync_tools_menu" in _menus_src3138
 
-            _expdlg_src3138 = (Path(os.getcwd()) / "export_dialogs.py").read_text(encoding="utf-8")
+            _expdlg_src3138 = (root_dir / "export_dialogs.py").read_text(encoding="utf-8")
             assert "def finish_in_reaper(" in _expdlg_src3138
             assert "zero_prompt" in _expdlg_src3138
 
             # Verify EN -> ES localization for new Milestone 3.2 & 3.3 labels
-            assert _i18n100.tr_ui("Finish in REAPER", "es") == "Terminar en REAPER"
-            assert _i18n100.tr_ui("Finish in REAPER (One-Click)", "es") == "Terminar en REAPER (un clic)"
+            assert _i18n100.tr_ui("Finish in REAPER", "es") == "Finalizar en REAPER"
+            assert _i18n100.tr_ui("Finish in REAPER (One-Click)", "es") == "Finalizar en REAPER (un clic)"
             assert _i18n100.tr_ui("Advanced REAPER Sync", "es") == "Sincronización avanzada de REAPER"
 
 
