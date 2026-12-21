@@ -1132,7 +1132,7 @@ class UiMenusMixin:
         )
         self.reaper_advanced_sync_tools_menu.addAction(self.tools_reaper_push_action)
 
-        self.tools_reaper_pull_action = QAction("P&ull Editorial Cut from REAPER", self)
+        self.tools_reaper_pull_action = QAction("Return Clip Edits Only from REAPER (No Audio Render)", self)
         self.tools_reaper_pull_action.setEnabled(False)
         self.tools_reaper_pull_action.setStatusTip(
             "Optional mid-edit editorial sync (Alt+Shift+B). Alt+Shift+R already returns both processed audio and edited dialogue timings in one step."

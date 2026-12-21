@@ -1,7 +1,7 @@
 #define MyAppName "Radio & TV Segmenter"
 
 #ifndef MyAppVersion
-#define MyAppVersion "3.13.16-beta"
+#define MyAppVersion "3.13.17-beta"
 #endif
 
 

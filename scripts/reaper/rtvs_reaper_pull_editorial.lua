@@ -1,5 +1,5 @@
--- @description RTVS3: Pull Editorial Cut Back to RTVS
--- @version 1.0.0
+-- @description RTVS3: Return Clip Edits Only to Story Builder (No Audio Render)
+-- @version 1.0.1
 -- @author Radio & TV Story Segmenter
 -- @about
 --   Exports ONLY RTVS-managed dialogue items (tagged with [RTVS_CLIP_ID:...])

@@ -52,8 +52,8 @@ RTVS3_REAPER_SCRIPT_SPECS: Tuple[ReaperScriptSpec, ...] = (
     ReaperScriptSpec(
         filename="rtvs_reaper_return_audio.lua",
         cmd_id="RS_RTVS3_RETURN_AUDIO",
-        description="Custom: RTVS3: Render & Return Audio to RTVS",
-        short_label="Render & Return Audio to RTVS",
+        description="Custom: RTVS3: Render Processed Audio & Return to RTVS",
+        short_label="Render Processed Audio & Return to RTVS",
         default_key_letter="R",
     ),
     ReaperScriptSpec(
@@ -73,8 +73,8 @@ RTVS3_REAPER_SCRIPT_SPECS: Tuple[ReaperScriptSpec, ...] = (
     ReaperScriptSpec(
         filename="rtvs_reaper_pull_editorial.lua",
         cmd_id="RS_RTVS3_PULL_EDITORIAL",
-        description="Custom: RTVS3: Pull Editorial Cut",
-        short_label="Pull Editorial Cut",
+        description="Custom: RTVS3: Return Clip Edits Only to Story Builder (No Audio Render)",
+        short_label="Return Clip Edits Only to Story Builder (No Audio Render)",
         default_key_letter="B",
     ),
     ReaperScriptSpec(

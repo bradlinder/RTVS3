@@ -351,7 +351,7 @@ class StoryBuilderWorkspace(QWidget):
             lambda _chk=False: self.push_dialogue_to_reaper(),
         )
         self.reaper_pull_action = self.reaper_advanced_sync_menu.addAction(
-            "Pull Editorial Cut from REAPER (Alt+Shift+B)",
+            "Return Clip Edits Only from REAPER — No Audio Render (Alt+Shift+B)",
             lambda _chk=False: self.pull_editorial_from_reaper(),
         )
         self.reaper_pull_action.setToolTip(

@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.13.17-beta
+- **Improved — Explicit REAPER Action & Menu Labels (`Alt+Shift+R` vs. `Alt+Shift+B`)**:
+  - Updated REAPER Action List descriptions and RTVS menus to distinguish **`Render Processed Audio & Return to RTVS` (`Alt+Shift+R`)** from **`Return Clip Edits Only to Story Builder (No Audio Render)` (`Alt+Shift+B`)**, while preserving all existing REAPER command IDs and user shortcuts (localized in English and Spanish).
+
 ## v3.13.16-beta
 - **Fixed — REAPER Point Markers & Regions Dropped on Return**:
   - Fixed a dialog state bug in the **Returned from REAPER** confirmation dialog where checking checkbox visibility after the dialog closed caused both REAPER Regions and named Point Markers to be silently skipped; imported point markers now appear cleanly in the Comments Sidebar and regions import as Standard View stories.

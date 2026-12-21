@@ -69,6 +69,8 @@ EN_TO_ES: Dict[str, str] = {
     "DAW / NLE (Live)": "DAW / NLE (En vivo)",
     "Send to REAPER (Ctrl+Shift+R)": "Enviar a REAPER (Ctrl+Mayús+R)",
     "Send to REAPER with Options...": "Enviar a REAPER con opciones...",
+    "Return Clip Edits Only from REAPER — No Audio Render (Alt+Shift+B)": "Devolver solo ediciones de clips desde REAPER — sin renderizar audio (Alt+Mayús+B)",
+    "Return Clip Edits Only from REAPER (No Audio Render)": "Devolver solo ediciones de clips desde REAPER (sin renderizar audio)",
     "Show REAPER integration in menus and toolbars": "Mostrar integración de REAPER en menús y barras de herramientas",
     "Export FCPXML (DaVinci Resolve / Final Cut)...": "Exportar FCPXML (DaVinci Resolve / Final Cut)...",
     "Export EDL (Premiere / Audition / Pro Tools)...": "Exportar EDL (Premiere / Audition / Pro Tools)...",
