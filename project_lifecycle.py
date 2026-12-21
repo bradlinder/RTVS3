@@ -269,7 +269,7 @@ class ProjectLifecycleMixin:
                 return
             self.save_project_as(
                 dialog_title=f"Save New {STORY_BUILDER_NAME} Project",
-                prefer_unique_name=True,
+                prefer_unique_name=False,
             )
 
         try:
@@ -2279,8 +2279,27 @@ class ProjectLifecycleMixin:
             except Exception:
                 pass
 
+    def _auto_refresh_reaper_lua_scripts_on_startup(self) -> None:
+        """Silently keep already-installed REAPER Lua scripts synced with the running RTVS3 version."""
+        if getattr(self, "_is_closing", False) or os.environ.get("RTVS_TEST_MODE"):
+            return
+        try:
+            from daw_launcher import is_reaper_ui_enabled
+            from reaper_bridge import auto_refresh_installed_reaper_scripts_if_outdated
+
+            if not is_reaper_ui_enabled(getattr(self, "settings_store", None)):
+                return
+            refreshed, dest_dir = auto_refresh_installed_reaper_scripts_if_outdated()
+            if refreshed > 0 and hasattr(self, "log_activity"):
+                self.log_activity(
+                    f"[REAPER] Auto-refreshed {refreshed} bundled REAPER Lua script(s) in {dest_dir}.",
+                    mark_dirty=False,
+                )
+        except Exception:
+            pass
+
     def _poll_reaper_handoff_ipc(self) -> None:
-        """Lightweight mtime poll on reaper_processed_audio.json to catch Alt+Shift+R automatically."""
+        """Lightweight mtime poll on REAPER IPC files to catch Alt+Shift+R and Alt+Shift+B automatically."""
         if getattr(self, "_is_closing", False) or os.environ.get("RTVS_TEST_MODE"):
             return
         self._sync_window_ipc_metadata()
@@ -2290,22 +2309,75 @@ class ProjectLifecycleMixin:
             from audio_replacement import get_reaper_processed_ipc_path
 
             ipc_p = get_reaper_processed_ipc_path()
-            if not ipc_p.is_file():
-                return
-            st = ipc_p.stat()
-            mtime_ns = int(st.st_mtime_ns)
-            last_seen = getattr(self, "_last_reaper_ipc_mtime_ns", None)
-            if last_seen is None:
-                # Seed baseline on first poll unless the handoff was just written (< 20s ago).
-                import time as _t
+            if ipc_p.is_file():
+                st = ipc_p.stat()
+                mtime_ns = int(st.st_mtime_ns)
+                last_seen = getattr(self, "_last_reaper_ipc_mtime_ns", None)
+                if last_seen is None:
+                    # Seed baseline on first poll unless the handoff was just written (< 20s ago).
+                    import time as _t
 
-                if (_t.time() - float(st.st_mtime)) > 20.0:
+                    if (_t.time() - float(st.st_mtime)) > 20.0:
+                        self._last_reaper_ipc_mtime_ns = mtime_ns
+                    else:
+                        self._last_reaper_ipc_mtime_ns = mtime_ns
+                        self.schedule_reaper_processed_audio_check(from_ipc_poll=True)
+                        return
+                elif mtime_ns > last_seen:
                     self._last_reaper_ipc_mtime_ns = mtime_ns
+                    self.schedule_reaper_processed_audio_check(from_ipc_poll=True)
                     return
-            elif mtime_ns <= last_seen:
+        except Exception:
+            pass
+
+        # Auto-raise & pull standalone Alt+Shift+B clip edits when Story Builder is open
+        if getattr(self, "project_type", PROJECT_TYPE_STANDARD) == PROJECT_TYPE_ASSEMBLY:
+            self._poll_reaper_editorial_pull_ipc()
+
+    def _poll_reaper_editorial_pull_ipc(self) -> None:
+        """Auto-detect fresh standalone Alt+Shift+B pulls in Story Builder, raise RTVS, and import."""
+        if getattr(self, "_is_closing", False) or getattr(self, "_reaper_processed_prompt_open", False):
+            return
+        asm = getattr(self, "assembly_project", None)
+        sb_ws = getattr(self, "story_builder_workspace", None)
+        if asm is None or sb_ws is None or not hasattr(sb_ws, "pull_editorial_from_reaper"):
+            return
+        try:
+            import time as _t
+            from assembly.reaper_sync import (
+                get_newest_editorial_pull_mtime,
+                has_matching_reaper_clip_ids,
+                load_editorial_pull_payload,
+            )
+
+            newest_mt = float(get_newest_editorial_pull_mtime() or 0.0)
+            if newest_mt <= 0.0:
                 return
-            self._last_reaper_ipc_mtime_ns = mtime_ns
-            self.schedule_reaper_processed_audio_check(from_ipc_poll=True)
+            last_seen = getattr(self, "_last_reaper_editorial_pull_mtime", None)
+            if last_seen is None:
+                if (_t.time() - newest_mt) > 20.0:
+                    self._last_reaper_editorial_pull_mtime = newest_mt
+                    return
+            elif newest_mt <= last_seen:
+                return
+            self._last_reaper_editorial_pull_mtime = newest_mt
+
+            payload, _pull_path, _err = load_editorial_pull_payload()
+            if not isinstance(payload, dict):
+                return
+            proj_file = getattr(self, "project_file", None)
+            base_dir = Path(str(proj_file)).parent if proj_file else None
+            if not has_matching_reaper_clip_ids(asm, payload, base_dir=base_dir):
+                return
+
+            from window_ipc import bring_window_to_front
+
+            self._reaper_processed_prompt_open = True
+            try:
+                bring_window_to_front(self)
+                sb_ws.pull_editorial_from_reaper()
+            finally:
+                self._reaper_processed_prompt_open = False
         except Exception:
             pass
 
@@ -2682,6 +2754,7 @@ class ProjectLifecycleMixin:
 
         from reaper_return_mapper import (
             build_handoff_claim_key,
+            compute_reaper_return_drift_note,
             parse_reaper_point_markers,
             parse_reaper_regions,
             try_claim_reaper_handoff,
@@ -2711,6 +2784,12 @@ class ProjectLifecycleMixin:
         try:
             from reaper_return_dialog import ReaperReturnDialog
 
+            drift_note = compute_reaper_return_drift_note(
+                None,
+                probed_dur,
+                items if isinstance(items, list) else None,
+                language=getattr(self, "language", "en"),
+            )
             dlg = ReaperReturnDialog(
                 self,
                 mode="story_builder",
@@ -2719,6 +2798,7 @@ class ProjectLifecycleMixin:
                 item_count=item_count,
                 region_count=len(parsed_regions),
                 marker_count=len(parsed_markers),
+                extra_note=drift_note,
                 show_keep_story_builder=False,
                 language=getattr(self, "language", "en"),
             )
@@ -2876,6 +2956,7 @@ class ProjectLifecycleMixin:
                 if sig not in seen_renders:
                     from reaper_return_mapper import (
                         build_handoff_claim_key,
+                        compute_reaper_return_drift_note,
                         parse_reaper_point_markers,
                         parse_reaper_regions,
                         try_claim_reaper_handoff,
@@ -2903,6 +2984,12 @@ class ProjectLifecycleMixin:
 
                     from reaper_return_dialog import ReaperReturnDialog
 
+                    drift_note = compute_reaper_return_drift_note(
+                        asm,
+                        probed_dur,
+                        items if isinstance(items, list) else None,
+                        language=getattr(self, "language", "en"),
+                    )
                     dlg = ReaperReturnDialog(
                         self,
                         mode="story_builder",
@@ -2911,6 +2998,7 @@ class ProjectLifecycleMixin:
                         item_count=item_count,
                         region_count=len(parsed_regions),
                         marker_count=len(parsed_markers),
+                        extra_note=drift_note,
                         show_keep_story_builder=True,
                         language=getattr(self, "language", "en"),
                     )

@@ -205,10 +205,10 @@ local function main()
     if not _G.RTVS3_PULL_EDITORIAL_SILENT then
         reaper.MB(
             string.format(
-                "Exported %d RTVS3 dialogue item(s) to the RTVS3 sync folder.\n\n"
-                    .. "Now switch to RTVS3 Story Builder and click:\n"
-                    .. "Tools > REAPER Sync > Advanced REAPER Sync > Return Clip Edits Only from REAPER (No Audio Render)\n"
-                    .. "(or press Alt+Shift+B in Story Builder)",
+                "Sent %d RTVS3 dialogue item(s) to Story Builder.\n\n"
+                    .. "If Story Builder is open with the matching project, RTVS3 will raise and import your clip edits automatically (undoable with Ctrl+Z).\n\n"
+                    .. "If it did not open automatically, switch to Story Builder and press Alt+Shift+B "
+                    .. "(or Tools > REAPER Sync > Advanced REAPER Sync > Return Clip Edits Only from REAPER (No Audio Render)).",
                 exported_count
             ),
             "RTVS3: Return Clip Edits Only to Story Builder",

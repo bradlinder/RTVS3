@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.13.27-beta
+"""Radio & TV Segmenter — v3.13.28-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -329,6 +329,7 @@ class MainWindow(
                 self._reaper_ipc_poll_timer.setInterval(1800)
                 self._reaper_ipc_poll_timer.timeout.connect(self._poll_reaper_handoff_ipc)
                 self._reaper_ipc_poll_timer.start()
+                QTimer.singleShot(1500, self, self._auto_refresh_reaper_lua_scripts_on_startup)
             except Exception:
                 self._reaper_ipc_poll_timer = None
 

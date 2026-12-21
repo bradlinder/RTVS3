@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.13.28-beta
+- **Improved — Seamless REAPER Round-Trip Automation & Alignment Safeguards**:
+  - **Auto-Refresh Bundled REAPER Scripts**: On startup, RTVS automatically refreshes already-installed REAPER Lua companion scripts whenever a new app version updates them, without touching your custom REAPER keyboard shortcuts.
+  - **Automatic `Alt+Shift+B` Pull in Story Builder**: Pressing `Alt+Shift+B` in REAPER now automatically raises the matching open Story Builder window and imports your dialogue clip edits (undoable with `Ctrl+Z`) — no manual menu hunting required.
+  - **Cleaner Episode Project Folders**: Standardized Story Builder handoff save defaults and REAPER bundle naming so repeated round-trips reuse your canonical episode filenames instead of creating `_edit_2` / `_Final_edit` duplicates.
+  - **Timestamp Drift Guard on `Alt+Shift+R`**: The **Returned from REAPER** dialog now displays a clear bilingual warning when a returned mixdown includes glued/time-stretched items or a >3-second unmapped duration shift (such as an added intro bed), with guidance to re-align if needed.
+
 ## v3.13.27-beta
 - **Fixed — Speaker Labels Preserved When Pulling Clip Edits from REAPER**:
   - Fixed **Return Clip Edits Only from REAPER (No Audio Render)** (`Alt+Shift+B`) so imported clips preserve each speaker's name and dialogue role instead of inheriting the intro audio/music clip's label when matched by source audio.

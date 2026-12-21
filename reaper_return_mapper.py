@@ -576,6 +576,91 @@ def read_reaper_ipc_payload_if_matches(
     return None
 
 
+def compute_reaper_return_drift_note(
+    asm_project: Any,
+    probed_dur: float,
+    reaper_items: Optional[Sequence[Dict[str, Any]]] = None,
+    *,
+    language: str = "en",
+) -> str:
+    """Return a concise user-facing warning if a returned REAPER render may have shifted word timestamps.
+
+    Flags two real-world drift sources:
+    1. Glued, rendered, time-stretched, or reversed dialogue items in the REAPER session.
+    2. Rendered audio duration differing from the expected dialogue timeline by > 3.0s
+       without matching REAPER item timings (e.g. an added intro bed or manual splice).
+    """
+    is_es = str(language or "en").strip().lower().startswith("es")
+    active_items = [
+        it for it in (reaper_items or [])
+        if isinstance(it, dict) and not it.get("muted")
+    ]
+
+    glued_or_stretched = 0
+    for it in active_items:
+        playrate = _safe_float(it.get("playrate"), 1.0)
+        if abs(playrate - 1.0) > 0.005 or bool(it.get("is_reversed")) or bool(it.get("is_glued")):
+            glued_or_stretched += 1
+            continue
+        src = str(it.get("source_file") or it.get("file") or "").lower()
+        if any(tok in src for tok in ("-glued", "_glued", " glued", "-render", "_render", "-stem", "_stem")):
+            glued_or_stretched += 1
+
+    dur_val = _safe_float(probed_dur, 0.0)
+    expected_dur = 0.0
+    if active_items:
+        for it in active_items:
+            pos = _safe_float(it.get("timeline_pos", it.get("pos", it.get("position"))), 0.0)
+            length = _safe_float(it.get("duration", it.get("length")), 0.0)
+            expected_dur = max(expected_dur, pos + max(0.0, length))
+    elif asm_project is not None:
+        tot_fn = getattr(asm_project, "total_duration", None)
+        if callable(tot_fn):
+            try:
+                expected_dur = _safe_float(tot_fn(), 0.0)
+            except Exception:
+                expected_dur = 0.0
+
+    delta = (dur_val - expected_dur) if (dur_val > 0.0 and expected_dur > 0.0) else 0.0
+    big_shift = abs(delta) > 3.0 and (not active_items or delta > 3.0)
+
+    if glued_or_stretched > 0 and big_shift:
+        if is_es:
+            return (
+                f"Aviso: la duración del render difiere en {delta:+.1f} s y se detectaron {glued_or_stretched} "
+                "clip(s) pegados o estirados en REAPER. Si el resaltado de palabras se desfasó, ejecuta "
+                "Herramientas > Transcribir audio para realinear conservando tus locutores."
+            )
+        return (
+            f"Note: Rendered duration differs by {delta:+.1f}s and {glued_or_stretched} glued/time-stretched "
+            "REAPER item(s) were detected. If word highlights drift, run Tools > Transcribe Audio to re-align "
+            "while keeping your speaker labels."
+        )
+    if glued_or_stretched > 0:
+        if is_es:
+            return (
+                f"Aviso: se detectaron {glued_or_stretched} clip(s) pegados, estirados o invertidos en REAPER. "
+                "Si el resaltado de palabras se desfasó, ejecuta Herramientas > Transcribir audio para realinear."
+            )
+        return (
+            f"Note: {glued_or_stretched} glued, time-stretched, or reversed REAPER item(s) were detected. "
+            "If word highlights drift, run Tools > Transcribe Audio to re-align."
+        )
+    if big_shift:
+        if is_es:
+            return (
+                f"Aviso: la duración del audio renderizado difiere de la línea de tiempo en {delta:+.1f} s "
+                "(por ejemplo, por una cortinilla o recorte manual en REAPER). Si las marcas de tiempo se "
+                "desfasaron, ejecuta Herramientas > Transcribir audio para realinear."
+            )
+        return (
+            f"Note: Rendered audio duration differs from the expected timeline by {delta:+.1f}s "
+            "(for example, from an added intro bed or manual splice in REAPER). If word timestamps drift, "
+            "run Tools > Transcribe Audio to re-align."
+        )
+    return ""
+
+
 __all__ = [
     "ReaperRegion",
     "ReaperPointMarker",
@@ -589,4 +674,5 @@ __all__ = [
     "build_handoff_claim_key",
     "try_claim_reaper_handoff",
     "read_reaper_ipc_payload_if_matches",
+    "compute_reaper_return_drift_note",
 ]

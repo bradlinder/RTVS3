@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-21 15:51:45 | Total Files: 269
+> Generated: 2026-12-21 16:03:41 | Total Files: 269
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 870 | Radio & TV Segmenter — v3.13.27-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 871 | Radio & TV Segmenter — v3.13.28-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -168,18 +168,18 @@
 | `processing.py` | 1398 | Radio & TV Segmenter v3.3.29 — processing responsibilities. | `RuntimeSetupWorker`, `ProcessingMixin` |
 | `project_data_purge_dialog.py` | 169 | Modal dialog allowing users to selectively clear/purge pr... | `ProjectDataPurgeDialog` |
 | `project_export.py` | 524 | Radio & TV Story Segmenter — Unified Project & Media Expo... | `ProjectExportMixin` |
-| `project_lifecycle.py` | 3009 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
+| `project_lifecycle.py` | 3097 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
 | `project_serialization.py` | 126 | Radio & TV Segmenter — Project file serialization and saf... | `sanitize_project_data_for_storage()`, `serialize_rtvs_project()`, `deserialize_rtvs_project()`, `read_rtvs_project_file()` *(+1 more)* |
 | `project_state_mixin.py` | 375 | Radio & TV Story Segmenter — Project State, Undo/Redo & P... | `ProjectStateMixin` |
 | `prs_shared.py` | 1542 |  | `ProjectMetadataDict`, `ResizableTextEdit`, `CollapsibleSection`, `ExportDialog` *(+9 more)* |
 | `qt_compat.py` | 961 | Radio & TV Segmenter — Headless Qt / PySide6 Compatibilit... | `MockClassMeta`, `DynamicMock`, `MockModule`, `_DummyQtMeta` *(+23 more)* |
 | `radio_tv_story_segmenter_worker.py` | 226 | Radio & TV Story Segmenter — AI Background Subprocess Wor... | `main()` |
-| `reaper_bridge.py` | 1181 | reaper_bridge.py — REAPER DAW Companion Bridge & Inter-Pr... | `get_reaper_ipc_paths()`, `reaper_color_from_hex()`, `get_reaper_clip_notes_and_markers()`, `build_reaper_cue_payload()` *(+12 more)* |
+| `reaper_bridge.py` | 1218 | reaper_bridge.py — REAPER DAW Companion Bridge & Inter-Pr... | `get_reaper_ipc_paths()`, `reaper_color_from_hex()`, `get_reaper_clip_notes_and_markers()`, `build_reaper_cue_payload()` *(+13 more)* |
 | `reaper_bundle_paths.py` | 160 | reaper_bundle_paths.py — Single-Folder REAPER Round-Trip ... | `ReaperProjectBundle`, `normalize_bundle_stem()`, `resolve_bundle_render_dir()`, `resolve_final_standard_rtvs_path()` *(+1 more)* |
 | `reaper_kb_sync.py` | 378 | Safe REAPER action registration and non-overwriting short... | `ReaperScriptSpec`, `ReaperKbRegistrationResult`, `is_reaper_running()`, `resolve_reaper_kb_ini_path()` *(+2 more)* |
 | `reaper_launcher.py` | 708 | Radio & TV Story Segmenter — One-Click "Open in REAPER" E... | `format_rtvs_clip_id_tag()`, `extract_rtvs_clip_id_from_notes()`, `is_valid_reaper_executable()`, `get_default_reaper_candidate_paths()` *(+8 more)* |
 | `reaper_return_dialog.py` | 241 | reaper_return_dialog.py — Unified "Returned from REAPER" ... | `ReaperReturnDialog` |
-| `reaper_return_mapper.py` | 592 | reaper_return_mapper.py — Headless REAPER Return Region/M... | `ReaperRegion`, `ReaperPointMarker`, `parse_reaper_regions()`, `parse_reaper_point_markers()` *(+8 more)* |
+| `reaper_return_mapper.py` | 678 | reaper_return_mapper.py — Headless REAPER Return Region/M... | `ReaperRegion`, `ReaperPointMarker`, `parse_reaper_regions()`, `parse_reaper_point_markers()` *(+9 more)* |
 | `reaper_send_dialog.py` | 278 | reaper_send_dialog.py — Compact "Send to REAPER" Options ... | `SendToReaperDialog` |
 | `remote_media_cache.py` | 641 | Headless Managed Remote Media Cache for YouTube and WordP... | `RemoteMediaCacheManager`, `format_bytes_human()`, `get_remote_media_cache_dir()`, `is_path_inside_cache()` *(+2 more)* |
 | `remote_media_cache_dialog.py` | 447 | Qt Dialog for inspecting and managing the Managed Remote ... | `ManageCachedMediaDialog`, `get_configured_cache_cap_gb()`, `find_redownload_provider()`, `reattach_downloaded_media_to_project()` *(+1 more)* |
@@ -243,7 +243,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 990 | Radio & TV Segmenter v3.13.27-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 990 | Radio & TV Segmenter v3.13.28-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -279,24 +279,24 @@
 
 ## Detailed Symbol Catalog
 
-### `RadioTVSegmenter.py` (870 lines)
-*Radio & TV Segmenter — v3.13.27-beta*
-- **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–720):
+### `RadioTVSegmenter.py` (871 lines)
+*Radio & TV Segmenter — v3.13.28-beta*
+- **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–721):
   *Main application window for Radio & TV Segmenter.*
-  - `__init__(self)` [L193-L435]
-  - `_setup_shortcuts_and_actions(self)` [L437-L503] — *Register customizable QShortcut and QAction objects on MainWindow.*
-  - `handle_external_open_request(self, file_path)` [L505-L530] — *Called when another instance attempts to open a project file in single-instance mode.*
-  - `load_persistent_settings(self)` [L532-L628] — *Loads all persistent user preferences from QSettings into MainWindow attributes.*
-  - `toggle_transcript_auto_scroll(self, checked)` [L630-L640] — *Toggle transcript auto-scrolling during playback and persist setting.*
-  - `_on_external_close_requested(self)` [L642-L652] — *Handle a graceful Close All Windows broadcast from a sibling RTVS3 window.*
-  - `_on_external_raise_requested(self)` [L654-L665] — *Bring this RTVS3 window to the foreground when requested by IPC/REAPER handoff.*
-  - `close_all_windows(self)` [L667-L674] — *Gracefully close all open RTVS3 windows (each runs its own unsaved-changes check).*
-  - `changeEvent(self, event)` [L676-L686] — *Handle window state and activation changes safely.*
-  - `dragEnterEvent(self, event)` [L688-L695]
-  - `dragMoveEvent(self, event)` [L697-L704]
-  - `dropEvent(self, event)` [L706-L720]
+  - `__init__(self)` [L193-L436]
+  - `_setup_shortcuts_and_actions(self)` [L438-L504] — *Register customizable QShortcut and QAction objects on MainWindow.*
+  - `handle_external_open_request(self, file_path)` [L506-L531] — *Called when another instance attempts to open a project file in single-instance mode.*
+  - `load_persistent_settings(self)` [L533-L629] — *Loads all persistent user preferences from QSettings into MainWindow attributes.*
+  - `toggle_transcript_auto_scroll(self, checked)` [L631-L641] — *Toggle transcript auto-scrolling during playback and persist setting.*
+  - `_on_external_close_requested(self)` [L643-L653] — *Handle a graceful Close All Windows broadcast from a sibling RTVS3 window.*
+  - `_on_external_raise_requested(self)` [L655-L666] — *Bring this RTVS3 window to the foreground when requested by IPC/REAPER handoff.*
+  - `close_all_windows(self)` [L668-L675] — *Gracefully close all open RTVS3 windows (each runs its own unsaved-changes check).*
+  - `changeEvent(self, event)` [L677-L687] — *Handle window state and activation changes safely.*
+  - `dragEnterEvent(self, event)` [L689-L696]
+  - `dragMoveEvent(self, event)` [L698-L705]
+  - `dropEvent(self, event)` [L707-L721]
 - **Functions**:
-  - `main()` [L723-L866]
+  - `main()` [L724-L867]
 
 ### `ai_job_guard.py` (122 lines)
 *ai_job_guard.py — Cross-process active AI job registry and contention warning.*
@@ -3295,10 +3295,10 @@
   - `resolve_project_media(self, project_file, audio_reference, audio_file_abs)` [L205-L263] — *Resolves portable or absolute project media reference with security extension validation.*
   - `closeEvent(self, event)` [L265-L524] — *MainWindow close event handling shutdown, worker cancellation, and QSettings sync.*
 
-### `project_lifecycle.py` (3009 lines)
+### `project_lifecycle.py` (3097 lines)
 *Radio & TV Story Segmenter — Project Lifecycle & Persistence Management.*
 - **Public Exports (`__all__`)**: ProjectLifecycleMixin, ProjectDataPurgeDialog
-- **class `ProjectLifecycleMixin`** (lines 65–3006):
+- **class `ProjectLifecycleMixin`** (lines 65–3094):
   *Provides project lifecycle and persistence methods for MainWindow.*
   - `close_project(self, prompt, confirm_if_open)` [L68-L248]
   - `new_project(self)` [L250-L252]
@@ -3336,14 +3336,16 @@
   - `revert_to_original_audio_file(self, *, interactive)` [L2188-L2246] — *Restore the original pre-replacement media file while keeping transcript & stories.*
   - `open_reclaim_wav_space_dialog(self)` [L2248-L2268] — *Open the Reclaim Project WAV Space cleanup & FLAC conversion dialog.*
   - `_sync_window_ipc_metadata(self)` [L2270-L2280] — *Keep this window's IPC discovery marker synchronized with active project mode/file.*
-  - `_poll_reaper_handoff_ipc(self)` [L2282-L2310] — *Lightweight mtime poll on reaper_processed_audio.json to catch Alt+Shift+R automatically.*
-  - `schedule_reaper_processed_audio_check(self, *, from_ipc_poll)` [L2312-L2328] — *Schedule a non-blocking check for newly rendered REAPER audio on focus or IPC update.*
-  - `_apply_reaper_regions_and_markers(self, raw_regions, raw_markers, *, import_regions, import_markers)` [L2330-L2404] — *Apply imported REAPER regions (as Stories) and point markers (as Editorial Comments) with undo.*
-  - `_check_for_reaper_processed_audio(self)` [L2406-L2519] — *Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread.*
-  - `_on_reaper_processed_scan_done(self, expected_audio, found_payload, *, cross_sb_payload, from_ipc_poll)` [L2521-L2662]
-  - `_handle_cross_window_story_builder_return(self, cand_path, mtime_ns, raw_ipc, story_proj_path, probed_dur, *, from_ipc_poll)` [L2664-L2771] — *Catch a Story Builder Alt+Shift+R render directly in Standard View (Milestone 3.1).*
-  - `_check_for_story_builder_reaper_updates(self, *, from_ipc_poll)` [L2773-L2851] — *Off-thread check for Story Builder REAPER Render & Return or updated source `.rtvs` audio.*
-  - `_on_story_builder_reaper_scan_done(self, sb_render_payload, src_updates, *, from_ipc_poll)` [L2853-L3006]
+  - `_auto_refresh_reaper_lua_scripts_on_startup(self)` [L2282-L2299] — *Silently keep already-installed REAPER Lua scripts synced with the running RTVS3 version.*
+  - `_poll_reaper_handoff_ipc(self)` [L2301-L2335] — *Lightweight mtime poll on REAPER IPC files to catch Alt+Shift+R and Alt+Shift+B automatically.*
+  - `_poll_reaper_editorial_pull_ipc(self)` [L2337-L2382] — *Auto-detect fresh standalone Alt+Shift+B pulls in Story Builder, raise RTVS, and import.*
+  - `schedule_reaper_processed_audio_check(self, *, from_ipc_poll)` [L2384-L2400] — *Schedule a non-blocking check for newly rendered REAPER audio on focus or IPC update.*
+  - `_apply_reaper_regions_and_markers(self, raw_regions, raw_markers, *, import_regions, import_markers)` [L2402-L2476] — *Apply imported REAPER regions (as Stories) and point markers (as Editorial Comments) with undo.*
+  - `_check_for_reaper_processed_audio(self)` [L2478-L2591] — *Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread.*
+  - `_on_reaper_processed_scan_done(self, expected_audio, found_payload, *, cross_sb_payload, from_ipc_poll)` [L2593-L2734]
+  - `_handle_cross_window_story_builder_return(self, cand_path, mtime_ns, raw_ipc, story_proj_path, probed_dur, *, from_ipc_poll)` [L2736-L2851] — *Catch a Story Builder Alt+Shift+R render directly in Standard View (Milestone 3.1).*
+  - `_check_for_story_builder_reaper_updates(self, *, from_ipc_poll)` [L2853-L2931] — *Off-thread check for Story Builder REAPER Render & Return or updated source `.rtvs` audio.*
+  - `_on_story_builder_reaper_scan_done(self, sb_render_payload, src_updates, *, from_ipc_poll)` [L2933-L3094]
 
 ### `project_serialization.py` (126 lines)
 *Radio & TV Segmenter — Project file serialization and safe decompression.*
@@ -3671,7 +3673,7 @@
 - **Functions**:
   - `main(argv)` [L117-L222]
 
-### `reaper_bridge.py` (1181 lines)
+### `reaper_bridge.py` (1218 lines)
 *reaper_bridge.py — REAPER DAW Companion Bridge & Inter-Process Cue Emitter.*
 - **Functions**:
   - `get_reaper_ipc_paths()` [L27-L47] — *Return the list of standard sidecar IPC file destinations.*
@@ -3691,10 +3693,11 @@
   - `get_default_reaper_scripts_dir()` [L814-L828] — *Return the standard platform-specific default REAPER Scripts/RTVS3 directory.*
   - `get_bundled_lua_scripts()` [L831-L861] — *Find the bundled RTVS3 ReaScript Lua files across source and frozen bundles.*
   - `resolve_reaper_scripts_target_dir(selected_dir)` [L864-L872] — *Resolve a user-chosen REAPER resource or Scripts directory into the final RTVS3 script folder.*
-  - `install_reaper_scripts_to_resource_path(parent_widget, target_dir)` [L875-L997] — *Copy the RTVS3 ReaScript companion and dock scripts to the REAPER Scripts directory.*
-  - `render_temp_daw_wav_clip(main_win, start_sec, end_sec, title)` [L1000-L1044] — *Render a temporary uncompressed WAV slice of the selected range for universal DAW clipboard paste.*
-  - `copy_selection_as_daw_wav_clip(main_win, start_sec, end_sec, plain_text, html_text, title, story_obj)` [L1047-L1104] — *Render a temp WAV audio slice and attach it to the OS file clipboard (CF_HDROP / URLs)*
-  - `populate_unified_copy_mimedata(main_win, mime_data, start_sec, end_sec, plain_text, title, clip_type, story_obj)` [L1107-L1167] — *Populates QMimeData with REAPER JSON cue payloads and optional WAV file attachments*
+  - `auto_refresh_installed_reaper_scripts_if_outdated(target_dir)` [L875-L909] — *Silently refresh already-installed RTVS3 REAPER Lua scripts when bundled versions changed.*
+  - `install_reaper_scripts_to_resource_path(parent_widget, target_dir)` [L912-L1034] — *Copy the RTVS3 ReaScript companion and dock scripts to the REAPER Scripts directory.*
+  - `render_temp_daw_wav_clip(main_win, start_sec, end_sec, title)` [L1037-L1081] — *Render a temporary uncompressed WAV slice of the selected range for universal DAW clipboard paste.*
+  - `copy_selection_as_daw_wav_clip(main_win, start_sec, end_sec, plain_text, html_text, title, story_obj)` [L1084-L1141] — *Render a temp WAV audio slice and attach it to the OS file clipboard (CF_HDROP / URLs)*
+  - `populate_unified_copy_mimedata(main_win, mime_data, start_sec, end_sec, plain_text, title, clip_type, story_obj)` [L1144-L1204] — *Populates QMimeData with REAPER JSON cue payloads and optional WAV file attachments*
 
 ### `reaper_bundle_paths.py` (160 lines)
 *reaper_bundle_paths.py — Single-Folder REAPER Round-Trip Bundle Path Resolver.*
@@ -3755,9 +3758,9 @@
   - `_on_keep_story_builder(self)` [L232-L234]
   - `_on_cancel(self)` [L236-L238]
 
-### `reaper_return_mapper.py` (592 lines)
+### `reaper_return_mapper.py` (678 lines)
 *reaper_return_mapper.py — Headless REAPER Return Region/Marker Mapping & Cross-Window Handoff.*
-- **Public Exports (`__all__`)**: ReaperRegion, ReaperPointMarker, parse_reaper_regions, parse_reaper_point_markers, build_stories_from_reaper_regions, regions_match_existing_stories, anchor_reaper_markers_to_segments, resolve_companion_story_project_for_payload, find_cross_window_story_builder_handoff, build_handoff_claim_key, try_claim_reaper_handoff, read_reaper_ipc_payload_if_matches
+- **Public Exports (`__all__`)**: ReaperRegion, ReaperPointMarker, parse_reaper_regions, parse_reaper_point_markers, build_stories_from_reaper_regions, regions_match_existing_stories, anchor_reaper_markers_to_segments, resolve_companion_story_project_for_payload, find_cross_window_story_builder_handoff, build_handoff_claim_key, try_claim_reaper_handoff, read_reaper_ipc_payload_if_matches, compute_reaper_return_drift_note
 - **class `ReaperRegion`** (lines 28–35):
   *Normalized REAPER timeline region ready for Standard View segment import.*
 - **class `ReaperPointMarker`** (lines 39–45):
@@ -3781,6 +3784,7 @@
   - `build_handoff_claim_key(payload, cand_path, mtime_ns)` [L474-L487] — *Build a stable dedup key for a REAPER `Alt+Shift+R` handoff event.*
   - `try_claim_reaper_handoff(claim_key, *, window_id, claim_dir, stale_sec)` [L490-L546] — *Atomically claim a REAPER handoff across open RTVS windows.*
   - `read_reaper_ipc_payload_if_matches(cand_path, *, ipc_path)` [L549-L576] — *Return the parsed `reaper_processed_audio.json` dict if it refers to `cand_path`.*
+  - `compute_reaper_return_drift_note(asm_project, probed_dur, reaper_items, *, language)` [L579-L661] — *Return a concise user-facing warning if a returned REAPER render may have shifted word timestamps.*
 
 ### `reaper_send_dialog.py` (278 lines)
 *reaper_send_dialog.py — Compact "Send to REAPER" Options Dialog.*
@@ -5001,7 +5005,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (990 lines)
-*Radio & TV Segmenter v3.13.27-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.13.28-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–989):
   - `render_transcript(self)` [L64-L497]

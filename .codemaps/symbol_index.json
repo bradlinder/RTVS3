@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 15:51:45",
+  "generated_at": "2026-12-21 16:03:41",
   "total_files": 269,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
-      "lines": 870,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.27-beta",
+      "lines": 871,
+      "summary": "Radio & TV Segmenter \u2014 v3.13.28-beta",
       "exports": null,
       "classes": [
         {
@@ -23,91 +23,91 @@
             "QMainWindow"
           ],
           "start_line": 175,
-          "end_line": 720,
+          "end_line": 721,
           "doc": "Main application window for Radio & TV Segmenter.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self)",
               "start_line": 193,
-              "end_line": 435,
+              "end_line": 436,
               "doc": ""
             },
             {
               "name": "_setup_shortcuts_and_actions",
               "sig": "_setup_shortcuts_and_actions(self)",
-              "start_line": 437,
-              "end_line": 503,
+              "start_line": 438,
+              "end_line": 504,
               "doc": "Register customizable QShortcut and QAction objects on MainWindow."
             },
             {
               "name": "handle_external_open_request",
               "sig": "handle_external_open_request(self, file_path)",
-              "start_line": 505,
-              "end_line": 530,
+              "start_line": 506,
+              "end_line": 531,
               "doc": "Called when another instance attempts to open a project file in single-instance mode."
             },
             {
               "name": "load_persistent_settings",
               "sig": "load_persistent_settings(self)",
-              "start_line": 532,
-              "end_line": 628,
+              "start_line": 533,
+              "end_line": 629,
               "doc": "Loads all persistent user preferences from QSettings into MainWindow attributes."
             },
             {
               "name": "toggle_transcript_auto_scroll",
               "sig": "toggle_transcript_auto_scroll(self, checked)",
-              "start_line": 630,
-              "end_line": 640,
+              "start_line": 631,
+              "end_line": 641,
               "doc": "Toggle transcript auto-scrolling during playback and persist setting."
             },
             {
               "name": "_on_external_close_requested",
               "sig": "_on_external_close_requested(self)",
-              "start_line": 642,
-              "end_line": 652,
+              "start_line": 643,
+              "end_line": 653,
               "doc": "Handle a graceful Close All Windows broadcast from a sibling RTVS3 window."
             },
             {
               "name": "_on_external_raise_requested",
               "sig": "_on_external_raise_requested(self)",
-              "start_line": 654,
-              "end_line": 665,
+              "start_line": 655,
+              "end_line": 666,
               "doc": "Bring this RTVS3 window to the foreground when requested by IPC/REAPER handoff."
             },
             {
               "name": "close_all_windows",
               "sig": "close_all_windows(self)",
-              "start_line": 667,
-              "end_line": 674,
+              "start_line": 668,
+              "end_line": 675,
               "doc": "Gracefully close all open RTVS3 windows (each runs its own unsaved-changes check)."
             },
             {
               "name": "changeEvent",
               "sig": "changeEvent(self, event)",
-              "start_line": 676,
-              "end_line": 686,
+              "start_line": 677,
+              "end_line": 687,
               "doc": "Handle window state and activation changes safely."
             },
             {
               "name": "dragEnterEvent",
               "sig": "dragEnterEvent(self, event)",
-              "start_line": 688,
-              "end_line": 695,
+              "start_line": 689,
+              "end_line": 696,
               "doc": ""
             },
             {
               "name": "dragMoveEvent",
               "sig": "dragMoveEvent(self, event)",
-              "start_line": 697,
-              "end_line": 704,
+              "start_line": 698,
+              "end_line": 705,
               "doc": ""
             },
             {
               "name": "dropEvent",
               "sig": "dropEvent(self, event)",
-              "start_line": 706,
-              "end_line": 720,
+              "start_line": 707,
+              "end_line": 721,
               "doc": ""
             }
           ]
@@ -117,8 +117,8 @@
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 723,
-          "end_line": 866,
+          "start_line": 724,
+          "end_line": 867,
           "doc": ""
         }
       ]
@@ -18391,7 +18391,7 @@
     },
     "project_lifecycle.py": {
       "path": "project_lifecycle.py",
-      "lines": 3009,
+      "lines": 3097,
       "summary": "Radio & TV Story Segmenter \u2014 Project Lifecycle & Persistence Management.",
       "exports": [
         "ProjectLifecycleMixin",
@@ -18402,7 +18402,7 @@
           "name": "ProjectLifecycleMixin",
           "bases": [],
           "start_line": 65,
-          "end_line": 3006,
+          "end_line": 3094,
           "doc": "Provides project lifecycle and persistence methods for MainWindow.",
           "methods": [
             {
@@ -18658,59 +18658,73 @@
               "doc": "Keep this window's IPC discovery marker synchronized with active project mode/file."
             },
             {
+              "name": "_auto_refresh_reaper_lua_scripts_on_startup",
+              "sig": "_auto_refresh_reaper_lua_scripts_on_startup(self)",
+              "start_line": 2282,
+              "end_line": 2299,
+              "doc": "Silently keep already-installed REAPER Lua scripts synced with the running RTVS3 version."
+            },
+            {
               "name": "_poll_reaper_handoff_ipc",
               "sig": "_poll_reaper_handoff_ipc(self)",
-              "start_line": 2282,
-              "end_line": 2310,
-              "doc": "Lightweight mtime poll on reaper_processed_audio.json to catch Alt+Shift+R automatically."
+              "start_line": 2301,
+              "end_line": 2335,
+              "doc": "Lightweight mtime poll on REAPER IPC files to catch Alt+Shift+R and Alt+Shift+B automatically."
+            },
+            {
+              "name": "_poll_reaper_editorial_pull_ipc",
+              "sig": "_poll_reaper_editorial_pull_ipc(self)",
+              "start_line": 2337,
+              "end_line": 2382,
+              "doc": "Auto-detect fresh standalone Alt+Shift+B pulls in Story Builder, raise RTVS, and import."
             },
             {
               "name": "schedule_reaper_processed_audio_check",
               "sig": "schedule_reaper_processed_audio_check(self, *, from_ipc_poll)",
-              "start_line": 2312,
-              "end_line": 2328,
+              "start_line": 2384,
+              "end_line": 2400,
               "doc": "Schedule a non-blocking check for newly rendered REAPER audio on focus or IPC update."
             },
             {
               "name": "_apply_reaper_regions_and_markers",
               "sig": "_apply_reaper_regions_and_markers(self, raw_regions, raw_markers, *, import_regions, import_markers)",
-              "start_line": 2330,
-              "end_line": 2404,
+              "start_line": 2402,
+              "end_line": 2476,
               "doc": "Apply imported REAPER regions (as Stories) and point markers (as Editorial Comments) with undo."
             },
             {
               "name": "_check_for_reaper_processed_audio",
               "sig": "_check_for_reaper_processed_audio(self)",
-              "start_line": 2406,
-              "end_line": 2519,
+              "start_line": 2478,
+              "end_line": 2591,
               "doc": "Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread."
             },
             {
               "name": "_on_reaper_processed_scan_done",
               "sig": "_on_reaper_processed_scan_done(self, expected_audio, found_payload, *, cross_sb_payload, from_ipc_poll)",
-              "start_line": 2521,
-              "end_line": 2662,
+              "start_line": 2593,
+              "end_line": 2734,
               "doc": ""
             },
             {
               "name": "_handle_cross_window_story_builder_return",
               "sig": "_handle_cross_window_story_builder_return(self, cand_path, mtime_ns, raw_ipc, story_proj_path, probed_dur, *, from_ipc_poll)",
-              "start_line": 2664,
-              "end_line": 2771,
+              "start_line": 2736,
+              "end_line": 2851,
               "doc": "Catch a Story Builder Alt+Shift+R render directly in Standard View (Milestone 3.1)."
             },
             {
               "name": "_check_for_story_builder_reaper_updates",
               "sig": "_check_for_story_builder_reaper_updates(self, *, from_ipc_poll)",
-              "start_line": 2773,
-              "end_line": 2851,
+              "start_line": 2853,
+              "end_line": 2931,
               "doc": "Off-thread check for Story Builder REAPER Render & Return or updated source `.rtvs` audio."
             },
             {
               "name": "_on_story_builder_reaper_scan_done",
               "sig": "_on_story_builder_reaper_scan_done(self, sb_render_payload, src_updates, *, from_ipc_poll)",
-              "start_line": 2853,
-              "end_line": 3006,
+              "start_line": 2933,
+              "end_line": 3094,
               "doc": ""
             }
           ]
@@ -20989,7 +21003,7 @@
     },
     "reaper_bridge.py": {
       "path": "reaper_bridge.py",
-      "lines": 1181,
+      "lines": 1218,
       "summary": "reaper_bridge.py \u2014 REAPER DAW Companion Bridge & Inter-Process Cue Emitter.",
       "exports": null,
       "classes": [],
@@ -21114,31 +21128,38 @@
           "doc": "Resolve a user-chosen REAPER resource or Scripts directory into the final RTVS3 script folder."
         },
         {
+          "name": "auto_refresh_installed_reaper_scripts_if_outdated",
+          "sig": "auto_refresh_installed_reaper_scripts_if_outdated(target_dir)",
+          "start_line": 875,
+          "end_line": 909,
+          "doc": "Silently refresh already-installed RTVS3 REAPER Lua scripts when bundled versions changed."
+        },
+        {
           "name": "install_reaper_scripts_to_resource_path",
           "sig": "install_reaper_scripts_to_resource_path(parent_widget, target_dir)",
-          "start_line": 875,
-          "end_line": 997,
+          "start_line": 912,
+          "end_line": 1034,
           "doc": "Copy the RTVS3 ReaScript companion and dock scripts to the REAPER Scripts directory."
         },
         {
           "name": "render_temp_daw_wav_clip",
           "sig": "render_temp_daw_wav_clip(main_win, start_sec, end_sec, title)",
-          "start_line": 1000,
-          "end_line": 1044,
+          "start_line": 1037,
+          "end_line": 1081,
           "doc": "Render a temporary uncompressed WAV slice of the selected range for universal DAW clipboard paste."
         },
         {
           "name": "copy_selection_as_daw_wav_clip",
           "sig": "copy_selection_as_daw_wav_clip(main_win, start_sec, end_sec, plain_text, html_text, title, story_obj)",
-          "start_line": 1047,
-          "end_line": 1104,
+          "start_line": 1084,
+          "end_line": 1141,
           "doc": "Render a temp WAV audio slice and attach it to the OS file clipboard (CF_HDROP / URLs)"
         },
         {
           "name": "populate_unified_copy_mimedata",
           "sig": "populate_unified_copy_mimedata(main_win, mime_data, start_sec, end_sec, plain_text, title, clip_type, story_obj)",
-          "start_line": 1107,
-          "end_line": 1167,
+          "start_line": 1144,
+          "end_line": 1204,
           "doc": "Populates QMimeData with REAPER JSON cue payloads and optional WAV file attachments"
         }
       ]
@@ -21465,7 +21486,7 @@
     },
     "reaper_return_mapper.py": {
       "path": "reaper_return_mapper.py",
-      "lines": 592,
+      "lines": 678,
       "summary": "reaper_return_mapper.py \u2014 Headless REAPER Return Region/Marker Mapping & Cross-Window Handoff.",
       "exports": [
         "ReaperRegion",
@@ -21479,7 +21500,8 @@
         "find_cross_window_story_builder_handoff",
         "build_handoff_claim_key",
         "try_claim_reaper_handoff",
-        "read_reaper_ipc_payload_if_matches"
+        "read_reaper_ipc_payload_if_matches",
+        "compute_reaper_return_drift_note"
       ],
       "classes": [
         {
@@ -21625,6 +21647,13 @@
           "start_line": 549,
           "end_line": 576,
           "doc": "Return the parsed `reaper_processed_audio.json` dict if it refers to `cand_path`."
+        },
+        {
+          "name": "compute_reaper_return_drift_note",
+          "sig": "compute_reaper_return_drift_note(asm_project, probed_dur, reaper_items, *, language)",
+          "start_line": 579,
+          "end_line": 661,
+          "doc": "Return a concise user-facing warning if a returned REAPER render may have shifted word timestamps."
         }
       ]
     },
@@ -28999,7 +29028,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 990,
-      "summary": "Radio & TV Segmenter v3.13.27-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.28-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

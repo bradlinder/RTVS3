@@ -22,7 +22,7 @@ from typing import Any, Optional
 from core_utils import safe_filename
 
 _SUFFIX_CLEAN_RE = re.compile(
-    r"(?:_reaper_processed|_reaper|_final)+$",
+    r"(?:_reaper_processed|_reaper|_final|_edit(?:_\d+)?)+$",
     flags=re.IGNORECASE,
 )
 

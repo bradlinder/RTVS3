@@ -872,6 +872,43 @@ def resolve_reaper_scripts_target_dir(selected_dir: Path) -> Path:
     return chosen / "Scripts" / "RTVS3"
 
 
+def auto_refresh_installed_reaper_scripts_if_outdated(
+    target_dir: Optional[Path] = None,
+) -> Tuple[int, Optional[Path]]:
+    """Silently refresh already-installed RTVS3 REAPER Lua scripts when bundled versions changed.
+
+    Never creates a REAPER folder if RTVS3 scripts have not been installed before,
+    and never modifies `reaper-kb.ini` so user-customized shortcuts remain untouched.
+    Returns `(refreshed_count, dest_dir)`.
+    """
+    dest_dir = target_dir or get_default_reaper_scripts_dir()
+    if not dest_dir.is_dir():
+        return 0, None
+    bundled = get_bundled_lua_scripts()
+    if not bundled:
+        return 0, dest_dir
+
+    # Only auto-refresh if the user has already installed at least one RTVS3 Lua script
+    has_any_installed = any((dest_dir / fname).is_file() for fname in bundled)
+    if not has_any_installed:
+        return 0, dest_dir
+
+    import shutil
+
+    refreshed = 0
+    for fname, src_path in bundled.items():
+        out_path = dest_dir / fname
+        try:
+            src_bytes = src_path.read_bytes()
+            if out_path.is_file() and out_path.read_bytes() == src_bytes:
+                continue
+            shutil.copy2(src_path, out_path)
+            refreshed += 1
+        except Exception as exc:
+            logger.debug(f"[REAPER BRIDGE] Auto-refresh skipped for {fname}: {exc}")
+    return refreshed, dest_dir
+
+
 def install_reaper_scripts_to_resource_path(
     parent_widget: Any = None,
     target_dir: Optional[Path] = None,

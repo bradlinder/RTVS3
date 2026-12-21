@@ -127,7 +127,13 @@ class ProjectLifecycleMixin:
     def _sync_window_ipc_metadata(self) -> None:
         ...
 
+    def _auto_refresh_reaper_lua_scripts_on_startup(self) -> None:
+        ...
+
     def _poll_reaper_handoff_ipc(self) -> None:
+        ...
+
+    def _poll_reaper_editorial_pull_ipc(self) -> None:
         ...
 
     def schedule_reaper_processed_audio_check(self, *, from_ipc_poll: bool=...) -> None:
