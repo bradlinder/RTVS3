@@ -405,6 +405,7 @@ class ExportStoryPipelineMixin:
             type("StorySpan", (), {"start": 0.0, "end": tot_dur, "title": base, "to_dict": lambda s: {"start": 0.0, "end": tot_dur, "title": base}})()
         ]
         media_name = audio_file.name if audio_file else ""
+        media_abs = str(audio_file.resolve()) if audio_file else ""
         if formats.get("cue") and stories:
             with open(transcripts_out / f"{base}.cue", "w", encoding="utf-8") as f:
                 f.write(generate_cue_sheet(stories, media_name, base))
@@ -421,7 +422,7 @@ class ExportStoryPipelineMixin:
         if formats.get("rpp"):
             with open(transcripts_out / f"{base}.rpp", "w", encoding="utf-8") as f:
                 f.write(generate_reaper_project(
-                    effective_stories, media_name, base,
+                    effective_stories, media_abs or media_name, base,
                     apply_fades=apply_fades, sample_rate=s_rate, total_duration=tot_dur,
                     unselected_audio_mode=unselected_mode, track_name=trk_name, scope=scp, all_stories=all_st,
                     main_win=self,
@@ -434,7 +435,7 @@ class ExportStoryPipelineMixin:
         if formats.get("edl"):
             with open(transcripts_out / f"{base}.edl", "w", encoding="utf-8") as f:
                 f.write(generate_samplitude_edl(
-                    effective_stories, media_name, base,
+                    effective_stories, media_abs or media_name, base,
                     sample_rate=s_rate, apply_fades=apply_fades, total_duration=tot_dur,
                     unselected_audio_mode=unselected_mode, track_name=trk_name, scope=scp, all_stories=all_st,
                 ))
@@ -444,7 +445,7 @@ class ExportStoryPipelineMixin:
         if formats.get("audition_xml"):
             with open(transcripts_out / f"{base}.xml", "w", encoding="utf-8") as f:
                 f.write(generate_audition_xml(
-                    effective_stories, media_name, base, sample_rate=s_rate,
+                    effective_stories, media_abs or media_name, base, sample_rate=s_rate,
                     total_duration=tot_dur, unselected_audio_mode=unselected_mode, track_name=trk_name, scope=scp, all_stories=all_st,
                 ))
         if formats.get("daw_csv"):

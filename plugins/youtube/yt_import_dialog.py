@@ -216,7 +216,8 @@ class LoadYouTubeEpisodeDialog(QDialog):
         self._refresh_yt_dlp_status()
 
         if initial_url and self.redownload_mode:
-            self._start_download()
+            from PySide6.QtCore import QTimer
+            QTimer.singleShot(0, self, self._start_download)
 
     def _build_ui(self, initial_url: str = "", initial_quality: str = "") -> None:
         layout = QVBoxLayout(self)

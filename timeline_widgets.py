@@ -1115,12 +1115,13 @@ class TimelineCanvas(QWidget):
 
                 if edge_type == 'start':
                     new_start = min(curr_time, story.end - 0.1)
-                    story.start = new_start
+                    # Emit before mutating shared Story so undo snapshot captures original boundary
                     self.storyRegionUpdated.emit(idx, new_start, story.end)
+                    story.start = new_start
                 elif edge_type == 'end':
                     new_end = max(curr_time, story.start + 0.1)
-                    story.end = new_end
                     self.storyRegionUpdated.emit(idx, story.start, new_end)
+                    story.end = new_end
 
                 if hasattr(self, "_cached_story_snap_points"):
                     self._cached_story_snap_points = [(i, float(s.start), float(s.end)) for i, s in enumerate(self.stories)]

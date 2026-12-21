@@ -15,6 +15,7 @@ local function json_escape(str)
     s = string.gsub(s, "\r", "\\r")
     s = string.gsub(s, "\n", "\\n")
     s = string.gsub(s, "\t", "\\t")
+    s = string.gsub(s, "[%z\1-\31]", function(c) return string.format("\\u%04x", string.byte(c)) end)
     return '"' .. s .. '"'
 end
 

@@ -252,6 +252,8 @@ class SpeakerEditingMixin(SpeakerDialogRefinementMixin):
                 new_overrides[k] = spk
             else:
                 new_overrides[k + 1] = spk
+        if seg_idx in new_overrides and not new_speaker_name:
+            new_overrides[seg_idx + 1] = new_overrides[seg_idx]
         self.segment_speaker_overrides = new_overrides
 
         if new_speaker_name:

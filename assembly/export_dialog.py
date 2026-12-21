@@ -271,7 +271,8 @@ class StoryBuilderExportDialog(QDialog):
         self.open_in_standard_check.setEnabled(not busy)
         self.edit_id3_btn.setEnabled(not busy)
         self.export_btn.setEnabled(not busy)
-        self.cancel_btn.setEnabled(not busy)
+        self.cancel_btn.setEnabled(True)
+        self.cancel_btn.setText("Cancel Export" if busy else "Cancel")
         self.progress_bar.setVisible(bool(busy))
         if busy:
             self._busy_base_msg = message
@@ -412,13 +413,22 @@ class StoryBuilderExportDialog(QDialog):
         super().accept()
 
     def reject(self) -> None:
-        if self._export_worker is not None and self._export_worker.isRunning():
+        worker = self._export_worker
+        if worker is not None and worker.isRunning():
+            if hasattr(worker, "cancel"):
+                worker.cancel()
+            self.status_label.setText("Cancelling export...")
+            self.cancel_btn.setEnabled(False)
             return
         super().reject()
 
     def closeEvent(self, event) -> None:
         worker = self._export_worker
         if worker is not None and worker.isRunning():
+            if hasattr(worker, "cancel"):
+                worker.cancel()
+            self.status_label.setText("Cancelling export...")
+            self.cancel_btn.setEnabled(False)
             event.ignore()
             return
         super().closeEvent(event)

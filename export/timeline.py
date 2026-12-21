@@ -23,9 +23,15 @@ from export.subtitles import generate_cue_content
 
 
 def _sanitize_line_token(text: str) -> str:
-    """Sanitize a single-line DAW label/path for quoted .rpp/.edl tokens."""
+    """Sanitize a single-line DAW label for quoted .rpp/.edl tokens."""
     cleaned = "".join(" " if ord(ch) < 32 else ch for ch in str(text or ""))
     return " ".join(cleaned.replace('"', "'").split())
+
+
+def _sanitize_path_token(text: str) -> str:
+    """Sanitize a media file path for .rpp/.edl FILE tokens without collapsing consecutive spaces."""
+    cleaned = "".join(" " if ord(ch) < 32 else ch for ch in str(text or ""))
+    return cleaned.replace('"', "'").strip()
 
 
 def _sanitize_rpp_note_line(line: str) -> str:
@@ -288,7 +294,7 @@ def _build_reaper_track_block(
     """Generate a clean Cockos REAPER <TRACK block with media items, fades, colors, notes, markers, and source offsets."""
     track_guid = f"{{{str(uuid.uuid4()).upper()}}}"
     clean_track_name = _sanitize_line_token(track_name) or "Track"
-    clean_media_name = _sanitize_line_token(media_name_only) or "audio.wav"
+    clean_media_name = _sanitize_path_token(media_name_only) or "audio.wav"
 
     lines: List[str] = [
         f'  <TRACK {track_guid}',
@@ -440,9 +446,9 @@ def generate_reaper_project(
             abs_media = str(Path(media_path_str).expanduser().resolve()).replace("\\", "/")
         except Exception:
             abs_media = media_path_str.replace("\\", "/")
-        media_name_only = _sanitize_line_token(abs_media) or "audio.wav"
+        media_name_only = _sanitize_path_token(abs_media) or "audio.wav"
     else:
-        media_name_only = _sanitize_line_token(Path(media_path_str).name) or "audio.wav"
+        media_name_only = _sanitize_path_token(Path(media_path_str).name) or "audio.wav"
     ext = Path(media_path_str).suffix.lower()
 
     if ext == ".mp3":
@@ -605,7 +611,7 @@ def generate_samplitude_edl(
     """Generate a standard Magix Samplitude EDL (v1.5) broadcast edit decision list."""
     clips = build_timeline_clips(stories, total_duration, unselected_audio_mode, apply_fades, scope=scope, all_stories=all_stories)
     clean_proj_title = _sanitize_line_token(project_title or "Segmented Project")
-    media_name_only = _sanitize_line_token(Path(media_filename or "audio.wav").name)
+    media_name_only = _sanitize_path_token(Path(media_filename or "audio.wav").name)
 
     lines: List[str] = [
         '"Samplitude EDL File Version 1.5"',

@@ -538,6 +538,7 @@ def transcribe_parakeet_onnx(audio_file, model_name="parakeet-onnx", detected_la
             joiner_file = str(joiner_matches[0]) if joiner_matches else str(parent_dir / "joiner.int8.onnx")
 
             feature_dim = 80
+            probe = None
             try:
                 import onnxruntime as ort
                 probe = ort.InferenceSession(encoder_file, providers=["CPUExecutionProvider"])
@@ -550,6 +551,10 @@ def transcribe_parakeet_onnx(audio_file, model_name="parakeet-onnx", detected_la
                         break
             except Exception:
                 pass
+            finally:
+                if probe is not None:
+                    del probe
+                    probe = None
             _emit("progress", percent=20, message=f"Initializing {display_model_name} engine ({threads} CPU threads, {feature_dim}-bin features)...")
             recognizer = sherpa_onnx.OfflineRecognizer.from_transducer(
                 encoder=encoder_file,

@@ -23,6 +23,7 @@ local function json_escape(s)
     s = s:gsub("\r", "\\r")
     s = s:gsub("\n", "\\n")
     s = s:gsub("\t", "\\t")
+    s = s:gsub("[%z\1-\31]", function(c) return string.format("\\u%04x", string.byte(c)) end)
     return s
 end
 

@@ -587,5 +587,21 @@ class DiagnosticReaperSyncTestsMixin:
             if "<SOURCE FLAC" not in rpp_after or "ep_master.flac" not in rpp_after:
                 raise AssertionError(f".rpp was not relinked to <SOURCE FLAC / ep_master.flac: {rpp_after}")
 
+            # 7. Wave 2 P1 regressions: double-space media paths preserved in RPP/EDL & StoryBuilderExportWorker.cancel()
+            from export.timeline import generate_reaper_project, generate_samplitude_edl
+            from assembly.background_worker import StoryBuilderExportWorker
+
+            dbl_name = "My  Double  Space.wav"
+            rpp_dbl = generate_reaper_project([Story(title="S1", start=0.0, end=5.0)], dbl_name, "Test")
+            edl_dbl = generate_samplitude_edl([Story(title="S1", start=0.0, end=5.0)], dbl_name, "Test")
+            if dbl_name not in rpp_dbl:
+                raise AssertionError("generate_reaper_project collapsed double spaces in media filename")
+            if dbl_name not in edl_dbl:
+                raise AssertionError("generate_samplitude_edl collapsed double spaces in media filename")
+            sb_w = StoryBuilderExportWorker(project, tmp_dir / "out.mp3", "mp3")
+            sb_w.cancel()
+            if not sb_w._cancelled:
+                raise AssertionError("StoryBuilderExportWorker.cancel() did not set _cancelled=True")
+
         item.status = "PASS"
         item.message = "REAPER scoped editorial round-trip sync, TKM source offsets, tail audio, live playhead mirroring & episode archive verified"

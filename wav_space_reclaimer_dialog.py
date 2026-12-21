@@ -185,6 +185,12 @@ class ReclaimWavSpaceDialog(QDialog):
             active_audio_paths=self._active_audio_paths,
         )
 
+        def _rel_label(path_obj: Path) -> str:
+            try:
+                return str(path_obj.relative_to(self._project_dir))
+            except ValueError:
+                return str(path_obj)
+
         # 1. Unreferenced + Superseded WAVs
         self.unref_list.clear()
         unrefs = list(self._scan_result.get("unreferenced_intermediates") or [])
@@ -194,7 +200,7 @@ class ReclaimWavSpaceDialog(QDialog):
             sz = int(entry["size_bytes"])
             sup_by: Path = entry["superseded_by"]
             item = QListWidgetItem(
-                f"{p.relative_to(self._project_dir)}  ({_fmt_mb(sz)})  — superseded by {sup_by.name}"
+                f"{_rel_label(p)}  ({_fmt_mb(sz)})  — superseded by {sup_by.name}"
             )
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Checked)
@@ -203,7 +209,7 @@ class ReclaimWavSpaceDialog(QDialog):
         for entry in unrefs:
             p = entry["path"]
             sz = int(entry["size_bytes"])
-            item = QListWidgetItem(f"{p.relative_to(self._project_dir)}  ({_fmt_mb(sz)})")
+            item = QListWidgetItem(f"{_rel_label(p)}  ({_fmt_mb(sz)})")
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Checked)
             item.setData(Qt.ItemDataRole.UserRole, entry)
@@ -231,7 +237,7 @@ class ReclaimWavSpaceDialog(QDialog):
             p = entry["path"]
             sz = int(entry["size_bytes"])
             kind_lbl = kind_labels.get(str(entry.get("kind", "")), "REAPER sidecar")
-            item = QListWidgetItem(f"{p.relative_to(self._project_dir)}  ({_fmt_mb(sz)})  — {kind_lbl}")
+            item = QListWidgetItem(f"{_rel_label(p)}  ({_fmt_mb(sz)})  — {kind_lbl}")
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Unchecked)
             item.setData(Qt.ItemDataRole.UserRole, entry)
@@ -253,7 +259,7 @@ class ReclaimWavSpaceDialog(QDialog):
                 rp.name for rp in (entry.get("referencing_rpp") or [])
             ]
             proj_names = ", ".join(ref_names)
-            item = QListWidgetItem(f"{p.relative_to(self._project_dir)}  ({_fmt_mb(sz)})  — used by: {proj_names}")
+            item = QListWidgetItem(f"{_rel_label(p)}  ({_fmt_mb(sz)})  — used by: {proj_names}")
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Unchecked)
             item.setData(Qt.ItemDataRole.UserRole, entry)

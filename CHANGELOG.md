@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.13.23-beta
+- **Fixed — Timeline Undo, Project Load Sync, Export Cancellation, DAW Path & Memory Stability**:
+  - Fixed timeline story-edge dragging so `Ctrl+Z` reverts cleanly to the original pre-drag boundary instead of the first mouse-move position.
+  - Preserved manually assigned speaker labels on both halves when splitting a paragraph (`Shift+Enter` / `Ctrl+K`), and synced Comments Sidebar, story selection, and timeline zoom/scroll when loading saved projects.
+  - Made Story Builder audio exports cleanly cancelable via the **Cancel Export** button or closing the dialog, and stopped all Story Builder debounce timers and retired preview workers cleanly on teardown.
+  - Deferred YouTube re-download startup until the dialog event loop opens so fast or cached downloads never hang the modal.
+  - Fixed exported DAW timeline files (`.rpp`, `.edl`, `.xml`) so they reference the full media path and preserve consecutive spaces in filenames, and escaped control characters in REAPER Lua return scripts so handoffs never fail JSON parsing.
+  - Guarded symlinked paths outside the project folder in **Reclaim Project WAV Space...**, cleared pipeline state cleanly when Speaker Detection is the final stage, released the temporary Parakeet ONNX probe session before loading the recognizer (saving ~600 MB–1.2 GB peak RAM), and fixed model-removal thread cleanup timing.
+
 ## v3.13.22-beta
 - **Fixed — Critical Processing Pipeline, Story Builder, REAPER & WordPress Reliability Fixes**:
   - Restored queued processing dispatch so **Run Processing**, **Transcribe & Detect Speakers**, **Batch Processing**, and **Open Media in Story Builder** reliably advance through every selected stage.

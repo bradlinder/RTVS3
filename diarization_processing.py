@@ -203,12 +203,8 @@ class DiarizationProcessingMixin:
                 ],
             }
             self.diarization_finished(result)
-            if getattr(self, "pipeline_active", False) and getattr(self, "pipeline_queue", None):
+            if getattr(self, "pipeline_active", False):
                 QTimer.singleShot(0, self._run_next_selected_processing)
-            elif getattr(self, "batch_active", False) and getattr(self, "pipeline_active", False):
-                self._batch_export_current()
-                self.pipeline_active = False
-                QTimer.singleShot(0, self._batch_next_media)
             return
 
         if not self._ensure_runtime_environment_responsive("diarize"):
@@ -482,12 +478,8 @@ class DiarizationProcessingMixin:
 
         if was_successful:
             self.log_activity("[SPEAKER DETECT] Local helper process exited normally.")
-            if self.pipeline_active and self.pipeline_queue:
+            if self.pipeline_active:
                 QTimer.singleShot(0, self._run_next_selected_processing)
-            elif self.batch_active and self.pipeline_active:
-                self._batch_export_current()
-                self.pipeline_active = False
-                QTimer.singleShot(0, self._batch_next_media)
             return
 
         if exit_code != 0:

@@ -1222,6 +1222,13 @@ class StoryBuilderWorkspace(QWidget):
 
     def cleanup(self) -> None:
         self._preview_timer.stop()
+        for t_attr in ("_text_undo_timer", "_ctx_speaker_debounce_timer", "_wf_mirror_timer"):
+            tmr = getattr(self, t_attr, None)
+            if tmr is not None and hasattr(tmr, "stop"):
+                try:
+                    tmr.stop()
+                except Exception:
+                    pass
         self._reaper_source_project_cache = {}
         if getattr(self, "_reaper_live_sync_enabled", False):
             self.toggle_reaper_live_sync(False)
@@ -2695,6 +2702,7 @@ class StoryBuilderWorkspace(QWidget):
                             self._retired_render_workers = retired
                         retired.append(worker)
                         worker.finished.connect(lambda w=worker: retired.remove(w) if w in retired else None)
+                        worker.finished.connect(worker.deleteLater)
             except Exception:
                 pass
 

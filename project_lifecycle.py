@@ -1707,6 +1707,12 @@ class ProjectLifecycleMixin:
         self.timeline.set_duration(self.duration)
         self.timeline.set_stories(self.stories)
         self.refresh_story_list()
+        if hasattr(self, "comments_panel") and hasattr(self.comments_panel, "set_comments"):
+            try:
+                segs_for_comments = self.transcript.get("segments", []) if isinstance(self.transcript, dict) else []
+                self.comments_panel.set_comments(segs_for_comments)
+            except Exception:
+                pass
         if hasattr(self, "update_translation_language_selector"):
             self.update_translation_language_selector()
         if hasattr(self, "render_transcript"):
@@ -1726,12 +1732,17 @@ class ProjectLifecycleMixin:
         if isinstance(raw_sel_stories, list):
             valid_sel = sorted({int(i) for i in raw_sel_stories if isinstance(i, int) and 0 <= i < len(self.stories)})
             if valid_sel:
-                self.current_selected_story_indices = list(valid_sel)
+                if hasattr(self, "apply_story_selection_indices"):
+                    self.apply_story_selection_indices(list(valid_sel), seek=False)
+                else:
+                    self.current_selected_story_indices = list(valid_sel)
                 self.timeline.set_stories(self.stories, self.current_selected_story_indices)
         if hasattr(self.timeline, "set_zoom"):
             self.timeline.set_zoom(float(session.get("timeline_zoom", 1.0) or 1.0))
         if hasattr(self.timeline, "scroll_offset"):
             self.timeline.scroll_offset = float(session.get("timeline_scroll_offset", 0.0) or 0.0)
+            if hasattr(self.timeline, "update"):
+                self.timeline.update()
 
         if self.audio_file and hasattr(self, "load_waveform_async"):
             self.load_waveform_async()

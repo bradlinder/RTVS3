@@ -518,7 +518,6 @@ class ModelCleanupDialog(QDialog):
         self.refresh_models()
 
         def _on_done(results):
-            self._remove_thread = None
             self._remove_worker = None
             self.dlg_progress_bar.setRange(0, 100)
             self.prog_cancel_btn.setVisible(True)
@@ -574,10 +573,15 @@ class ModelCleanupDialog(QDialog):
                 self.owner.refresh_translation_model_chooser()
             self.refresh_models()
 
+        def _clear_remove_thread(t=thread):
+            if self._remove_thread is t:
+                self._remove_thread = None
+
         self._on_remove_finished = _on_done
         thread.started.connect(worker.run)
         worker.finished.connect(self._on_remove_finished)
         worker.finished.connect(thread.quit)
+        thread.finished.connect(_clear_remove_thread)
         thread.finished.connect(worker.deleteLater)
         thread.finished.connect(thread.deleteLater)
         thread.start()
