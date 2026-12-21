@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.13.20-beta
+- **Improved — Expanded Full & Partial Audit Coverage for `v3.13.x` Subsystems (`scripts/perf_reliability_audit_playbook.md`, `scripts/agent_rules/audit_rubric.md`, `scripts/dev_check.py`, `scripts/layout_audit_dialogs.py`)**:
+  - Updated the 4-stage deep audit playbook to run `layout_audit.py --matrix` (EN/ES × 100%/150% DPI + pre-autofit checks) and `sync_embedded_guides.py --check`, added a Stage 1 `destructive_file_ops` AST probe, and expanded Stage 2's 6 subagent scopes to explicitly cover all `v3.13.x` REAPER round-trip, Lua companion, WAV space-reclaimer/archive, cross-window IPC, dialog auto-fit, and audio hot-swap modules.
+  - Registered `ReclaimWavSpaceDialog` (`wav_space_reclaimer_dialog.py`) in `scripts/layout_audit_dialogs.py` (42 verified dialog probe specs) and added an automated **Embedded User Guides (EN/ES) Sync** gate (Check 15 of 18) to `scripts/dev_check.py`.
+
 ## v3.13.19-beta
 - **Added — REAPER Sidecar Pruning, Superseded Render Detection & One-Click Episode Archive**:
   - Expanded **Tools → Media & Cache Maintenance → Reclaim Project WAV Space...** with opt-in, previewed cleanup for regenerable REAPER sidecars and backups (`.reapeaks`, `.rpp-bak`, `.rpp-undo`) and automatic detection of superseded `*_reaper_processed.wav` files when a newer lossless `.flac` render is already in place.

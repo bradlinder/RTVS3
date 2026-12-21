@@ -70,6 +70,9 @@ def check_worker_dialog_signatures(root_dir: Path=...) -> Tuple[bool, str]:
 def check_reliability_invariants(root_dir: Path=...) -> Tuple[bool, str]:
     ...
 
+def check_embedded_guides_sync(root_dir: Path=...) -> Tuple[bool, str]:
+    ...
+
 def check_regression_tests() -> Tuple[bool, str]:
     ...
 

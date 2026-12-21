@@ -66,6 +66,7 @@ DIALOG_PROBE_SPECS: Tuple[DialogProbeSpec, ...] = (
     DialogProbeSpec("VoiceProfileMatchDialog", "voice_profile_dialog", "VoiceProfileMatchDialog"),
     DialogProbeSpec("WordCountDialog", "word_count_dialog", "WordCountDialog"),
     DialogProbeSpec("ReaperReturnDialog", "reaper_return_dialog", "ReaperReturnDialog"),
+    DialogProbeSpec("ReclaimWavSpaceDialog", "wav_space_reclaimer_dialog", "ReclaimWavSpaceDialog"),
     DialogProbeSpec("PluginManagerDialog", "plugins.manager_dialog", "PluginManagerDialog"),
     # --- Story Builder Dialogs ---
     DialogProbeSpec("StoryBuilderExportDialog", "assembly.export_dialog", "StoryBuilderExportDialog"),
@@ -401,6 +402,12 @@ def _instantiate_dialog(spec: DialogProbeSpec, win: Any, lang: str) -> Any:
             marker_count=2,
             show_keep_story_builder=True,
         )
+    if lbl == "ReclaimWavSpaceDialog":
+        import tempfile
+        from wav_space_reclaimer_dialog import ReclaimWavSpaceDialog
+        empty_probe_dir = Path(tempfile.gettempdir()) / "rtvs_layout_audit_empty"
+        empty_probe_dir.mkdir(parents=True, exist_ok=True)
+        return ReclaimWavSpaceDialog(win, initial_dir=empty_probe_dir)
     if lbl == "WordPressSettingsDialog":
         from plugins.wordpress.client import WordPressSettingsDialog
         return WordPressSettingsDialog(win)

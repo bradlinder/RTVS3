@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-21 13:03:25 | Total Files: 269
+> Generated: 2026-12-21 18:15:54 | Total Files: 269
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 870 | Radio & TV Segmenter — v3.13.19-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 870 | Radio & TV Segmenter — v3.13.20-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -186,11 +186,11 @@
 | `roadmap_manager.py` | 259 | roadmap_manager.py — Automated Roadmap & N-1 Sliding-Wind... | `RoadmapManager`, `get_current_app_version()`, `main()` |
 | `runtime_manager.py` | 998 |  | `RuntimeManager`, `register_process()`, `unregister_process()`, `kill_all_subprocesses()` *(+1 more)* |
 | `scripts/capture_guide_screenshots.py` | 152 | Programmatic headless screenshot generator for RTVS3 user... | `MockCaptureMainWindow`, `capture_widget()`, `main()` |
-| `scripts/dev_check.py` | 893 | scripts/dev_check.py - Ultra-Fast Pre-Flight Development ... | `check_syntax()`, `check_typing_stubs()`, `check_preview_sync()`, `check_modular_budget()` *(+14 more)* |
+| `scripts/dev_check.py` | 901 | scripts/dev_check.py - Ultra-Fast Pre-Flight Development ... | `check_syntax()`, `check_typing_stubs()`, `check_preview_sync()`, `check_modular_budget()` *(+15 more)* |
 | `scripts/generate_pyi_stubs.py` | 214 | generate_pyi_stubs.py — Automated Interface Typing Stub (... | `StubTransformer`, `generate_stub_source()`, `get_large_modules()`, `generate_stub_file()` *(+1 more)* |
 | `scripts/generate_symbol_index.py` | 380 | generate_symbol_index.py — Fast AST Symbol Indexer & Repo... | `parse_function_signature()`, `analyze_file()`, `scan_repository()`, `generate_index_markdown()` *(+4 more)* |
 | `scripts/layout_audit.py` | 435 | Responsive Layout, DPI Scaling & Text-Clipping Audit Engi... | `check_responsive_layout_static()`, `check_live_responsive_layout_e2e()`, `check_live_responsive_layout_matrix()`, `main()` |
-| `scripts/layout_audit_dialogs.py` | 742 | Dialog Probe Registry & Live Offscreen Qt Probe Runner fo... | `DialogProbeSpec`, `verify_dialog_probe_registry()`, `evaluate_dialog_geometry_issues()`, `run_live_offscreen_probe()` |
+| `scripts/layout_audit_dialogs.py` | 749 | Dialog Probe Registry & Live Offscreen Qt Probe Runner fo... | `DialogProbeSpec`, `verify_dialog_probe_registry()`, `evaluate_dialog_geometry_issues()`, `run_live_offscreen_probe()` |
 | `scripts/log_summary.py` | 150 | log_summary.py — Compact Error & Exception Extraction Engine | `is_project_frame()`, `extract_log_summary()`, `main()` |
 | `scripts/modular_audit.py` | 771 | scripts/modular_audit.py — AST Decomposition Suggester & ... | `ModuleStructure`, `DecompositionPlan`, `scan_repository()`, `print_audit_report()` *(+4 more)* |
 | `scripts/static_audit_rules_ext.py` | 235 | Extended static reliability & security AST gates for scri... | `check_packaging_pyside6_and_lazy_imports()`, `check_bare_worker_finished_disconnect()`, `check_wordpress_safe_redirect_requests()`, `check_embedded_cleanup_propagation()` *(+4 more)* |
@@ -243,7 +243,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.19-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.20-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -280,7 +280,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (870 lines)
-*Radio & TV Segmenter — v3.13.19-beta*
+*Radio & TV Segmenter — v3.13.20-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–720):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L435]
@@ -3902,31 +3902,32 @@
   - `capture_widget(widget, output_path, size)` [L72-L87] — *Render a QWidget to a high-resolution PNG image file capped at max 850px width.*
   - `main()` [L90-L148]
 
-### `scripts/dev_check.py` (893 lines)
+### `scripts/dev_check.py` (901 lines)
 *scripts/dev_check.py - Ultra-Fast Pre-Flight Development & AI Safety Gate*
 - **Functions**:
-  - `check_syntax()` [L34-L45] — *Compiles all tracked python files in root and scripts.*
-  - `check_typing_stubs()` [L48-L54] — *Verifies interface stubs for modules exceeding 800 lines.*
-  - `check_preview_sync()` [L57-L63] — *Ensures zero-dependency preview files match prs_shared.py.*
-  - `check_modular_budget()` [L66-L100] — *Guards against new monolithic files exceeding the 1,000 line ceiling.*
-  - `_ctor_has_explicit_parent(call_node, cname)` [L113-L130] — *Return True if a Qt widget constructor call passes an explicit parent argument.*
-  - `_is_literal_false_visibility(call_node, attr)` [L133-L138]
-  - `_iter_direct_nodes(stmts)` [L141-L153] — *Yield AST nodes inside *stmts* without descending into nested def/class definitions.*
-  - `check_qt_orphan_widget_flashes(root_dir)` [L156-L281] — *Static AST guard: flag setVisible(non-False) / setRowVisible(..., non-False) on unparented*
-  - `_iter_prod_py_files(root_dir)` [L284-L293]
-  - `check_mainwindow_contracts(root_dir)` [L296-L360] — *Static contract guard: verify MainWindow mixin self.<method>() and main_window/app/owner calls exist.*
-  - `check_qt_safety_hygiene(root_dir)` [L363-L413] — *Static guard: QDialog QThread teardown, QPixmap.scaled, QWidget reject/done, and triggered(bool) traps.*
-  - `check_security_and_pipe_hygiene(root_dir)` [L416-L440] — *Static guard: tarfile extraction link/filter safety and subprocess dual-pipe deadlock checks.*
-  - `check_windows_and_frozen_hygiene(root_dir)` [L443-L484] — *Static guard: Windows subprocess CREATE_NO_WINDOW flags and frozen-safe diagnostic tests.*
-  - `check_shortcut_and_class_hygiene(root_dir)` [L487-L521] — *Verify shortcut alias disjointness and zero duplicate method definitions in classes.*
-  - `check_async_and_import_hygiene(root_dir)` [L524-L656] — *Static guard: missing stdlib imports (os/json/re/etc.) and callback-before-state-clear in finished handlers.*
-  - `check_live_shortcut_and_handoff_e2e(root_dir)` [L659-L795] — *Run an isolated offscreen Qt E2E probe verifying live shortcut dispatch and Story Builder handoff.*
-  - `check_responsive_layout_audit(root_dir)` [L798-L804] — *Run static fixed-size AST check and (when PySide6 is available) live offscreen multi-resolution layout audit.*
-  - `check_qsettings_parity(root_dir)` [L807-L811] — *Verify QSettings keys written in Preferences/UI match keys read across production code.*
-  - `check_worker_dialog_signatures(root_dir)` [L814-L818] — *Verify QThread/Worker/QDialog instantiations match their __init__ signatures.*
-  - `check_reliability_invariants(root_dir)` [L821-L825] — *Verify undefined common imports, invalid Qt APIs, shortcut IDs, trim metadata, and packaging parity.*
-  - `check_regression_tests()` [L828-L836] — *Executes change-aware Tier 2 diagnostic test suite.*
-  - `main()` [L839-L889]
+  - `check_syntax()` [L31-L42] — *Compiles all tracked python files in root and scripts.*
+  - `check_typing_stubs()` [L45-L51] — *Verifies interface stubs for modules exceeding 800 lines.*
+  - `check_preview_sync()` [L54-L60] — *Ensures zero-dependency preview files match prs_shared.py.*
+  - `check_modular_budget()` [L63-L97] — *Guards against new monolithic files exceeding the 1,000 line ceiling.*
+  - `_ctor_has_explicit_parent(call_node, cname)` [L110-L127] — *Return True if a Qt widget constructor call passes an explicit parent argument.*
+  - `_is_literal_false_visibility(call_node, attr)` [L130-L135]
+  - `_iter_direct_nodes(stmts)` [L138-L150] — *Yield AST nodes inside *stmts* without descending into nested def/class definitions.*
+  - `check_qt_orphan_widget_flashes(root_dir)` [L153-L278] — *Static AST guard: flag setVisible(non-False) / setRowVisible(..., non-False) on unparented*
+  - `_iter_prod_py_files(root_dir)` [L281-L290]
+  - `check_mainwindow_contracts(root_dir)` [L293-L357] — *Static contract guard: verify MainWindow mixin self.<method>() and main_window/app/owner calls exist.*
+  - `check_qt_safety_hygiene(root_dir)` [L360-L410] — *Static guard: QDialog QThread teardown, QPixmap.scaled, QWidget reject/done, and triggered(bool) traps.*
+  - `check_security_and_pipe_hygiene(root_dir)` [L413-L437] — *Static guard: tarfile extraction link/filter safety and subprocess dual-pipe deadlock checks.*
+  - `check_windows_and_frozen_hygiene(root_dir)` [L440-L481] — *Static guard: Windows subprocess CREATE_NO_WINDOW flags and frozen-safe diagnostic tests.*
+  - `check_shortcut_and_class_hygiene(root_dir)` [L484-L518] — *Verify shortcut alias disjointness and zero duplicate method definitions in classes.*
+  - `check_async_and_import_hygiene(root_dir)` [L521-L653] — *Static guard: missing stdlib imports (os/json/re/etc.) and callback-before-state-clear in finished handlers.*
+  - `check_live_shortcut_and_handoff_e2e(root_dir)` [L656-L792] — *Run an isolated offscreen Qt E2E probe verifying live shortcut dispatch and Story Builder handoff.*
+  - `check_responsive_layout_audit(root_dir)` [L795-L801] — *Run static fixed-size AST check and (when PySide6 is available) live offscreen multi-resolution layout audit.*
+  - `check_qsettings_parity(root_dir)` [L804-L808] — *Verify QSettings keys written in Preferences/UI match keys read across production code.*
+  - `check_worker_dialog_signatures(root_dir)` [L811-L815] — *Verify QThread/Worker/QDialog instantiations match their __init__ signatures.*
+  - `check_reliability_invariants(root_dir)` [L818-L822] — *Verify undefined common imports, invalid Qt APIs, shortcut IDs, trim metadata, and packaging parity.*
+  - `check_embedded_guides_sync(root_dir)` [L825-L832] — *Verify embedded_guides.py matches all EN and ES markdown guides in docs/guides/.*
+  - `check_regression_tests()` [L835-L843] — *Executes change-aware Tier 2 diagnostic test suite.*
+  - `main()` [L846-L897]
 
 ### `scripts/generate_pyi_stubs.py` (214 lines)
 *generate_pyi_stubs.py — Automated Interface Typing Stub (.pyi) Generator.*
@@ -3968,16 +3969,16 @@
   - `check_live_responsive_layout_matrix(root_dir, scales, langs, strict, dialog_filter)` [L338-L371] — *Sweep all languages x DPI scale factors (default EN/ES at 100% and 150% DPI).*
   - `main()` [L374-L430]
 
-### `scripts/layout_audit_dialogs.py` (742 lines)
+### `scripts/layout_audit_dialogs.py` (749 lines)
 *Dialog Probe Registry & Live Offscreen Qt Probe Runner for Layout Audits.*
 - **class `DialogProbeSpec(NamedTuple)`** (lines 23–30):
   *Metadata describing a dialog probed during live layout audits.*
 - **Functions**:
-  - `_resolve_module_path(root_dir, module_name)` [L84-L92]
-  - `verify_dialog_probe_registry(root_dir, specs)` [L95-L182] — *Statically verify every dialog spec points to an existing module and class/method symbol.*
-  - `evaluate_dialog_geometry_issues(label, viewport, *, init_size, shown_size, size_hint, min_size_hint, has_explicit_init_size, has_scroll_area, tall_threshold, tolerance)` [L185-L257] — *Pure-Python evaluator checking a dialog's default start size and post-show geometry.*
-  - `_instantiate_dialog(spec, win, lang)` [L260-L437] — *Instantiate a dialog from ``DIALOG_PROBE_SPECS`` with lightweight offline fixtures.*
-  - `run_live_offscreen_probe()` [L440-L738] — *Execute the live offscreen PySide6 multi-viewport & multi-dialog geometry audit.*
+  - `_resolve_module_path(root_dir, module_name)` [L85-L93]
+  - `verify_dialog_probe_registry(root_dir, specs)` [L96-L183] — *Statically verify every dialog spec points to an existing module and class/method symbol.*
+  - `evaluate_dialog_geometry_issues(label, viewport, *, init_size, shown_size, size_hint, min_size_hint, has_explicit_init_size, has_scroll_area, tall_threshold, tolerance)` [L186-L258] — *Pure-Python evaluator checking a dialog's default start size and post-show geometry.*
+  - `_instantiate_dialog(spec, win, lang)` [L261-L444] — *Instantiate a dialog from ``DIALOG_PROBE_SPECS`` with lightweight offline fixtures.*
+  - `run_live_offscreen_probe()` [L447-L745] — *Execute the live offscreen PySide6 multi-viewport & multi-dialog geometry audit.*
 
 ### `scripts/log_summary.py` (150 lines)
 *log_summary.py — Compact Error & Exception Extraction Engine*
@@ -4995,7 +4996,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (969 lines)
-*Radio & TV Segmenter v3.13.19-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.13.20-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–968):
   - `render_transcript(self)` [L64-L497]
