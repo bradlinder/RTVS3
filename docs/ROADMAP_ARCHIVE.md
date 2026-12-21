@@ -87,3 +87,43 @@ This document preserves completed milestones archived out of `roadmap.txt` under
   - **6.4 Timing Alignment, Identity & File-Lock Safeguards (`v3.12.108-beta`):**
     - Validated rendered file readability/duration via FFprobe: applied seamlessly within ~0.15s tolerance, warned on small reverb/limiter tails (~0.15–2.0s), and blocked auto-swap with a drift warning if duration/start shifted by >2.0s.
     - Matched project/source identity and timestamp in IPC handoff JSON so stale or cross-project renders are never misapplied; scoped automatic 1-to-1 replacement to Standard View.
+
+---
+
+## Milestone 7 — Streamlined REAPER Round-Trip UX & Single-Folder Workflow (`v3.13.7-beta` – `v3.13.29-beta`)
+
+- **Status:** `[x] COMPLETED in v3.13.14-beta` *(follow-on polish & guides completed through `v3.13.29-beta`)*
+- **Purpose:** Collapse the multi-hop Standard View → Story Builder → REAPER → Story Builder → Standard View round-trip into an intuitive 3-step linear workflow (*Transcribe & Rough Cut → 1-Click Send to REAPER / `Alt+Shift+R` → Publish*) with lossless 24-bit FLAC default rendering, single-folder project organization, and automatic REAPER Regions & Point Markers import.
+- **Files:** `scripts/reaper/rtvs_reaper_return_audio.lua`, `reaper_bundle_paths.py`, `reaper_return_mapper.py`, `reaper_return_dialog.py`, `reaper_send_dialog.py`, `reaper_kb_sync.py`, `window_ipc.py`, `project_lifecycle.py`, `assembly/canvas_widget.py`, `assembly/standard_flatten.py`, `audio_replacement.py`, `wav_space_reclaimer.py`, `wav_space_reclaimer_dialog.py`, `ui_menus.py`, `ui_i18n.py`, `docs/guides/reaper_and_daw_integration.md`, `docs/guides/es/reaper_and_daw_integration.md`, `embedded_guides.py`
+- **Completed Deliverables:**
+  - **7.1 Direct `Alt+Shift+R` Handoff to Standard View & Auto-Raise (`v3.13.7-beta`):** Enabled either open RTVS window (Standard View or Story Builder) to catch `Alt+Shift+R` processed renders via lightweight IPC mtime watching and atomic single-window claiming, raise RTVS automatically, and present the unified EN/ES **"Returned from REAPER"** confirmation defaulting to **Open Master in Standard View (Ready to Publish)**.
+  - **7.2 Single-Folder Zero-Prompt Handoff & Unified "Send to REAPER" (`v3.13.8-beta`, `v3.13.16-beta`):** Kept `<Project>.rtvs-story`, `REAPER/<Project>.rpp`, `Media/<Project>_reaper_processed.flac`, and `<Project>_Final.rtvs` organized inside one project bundle folder without Save-As friction, unified toolbar/menu actions under **Send to REAPER** (zero-prompt when prompting is disabled) + **Send to REAPER with Options...**, and fixed `REAPER/` subfolder sibling `Media/` paths in Python and Lua.
+  - **7.3 Unified `Alt+Shift+R` Default Workflow & Explicit Action Labels (`v3.13.8-beta`, `v3.13.17-beta`):** Streamlined `Tools > REAPER Sync` and Story Builder's `DAW / NLE` menu around `Alt+Shift+R`, tucked standalone Push/Pull editorial sync into **Advanced REAPER Sync**, and clarified Action List labels (`Render Processed Audio & Return to RTVS` vs. `Return Clip Edits Only to Story Builder (No Audio Render)`).
+  - **7.4 Direct-to-Story-Builder Entry (`v3.13.13-beta`, `v3.13.15-beta`):** Added **File → Open → Media in Story Builder...** and **Start Rough Cut in Story Builder when done** in Run Processing with live waveform/progress view switching during transcription.
+  - **7.5 Intermediate WAV Cleanup, Lossless 24-bit FLAC Default & Revert Prompt (`v3.13.14-beta`, `v3.13.18-beta`):** Switched default REAPER render target to lossless 24-bit FLAC (~50% smaller, with 24-bit WAV selectable in Preferences), added **Tools → Media & Cache Maintenance → Reclaim Project WAV Space...**, and added an optional unused-file cleanup prompt on **Revert to Original Audio**.
+  - **7.6 Return REAPER Regions & Point Markers (`v3.13.7-beta`, `v3.13.16-beta`, `v3.13.18-beta`):** Upgraded `rtvs_reaper_return_audio.lua` (`schema_version: 2`) to export REAPER Regions (imported as Standard View stories without disturbing unchanged stories) and named Point Markers (`M`, anchored to the nearest word as undoable Editorial Comments and auto-opening the Comments Sidebar).
+  - **7.7 Follow-On Polish (`v3.13.20-beta` – `v3.13.29-beta`):** Updated EN/ES REAPER and Story Builder guides with 4 live PySide6 screenshots, added automatic startup Lua script refresh, automatic `Alt+Shift+B` pull, Story Builder Section Dividers, and automatic ID3 cover-art optimization (`id3_artwork.py`).
+
+---
+
+## Milestone 8 — Dialog Auto-Fit Safeguard & Multi-Dialog Layout Audit Sweep (`v3.13.5-beta` – `v3.13.12-beta`)
+
+- **Status:** `[x] COMPLETED in v3.13.12-beta` *(self-updating audit guards added in `v3.13.20-beta` – `v3.13.21-beta`)*
+- **Purpose:** Guarantee that no dialog opens with controls clipped or overflowing past its default starting window dimensions across English and Spanish and both 100% and 150% display scaling.
+- **Files:** `ui_window_helpers.py`, `core_utils.py`, `RadioTVSegmenter.py`, `scripts/layout_audit.py`, `scripts/layout_audit_dialogs.py`, `scripts/dev_check.py`, `scripts/perf_reliability_audit_playbook.md`
+- **Completed Deliverables:**
+  - **8.1 Central Runtime Dialog Auto-Fit Safeguard (`v3.13.5-beta`):** Upgraded `make_dialog_maximizable()` and installed an application-wide `QDialog` first-show auto-fit safeguard (`install_global_dialog_autofit()`) that expands undersized dialogs to their real `sizeHint()` / `heightForWidth()`, clamps cleanly to ~90% of active monitor work area, keeps outer window frames on-screen, and auto-wraps tall overflowing `QVBoxLayout` bodies inside a borderless `QScrollArea` with pinned bottom buttons.
+  - **8.2 Hardened Multi-Dialog Layout Audit & Overflow Sweep (`v3.13.6-beta`, `v3.13.12-beta`):** Expanded the automated layout audit from 6 to all 42 core, Story Builder, and plugin dialogs with zero silent skips, multi-page tab/category iteration, pre-autofit opening-size checks, and `--matrix` (EN/ES × 100%/150% DPI), then resolved every flagged clipping/overflow issue live under real Windows `Segoe UI` metrics.
+  - **8.3 Self-Updating Audit Discovery Guards (`v3.13.20-beta` – `v3.13.21-beta`):** Added an AST guard flagging any unregistered production `QDialog`, an **Embedded User Guides (EN/ES) Sync** pre-flight gate in `scripts/dev_check.py`, and Stage 1 `unassigned_audit_files` + `destructive_file_ops` probes in `scripts/perf_reliability_audit_playbook.md`.
+
+---
+
+## Milestone 9 — REAPER Sidecar Pruning, Superseded Render Cleanup & Episode Archive Mode (`v3.13.19-beta`)
+
+- **Status:** `[x] COMPLETED in v3.13.19-beta`
+- **Purpose:** Keep multi-round RTVS ↔ REAPER project folders lean and tidy after publishing without sacrificing stereo fidelity or breaking saved `.rtvs`, `.rtvs-story`, or `.rpp` media links.
+- **Files:** `wav_space_reclaimer.py`, `wav_space_reclaimer_dialog.py`, `ui_i18n.py`, `diagnostics/reaper_sync_tests.py`
+- **Completed Deliverables:**
+  - **9.1 REAPER Sidecars & Superseded Render Detection (`v3.13.19-beta`):** Expanded **Reclaim Project WAV Space...** with opt-in previewed pruning for regenerable `.reapeaks`, `.rpp-bak`, and `.rpp-undo` files plus automatic detection of superseded `*_reaper_processed.wav` renders when a newer lossless `.flac` render is already linked.
+  - **9.2 One-Click "Archive Finished Episode" Cleanup Mode (`v3.13.19-beta`):** Added a post-publish cleanup flow that converts remaining raw `.wav` masters to lossless stereo `.flac` (safely rewriting `.rtvs`, `.rtvs-story`, and `.rpp` `<SOURCE FLAC` references), removes unreferenced/superseded WAVs and REAPER sidecars, and preserves `.rtvs`, `.rpp`, lossless `.flac`, and final `.mp3` files.
+
