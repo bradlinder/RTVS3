@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.13.5-beta
+- **Added — Central Runtime Dialog Auto-Fit Safeguard (`ui_window_helpers.py`, `core_utils.py`, `RadioTVSegmenter.py`)**:
+  - Upgraded `make_dialog_maximizable()` and installed an application-wide `QDialog` first-show safeguard (`install_global_dialog_autofit()`) so dialogs across both core and plugins automatically expand on first show whenever their initial `resize(w, h)` is smaller than their real `sizeHint()` (or wrapped `heightForWidth()`), without shrinking intentionally larger dialogs or bloating compact unresized dialogs.
+  - Clamps expanded dialogs cleanly to 90% of the active monitor's available work area, relaxes oversized `minimumSize()` constraints on 720p/150% DPI screens, keeps outer window frames inside monitor bounds so title bars and edges stay reachable, and automatically wraps tall overflowing non-scrolling `QVBoxLayout` dialog bodies in a borderless `QScrollArea` (keeping OK/Cancel button rows pinned at the bottom).
+
 ## v3.13.4-beta
 - **Added — Non-Blocking WordPress Pre-Flight Checklist (`plugins/wordpress/wp_preflight.py`)**:
   - Runs a fast check before WordPress uploads that stays completely invisible when everything is already configured, and only prompts when commonly missed items are detected: missing MP3 ID3 tags / Show Preset or cover art, optional featured images (softly worded and non-mandatory), unrenamed generic speaker labels (`Speaker 1`, `Speaker 2`), `Save local MP3 copy` left on `None (upload only)` when uploading audio, and newly created posts set to **Publish Immediately** instead of **Draft**.

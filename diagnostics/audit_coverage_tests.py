@@ -112,8 +112,168 @@ class DiagnosticAuditCoverageTestsMixin:
         assert host.settings_store.value("default_project_directory") == ""
         assert host.settings_store.value("unrelated_custom_key") == "keep_me"
 
+        # v3.13.5-beta: Central Runtime Dialog Auto-Fit Safeguard (Milestone 4.1)
+        import core_utils as cu
+        import prs_shared as ps
+        from ui_window_helpers import (
+            compute_autofit_dialog_size,
+            fit_dialog_to_contents,
+            install_dialog_autofit,
+            install_global_dialog_autofit,
+            wrap_widget_in_scroll_area,
+        )
+
+        # Facade parity across core_utils and prs_shared
+        for fn_name in (
+            "fit_dialog_to_contents",
+            "install_dialog_autofit",
+            "install_global_dialog_autofit",
+            "wrap_widget_in_scroll_area",
+        ):
+            assert callable(getattr(cu, fn_name, None)), f"core_utils missing {fn_name}"
+            assert callable(getattr(ps, fn_name, None)), f"prs_shared missing {fn_name}"
+
+        # 1. Expand dialog when initial resize() is smaller than sizeHint()
+        res_expand = compute_autofit_dialog_size(
+            current_size=(450, 310),
+            size_hint=(580, 440),
+            min_size_hint=(520, 400),
+            min_size=(400, 300),
+            avail_size=(1920, 1040),
+        )
+        assert (res_expand.width, res_expand.height) == (580, 440)
+        assert res_expand.resized is True and res_expand.clamped_to_screen is False
+        assert res_expand.overflowed_min_height is False
+
+        # 2. Do NOT shrink intentionally larger dialog
+        res_keep = compute_autofit_dialog_size(
+            current_size=(900, 650),
+            size_hint=(580, 440),
+            min_size_hint=(520, 400),
+            avail_size=(1920, 1040),
+        )
+        assert (res_keep.width, res_keep.height) == (900, 650)
+        assert res_keep.resized is False
+
+        # 3. Clamp cleanly to 90% of active monitor and relax oversized minimumSize
+        res_clamp = compute_autofit_dialog_size(
+            current_size=(960, 700),
+            size_hint=(1400, 900),
+            min_size_hint=(1100, 720),
+            min_size=(1200, 680),
+            avail_size=(1280, 680),
+            max_screen_ratio=0.90,
+        )
+        assert (res_clamp.width, res_clamp.height) == (1152, 612)
+        assert (res_clamp.min_width, res_clamp.min_height) == (1152, 612)
+        assert res_clamp.clamped_to_screen is True
+        assert res_clamp.overflowed_min_height is True
+
+        # 4. Unresized compact dialogs (WA_Resized=False) must NOT inflate to 640x480
+        res_unresized = compute_autofit_dialog_size(
+            current_size=(640, 480),
+            size_hint=(380, 210),
+            min_size_hint=(340, 190),
+            avail_size=(1920, 1040),
+            has_explicit_size=False,
+        )
+        assert (res_unresized.width, res_unresized.height) == (380, 210)
+
+        # 5. Wrapped text height_for_width expands vertical height
+        res_hfw = compute_autofit_dialog_size(
+            current_size=(520, 320),
+            size_hint=(520, 350),
+            height_for_width=460,
+            avail_size=(1920, 1040),
+        )
+        assert (res_hfw.width, res_hfw.height) == (520, 460)
+
+        # 6. fit_dialog_to_contents resizes, keeps outer frame on-screen, and runs once
+        class _FakeRect:
+            def __init__(self, x, y, w, h):
+                self._x, self._y, self._w, self._h = x, y, w, h
+            def x(self): return self._x
+            def y(self): return self._y
+            def left(self): return self._x
+            def top(self): return self._y
+            def right(self): return self._x + self._w
+            def bottom(self): return self._y + self._h
+            def width(self): return self._w
+            def height(self): return self._h
+
+        class _FakeSize:
+            def __init__(self, w, h):
+                self._w, self._h = w, h
+            def width(self): return self._w
+            def height(self): return self._h
+
+        class _FakeScreen:
+            def availableGeometry(self):
+                return _FakeRect(0, 0, 1280, 720)
+
+        class _FakeDialog:
+            def __init__(self):
+                self._w, self._h = 450, 310
+                self._min_w, self._min_h = 400, 300
+                self._pos = (900, 500)
+                self.resized_calls = []
+                self.moved_calls = []
+                self.filters = []
+            def isMaximized(self): return False
+            def isFullScreen(self): return False
+            def layout(self): return None
+            def testAttribute(self, _a): return True
+            def width(self): return self._w
+            def height(self): return self._h
+            def sizeHint(self): return _FakeSize(580, 440)
+            def minimumSizeHint(self): return _FakeSize(540, 420)
+            def minimumWidth(self): return self._min_w
+            def minimumHeight(self): return self._min_h
+            def setMinimumSize(self, w, h): self._min_w, self._min_h = w, h
+            def resize(self, w, h):
+                self._w, self._h = w, h
+                self.resized_calls.append((w, h))
+            def screen(self): return _FakeScreen()
+            def frameGeometry(self): return _FakeRect(self._pos[0], self._pos[1], self._w + 2, self._h + 33)
+            def geometry(self): return _FakeRect(self._pos[0] + 1, self._pos[1] + 32, self._w, self._h)
+            def move(self, x, y):
+                self._pos = (x, y)
+                self.moved_calls.append((x, y))
+            def windowFlags(self): return 0
+            def setWindowFlags(self, _f): pass
+            def installEventFilter(self, filt): self.filters.append(filt)
+
+        fake_dlg = _FakeDialog()
+        r1 = fit_dialog_to_contents(fake_dlg)
+        assert r1 is not None and (r1.width, r1.height) == (580, 440)
+        assert fake_dlg.resized_calls == [(580, 440)]
+        assert len(fake_dlg.moved_calls) == 1
+        mx, my = fake_dlg.moved_calls[0]
+        assert mx + 580 + 2 <= 1280 and my + 440 + 33 <= 720 and mx >= 0 and my >= 0
+        # Idempotent after first show
+        assert fit_dialog_to_contents(fake_dlg) is None
+
+        # make_dialog_maximizable attaches auto-fit filter idempotently
+        fake_dlg2 = _FakeDialog()
+        assert install_dialog_autofit(fake_dlg2) is True
+        assert install_dialog_autofit(fake_dlg2) is False
+        assert len(fake_dlg2.filters) == 1
+
+        # Global filter installs idempotently and RadioTVSegmenter wires it
+        class _FakeApp:
+            def __init__(self): self.filters = []
+            def installEventFilter(self, filt): self.filters.append(filt)
+
+        fake_app = _FakeApp()
+        assert install_global_dialog_autofit(fake_app) is True
+        assert install_global_dialog_autofit(fake_app) is False
+        assert len(fake_app.filters) == 1
+
+        rtvs_src = (Path(__file__).resolve().parent.parent / "RadioTVSegmenter.py").read_text(encoding="utf-8")
+        assert "install_global_dialog_autofit" in rtvs_src
+
         item.status = "PASS"
-        item.message = f"Static wiring audits ({wiring_summary}) and scoped Preferences reset verified"
+        item.message = f"Static wiring audits ({wiring_summary}), scoped Preferences reset, and dialog auto-fit safeguard verified"
 
     def _test_ai_benchmark_engine_and_hardware_estimation_models(self, item: DiagnosticItem):
         """Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models."""

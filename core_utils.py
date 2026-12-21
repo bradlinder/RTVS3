@@ -31,7 +31,7 @@ else:
 
 INTERNAL_APP_ID = "RadioTVStorySegmenter"
 APP_DISPLAY_NAME = "Radio & TV Segmenter"
-PROJECT_VERSION = "3.13.4-beta"
+PROJECT_VERSION = "3.13.5-beta"
 DEFAULT_GITHUB_REPO = "bradlinder/RTVS3"
 
 
@@ -200,14 +200,41 @@ def _deferred_titlebar_theme(widget, theme_mode: str) -> None:
         pass
 
 
-def make_dialog_maximizable(dialog) -> None:
-    """Enforce standard OS window maximize and restore title bar controls for resizable dialogs."""
+def make_dialog_maximizable(dialog, *, auto_fit: bool = True) -> None:
+    """Enforce standard OS window maximize controls, title-bar theme, and first-show auto-fit."""
     try:
         from PySide6.QtCore import Qt
         dialog.setWindowFlags(dialog.windowFlags() | Qt.WindowType.WindowMaximizeButtonHint)
         apply_window_titlebar_theme(dialog)
+        if auto_fit:
+            from ui_window_helpers import install_dialog_autofit
+            install_dialog_autofit(dialog)
     except Exception:
         pass
+
+
+def fit_dialog_to_contents(dialog, **kwargs):
+    """Expand a dialog on first show to fit sizeHint() within monitor bounds."""
+    from ui_window_helpers import fit_dialog_to_contents as _fit
+    return _fit(dialog, **kwargs)
+
+
+def install_dialog_autofit(dialog, **kwargs) -> bool:
+    """Attach the idempotent first-show auto-fit event filter to a dialog."""
+    from ui_window_helpers import install_dialog_autofit as _install
+    return _install(dialog, **kwargs)
+
+
+def install_global_dialog_autofit(app=None, **kwargs) -> bool:
+    """Install the idempotent application-wide first-show QDialog auto-fit safeguard."""
+    from ui_window_helpers import install_global_dialog_autofit as _install_global
+    return _install_global(app=app, **kwargs)
+
+
+def wrap_widget_in_scroll_area(content, parent=None, **kwargs):
+    """Wrap a tall dialog section/page in a borderless resizable QScrollArea."""
+    from ui_window_helpers import wrap_widget_in_scroll_area as _wrap
+    return _wrap(content, parent=parent, **kwargs)
 
 
 def extract_dropped_file_paths(mime_data) -> List[str]:

@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter — v3.13.4-beta
+"""Radio & TV Segmenter — v3.13.5-beta
 
 This is the thin application composition root. UI/processing responsibilities
 are implemented in focused mixins so future changes can target smaller files
@@ -195,8 +195,9 @@ class MainWindow(
         
         self.tokens = ThemeTokens()
 
-        from core_utils import apply_window_titlebar_theme
+        from core_utils import apply_window_titlebar_theme, install_global_dialog_autofit
         apply_window_titlebar_theme(self)
+        install_global_dialog_autofit()
         self.setAcceptDrops(True)
 
         self.runtime_mgr = RuntimeManager()
@@ -723,6 +724,11 @@ def main():
     app = QApplication(sys.argv)
     app.setApplicationName(f"{APP_DISPLAY_NAME} v{PROJECT_VERSION}")
     app.setApplicationDisplayName(APP_DISPLAY_NAME)
+    try:
+        from core_utils import install_global_dialog_autofit
+        install_global_dialog_autofit(app)
+    except Exception:
+        pass
 
     try:
         import qdarktheme

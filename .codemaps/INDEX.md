@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-21 12:15:42 | Total Files: 263
+> Generated: 2026-12-21 12:30:17 | Total Files: 263
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 836 | Radio & TV Segmenter — v3.13.4-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 842 | Radio & TV Segmenter — v3.13.5-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -49,7 +49,7 @@
 | `cache_manager.py` | 972 | Radio & TV Segmenter — Cache management, disk usage scann... | `ClearCacheDialog`, `register_active_thumbnail_dir()`, `unregister_active_thumbnail_dir()`, `get_active_thumbnail_dirs()` *(+4 more)* |
 | `cache_workers.py` | 146 | Radio & TV Segmenter — Background QThread workers for Cle... | `CacheScanWorker`, `CachePurgeWorker`, `detach_cache_worker()` |
 | `comment_widgets.py` | 368 | comment_widgets.py - Range-Anchored Comments Panel & Comm... | `CommentEditorDialog`, `CommentCardWidget`, `CommentsPanel` |
-| `core_utils.py` | 790 | Radio & TV Segmenter — Core filesystem, path, timing, and... | `StoryVocabulary`, `safe_process_events()`, `get_active_theme_mode()`, `apply_window_titlebar_theme()` *(+24 more)* |
+| `core_utils.py` | 817 | Radio & TV Segmenter — Core filesystem, path, timing, and... | `StoryVocabulary`, `safe_process_events()`, `get_active_theme_mode()`, `apply_window_titlebar_theme()` *(+28 more)* |
 | `diagnostic_batch_tests.py` | 19 | Diagnostic batch and editing workflow test bench facade. | `DiagnosticBatchTestsMixin` |
 | `diagnostic_cloud_and_system_tests.py` | 22 | Diagnostic cloud, voice, and system runtime test bench fa... | `DiagnosticCloudAndSystemTestsMixin` |
 | `diagnostic_core_tests.py` | 969 | Diagnostic test bench suite component. | `DiagnosticCoreTestsMixin` |
@@ -63,7 +63,7 @@
 | `diagnostic_wordpress_tests.py` | 109 | Diagnostic tests for WordPress PublishPress Author mappin... | `DiagnosticWordPressTestsMixin` |
 | `diagnostics/__init__.py` | 28 | Modular diagnostic test mixin components for the RTVS Tes... | - |
 | `diagnostics/assembly_model_clipboard_tests.py` | 1536 | Diagnostic tests for Milestone 4.1: Story Builder Model, ... | `_MockMimeData`, `_MockClipboard`, `_StubStatusBar`, `DiagnosticAssemblyModelClipboardTestsMixin` |
-| `diagnostics/audit_coverage_tests.py` | 3259 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
+| `diagnostics/audit_coverage_tests.py` | 3419 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
 | `diagnostics/batch_export_tests.py` | 559 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
 | `diagnostics/cloud_storage_tests.py` | 736 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
 | `diagnostics/desktop_runtime_tests.py` | 443 | Desktop-runtime diagnostic tests requiring real PySide6, ... | `DiagnosticDesktopRuntimeTestsMixin` |
@@ -171,7 +171,7 @@
 | `project_lifecycle.py` | 2527 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
 | `project_serialization.py` | 126 | Radio & TV Segmenter — Project file serialization and saf... | `sanitize_project_data_for_storage()`, `serialize_rtvs_project()`, `deserialize_rtvs_project()`, `read_rtvs_project_file()` *(+1 more)* |
 | `project_state_mixin.py` | 375 | Radio & TV Story Segmenter — Project State, Undo/Redo & P... | `ProjectStateMixin` |
-| `prs_shared.py` | 1538 |  | `ProjectMetadataDict`, `ResizableTextEdit`, `CollapsibleSection`, `ExportDialog` *(+9 more)* |
+| `prs_shared.py` | 1542 |  | `ProjectMetadataDict`, `ResizableTextEdit`, `CollapsibleSection`, `ExportDialog` *(+9 more)* |
 | `qt_compat.py` | 961 | Radio & TV Segmenter — Headless Qt / PySide6 Compatibilit... | `MockClassMeta`, `DynamicMock`, `MockModule`, `_DummyQtMeta` *(+23 more)* |
 | `radio_tv_story_segmenter_worker.py` | 226 | Radio & TV Story Segmenter — AI Background Subprocess Wor... | `main()` |
 | `reaper_bridge.py` | 1181 | reaper_bridge.py — REAPER DAW Companion Bridge & Inter-Pr... | `get_reaper_ipc_paths()`, `reaper_color_from_hex()`, `get_reaper_clip_notes_and_markers()`, `build_reaper_cue_payload()` *(+12 more)* |
@@ -239,7 +239,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.4-beta — transcript story resp... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.5-beta — transcript story resp... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -249,7 +249,7 @@
 | `ui_layout.py` | 1322 | Radio & TV Segmenter — UI Layout & Menu Construction Mixin. | `_LeftWordCountStatusBar`, `UiLayoutMixin` |
 | `ui_menus.py` | 1583 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
 | `ui_responsive.py` | 135 | Responsive Qt layout utilities (FlowLayout & narrow-windo... | `FlowLayout` |
-| `ui_window_helpers.py` | 232 | ui_window_helpers.py — Reusable Qt UI cursor and screen-s... | `clear_adaptive_cursor_cache()`, `get_adaptive_ibeam_cursor()`, `compute_inner_geometry_for_outer_rect()`, `measure_window_frame_margins()` *(+1 more)* |
+| `ui_window_helpers.py` | 765 | ui_window_helpers.py — Reusable Qt UI cursor and screen-s... | `DialogAutoFitResult`, `clear_adaptive_cursor_cache()`, `get_adaptive_ibeam_cursor()`, `compute_inner_geometry_for_outer_rect()` *(+7 more)* |
 | `updater.py` | 80 | Update manager and GitHub release installer facade for Ra... | - |
 | `updater_core.py` | 821 | Headless GitHub release metadata, semantic versioning, ch... | `parse_version_tuple()`, `is_version_newer()`, `is_version_older()`, `format_byte_size()` *(+5 more)* |
 | `updater_dialog.py` | 847 | Qt UI dialog and main-window mixin for checking, download... | `CheckUpdateDialog`, `UpdaterMixin` |
@@ -273,23 +273,23 @@
 
 ## Detailed Symbol Catalog
 
-### `RadioTVSegmenter.py` (836 lines)
-*Radio & TV Segmenter — v3.13.4-beta*
-- **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–691):
+### `RadioTVSegmenter.py` (842 lines)
+*Radio & TV Segmenter — v3.13.5-beta*
+- **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–692):
   *Main application window for Radio & TV Segmenter.*
-  - `__init__(self)` [L193-L419]
-  - `_setup_shortcuts_and_actions(self)` [L421-L487] — *Register customizable QShortcut and QAction objects on MainWindow.*
-  - `handle_external_open_request(self, file_path)` [L489-L514] — *Called when another instance attempts to open a project file in single-instance mode.*
-  - `load_persistent_settings(self)` [L516-L612] — *Loads all persistent user preferences from QSettings into MainWindow attributes.*
-  - `toggle_transcript_auto_scroll(self, checked)` [L614-L624] — *Toggle transcript auto-scrolling during playback and persist setting.*
-  - `_on_external_close_requested(self)` [L626-L636] — *Handle a graceful Close All Windows broadcast from a sibling RTVS3 window.*
-  - `close_all_windows(self)` [L638-L645] — *Gracefully close all open RTVS3 windows (each runs its own unsaved-changes check).*
-  - `changeEvent(self, event)` [L647-L657] — *Handle window state and activation changes safely.*
-  - `dragEnterEvent(self, event)` [L659-L666]
-  - `dragMoveEvent(self, event)` [L668-L675]
-  - `dropEvent(self, event)` [L677-L691]
+  - `__init__(self)` [L193-L420]
+  - `_setup_shortcuts_and_actions(self)` [L422-L488] — *Register customizable QShortcut and QAction objects on MainWindow.*
+  - `handle_external_open_request(self, file_path)` [L490-L515] — *Called when another instance attempts to open a project file in single-instance mode.*
+  - `load_persistent_settings(self)` [L517-L613] — *Loads all persistent user preferences from QSettings into MainWindow attributes.*
+  - `toggle_transcript_auto_scroll(self, checked)` [L615-L625] — *Toggle transcript auto-scrolling during playback and persist setting.*
+  - `_on_external_close_requested(self)` [L627-L637] — *Handle a graceful Close All Windows broadcast from a sibling RTVS3 window.*
+  - `close_all_windows(self)` [L639-L646] — *Gracefully close all open RTVS3 windows (each runs its own unsaved-changes check).*
+  - `changeEvent(self, event)` [L648-L658] — *Handle window state and activation changes safely.*
+  - `dragEnterEvent(self, event)` [L660-L667]
+  - `dragMoveEvent(self, event)` [L669-L676]
+  - `dropEvent(self, event)` [L678-L692]
 - **Functions**:
-  - `main()` [L694-L832]
+  - `main()` [L695-L838]
 
 ### `ai_job_guard.py` (122 lines)
 *ai_job_guard.py — Cross-process active AI job registry and contention warning.*
@@ -1333,40 +1333,44 @@
   - `set_comments(self, segments)` [L310-L352] — *Populate the comment cards from transcript segments.*
   - `highlight_segment(self, target_seg_idx)` [L354-L368] — *Visually flash/highlight a specific comment card.*
 
-### `core_utils.py` (790 lines)
+### `core_utils.py` (817 lines)
 *Radio & TV Segmenter — Core filesystem, path, timing, and hash utilities.*
-- **class `StoryVocabulary(NamedTuple)`** (lines 712–725):
+- **class `StoryVocabulary(NamedTuple)`** (lines 739–752):
 - **Functions**:
   - `safe_process_events()` [L38-L47] — *Safely process pending Qt GUI events only when called from the main GUI thread.*
   - `get_active_theme_mode(default)` [L50-L84] — *Retrieve active theme mode ('light', 'dark', or 'high_contrast') with universal multi-scope resolution.*
   - `_apply_dwm_titlebar_hwnd(hwnd, theme_mode)` [L87-L140] — *Low-level Windows DWM call applying caption and text colors to a window HWND.*
   - `apply_window_titlebar_theme(widget, theme_mode)` [L143-L183] — *Configures Windows DWM title bar caption colors matching active theme mode.*
   - `_deferred_titlebar_theme(widget, theme_mode)` [L186-L200] — *Deferred callback ensuring DWM attributes persist after Qt window frame initialization.*
-  - `make_dialog_maximizable(dialog)` [L203-L210] — *Enforce standard OS window maximize and restore title bar controls for resizable dialogs.*
-  - `extract_dropped_file_paths(mime_data)` [L213-L264] — *Robustly extracts local filesystem paths from QMimeData supporting URLs, URIs, and raw text.*
-  - `_ensure_runtime_bin_on_path()` [L267-L286] — *Ensure bundled runtime/bin (ffmpeg/ffprobe) is on PATH in frozen builds.*
-  - `compute_file_sha256(file_path, chunk_size)` [L292-L298] — *Compute the SHA-256 hexadecimal digest of a file.*
-  - `verify_file_sha256(file_path, expected_sha256)` [L301-L309] — *Verify that a file matches the expected SHA-256 checksum (case-insensitive).*
-  - `safe_extract_zip(zip_source, dest_dir)` [L312-L330] — *Safely extracts a ZIP archive to a destination directory, guarding against path traversal (Zip Slip).*
-  - `safe_extract_tar(tar_source, dest_dir)` [L333-L365] — *Safely extracts a TAR archive to a destination directory, guarding against path traversal.*
-  - `safe_replace(src, dest)` [L368-L406] — *Safely and atomically replace dest with src, handling file locks, permissions,*
-  - `get_github_repo()` [L409-L426] — *Return the configured GitHub repository owner/repo string.*
-  - `get_update_channel()` [L429-L444] — *Return the configured software update release channel: 'stable' or 'beta'.*
-  - `get_app_data_dir()` [L447-L462] — *Return the per-user writable application-data directory.*
-  - `get_models_storage_dir()` [L465-L483] — *Return the directory configured for storing downloaded models.*
-  - `set_models_storage_dir(new_path)` [L486-L507] — *Set and persist a custom models storage directory.*
-  - `get_bundled_runtime_dir()` [L510-L522] — *Locate the installed/bundled runtime resource directory.*
-  - `find_bundled_executable(name)` [L525-L547] — *Find a bundled executable first, then fall back to PATH and common macOS locations.*
-  - `ffmpeg_path()` [L550-L551]
-  - `ffprobe_path()` [L554-L555]
-  - `format_byte_size(num_bytes)` [L558-L581] — *Format byte quantities into human-readable strings.*
-  - `format_time(seconds, include_millis)` [L584-L601]
-  - `format_clock_duration(seconds, include_millis)` [L604-L627] — *Format duration in seconds as clock time string (e.g. '02:30' or '02:30.5').*
-  - `parse_time(value)` [L630-L646]
-  - `safe_filename(text)` [L649-L665]
-  - `calculate_fade_curve_factor(u, fcurve)` [L675-L686] — *Calculate normalized fade-in multiplier (0.0 to 1.0) given progress `u` in [0, 1].*
-  - `calculate_fade_out_factor(u, fcurve)` [L689-L709] — *Calculate normalized fade-out multiplier (1.0 to 0.0) given progress `u` from 0.0 (fade start) to 1.0 (silence).*
-  - `get_story_vocabulary(win_or_settings, language)` [L728-L789] — *Resolve active UI vocabulary nouns and action labels for timeline segments.*
+  - `make_dialog_maximizable(dialog, *, auto_fit)` [L203-L213] — *Enforce standard OS window maximize controls, title-bar theme, and first-show auto-fit.*
+  - `fit_dialog_to_contents(dialog, **kwargs)` [L216-L219] — *Expand a dialog on first show to fit sizeHint() within monitor bounds.*
+  - `install_dialog_autofit(dialog, **kwargs)` [L222-L225] — *Attach the idempotent first-show auto-fit event filter to a dialog.*
+  - `install_global_dialog_autofit(app, **kwargs)` [L228-L231] — *Install the idempotent application-wide first-show QDialog auto-fit safeguard.*
+  - `wrap_widget_in_scroll_area(content, parent, **kwargs)` [L234-L237] — *Wrap a tall dialog section/page in a borderless resizable QScrollArea.*
+  - `extract_dropped_file_paths(mime_data)` [L240-L291] — *Robustly extracts local filesystem paths from QMimeData supporting URLs, URIs, and raw text.*
+  - `_ensure_runtime_bin_on_path()` [L294-L313] — *Ensure bundled runtime/bin (ffmpeg/ffprobe) is on PATH in frozen builds.*
+  - `compute_file_sha256(file_path, chunk_size)` [L319-L325] — *Compute the SHA-256 hexadecimal digest of a file.*
+  - `verify_file_sha256(file_path, expected_sha256)` [L328-L336] — *Verify that a file matches the expected SHA-256 checksum (case-insensitive).*
+  - `safe_extract_zip(zip_source, dest_dir)` [L339-L357] — *Safely extracts a ZIP archive to a destination directory, guarding against path traversal (Zip Slip).*
+  - `safe_extract_tar(tar_source, dest_dir)` [L360-L392] — *Safely extracts a TAR archive to a destination directory, guarding against path traversal.*
+  - `safe_replace(src, dest)` [L395-L433] — *Safely and atomically replace dest with src, handling file locks, permissions,*
+  - `get_github_repo()` [L436-L453] — *Return the configured GitHub repository owner/repo string.*
+  - `get_update_channel()` [L456-L471] — *Return the configured software update release channel: 'stable' or 'beta'.*
+  - `get_app_data_dir()` [L474-L489] — *Return the per-user writable application-data directory.*
+  - `get_models_storage_dir()` [L492-L510] — *Return the directory configured for storing downloaded models.*
+  - `set_models_storage_dir(new_path)` [L513-L534] — *Set and persist a custom models storage directory.*
+  - `get_bundled_runtime_dir()` [L537-L549] — *Locate the installed/bundled runtime resource directory.*
+  - `find_bundled_executable(name)` [L552-L574] — *Find a bundled executable first, then fall back to PATH and common macOS locations.*
+  - `ffmpeg_path()` [L577-L578]
+  - `ffprobe_path()` [L581-L582]
+  - `format_byte_size(num_bytes)` [L585-L608] — *Format byte quantities into human-readable strings.*
+  - `format_time(seconds, include_millis)` [L611-L628]
+  - `format_clock_duration(seconds, include_millis)` [L631-L654] — *Format duration in seconds as clock time string (e.g. '02:30' or '02:30.5').*
+  - `parse_time(value)` [L657-L673]
+  - `safe_filename(text)` [L676-L692]
+  - `calculate_fade_curve_factor(u, fcurve)` [L702-L713] — *Calculate normalized fade-in multiplier (0.0 to 1.0) given progress `u` in [0, 1].*
+  - `calculate_fade_out_factor(u, fcurve)` [L716-L736] — *Calculate normalized fade-out multiplier (1.0 to 0.0) given progress `u` from 0.0 (fade start) to 1.0 (silence).*
+  - `get_story_vocabulary(win_or_settings, language)` [L755-L816] — *Resolve active UI vocabulary nouns and action labels for timeline segments.*
 
 ### `diagnostic_batch_tests.py` (19 lines)
 *Diagnostic batch and editing workflow test bench facade.*
@@ -1499,7 +1503,7 @@
   *Validates Milestone 4.1 headless model, clipboard, and .rtvs serialization.*
   - `_test_story_builder_model_dual_format_clipboard_and_rtvs_serialization(self, item)` [L56-L1536]
 
-### `diagnostics/audit_coverage_tests.py` (3259 lines)
+### `diagnostics/audit_coverage_tests.py` (3419 lines)
 *Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.*
 - **class `_InMemorySettingsStore`** (lines 12–38):
   *Minimal QSettings-compatible in-memory store for headless Preferences reset verification.*
@@ -1508,12 +1512,12 @@
   - `setValue(self, key, val)` [L31-L32]
   - `contains(self, key)` [L34-L35]
   - `remove(self, key)` [L37-L38]
-- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–3258):
+- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–3418):
   *Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.*
-  - `_test_preferences_reset_and_static_wiring_contracts(self, item)` [L44-L116] — *Verify Tier 1 QSettings/worker static audits and PreferencesResetMixin scoped category resets.*
-  - `_test_ai_benchmark_engine_and_hardware_estimation_models(self, item)` [L118-L164] — *Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models.*
-  - `_test_worker_constructors_and_dialog_launcher_contracts(self, item)` [L166-L247] — *Verify previously-untested QThread worker constructors and dialog launcher module imports cleanly.*
-  - `_verify_wave1_p0_hotfix_regressions(self)` [L249-L3258] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
+  - `_test_preferences_reset_and_static_wiring_contracts(self, item)` [L44-L276] — *Verify Tier 1 QSettings/worker static audits and PreferencesResetMixin scoped category resets.*
+  - `_test_ai_benchmark_engine_and_hardware_estimation_models(self, item)` [L278-L324] — *Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models.*
+  - `_test_worker_constructors_and_dialog_launcher_contracts(self, item)` [L326-L407] — *Verify previously-untested QThread worker constructors and dialog launcher module imports cleanly.*
+  - `_verify_wave1_p0_hotfix_regressions(self)` [L409-L3418] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
 
 ### `diagnostics/batch_export_tests.py` (559 lines)
 *Batch processing, drag-and-drop ingestion, PDF, and DAW export structure tests.*
@@ -3344,75 +3348,75 @@
   - `update_window_title(self)` [L348-L362]
   - `is_project_empty(self)` [L364-L375] — *Returns True if the current workspace has no loaded audio, project file, transcript text, or stories.*
 
-### `prs_shared.py` (1538 lines)
+### `prs_shared.py` (1542 lines)
 - **class `ProjectMetadataDict(dict)`** (lines 30–45):
   *Dictionary subclass supporting both dict key access and attribute access for project metadata.*
   - `__getattr__(self, name)` [L32-L36]
   - `__setattr__(self, name, value)` [L38-L39]
   - `__delattr__(self, name)` [L41-L45]
-- **class `ResizableTextEdit(QWidget)`** (lines 490–637):
+- **class `ResizableTextEdit(QWidget)`** (lines 494–641):
   *Multi-line text editor defaulted to ~2 lines of height with a drag handle for vertical expansion.*
-  - `__init__(self, text, parent)` [L493-L532]
-  - `_grip_press(self, event)` [L534-L542]
-  - `_grip_move(self, event)` [L544-L562]
-  - `_grip_release(self, event)` [L564-L566]
-  - `sizeHint(self)` [L568-L569]
-  - `minimumSizeHint(self)` [L571-L572]
-  - `toPlainText(self)` [L574-L575]
-  - `setPlainText(self, text)` [L577-L578]
-  - `setText(self, text)` [L580-L581]
-  - `text(self)` [L583-L584]
-  - `clear(self)` [L586-L587]
-  - `setPlaceholderText(self, text)` [L589-L590]
-  - `placeholderText(self)` [L592-L593]
-  - `setToolTip(self, tip)` [L595-L596]
-  - `setAcceptRichText(self, accept)` [L598-L599]
-  - `setTabChangesFocus(self, tab)` [L601-L602]
-  - `setEnabled(self, enabled)` [L604-L607]
-  - `setReadOnly(self, ro)` [L609-L610]
-  - `isReadOnly(self)` [L612-L613]
-  - `setFocus(self, *args, **kwargs)` [L615-L616]
-  - `hasFocus(self)` [L618-L619]
-  - `document(self)` [L621-L622]
-  - `textCursor(self)` [L624-L625]
-  - `setTextCursor(self, cursor)` [L627-L628]
-  - `__getattr__(self, name)` [L630-L633]
-  - `textChanged(self)` [L636-L637]
-- **class `CollapsibleSection(QWidget)`** (lines 640–808):
+  - `__init__(self, text, parent)` [L497-L536]
+  - `_grip_press(self, event)` [L538-L546]
+  - `_grip_move(self, event)` [L548-L566]
+  - `_grip_release(self, event)` [L568-L570]
+  - `sizeHint(self)` [L572-L573]
+  - `minimumSizeHint(self)` [L575-L576]
+  - `toPlainText(self)` [L578-L579]
+  - `setPlainText(self, text)` [L581-L582]
+  - `setText(self, text)` [L584-L585]
+  - `text(self)` [L587-L588]
+  - `clear(self)` [L590-L591]
+  - `setPlaceholderText(self, text)` [L593-L594]
+  - `placeholderText(self)` [L596-L597]
+  - `setToolTip(self, tip)` [L599-L600]
+  - `setAcceptRichText(self, accept)` [L602-L603]
+  - `setTabChangesFocus(self, tab)` [L605-L606]
+  - `setEnabled(self, enabled)` [L608-L611]
+  - `setReadOnly(self, ro)` [L613-L614]
+  - `isReadOnly(self)` [L616-L617]
+  - `setFocus(self, *args, **kwargs)` [L619-L620]
+  - `hasFocus(self)` [L622-L623]
+  - `document(self)` [L625-L626]
+  - `textCursor(self)` [L628-L629]
+  - `setTextCursor(self, cursor)` [L631-L632]
+  - `__getattr__(self, name)` [L634-L637]
+  - `textChanged(self)` [L640-L641]
+- **class `CollapsibleSection(QWidget)`** (lines 644–812):
   *A clean, collapsible and expandable section widget with a styled toggle button,*
-  - `__init__(self, title, parent, is_expanded, subtitle)` [L647-L677]
-  - `_update_ui(self)` [L679-L777]
-  - `refresh_theme(self)` [L779-L781] — *Re-render header and container styling when application theme changes.*
-  - `_on_btn_clicked(self)` [L783-L784]
-  - `set_expanded(self, expanded)` [L786-L791]
-  - `is_expanded(self)` [L793-L794]
-  - `set_title(self, title)` [L796-L798]
-  - `set_subtitle(self, subtitle)` [L800-L802]
-  - `add_widget(self, widget)` [L804-L805]
-  - `add_layout(self, layout)` [L807-L808]
-- **class `ExportDialog(QDialog)`** (lines 918–1007):
-  - `__init__(self, parent, has_media, default_name)` [L919-L927]
-  - `init_ui(self)` [L929-L995]
-  - `get_settings(self)` [L997-L1007]
-- **class `Story`** (lines 1168–1246):
-  - `__init__(self, start, end, title, suggestion, metadata, fade_in, fade_out, fade_curve)` [L1169-L1214]
-  - `to_dict(self)` [L1216-L1228]
-  - `from_dict(cls, data)` [L1231-L1246]
-- **class `ProjectStateCommand(QUndoCommand)`** (lines 1256–1280):
+  - `__init__(self, title, parent, is_expanded, subtitle)` [L651-L681]
+  - `_update_ui(self)` [L683-L781]
+  - `refresh_theme(self)` [L783-L785] — *Re-render header and container styling when application theme changes.*
+  - `_on_btn_clicked(self)` [L787-L788]
+  - `set_expanded(self, expanded)` [L790-L795]
+  - `is_expanded(self)` [L797-L798]
+  - `set_title(self, title)` [L800-L802]
+  - `set_subtitle(self, subtitle)` [L804-L806]
+  - `add_widget(self, widget)` [L808-L809]
+  - `add_layout(self, layout)` [L811-L812]
+- **class `ExportDialog(QDialog)`** (lines 922–1011):
+  - `__init__(self, parent, has_media, default_name)` [L923-L931]
+  - `init_ui(self)` [L933-L999]
+  - `get_settings(self)` [L1001-L1011]
+- **class `Story`** (lines 1172–1250):
+  - `__init__(self, start, end, title, suggestion, metadata, fade_in, fade_out, fade_curve)` [L1173-L1218]
+  - `to_dict(self)` [L1220-L1232]
+  - `from_dict(cls, data)` [L1235-L1250]
+- **class `ProjectStateCommand(QUndoCommand)`** (lines 1260–1284):
   *Undo/redo a complete editable project state.*
-  - `__init__(self, main_window, before_state, after_state, description)` [L1263-L1271]
-  - `undo(self)` [L1273-L1274]
-  - `redo(self)` [L1276-L1280]
+  - `__init__(self, main_window, before_state, after_state, description)` [L1267-L1275]
+  - `undo(self)` [L1277-L1278]
+  - `redo(self)` [L1280-L1284]
 - **Functions**:
   - `_ensure_runtime_bin_on_path()` [L49-L68] — *Ensure bundled runtime/bin (ffmpeg/ffprobe) is on PATH in frozen builds.*
-  - `platform_seq(key_str)` [L833-L842] — *Return a QKeySequence adapted for macOS vs Windows/Linux.*
-  - `get_app_icon()` [L844-L890] — *Return the application QIcon loaded from bundled resources or fallback to empty.*
-  - `get_license_file_path(filename)` [L892-L910] — *Return the path to a licensing or notice file, checking bundle and source paths.*
-  - `create_fade_curve_pixmap(curve_type, width, height, is_selected, accent_color, bg_color)` [L1051-L1143] — *Render a high-DPI visual curve representation showing the volume attenuation shape.*
-  - `create_fade_curve_icon(curve_type, width, height)` [L1146-L1161] — *Return a QIcon containing visual render of the specified audio fade curve.*
-  - `is_pdf_reading_available()` [L1318-L1328] — *Return True if at least one supported PDF extraction package is importable.*
-  - `read_document_text(path)` [L1331-L1427]
-  - `__getattr__(name)` [L1514-L1531] — *Lazy resolver for extracted UI and worker components to eliminate circular import chains.*
+  - `platform_seq(key_str)` [L837-L846] — *Return a QKeySequence adapted for macOS vs Windows/Linux.*
+  - `get_app_icon()` [L848-L894] — *Return the application QIcon loaded from bundled resources or fallback to empty.*
+  - `get_license_file_path(filename)` [L896-L914] — *Return the path to a licensing or notice file, checking bundle and source paths.*
+  - `create_fade_curve_pixmap(curve_type, width, height, is_selected, accent_color, bg_color)` [L1055-L1147] — *Render a high-DPI visual curve representation showing the volume attenuation shape.*
+  - `create_fade_curve_icon(curve_type, width, height)` [L1150-L1165] — *Return a QIcon containing visual render of the specified audio fade curve.*
+  - `is_pdf_reading_available()` [L1322-L1332] — *Return True if at least one supported PDF extraction package is importable.*
+  - `read_document_text(path)` [L1335-L1431]
+  - `__getattr__(name)` [L1518-L1535] — *Lazy resolver for extracted UI and worker components to eliminate circular import chains.*
 
 ### `qt_compat.py` (961 lines)
 *Radio & TV Segmenter — Headless Qt / PySide6 Compatibility Engine.*
@@ -4903,7 +4907,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (969 lines)
-*Radio & TV Segmenter v3.13.4-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.13.5-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–968):
   - `render_transcript(self)` [L64-L497]
@@ -5127,15 +5131,28 @@
   - `_do_layout(self, rect, *, test_only)` [L94-L127]
   - `_smart_spacing(self, pm)` [L129-L135]
 
-### `ui_window_helpers.py` (232 lines)
+### `ui_window_helpers.py` (765 lines)
 *ui_window_helpers.py — Reusable Qt UI cursor and screen-safe window frame helpers.*
+- **class `DialogAutoFitResult(NamedTuple)`** (lines 259–270):
+  *Structured sizing decision returned by ``compute_autofit_dialog_size``.*
 - **Functions**:
-  - `clear_adaptive_cursor_cache()` [L24-L26] — *Reset cached adaptive cursor instances (primarily for tests).*
-  - `get_adaptive_ibeam_cursor(theme_mode)` [L29-L77] — *Return a high-contrast I-beam QCursor suited to the active theme.*
-  - `_unpack_rect(rect_like)` [L80-L89] — *Accept a QRect or 4-tuple (x, y, w, h) and return integer (x, y, w, h).*
-  - `compute_inner_geometry_for_outer_rect(target_rect, frame_margins, avail_rect, min_width, min_height)` [L92-L140] — *Convert desired outer window frame rect into client-area ``setGeometry`` coords.*
-  - `measure_window_frame_margins(window)` [L143-L183] — *Measure OS title-bar and border margins ``(left, top, right, bottom)`` for a window.*
-  - `fit_window_outer_frame_to_rect(window, target_rect, avail_rect, min_width, min_height)` [L186-L232] — *Position ``window`` so its outer OS frame fits cleanly inside ``target_rect``.*
+  - `clear_adaptive_cursor_cache()` [L30-L32] — *Reset cached adaptive cursor instances (primarily for tests).*
+  - `get_adaptive_ibeam_cursor(theme_mode)` [L35-L83] — *Return a high-contrast I-beam QCursor suited to the active theme.*
+  - `_unpack_rect(rect_like)` [L86-L95] — *Accept a QRect or 4-tuple (x, y, w, h) and return integer (x, y, w, h).*
+  - `compute_inner_geometry_for_outer_rect(target_rect, frame_margins, avail_rect, min_width, min_height)` [L98-L146] — *Convert desired outer window frame rect into client-area ``setGeometry`` coords.*
+  - `measure_window_frame_margins(window)` [L149-L189] — *Measure OS title-bar and border margins ``(left, top, right, bottom)`` for a window.*
+  - `fit_window_outer_frame_to_rect(window, target_rect, avail_rect, min_width, min_height)` [L192-L238] — *Position ``window`` so its outer OS frame fits cleanly inside ``target_rect``.*
+  - `_safe_int(val, default)` [L273-L278]
+  - `compute_autofit_dialog_size(current_size, size_hint, min_size_hint, min_size, avail_size, *, has_explicit_size, height_for_width, max_screen_ratio, extra_pad)` [L281-L374] — *Compute screen-safe initial dimensions for a dialog without shrinking intentional sizes.*
+  - `wrap_widget_in_scroll_area(content, parent, *, horizontal_as_needed)` [L377-L404] — *Wrap a tall dialog section or page in a borderless, resizable ``QScrollArea``.*
+  - `_is_button_footer_item(layout_item)` [L407-L432] — *Return True if a trailing QVBoxLayout item is a dialog action button row.*
+  - `_ensure_dialog_scroll_fallback(dialog)` [L435-L488] — *Wrap an overflowing non-scrolling ``QVBoxLayout`` dialog body in a ``QScrollArea``.*
+  - `_resolve_dialog_screen_available_rect(dialog)` [L491-L516] — *Return ``(x, y, w, h)`` for the active monitor's available work area, or None.*
+  - `_is_system_dialog(dialog)` [L519-L523]
+  - `fit_dialog_to_contents(dialog, *, max_screen_ratio, allow_scroll_fallback, force)` [L526-L659] — *Expand a dialog on first show if its initial size is smaller than ``sizeHint()``.*
+  - `_get_autofit_filter_classes()` [L665-L717] — *Lazily create QObject event filter subclasses so module stays headless-safe.*
+  - `install_dialog_autofit(dialog, *, max_screen_ratio)` [L720-L740] — *Attach a first-show auto-fit event filter to a single dialog (idempotent).*
+  - `install_global_dialog_autofit(app, *, max_screen_ratio)` [L743-L764] — *Install an application-wide first-show auto-fit safeguard for all QDialogs (idempotent).*
 
 ### `updater.py` (80 lines)
 *Update manager and GitHub release installer facade for Radio & TV Segmenter.*

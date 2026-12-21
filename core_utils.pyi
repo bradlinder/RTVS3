@@ -28,7 +28,19 @@ def apply_window_titlebar_theme(widget, theme_mode: Optional[str]=...) -> None:
 def _deferred_titlebar_theme(widget, theme_mode: str) -> None:
     ...
 
-def make_dialog_maximizable(dialog) -> None:
+def make_dialog_maximizable(dialog, *, auto_fit: bool=...) -> None:
+    ...
+
+def fit_dialog_to_contents(dialog, **kwargs):
+    ...
+
+def install_dialog_autofit(dialog, **kwargs) -> bool:
+    ...
+
+def install_global_dialog_autofit(app=..., **kwargs) -> bool:
+    ...
+
+def wrap_widget_in_scroll_area(content, parent=..., **kwargs):
     ...
 
 def extract_dropped_file_paths(mime_data) -> List[str]:
@@ -93,9 +105,7 @@ def parse_time(value):
 
 def safe_filename(text):
     ...
-
-def is_sentence_end(text):
-    ...
+from sentence_boundaries import is_ambiguous_abbreviation, is_non_terminal_abbreviation, is_sentence_end
 
 def calculate_fade_curve_factor(u: float, fcurve: str=...) -> float:
     ...

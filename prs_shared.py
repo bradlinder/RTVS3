@@ -70,12 +70,16 @@ def _ensure_runtime_bin_on_path():
 _ensure_runtime_bin_on_path()
 
 # Re-exports from Phase 1 modularization (core_utils, transcript_cleaner, project_serialization, process_lifecycle)
-PROJECT_VERSION = "3.13.4-beta"
+PROJECT_VERSION = "3.13.5-beta"
 from core_utils import (
     INTERNAL_APP_ID,
     APP_DISPLAY_NAME,
     DEFAULT_GITHUB_REPO,
     make_dialog_maximizable,
+    fit_dialog_to_contents,
+    install_dialog_autofit,
+    install_global_dialog_autofit,
+    wrap_widget_in_scroll_area,
     apply_window_titlebar_theme,
     safe_process_events,
     get_active_theme_mode,
