@@ -1871,6 +1871,51 @@ def execute_wordpress_upload(
                     raise RuntimeError(f"FFmpeg audio preparation failed: {compact_err}")
                 target_media = str(temp_audio)
 
+            # Embed project ID3 tags (title, artist, show/album, artwork, and full-episode chapters)
+            # into prepared MP3s before saving local copies or uploading—without mutating the source file.
+            if Path(target_media).suffix.lower() == ".mp3" and Path(target_media).is_file():
+                try:
+                    from id3_tags import (
+                        apply_mp3_export_id3_tags,
+                        build_chapters_from_stories,
+                        get_project_id3_tags,
+                        has_any_id3_tags,
+                    )
+
+                    proj_id3 = get_project_id3_tags(main_window)
+                    chapters = None
+                    if not needs_clip:
+                        stories_list = getattr(main_window, "stories", None) or []
+                        if stories_list:
+                            chapters = build_chapters_from_stories(stories_list)
+
+                    if temp_audio is None and (has_any_id3_tags(proj_id3) or chapters):
+                        temp_dir = Path(tempfile.mkdtemp(prefix="rtvs_wp_"))
+                        base = Path(safe_filename(media_filename or post_title or "audio")).stem
+                        temp_audio = temp_dir / f"{base}.mp3"
+                        shutil.copy2(str(target_media), str(temp_audio))
+                        target_media = str(temp_audio)
+
+                    if temp_audio is not None and Path(target_media).is_file():
+                        pf = getattr(main_window, "project_file", None)
+                        fallback_album = Path(str(pf)).stem if pf else ""
+                        apply_mp3_export_id3_tags(
+                            target_media,
+                            proj_id3,
+                            fallback_title=str(post_title or "").strip(),
+                            fallback_album=fallback_album,
+                            is_story_clip=bool(needs_clip),
+                            default_empty_title=str(post_title or "").strip(),
+                            chapters=chapters,
+                            log_cb=getattr(main_window, "log_activity", None),
+                        )
+                except Exception as id3_exc:
+                    if hasattr(main_window, "log_activity"):
+                        main_window.log_activity(
+                            f"[WORDPRESS WARNING] ID3 tagging skipped for '{post_title}': {id3_exc}",
+                            "warning",
+                        )
+
             # Upload Media to WordPress
             report_progress(2, "Uploading audio to WordPress media library…")
             upload_name = media_filename or f"{safe_filename(post_title or 'audio')}.mp3"

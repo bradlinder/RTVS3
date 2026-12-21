@@ -3131,3 +3131,8 @@ class DiagnosticAuditCoverageTestsMixin:
             assert _src_upds3132[0]["new_audio"] == _clean_wav3132.resolve()
             assert _src_upds3132[0]["clip_count"] == 2
             assert _i18n100.tr_ui("Sync Updated Audio from Source Project", "es") == "Sincronizar audio actualizado del proyecto fuente"
+
+            # v3.13.3: WordPress execute_wordpress_upload embeds project ID3 tags & chapters into MP3 uploads & local copies
+            _wp_src3133 = (root_dir / "plugins" / "wordpress" / "client.py").read_text(encoding="utf-8")
+            assert "apply_mp3_export_id3_tags" in _wp_src3133
+            assert "build_chapters_from_stories" in _wp_src3133

@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.13.3
+- **Fixed — WordPress MP3 Uploads & Local Copies Now Embed Project ID3 Tags, Artwork & Chapters**:
+  - WordPress audio exports now embed your project's ID3 metadata (title, artist, show/album, year, genre, cover art) and full-episode ID3v2.3 chapter markers into prepared `.mp3` files before saving local `Exports/` copies and uploading to WordPress—including lossless pass-through `.mp3` uploads (via a temporary copy so your original source file on disk is never modified).
+
 ## v3.13.2
 - **Added — Story Builder ↔ REAPER Processed Audio Round-Trip (No Re-Transcription)**:
   - **Story Builder Render & Return (`Alt+Shift+R`)**: Exporting a Story Builder sequence to REAPER now pre-configures the render destination (`Media/<project>_reaper_processed`), and running **Render & Return Audio to RTVS** (`Alt+Shift+R`) in REAPER exports your processed mix along with every dialogue clip's timeline position. Switching back to Story Builder automatically detects the render and offers to create and open a Standard View project backed by the processed audio with all transcript text, word-level timestamps, and speaker labels already aligned—no re-transcription or speaker re-labeling needed.

@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-20 16:25:53",
+  "generated_at": "2026-12-20 19:06:49",
   "total_files": 262,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 836,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.2",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.3",
       "exports": null,
       "classes": [
         {
@@ -7594,7 +7594,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 3132,
+      "lines": 3133,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -7646,7 +7646,7 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 3132,
+          "end_line": 3133,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
@@ -7674,7 +7674,7 @@
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
               "start_line": 249,
-              "end_line": 3132,
+              "end_line": 3133,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -13765,7 +13765,7 @@
     },
     "plugins/wordpress/client.py": {
       "path": "plugins/wordpress/client.py",
-      "lines": 2394,
+      "lines": 2439,
       "summary": "WordPress Plugin \u2014 Client, Credential Storage, and Upload Engine.",
       "exports": null,
       "classes": [
@@ -14121,7 +14121,7 @@
           "name": "execute_wordpress_upload",
           "sig": "execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement, save_local_mp3_dir, mp3_quality)",
           "start_line": 1709,
-          "end_line": 2394,
+          "end_line": 2439,
           "doc": "Extract media clip, upload to WordPress media library, and create or update a post."
         }
       ]
@@ -20659,7 +20659,7 @@
     },
     "reaper_bridge.py": {
       "path": "reaper_bridge.py",
-      "lines": 1165,
+      "lines": 1181,
       "summary": "reaper_bridge.py \u2014 REAPER DAW Companion Bridge & Inter-Process Cue Emitter.",
       "exports": null,
       "classes": [],
@@ -20787,35 +20787,35 @@
           "name": "install_reaper_scripts_to_resource_path",
           "sig": "install_reaper_scripts_to_resource_path(parent_widget, target_dir)",
           "start_line": 875,
-          "end_line": 981,
+          "end_line": 997,
           "doc": "Copy the RTVS3 ReaScript companion and dock scripts to the REAPER Scripts directory."
         },
         {
           "name": "render_temp_daw_wav_clip",
           "sig": "render_temp_daw_wav_clip(main_win, start_sec, end_sec, title)",
-          "start_line": 984,
-          "end_line": 1028,
+          "start_line": 1000,
+          "end_line": 1044,
           "doc": "Render a temporary uncompressed WAV slice of the selected range for universal DAW clipboard paste."
         },
         {
           "name": "copy_selection_as_daw_wav_clip",
           "sig": "copy_selection_as_daw_wav_clip(main_win, start_sec, end_sec, plain_text, html_text, title, story_obj)",
-          "start_line": 1031,
-          "end_line": 1088,
+          "start_line": 1047,
+          "end_line": 1104,
           "doc": "Render a temp WAV audio slice and attach it to the OS file clipboard (CF_HDROP / URLs)"
         },
         {
           "name": "populate_unified_copy_mimedata",
           "sig": "populate_unified_copy_mimedata(main_win, mime_data, start_sec, end_sec, plain_text, title, clip_type, story_obj)",
-          "start_line": 1091,
-          "end_line": 1151,
+          "start_line": 1107,
+          "end_line": 1167,
           "doc": "Populates QMimeData with REAPER JSON cue payloads and optional WAV file attachments"
         }
       ]
     },
     "reaper_kb_sync.py": {
       "path": "reaper_kb_sync.py",
-      "lines": 371,
+      "lines": 376,
       "summary": "Safe REAPER action registration and non-overwriting shortcut sync (`reaper-kb.ini`).",
       "exports": null,
       "classes": [
@@ -20884,7 +20884,7 @@
           "name": "format_kb_registration_summary",
           "sig": "format_kb_registration_summary(res)",
           "start_line": 343,
-          "end_line": 371,
+          "end_line": 376,
           "doc": "Format a plain-language summary of `reaper-kb.ini` registration and shortcut results."
         }
       ]
@@ -28305,7 +28305,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.13.2 \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.3 \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

@@ -40,12 +40,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.13.1 — Configurable MP3 Export Bitrate & Presets (`export/mp3_quality.py`, `preferences_tabs_core.py`, `preferences_dialog.py`, `preferences_reset.py`, `preferences_reset_dialog.py`, `export/audio.py`, `plugins/wordpress/client.py`, `plugins/wordpress/manifest.json`, `assembly/exporter.py`, `assembly/standard_flatten.py`, `assembly/background_worker.py`, `assembly/export_dialog.py`, `ui_i18n.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.13.1]
-   [x] 1.1 Global MP3 Export Quality Preference (**Preferences → Audio Settings**), unified CBR enforcement across Local Files / WordPress / Story Builder, and Story Builder per-export MP3 Quality picker (Completed in v3.13.1).
+1. Immediate Predecessor Release: v3.13.2 — Story Builder ↔ REAPER Processed Audio Round-Trip (`scripts/reaper/rtvs_reaper_return_audio.lua`, `assembly/exporter.py`, `assembly/standard_flatten.py`, `audio_replacement.py`, `assembly/canvas_widget.py`, `project_lifecycle.py`, `ui_i18n.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.13.2]
+   [x] 1.1 Story Builder Render & Return (`Alt+Shift+R`) without re-transcribing and Story Builder Source Audio Auto-Sync (Completed in v3.13.2).
 
-2. Active Release: v3.13.2 — Story Builder ↔ REAPER Processed Audio Round-Trip (`scripts/reaper/rtvs_reaper_return_audio.lua`, `assembly/exporter.py`, `assembly/standard_flatten.py`, `audio_replacement.py`, `assembly/canvas_widget.py`, `project_lifecycle.py`, `ui_i18n.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.13.2]
-   [x] 2.1 Story Builder Render & Return (`Alt+Shift+R`) Without Re-Transcribing: Pre-configured `RENDER_FILE` / `RENDER_PATTERN` in Story Builder `.rpp` exports (`<stem>_reaper_processed`), extended `rtvs_reaper_return_audio.lua` (`v1.1.0`) to emit `project_mode` and per-item `[RTVS_CLIP_ID:...]` timeline positions, and added headless `build_standard_project_from_reaper_render()` / `write_standard_project_from_reaper_render()` + Story Builder focus-return prompt to create and open an aligned Standard View `.rtvs` project with zero re-transcription.
-   [x] 2.2 Story Builder Source Audio Auto-Sync: Added `find_updated_story_builder_sources()`, focus-return auto-detection in `project_lifecycle.py`, undoable `apply_source_audio_relink()`, and Source Bin right-click **Sync Updated Audio from Source Project** action with EN/ES translations and regression tests.
+2. Active Release: v3.13.3 — WordPress MP3 ID3 Tag & Chapter Embedding (`plugins/wordpress/client.py`, `plugins/wordpress/manifest.json`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.13.3]
+   [x] 2.1 Embedded project ID3v2.3 metadata (title, artist, album/show, year, genre, cover art) and full-episode chapter markers into WordPress MP3 uploads and local `Exports/` copies inside `execute_wordpress_upload()` (using a temporary copy for unmodified pass-through `.mp3` sources so original files are never mutated).
 
 3. Planned Milestone: WordPress Export Pre-Flight Checklist & Custom MP3 Filename (`plugins/wordpress/wp_preflight.py`, `plugins/wordpress/wp_ui_builder.py`, `plugins/wordpress/export_destination.py`, `plugins/wordpress/client.py`, `plugins/wordpress/manifest.json`, `ui_i18n.py`) [PLANNED] [NOT STARTED]
    [ ] 3.1 Non-Blocking WordPress Pre-Flight Checklist: Run a fast pre-publish check before WordPress upload that stays invisible when everything is filled in, and only prompts when commonly missed items are detected—missing ID3 metadata / Show Preset or cover art, optional Featured / post images (softly worded, non-mandatory), unrenamed generic speaker labels (`Speaker 1`, `Speaker 2`), `Save local MP3 copy` left on `None (upload only)` when uploading audio, and immediate-publish vs. Draft sanity check—with one-click fix actions, **Publish Anyway**, and a *"Don't show pre-flight checks again"* preference.
@@ -104,15 +103,15 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: CONFIGURABLE MP3 EXPORT BITRATE & PRESETS:
-- Purpose: Replace hardcoded `192k` CBR / `-q:a 2` VBR MP3 settings with a clean **Preferences → Audio Settings** default (`128 kbps CBR`, configurable across Mono voice and Stereo broadcast presets) shared across Local Files, WordPress, and Story Builder, plus a compact per-export MP3 quality override inside Story Builder's export dialog.
-- Target Release: v3.13.1 (Completed)
-- Technical References: `export/mp3_quality.py`, `preferences_tabs_core.py`, `preferences_dialog.py`, `preferences_reset.py`, `preferences_reset_dialog.py`, `export/audio.py`, `plugins/wordpress/client.py`, `plugins/wordpress/manifest.json`, `assembly/exporter.py`, `assembly/standard_flatten.py`, `assembly/background_worker.py`, `assembly/export_dialog.py`, `ui_i18n.py`, `diagnostics/audit_coverage_tests.py`.
-
-2. ACTIVE RELEASE: STORY BUILDER <-> REAPER PROCESSED AUDIO ROUND-TRIP:
-- Purpose: Allow Story Builder users to apply REAPER FX (noise reduction, EQ, compression, leveling) and bring processed audio back into RTVS without re-transcribing or re-entering speaker labels—supporting both direct Story Builder Render & Return (`Alt+Shift+R`, remapping words/timestamps/speakers onto the rendered WAV) and non-destructive Story Builder Source Audio Auto-Sync when underlying source `.rtvs` audio is processed in REAPER.
+1. IMMEDIATE PREDECESSOR RELEASE: STORY BUILDER <-> REAPER PROCESSED AUDIO ROUND-TRIP:
+- Purpose: Allow Story Builder users to apply REAPER FX (noise reduction, EQ, compression, leveling) and bring processed audio back into RTVS without re-transcribing or re-entering speaker labels—supporting both direct Story Builder Render & Return (`Alt+Shift+R`) and Story Builder Source Audio Auto-Sync.
 - Target Release: v3.13.2 (Completed)
 - Technical References: `scripts/reaper/rtvs_reaper_return_audio.lua`, `assembly/exporter.py`, `assembly/standard_flatten.py`, `audio_replacement.py`, `assembly/canvas_widget.py`, `project_lifecycle.py`, `ui_i18n.py`, `diagnostics/audit_coverage_tests.py`.
+
+2. ACTIVE RELEASE: WORDPRESS MP3 ID3 TAG & CHAPTER EMBEDDING:
+- Purpose: Ensure WordPress MP3 uploads and saved local `Exports/` copies automatically embed project ID3v2.3 metadata (title, artist, show/album, artwork) and full-episode chapters—including lossless pass-through `.mp3` uploads via a non-destructive temp copy.
+- Target Release: v3.13.3 (Completed)
+- Technical References: `plugins/wordpress/client.py`, `plugins/wordpress/manifest.json`, `diagnostics/audit_coverage_tests.py`.
 
 3. PLANNED MILESTONE: WORDPRESS EXPORT PRE-FLIGHT CHECKLIST & CUSTOM MP3 FILENAME:
 - Purpose: Catch commonly missed per-episode steps right before WordPress publishing (ID3 tags/Show Preset, optional featured/post images, unrenamed generic speakers, local MP3 copy preference, and Draft vs. Publish status) without adding wizard friction when everything is already configured, plus allow an optional custom MP3 filename for both WordPress Media Library uploads and local `Exports/` copies.
