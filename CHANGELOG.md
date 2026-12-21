@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.13.30-beta
+- **Added — Auto-Import Standard View Stories as Story Builder Section Dividers**:
+  - Opening a Standard project in Story Builder (**Edit in Story Builder**) now automatically inserts a **Story / Section Divider** heading at the start of each existing Story so story boundaries carry cleanly through Story Builder, REAPER Regions, MP3 Chapters, and back into Standard View.
+
 ## v3.13.29-beta
 - **Added — Story Builder Section Dividers & Automatic ID3 Cover-Art Optimization**:
   - **Story / Section Dividers in Story Builder**: Added **Add Section...** in the Story Builder toolbar (and **Insert Story / Section Divider...** in the script right-click menu) to place bold heading dividers that group clips into stories. Section dividers automatically carry forward into **REAPER Regions**, **MP3 Chapters**, and **Standard View Stories** on flatten or REAPER return, and are preserved across `Alt+Shift+B` clip-edit pulls.

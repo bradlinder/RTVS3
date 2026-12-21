@@ -861,3 +861,58 @@ def extract_section_spans(
         if active["end"] > active["start"] + 0.01:
             spans.append(active)
     return spans
+
+
+def inject_story_section_dividers(
+    clips: List[AssemblyClip],
+    stories: Any,
+) -> List[AssemblyClip]:
+    """Insert Story / Section Divider headings before the first clip of each Standard View Story."""
+    if not clips or not stories:
+        return list(clips)
+
+    parsed_stories: List[Tuple[float, float, str]] = []
+    for idx, st in enumerate(stories, 1):
+        if isinstance(st, dict):
+            s_t = float(st.get("start_time", st.get("start", 0.0)) or 0.0)
+            e_t = float(st.get("end_time", st.get("end", 0.0)) or 0.0)
+            title = str(st.get("title") or st.get("suggestion") or f"Story {idx}").strip()
+        else:
+            s_t = float(getattr(st, "start_time", getattr(st, "start", 0.0)) or 0.0)
+            e_t = float(getattr(st, "end_time", getattr(st, "end", 0.0)) or 0.0)
+            title = str(getattr(st, "title", "") or getattr(st, "suggestion", "") or f"Story {idx}").strip()
+        if e_t > s_t + 0.05:
+            parsed_stories.append((s_t, e_t, title or f"Story {idx}"))
+
+    if not parsed_stories:
+        return list(clips)
+    parsed_stories.sort(key=lambda item: item[0])
+
+    # Map each story to the earliest audio clip index that overlaps its time range
+    dividers_before_idx: Dict[int, List[AssemblyClip]] = {}
+    search_from = 0
+    for s_t, e_t, title in parsed_stories:
+        target_idx: Optional[int] = None
+        for ci in range(search_from, len(clips)):
+            c = clips[ci]
+            if not getattr(c, "is_audio", False):
+                continue
+            c_start = float(c.effective_start)
+            c_end = float(c.effective_end)
+            c_mid = 0.5 * (c_start + c_end)
+            if (c_mid >= s_t - 0.15 and c_start < e_t) or (c_end > s_t + 0.15 and c_start < e_t):
+                target_idx = ci
+                break
+        if target_idx is not None:
+            dividers_before_idx.setdefault(target_idx, []).append(AssemblyClip.make_section(title))
+            search_from = target_idx + 1
+
+    if not dividers_before_idx:
+        return list(clips)
+
+    out: List[AssemblyClip] = []
+    for ci, c in enumerate(clips):
+        if ci in dividers_before_idx:
+            out.extend(dividers_before_idx[ci])
+        out.append(c)
+    return out

@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-21 16:32:39 | Total Files: 270
+> Generated: 2026-12-21 16:38:49 | Total Files: 270
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 871 | Radio & TV Segmenter — v3.13.29-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 871 | Radio & TV Segmenter — v3.13.30-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -17,7 +17,7 @@
 | `assembly/cut_pause_ops.py` | 439 | assembly/cut_pause_ops.py — Headless Soft-Cut & Long-Paus... | `count_soft_cuts()`, `capture_hidden_soft_cut_anchors()`, `reinterleave_hidden_soft_cuts()`, `soft_cut_clip_by_id()` *(+9 more)* |
 | `assembly/export_dialog.py` | 434 | assembly/export_dialog.py — Story Builder Export Dialog. | `StoryBuilderExportDialog` |
 | `assembly/exporter.py` | 908 | assembly/exporter.py — Headless Story Builder Multi-Track... | `build_rough_cut_ffmpeg_command()`, `export_assembly_rough_cut_audio()`, `export_assembly_reaper_rpp()`, `export_assembly_edl()` *(+4 more)* |
-| `assembly/model.py` | 863 | assembly/model.py — Headless Story Builder / Assembly Pro... | `AssemblyClip`, `AssemblySourceRef`, `AssemblyProject`, `story_builder_title_tag()` *(+5 more)* |
+| `assembly/model.py` | 918 | assembly/model.py — Headless Story Builder / Assembly Pro... | `AssemblyClip`, `AssemblySourceRef`, `AssemblyProject`, `story_builder_title_tag()` *(+6 more)* |
 | `assembly/peak_slicer.py` | 215 | assembly/peak_slicer.py — Headless Source-File Waveform P... | `SourcePeakCache`, `slice_assembly_peaks_from_sources()` |
 | `assembly/preferences.py` | 486 | assembly/preferences.py — Headless Story Builder Preferen... | `sanitize_filename_suffix()`, `apply_story_builder_filename_suffix()`, `resolve_story_builder_default_save_path()`, `parse_silence_duration_input()` *(+7 more)* |
 | `assembly/preview_renderer.py` | 704 | assembly/preview_renderer.py — Background FFmpeg Stitched... | `AssemblyPreviewSession`, `AssemblyPreviewRenderWorker`, `recommended_preview_peak_bins()`, `resolve_playable_preview_segments()` *(+4 more)* |
@@ -169,7 +169,7 @@
 | `processing.py` | 1398 | Radio & TV Segmenter v3.3.29 — processing responsibilities. | `RuntimeSetupWorker`, `ProcessingMixin` |
 | `project_data_purge_dialog.py` | 169 | Modal dialog allowing users to selectively clear/purge pr... | `ProjectDataPurgeDialog` |
 | `project_export.py` | 524 | Radio & TV Story Segmenter — Unified Project & Media Expo... | `ProjectExportMixin` |
-| `project_lifecycle.py` | 3097 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
+| `project_lifecycle.py` | 3103 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
 | `project_serialization.py` | 126 | Radio & TV Segmenter — Project file serialization and saf... | `sanitize_project_data_for_storage()`, `serialize_rtvs_project()`, `deserialize_rtvs_project()`, `read_rtvs_project_file()` *(+1 more)* |
 | `project_state_mixin.py` | 375 | Radio & TV Story Segmenter — Project State, Undo/Redo & P... | `ProjectStateMixin` |
 | `prs_shared.py` | 1542 |  | `ProjectMetadataDict`, `ResizableTextEdit`, `CollapsibleSection`, `ExportDialog` *(+9 more)* |
@@ -244,7 +244,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 990 | Radio & TV Segmenter v3.13.29-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 990 | Radio & TV Segmenter v3.13.30-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -281,7 +281,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (871 lines)
-*Radio & TV Segmenter — v3.13.29-beta*
+*Radio & TV Segmenter — v3.13.30-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–721):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L436]
@@ -627,7 +627,7 @@
   - `export_assembly_script_docx(project, output_path, *, base_dir)` [L715-L834] — *Export a formatted printable broadcast script `.docx` with emphasis formatting and native Word comments.*
   - `export_assembly_script_pdf(project, output_path, *, base_dir)` [L837-L908] — *Export a formatted printable broadcast script `.pdf` preserving emphasis formatting and producer notes.*
 
-### `assembly/model.py` (863 lines)
+### `assembly/model.py` (918 lines)
 *assembly/model.py — Headless Story Builder / Assembly Project Data Model.*
 - **class `AssemblyClip`** (lines 192–500):
   *A single clip or Narration/Script card stored by value in an Assembly project.*
@@ -672,6 +672,7 @@
   - `_sanitize_words(words)` [L162-L188] — *Normalize word-level timing entries for reliable serialization and trimming.*
   - `validate_assembly_payload(payload)` [L774-L812] — *Validate an `"assembly"` dictionary inside an `.rtvs` project before save/load.*
   - `extract_section_spans(project, *, base_dir, include_narration_silence)` [L815-L863] — *Convert Story / Section Divider headings in `project.clips` into timeline spans.*
+  - `inject_story_section_dividers(clips, stories)` [L866-L918] — *Insert Story / Section Divider headings before the first clip of each Standard View Story.*
 
 ### `assembly/peak_slicer.py` (215 lines)
 *assembly/peak_slicer.py — Headless Source-File Waveform Peak Slicer for Story Builder.*
@@ -3313,57 +3314,57 @@
   - `resolve_project_media(self, project_file, audio_reference, audio_file_abs)` [L205-L263] — *Resolves portable or absolute project media reference with security extension validation.*
   - `closeEvent(self, event)` [L265-L524] — *MainWindow close event handling shutdown, worker cancellation, and QSettings sync.*
 
-### `project_lifecycle.py` (3097 lines)
+### `project_lifecycle.py` (3103 lines)
 *Radio & TV Story Segmenter — Project Lifecycle & Persistence Management.*
 - **Public Exports (`__all__`)**: ProjectLifecycleMixin, ProjectDataPurgeDialog
-- **class `ProjectLifecycleMixin`** (lines 65–3094):
+- **class `ProjectLifecycleMixin`** (lines 65–3100):
   *Provides project lifecycle and persistence methods for MainWindow.*
   - `close_project(self, prompt, confirm_if_open)` [L68-L248]
   - `new_project(self)` [L250-L252]
   - `_schedule_new_story_builder_save_prompt(self, delay_ms)` [L254-L278] — *Schedule a Save dialog for a newly created unsaved Story Builder project.*
   - `new_story_builder_project(self, prompt, prompt_save)` [L280-L321] — *Close any open project (prompting to save/close) and enter Story Builder mode.*
-  - `edit_full_transcript_in_story_builder(self, prompt, open_in_new_window, preserve_non_speech)` [L323-L608] — *Send the active standard project's complete transcript into Story Builder split by speaker turns.*
-  - `on_assembly_project_loaded(self, project_path)` [L610-L620] — *Bind a loaded AssemblyProject into the Story Builder workspace and show it.*
-  - `_on_story_builder_modified(self, reason)` [L622-L637] — *Sync duration and dirty/autosave state when the Story Builder workspace changes.*
-  - `open_source_at_timestamp(self, target_path, start_seconds)` [L639-L645] — *Open a clip's source project or audio file in a new window at the given timestamp.*
-  - `open_story_builder_side_by_side(self)` [L647-L673] — *Snap current window to the left half of its screen and open Story Builder on the right.*
-  - `load_story_builder_handoff(self, handoff_path)` [L675-L738] — *Load an unsaved Story Builder project handed off from another window via a temp JSON file.*
-  - `open_new_window(self, story_builder, open_file, seek_seconds, window_geometry, story_builder_handoff)` [L740-L779] — *Launch a new independent application window in a separate process.*
-  - `project_audio_reference(self)` [L781-L789]
-  - `project_original_audio_reference(self)` [L791-L800]
-  - `project_data(self)` [L802-L858]
-  - `_write_project_file(self, file_path)` [L860-L943] — *Writes project state dictionary directly to disk.*
-  - `prepare_export_directories(self, target_base_dir, default_name, prompt_user)` [L945-L1006] — *Resolves project export subfolders (Transcripts, Media).*
-  - `get_default_save_directory(self)` [L1008-L1021] — *Returns target base directory based on preferences and loaded media.*
-  - `validate_project_data(self, data)` [L1023-L1080] — *Return a list of structural project-data problems before saving.*
-  - `save_project_as(self, *, dialog_title, prefer_unique_name)` [L1082-L1164]
-  - `schedule_project_save(self, delay_ms)` [L1166-L1188] — *Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects.*
-  - `_run_debounced_save(self)` [L1190-L1196]
-  - `cancel_pending_project_save(self)` [L1198-L1203] — *Cancel any queued debounced save timer without writing to disk.*
-  - `_wait_for_bg_project_save(self, timeout_sec)` [L1205-L1221] — *Wait for any in-flight background debounced save thread to finish before synchronous I/O or exit.*
-  - `flush_pending_project_save(self)` [L1223-L1234] — *Immediately execute any pending debounced project save.*
-  - `_on_bg_project_save_done(self, proj_file, backup_name, proj_key, backup_ts, err_msg, save_gen)` [L1236-L1281] — *Finalize UI state on the GUI thread after a background debounced save completes.*
-  - `save_project(self, force, *, prompt_ingest)` [L1283-L1503]
-  - `open_backup_restore_dialog(self)` [L1505-L1512] — *Opens the unified Backup & Restore Center dialog.*
-  - `load_project_file(self, filename, prompt, preserve_media, preloaded_data)` [L1514-L1779]
-  - `load_project(self, filename)` [L1781-L1795]
-  - `open_purge_project_data_dialog(self)` [L1797-L1809] — *Open the modal dialog allowing users to selectively wipe project data.*
-  - `purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)` [L1811-L1940] — *Selectively wipe project components while preserving user undo history.*
-  - `_swap_project_media_file(self, new_media_path, *, new_duration, reason)` [L1942-L2016] — *Release active QMediaPlayer handles, swap `self.audio_file`, and refresh waveform/UI.*
-  - `replace_project_audio_file(self, candidate_path, *, interactive, allow_drift_override, skip_confirm)` [L2018-L2186] — *Non-destructively replace the active Standard View project's audio while keeping transcript & stories.*
-  - `revert_to_original_audio_file(self, *, interactive)` [L2188-L2246] — *Restore the original pre-replacement media file while keeping transcript & stories.*
-  - `open_reclaim_wav_space_dialog(self)` [L2248-L2268] — *Open the Reclaim Project WAV Space cleanup & FLAC conversion dialog.*
-  - `_sync_window_ipc_metadata(self)` [L2270-L2280] — *Keep this window's IPC discovery marker synchronized with active project mode/file.*
-  - `_auto_refresh_reaper_lua_scripts_on_startup(self)` [L2282-L2299] — *Silently keep already-installed REAPER Lua scripts synced with the running RTVS3 version.*
-  - `_poll_reaper_handoff_ipc(self)` [L2301-L2335] — *Lightweight mtime poll on REAPER IPC files to catch Alt+Shift+R and Alt+Shift+B automatically.*
-  - `_poll_reaper_editorial_pull_ipc(self)` [L2337-L2382] — *Auto-detect fresh standalone Alt+Shift+B pulls in Story Builder, raise RTVS, and import.*
-  - `schedule_reaper_processed_audio_check(self, *, from_ipc_poll)` [L2384-L2400] — *Schedule a non-blocking check for newly rendered REAPER audio on focus or IPC update.*
-  - `_apply_reaper_regions_and_markers(self, raw_regions, raw_markers, *, import_regions, import_markers)` [L2402-L2476] — *Apply imported REAPER regions (as Stories) and point markers (as Editorial Comments) with undo.*
-  - `_check_for_reaper_processed_audio(self)` [L2478-L2591] — *Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread.*
-  - `_on_reaper_processed_scan_done(self, expected_audio, found_payload, *, cross_sb_payload, from_ipc_poll)` [L2593-L2734]
-  - `_handle_cross_window_story_builder_return(self, cand_path, mtime_ns, raw_ipc, story_proj_path, probed_dur, *, from_ipc_poll)` [L2736-L2851] — *Catch a Story Builder Alt+Shift+R render directly in Standard View (Milestone 3.1).*
-  - `_check_for_story_builder_reaper_updates(self, *, from_ipc_poll)` [L2853-L2931] — *Off-thread check for Story Builder REAPER Render & Return or updated source `.rtvs` audio.*
-  - `_on_story_builder_reaper_scan_done(self, sb_render_payload, src_updates, *, from_ipc_poll)` [L2933-L3094]
+  - `edit_full_transcript_in_story_builder(self, prompt, open_in_new_window, preserve_non_speech)` [L323-L614] — *Send the active standard project's complete transcript into Story Builder split by speaker turns.*
+  - `on_assembly_project_loaded(self, project_path)` [L616-L626] — *Bind a loaded AssemblyProject into the Story Builder workspace and show it.*
+  - `_on_story_builder_modified(self, reason)` [L628-L643] — *Sync duration and dirty/autosave state when the Story Builder workspace changes.*
+  - `open_source_at_timestamp(self, target_path, start_seconds)` [L645-L651] — *Open a clip's source project or audio file in a new window at the given timestamp.*
+  - `open_story_builder_side_by_side(self)` [L653-L679] — *Snap current window to the left half of its screen and open Story Builder on the right.*
+  - `load_story_builder_handoff(self, handoff_path)` [L681-L744] — *Load an unsaved Story Builder project handed off from another window via a temp JSON file.*
+  - `open_new_window(self, story_builder, open_file, seek_seconds, window_geometry, story_builder_handoff)` [L746-L785] — *Launch a new independent application window in a separate process.*
+  - `project_audio_reference(self)` [L787-L795]
+  - `project_original_audio_reference(self)` [L797-L806]
+  - `project_data(self)` [L808-L864]
+  - `_write_project_file(self, file_path)` [L866-L949] — *Writes project state dictionary directly to disk.*
+  - `prepare_export_directories(self, target_base_dir, default_name, prompt_user)` [L951-L1012] — *Resolves project export subfolders (Transcripts, Media).*
+  - `get_default_save_directory(self)` [L1014-L1027] — *Returns target base directory based on preferences and loaded media.*
+  - `validate_project_data(self, data)` [L1029-L1086] — *Return a list of structural project-data problems before saving.*
+  - `save_project_as(self, *, dialog_title, prefer_unique_name)` [L1088-L1170]
+  - `schedule_project_save(self, delay_ms)` [L1172-L1194] — *Schedule a coalesced disk save after interactive micro-edits without prompting on unsaved projects.*
+  - `_run_debounced_save(self)` [L1196-L1202]
+  - `cancel_pending_project_save(self)` [L1204-L1209] — *Cancel any queued debounced save timer without writing to disk.*
+  - `_wait_for_bg_project_save(self, timeout_sec)` [L1211-L1227] — *Wait for any in-flight background debounced save thread to finish before synchronous I/O or exit.*
+  - `flush_pending_project_save(self)` [L1229-L1240] — *Immediately execute any pending debounced project save.*
+  - `_on_bg_project_save_done(self, proj_file, backup_name, proj_key, backup_ts, err_msg, save_gen)` [L1242-L1287] — *Finalize UI state on the GUI thread after a background debounced save completes.*
+  - `save_project(self, force, *, prompt_ingest)` [L1289-L1509]
+  - `open_backup_restore_dialog(self)` [L1511-L1518] — *Opens the unified Backup & Restore Center dialog.*
+  - `load_project_file(self, filename, prompt, preserve_media, preloaded_data)` [L1520-L1785]
+  - `load_project(self, filename)` [L1787-L1801]
+  - `open_purge_project_data_dialog(self)` [L1803-L1815] — *Open the modal dialog allowing users to selectively wipe project data.*
+  - `purge_project_data(self, purge_transcript, purge_translations, purge_speakers, purge_stories, purge_media)` [L1817-L1946] — *Selectively wipe project components while preserving user undo history.*
+  - `_swap_project_media_file(self, new_media_path, *, new_duration, reason)` [L1948-L2022] — *Release active QMediaPlayer handles, swap `self.audio_file`, and refresh waveform/UI.*
+  - `replace_project_audio_file(self, candidate_path, *, interactive, allow_drift_override, skip_confirm)` [L2024-L2192] — *Non-destructively replace the active Standard View project's audio while keeping transcript & stories.*
+  - `revert_to_original_audio_file(self, *, interactive)` [L2194-L2252] — *Restore the original pre-replacement media file while keeping transcript & stories.*
+  - `open_reclaim_wav_space_dialog(self)` [L2254-L2274] — *Open the Reclaim Project WAV Space cleanup & FLAC conversion dialog.*
+  - `_sync_window_ipc_metadata(self)` [L2276-L2286] — *Keep this window's IPC discovery marker synchronized with active project mode/file.*
+  - `_auto_refresh_reaper_lua_scripts_on_startup(self)` [L2288-L2305] — *Silently keep already-installed REAPER Lua scripts synced with the running RTVS3 version.*
+  - `_poll_reaper_handoff_ipc(self)` [L2307-L2341] — *Lightweight mtime poll on REAPER IPC files to catch Alt+Shift+R and Alt+Shift+B automatically.*
+  - `_poll_reaper_editorial_pull_ipc(self)` [L2343-L2388] — *Auto-detect fresh standalone Alt+Shift+B pulls in Story Builder, raise RTVS, and import.*
+  - `schedule_reaper_processed_audio_check(self, *, from_ipc_poll)` [L2390-L2406] — *Schedule a non-blocking check for newly rendered REAPER audio on focus or IPC update.*
+  - `_apply_reaper_regions_and_markers(self, raw_regions, raw_markers, *, import_regions, import_markers)` [L2408-L2482] — *Apply imported REAPER regions (as Stories) and point markers (as Editorial Comments) with undo.*
+  - `_check_for_reaper_processed_audio(self)` [L2484-L2597] — *Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread.*
+  - `_on_reaper_processed_scan_done(self, expected_audio, found_payload, *, cross_sb_payload, from_ipc_poll)` [L2599-L2740]
+  - `_handle_cross_window_story_builder_return(self, cand_path, mtime_ns, raw_ipc, story_proj_path, probed_dur, *, from_ipc_poll)` [L2742-L2857] — *Catch a Story Builder Alt+Shift+R render directly in Standard View (Milestone 3.1).*
+  - `_check_for_story_builder_reaper_updates(self, *, from_ipc_poll)` [L2859-L2937] — *Off-thread check for Story Builder REAPER Render & Return or updated source `.rtvs` audio.*
+  - `_on_story_builder_reaper_scan_done(self, sb_render_payload, src_updates, *, from_ipc_poll)` [L2939-L3100]
 
 ### `project_serialization.py` (126 lines)
 *Radio & TV Segmenter — Project file serialization and safe decompression.*
@@ -5023,7 +5024,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (990 lines)
-*Radio & TV Segmenter v3.13.29-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.13.30-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–989):
   - `render_transcript(self)` [L64-L497]

@@ -178,3 +178,6 @@ def validate_assembly_payload(payload: Any) -> List[str]:
 
 def extract_section_spans(project: Any, *, base_dir: Optional[Path]=..., include_narration_silence: bool=...) -> List[Dict[str, Any]]:
     ...
+
+def inject_story_section_dividers(clips: List[AssemblyClip], stories: Any) -> List[AssemblyClip]:
+    ...

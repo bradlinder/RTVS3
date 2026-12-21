@@ -423,6 +423,12 @@ class ProjectLifecycleMixin:
             )
             return False
 
+        existing_stories = getattr(self, "stories", None) or []
+        if existing_stories:
+            from assembly.model import inject_story_section_dividers
+
+            clips = inject_story_section_dividers(clips, existing_stories)
+
         # Snapshot metadata & paths before switching or spawning a new window
         src_audio = Path(audio_file).expanduser().resolve()
         src_proj = Path(self.project_file).expanduser().resolve() if getattr(self, "project_file", None) else None
