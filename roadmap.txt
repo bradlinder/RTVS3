@@ -40,12 +40,11 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.13.20-beta — Updated EN/ES REAPER & Story Builder Guides, Live Screenshots & Expanded Audit Coverage (`docs/guides/*`, `docs/images/reaper_*.png`, `embedded_guides.py`, `scripts/perf_reliability_audit_playbook.md`, `scripts/agent_rules/audit_rubric.md`, `scripts/dev_check.py`, `scripts/layout_audit_dialogs.py`) [x] [COMPLETED in v3.13.20-beta]
-   [x] 1.1 Updated EN & ES REAPER and Story Builder guides for all Milestone 3 & 5 workflows, captured 4 live PySide6 screenshots, and synced `embedded_guides.py`.
-   [x] 1.2 Expanded the 4-stage audit playbook, registered `ReclaimWavSpaceDialog` in `scripts/layout_audit_dialogs.py`, added the **Embedded User Guides (EN/ES) Sync** check to `scripts/dev_check.py`, and refreshed `scripts/agent_rules/audit_rubric.md`.
+1. Immediate Predecessor Release: v3.13.21-beta — Self-Updating Audit Discovery Guards (`scripts/layout_audit_dialogs.py`, `scripts/perf_reliability_audit_playbook.md`) [x] [COMPLETED in v3.13.21-beta]
+   [x] 1.1 Added an unregistered `QDialog` AST auto-discovery guard (with documented internal allowlist) to `scripts/layout_audit_dialogs.py`, consolidated Stage 2 playbook scopes onto clean globs covering 100% of production `.py` and REAPER `.lua` files, and added a Stage 1 `unassigned_audit_files` detector so new dialogs and modules are caught automatically.
 
-2. Active Release: v3.13.21-beta — Self-Updating Audit Discovery Guards (`scripts/layout_audit_dialogs.py`, `scripts/perf_reliability_audit_playbook.md`) [x] [COMPLETED in v3.13.21-beta]
-   [x] 2.1 Added an unregistered `QDialog` AST auto-discovery guard (with documented internal allowlist) to `scripts/layout_audit_dialogs.py`, consolidated Stage 2 playbook scopes onto clean globs covering 100% of production `.py` and REAPER `.lua` files, and added a Stage 1 `unassigned_audit_files` detector so new dialogs and modules are caught automatically.
+2. Active Release: v3.13.22-beta — Audit Wave 1 P0 Reliability Fixes & Pre-Flight Hygiene (`processing.py`, `background_workers.py`, `audio_replacement.py`, `plugins/wordpress/wp_workers.py`, `plugins/wordpress/wp_preflight.py`, `plugins/wordpress/wp_completion_dialog.py`, `plugins/manager.py`, `assembly/trim_engine.py`, `transcript_story.py`, `reaper_return_dialog.py`, `media_batch.py`, `id3_editor.py`, `ui_window_helpers.py`, `diagnostics/audit_coverage_tests.py`) [x] [COMPLETED in v3.13.22-beta]
+   [x] 2.1 Fixed all 7 P0 audit findings (restored stranded `_run_next_selected_processing` stage dispatch, fixed `StoryAutoDetectWorker._is_cancelled`, drained FFmpeg stderr in `remux_video_with_processed_audio`, routed WordPress `featured_media` through `_post_request`, preserved `AssemblyClip` fades/mute/continuation across `trim_engine.py`, preserved Edit-Mode Enter overrides & Backspace merges, and stopped `uninstall_plugin` from deleting bundled plugins) plus `ui_i18n`, `media_batch`, `id3_editor`, and `ui_window_helpers` static-gate fixes.
 
 3. Completed Milestone: Streamlined REAPER Round-Trip UX & Single-Folder Workflow (`scripts/reaper/rtvs_reaper_return_audio.lua`, `reaper_bundle_paths.py`, `reaper_return_mapper.py`, `reaper_return_dialog.py`, `window_ipc.py`, `project_lifecycle.py`, `assembly/canvas_widget.py`, `assembly/standard_flatten.py`, `audio_replacement.py`, `wav_space_reclaimer.py`, `wav_space_reclaimer_dialog.py`, `ui_menus.py`, `ui_i18n.py`) [x] [COMPLETED in v3.13.14-beta]
    - *Environment Split*: Core IPC routing, single-folder auto-naming, toolbar/menu reorganization, EN/ES localization, and unit tests safe in **AI Studio**; live multi-window focus/foreground raise and real REAPER `Alt+Shift+R` round-trip verification in **Antigravity**.
@@ -108,15 +107,15 @@ TABLE OF CONTENTS & STATUS OVERVIEW
 DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 
-1. IMMEDIATE PREDECESSOR RELEASE: UPDATED EN/ES REAPER & STORY BUILDER GUIDES, LIVE SCREENSHOTS & EXPANDED AUDIT COVERAGE:
-- Purpose: Bring English and Spanish REAPER and Story Builder user guides (and offline `embedded_guides.py`) into 100% parity with `v3.13.7-beta`–`v3.13.19-beta` workflows (illustrated with 4 real PySide6 screenshots), and keep the 4-stage deep audit playbook and fast pre-flight checks aligned with all `v3.13.x` additions.
-- Target Release: v3.13.20-beta (Completed)
-- Technical References: `docs/guides/reaper_and_daw_integration.md`, `docs/guides/es/reaper_and_daw_integration.md`, `docs/guides/story_builder_workflow.md`, `docs/guides/es/story_builder_workflow.md`, `docs/images/reaper_*.png`, `embedded_guides.py`, `scripts/perf_reliability_audit_playbook.md`, `scripts/agent_rules/audit_rubric.md`, `scripts/dev_check.py`, `scripts/layout_audit_dialogs.py`.
-
-2. ACTIVE RELEASE: SELF-UPDATING AUDIT DISCOVERY GUARDS:
+1. IMMEDIATE PREDECESSOR RELEASE: SELF-UPDATING AUDIT DISCOVERY GUARDS:
 - Purpose: Prevent audit drift automatically by failing static pre-flight checks whenever a new standalone `QDialog` is added without being registered in `DIALOG_PROBE_SPECS`, and surfacing any new unassigned production `.py` or REAPER `.lua` file automatically in Stage 1 of the deep audit playbook.
 - Target Release: v3.13.21-beta (Completed)
 - Technical References: `scripts/layout_audit_dialogs.py`, `scripts/perf_reliability_audit_playbook.md`.
+
+2. ACTIVE RELEASE: AUDIT WAVE 1 P0 RELIABILITY FIXES & PRE-FLIGHT HYGIENE:
+- Purpose: Resolve all 7 confirmed P0 defects from the `v3.13.19-beta` deep audit plus pre-flight static-gate blockers (`ui_i18n` helper imports, `media_batch` mixin calls, `id3_editor` signal-bool guard, and `ui_window_helpers` auto-fit filter parenting).
+- Target Release: v3.13.22-beta (Completed)
+- Technical References: `processing.py`, `background_workers.py`, `audio_replacement.py`, `plugins/wordpress/wp_workers.py`, `plugins/wordpress/wp_preflight.py`, `plugins/wordpress/wp_completion_dialog.py`, `plugins/manager.py`, `assembly/trim_engine.py`, `transcript_story.py`, `reaper_return_dialog.py`, `media_batch.py`, `id3_editor.py`, `ui_window_helpers.py`, `diagnostics/audit_coverage_tests.py`.
 
 3. IN-PROGRESS MILESTONE: STREAMLINED REAPER ROUND-TRIP UX & SINGLE-FOLDER WORKFLOW:
 - Purpose: Collapse the multi-hop Standard View → Story Builder → REAPER → Story Builder → Standard View round-trip into an intuitive 3-step linear workflow (*Transcribe & Rough Cut → 1-Click Finish in REAPER / `Alt+Shift+R` → Publish*) by routing `Alt+Shift+R` returns directly to Standard View from any open RTVS window (with IPC window raise — 3.1 Done in `v3.13.7-beta`), keeping intermediate `.rtvs-story`, `.rpp`, and `_Final.rtvs` artifacts neatly inside one project folder with zero Save-As friction and one-click **Finish in REAPER** (3.2 Done in `v3.13.8-beta`), unifying on `Alt+Shift+R` as the primary REAPER finish command with Push/Pull tucked into **Advanced REAPER Sync** (3.3 Done in `v3.13.8-beta`), allowing direct raw-media entry into Story Builder (3.4), adding safe intermediate WAV cleanup / optional lossless FLAC rendering (3.5), and importing REAPER Regions (as Stories) and Point Markers (as timestamped Editorial Comments in the Comments Sidebar — 3.6 Done in `v3.13.7-beta`). Additional exploratory ideas saved for future review in `docs/reaper_workflow_design_notes.md`.

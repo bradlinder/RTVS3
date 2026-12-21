@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.13.22-beta
+- **Fixed — Critical Processing Pipeline, Story Builder, REAPER & WordPress Reliability Fixes**:
+  - Restored queued processing dispatch so **Run Processing**, **Transcribe & Detect Speakers**, **Batch Processing**, and **Open Media in Story Builder** reliably advance through every selected stage.
+  - Fixed automatic story detection on video and compressed audio containers (MP4, M4A, AAC, MKV) where the FFmpeg decode fallback could abort early.
+  - Eliminated a potential pipe deadlock when remuxing processed REAPER audio back into video files.
+  - Preserved clip fades, fade curves, mute state, and inline continuation across all Story Builder trims, splits, pause cuts, and heals.
+  - Fixed transcript Edit Mode so pressing Enter keeps manual speaker overrides aligned on subsequent paragraphs and Backspace paragraph merges persist across redraws.
+  - Routed WordPress featured-image attachment through the redirect-safe authenticated client with HTTP status checking, and prevented uninstalling a bundled plugin from deleting bundled installation files.
+  - Fixed Spanish localization in the **Returned from REAPER**, **WordPress Pre-Flight Checklist**, and **WordPress Export Complete** dialogs, and hardened dialog auto-fit and ID3 auto-fill wiring.
+
 ## v3.13.21-beta
 - **Improved — Self-Updating Audit Discovery Guards (`scripts/layout_audit_dialogs.py`, `scripts/perf_reliability_audit_playbook.md`)**:
   - Added an automated AST guard to `scripts/layout_audit_dialogs.py` (enforced by `scripts/layout_audit.py --static` and `scripts/dev_check.py`) that flags any new production `QDialog` class not yet registered in `DIALOG_PROBE_SPECS` (with a documented allowlist for internal/live-network/lightbox modals).

@@ -295,7 +295,7 @@ class ID3TagEditorDialog(QDialog):
         if self.main_window:
             autofill_btn = QPushButton("Auto-Fill from Project")
             autofill_btn.setToolTip("Auto-populate tags using active project name, story titles, and speaker labels")
-            autofill_btn.clicked.connect(self._autofill_from_project)
+            autofill_btn.clicked.connect(lambda _checked=False: self._autofill_from_project())
             btn_row.addWidget(autofill_btn)
 
         btn_row.addStretch()

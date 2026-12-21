@@ -577,29 +577,18 @@ class PluginManager:
             except Exception as exc:
                 print(f"[PLUGINS] Error removing addon file {addon_file}: {exc}")
 
-        # Remove from bundled plugins directory (with strict resolved path containment)
+        # Do NOT delete files inside get_bundled_plugins_dir(): QSettings
+        # `plugins/{plugin_id}/uninstalled = True` already suppresses bundled discovery
+        # without permanently destroying bundled plugins in writable installs or checkouts.
         bundled_dir = self.get_bundled_plugins_dir().resolve()
-        bundled_target = _safe_child_path(bundled_dir, plugin_id)
-        if bundled_target and bundled_target.exists():
-            try:
-                shutil.rmtree(bundled_target, ignore_errors=True)
-            except Exception as exc:
-                print(f"[PLUGINS] Error deleting bundled directory {bundled_target}: {exc}")
 
-        bundled_addon_file = _safe_child_path(bundled_dir, f"{plugin_id}.rtvs-addon")
-        if bundled_addon_file and bundled_addon_file.exists():
-            try:
-                bundled_addon_file.unlink(missing_ok=True)
-            except Exception as exc:
-                print(f"[PLUGINS] Error removing bundled addon file {bundled_addon_file}: {exc}")
-
-        # Check if plugin_path was registered and remove from disk if strictly inside plugins folders
+        # Check if plugin_path was registered and remove from disk ONLY if inside user_dir
         if plugin_id in self.plugin_paths:
             try:
                 ppath = self.plugin_paths[plugin_id].resolve()
             except Exception:
                 ppath = None
-            if ppath and ppath.parent in (user_dir, bundled_dir) and ppath not in (user_dir, bundled_dir):
+            if ppath and ppath.parent == user_dir and ppath != user_dir:
                 if ppath.is_dir():
                     shutil.rmtree(ppath, ignore_errors=True)
                 elif ppath.is_file():

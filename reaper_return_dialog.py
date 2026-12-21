@@ -207,9 +207,9 @@ class ReaperReturnDialog(QDialog):
         self._language = str(lang or "en")
         if self._language == "es":
             try:
-                from ui_i18n import translate_widget_tree
+                from ui_i18n import localize_widget_tree
 
-                translate_widget_tree(self, "es")
+                localize_widget_tree(self, "es")
             except Exception:
                 pass
 

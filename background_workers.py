@@ -185,7 +185,7 @@ class StoryAutoDetectWorker(QObject):
             except Exception:
                 # Fallback to FFmpeg decode if soundfile cannot read container/codec
                 try:
-                    if self._cancelled:
+                    if self._is_cancelled:
                         return
                     import subprocess
                     import numpy as np
@@ -207,7 +207,7 @@ class StoryAutoDetectWorker(QObject):
                         timeout=300,
                         shell=False,
                     )
-                    if self._cancelled:
+                    if self._is_cancelled:
                         return
                     if p.returncode == 0 and len(p.stdout) > 0:
                         usable_len = (len(p.stdout) // 4) * 4

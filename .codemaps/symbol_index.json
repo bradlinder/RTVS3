@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 18:43:39",
+  "generated_at": "2026-12-21 14:22:49",
   "total_files": 269,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 870,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.21-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.22-beta",
       "exports": null,
       "classes": [
         {
@@ -4876,7 +4876,7 @@
     },
     "assembly/trim_engine.py": {
       "path": "assembly/trim_engine.py",
-      "lines": 1231,
+      "lines": 1281,
       "summary": "assembly/trim_engine.py \u2014 Headless Word-Level Trimming, Clip Splitting & Document Reconciler.",
       "exports": null,
       "classes": [],
@@ -4899,105 +4899,105 @@
           "name": "trim_or_split_clip_by_word_indices",
           "sig": "trim_or_split_clip_by_word_indices(clip, kept_indices)",
           "start_line": 86,
-          "end_line": 150,
+          "end_line": 155,
           "doc": "Return 0, 1 (edge-trimmed), or N (mid-split) AssemblyClips for the surviving word indices."
         },
         {
           "name": "split_clip_at_word_index",
           "sig": "split_clip_at_word_index(clip, split_index)",
-          "start_line": 153,
-          "end_line": 166,
+          "start_line": 158,
+          "end_line": 171,
           "doc": "Split an audio clip into `(left_clip, right_clip)` at `split_index`."
         },
         {
           "name": "reconcile_runs_to_clips",
           "sig": "reconcile_runs_to_clips(runs, clip_meta_registry)",
-          "start_line": 169,
-          "end_line": 425,
+          "start_line": 174,
+          "end_line": 430,
           "doc": "Compile flat document runs from `QTextDocument` into an ordered `List[AssemblyClip]`."
         },
         {
           "name": "cut_time_range_from_clips",
           "sig": "cut_time_range_from_clips(clips, preview_offsets, cut_start, cut_end)",
-          "start_line": 428,
-          "end_line": 610,
+          "start_line": 433,
+          "end_line": 635,
           "doc": "Remove a highlighted `[cut_start, cut_end]` span on the stitched preview waveform."
         },
         {
           "name": "extend_or_trim_clip_edge",
           "sig": "extend_or_trim_clip_edge(clip, edge_side, delta_sec, *, base_dir, min_source_start, max_source_duration, recover_text)",
-          "start_line": 613,
-          "end_line": 695,
+          "start_line": 638,
+          "end_line": 725,
           "doc": "Trim inward or extend outward a clip's `start` or `end` edge non-destructively."
         },
         {
           "name": "apply_trim_padding_to_clip",
           "sig": "apply_trim_padding_to_clip(clip, pad_in, pad_out, *, base_dir, recover_text)",
-          "start_line": 698,
-          "end_line": 766,
+          "start_line": 728,
+          "end_line": 801,
           "doc": "Apply `pad_in` / `pad_out` from the visual Trim Audio dialog and synchronize script text/words."
         },
         {
           "name": "split_clip_at_timeline_time",
           "sig": "split_clip_at_timeline_time(clips, preview_offsets, split_time_sec)",
-          "start_line": 769,
-          "end_line": 867,
+          "start_line": 804,
+          "end_line": 912,
           "doc": "Split the audio clip spanning `split_time_sec` on the stitched preview timeline into two clips."
         },
         {
           "name": "delete_clip_by_id",
           "sig": "delete_clip_by_id(clips, clip_id)",
-          "start_line": 870,
-          "end_line": 875,
+          "start_line": 915,
+          "end_line": 920,
           "doc": "Return a new clip list with the clip matching `clip_id` removed."
         },
         {
           "name": "_normalized_audio_key",
           "sig": "_normalized_audio_key(clip)",
-          "start_line": 878,
-          "end_line": 885,
+          "start_line": 923,
+          "end_line": 930,
           "doc": ""
         },
         {
           "name": "are_contiguous_split_clips",
           "sig": "are_contiguous_split_clips(left, right, tol_sec)",
-          "start_line": 888,
-          "end_line": 899,
+          "start_line": 933,
+          "end_line": 944,
           "doc": "Return True when two audio clips come from the same source and meet with no deleted gap."
         },
         {
           "name": "adjacent_same_source_extend_limit",
           "sig": "adjacent_same_source_extend_limit(clips, preview_offsets, clip_idx, edge_side)",
-          "start_line": 902,
-          "end_line": 940,
+          "start_line": 947,
+          "end_line": 985,
           "doc": "Return max safe outward extension (in seconds) before overlapping an adjacent same-source clip."
         },
         {
           "name": "heal_split_between_clips",
           "sig": "heal_split_between_clips(clips, left_clip_id, right_clip_id, *, tol_sec)",
-          "start_line": 943,
-          "end_line": 991,
+          "start_line": 988,
+          "end_line": 1041,
           "doc": "Non-destructively merge two adjacent contiguous split clips back into a single clip."
         },
         {
           "name": "correct_clip_word_span",
           "sig": "correct_clip_word_span(clip, start_word_idx, end_word_idx, replacement_text)",
-          "start_line": 994,
-          "end_line": 1096,
+          "start_line": 1044,
+          "end_line": 1146,
           "doc": "Update displayed transcript text for `words[start_word_idx..end_word_idx]` without disturbing audio timing."
         },
         {
           "name": "move_clip_in_sequence",
           "sig": "move_clip_in_sequence(clips, clip_id, direction)",
-          "start_line": 1099,
-          "end_line": 1150,
+          "start_line": 1149,
+          "end_line": 1200,
           "doc": "Move an active (non-soft-cut) clip one active slot earlier (`direction < 0`) or later (`direction > 0`)."
         },
         {
           "name": "reorder_clip_to_slot",
           "sig": "reorder_clip_to_slot(clips, clip_id, target_timeline_slot, timeline_clip_ids)",
-          "start_line": 1153,
-          "end_line": 1229,
+          "start_line": 1203,
+          "end_line": 1279,
           "doc": "Reorder an active clip to a specific 0..N insertion slot among timeline clips."
         }
       ]
@@ -5231,7 +5231,7 @@
     },
     "audio_replacement.py": {
       "path": "audio_replacement.py",
-      "lines": 739,
+      "lines": 760,
       "summary": "Headless audio replacement validation, video-stream remuxing, and REAPER render detection.",
       "exports": null,
       "classes": [
@@ -5277,63 +5277,63 @@
           "name": "remux_video_with_processed_audio",
           "sig": "remux_video_with_processed_audio(original_video_path, replacement_audio_path, output_video_path, *, ffmpeg_bin, timeout, cancel_event)",
           "start_line": 244,
-          "end_line": 343,
+          "end_line": 364,
           "doc": "Mux `original_video_path`'s video stream (`-c:v copy`) with `replacement_audio_path` into a new file."
         },
         {
           "name": "get_reaper_processed_ipc_path",
           "sig": "get_reaper_processed_ipc_path()",
-          "start_line": 346,
-          "end_line": 350,
+          "start_line": 367,
+          "end_line": 371,
           "doc": "Return the IPC handoff JSON path written by `rtvs_reaper_return_audio.lua`."
         },
         {
           "name": "_strip_processed_stem_suffix",
           "sig": "_strip_processed_stem_suffix(stem)",
-          "start_line": 353,
-          "end_line": 358,
+          "start_line": 374,
+          "end_line": 379,
           "doc": ""
         },
         {
           "name": "_ipc_payload_matches_project",
           "sig": "_ipc_payload_matches_project(payload, project_file, audio_file, original_audio_file)",
-          "start_line": 361,
-          "end_line": 410,
+          "start_line": 382,
+          "end_line": 431,
           "doc": "Return True if a REAPER return-audio IPC payload belongs to the active project."
         },
         {
           "name": "find_reaper_processed_audio_candidate",
           "sig": "find_reaper_processed_audio_candidate(project_file, audio_file, original_audio_file, *, seen_signatures, ipc_path)",
-          "start_line": 413,
-          "end_line": 532,
+          "start_line": 434,
+          "end_line": 553,
           "doc": "Locate an unseen processed REAPER render matching the active Standard View project."
         },
         {
           "name": "_strip_reaper_stem_suffix",
           "sig": "_strip_reaper_stem_suffix(stem)",
-          "start_line": 535,
-          "end_line": 539,
+          "start_line": 556,
+          "end_line": 560,
           "doc": ""
         },
         {
           "name": "find_story_builder_reaper_render_candidate",
           "sig": "find_story_builder_reaper_render_candidate(project_file, source_audio_paths, *, seen_signatures, ipc_path)",
-          "start_line": 542,
-          "end_line": 632,
+          "start_line": 563,
+          "end_line": 653,
           "doc": "Detect an unseen REAPER Render & Return payload for a Story Builder sequence."
         },
         {
           "name": "_read_rtvs_audio_file_ref",
           "sig": "_read_rtvs_audio_file_ref(rtvs_path)",
-          "start_line": 635,
-          "end_line": 660,
+          "start_line": 656,
+          "end_line": 681,
           "doc": "Read `audio_file` / `audio_file_abs` from a `.rtvs` project (plain JSON or gzip)."
         },
         {
           "name": "find_updated_story_builder_sources",
           "sig": "find_updated_story_builder_sources(project, *, base_dir, seen_signatures)",
-          "start_line": 663,
-          "end_line": 739,
+          "start_line": 684,
+          "end_line": 760,
           "doc": "Detect Story Builder source `.rtvs` projects whose active audio file changed on disk."
         }
       ]
@@ -7678,7 +7678,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 3756,
+      "lines": 3808,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -7730,35 +7730,35 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 3753,
+          "end_line": 3805,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
               "name": "_test_preferences_reset_and_static_wiring_contracts",
               "sig": "_test_preferences_reset_and_static_wiring_contracts(self, item)",
               "start_line": 44,
-              "end_line": 356,
+              "end_line": 408,
               "doc": "Verify Tier 1 QSettings/worker static audits and PreferencesResetMixin scoped category resets."
             },
             {
               "name": "_test_ai_benchmark_engine_and_hardware_estimation_models",
               "sig": "_test_ai_benchmark_engine_and_hardware_estimation_models(self, item)",
-              "start_line": 358,
-              "end_line": 404,
+              "start_line": 410,
+              "end_line": 456,
               "doc": "Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models."
             },
             {
               "name": "_test_worker_constructors_and_dialog_launcher_contracts",
               "sig": "_test_worker_constructors_and_dialog_launcher_contracts(self, item)",
-              "start_line": 406,
-              "end_line": 487,
+              "start_line": 458,
+              "end_line": 539,
               "doc": "Verify previously-untested QThread worker constructors and dialog launcher module imports cleanly."
             },
             {
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
-              "start_line": 489,
-              "end_line": 3753,
+              "start_line": 541,
+              "end_line": 3805,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -13059,7 +13059,7 @@
     },
     "plugins/manager.py": {
       "path": "plugins/manager.py",
-      "lines": 739,
+      "lines": 728,
       "summary": "Radio & TV Segmenter \u2014 Plugin Manager and Discovery Engine.",
       "exports": [
         "PluginManager",
@@ -13076,7 +13076,7 @@
           "name": "PluginManager",
           "bases": [],
           "start_line": 93,
-          "end_line": 720,
+          "end_line": 709,
           "doc": "Manages discovery, lifecycle, settings, and GUI injection of plugins.",
           "methods": [
             {
@@ -13195,21 +13195,21 @@
               "name": "uninstall_plugin",
               "sig": "uninstall_plugin(self, plugin_id)",
               "start_line": 517,
-              "end_line": 625,
+              "end_line": 614,
               "doc": "Uninstalls and removes a plugin completely from the system."
             },
             {
               "name": "install_addon",
               "sig": "install_addon(self, package_path, enable, expected_sha256, load_ui)",
-              "start_line": 627,
-              "end_line": 696,
+              "start_line": 616,
+              "end_line": 685,
               "doc": "Installs a .rtvs-addon or .zip package into the user plugins directory."
             },
             {
               "name": "package_addon",
               "sig": "package_addon(cls, plugin_folder, output_zip)",
-              "start_line": 699,
-              "end_line": 720,
+              "start_line": 688,
+              "end_line": 709,
               "doc": "Zips a plugin directory into an .rtvs-addon file."
             }
           ]
@@ -15101,7 +15101,7 @@
     },
     "plugins/wordpress/wp_completion_dialog.py": {
       "path": "plugins/wordpress/wp_completion_dialog.py",
-      "lines": 165,
+      "lines": 175,
       "summary": "Completion and error summary dialogs for WordPress exports.",
       "exports": null,
       "classes": [],
@@ -15117,7 +15117,7 @@
           "name": "show_wordpress_export_summary",
           "sig": "show_wordpress_export_summary(parent_widget, main_window, tab_widget, site_url, created_posts, failed_posts, total_posts, saved_local_mp3_paths, local_mp3_dir, cached_entry)",
           "start_line": 25,
-          "end_line": 165,
+          "end_line": 175,
           "doc": "Display WordPress export completion, partial-error, or failure dialogs."
         }
       ]
@@ -16270,7 +16270,7 @@
     },
     "plugins/wordpress/wp_workers.py": {
       "path": "plugins/wordpress/wp_workers.py",
-      "lines": 362,
+      "lines": 363,
       "summary": "Background QThread worker for publishing individual WordPress stories.",
       "exports": [
         "WordPressPublishWorker",
@@ -16289,7 +16289,7 @@
             "QThread"
           ],
           "start_line": 13,
-          "end_line": 75,
+          "end_line": 76,
           "doc": "Background thread that uploads featured media and publishes a WordPress post.",
           "methods": [
             {
@@ -16303,7 +16303,7 @@
               "name": "run",
               "sig": "run(self)",
               "start_line": 39,
-              "end_line": 75,
+              "end_line": 76,
               "doc": ""
             }
           ]
@@ -16313,22 +16313,22 @@
           "bases": [
             "QThread"
           ],
-          "start_line": 78,
-          "end_line": 103,
+          "start_line": 79,
+          "end_line": 104,
           "doc": "Background thread that downloads and caches a YouTube video's default thumbnail.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, video_id, thumbnail_url, timeout, parent)",
-              "start_line": 83,
-              "end_line": 87,
+              "start_line": 84,
+              "end_line": 88,
               "doc": ""
             },
             {
               "name": "run",
               "sig": "run(self)",
-              "start_line": 89,
-              "end_line": 103,
+              "start_line": 90,
+              "end_line": 104,
               "doc": ""
             }
           ]
@@ -16338,22 +16338,22 @@
           "bases": [
             "QThread"
           ],
-          "start_line": 106,
-          "end_line": 139,
+          "start_line": 107,
+          "end_line": 140,
           "doc": "Background thread that fetches WordPress categories, authors, and podcast feeds.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, client, test_conn, feeds_only)",
-              "start_line": 111,
-              "end_line": 115,
+              "start_line": 112,
+              "end_line": 116,
               "doc": ""
             },
             {
               "name": "run",
               "sig": "run(self)",
-              "start_line": 117,
-              "end_line": 139,
+              "start_line": 118,
+              "end_line": 140,
               "doc": ""
             }
           ]
@@ -16363,22 +16363,22 @@
           "bases": [
             "QThread"
           ],
-          "start_line": 142,
-          "end_line": 164,
+          "start_line": 143,
+          "end_line": 165,
           "doc": "Background thread that grabs a single video thumbnail frame via FFmpeg.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, gen, post_index, media_file, pos, out_path, parent)",
-              "start_line": 147,
-              "end_line": 153,
+              "start_line": 148,
+              "end_line": 154,
               "doc": ""
             },
             {
               "name": "run",
               "sig": "run(self)",
-              "start_line": 155,
-              "end_line": 164,
+              "start_line": 156,
+              "end_line": 165,
               "doc": ""
             }
           ]
@@ -16388,22 +16388,22 @@
           "bases": [
             "QThread"
           ],
-          "start_line": 167,
-          "end_line": 186,
+          "start_line": 168,
+          "end_line": 187,
           "doc": "Generic background QThread worker for WordPress REST lookups and MP3 downloads.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, fn, parent)",
-              "start_line": 173,
-              "end_line": 175,
+              "start_line": 174,
+              "end_line": 176,
               "doc": ""
             },
             {
               "name": "run",
               "sig": "run(self)",
-              "start_line": 177,
-              "end_line": 186,
+              "start_line": 178,
+              "end_line": 187,
               "doc": ""
             }
           ]
@@ -16413,22 +16413,22 @@
           "bases": [
             "QThread"
           ],
-          "start_line": 189,
-          "end_line": 211,
+          "start_line": 190,
+          "end_line": 212,
           "doc": "Background QThread worker for testing WordPress site credentials off the GUI thread.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, url, username, password, parent)",
-              "start_line": 194,
-              "end_line": 198,
+              "start_line": 195,
+              "end_line": 199,
               "doc": ""
             },
             {
               "name": "run",
               "sig": "run(self)",
-              "start_line": 200,
-              "end_line": 211,
+              "start_line": 201,
+              "end_line": 212,
               "doc": ""
             }
           ]
@@ -16438,36 +16438,36 @@
           "bases": [
             "QThread"
           ],
-          "start_line": 214,
-          "end_line": 248,
+          "start_line": 215,
+          "end_line": 249,
           "doc": "Cancellable background QThread worker for blocking WordPress HTTP/FFmpeg export tasks.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, task_fn, parent)",
-              "start_line": 220,
-              "end_line": 223,
+              "start_line": 221,
+              "end_line": 224,
               "doc": ""
             },
             {
               "name": "cancel",
               "sig": "cancel(self)",
-              "start_line": 225,
-              "end_line": 227,
+              "start_line": 226,
+              "end_line": 228,
               "doc": ""
             },
             {
               "name": "is_cancelled",
               "sig": "is_cancelled(self)",
-              "start_line": 229,
-              "end_line": 230,
+              "start_line": 230,
+              "end_line": 231,
               "doc": ""
             },
             {
               "name": "run",
               "sig": "run(self)",
-              "start_line": 232,
-              "end_line": 248,
+              "start_line": 233,
+              "end_line": 249,
               "doc": ""
             }
           ]
@@ -16477,8 +16477,8 @@
         {
           "name": "run_cancellable_wp_task",
           "sig": "run_cancellable_wp_task(task_fn, *, main_window, on_progress, progress_dialog)",
-          "start_line": 254,
-          "end_line": 350,
+          "start_line": 255,
+          "end_line": 351,
           "doc": "Run ``task_fn(progress_cb, cancel_check)`` off the Qt GUI thread while keeping UI responsive."
         }
       ]
@@ -18169,13 +18169,13 @@
               "name": "_run_next_selected_processing",
               "sig": "_run_next_selected_processing(self)",
               "start_line": 992,
-              "end_line": 1033,
+              "end_line": 1095,
               "doc": ""
             },
             {
               "name": "start_direct_story_builder_pipeline",
               "sig": "start_direct_story_builder_pipeline(self)",
-              "start_line": 1035,
+              "start_line": 1097,
               "end_line": 1121,
               "doc": "Start Transcription (+ Speaker Detection if default-enabled) and open Story Builder on completion."
             },
@@ -28970,8 +28970,8 @@
     },
     "transcript_story.py": {
       "path": "transcript_story.py",
-      "lines": 969,
-      "summary": "Radio & TV Segmenter v3.13.21-beta \u2014 transcript story responsibilities.",
+      "lines": 990,
+      "summary": "Radio & TV Segmenter v3.13.22-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -28997,7 +28997,7 @@
             "VoiceProfileOpsMixin"
           ],
           "start_line": 63,
-          "end_line": 968,
+          "end_line": 989,
           "doc": "",
           "methods": [
             {
@@ -29018,56 +29018,56 @@
               "name": "on_transcript_text_changed",
               "sig": "on_transcript_text_changed(self)",
               "start_line": 545,
-              "end_line": 773,
+              "end_line": 794,
               "doc": ""
             },
             {
               "name": "transcript_clicked",
               "sig": "transcript_clicked(self, url)",
-              "start_line": 775,
-              "end_line": 791,
+              "start_line": 796,
+              "end_line": 812,
               "doc": ""
             },
             {
               "name": "edit_segment_comment_dialog",
               "sig": "edit_segment_comment_dialog(self, seg_idx, sel_text, start_char, end_char, t_range, covered_indices)",
-              "start_line": 793,
-              "end_line": 876,
+              "start_line": 814,
+              "end_line": 897,
               "doc": ""
             },
             {
               "name": "add_comment_from_selection",
               "sig": "add_comment_from_selection(self)",
-              "start_line": 880,
-              "end_line": 923,
+              "start_line": 901,
+              "end_line": 944,
               "doc": ""
             },
             {
               "name": "delete_segment_comment",
               "sig": "delete_segment_comment(self, seg_idx)",
-              "start_line": 925,
-              "end_line": 947,
+              "start_line": 946,
+              "end_line": 968,
               "doc": ""
             },
             {
               "name": "toggle_comments_panel",
               "sig": "toggle_comments_panel(self)",
-              "start_line": 949,
-              "end_line": 952,
+              "start_line": 970,
+              "end_line": 973,
               "doc": ""
             },
             {
               "name": "toggle_show_comments",
               "sig": "toggle_show_comments(self, checked)",
-              "start_line": 954,
-              "end_line": 960,
+              "start_line": 975,
+              "end_line": 981,
               "doc": ""
             },
             {
               "name": "toggle_comment_highlights",
               "sig": "toggle_comment_highlights(self, checked)",
-              "start_line": 964,
-              "end_line": 968,
+              "start_line": 985,
+              "end_line": 989,
               "doc": ""
             }
           ]
@@ -30387,7 +30387,7 @@
     },
     "ui_window_helpers.py": {
       "path": "ui_window_helpers.py",
-      "lines": 773,
+      "lines": 774,
       "summary": "ui_window_helpers.py \u2014 Reusable Qt UI cursor and screen-safe window frame helpers.",
       "exports": null,
       "classes": [
@@ -30505,21 +30505,21 @@
           "name": "_get_autofit_filter_classes",
           "sig": "_get_autofit_filter_classes()",
           "start_line": 673,
-          "end_line": 725,
+          "end_line": 726,
           "doc": "Lazily create QObject event filter subclasses so module stays headless-safe."
         },
         {
           "name": "install_dialog_autofit",
           "sig": "install_dialog_autofit(dialog, *, max_screen_ratio)",
-          "start_line": 728,
-          "end_line": 748,
+          "start_line": 729,
+          "end_line": 749,
           "doc": "Attach a first-show auto-fit event filter to a single dialog (idempotent)."
         },
         {
           "name": "install_global_dialog_autofit",
           "sig": "install_global_dialog_autofit(app, *, max_screen_ratio)",
-          "start_line": 751,
-          "end_line": 772,
+          "start_line": 752,
+          "end_line": 773,
           "doc": "Install an application-wide first-show auto-fit safeguard for all QDialogs (idempotent)."
         }
       ]

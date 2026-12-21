@@ -29,7 +29,7 @@ from prs_shared import (
 )
 
 try:
-    from ui_i18n import tr as _tr
+    from ui_i18n import tr_ui as _tr
 except Exception:
     def _tr(text: str, *args: Any, **kwargs: Any) -> str:
         return text

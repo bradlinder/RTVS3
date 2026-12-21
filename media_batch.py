@@ -1600,8 +1600,8 @@ class MediaBatchMixin:
             )
         if hasattr(self, "start_direct_story_builder_pipeline"):
             return bool(self.start_direct_story_builder_pipeline())
-        if hasattr(self, "open_processing_dialog"):
-            self.open_processing_dialog()
+        if hasattr(self, "show_run_processing_dialog"):
+            self.show_run_processing_dialog()
             return True
         return True
 
@@ -1817,8 +1817,8 @@ class MediaBatchMixin:
                 self.project_type = "standard"
                 if hasattr(self, "workspace_stack") and self.workspace_stack is not None:
                     self.workspace_stack.setCurrentIndex(0)
-                if hasattr(self, "_sync_mode_ui_actions"):
-                    self._sync_mode_ui_actions()
+                if hasattr(self, "update_window_title"):
+                    self.update_window_title()
 
             # Immediately clear existing transcript and project state so stale text doesn't linger
             self.transcript = None

@@ -683,7 +683,7 @@ def _get_autofit_filter_classes():
 
     class _DialogAutoFitFilter(QObject):
         def __init__(self, dialog, max_screen_ratio: float = DEFAULT_DIALOG_MAX_SCREEN_RATIO):
-            super().__init__(dialog)
+            super().__init__(dialog if isinstance(dialog, QObject) else None)
             self._dialog = dialog
             self._max_screen_ratio = max_screen_ratio
 
@@ -703,7 +703,8 @@ def _get_autofit_filter_classes():
 
     class _GlobalDialogAutoFitFilter(QObject):
         def __init__(self, app, max_screen_ratio: float = DEFAULT_DIALOG_MAX_SCREEN_RATIO):
-            super().__init__(app)
+            super().__init__(app if isinstance(app, QObject) else None)
+            self._app = app
             self._max_screen_ratio = max_screen_ratio
 
         def eventFilter(self, watched, event):

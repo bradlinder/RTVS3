@@ -62,12 +62,13 @@ class WordPressPublishWorker(QThread):
                 status=self.status,
             )
 
-            # If featured media was uploaded, attach it
+            # If featured media was uploaded, attach it safely via client._post_request
             if featured_media_id and post_res.get("id"):
-                import requests
                 post_id = post_res["id"]
                 url = f"{self.client.api_base}/posts/{post_id}"
-                requests.post(url, auth=self.client._get_auth(), json={"featured_media": featured_media_id}, timeout=20)
+                resp = self.client._post_request(url, json={"featured_media": featured_media_id}, timeout=20)
+                if resp.status_code not in (200, 201):
+                    raise RuntimeError(f"Failed to attach featured image (HTTP {resp.status_code}): {resp.text[:200]}")
                 post_res["featured_media"] = featured_media_id
 
             self.finished_signal.emit(True, "Success", post_res)

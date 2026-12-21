@@ -1,4 +1,4 @@
-"""Radio & TV Segmenter v3.13.21-beta — transcript story responsibilities.
+"""Radio & TV Segmenter v3.13.22-beta — transcript story responsibilities.
 
 Methods intentionally retain the MainWindow-facing API so behavior remains
 maintaining the established MainWindow-facing API while responsibilities are isolated.
@@ -645,6 +645,22 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
                     new_segs.append(seg_rec)
                 target_segments[insert_seg_idx:insert_seg_idx] = new_segs
 
+                # Shift segment_speaker_overrides keys >= insert_seg_idx so speaker labels stay aligned
+                if not use_translation and hasattr(self, "segment_speaker_overrides") and isinstance(self.segment_speaker_overrides, dict):
+                    shifted_overrides = {}
+                    for k_ov, v_ov in self.segment_speaker_overrides.items():
+                        try:
+                            ki = int(k_ov)
+                        except (TypeError, ValueError):
+                            continue
+                        shifted_overrides[ki + delta if ki >= insert_seg_idx else ki] = v_ov
+                    # Preserve parent segment's manual speaker override on newly inserted paragraph(s)
+                    parent_idx = parent_groups[-1][0]
+                    if parent_idx in shifted_overrides:
+                        for k_ins in range(delta):
+                            shifted_overrides[insert_seg_idx + k_ins] = shifted_overrides[parent_idx]
+                    self.segment_speaker_overrides = shifted_overrides
+
                 shifted_groups = []
                 for grp in block_groups:
                     shifted_groups.append([
@@ -661,7 +677,8 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
                         cache.pop(k_idx, None)
                 any_block_changed = True
         elif blocks_count < len(block_groups) and block_groups and blocks_count > 0:
-            # Handle Backspace / Delete paragraph merges in Edit Mode so subsequent blocks stay aligned.
+            # Handle Backspace / Delete paragraph merges in Edit Mode so subsequent blocks stay aligned
+            # and merged segments actually persist across render_transcript().
             delta = len(block_groups) - blocks_count
             merge_idx = max(0, min(cursor_block_num if cursor_block_num >= 0 else 0, blocks_count - 1))
             merged_groups = list(block_groups)
@@ -669,6 +686,10 @@ class TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsM
             combined = []
             for m_i in range(merge_idx, end_merge):
                 combined.extend(merged_groups[m_i])
+            # Clear manual_paragraph_break on absorbed trailing segments so render_transcript() keeps them merged
+            for _pos_c, (s_idx_c, _cnt_c) in enumerate(combined):
+                if _pos_c > 0 and 0 <= s_idx_c < len(target_segments):
+                    target_segments[s_idx_c].pop("manual_paragraph_break", None)
             merged_groups[merge_idx:end_merge] = [combined]
             block_groups = merged_groups
             self._block_segment_groups = block_groups

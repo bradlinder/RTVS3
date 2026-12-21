@@ -290,7 +290,11 @@ def remux_video_with_processed_audio(
 
     flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
     proc = None
+    stderr_chunks: list[str] = []
+    stderr_thread = None
     try:
+        import threading as _threading
+
         proc = subprocess.Popen(
             cmd,
             stdin=subprocess.DEVNULL,
@@ -303,6 +307,19 @@ def remux_video_with_processed_audio(
             shell=False,
         )
         register_process(proc)
+
+        def _drain_stderr() -> None:
+            try:
+                if proc.stderr is not None:
+                    for line in proc.stderr:
+                        if len(stderr_chunks) < 200:
+                            stderr_chunks.append(line)
+            except Exception:
+                pass
+
+        stderr_thread = _threading.Thread(target=_drain_stderr, daemon=True)
+        stderr_thread.start()
+
         deadline = _time.monotonic() + max(5.0, float(timeout or 300))
         while proc.poll() is None:
             if cancel_event is not None and cancel_event.is_set():
@@ -312,18 +329,22 @@ def remux_video_with_processed_audio(
                 except Exception:
                     try:
                         proc.kill()
+                        proc.wait(timeout=3)
                     except Exception:
                         pass
                 raise InterruptedError("Video remux cancelled by user.")
             if _time.monotonic() > deadline:
                 try:
                     proc.kill()
+                    proc.wait(timeout=3)
                 except Exception:
                     pass
                 raise TimeoutError(f"Video remux timed out after {timeout}s.")
             _time.sleep(0.1)
 
-        _, stderr_txt = proc.communicate(timeout=5)
+        if stderr_thread is not None:
+            stderr_thread.join(timeout=3.0)
+        stderr_txt = "".join(stderr_chunks)
         if proc.returncode != 0:
             err = (stderr_txt or "").strip() or f"FFmpeg exited with code {proc.returncode}"
             raise RuntimeError(f"Video remux failed: {err}")

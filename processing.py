@@ -1032,32 +1032,6 @@ class ProcessingMixin(
             self.log_activity("[AUTOMATION] Selected processing complete.")
             return
 
-    def start_direct_story_builder_pipeline(self) -> bool:
-        """Start Transcription (+ Speaker Detection if default-enabled) and open Story Builder on completion."""
-        if not getattr(self, "audio_file", None):
-            return False
-        stages = ["transcription"]
-        try:
-            if self._get_pipeline_stage_default("diarization", model_installed=True):
-                stages.append("diarization")
-        except Exception:
-            stages.append("diarization")
-        self._open_in_story_builder_after_processing = True
-        self.pipeline_queue = list(stages)
-        self.pipeline_total_stages = len(stages)
-        self.pipeline_all_stages = list(stages)
-        self.pipeline_current_stage_idx = 0
-        self.pipeline_rerun_confirmed = True
-        self.pipeline_active = True
-        import time
-        self.pipeline_start_monotonic = time.monotonic()
-        self.pending_diarization = False
-        self.pending_auto_detect_stories = False
-        self.pipeline_speaker_detection_requested = False
-        self.log_activity("[STORY BUILDER] Direct media entry: running " + ", ".join(stages) + " -> Story Builder.")
-        QTimer.singleShot(0, self._run_next_selected_processing)
-        return True
-
         kind = self.pipeline_queue.pop(0)
         self.pipeline_current_stage_idx = max(1, getattr(self, "pipeline_total_stages", 1) - len(self.pipeline_queue))
         self.update_skip_stage_button_visibility()
@@ -1119,6 +1093,32 @@ class ProcessingMixin(
             from_code = self.source_language_code()
             to_code = self.target_language_code()
             self.start_translation(from_code, to_code, install_if_missing=True)
+
+    def start_direct_story_builder_pipeline(self) -> bool:
+        """Start Transcription (+ Speaker Detection if default-enabled) and open Story Builder on completion."""
+        if not getattr(self, "audio_file", None):
+            return False
+        stages = ["transcription"]
+        try:
+            if self._get_pipeline_stage_default("diarization", model_installed=True):
+                stages.append("diarization")
+        except Exception:
+            stages.append("diarization")
+        self._open_in_story_builder_after_processing = True
+        self.pipeline_queue = list(stages)
+        self.pipeline_total_stages = len(stages)
+        self.pipeline_all_stages = list(stages)
+        self.pipeline_current_stage_idx = 0
+        self.pipeline_rerun_confirmed = True
+        self.pipeline_active = True
+        import time
+        self.pipeline_start_monotonic = time.monotonic()
+        self.pending_diarization = False
+        self.pending_auto_detect_stories = False
+        self.pipeline_speaker_detection_requested = False
+        self.log_activity("[STORY BUILDER] Direct media entry: running " + ", ".join(stages) + " -> Story Builder.")
+        QTimer.singleShot(0, self._run_next_selected_processing)
+        return True
 
     def start_transcribe_and_diarize(self):
         if not self.audio_file:
