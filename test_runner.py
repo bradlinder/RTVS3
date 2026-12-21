@@ -17,7 +17,6 @@ import io
 import json
 import math
 import os
-os.environ["RTVS_TEST_MODE"] = "1"
 import re
 import shutil
 import struct
@@ -936,6 +935,8 @@ def run_cli_diagnostics(
 
 
 def main():
+    if "--gui" not in sys.argv:
+        os.environ["RTVS_TEST_MODE"] = "1"
     if "--stream-json" in sys.argv:
         from diagnostic_dialog import run_stream_json_diagnostics
         inc_dev = True if "--include-dev-tests" in sys.argv else (False if "--no-dev-tests" in sys.argv else None)

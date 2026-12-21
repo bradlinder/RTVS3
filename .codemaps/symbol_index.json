@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 14:30:57",
+  "generated_at": "2026-12-21 15:12:09",
   "total_files": 269,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 870,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.24-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.25-beta",
       "exports": null,
       "classes": [
         {
@@ -7219,7 +7219,7 @@
     },
     "diagnostic_dialog.py": {
       "path": "diagnostic_dialog.py",
-      "lines": 528,
+      "lines": 535,
       "summary": "PySide6 Graphical Test Bench Dialog for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [],
@@ -7235,14 +7235,14 @@
           "name": "run_stream_json_diagnostics",
           "sig": "run_stream_json_diagnostics(include_dev_tests)",
           "start_line": 97,
-          "end_line": 122,
+          "end_line": 129,
           "doc": "Execute DiagnosticEngine inside an isolated headless child process, streaming NDJSON updates."
         },
         {
           "name": "create_diagnostic_dialog",
           "sig": "create_diagnostic_dialog(parent, include_dev_tests)",
-          "start_line": 128,
-          "end_line": 528,
+          "start_line": 135,
+          "end_line": 535,
           "doc": "Builds the Diagnostic Test Bench Qt Dialog."
         }
       ]
@@ -7685,7 +7685,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 3808,
+      "lines": 3813,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -7737,7 +7737,7 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 3805,
+          "end_line": 3810,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
@@ -7765,7 +7765,7 @@
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
               "start_line": 541,
-              "end_line": 3805,
+              "end_line": 3810,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -28985,7 +28985,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 990,
-      "summary": "Radio & TV Segmenter v3.13.24-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.25-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

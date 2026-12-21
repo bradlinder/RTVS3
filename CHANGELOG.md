@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.13.25-beta
+- **Fixed — Export Dialog & Window Focus After Running the In-App Diagnostic Test Bench**:
+  - Fixed a process-environment leak where opening **Tools → System Diagnostic Test Bench** left test-mode suppression active in the live desktop app, causing **File → Export & Publish... (`Ctrl+E`)** to open invisibly off-screen and disabling automatic foreground focus until restart.
+  - Added an automated audit check to catch any module-import or helper-level environment leaks in future audits.
+
 ## v3.13.24-beta
 - **Improved — Download Integrity, Redirect Safety, Story Slice Clamping & UI Polish**:
   - Added strict download completeness (`Content-Length`) checks and atomic file replacement to app updates, runtime downloads, and benchmark sample downloads so truncated files are rejected cleanly.

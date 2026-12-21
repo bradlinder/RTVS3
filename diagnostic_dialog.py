@@ -100,26 +100,33 @@ def run_stream_json_diagnostics(include_dev_tests: Optional[bool] = None) -> int
     import sys
     from test_runner import DiagnosticEngine
 
+    prev_test_mode = os.environ.get("RTVS_TEST_MODE")
     os.environ["RTVS_TEST_MODE"] = "1"
-    engine = DiagnosticEngine(include_dev_tests=include_dev_tests)
+    try:
+        engine = DiagnosticEngine(include_dev_tests=include_dev_tests)
 
-    def _emit_item(it) -> None:
-        payload = {
-            "type": "item",
-            "name": it.name,
-            "category": it.category,
-            "status": it.status,
-            "duration_sec": float(getattr(it, "duration_sec", 0.0) or 0.0),
-            "message": str(getattr(it, "message", "") or ""),
-            "details": str(getattr(it, "details", "") or ""),
-        }
-        sys.stdout.write(_DIAG_JSON_PREFIX + json.dumps(payload, ensure_ascii=False) + "\n")
-        sys.stdout.flush()
+        def _emit_item(it) -> None:
+            payload = {
+                "type": "item",
+                "name": it.name,
+                "category": it.category,
+                "status": it.status,
+                "duration_sec": float(getattr(it, "duration_sec", 0.0) or 0.0),
+                "message": str(getattr(it, "message", "") or ""),
+                "details": str(getattr(it, "details", "") or ""),
+            }
+            sys.stdout.write(_DIAG_JSON_PREFIX + json.dumps(payload, ensure_ascii=False) + "\n")
+            sys.stdout.flush()
 
-    engine.on_update = _emit_item
-    engine.run_all()
-    failed = sum(1 for it in engine.items if it.status == "FAIL")
-    return 1 if failed > 0 else 0
+        engine.on_update = _emit_item
+        engine.run_all()
+        failed = sum(1 for it in engine.items if it.status == "FAIL")
+        return 1 if failed > 0 else 0
+    finally:
+        if prev_test_mode is None:
+            os.environ.pop("RTVS_TEST_MODE", None)
+        else:
+            os.environ["RTVS_TEST_MODE"] = prev_test_mode
 
 
 _DETACHED_DIAGNOSTIC_THREADS: set = set()

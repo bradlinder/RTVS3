@@ -27,7 +27,7 @@ hits = {k: [] for k in (
     'ui_blocking_io','timers','qthread_defs','subprocess_sync','silent_except',
     'worker_silent_except','relpath_unguarded','raw_div','qsettings_geom',
     'unbounded_read','archive_extract','signal_bool_traps',
-    'callback_before_clear','start_detached','destructive_file_ops','unassigned_audit_files'
+    'callback_before_clear','start_detached','destructive_file_ops','import_time_env_mutation','unassigned_audit_files'
 )}
 methods = {}
 connects = []
@@ -120,6 +120,11 @@ for p in sorted(pathlib.Path('.').rglob('*.py')):
                 hits['start_detached'].append(f'{rel}:{n.lineno} {fn}')
             if fn.endswith(('.unlink','os.remove','shutil.rmtree')):
                 hits['destructive_file_ops'].append(f'{rel}:{n.lineno} {fn}')
+        elif isinstance(n, ast.Assign):
+            for tgt in n.targets:
+                st = ast.unparse(tgt)
+                if 'os.environ[' in st and any(k in st for k in ('RTVS_TEST_MODE', 'QT_QPA_PLATFORM')):
+                    hits['import_time_env_mutation'].append(f'{rel}:{n.lineno} {st}')
         elif isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Div, ast.FloorDiv)):
             r = ast.unparse(n.right)
             if any(k in r.lower() for k in ('duration','width','height','total','count','fps','rate')) and 'max(' not in r:

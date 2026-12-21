@@ -37,6 +37,7 @@ Do **not** rely solely on `test_runner.py` (unit tests often test isolated model
    - Thread affinity: workers communicate via signals/slots only (never touch GUI widgets directly).
    - Object parentage & lifecycle: prevent leaks and `Internal C++ object already deleted` crashes.
    - Zero-flash parenting discipline: never call `.setVisible(True)`, `.show()`, or `QFormLayout.setRowVisible(..., True)` on `parent=None` widgets before their layout is attached (enforced by `scripts/dev_check.py`).
+   - Process-global environment hygiene: never mutate `os.environ["RTVS_TEST_MODE"]` or `os.environ["QT_QPA_PLATFORM"]` at module import time (or without `try/finally` restoration in in-process helpers), or opening a diagnostic/helper dialog can silently force `WA_DontShowOnScreen` / suppress `raise_()` in the live desktop app.
    - Clean `QTimer.stop()` and worker `.cancel()` / `.kill()` teardown on close events.
 
 6. **Code Bloat, Dead Code & Asset Hygiene**:
