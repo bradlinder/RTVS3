@@ -553,10 +553,21 @@ class DiagnosticCoreTestsMixin:
                 tr_p = Path(td) / "tr.json"
                 tr_p.write_text(json.dumps({"segments": [{"start": 0.0, "end": 12.0, "text": "Long single segment."}]}), encoding="utf-8")
                 res = eng.run_transcript_guided_diarization(str(Path(td) / "a.wav"), str(tr_p), sensitivity="high", progress_callback=lambda p, m: cb_msgs.append((p, m)))
-            assert len(captured) == 1 and (captured[0].start, captured[0].end) == (0.0, 12.0)
+                # Story-scoped path: verify DiarizeResult accepts story-scoped clustering without Pydantic ValidationError
+                tr_scoped = Path(td) / "tr_scoped.json"
+                tr_scoped.write_text(json.dumps({
+                    "segments": [
+                        {"start": 0.0, "end": 6.0, "text": "First story."},
+                        {"start": 6.0, "end": 12.0, "text": "Second story."},
+                    ],
+                    "story_ranges": [[0.0, 6.0], [6.0, 12.0]],
+                }), encoding="utf-8")
+                res_scoped = eng.run_transcript_guided_diarization(str(Path(td) / "a.wav"), str(tr_scoped), sensitivity="high")
+            assert len(captured) >= 1 and (captured[0].start, captured[0].end) == (0.0, 12.0)
             assert os.environ.get("PRS_DIARIZATION_SENSITIVITY") == "high"
             assert any("Extracting" in m for _, m in cb_msgs) and any("Clustering" in m for _, m in cb_msgs)
             assert res is not None and len(res.segments) >= 1
+            assert res_scoped is not None and len(res_scoped.segments) >= 1
         finally:
             eng.extract_embeddings_batched = orig_extract
             if prev_sens is None: os.environ.pop("PRS_DIARIZATION_SENSITIVITY", None)

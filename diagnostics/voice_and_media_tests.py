@@ -588,8 +588,121 @@ class DiagnosticVoiceAndMediaTestsMixin:
         assert SpeakerEditingMixin.display_speaker(mock_disp, "Caller 1") == "Caller 1"
         assert SpeakerEditingMixin.display_speaker(mock_disp, None) == ""
 
+        # 5. Cluster-level Voice Profile auto-match coherence, stale-override cleanup, mixed-cluster fallback & warning forwarding
+        import diarization_processing as dp_mod
+        from speaker_profiles import StationVoiceProfileStore
+
+        vp_tmp = tempfile.mkdtemp(prefix="rtvs_test_vp_cluster_")
+        try:
+            vp_store = StationVoiceProfileStore(storage_dir=Path(vp_tmp))
+            vec_sultan = [1.0] + [0.0] * 255
+            vec_kejsi = [0.0, 1.0] + [0.0] * 254
+            vec_noise = [0.0, 0.0, 1.0] + [0.0] * 253
+            vp_store.add_or_update_profile("Sultan Smalley", vec_sultan, sample_count=3)
+            vp_store.add_or_update_profile("Kejsi Ruka", vec_kejsi, sample_count=3)
+
+            class _FakeDiarWin(dp_mod.DiarizationProcessingMixin):
+                def __init__(self):
+                    self.diarization = None
+                    self._diar_index_key = "stale"
+                    self.processing_status = {}
+                    self.enable_voice_profiles = True
+                    self.voice_profile_store = vp_store
+                    self.voice_profile_auto_match_threshold = 0.78
+                    self.speaker_names = {
+                        "Audio / Music": "Audio / Music",
+                        "Speaker 1": "Old Auto Name",
+                        "SEG_0_SPEAKER": "Stale Host",
+                    }
+                    self.segment_speaker_overrides = {0: "SEG_0_SPEAKER"}
+                    self.transcript = {
+                        "segments": [
+                            {"start": 0.0, "end": 4.0, "text": "Intro line one."},
+                            {"start": 4.0, "end": 8.0, "text": "Intro line two."},
+                            {"start": 8.0, "end": 8.7, "text": "city?"},            # short, no window overlap
+                            {"start": 8.7, "end": 9.9, "text": "trailing note."},   # noisy embedding below threshold
+                            # Mixed Speaker 2 cluster: 2 Sultan + 2 Kejsi -> should fall back to per-segment
+                            {"start": 20.0, "end": 24.0, "text": "Mix A1."},
+                            {"start": 24.0, "end": 28.0, "text": "Mix A2."},
+                            {"start": 28.0, "end": 32.0, "text": "Mix B1."},
+                            {"start": 32.0, "end": 36.0, "text": "Mix B2."},
+                        ]
+                    }
+                    self.logs = []
+                    self.speaker_status = SimpleNamespace(setText=lambda _t: None)
+                    self.project_file = None
+                    self.batch_active = False
+
+                def display_speaker(self, raw):
+                    return SpeakerEditingMixin.display_speaker(self, raw)
+
+                def speaker_for_segment(self, seg):
+                    return self.speaker_at_time(float(seg["start"]), float(seg["end"]))
+
+                def render_transcript(self):
+                    self._ensure_diar_speaker_index()
+
+                def set_processing_stage(self, _s):
+                    pass
+
+                def update_processing_stage_summary(self):
+                    pass
+
+                def statusBar(self):
+                    return SimpleNamespace(showMessage=lambda _m: None)
+
+                def log_activity(self, msg, mark_dirty=True):
+                    self.logs.append(msg)
+
+            win = _FakeDiarWin()
+            diar_res = {
+                "num_speakers": 2,
+                "segments": [
+                    {"start": 0.0, "end": 20.0, "speaker": "Speaker 1"},
+                    {"start": 20.0, "end": 36.0, "speaker": "Speaker 2"},
+                ],
+                "window_embeddings": [
+                    {"start": 0.0, "end": 4.0, "embedding": vec_sultan},
+                    {"start": 4.0, "end": 8.0, "embedding": vec_sultan},
+                    {"start": 8.7, "end": 9.9, "embedding": vec_noise},
+                    {"start": 20.0, "end": 24.0, "embedding": vec_sultan},
+                    {"start": 24.0, "end": 28.0, "embedding": vec_sultan},
+                    {"start": 28.0, "end": 32.0, "embedding": vec_kejsi},
+                    {"start": 32.0, "end": 36.0, "embedding": vec_kejsi},
+                ],
+            }
+            win._apply_diarization_result(diar_res)
+
+            # Speaker 1: clean cluster renamed directly; no stale/per-segment overrides; custom name kept
+            assert win.speaker_names.get("Audio / Music") == "Audio / Music", "Custom speaker name must be preserved"
+            assert win.speaker_names.get("Speaker 1") == "Sultan Smalley", f"Expected cluster name 'Sultan Smalley', got {win.speaker_names.get('Speaker 1')!r}"
+            assert "SEG_0_SPEAKER" not in win.speaker_names, "Stale SEG_0_SPEAKER name should be cleared"
+            for idx_s1 in (0, 1, 2, 3):
+                assert idx_s1 not in win.segment_speaker_overrides, f"Clean cluster segment {idx_s1} should not get per-segment override"
+                eff = win.get_effective_speaker_name(idx_s1, win.transcript["segments"][idx_s1])
+                assert eff == "Sultan Smalley", f"Expected segment {idx_s1} to resolve to 'Sultan Smalley', got {eff!r}"
+            assert "Sultan Smalley" in win._diar_speaker_labels, "Diarization speaker label index should reflect auto-matched name"
+
+            # Speaker 2: mixed cluster falls back to per-segment overrides
+            assert win.speaker_names.get("Speaker 2") is None, "Mixed cluster must not be blindly renamed to one profile"
+            assert win.get_effective_speaker_name(4, win.transcript["segments"][4]) == "Sultan Smalley"
+            assert win.get_effective_speaker_name(6, win.transcript["segments"][6]) == "Kejsi Ruka"
+
+            # Worker "warning" event must be forwarded to Activity Log
+            import json as _json
+            class _FakeProc:
+                def readAllStandardOutput(self):
+                    return _json.dumps({"type": "warning", "message": "Transcript-guided fallback test"}).encode("utf-8") + b"\n"
+            win.diarization_process = _FakeProc()
+            win.diarization_output_buffer = ""
+            win.on_diarization_output()
+            assert any("[SPEAKER DETECT WARNING]" in l and "fallback test" in l for l in win.logs), "Worker warning events must be logged"
+        finally:
+            shutil.rmtree(vp_tmp, ignore_errors=True)
+
         item.status = "PASS"
         item.message = (
             "Zero-padding-free WeSpeaker batching, <1.0s tail alignment, VAD pause trimming, "
-            "embedding-gated A->B->A smoothing, and 1-based display_speaker() verified"
+            "embedding-gated A->B->A smoothing, 1-based display_speaker(), cluster-level voice profile matching, "
+            "and worker warning logging verified"
         )

@@ -432,6 +432,11 @@ class DiarizationProcessingMixin:
                 result = message.get("result", {})
                 self.diarization_finished(result)
 
+            elif kind == "warning":
+                warn_msg = str(message.get("message", "")).strip()
+                if warn_msg:
+                    self.log_activity(f"[SPEAKER DETECT WARNING] {warn_msg}")
+
             elif kind == "error":
                 self._diarization_error_emitted = True
                 self.cleanup_diarization_process()
@@ -579,7 +584,30 @@ class DiarizationProcessingMixin:
         self.flush_pending_transcript_undo() if hasattr(self, "flush_pending_transcript_undo") else None
         before_state = self._capture_project_state() if hasattr(self, "_capture_project_state") else None
         self.diarization = result
+        self._diar_index_key = None
         self.processing_status["diarization"] = True
+
+        # Clear stale auto-generated speaker overrides and cluster labels before applying fresh results
+        # (custom names such as "Audio / Music" are preserved; full operation is undoable via Ctrl+Z).
+        import re as _re
+        seg_overrides = getattr(self, "segment_speaker_overrides", None)
+        spk_names = getattr(self, "speaker_names", None)
+        if isinstance(seg_overrides, dict):
+            stale_ov_keys = [
+                k for k, v in seg_overrides.items()
+                if isinstance(v, str) and _re.fullmatch(r"SEG_\d+_SPEAKER", v)
+            ]
+            for k in stale_ov_keys:
+                ov_val = seg_overrides.pop(k, None)
+                if isinstance(spk_names, dict) and ov_val in spk_names:
+                    spk_names.pop(ov_val, None)
+        if isinstance(spk_names, dict):
+            stale_name_keys = [
+                k for k in list(spk_names.keys())
+                if isinstance(k, str) and _re.fullmatch(r"(?:Speaker \d+|SPEAKER_\d+|SEG_\d+_SPEAKER)", k)
+            ]
+            for k in stale_name_keys:
+                spk_names.pop(k, None)
 
         # Map acoustic embeddings to transcript segments (O((T + W) log W) via sorted window sweep)
         if isinstance(self.transcript, dict) and "segments" in self.transcript:
@@ -670,35 +698,95 @@ class DiarizationProcessingMixin:
                     # it needs a fresh slice instead of reusing a contaminated cluster
                     t_seg.pop("embedding", None)
 
-            # Auto-match known station voice profiles across detected turns if enabled in preferences
+            # Auto-match known station voice profiles at the cluster level (with purity guard)
             if getattr(self, "enable_voice_profiles", True):
                 try:
+                    import numpy as np
                     from speaker_profiles import StationVoiceProfileStore
                     vp_store = getattr(self, "voice_profile_store", None)
                     if vp_store is None:
                         vp_store = StationVoiceProfileStore()
                         self.voice_profile_store = vp_store
-                    
+
                     profiles = vp_store.list_profiles()
                     if profiles:
                         thresh = float(getattr(self, "voice_profile_auto_match_threshold", 0.78) or 0.78)
                         if thresh > 1.0:
                             thresh /= 100.0
                         thresh = max(0.50, min(0.99, thresh))
-                        matched_counts = {}
+                        self._diar_index_key = None
+
+                        clusters = {}
+                        cluster_order = []
                         for t_idx, t_seg in enumerate(self.transcript["segments"]):
-                            emb = t_seg.get("embedding")
-                            if not emb:
+                            t_st = float(t_seg.get("start", 0.0))
+                            t_en = float(t_seg.get("end", t_st))
+                            raw_spk = self.speaker_at_time(t_st, t_en)
+                            if not raw_spk:
                                 continue
-                            match_res = vp_store.match_vector(emb, threshold=thresh)
-                            if match_res:
-                                prof, sim, margin = match_res
-                                override_key = f"SEG_{t_idx}_SPEAKER"
-                                self.speaker_names[override_key] = prof.name
-                                self.segment_speaker_overrides[t_idx] = override_key
-                                matched_counts[prof.name] = matched_counts.get(prof.name, 0) + 1
-                        if matched_counts:
-                            summary_str = ", ".join(f"{name} ({count} turns)" for name, count in matched_counts.items())
+                            if raw_spk not in clusters:
+                                clusters[raw_spk] = []
+                                cluster_order.append(raw_spk)
+                            clusters[raw_spk].append((t_idx, max(0.05, t_en - t_st), t_seg.get("embedding")))
+
+                        matched_notes = []
+                        for raw_spk in cluster_order:
+                            items = clusters[raw_spk]
+                            emb_items = [(i, d, e) for i, d, e in items if e]
+                            if not emb_items:
+                                continue
+
+                            per_seg_matches = {}
+                            prof_counts = {}
+                            prof_durs = {}
+                            for t_idx, dur, emb in emb_items:
+                                m_res = vp_store.match_vector(emb, threshold=thresh)
+                                if m_res:
+                                    prof, sim, _margin = m_res
+                                    per_seg_matches[t_idx] = (prof, sim)
+                                    prof_counts[prof.name] = prof_counts.get(prof.name, 0) + 1
+                                    prof_durs[prof.name] = prof_durs.get(prof.name, 0.0) + dur
+
+                            total_matched = len(per_seg_matches)
+                            strong_profiles = [
+                                name for name, cnt in prof_counts.items()
+                                if cnt >= 2 or (total_matched > 0 and (cnt / total_matched) >= 0.25 and prof_durs.get(name, 0.0) >= 3.0)
+                            ]
+                            if len(strong_profiles) >= 2:
+                                for t_idx, (prof, _sim) in per_seg_matches.items():
+                                    override_key = f"SEG_{t_idx}_SPEAKER"
+                                    self.speaker_names[override_key] = prof.name
+                                    self.segment_speaker_overrides[t_idx] = override_key
+                                matched_notes.append(f"{raw_spk} (mixed voices: matched per-turn)")
+                                continue
+
+                            reliable = [(d, e) for _i, d, e in emb_items if d >= 1.2]
+                            centroid_src = reliable if reliable else [(d, e) for _i, d, e in emb_items]
+                            vecs, weights = [], []
+                            for dur, emb in centroid_src:
+                                arr = np.asarray(emb, dtype=np.float32)
+                                norm = float(np.linalg.norm(arr))
+                                if norm > 1e-9:
+                                    vecs.append(arr / norm)
+                                    weights.append(dur)
+                            if not vecs:
+                                continue
+                            w_arr = np.asarray(weights, dtype=np.float32)
+                            c_vec = np.sum([v * w for v, w in zip(vecs, w_arr)], axis=0) / float(np.sum(w_arr))
+                            c_norm = float(np.linalg.norm(c_vec))
+                            if c_norm <= 1e-9:
+                                continue
+                            c_vec = (c_vec / c_norm).tolist()
+
+                            c_match = vp_store.match_vector(c_vec, threshold=thresh)
+                            if c_match:
+                                prof, sim, _margin = c_match
+                                self.speaker_names[raw_spk] = prof.name
+                                matched_notes.append(f"{raw_spk} -> {prof.name} ({int(round(sim * 100))}%, {len(items)} turns)")
+
+                        self._diar_index_key = None
+                        if matched_notes:
+                            summary_str = ", ".join(matched_notes)
                             self.log_activity(f"[VOICE PROFILES] Auto-matched recurring station voices: {summary_str}")
                 except Exception as vp_err:
                     self.log_activity(f"[VOICE PROFILES] Notice during auto-match: {vp_err}", mark_dirty=False)

@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.13.33-beta
+- **Fixed & Improved — Speaker Detection & Station Voice Profile Accuracy**:
+  - **Cluster-Level Station Voice Matching**: Recurring station voices are now matched to each speaker group as a whole (using a duration-weighted voiceprint) instead of per individual transcript snippet. Short sentence endings and brief trailing phrases inside an unbroken turn now consistently inherit the speaker's name instead of reverting to generic `Speaker 1` / `Speaker 3` labels. If a single speaker group clearly mixes two different saved voices, matching safely falls back to per-turn labeling for that group.
+  - **Fixed Story-Scoped Speaker Detection Crash & Slow Fallback**: Resolved a result-validation error that caused transcript-guided, story-scoped speaker detection to abort and silently fall back to slower standalone detection on multi-story shows.
+  - **Cleaner Re-Runs & Better Visibility**: Re-running Speaker Detection now clears stale automatic speaker labels while preserving custom names (fully undoable with `Ctrl+Z`), refreshes speaker label filters immediately, logs cluster match confidence in the Activity Log, and surfaces any speaker detection fallback warnings in the Activity Log.
+
 ## v3.13.32-beta
 - **Improved — Bidirectional Story Builder Timeline & Script Navigation**:
   - Clicking a **Story / Section Divider pill badge**, a **clip**, or any **waveform point** on the Story Builder timeline now jumps and vertically centers the matching section or word in the Script Editor.

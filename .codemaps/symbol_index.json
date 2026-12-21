@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 16:54:51",
+  "generated_at": "2026-12-21 17:50:30",
   "total_files": 270,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 871,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.32-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.33-beta",
       "exports": null,
       "classes": [
         {
@@ -3120,7 +3120,7 @@
     },
     "assembly/script_editor.py": {
       "path": "assembly/script_editor.py",
-      "lines": 3448,
+      "lines": 3441,
       "summary": "assembly/script_editor.py \u2014 Descript-Style Single-Document Word-Processor Editor.",
       "exports": null,
       "classes": [
@@ -3148,7 +3148,7 @@
             "QTextEdit"
           ],
           "start_line": 354,
-          "end_line": 3448,
+          "end_line": 3441,
           "doc": "Single-document Word-processor editor with inline painted [timestamp] Speaker headers.",
           "methods": [
             {
@@ -3670,108 +3670,115 @@
               "doc": "Return `{clip_id, selected_text, start_char, end_char}` for the active selection or cursor block."
             },
             {
+              "name": "_center_cursor_in_viewport",
+              "sig": "_center_cursor_in_viewport(self)",
+              "start_line": 2672,
+              "end_line": 2681,
+              "doc": "Scroll the viewport so the current text cursor sits vertically centered."
+            },
+            {
               "name": "scroll_to_clip_id",
               "sig": "scroll_to_clip_id(self, clip_id)",
-              "start_line": 2672,
-              "end_line": 2690,
+              "start_line": 2683,
+              "end_line": 2701,
               "doc": "Move the cursor and recenter the viewport on the first fragment belonging to `clip_id`."
             },
             {
               "name": "scroll_to_timeline_time",
               "sig": "scroll_to_timeline_time(self, timeline_sec, preview_offsets)",
-              "start_line": 2692,
-              "end_line": 2753,
+              "start_line": 2703,
+              "end_line": 2764,
               "doc": "Jump cursor and recenter the viewport on the word/clip matching `timeline_sec`."
             },
             {
               "name": "_prompt_custom_silence_and_insert",
               "sig": "_prompt_custom_silence_and_insert(self)",
-              "start_line": 2755,
-              "end_line": 2766,
+              "start_line": 2766,
+              "end_line": 2777,
               "doc": ""
             },
             {
               "name": "keyPressEvent",
               "sig": "keyPressEvent(self, event)",
-              "start_line": 2768,
-              "end_line": 2859,
+              "start_line": 2779,
+              "end_line": 2870,
               "doc": ""
             },
             {
               "name": "build_mime_data_for_clips",
               "sig": "build_mime_data_for_clips(self, clips, *, fallback_plain, force_clip_mime)",
-              "start_line": 2864,
-              "end_line": 2911,
+              "start_line": 2875,
+              "end_line": 2922,
               "doc": "Build dual-format clipboard payload (`text/plain`, light-mode `text/html`, and RTVS clip JSON)."
             },
             {
               "name": "createMimeDataFromSelection",
               "sig": "createMimeDataFromSelection(self)",
-              "start_line": 2913,
-              "end_line": 2921,
+              "start_line": 2924,
+              "end_line": 2932,
               "doc": ""
             },
             {
               "name": "cut_selection_to_clipboard",
               "sig": "cut_selection_to_clipboard(self)",
-              "start_line": 2923,
-              "end_line": 2946,
+              "start_line": 2934,
+              "end_line": 2957,
               "doc": "Copy dual-format clip payload (plain + HTML + RTVS audio clip JSON) and cleanly remove/soft-cut selection."
             },
             {
               "name": "cut",
               "sig": "cut(self)",
-              "start_line": 2948,
-              "end_line": 2951,
+              "start_line": 2959,
+              "end_line": 2962,
               "doc": "Override QTextEdit.cut() so both Ctrl+X and context-menu Cut preserve dual-format clip payloads."
             },
             {
               "name": "insertFromMimeData",
               "sig": "insertFromMimeData(self, source)",
-              "start_line": 2953,
-              "end_line": 2974,
+              "start_line": 2964,
+              "end_line": 2985,
               "doc": ""
             },
             {
               "name": "active_audio_info",
               "sig": "active_audio_info(self)",
-              "start_line": 2979,
-              "end_line": 3010,
+              "start_line": 2990,
+              "end_line": 3021,
               "doc": ""
             },
             {
               "name": "_on_cursor_position_changed",
               "sig": "_on_cursor_position_changed(self)",
-              "start_line": 3012,
-              "end_line": 3013,
+              "start_line": 3023,
+              "end_line": 3024,
               "doc": ""
             },
             {
               "name": "update_clip_metadata",
               "sig": "update_clip_metadata(self, clip_id, *, track_role, speaker, pad_in, pad_out)",
-              "start_line": 3015,
-              "end_line": 3037,
+              "start_line": 3026,
+              "end_line": 3048,
               "doc": ""
             },
             {
               "name": "rename_speaker_all",
               "sig": "rename_speaker_all(self, old_speaker, new_speaker)",
-              "start_line": 3039,
-              "end_line": 3053,
+              "start_line": 3050,
+              "end_line": 3064,
               "doc": "Rename all audio clips matching `old_speaker` (or active clip if blank) to `new_speaker`."
             },
             {
               "name": "_prompt_rename_speaker",
               "sig": "_prompt_rename_speaker(self, clip_id, current_speaker)",
-              "start_line": 3055,
-              "end_line": 3066,
+              "start_line": 3066,
+              "end_line": 3077,
               "doc": ""
             },
             {
               "name": "contextMenuEvent",
               "sig": "contextMenuEvent(self, event)",
-              "start_line": 3068,
-              "end_line": 3448,
+              "start_line": 3079,
+              "end_line": 3441,
               "doc": ""
             }
           ]
@@ -7124,7 +7131,7 @@
     },
     "diagnostic_core_tests.py": {
       "path": "diagnostic_core_tests.py",
-      "lines": 969,
+      "lines": 980,
       "summary": "Diagnostic test bench suite component.",
       "exports": null,
       "classes": [
@@ -7132,7 +7139,7 @@
           "name": "DiagnosticCoreTestsMixin",
           "bases": [],
           "start_line": 26,
-          "end_line": 968,
+          "end_line": 979,
           "doc": "",
           "methods": [
             {
@@ -7279,35 +7286,35 @@
               "name": "_test_wespeaker_diarization_architecture",
               "sig": "_test_wespeaker_diarization_architecture(self, item)",
               "start_line": 517,
-              "end_line": 564,
+              "end_line": 575,
               "doc": ""
             },
             {
               "name": "_test_translation_plugin_architecture_invariants",
               "sig": "_test_translation_plugin_architecture_invariants(self, item)",
-              "start_line": 566,
-              "end_line": 578,
+              "start_line": 577,
+              "end_line": 589,
               "doc": ""
             },
             {
               "name": "_test_speaker_reassignment_contiguous_turn_logic",
               "sig": "_test_speaker_reassignment_contiguous_turn_logic(self, item)",
-              "start_line": 580,
-              "end_line": 632,
+              "start_line": 591,
+              "end_line": 643,
               "doc": ""
             },
             {
               "name": "_test_daw_timeline_interchange_and_gap_handling",
               "sig": "_test_daw_timeline_interchange_and_gap_handling(self, item)",
-              "start_line": 634,
-              "end_line": 750,
+              "start_line": 645,
+              "end_line": 761,
               "doc": ""
             },
             {
               "name": "_test_quick_sample_audio_preview_and_speaker_manager_dialog_invariants",
               "sig": "_test_quick_sample_audio_preview_and_speaker_manager_dialog_invariants(self, item)",
-              "start_line": 752,
-              "end_line": 968,
+              "start_line": 763,
+              "end_line": 979,
               "doc": ""
             }
           ]
@@ -8537,7 +8544,7 @@
     },
     "diagnostics/voice_and_media_tests.py": {
       "path": "diagnostics/voice_and_media_tests.py",
-      "lines": 595,
+      "lines": 711,
       "summary": "Voice profile matching, waveform peak cache, and playback rate diagnostic tests.",
       "exports": null,
       "classes": [
@@ -8545,7 +8552,7 @@
           "name": "DiagnosticVoiceAndMediaTestsMixin",
           "bases": [],
           "start_line": 13,
-          "end_line": 595,
+          "end_line": 711,
           "doc": "",
           "methods": [
             {
@@ -8580,7 +8587,7 @@
               "name": "_test_diarization_zero_padding_vad_trimming_and_speaker_labels",
               "sig": "_test_diarization_zero_padding_vad_trimming_and_speaker_labels(self, item)",
               "start_line": 440,
-              "end_line": 595,
+              "end_line": 711,
               "doc": "Validates exact-length zero-padding-free WeSpeaker batching, <1.0s tail right-alignment,"
             }
           ]
@@ -8751,7 +8758,7 @@
     },
     "diarization_processing.py": {
       "path": "diarization_processing.py",
-      "lines": 863,
+      "lines": 951,
       "summary": "Speaker diarization process management for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -8759,7 +8766,7 @@
           "name": "DiarizationProcessingMixin",
           "bases": [],
           "start_line": 24,
-          "end_line": 863,
+          "end_line": 951,
           "doc": "",
           "methods": [
             {
@@ -8787,84 +8794,84 @@
               "name": "on_diarization_output",
               "sig": "on_diarization_output(self, force_flush)",
               "start_line": 335,
-              "end_line": 441,
+              "end_line": 446,
               "doc": ""
             },
             {
               "name": "on_diarization_stderr",
               "sig": "on_diarization_stderr(self)",
-              "start_line": 443,
-              "end_line": 462,
+              "start_line": 448,
+              "end_line": 467,
               "doc": "Route the worker's stderr straight to the log, separate from the"
             },
             {
               "name": "on_diarization_process_finished",
               "sig": "on_diarization_process_finished(self, exit_code, exit_status)",
-              "start_line": 464,
-              "end_line": 493,
+              "start_line": 469,
+              "end_line": 498,
               "doc": ""
             },
             {
               "name": "cleanup_diarization_process",
               "sig": "cleanup_diarization_process(self)",
-              "start_line": 495,
-              "end_line": 531,
+              "start_line": 500,
+              "end_line": 536,
               "doc": ""
             },
             {
               "name": "diarization_progress",
               "sig": "diarization_progress(self, message, percent)",
-              "start_line": 533,
-              "end_line": 534,
+              "start_line": 538,
+              "end_line": 539,
               "doc": ""
             },
             {
               "name": "diarization_finished",
               "sig": "diarization_finished(self, result)",
-              "start_line": 536,
-              "end_line": 575,
+              "start_line": 541,
+              "end_line": 580,
               "doc": ""
             },
             {
               "name": "_apply_diarization_result",
               "sig": "_apply_diarization_result(self, result)",
-              "start_line": 577,
-              "end_line": 727,
+              "start_line": 582,
+              "end_line": 815,
               "doc": ""
             },
             {
               "name": "diarization_error",
               "sig": "diarization_error(self, message)",
-              "start_line": 729,
-              "end_line": 783,
+              "start_line": 817,
+              "end_line": 871,
               "doc": ""
             },
             {
               "name": "_diar_segments_cache_key",
               "sig": "_diar_segments_cache_key(self)",
-              "start_line": 786,
-              "end_line": 790,
+              "start_line": 874,
+              "end_line": 878,
               "doc": ""
             },
             {
               "name": "_ensure_diar_speaker_index",
               "sig": "_ensure_diar_speaker_index(self)",
-              "start_line": 792,
-              "end_line": 822,
+              "start_line": 880,
+              "end_line": 910,
               "doc": ""
             },
             {
               "name": "speaker_at_time",
               "sig": "speaker_at_time(self, start, end)",
-              "start_line": 824,
-              "end_line": 857,
+              "start_line": 912,
+              "end_line": 945,
               "doc": ""
             },
             {
               "name": "get_effective_speaker_name",
               "sig": "get_effective_speaker_name(self, seg_idx, segment)",
-              "start_line": 859,
-              "end_line": 863,
+              "start_line": 947,
+              "end_line": 951,
               "doc": ""
             }
           ]
@@ -29147,7 +29154,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 990,
-      "summary": "Radio & TV Segmenter v3.13.32-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.33-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -32588,7 +32595,7 @@
     },
     "worker_diarization_engine.py": {
       "path": "worker_diarization_engine.py",
-      "lines": 1007,
+      "lines": 1008,
       "summary": "worker_diarization_engine.py - Speaker Diarization, Neural VAD & Embedding Pipeline.",
       "exports": null,
       "classes": [],
@@ -32660,14 +32667,14 @@
           "name": "run_transcript_guided_diarization",
           "sig": "run_transcript_guided_diarization(normalized_wav, transcript_file, expected_speakers, sensitivity, progress_callback)",
           "start_line": 490,
-          "end_line": 660,
+          "end_line": 661,
           "doc": "Execute transcript-guided speaker diarization directly from sentence boundaries."
         },
         {
           "name": "diarize",
           "sig": "diarize(audio_file, expected_speakers, transcript_file, sensitivity)",
-          "start_line": 663,
-          "end_line": 1007,
+          "start_line": 664,
+          "end_line": 1008,
           "doc": "Execute complete speaker diarization pipeline on an audio media file."
         }
       ]

@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-21 16:54:51 | Total Files: 270
+> Generated: 2026-12-21 17:50:30 | Total Files: 270
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 871 | Radio & TV Segmenter — v3.13.32-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 871 | Radio & TV Segmenter — v3.13.33-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -22,7 +22,7 @@
 | `assembly/preferences.py` | 486 | assembly/preferences.py — Headless Story Builder Preferen... | `sanitize_filename_suffix()`, `apply_story_builder_filename_suffix()`, `resolve_story_builder_default_save_path()`, `parse_silence_duration_input()` *(+7 more)* |
 | `assembly/preview_renderer.py` | 704 | assembly/preview_renderer.py — Background FFmpeg Stitched... | `AssemblyPreviewSession`, `AssemblyPreviewRenderWorker`, `recommended_preview_peak_bins()`, `resolve_playable_preview_segments()` *(+4 more)* |
 | `assembly/reaper_sync.py` | 1050 | assembly/reaper_sync.py — Headless Scoped Editorial Round... | `DivergenceWarning`, `EditorialReconcileResult`, `get_reaper_editorial_push_paths()`, `get_reaper_editorial_pull_paths()` *(+12 more)* |
-| `assembly/script_editor.py` | 3448 | assembly/script_editor.py — Descript-Style Single-Documen... | `StoryScriptSpellHighlighter`, `StoryScriptDocumentEdit`, `format_narration_estimate()` |
+| `assembly/script_editor.py` | 3441 | assembly/script_editor.py — Descript-Style Single-Documen... | `StoryScriptSpellHighlighter`, `StoryScriptDocumentEdit`, `format_narration_estimate()` |
 | `assembly/script_ergonomics.py` | 526 | assembly/script_ergonomics.py — Headless Script Editor Er... | `clamp_font_scale_pct()`, `font_pt_for_scale()`, `format_font_scale_label()`, `parse_font_scale_label()` *(+8 more)* |
 | `assembly/script_formatting.py` | 463 | assembly/script_formatting.py — Headless Broadcast Script... | `sanitize_highlight_name()`, `normalize_format_spans()`, `split_text_into_styled_runs()`, `toggle_format_on_spans()` *(+5 more)* |
 | `assembly/silence_ops.py` | 261 | assembly/silence_ops.py — Headless Story Builder Silence ... | `format_silence_duration()`, `format_silence_marker()`, `insert_silence_at_timeline_time()`, `replace_time_range_with_silence()` *(+4 more)* |
@@ -52,7 +52,7 @@
 | `core_utils.py` | 817 | Radio & TV Segmenter — Core filesystem, path, timing, and... | `StoryVocabulary`, `safe_process_events()`, `get_active_theme_mode()`, `apply_window_titlebar_theme()` *(+28 more)* |
 | `diagnostic_batch_tests.py` | 19 | Diagnostic batch and editing workflow test bench facade. | `DiagnosticBatchTestsMixin` |
 | `diagnostic_cloud_and_system_tests.py` | 22 | Diagnostic cloud, voice, and system runtime test bench fa... | `DiagnosticCloudAndSystemTestsMixin` |
-| `diagnostic_core_tests.py` | 969 | Diagnostic test bench suite component. | `DiagnosticCoreTestsMixin` |
+| `diagnostic_core_tests.py` | 980 | Diagnostic test bench suite component. | `DiagnosticCoreTestsMixin` |
 | `diagnostic_dialog.py` | 535 | PySide6 Graphical Test Bench Dialog for Radio & TV Story ... | `run_stream_json_diagnostics()`, `create_diagnostic_dialog()` |
 | `diagnostic_editor_tests.py` | 19 | Diagnostic editor and find-replace test bench facade. | `DiagnosticEditorTestsMixin` |
 | `diagnostic_export_tests.py` | 25 | Diagnostic export test bench facade aggregating modular t... | `DiagnosticExportTestsMixin` |
@@ -77,10 +77,10 @@
 | `diagnostics/reaper_sync_tests.py` | 607 | diagnostics/reaper_sync_tests.py — Scoped REAPER Editoria... | `DiagnosticReaperSyncTestsMixin` |
 | `diagnostics/story_builder_ergonomics_tests.py` | 327 | diagnostics/story_builder_ergonomics_tests.py — Headless ... | `_MemSettings`, `DiagnosticStoryBuilderErgonomicsTestsMixin` |
 | `diagnostics/system_runtime_tests.py` | 610 | System runtime, updater, theme, packaging, roadmap, and m... | `DiagnosticSystemRuntimeTestsMixin` |
-| `diagnostics/voice_and_media_tests.py` | 595 | Voice profile matching, waveform peak cache, and playback... | `DiagnosticVoiceAndMediaTestsMixin` |
+| `diagnostics/voice_and_media_tests.py` | 711 | Voice profile matching, waveform peak cache, and playback... | `DiagnosticVoiceAndMediaTestsMixin` |
 | `diagnostics/youtube_import_cache_tests.py` | 383 | Diagnostic tests for YouTube Episode Import, yt-dlp runne... | `DiagnosticYouTubeImportCacheTestsMixin` |
 | `dialogs.py` | 440 | Radio & TV Story Segmenter — Audio Loudness Normalization... | `AudioLoudnessNormalizationDialog` |
-| `diarization_processing.py` | 863 | Speaker diarization process management for Radio & TV Sto... | `DiarizationProcessingMixin` |
+| `diarization_processing.py` | 951 | Speaker diarization process management for Radio & TV Sto... | `DiarizationProcessingMixin` |
 | `embedded_guides.py` | 38 | Auto-generated offline fallback user guides synchronized ... | `get_embedded_guide()`, `get_all_embedded_guide_ids()` |
 | `export/__init__.py` | 67 | Export package for Radio & TV Story Segmenter. | - |
 | `export/audio.py` | 337 | Radio & TV Story Segmenter — Broadcast Audio Rendering & ... | `build_audio_fade_filter()`, `export_audio_track()`, `extract_audio_clip()` |
@@ -244,7 +244,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 990 | Radio & TV Segmenter v3.13.32-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 990 | Radio & TV Segmenter v3.13.33-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -274,14 +274,14 @@
 | `worker_asr_engines.py` | 1015 | worker_asr_engines.py - Faster-Whisper, CTranslate2 & She... | `set_emit_callback()`, `get_optimal_transcription_threads()`, `get_app_data_dir_pure()`, `get_models_storage_dir_pure()` *(+4 more)* |
 | `worker_clustering.py` | 457 | worker_clustering.py - Acoustic clustering, VAD pause bri... | `normalize_audio_for_diarization()`, `configure_optimal_pytorch_threads()`, `fast_cluster_ahc()`, `apply_clustering_patches()` *(+2 more)* |
 | `worker_diarization_clustering.py` | 839 | worker_diarization_clustering.py - Speaker Clustering, Ce... | `consolidate_speaker_clusters()`, `merge_adjacent_diarization_segments()`, `smooth_short_speaker_islands()`, `cluster_embeddings_story_scoped()` *(+5 more)* |
-| `worker_diarization_engine.py` | 1007 | worker_diarization_engine.py - Speaker Diarization, Neura... | `set_emit_callback()`, `normalize_audio_for_diarization()`, `configure_optimal_pytorch_threads()`, `extract_embeddings_batched()` *(+3 more)* |
+| `worker_diarization_engine.py` | 1008 | worker_diarization_engine.py - Speaker Diarization, Neura... | `set_emit_callback()`, `normalize_audio_for_diarization()`, `configure_optimal_pytorch_threads()`, `extract_embeddings_batched()` *(+3 more)* |
 | `worker_ipc.py` | 216 | worker_ipc.py - Subprocess IPC protocol, environment setu... | `emit()`, `emit_hello()` |
 | `worker_story_engine.py` | 396 | worker_story_engine.py - Acoustic & Lexical Story Boundar... | `is_real_speech()`, `detect_story_boundaries()` |
 
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (871 lines)
-*Radio & TV Segmenter — v3.13.32-beta*
+*Radio & TV Segmenter — v3.13.33-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–721):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L436]
@@ -762,12 +762,12 @@
   - `has_matching_reaper_clip_ids(project, pull_payload, *, base_dir)` [L992-L1034] — *Return True if `pull_payload` matches `project` by RTVS clip ID or shared source audio (including WAV<->FLAC siblings).*
   - `get_newest_editorial_pull_mtime()` [L1037-L1048] — *Return the newest mtime across candidate `reaper_editorial_pull.json` files, or 0.0.*
 
-### `assembly/script_editor.py` (3448 lines)
+### `assembly/script_editor.py` (3441 lines)
 *assembly/script_editor.py — Descript-Style Single-Document Word-Processor Editor.*
 - **class `StoryScriptSpellHighlighter(SpellCheckHighlighter)`** (lines 319–351):
   *Offline spellcheck highlighter that skips soft-cut, silence, and pause-badge spans.*
   - `highlightBlock(self, text)` [L322-L351]
-- **class `StoryScriptDocumentEdit(QTextEdit)`** (lines 354–3448):
+- **class `StoryScriptDocumentEdit(QTextEdit)`** (lines 354–3441):
   *Single-document Word-processor editor with inline painted [timestamp] Speaker headers.*
   - `__init__(self, parent)` [L379-L434]
   - `_apply_root_frame_margins(self)` [L436-L443]
@@ -843,21 +843,22 @@
   - `apply_selection_highlight(self, color_name)` [L2611-L2624]
   - `clear_selection_formatting(self)` [L2626-L2634] — *Clear bold, italic, underline, and highlight formatting on the active selection.*
   - `get_selection_comment_anchor(self)` [L2636-L2670] — *Return `{clip_id, selected_text, start_char, end_char}` for the active selection or cursor block.*
-  - `scroll_to_clip_id(self, clip_id)` [L2672-L2690] — *Move the cursor and recenter the viewport on the first fragment belonging to `clip_id`.*
-  - `scroll_to_timeline_time(self, timeline_sec, preview_offsets)` [L2692-L2753] — *Jump cursor and recenter the viewport on the word/clip matching `timeline_sec`.*
-  - `_prompt_custom_silence_and_insert(self)` [L2755-L2766]
-  - `keyPressEvent(self, event)` [L2768-L2859]
-  - `build_mime_data_for_clips(self, clips, *, fallback_plain, force_clip_mime)` [L2864-L2911] — *Build dual-format clipboard payload (`text/plain`, light-mode `text/html`, and RTVS clip JSON).*
-  - `createMimeDataFromSelection(self)` [L2913-L2921]
-  - `cut_selection_to_clipboard(self)` [L2923-L2946] — *Copy dual-format clip payload (plain + HTML + RTVS audio clip JSON) and cleanly remove/soft-cut selection.*
-  - `cut(self)` [L2948-L2951] — *Override QTextEdit.cut() so both Ctrl+X and context-menu Cut preserve dual-format clip payloads.*
-  - `insertFromMimeData(self, source)` [L2953-L2974]
-  - `active_audio_info(self)` [L2979-L3010]
-  - `_on_cursor_position_changed(self)` [L3012-L3013]
-  - `update_clip_metadata(self, clip_id, *, track_role, speaker, pad_in, pad_out)` [L3015-L3037]
-  - `rename_speaker_all(self, old_speaker, new_speaker)` [L3039-L3053] — *Rename all audio clips matching `old_speaker` (or active clip if blank) to `new_speaker`.*
-  - `_prompt_rename_speaker(self, clip_id, current_speaker)` [L3055-L3066]
-  - `contextMenuEvent(self, event)` [L3068-L3448]
+  - `_center_cursor_in_viewport(self)` [L2672-L2681] — *Scroll the viewport so the current text cursor sits vertically centered.*
+  - `scroll_to_clip_id(self, clip_id)` [L2683-L2701] — *Move the cursor and recenter the viewport on the first fragment belonging to `clip_id`.*
+  - `scroll_to_timeline_time(self, timeline_sec, preview_offsets)` [L2703-L2764] — *Jump cursor and recenter the viewport on the word/clip matching `timeline_sec`.*
+  - `_prompt_custom_silence_and_insert(self)` [L2766-L2777]
+  - `keyPressEvent(self, event)` [L2779-L2870]
+  - `build_mime_data_for_clips(self, clips, *, fallback_plain, force_clip_mime)` [L2875-L2922] — *Build dual-format clipboard payload (`text/plain`, light-mode `text/html`, and RTVS clip JSON).*
+  - `createMimeDataFromSelection(self)` [L2924-L2932]
+  - `cut_selection_to_clipboard(self)` [L2934-L2957] — *Copy dual-format clip payload (plain + HTML + RTVS audio clip JSON) and cleanly remove/soft-cut selection.*
+  - `cut(self)` [L2959-L2962] — *Override QTextEdit.cut() so both Ctrl+X and context-menu Cut preserve dual-format clip payloads.*
+  - `insertFromMimeData(self, source)` [L2964-L2985]
+  - `active_audio_info(self)` [L2990-L3021]
+  - `_on_cursor_position_changed(self)` [L3023-L3024]
+  - `update_clip_metadata(self, clip_id, *, track_role, speaker, pad_in, pad_out)` [L3026-L3048]
+  - `rename_speaker_all(self, old_speaker, new_speaker)` [L3050-L3064] — *Rename all audio clips matching `old_speaker` (or active clip if blank) to `new_speaker`.*
+  - `_prompt_rename_speaker(self, clip_id, current_speaker)` [L3066-L3077]
+  - `contextMenuEvent(self, event)` [L3079-L3441]
 - **Functions**:
   - `_fmt_ts(seconds, *, include_millis)` [L117-L118]
   - `format_narration_estimate(seconds)` [L121-L130] — *Format an estimated narration duration as a compact human-readable badge (e.g. '~14s', '~1:25').*
@@ -1414,9 +1415,9 @@
 - **class `DiagnosticCloudAndSystemTestsMixin(DiagnosticCloudStorageTestsMixin, DiagnosticVoiceAndMediaTestsMixin, DiagnosticSystemRuntimeTestsMixin)`** (lines 9–14):
   *Backward-compatible facade for cloud, voice, and system runtime diagnostic tests.*
 
-### `diagnostic_core_tests.py` (969 lines)
+### `diagnostic_core_tests.py` (980 lines)
 *Diagnostic test bench suite component.*
-- **class `DiagnosticCoreTestsMixin`** (lines 26–968):
+- **class `DiagnosticCoreTestsMixin`** (lines 26–979):
   - `_test_time_parsing_and_formatting(self, item)` [L27-L65]
   - `_test_project_serialization_round_trip(self, item)` [L67-L138]
   - `_test_waveform_peak_cache_generator(self, item)` [L140-L165]
@@ -1437,11 +1438,11 @@
   - `_test_story_boundary_detection_pipeline(self, item)` [L460-L491]
   - `_test_music_vs_voice_mode_filtering(self, item)` [L493-L505]
   - `_test_silero_neural_vad_initialization(self, item)` [L507-L515]
-  - `_test_wespeaker_diarization_architecture(self, item)` [L517-L564]
-  - `_test_translation_plugin_architecture_invariants(self, item)` [L566-L578]
-  - `_test_speaker_reassignment_contiguous_turn_logic(self, item)` [L580-L632]
-  - `_test_daw_timeline_interchange_and_gap_handling(self, item)` [L634-L750]
-  - `_test_quick_sample_audio_preview_and_speaker_manager_dialog_invariants(self, item)` [L752-L968]
+  - `_test_wespeaker_diarization_architecture(self, item)` [L517-L575]
+  - `_test_translation_plugin_architecture_invariants(self, item)` [L577-L589]
+  - `_test_speaker_reassignment_contiguous_turn_logic(self, item)` [L591-L643]
+  - `_test_daw_timeline_interchange_and_gap_handling(self, item)` [L645-L761]
+  - `_test_quick_sample_audio_preview_and_speaker_manager_dialog_invariants(self, item)` [L763-L979]
 
 ### `diagnostic_dialog.py` (535 lines)
 *PySide6 Graphical Test Bench Dialog for Radio & TV Story Segmenter.*
@@ -1666,14 +1667,14 @@
   - `_test_roadmap_n_1_sliding_window_and_status_integrity(self, item)` [L500-L519] — *Validates roadmap.txt N-1 sliding window retention, status indicator syntax, and version sync.*
   - `_test_source_file_modularity_and_1000_line_budget_invariant(self, item)` [L521-L610] — *Validates that recently decomposed modules adhere to the 1,000-line modular budget,*
 
-### `diagnostics/voice_and_media_tests.py` (595 lines)
+### `diagnostics/voice_and_media_tests.py` (711 lines)
 *Voice profile matching, waveform peak cache, and playback rate diagnostic tests.*
-- **class `DiagnosticVoiceAndMediaTestsMixin`** (lines 13–595):
+- **class `DiagnosticVoiceAndMediaTestsMixin`** (lines 13–711):
   - `_test_acoustic_voice_profile_matcher(self, item)` [L14-L273]
   - `_test_station_voice_profiles_store_and_matching_engine(self, item)` [L275-L388] — *Validates StationVoiceProfileStore persistence, vector normalization, profile addition, matching logic, and JSON export/import.*
   - `_test_multi_tier_mipmapped_waveform_peak_cache_serialization(self, item)` [L390-L425] — *Validates Version 2 .peaks binary cache read/write with 4x/16x/64x LOD pyramid levels and transparent Version 1 upgrade.*
   - `_test_speed_listening_proofreading_rate_and_context_controls(self, item)` [L427-L438] — *Validates playback speed rates (0.75x to 2.0x), WSOLA pitch preservation parameters, and proofreading pre-roll configuration.*
-  - `_test_diarization_zero_padding_vad_trimming_and_speaker_labels(self, item)` [L440-L595] — *Validates exact-length zero-padding-free WeSpeaker batching, <1.0s tail right-alignment,*
+  - `_test_diarization_zero_padding_vad_trimming_and_speaker_labels(self, item)` [L440-L711] — *Validates exact-length zero-padding-free WeSpeaker batching, <1.0s tail right-alignment,*
 
 ### `diagnostics/youtube_import_cache_tests.py` (383 lines)
 *Diagnostic tests for YouTube Episode Import, yt-dlp runner, Managed Remote Media Cache, and Shortcut/Guide sync.*
@@ -1704,24 +1705,24 @@
   - `apply_normalization(self)` [L343-L416]
   - `reset_to_original(self)` [L418-L440]
 
-### `diarization_processing.py` (863 lines)
+### `diarization_processing.py` (951 lines)
 *Speaker diarization process management for Radio & TV Story Segmenter.*
-- **class `DiarizationProcessingMixin`** (lines 24–863):
+- **class `DiarizationProcessingMixin`** (lines 24–951):
   - `on_diarization_process_error(self, error)` [L25-L85] — *Handles QProcess execution errors for the diarization process.*
   - `start_diarization(self)` [L87-L106]
   - `_start_diarization_body(self)` [L108-L333]
-  - `on_diarization_output(self, force_flush)` [L335-L441]
-  - `on_diarization_stderr(self)` [L443-L462] — *Route the worker's stderr straight to the log, separate from the*
-  - `on_diarization_process_finished(self, exit_code, exit_status)` [L464-L493]
-  - `cleanup_diarization_process(self)` [L495-L531]
-  - `diarization_progress(self, message, percent)` [L533-L534]
-  - `diarization_finished(self, result)` [L536-L575]
-  - `_apply_diarization_result(self, result)` [L577-L727]
-  - `diarization_error(self, message)` [L729-L783]
-  - `_diar_segments_cache_key(self)` [L786-L790]
-  - `_ensure_diar_speaker_index(self)` [L792-L822]
-  - `speaker_at_time(self, start, end)` [L824-L857]
-  - `get_effective_speaker_name(self, seg_idx, segment)` [L859-L863]
+  - `on_diarization_output(self, force_flush)` [L335-L446]
+  - `on_diarization_stderr(self)` [L448-L467] — *Route the worker's stderr straight to the log, separate from the*
+  - `on_diarization_process_finished(self, exit_code, exit_status)` [L469-L498]
+  - `cleanup_diarization_process(self)` [L500-L536]
+  - `diarization_progress(self, message, percent)` [L538-L539]
+  - `diarization_finished(self, result)` [L541-L580]
+  - `_apply_diarization_result(self, result)` [L582-L815]
+  - `diarization_error(self, message)` [L817-L871]
+  - `_diar_segments_cache_key(self)` [L874-L878]
+  - `_ensure_diar_speaker_index(self)` [L880-L910]
+  - `speaker_at_time(self, start, end)` [L912-L945]
+  - `get_effective_speaker_name(self, seg_idx, segment)` [L947-L951]
 
 ### `embedded_guides.py` (38 lines)
 *Auto-generated offline fallback user guides synchronized from docs/guides/*.md and docs/guides/es/*.md.*
@@ -5026,7 +5027,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (990 lines)
-*Radio & TV Segmenter v3.13.32-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.13.33-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–989):
   - `render_transcript(self)` [L64-L497]
@@ -5582,7 +5583,7 @@
   - `assign_short_segments_to_centroids(short_segments, audio_path, centroids, label_values, raw_segments, min_confidence, get_wespeaker_model_fn, safe_tensor_fn)` [L689-L811] — *Extract acoustic embeddings for short segments (< 0.8s) with symmetric context padding,*
   - `_calculate_embedding_for_interval(start, end, subsegments, embeddings)` [L814-L839] — *Compute unit-normalized 256-dimensional embedding vector for an interval [start, end].*
 
-### `worker_diarization_engine.py` (1007 lines)
+### `worker_diarization_engine.py` (1008 lines)
 *worker_diarization_engine.py - Speaker Diarization, Neural VAD & Embedding Pipeline.*
 - **Functions**:
   - `set_emit_callback(fn)` [L56-L59] — *Set custom IPC emitter function.*
@@ -5594,8 +5595,8 @@
   - `_get_wespeaker_model()` [L259-L267] — *Retrieve or initialize the cached WeSpeaker ONNX model instance.*
   - `extract_embeddings_batched(audio_path, speech_segments, batch_size, min_segment_duration, embedding_window, embedding_step, progress_callback)` [L270-L414] — *Extract 256-dim speaker embeddings using WeSpeaker ResNet34-LM (ONNX)*
   - `run_vad_two_pass(audio_path, threshold, min_speech_duration_ms, min_silence_duration_ms, speech_pad_ms, bridge_pause_threshold_sec)` [L417-L487] — *Silero VAD with Pass 1 Pause Bridging (< 100ms).*
-  - `run_transcript_guided_diarization(normalized_wav, transcript_file, expected_speakers, sensitivity, progress_callback)` [L490-L660] — *Execute transcript-guided speaker diarization directly from sentence boundaries.*
-  - `diarize(audio_file, expected_speakers, transcript_file, sensitivity)` [L663-L1007] — *Execute complete speaker diarization pipeline on an audio media file.*
+  - `run_transcript_guided_diarization(normalized_wav, transcript_file, expected_speakers, sensitivity, progress_callback)` [L490-L661] — *Execute transcript-guided speaker diarization directly from sentence boundaries.*
+  - `diarize(audio_file, expected_speakers, transcript_file, sensitivity)` [L664-L1008] — *Execute complete speaker diarization pipeline on an audio media file.*
 
 ### `worker_ipc.py` (216 lines)
 *worker_ipc.py - Subprocess IPC protocol, environment setup, and DLL initialization.*

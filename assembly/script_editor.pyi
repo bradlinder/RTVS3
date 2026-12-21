@@ -323,6 +323,9 @@ class StoryScriptDocumentEdit(QTextEdit):
     def get_selection_comment_anchor(self) -> Optional[Dict[str, Any]]:
         ...
 
+    def _center_cursor_in_viewport(self) -> None:
+        ...
+
     def scroll_to_clip_id(self, clip_id: str) -> bool:
         ...
 

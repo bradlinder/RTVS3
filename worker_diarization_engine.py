@@ -652,11 +652,12 @@ def run_transcript_guided_diarization(
     merged = merge_adjacent_diarization_segments(raw_segments)
     audio_dur = max((s.end for s in merged), default=valid_segments[-1]["end"])
 
+    pydantic_details = None if isinstance(estimation_details, dict) else estimation_details
     return DiarizeResult(
         segments=merged,
         audio_path=str(normalized_wav),
         audio_duration=audio_dur,
-        estimation_details=estimation_details,
+        estimation_details=pydantic_details,
     )
 
 
