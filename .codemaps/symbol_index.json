@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 15:48:14",
+  "generated_at": "2026-12-21 15:51:45",
   "total_files": 269,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 870,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.26-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.27-beta",
       "exports": null,
       "classes": [
         {
@@ -2912,7 +2912,7 @@
     },
     "assembly/reaper_sync.py": {
       "path": "assembly/reaper_sync.py",
-      "lines": 1012,
+      "lines": 1050,
       "summary": "assembly/reaper_sync.py \u2014 Headless Scoped Editorial Round-Trip Sync for REAPER.",
       "exports": null,
       "classes": [
@@ -2987,84 +2987,91 @@
           "name": "_recover_transcript_for_range",
           "sig": "_recover_transcript_for_range(orig_clip, source_project_path, new_start, new_end, *, project_cache)",
           "start_line": 318,
-          "end_line": 375,
-          "doc": "Re-sync spoken text and word timestamps to `[new_start, new_end]` in source time."
+          "end_line": 381,
+          "doc": "Re-sync spoken text, word timestamps, and speaker label to `[new_start, new_end]` in source time."
+        },
+        {
+          "name": "_find_best_overlapping_clip",
+          "sig": "_find_best_overlapping_clip(candidates, start_sec, end_sec)",
+          "start_line": 384,
+          "end_line": 401,
+          "doc": "Return `(best_clip, has_time_overlap)` for candidates sharing a source audio file."
         },
         {
           "name": "_count_reordered_ids",
           "sig": "_count_reordered_ids(original_order, new_order)",
-          "start_line": 378,
-          "end_line": 391,
+          "start_line": 404,
+          "end_line": 417,
           "doc": "Count surviving clip IDs whose relative sequence changed vs. original_order."
         },
         {
           "name": "_format_divergence_note",
           "sig": "_format_divergence_note(reasons)",
-          "start_line": 394,
-          "end_line": 402,
+          "start_line": 420,
+          "end_line": 428,
           "doc": ""
         },
         {
           "name": "reconcile_reaper_editorial_pull",
           "sig": "reconcile_reaper_editorial_pull(project, pull_payload, *, base_dir, silence_gap_threshold_sec, project_cache)",
-          "start_line": 405,
-          "end_line": 737,
+          "start_line": 431,
+          "end_line": 775,
           "doc": "Reconcile a scoped REAPER editorial pull into a new Story Builder clip list."
         },
         {
           "name": "get_reaper_live_playhead_paths",
           "sig": "get_reaper_live_playhead_paths()",
-          "start_line": 744,
-          "end_line": 757,
+          "start_line": 782,
+          "end_line": 795,
           "doc": "Return IPC paths for REAPER -> RTVS live playhead/selection snapshots."
         },
         {
           "name": "get_reaper_seek_command_paths",
           "sig": "get_reaper_seek_command_paths()",
-          "start_line": 760,
-          "end_line": 773,
+          "start_line": 798,
+          "end_line": 811,
           "doc": "Return IPC paths for RTVS -> REAPER edit-cursor seek commands."
         },
         {
           "name": "write_reaper_seek_command",
           "sig": "write_reaper_seek_command(timeline_pos, *, clip_id, source_sec, seq, custom_paths)",
-          "start_line": 776,
-          "end_line": 811,
+          "start_line": 814,
+          "end_line": 849,
           "doc": "Atomically emit a read-only cursor seek command from RTVS to REAPER."
         },
         {
           "name": "load_reaper_live_playhead",
           "sig": "load_reaper_live_playhead(custom_paths, *, max_age_sec, since_mtime)",
-          "start_line": 814,
-          "end_line": 850,
+          "start_line": 852,
+          "end_line": 888,
           "doc": "Load the newest REAPER live playhead snapshot, or None if unavailable/stale/unchanged."
         },
         {
           "name": "resolve_live_playhead_target",
           "sig": "resolve_live_playhead_target(project, playhead_payload, preview_offsets)",
-          "start_line": 853,
-          "end_line": 928,
+          "start_line": 891,
+          "end_line": 966,
           "doc": "Map a REAPER live playhead payload to `(clip_id, source_sec, timeline_sec)` without mutating state."
         },
         {
           "name": "build_next_version_project_path",
           "sig": "build_next_version_project_path(project_file)",
-          "start_line": 934,
-          "end_line": 951,
+          "start_line": 972,
+          "end_line": 989,
           "doc": "Return the next non-existing versioned `.rtvs` path (`_v2`, `_v3`, ...) next to `project_file`."
         },
         {
           "name": "has_matching_reaper_clip_ids",
           "sig": "has_matching_reaper_clip_ids(project, pull_payload, *, base_dir)",
-          "start_line": 954,
-          "end_line": 996,
+          "start_line": 992,
+          "end_line": 1034,
           "doc": "Return True if `pull_payload` matches `project` by RTVS clip ID or shared source audio (including WAV<->FLAC siblings)."
         },
         {
           "name": "get_newest_editorial_pull_mtime",
           "sig": "get_newest_editorial_pull_mtime()",
-          "start_line": 999,
-          "end_line": 1010,
+          "start_line": 1037,
+          "end_line": 1048,
           "doc": "Return the newest mtime across candidate `reaper_editorial_pull.json` files, or 0.0."
         }
       ]
@@ -28992,7 +28999,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 990,
-      "summary": "Radio & TV Segmenter v3.13.26-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.27-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

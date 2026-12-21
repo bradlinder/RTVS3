@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.13.27-beta
+- **Fixed — Speaker Labels Preserved When Pulling Clip Edits from REAPER**:
+  - Fixed **Return Clip Edits Only from REAPER (No Audio Render)** (`Alt+Shift+B`) so imported clips preserve each speaker's name and dialogue role instead of inheriting the intro audio/music clip's label when matched by source audio.
+
 ## v3.13.26-beta
 - **Improved — Media Cleanup Naming, REAPER Clip-Edit Return Matching & In-App Diagnostic Stability**:
   - Renamed **Reclaim Project WAV Space...** to **Clean Up & Archive Project Media...** across the menu, dialog, Spanish localization, and EN/ES user guides, and added a clear *"All linked project audio is already compressed (FLAC/MP3) — nothing left to convert"* status note when all linked masters are already compressed.

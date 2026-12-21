@@ -60,7 +60,10 @@ def load_editorial_pull_payload(custom_paths: Optional[Sequence[Path]]=...) -> T
 def _detect_item_divergences(raw_item: Dict[str, Any], orig_clip: Optional[AssemblyClip], base_dir: Optional[Path]) -> List[str]:
     ...
 
-def _recover_transcript_for_range(orig_clip: Optional[AssemblyClip], source_project_path: Optional[Path], new_start: float, new_end: float, *, project_cache: Dict[str, Optional[Dict[str, Any]]]) -> Tuple[str, List[Dict[str, Any]]]:
+def _recover_transcript_for_range(orig_clip: Optional[AssemblyClip], source_project_path: Optional[Path], new_start: float, new_end: float, *, project_cache: Dict[str, Optional[Dict[str, Any]]]) -> Tuple[str, List[Dict[str, Any]], str]:
+    ...
+
+def _find_best_overlapping_clip(candidates: Sequence[AssemblyClip], start_sec: float, end_sec: float) -> Tuple[Optional[AssemblyClip], bool]:
     ...
 
 def _count_reordered_ids(original_order: Sequence[str], new_order: Sequence[str]) -> int:

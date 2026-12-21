@@ -322,13 +322,15 @@ def _recover_transcript_for_range(
     new_end: float,
     *,
     project_cache: Dict[str, Optional[Dict[str, Any]]],
-) -> Tuple[str, List[Dict[str, Any]]]:
-    """Re-sync spoken text and word timestamps to `[new_start, new_end]` in source time."""
+) -> Tuple[str, List[Dict[str, Any]], str]:
+    """Re-sync spoken text, word timestamps, and speaker label to `[new_start, new_end]` in source time."""
     base_words: List[Dict[str, Any]] = []
     base_text = ""
+    base_speaker = ""
     if orig_clip is not None:
         base_words = list(orig_clip.words) if orig_clip.words else ensure_clip_words(orig_clip)
         base_text = orig_clip.text
+        base_speaker = str(orig_clip.speaker or "").strip()
 
     needs_project_lookup = not base_words
     if base_words:
@@ -353,11 +355,15 @@ def _recover_transcript_for_range(
             try:
                 from .source_bin import extract_transcript_snippet
 
-                snippet, _spk, rec_words = extract_transcript_snippet(
+                snippet, rec_spk, rec_words = extract_transcript_snippet(
                     proj_data["transcript"], new_start, new_end
                 )
                 if rec_words:
-                    return (snippet or " ".join(w["word"] for w in rec_words), rec_words)
+                    return (
+                        snippet or " ".join(w["word"] for w in rec_words),
+                        rec_words,
+                        str(rec_spk or "").strip(),
+                    )
             except Exception:
                 pass
 
@@ -370,9 +376,29 @@ def _recover_transcript_for_range(
             <= new_end
         ]
         if kept:
-            return (" ".join(w["word"] for w in kept), kept)
+            return (" ".join(w["word"] for w in kept), kept, base_speaker)
 
-    return base_text, base_words
+    return base_text, base_words, base_speaker
+
+
+def _find_best_overlapping_clip(
+    candidates: Sequence[AssemblyClip],
+    start_sec: float,
+    end_sec: float,
+) -> Tuple[Optional[AssemblyClip], bool]:
+    """Return `(best_clip, has_time_overlap)` for candidates sharing a source audio file."""
+    if not candidates:
+        return None, False
+    best_overlap = 0.0
+    best_clip: Optional[AssemblyClip] = None
+    for cand in candidates:
+        ov = min(end_sec, cand.effective_end) - max(start_sec, cand.effective_start)
+        if ov > best_overlap:
+            best_overlap = ov
+            best_clip = cand
+    if best_clip is not None and best_overlap > 0.0:
+        return best_clip, True
+    return candidates[0], False
 
 
 def _count_reordered_ids(original_order: Sequence[str], new_order: Sequence[str]) -> int:
@@ -429,6 +455,7 @@ def reconcile_reaper_editorial_pull(
     orig_audio_by_id: Dict[str, AssemblyClip] = {}
     orig_audio_order: List[str] = []
     known_audio_keys: Dict[str, AssemblyClip] = {}
+    known_audio_clips_by_key: Dict[str, List[AssemblyClip]] = {}
     known_audio_clips_by_stem: Dict[str, List[AssemblyClip]] = {}
     source_project_by_audio: Dict[str, Path] = {}
     source_project_by_stem: Dict[str, Path] = {}
@@ -459,6 +486,7 @@ def reconcile_reaper_editorial_pull(
                 key = _normalize_path_key(candidate)
                 if key:
                     known_audio_keys.setdefault(key, clip)
+                    known_audio_clips_by_key.setdefault(key, []).append(clip)
                     proj_p = clip.resolve_project_path(base_dir=base_dir)
                     if proj_p is not None:
                         source_project_by_audio.setdefault(key, proj_p)
@@ -515,24 +543,6 @@ def reconcile_reaper_editorial_pull(
         src_file = str(item.get("source_file") or "").strip()
         src_key = _normalize_path_key(src_file)
         src_stem = _audio_lossless_stem_key(src_file)
-        exact_orig_clip = orig_audio_by_id.get(clip_id) if clip_id else None
-        source_template_clip = known_audio_keys.get(src_key) if (exact_orig_clip is None and src_key) else None
-        if exact_orig_clip is None and source_template_clip is None and src_stem:
-            stem_candidates = known_audio_clips_by_stem.get(src_stem) or []
-            if stem_candidates:
-                _it_in = max(0.0, float(item.get("source_in", 0.0) or 0.0))
-                _it_dur = max(0.05, float(item.get("duration", 0.0) or 0.0))
-                _it_out = max(_it_in + 0.05, float(item.get("source_out", _it_in + _it_dur) or (_it_in + _it_dur)))
-                best_overlap = 0.0
-                best_clip = stem_candidates[0]
-                for cand in stem_candidates:
-                    ov = min(_it_out, cand.effective_end) - max(_it_in, cand.effective_start)
-                    if ov > best_overlap:
-                        best_overlap = ov
-                        best_clip = cand
-                source_template_clip = best_clip
-        orig_clip = exact_orig_clip or source_template_clip
-
         timeline_pos = max(0.0, float(item.get("timeline_pos", 0.0) or 0.0))
         duration = max(0.05, float(item.get("duration", 0.0) or 0.0))
         source_in = max(0.0, float(item.get("source_in", 0.0) or 0.0))
@@ -541,6 +551,23 @@ def reconcile_reaper_editorial_pull(
             source_out = max(source_in + 0.05, float(raw_source_out))
         else:
             source_out = source_in + duration
+
+        exact_orig_clip = orig_audio_by_id.get(clip_id) if clip_id else None
+        source_template_clip: Optional[AssemblyClip] = None
+        has_time_overlap = False
+        if exact_orig_clip is None:
+            key_candidates = known_audio_clips_by_key.get(src_key) if src_key else None
+            if key_candidates:
+                source_template_clip, has_time_overlap = _find_best_overlapping_clip(
+                    key_candidates, source_in, source_out
+                )
+            elif src_stem:
+                stem_candidates = known_audio_clips_by_stem.get(src_stem) or []
+                if stem_candidates:
+                    source_template_clip, has_time_overlap = _find_best_overlapping_clip(
+                        stem_candidates, source_in, source_out
+                    )
+        orig_clip = exact_orig_clip or source_template_clip
 
         # Preserve anchored narration cards right before their original audio clip
         narr_dur_before = 0.0
@@ -647,8 +674,8 @@ def reconcile_reaper_editorial_pull(
             if orig_clip is not None
             else (source_project_by_audio.get(src_key) or source_project_by_stem.get(src_stem))
         )
-        new_text, new_words = _recover_transcript_for_range(
-            orig_clip,
+        new_text, new_words, rec_speaker = _recover_transcript_for_range(
+            orig_clip if (exact_orig_clip is not None or has_time_overlap) else None,
             src_proj_path,
             source_in,
             source_out,
@@ -660,11 +687,22 @@ def reconcile_reaper_editorial_pull(
             if (is_split_child or not clip_id or clip_id not in orig_audio_by_id)
             else clip_id
         )
-        speaker_name = (
-            orig_clip.speaker
-            if orig_clip is not None
-            else str(item.get("speaker") or track_name or "").strip()
-        )
+        raw_item_spk = str(item.get("speaker") or "").strip()
+        raw_track_spk = str(track_name or "").strip()
+        is_non_story_track = raw_track_spk.lower() in {"non-story audio", "audio / music", "nat sound"}
+        if exact_orig_clip is not None:
+            speaker_name = exact_orig_clip.speaker
+            clip_track_role = exact_orig_clip.track_role
+        elif has_time_overlap and orig_clip is not None:
+            speaker_name = orig_clip.speaker or raw_item_spk or rec_speaker or (
+                "Audio / Music" if is_non_story_track else raw_track_spk
+            )
+            clip_track_role = orig_clip.track_role
+        else:
+            speaker_name = raw_item_spk or rec_speaker or (
+                "Audio / Music" if is_non_story_track else raw_track_spk
+            )
+            clip_track_role = "Nat Sound" if is_non_story_track else str(item.get("track_role") or "Interview")
         prev_reconciled = reconciled[-1] if reconciled else None
         is_inline_split = bool(
             is_split_child
@@ -685,7 +723,7 @@ def reconcile_reaper_editorial_pull(
                 speaker=speaker_name,
                 text=new_text,
                 words=new_words,
-                track_role=orig_clip.track_role if orig_clip is not None else str(item.get("track_role") or "interview"),
+                track_role=clip_track_role,
                 pad_in=0.0,
                 pad_out=0.0,
                 fade_in=float(getattr(orig_clip, "fade_in", 0.0) or 0.0) if (orig_clip is not None and not is_split_child) else 0.0,
