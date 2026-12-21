@@ -87,6 +87,7 @@ HIDDEN_IMPORTS = [
     "spellchecker",
     "spellcheck_helper",
     "spellcheck_widgets",
+    "id3_artwork",
     "core_utils",
     "transcript_cleaner",
     "project_serialization",

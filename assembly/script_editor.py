@@ -103,6 +103,7 @@ PROP_PAUSE_END = _USER_PROP_BASE + 111
 PROP_AUTO_PARA_BREAK = _USER_PROP_BASE + 112
 PROP_HIGHLIGHT_NAME = _USER_PROP_BASE + 113
 PROP_MANUAL_PARA_BREAK = _USER_PROP_BASE + 114
+PROP_IS_SECTION = _USER_PROP_BASE + 115
 
 _ROLE_ACCENT_COLORS: Dict[str, QColor] = {
     TRACK_ROLE_INTERVIEW: QColor("#58a6ff"),
@@ -251,6 +252,29 @@ def _silence_block_format() -> QTextBlockFormat:
     bf = QTextBlockFormat()
     bf.setTopMargin(6.0)
     bf.setBottomMargin(4.0)
+    return bf
+
+
+def _section_divider_format(clip_id: str) -> QTextCharFormat:
+    fmt = QTextCharFormat()
+    fmt.setProperty(PROP_IS_AUDIO, False)
+    fmt.setProperty(PROP_IS_SECTION, True)
+    fmt.setProperty(PROP_CLIP_ID, str(clip_id))
+    theme_mode = get_active_theme_mode("dark")
+    if theme_mode == "high_contrast":
+        fmt.setForeground(QColor("#00ffff"))
+    elif theme_mode == "light":
+        fmt.setForeground(QColor("#0369a1"))
+    else:
+        fmt.setForeground(QColor("#38bdf8"))
+    fmt.setFontWeight(QFont.Weight.Bold)
+    return fmt
+
+
+def _section_block_format() -> QTextBlockFormat:
+    bf = QTextBlockFormat()
+    bf.setTopMargin(16.0)
+    bf.setBottomMargin(6.0)
     return bf
 
 
@@ -1797,6 +1821,19 @@ class StoryScriptDocumentEdit(QTextEdit):
                 prev_inline_key = (cur_spk_key, cur_src_key)
                 inserted_any = True
                 continue
+            if getattr(clip, "is_section_divider", False):
+                sec_bf = _section_block_format()
+                if inserted_any:
+                    cursor.insertBlock(sec_bf, plain_fmt)
+                else:
+                    cursor.setBlockFormat(sec_bf)
+                sec_title = str(clip.text or "Untitled Section").strip()
+                cursor.insertText(sec_title, _section_divider_format(clip.id))
+                prev_inline_key = None
+                prev_audio_word = None
+                para_word_count = 0
+                inserted_any = True
+                continue
             if clip.is_silence:
                 if not self._show_silence_markers:
                     continue
@@ -2055,6 +2092,17 @@ class StoryScriptDocumentEdit(QTextEdit):
                         fmt = frag.charFormat()
                         if bool(fmt.property(PROP_IS_PAUSE_BADGE)):
                             pass
+                        elif bool(fmt.property(PROP_IS_SECTION)):
+                            if sub_text.strip():
+                                runs.append(
+                                    {
+                                        "is_audio": False,
+                                        "is_section": True,
+                                        "text": sub_text,
+                                        "block_idx": blk_idx,
+                                        "clip_id": str(fmt.property(PROP_CLIP_ID) or ""),
+                                    }
+                                )
                         elif bool(fmt.property(PROP_IS_SILENCE)):
                             if sub_text.strip():
                                 runs.append(
@@ -2334,6 +2382,57 @@ class StoryScriptDocumentEdit(QTextEdit):
             elif cl.is_silence:
                 total += cl.duration()
         return round(total, 3)
+
+    def insert_section_divider_at_cursor(self, title: str = "New Section") -> bool:
+        """Insert a zero-duration Story / Section Divider heading at the current cursor position."""
+        clean_title = str(title or "").strip() or "New Section"
+        sec = AssemblyClip.make_section(clean_title)
+        cur = self.textCursor()
+        plain_fmt = _plain_narration_format()
+        header_bf = _header_block_format()
+        sec_bf = _section_block_format()
+
+        self._reconciling = True
+        try:
+            cur.beginEditBlock()
+            if cur.hasSelection():
+                cur.clearSelection()
+            at_start = cur.atBlockStart()
+            has_blk_txt = bool(cur.block().text().strip())
+            if has_blk_txt and at_start:
+                cur.setBlockFormat(sec_bf)
+                cur.insertText(clean_title, _section_divider_format(sec.id))
+                cur.insertBlock(header_bf, plain_fmt)
+            elif has_blk_txt:
+                cur.movePosition(QTextCursor.MoveOperation.StartOfBlock)
+                cur.insertBlock(sec_bf, plain_fmt)
+                cur.movePosition(QTextCursor.MoveOperation.PreviousBlock)
+                cur.setBlockFormat(sec_bf)
+                cur.insertText(clean_title, _section_divider_format(sec.id))
+            else:
+                cur.setBlockFormat(sec_bf)
+                cur.insertText(clean_title, _section_divider_format(sec.id))
+            cur.endEditBlock()
+            new_clips = self.reconcile_to_clips()
+        finally:
+            self._reconciling = False
+
+        desc = f"Insert section divider: {clean_title}"
+        self.load_clips(new_clips, preserve_cursor_scroll=True)
+        self.silence_clips_committed.emit(new_clips, desc)
+        return True
+
+    def _prompt_and_insert_section_divider(self) -> None:
+        from PySide6.QtWidgets import QInputDialog
+
+        title, ok = QInputDialog.getText(
+            self,
+            "Insert Story / Section Divider",
+            "Section or story heading (carries into REAPER Regions, MP3 Chapters, and Standard View Stories):",
+            text="Story 1: ",
+        )
+        if ok and str(title or "").strip():
+            self.insert_section_divider_at_cursor(str(title).strip())
 
     def insert_silence_at_cursor(self, duration_sec: float) -> bool:
         """Insert a silence block of `duration_sec` at the current script cursor position."""
@@ -3204,6 +3303,10 @@ class StoryScriptDocumentEdit(QTextEdit):
             shorten_all_act = QAction("Shorten All Long Pauses...", sil_pauses_menu)
             shorten_all_act.triggered.connect(lambda _chk=False: self.shorten_all_pauses_requested.emit())
             sil_pauses_menu.addAction(shorten_all_act)
+
+            sec_div_act = QAction("Insert Story / Section Divider...", menu)
+            sec_div_act.triggered.connect(lambda _chk=False: self._prompt_and_insert_section_divider())
+            menu.addAction(sec_div_act)
 
             disp_menu = menu.addMenu("Display")
             show_sil_act = QAction("Show Silence Markers", disp_menu)

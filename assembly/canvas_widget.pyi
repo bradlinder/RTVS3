@@ -231,6 +231,9 @@ class StoryBuilderWorkspace(QWidget):
     def add_narration_card(self, text: str=...) -> AssemblyClip:
         ...
 
+    def add_section_divider(self, title: str=...) -> Optional[AssemblyClip]:
+        ...
+
     def open_export_dialog(self, *, initial_format: Optional[str]=...) -> None:
         ...
 

@@ -347,6 +347,18 @@ def reconcile_runs_to_clips(
 
     last_audio_blk: Optional[int] = None
     for run in runs:
+        if bool(run.get("is_section")):
+            _flush_audio()
+            _flush_narration()
+            sec_title = str(run.get("text") or "").strip()
+            if sec_title:
+                orig_sec_id = str(run.get("clip_id") or "")
+                sec_id = orig_sec_id if orig_sec_id and orig_sec_id not in used_clip_ids else _new_id()
+                used_clip_ids.add(sec_id)
+                result.append(AssemblyClip.make_section(sec_title, clip_id=sec_id))
+            last_audio_blk = None
+            continue
+
         if bool(run.get("is_silence")):
             _flush_audio()
             _flush_narration()

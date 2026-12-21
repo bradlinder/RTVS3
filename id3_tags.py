@@ -477,13 +477,34 @@ def build_chapters_from_stories(
 
 
 def build_chapters_from_assembly_project(project: Any) -> List[Dict[str, Any]]:
-    """Build normalized MP3 chapter markers aligned to a Story Builder rough-cut export."""
+    """Build normalized MP3 chapter markers aligned to a Story Builder mixdown export.
+
+    When Story Builder Section / Story Dividers are present, emits one clean chapter per
+    section span; otherwise falls back to per-clip chapter markers.
+    """
     clips = getattr(project, "clips", None) or []
+    has_sections = any(getattr(c, "is_section_divider", False) for c in clips)
+    if has_sections:
+        from assembly.model import extract_section_spans
+
+        spans = extract_section_spans(project)
+        if spans:
+            entries_sec = [
+                {
+                    "title": sp["title"],
+                    "start_ms": max(0, int(round(float(sp["start"]) * 1000.0))),
+                    "end_ms": max(1, int(round(float(sp["end"]) * 1000.0))),
+                }
+                for sp in spans
+            ]
+            total_s = max(float(sp["end"]) for sp in spans)
+            return normalize_id3_chapters(entries_sec, total_duration_sec=total_s)
+
     entries: List[Dict[str, Any]] = []
     cursor_sec = 0.0
     clip_num = 0
     for clip in clips:
-        if getattr(clip, "is_soft_cut", False):
+        if getattr(clip, "is_soft_cut", False) or getattr(clip, "is_section_divider", False):
             continue
         if getattr(clip, "is_silence", False):
             dur_fn = getattr(clip, "duration", None)
@@ -751,6 +772,16 @@ def write_id3_tags(
     raw_chapters = chapters if chapters is not None else tags.get("chapters")
     norm_chapters = normalize_id3_chapters(raw_chapters) if raw_chapters else []
 
+    opt_cover_bytes: Optional[bytes] = None
+    opt_cover_mime = str(tags.get("cover_mime") or "image/jpeg")
+    if tags.get("cover_bytes"):
+        from id3_artwork import optimize_id3_cover_art
+
+        opt_cover_bytes, opt_cover_mime = optimize_id3_cover_art(
+            bytes(tags["cover_bytes"]),
+            opt_cover_mime,
+        )
+
     if HAS_MUTAGEN and (not norm_chapters or HAS_MUTAGEN_CHAPTERS):
         try:
             try:
@@ -779,14 +810,14 @@ def write_id3_tags(
             if tags.get("comment"):
                 audio.add(COMM(encoding=3, lang="eng", desc="", text=str(tags["comment"])))
 
-            if tags.get("cover_bytes"):
+            if opt_cover_bytes:
                 audio.add(
                     APIC(
                         encoding=0,
-                        mime=tags.get("cover_mime", "image/jpeg"),
+                        mime=opt_cover_mime,
                         type=3,
                         desc="Cover",
-                        data=tags["cover_bytes"],
+                        data=opt_cover_bytes,
                     )
                 )
 
@@ -860,9 +891,9 @@ def write_id3_tags(
             fsize = len(payload).to_bytes(4, "big")
             frame_blocks.append(b"COMM" + fsize + b"\x00\x00" + payload)
 
-    if tags.get("cover_bytes"):
-        img_bytes = tags["cover_bytes"]
-        mime = (tags.get("cover_mime") or "image/jpeg").encode("latin1") + b"\x00"
+    if opt_cover_bytes:
+        img_bytes = opt_cover_bytes
+        mime = (opt_cover_mime or "image/jpeg").encode("latin1") + b"\x00"
         payload = b"\x00" + mime + b"\x03\x00" + img_bytes
         fsize = len(payload).to_bytes(4, "big")
         frame_blocks.append(b"APIC" + fsize + b"\x00\x00" + payload)

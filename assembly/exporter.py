@@ -412,7 +412,16 @@ def export_assembly_reaper_rpp(
         "  >",
     ]
 
-    marker_id = 1
+    # Emit Story / Section Divider spans as REAPER Regions (flag 1)
+    from .model import extract_section_spans
+
+    section_spans = extract_section_spans(project, base_dir=base_dir, include_narration_silence=True)
+    for reg_idx, sp in enumerate(section_spans, 1):
+        reg_label = _rpp_escape(str(sp.get("title") or f"Story {reg_idx}"))
+        lines.append(f'  MARKER {reg_idx} {float(sp["start"]):.4f} "{reg_label}" 1 0 1 R')
+        lines.append(f'  MARKER {reg_idx} {float(sp["end"]):.4f} "" 1 0 1 R')
+
+    marker_id = len(section_spans) + 1
     for entry in entries:
         clip: AssemblyClip = entry["clip"]
         if clip.is_narration_placeholder:
@@ -560,6 +569,10 @@ def export_assembly_edl(
     for entry in entries:
         clip: AssemblyClip = entry["clip"]
         if clip.is_silence:
+            continue
+        if getattr(clip, "is_section_divider", False):
+            lines.append(f"* SECTION @ {_format_tc_smpte(entry['timeline_start'])}: {clip.text[:80]}")
+            lines.append("")
             continue
         if not clip.is_audio:
             lines.append(f"* NARRATION PLACEHOLDER @ {_format_tc_smpte(entry['timeline_start'])}: {clip.text[:80]}")

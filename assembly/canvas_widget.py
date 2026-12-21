@@ -444,6 +444,12 @@ class StoryBuilderWorkspace(QWidget):
         )
         self.audio_polish_btn.clicked.connect(self._show_audio_polish_menu)
 
+        self.add_section_btn = QPushButton("Add Section...", preview_frame)
+        self.add_section_btn.setToolTip(
+            "Insert a Story / Section Divider heading at the script cursor (carries into REAPER Regions, MP3 Chapters, and Standard View Stories)"
+        )
+        self.add_section_btn.clicked.connect(lambda _checked=False: self.add_section_divider())
+
         self.preview_time_label = QLabel("00:00.0 / 00:00.0", preview_frame)
         self.preview_loading_bar = QProgressBar(preview_frame)
         self.preview_loading_bar.setRange(0, 0)
@@ -466,6 +472,7 @@ class StoryBuilderWorkspace(QWidget):
         preview_status_row.addWidget(self.delete_clip_btn)
         preview_status_row.addWidget(self.cut_selection_btn)
         preview_status_row.addWidget(self.audio_polish_btn)
+        preview_status_row.addWidget(self.add_section_btn)
         preview_status_row.addWidget(self.preview_loading_bar)
         preview_status_row.addWidget(self.preview_status_label)
         preview_vbox.addLayout(preview_status_row)
@@ -2123,6 +2130,16 @@ class StoryBuilderWorkspace(QWidget):
         self.script_editor.insert_clips_at_cursor([card])
         self.script_editor.setFocus()
         return card
+
+    def add_section_divider(self, title: str = "") -> Optional[AssemblyClip]:
+        """Insert a Story / Section Divider heading at the script cursor (prompts if title is empty)."""
+        clean = str(title or "").strip()
+        if not clean:
+            self.script_editor._prompt_and_insert_section_divider()
+            return None
+        self.script_editor.insert_section_divider_at_cursor(clean)
+        self.script_editor.setFocus()
+        return next((c for c in reversed(self._project.clips) if getattr(c, "is_section_divider", False)), None)
 
     def open_export_dialog(self, *, initial_format: Optional[str] = None) -> None:
         if not self._project.clips:

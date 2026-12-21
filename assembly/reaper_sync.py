@@ -469,11 +469,11 @@ def reconcile_reaper_editorial_pull(
             if st:
                 source_project_by_stem.setdefault(st, proj_p)
 
-    # Record narration placeholders & soft-cut clips anchored to the audio clip immediately following them
+    # Record narration placeholders, section dividers & soft-cut clips anchored to the audio clip immediately following them
     narration_before_anchor: Dict[Optional[str], List[AssemblyClip]] = {}
     pending_narrations: List[AssemblyClip] = []
     for clip in project.clips:
-        if clip.is_narration_placeholder or getattr(clip, "is_soft_cut", False):
+        if clip.is_narration_placeholder or getattr(clip, "is_soft_cut", False) or getattr(clip, "is_section_divider", False):
             pending_narrations.append(clip)
         elif clip.is_audio:
             orig_audio_by_id[clip.id] = clip

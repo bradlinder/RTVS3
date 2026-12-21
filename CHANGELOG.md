@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.13.29-beta
+- **Added — Story Builder Section Dividers & Automatic ID3 Cover-Art Optimization**:
+  - **Story / Section Dividers in Story Builder**: Added **Add Section...** in the Story Builder toolbar (and **Insert Story / Section Divider...** in the script right-click menu) to place bold heading dividers that group clips into stories. Section dividers automatically carry forward into **REAPER Regions**, **MP3 Chapters**, and **Standard View Stories** on flatten or REAPER return, and are preserved across `Alt+Shift+B` clip-edit pulls.
+  - **Automatic ID3 Cover-Art Optimization**: Oversized PNG/JPEG cover images are now automatically scaled (up to `1400×1400`) and compressed to podcast-friendly JPEG exclusively inside embedded MP3 ID3 tags, keeping MP3 file sizes lean while leaving your full-resolution original image untouched for WordPress featured images.
+
 ## v3.13.28-beta
 - **Improved — Seamless REAPER Round-Trip Automation & Alignment Safeguards**:
   - **Auto-Refresh Bundled REAPER Scripts**: On startup, RTVS automatically refreshes already-installed REAPER Lua companion scripts whenever a new app version updates them, without touching your custom REAPER keyboard shortcuts.

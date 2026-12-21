@@ -29,7 +29,8 @@ VALID_TRACK_ROLES = (TRACK_ROLE_NARRATION, TRACK_ROLE_INTERVIEW, TRACK_ROLE_NAT_
 CLIP_TYPE_AUDIO = "audio"
 CLIP_TYPE_NARRATION = "narration"
 CLIP_TYPE_SILENCE = "silence"
-VALID_CLIP_TYPES = (CLIP_TYPE_AUDIO, CLIP_TYPE_NARRATION, CLIP_TYPE_SILENCE)
+CLIP_TYPE_SECTION = "section"
+VALID_CLIP_TYPES = (CLIP_TYPE_AUDIO, CLIP_TYPE_NARRATION, CLIP_TYPE_SILENCE, CLIP_TYPE_SECTION)
 
 DEFAULT_NARRATION_WPM = 150.0
 DEFAULT_CROSSFADE_MS = 15
@@ -221,6 +222,23 @@ class AssemblyClip:
             self.id = _new_clip_id()
         ctype = str(self.clip_type or CLIP_TYPE_AUDIO).strip().lower()
         self.clip_type = ctype if ctype in VALID_CLIP_TYPES else CLIP_TYPE_AUDIO
+        if self.clip_type == CLIP_TYPE_SECTION:
+            self.start = 0.0
+            self.end = 0.0
+            self.estimated_duration = 0.0
+            self.pad_in = 0.0
+            self.pad_out = 0.0
+            self.fade_in = 0.0
+            self.fade_out = 0.0
+            self.source_audio = ""
+            self.source_audio_abs = ""
+            self.source_project = ""
+            self.source_project_abs = ""
+            self.speaker = "Section"
+            self.text = str(self.text or "").strip() or "Untitled Section"
+            self.words = []
+            self.notes = str(self.notes or "")
+            return
         if self.clip_type == CLIP_TYPE_SILENCE:
             default_role = TRACK_ROLE_NAT_SOUND
         elif self.clip_type == CLIP_TYPE_NARRATION:
@@ -234,6 +252,23 @@ class AssemblyClip:
         fc = str(self.fade_curve or "linear").strip().lower()
         self.fade_curve = fc if fc in ("linear", "exponential", "logarithmic", "s_curve") else "linear"
         self.end = max(self.start, float(self.end or 0.0))
+        if self.clip_type == CLIP_TYPE_SECTION:
+            self.start = 0.0
+            self.end = 0.0
+            self.estimated_duration = 0.0
+            self.pad_in = 0.0
+            self.pad_out = 0.0
+            self.fade_in = 0.0
+            self.fade_out = 0.0
+            self.source_audio = ""
+            self.source_audio_abs = ""
+            self.source_project = ""
+            self.source_project_abs = ""
+            self.speaker = "Section"
+            self.text = str(self.text or "").strip() or "Untitled Section"
+            self.words = []
+            self.notes = str(self.notes or "")
+            return
         if self.clip_type == CLIP_TYPE_SILENCE:
             raw_dur = self.end - self.start
             if raw_dur <= 0.0 and self.estimated_duration is not None:
@@ -297,6 +332,26 @@ class AssemblyClip:
             estimated_duration=dur,
         )
 
+    @classmethod
+    def make_section(
+        cls,
+        title: str = "New Section",
+        *,
+        clip_id: Optional[str] = None,
+    ) -> "AssemblyClip":
+        """Create a zero-duration Story / Section Divider heading for grouping clips."""
+        clean_title = str(title or "").strip() or "New Section"
+        return cls(
+            id=clip_id or _new_clip_id(),
+            clip_type=CLIP_TYPE_SECTION,
+            start=0.0,
+            end=0.0,
+            speaker="Section",
+            text=clean_title,
+            track_role=TRACK_ROLE_NARRATION,
+            estimated_duration=0.0,
+        )
+
     @property
     def is_audio(self) -> bool:
         """True when this clip references playable source audio."""
@@ -308,9 +363,14 @@ class AssemblyClip:
         return self.clip_type == CLIP_TYPE_SILENCE
 
     @property
+    def is_section_divider(self) -> bool:
+        """True when this clip is a zero-duration Story / Section Divider heading."""
+        return self.clip_type == CLIP_TYPE_SECTION
+
+    @property
     def is_narration_placeholder(self) -> bool:
         """True when this item is an unrecorded Narration / Script text card."""
-        return not self.is_audio and not self.is_silence
+        return not self.is_audio and not self.is_silence and not self.is_section_divider
 
     @property
     def effective_start(self) -> float:
@@ -326,7 +386,7 @@ class AssemblyClip:
 
     def duration(self, narration_wpm: float = DEFAULT_NARRATION_WPM) -> float:
         """Return this clip's broadcast duration in seconds."""
-        if self.is_soft_cut:
+        if self.is_soft_cut or self.is_section_divider:
             return 0.0
         if self.is_silence:
             return round(max(MIN_SILENCE_DURATION, self.end - self.start), 3)
@@ -750,3 +810,54 @@ def validate_assembly_payload(payload: Any) -> List[str]:
         errors.append("Assembly sources data must be a list.")
 
     return errors
+
+
+def extract_section_spans(
+    project: Any,
+    *,
+    base_dir: Optional[Path] = None,
+    include_narration_silence: bool = True,
+) -> List[Dict[str, Any]]:
+    """Convert Story / Section Divider headings in `project.clips` into timeline spans.
+
+    Each section divider starts a span at the current timeline cursor and ends where
+    the next section divider begins (or at the end of the timeline). Empty spans
+    (zero duration) are omitted.
+    """
+    _ = base_dir
+    clips = list(getattr(project, "clips", None) or [])
+    if not clips:
+        return []
+    narration_wpm = float(getattr(project, "narration_wpm", DEFAULT_NARRATION_WPM) or DEFAULT_NARRATION_WPM)
+    spans: List[Dict[str, Any]] = []
+    active: Optional[Dict[str, Any]] = None
+    cursor = 0.0
+
+    for clip in clips:
+        if getattr(clip, "is_soft_cut", False):
+            continue
+        if getattr(clip, "is_section_divider", False):
+            if active is not None:
+                active["end"] = round(cursor, 3)
+                if active["end"] > active["start"] + 0.01:
+                    spans.append(active)
+            sec_title = str(getattr(clip, "text", "") or "").strip() or f"Story {len(spans) + 1}"
+            active = {
+                "title": sec_title,
+                "start": round(cursor, 3),
+                "end": round(cursor, 3),
+                "clip_id": str(getattr(clip, "id", "") or ""),
+            }
+            continue
+        if getattr(clip, "is_narration_placeholder", False) and not include_narration_silence:
+            continue
+        dur_fn = getattr(clip, "duration", None)
+        dur = float(dur_fn(narration_wpm=narration_wpm) if callable(dur_fn) else 0.0)
+        if dur > 0.0:
+            cursor += dur
+
+    if active is not None:
+        active["end"] = round(cursor, 3)
+        if active["end"] > active["start"] + 0.01:
+            spans.append(active)
+    return spans

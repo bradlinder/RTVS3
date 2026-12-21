@@ -16,9 +16,26 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from .exporter import export_assembly_rough_cut_audio
-from .model import AssemblyClip, AssemblyProject
+from .model import AssemblyClip, AssemblyProject, extract_section_spans
 from .preview_renderer import resolve_playable_preview_segments
 from .trim_engine import ensure_clip_words
+
+
+def _section_stories_from_assembly(
+    project: AssemblyProject,
+    *,
+    base_dir: Optional[Path] = None,
+    include_narration_silence: bool = True,
+) -> List[Dict[str, Any]]:
+    """Extract non-empty section divider spans from Story Builder for Standard View stories."""
+    try:
+        return extract_section_spans(
+            project,
+            base_dir=base_dir,
+            include_narration_silence=include_narration_silence,
+        )
+    except Exception:
+        return []
 
 
 def _apply_formatting_spans_to_words(
@@ -236,7 +253,17 @@ def build_standard_project_from_assembly(
         "segment_speaker_overrides": {},
         "translations": {},
         "translation_display_mode": "en",
-        "stories": [],
+        "stories": [
+            {
+                "start": round(float(sp["start"]), 3),
+                "end": round(float(sp["end"]), 3),
+                "title": str(sp["title"]),
+                "metadata": {},
+            }
+            for sp in _section_stories_from_assembly(
+                project, base_dir=base_dir, include_narration_silence=include_narration_silence
+            )
+        ],
         "project_metadata": {
             "title": str(getattr(project, "title", "") or proj_p.stem),
             "flattened_from_story_builder": True,
@@ -245,7 +272,11 @@ def build_standard_project_from_assembly(
         "processing_status": {
             "transcription": bool(std_segments),
             "diarization": bool(custom_speakers),
-            "story_detection": False,
+            "story_detection": bool(
+                _section_stories_from_assembly(
+                    project, base_dir=base_dir, include_narration_silence=include_narration_silence
+                )
+            ),
         },
         "session": {
             "position": 0.0,
@@ -590,6 +621,22 @@ def build_standard_project_from_reaper_render(
         reaper_regions=reaper_regions,
         reaper_markers=reaper_markers,
     )
+    if not payload.get("stories"):
+        sec_stories = _section_stories_from_assembly(
+            project, base_dir=base_dir, include_narration_silence=include_narration_silence
+        )
+        if sec_stories:
+            payload["stories"] = [
+                {
+                    "start": round(float(sp["start"]), 3),
+                    "end": round(float(sp["end"]), 3),
+                    "title": str(sp["title"]),
+                    "metadata": {},
+                }
+                for sp in sec_stories
+            ]
+            payload["processing_status"]["story_detection"] = True
+            stats["sections_imported"] = len(sec_stories)
     return payload, stats
 
 
