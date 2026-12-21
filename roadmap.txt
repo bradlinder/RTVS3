@@ -60,7 +60,11 @@ TABLE OF CONTENTS & STATUS OVERVIEW
    [x] 4.1 Central Runtime Dialog Auto-Fit Safeguard (`ui_window_helpers.py`, `core_utils.py`, `RadioTVSegmenter.py`): Upgraded `make_dialog_maximizable()` and added an application-wide `QDialog` first-show auto-fit safeguard (Completed in v3.13.5-beta).
    [x] 4.2 Hardened Multi-Dialog Layout Audit & Existing Overflow Sweep (`scripts/layout_audit.py`, `scripts/layout_audit_dialogs.py`): Ran live 40-dialog matrix across EN/ES × 100%/150% DPI under real Windows `Segoe UI` metrics and resolved every flagged overflow/clipping dialog (Completed in v3.13.12-beta).
 
-5. Planned Performance & Async Milestone: Multi-Hour Audio RAM & Streaming Optimization (`background_workers.py`, `audio_normalization.py`, `batch_dialog.py`) [-] [IN-PROGRESS]
+5. Planned Project Storage & Post-Publish Cleanup Milestone: REAPER Sidecar Pruning & Episode Archive Mode (`wav_space_reclaimer.py`, `wav_space_reclaimer_dialog.py`, `ui_menus.py`, `ui_i18n.py`) [PLANNED] [NOT STARTED]
+   [ ] 5.1 Expand `Reclaim Project WAV Space...` for REAPER Sidecars & Superseded Renders: Add opt-in previewed checkboxes to prune regenerable REAPER `.reapeaks` files, stale `.rpp-bak` / `.rpp-undo` backups, and superseded `_reaper_processed.wav` files when a newer `_reaper_processed.flac` is already linked to the active `.rtvs` project.
+   [ ] 5.2 One-Click "Archive Finished Episode" Cleanup Mode: Add a post-publish folder maintenance workflow that converts any remaining raw `.wav` masters to lossless stereo `.flac` (safely rewriting `.rtvs` and `.rpp` references), removes `.reapeaks`, `.rpp-bak`, and unreferenced intermediate renders, and preserves only the `.rtvs`, `.rpp`, lossless `.flac`, and final `.mp3`.
+
+6. Planned Performance & Async Milestone: Multi-Hour Audio RAM & Streaming Optimization (`background_workers.py`, `audio_normalization.py`, `batch_dialog.py`) [-] [IN-PROGRESS]
    - *(Earlier completed WordPress Async UI/Upload Refactor and `WaveformWorker` / Parakeet mmap / AHC pre-clustering deliverables are archived in `docs/ROADMAP_ARCHIVE.md`.)*
    [-] 5.1 Multi-Hour Audio RAM & Streaming Optimization — Remaining Optional Tail:
      * [ ] Remaining optional (Recommended for Antigravity): move `audio_normalization.py` load-time probe and `batch_dialog.py` folder `rglob` off the GUI thread, and stream `StoryAutoDetectWorker` WAV reads (best verified live with real `QMediaPlayer` source-swapping, `QThread` teardown, and `silero_vad`/FFmpeg accuracy checks on long recordings).
@@ -128,7 +132,12 @@ DETAILED MILESTONE SPECIFICATIONS
   * **Verify & fix live in Antigravity**: Run `python scripts/layout_audit.py --matrix` across all 40 dialogs and every tab/page in EN and ES at 100% and 150% DPI, update any hardcoded undersized `resize(w, h)` defaults, wrap any tall multi-section dialog pages in `QScrollArea`, and visually verify every fixed dialog.
 - Technical References: `ui_window_helpers.py`, `core_utils.py`, `scripts/layout_audit.py`, `scripts/layout_audit_dialogs.py`, `preferences_dialog.py`, `export/dialog.py`, and all `*_dialog.py` / `*_dialogs.py` modules.
 
-5. PLANNED PERFORMANCE & ASYNC MILESTONE (MULTI-HOUR AUDIO STREAMING - REMAINING OPTIONAL TAIL):
+5. PLANNED PROJECT STORAGE & POST-PUBLISH CLEANUP MILESTONE (REAPER SIDECARS & EPISODE ARCHIVE MODE):
+- Purpose: Keep multi-round RTVS ↔ REAPER project folders lean and tidy without sacrificing stereo fidelity or breaking saved `.rtvs` / `.rpp` links.
+- Target Release: Planned (safe to build headless logic & tests in AI Studio; live UI & REAPER reopen verification in Antigravity)
+- Technical References: `wav_space_reclaimer.py`, `wav_space_reclaimer_dialog.py`, `ui_menus.py`, `ui_i18n.py`.
+
+6. PLANNED PERFORMANCE & ASYNC MILESTONE (MULTI-HOUR AUDIO STREAMING - REMAINING OPTIONAL TAIL):
 - Purpose: Eliminate remaining GUI-thread I/O stalls and bound RAM usage on 3–5+ hour broadcast recordings.
 - Target Release: Dedicated future milestone (one PR per subsystem with targeted latency/RSS benchmarks).
 - Environment Recommendation: Complete the remaining optional 5.1 items in Antigravity so async `QMediaPlayer` loudness sidecar swapping, `batch_dialog.py` `QThread` cancellation, and chunked `StoryAutoDetectWorker` (`silero_vad` / FFmpeg) boundary accuracy can be verified live on real long-form media.
