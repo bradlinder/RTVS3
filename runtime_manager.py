@@ -98,17 +98,28 @@ def _robust_urlretrieve(url: str, destination: Path, timeout: float = 45.0) -> N
 
     req = urllib.request.Request(url, headers={"User-Agent": "Radio-TV-Story-Segmenter-RuntimeManager"})
     try:
+        expected_len = 0
+        downloaded = 0
         with urllib.request.urlopen(req, timeout=timeout, context=ssl_ctx) as resp, temp.open("wb") as out:
+            try:
+                expected_len = int(resp.headers.get("Content-Length", 0) or 0)
+            except (TypeError, ValueError):
+                expected_len = 0
             while True:
                 chunk = resp.read(256 * 1024)
                 if not chunk:
                     break
                 out.write(chunk)
+                downloaded += len(chunk)
             out.flush()
             try: os.fsync(out.fileno())
             except OSError: pass
         if not temp.exists() or temp.stat().st_size == 0:
             raise RuntimeError(f"Downloaded file '{destination.name}' is empty.")
+        if expected_len > 0 and downloaded < expected_len:
+            raise RuntimeError(
+                f"Downloaded file '{destination.name}' is truncated ({downloaded}/{expected_len} bytes)."
+            )
         from core_utils import safe_replace
         safe_replace(temp, destination)
     finally:

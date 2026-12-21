@@ -511,6 +511,8 @@ def export_assembly_reaper_rpp(
                 prefix = f"{clip.speaker}: " if clip.speaker else ""
                 notes_body = f"{prefix}{clip.text}"
 
+            _curve_map = {"linear": 0, "logarithmic": 1, "exponential": 2, "s_curve": 6}
+            _rpp_curve = _curve_map.get(str(getattr(clip, "fade_curve", "linear") or "linear").strip().lower(), 1)
             item_blocks.append(
                 build_rpp_item_lines(
                     position=float(entry["timeline_start"]),
@@ -521,8 +523,8 @@ def export_assembly_reaper_rpp(
                     source_type=_reaper_source_type(src_path),
                     fade_in=max(0.015, float(getattr(clip, "fade_in", 0.0) or 0.0)),
                     fade_out=max(0.015, float(getattr(clip, "fade_out", 0.0) or 0.0)),
-                    fade_in_curve=1,
-                    fade_out_curve=1,
+                    fade_in_curve=_rpp_curve,
+                    fade_out_curve=_rpp_curve,
                     is_muted=bool(getattr(clip, "is_muted", False)),
                     color_val=spk_color_val,
                     take_markers=take_markers,

@@ -106,7 +106,7 @@ class ReclaimWavSpaceDialog(QDialog):
         scroll_layout.setSpacing(10)
 
         # 1. Unreferenced & Superseded WAVs
-        unref_box = QGroupBox("Unreferenced & Superseded WAVs (Safe to Delete)", scroll_content)
+        unref_box = QGroupBox("Unreferenced && Superseded WAVs (Safe to Delete)", scroll_content)
         unref_layout = QVBoxLayout(unref_box)
         self.unref_list = QListWidget(unref_box)
         self.unref_list.setMinimumHeight(96)
@@ -121,7 +121,7 @@ class ReclaimWavSpaceDialog(QDialog):
         scroll_layout.addWidget(unref_box, 1)
 
         # 2. REAPER Sidecars & Backups (.reapeaks, .rpp-bak, .rpp-undo)
-        sidecar_box = QGroupBox("REAPER Sidecars & Backups (.reapeaks, .rpp-bak, .rpp-undo)", scroll_content)
+        sidecar_box = QGroupBox("REAPER Sidecars && Backups (.reapeaks, .rpp-bak, .rpp-undo)", scroll_content)
         sidecar_layout = QVBoxLayout(sidecar_box)
         self.sidecar_list = QListWidget(sidecar_box)
         self.sidecar_list.setMinimumHeight(88)
@@ -139,14 +139,14 @@ class ReclaimWavSpaceDialog(QDialog):
         scroll_layout.addWidget(sidecar_box, 1)
 
         # 3. Referenced Master WAVs -> Lossless FLAC
-        ref_box = QGroupBox("Referenced Master WAVs (Convert to Lossless FLAC & Relink)", scroll_content)
+        ref_box = QGroupBox("Referenced Master WAVs (Convert to Lossless FLAC && Relink)", scroll_content)
         ref_layout = QVBoxLayout(ref_box)
         self.ref_list = QListWidget(ref_box)
         self.ref_list.setMinimumHeight(96)
         ref_layout.addWidget(self.ref_list, 1)
         ref_btn_row = QHBoxLayout()
         self.ref_summary_label = QLabel("", ref_box)
-        self.convert_flac_btn = QPushButton("Convert Selected to FLAC & Relink", ref_box)
+        self.convert_flac_btn = QPushButton("Convert Selected to FLAC && Relink", ref_box)
         self.convert_flac_btn.clicked.connect(lambda _checked=False: self._on_convert_to_flac())
         ref_btn_row.addWidget(self.ref_summary_label, 1)
         ref_btn_row.addWidget(self.convert_flac_btn)

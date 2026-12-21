@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 14:27:03",
+  "generated_at": "2026-12-21 14:30:57",
   "total_files": 269,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 870,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.23-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.24-beta",
       "exports": null,
       "classes": [
         {
@@ -2186,7 +2186,7 @@
     },
     "assembly/exporter.py": {
       "path": "assembly/exporter.py",
-      "lines": 893,
+      "lines": 895,
       "summary": "assembly/exporter.py \u2014 Headless Story Builder Multi-Track DAW, Rough-Cut Audio & Script Exporter.",
       "exports": null,
       "classes": [],
@@ -2251,42 +2251,42 @@
           "name": "export_assembly_reaper_rpp",
           "sig": "export_assembly_reaper_rpp(project, output_path, *, base_dir, embed_clip_ids, include_notes, color_items, include_markers, marker_style, track_layout, story_project_path)",
           "start_line": 337,
-          "end_line": 538,
+          "end_line": 540,
           "doc": "Export a non-destructive REAPER `.rpp` using the shared `export.rpp_writer` emitter."
         },
         {
           "name": "export_assembly_edl",
           "sig": "export_assembly_edl(project, output_path, *, base_dir)",
-          "start_line": 544,
-          "end_line": 585,
+          "start_line": 546,
+          "end_line": 587,
           "doc": "Export a CMX 3600 `.edl` referencing full original source media."
         },
         {
           "name": "export_assembly_fcpxml",
           "sig": "export_assembly_fcpxml(project, output_path, *, base_dir)",
-          "start_line": 591,
-          "end_line": 668,
+          "start_line": 593,
+          "end_line": 670,
           "doc": "Export a non-destructive multi-track FCPXML 1.9 timeline grouped by Track Role."
         },
         {
           "name": "format_broadcast_script_lines",
           "sig": "format_broadcast_script_lines(project, base_dir)",
-          "start_line": 674,
-          "end_line": 697,
+          "start_line": 676,
+          "end_line": 699,
           "doc": "Build clean broadcast script lines for printable DOCX/PDF/TXT export."
         },
         {
           "name": "export_assembly_script_docx",
           "sig": "export_assembly_script_docx(project, output_path, *, base_dir)",
-          "start_line": 700,
-          "end_line": 819,
+          "start_line": 702,
+          "end_line": 821,
           "doc": "Export a formatted printable broadcast script `.docx` with emphasis formatting and native Word comments."
         },
         {
           "name": "export_assembly_script_pdf",
           "sig": "export_assembly_script_pdf(project, output_path, *, base_dir)",
-          "start_line": 822,
-          "end_line": 893,
+          "start_line": 824,
+          "end_line": 895,
           "doc": "Export a formatted printable broadcast script `.pdf` preserving emphasis formatting and producer notes."
         }
       ]
@@ -3064,7 +3064,7 @@
     },
     "assembly/script_editor.py": {
       "path": "assembly/script_editor.py",
-      "lines": 3225,
+      "lines": 3227,
       "summary": "assembly/script_editor.py \u2014 Descript-Style Single-Document Word-Processor Editor.",
       "exports": null,
       "classes": [
@@ -3092,7 +3092,7 @@
             "QTextEdit"
           ],
           "start_line": 330,
-          "end_line": 3225,
+          "end_line": 3227,
           "doc": "Single-document Word-processor editor with inline painted [timestamp] Speaker headers.",
           "methods": [
             {
@@ -3421,280 +3421,280 @@
               "name": "_register_clip_meta",
               "sig": "_register_clip_meta(self, clip, words)",
               "start_line": 1679,
-              "end_line": 1702,
+              "end_line": 1704,
               "doc": ""
             },
             {
               "name": "_insert_clips_into_cursor",
               "sig": "_insert_clips_into_cursor(self, cursor, clips)",
-              "start_line": 1704,
-              "end_line": 1928,
+              "start_line": 1706,
+              "end_line": 1930,
               "doc": ""
             },
             {
               "name": "load_clips",
               "sig": "load_clips(self, clips, *, preserve_cursor_scroll, target_pos)",
-              "start_line": 1930,
-              "end_line": 1992,
+              "start_line": 1932,
+              "end_line": 1994,
               "doc": ""
             },
             {
               "name": "insert_clips_at_cursor",
               "sig": "insert_clips_at_cursor(self, clips, cursor)",
-              "start_line": 1994,
-              "end_line": 2005,
+              "start_line": 1996,
+              "end_line": 2007,
               "doc": ""
             },
             {
               "name": "replace_clips_undoable",
               "sig": "replace_clips_undoable(self, clips)",
-              "start_line": 2007,
-              "end_line": 2026,
+              "start_line": 2009,
+              "end_line": 2028,
               "doc": "Replace the document contents in a single undoable edit block (for waveform cuts)."
             },
             {
               "name": "extract_runs_from_range",
               "sig": "extract_runs_from_range(self, start_pos, end_pos)",
-              "start_line": 2031,
-              "end_line": 2104,
+              "start_line": 2033,
+              "end_line": 2106,
               "doc": ""
             },
             {
               "name": "reconcile_to_clips",
               "sig": "reconcile_to_clips(self)",
-              "start_line": 2106,
-              "end_line": 2115,
+              "start_line": 2108,
+              "end_line": 2117,
               "doc": ""
             },
             {
               "name": "_on_contents_changed",
               "sig": "_on_contents_changed(self)",
-              "start_line": 2117,
-              "end_line": 2123,
+              "start_line": 2119,
+              "end_line": 2125,
               "doc": ""
             },
             {
               "name": "_char_format_at",
               "sig": "_char_format_at(self, pos)",
-              "start_line": 2128,
-              "end_line": 2138,
+              "start_line": 2130,
+              "end_line": 2140,
               "doc": ""
             },
             {
               "name": "_is_cursor_inside_audio",
               "sig": "_is_cursor_inside_audio(self, cur)",
-              "start_line": 2140,
-              "end_line": 2160,
+              "start_line": 2142,
+              "end_line": 2162,
               "doc": ""
             },
             {
               "name": "insert_manual_paragraph_break_at_cursor",
               "sig": "insert_manual_paragraph_break_at_cursor(self)",
-              "start_line": 2162,
-              "end_line": 2224,
+              "start_line": 2164,
+              "end_line": 2226,
               "doc": "Insert a visual manual paragraph break at the cursor without splitting the audio clip."
             },
             {
               "name": "correct_selected_words",
               "sig": "correct_selected_words(self, replacement_text)",
-              "start_line": 2226,
-              "end_line": 2292,
+              "start_line": 2228,
+              "end_line": 2294,
               "doc": "Correct misspelled words or punctuation in-place without disturbing audio timing."
             },
             {
               "name": "split_audio_at_cursor",
               "sig": "split_audio_at_cursor(self)",
-              "start_line": 2294,
-              "end_line": 2307,
+              "start_line": 2296,
+              "end_line": 2309,
               "doc": ""
             },
             {
               "name": "undo",
               "sig": "undo(self)",
-              "start_line": 2309,
-              "end_line": 2313,
+              "start_line": 2311,
+              "end_line": 2315,
               "doc": ""
             },
             {
               "name": "redo",
               "sig": "redo(self)",
-              "start_line": 2315,
-              "end_line": 2319,
+              "start_line": 2317,
+              "end_line": 2321,
               "doc": ""
             },
             {
               "name": "selected_audio_duration",
               "sig": "selected_audio_duration(self)",
-              "start_line": 2321,
-              "end_line": 2334,
+              "start_line": 2323,
+              "end_line": 2336,
               "doc": "Compute the exact audio duration (in seconds) of the currently selected words."
             },
             {
               "name": "insert_silence_at_cursor",
               "sig": "insert_silence_at_cursor(self, duration_sec)",
-              "start_line": 2336,
-              "end_line": 2376,
+              "start_line": 2338,
+              "end_line": 2378,
               "doc": "Insert a silence block of `duration_sec` at the current script cursor position."
             },
             {
               "name": "delete_selection_replace_with_silence",
               "sig": "delete_selection_replace_with_silence(self)",
-              "start_line": 2378,
-              "end_line": 2386,
+              "start_line": 2380,
+              "end_line": 2388,
               "doc": "Delete the selected words/phrases and replace them with exact-duration silence."
             },
             {
               "name": "delete_selection_as_soft_cut",
               "sig": "delete_selection_as_soft_cut(self, desc)",
-              "start_line": 2388,
-              "end_line": 2431,
+              "start_line": 2390,
+              "end_line": 2433,
               "doc": "Convert selected active audio words into non-destructive soft-cuts (`is_soft_cut=True`)."
             },
             {
               "name": "_merge_selection_emphasis",
               "sig": "_merge_selection_emphasis(self, fmt, desc)",
-              "start_line": 2436,
-              "end_line": 2449,
+              "start_line": 2438,
+              "end_line": 2451,
               "doc": ""
             },
             {
               "name": "toggle_selection_bold",
               "sig": "toggle_selection_bold(self)",
-              "start_line": 2451,
-              "end_line": 2457,
+              "start_line": 2453,
+              "end_line": 2459,
               "doc": ""
             },
             {
               "name": "toggle_selection_italic",
               "sig": "toggle_selection_italic(self)",
-              "start_line": 2459,
-              "end_line": 2464,
+              "start_line": 2461,
+              "end_line": 2466,
               "doc": ""
             },
             {
               "name": "toggle_selection_underline",
               "sig": "toggle_selection_underline(self)",
-              "start_line": 2466,
-              "end_line": 2471,
+              "start_line": 2468,
+              "end_line": 2473,
               "doc": ""
             },
             {
               "name": "apply_selection_highlight",
               "sig": "apply_selection_highlight(self, color_name)",
-              "start_line": 2473,
-              "end_line": 2486,
+              "start_line": 2475,
+              "end_line": 2488,
               "doc": ""
             },
             {
               "name": "clear_selection_formatting",
               "sig": "clear_selection_formatting(self)",
-              "start_line": 2488,
-              "end_line": 2496,
+              "start_line": 2490,
+              "end_line": 2498,
               "doc": "Clear bold, italic, underline, and highlight formatting on the active selection."
             },
             {
               "name": "get_selection_comment_anchor",
               "sig": "get_selection_comment_anchor(self)",
-              "start_line": 2498,
-              "end_line": 2532,
+              "start_line": 2500,
+              "end_line": 2534,
               "doc": "Return `{clip_id, selected_text, start_char, end_char}` for the active selection or cursor block."
             },
             {
               "name": "scroll_to_clip_id",
               "sig": "scroll_to_clip_id(self, clip_id)",
-              "start_line": 2534,
-              "end_line": 2552,
+              "start_line": 2536,
+              "end_line": 2554,
               "doc": "Move the cursor and scroll smoothly to the first fragment belonging to `clip_id`."
             },
             {
               "name": "_prompt_custom_silence_and_insert",
               "sig": "_prompt_custom_silence_and_insert(self)",
-              "start_line": 2554,
-              "end_line": 2565,
+              "start_line": 2556,
+              "end_line": 2567,
               "doc": ""
             },
             {
               "name": "keyPressEvent",
               "sig": "keyPressEvent(self, event)",
-              "start_line": 2567,
-              "end_line": 2658,
+              "start_line": 2569,
+              "end_line": 2660,
               "doc": ""
             },
             {
               "name": "build_mime_data_for_clips",
               "sig": "build_mime_data_for_clips(self, clips, *, fallback_plain, force_clip_mime)",
-              "start_line": 2663,
-              "end_line": 2710,
+              "start_line": 2665,
+              "end_line": 2712,
               "doc": "Build dual-format clipboard payload (`text/plain`, light-mode `text/html`, and RTVS clip JSON)."
             },
             {
               "name": "createMimeDataFromSelection",
               "sig": "createMimeDataFromSelection(self)",
-              "start_line": 2712,
-              "end_line": 2720,
+              "start_line": 2714,
+              "end_line": 2722,
               "doc": ""
             },
             {
               "name": "cut_selection_to_clipboard",
               "sig": "cut_selection_to_clipboard(self)",
-              "start_line": 2722,
-              "end_line": 2745,
+              "start_line": 2724,
+              "end_line": 2747,
               "doc": "Copy dual-format clip payload (plain + HTML + RTVS audio clip JSON) and cleanly remove/soft-cut selection."
             },
             {
               "name": "cut",
               "sig": "cut(self)",
-              "start_line": 2747,
-              "end_line": 2750,
+              "start_line": 2749,
+              "end_line": 2752,
               "doc": "Override QTextEdit.cut() so both Ctrl+X and context-menu Cut preserve dual-format clip payloads."
             },
             {
               "name": "insertFromMimeData",
               "sig": "insertFromMimeData(self, source)",
-              "start_line": 2752,
-              "end_line": 2773,
+              "start_line": 2754,
+              "end_line": 2775,
               "doc": ""
             },
             {
               "name": "active_audio_info",
               "sig": "active_audio_info(self)",
-              "start_line": 2778,
-              "end_line": 2809,
+              "start_line": 2780,
+              "end_line": 2811,
               "doc": ""
             },
             {
               "name": "_on_cursor_position_changed",
               "sig": "_on_cursor_position_changed(self)",
-              "start_line": 2811,
-              "end_line": 2812,
+              "start_line": 2813,
+              "end_line": 2814,
               "doc": ""
             },
             {
               "name": "update_clip_metadata",
               "sig": "update_clip_metadata(self, clip_id, *, track_role, speaker, pad_in, pad_out)",
-              "start_line": 2814,
-              "end_line": 2836,
+              "start_line": 2816,
+              "end_line": 2838,
               "doc": ""
             },
             {
               "name": "rename_speaker_all",
               "sig": "rename_speaker_all(self, old_speaker, new_speaker)",
-              "start_line": 2838,
-              "end_line": 2852,
+              "start_line": 2840,
+              "end_line": 2854,
               "doc": "Rename all audio clips matching `old_speaker` (or active clip if blank) to `new_speaker`."
             },
             {
               "name": "_prompt_rename_speaker",
               "sig": "_prompt_rename_speaker(self, clip_id, current_speaker)",
-              "start_line": 2854,
-              "end_line": 2865,
+              "start_line": 2856,
+              "end_line": 2867,
               "doc": ""
             },
             {
               "name": "contextMenuEvent",
               "sig": "contextMenuEvent(self, event)",
-              "start_line": 2867,
-              "end_line": 3225,
+              "start_line": 2869,
+              "end_line": 3227,
               "doc": ""
             }
           ]
@@ -5951,23 +5951,23 @@
     },
     "benchmark_models.py": {
       "path": "benchmark_models.py",
-      "lines": 464,
+      "lines": 465,
       "summary": "benchmark_models.py - Benchmark Data Models, Audio Generators & Hardware Profiler.",
       "exports": null,
       "classes": [
         {
           "name": "BenchmarkMetric",
           "bases": [],
-          "start_line": 385,
-          "end_line": 397,
+          "start_line": 386,
+          "end_line": 398,
           "doc": "",
           "methods": []
         },
         {
           "name": "ProcessingEstimates",
           "bases": [],
-          "start_line": 401,
-          "end_line": 419,
+          "start_line": 402,
+          "end_line": 420,
           "doc": "Estimated processing times for a standard 30-minute broadcast file.",
           "methods": []
         }
@@ -6012,49 +6012,49 @@
           "name": "download_sample_audio",
           "sig": "download_sample_audio(progress_callback, cancel_check)",
           "start_line": 135,
-          "end_line": 194,
+          "end_line": 195,
           "doc": "Downloads the benchmark sample audio file with progress notifications."
         },
         {
           "name": "decode_audio_file_pcm",
           "sig": "decode_audio_file_pcm(file_path, max_duration_seconds)",
-          "start_line": 201,
-          "end_line": 255,
+          "start_line": 202,
+          "end_line": 256,
           "doc": "Decodes media file to 16kHz mono 16-bit PCM using FFmpeg."
         },
         {
           "name": "_get_seed_speech_pcm",
           "sig": "_get_seed_speech_pcm(sample_rate)",
-          "start_line": 265,
-          "end_line": 287,
+          "start_line": 266,
+          "end_line": 288,
           "doc": "Generates a 5-second realistic speech-modulated PCM audio seed in memory."
         },
         {
           "name": "generate_benchmark_audio",
           "sig": "generate_benchmark_audio(duration_seconds, sample_rate)",
-          "start_line": 290,
-          "end_line": 309,
+          "start_line": 291,
+          "end_line": 310,
           "doc": "Generates mono 16-bit 16kHz speech-like PCM WAV audio in memory via seed tiling."
         },
         {
           "name": "get_system_hardware_profile",
           "sig": "get_system_hardware_profile()",
-          "start_line": 316,
-          "end_line": 377,
+          "start_line": 317,
+          "end_line": 378,
           "doc": "Inspects CPU, RAM, OS, and GPU environment."
         },
         {
           "name": "is_translation_plugin_installed",
           "sig": "is_translation_plugin_installed()",
-          "start_line": 422,
-          "end_line": 452,
+          "start_line": 423,
+          "end_line": 453,
           "doc": "Checks if the local neural translation plugin/runtime is installed and available."
         },
         {
           "name": "format_duration_estimate",
           "sig": "format_duration_estimate(seconds)",
-          "start_line": 455,
-          "end_line": 464,
+          "start_line": 456,
+          "end_line": 465,
           "doc": "Formats seconds into a clear human-readable duration."
         }
       ]
@@ -10255,7 +10255,7 @@
     },
     "export_story_pipeline.py": {
       "path": "export_story_pipeline.py",
-      "lines": 1051,
+      "lines": 1054,
       "summary": "Radio & TV Story Segmenter \u2014 Story & Full Episode Export Pipeline.",
       "exports": null,
       "classes": [
@@ -10263,7 +10263,7 @@
           "name": "ExportStoryPipelineMixin",
           "bases": [],
           "start_line": 36,
-          "end_line": 1051,
+          "end_line": 1054,
           "doc": "Provides story batch export and full episode export orchestration.",
           "methods": [
             {
@@ -10277,56 +10277,56 @@
               "name": "_do_export_story_files",
               "sig": "_do_export_story_files(self, stories_with_indices, formats, base, options, directory, start_idx, total_batch, is_custom_location, export_daw)",
               "start_line": 74,
-              "end_line": 388,
+              "end_line": 391,
               "doc": ""
             },
             {
               "name": "_export_daw_interchange_files",
               "sig": "_export_daw_interchange_files(self, formats, stories, base, transcripts_out, audio_file, options, default_track, default_scope)",
-              "start_line": 390,
-              "end_line": 453,
+              "start_line": 393,
+              "end_line": 456,
               "doc": ""
             },
             {
               "name": "export_selected_stories",
               "sig": "export_selected_stories(self, custom_formats, custom_base, custom_options, directory, is_custom_location)",
-              "start_line": 455,
-              "end_line": 520,
+              "start_line": 458,
+              "end_line": 523,
               "doc": ""
             },
             {
               "name": "export_all_stories",
               "sig": "export_all_stories(self, custom_formats, custom_base, custom_options, directory, is_custom_location)",
-              "start_line": 522,
-              "end_line": 583,
+              "start_line": 525,
+              "end_line": 586,
               "doc": ""
             },
             {
               "name": "export_full_and_all_stories",
               "sig": "export_full_and_all_stories(self, custom_formats, custom_base, custom_options, directory, is_custom_location, story_indices)",
-              "start_line": 585,
-              "end_line": 683,
+              "start_line": 588,
+              "end_line": 686,
               "doc": ""
             },
             {
               "name": "export_full_episode",
               "sig": "export_full_episode(self, custom_formats, custom_base, custom_options, directory, show_completion, progress_dialog, progress_value, is_custom_location)",
-              "start_line": 685,
-              "end_line": 1016,
+              "start_line": 688,
+              "end_line": 1019,
               "doc": ""
             },
             {
               "name": "perform_stories_export",
               "sig": "perform_stories_export(self, target_stories, custom_formats, custom_base, custom_options, directory, show_completion, is_custom_location)",
-              "start_line": 1018,
-              "end_line": 1045,
+              "start_line": 1021,
+              "end_line": 1048,
               "doc": ""
             },
             {
               "name": "export_youtube_manual_package",
               "sig": "export_youtube_manual_package(self, export_data)",
-              "start_line": 1047,
-              "end_line": 1051,
+              "start_line": 1050,
+              "end_line": 1054,
               "doc": "Render and package zero-auth manual YouTube export (MP4, thumbnail, SRT, metadata .txt)."
             }
           ]
@@ -22097,162 +22097,162 @@
     },
     "runtime_manager.py": {
       "path": "runtime_manager.py",
-      "lines": 998,
+      "lines": 1009,
       "summary": "",
       "exports": null,
       "classes": [
         {
           "name": "RuntimeManager",
           "bases": [],
-          "start_line": 356,
-          "end_line": 998,
+          "start_line": 367,
+          "end_line": 1009,
           "doc": "Manages isolated Python virtual environments for ML features with auto-upgrade support.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, base_dir)",
-              "start_line": 359,
-              "end_line": 370,
+              "start_line": 370,
+              "end_line": 381,
               "doc": ""
             },
             {
               "name": "get_last_error",
               "sig": "get_last_error(self)",
-              "start_line": 372,
-              "end_line": 374,
+              "start_line": 383,
+              "end_line": 385,
               "doc": "Returns the most recent detailed error message from environment setup or execution."
             },
             {
               "name": "get_env_dir",
               "sig": "get_env_dir(self, feature_name)",
-              "start_line": 376,
-              "end_line": 377,
+              "start_line": 387,
+              "end_line": 388,
               "doc": ""
             },
             {
               "name": "get_manifest_path",
               "sig": "get_manifest_path(self, feature_name)",
-              "start_line": 379,
-              "end_line": 380,
+              "start_line": 390,
+              "end_line": 391,
               "doc": ""
             },
             {
               "name": "_get_raw_executable",
               "sig": "_get_raw_executable(self, feature_name)",
-              "start_line": 382,
-              "end_line": 386,
+              "start_line": 393,
+              "end_line": 397,
               "doc": ""
             },
             {
               "name": "get_executable",
               "sig": "get_executable(self, feature_name)",
-              "start_line": 388,
-              "end_line": 394,
+              "start_line": 399,
+              "end_line": 405,
               "doc": "Returns the path to the python executable inside the target feature environment if valid."
             },
             {
               "name": "resolve_target_python",
               "sig": "resolve_target_python(self, target_version)",
-              "start_line": 396,
-              "end_line": 428,
+              "start_line": 407,
+              "end_line": 439,
               "doc": "Finds a matching Python binary on the host system for building the environment."
             },
             {
               "name": "bundled_uv_path",
               "sig": "bundled_uv_path(self)",
-              "start_line": 431,
-              "end_line": 459,
+              "start_line": 442,
+              "end_line": 470,
               "doc": "Return the uv binary shipped with the application across Windows, macOS, and Linux, or None if unavailable."
             },
             {
               "name": "ensure_uv",
               "sig": "ensure_uv(self, progress_cb)",
-              "start_line": 461,
-              "end_line": 537,
+              "start_line": 472,
+              "end_line": 548,
               "doc": "Locates bundled or system uv, or automatically downloads standalone uv for the active OS/arch."
             },
             {
               "name": "_get_uv_env",
               "sig": "_get_uv_env(self)",
-              "start_line": 539,
-              "end_line": 553,
+              "start_line": 550,
+              "end_line": 564,
               "doc": "Constructs environment dictionary with managed Python directory for uv."
             },
             {
               "name": "_find_extracted_python",
               "sig": "_find_extracted_python(self, target_version)",
-              "start_line": 555,
-              "end_line": 585,
+              "start_line": 566,
+              "end_line": 596,
               "doc": "Scan managed python directory for a working extracted python binary."
             },
             {
               "name": "_download_standalone_python",
               "sig": "_download_standalone_python(self, target_version, progress_cb)",
-              "start_line": 587,
-              "end_line": 624,
+              "start_line": 598,
+              "end_line": 635,
               "doc": "Directly download and extract standalone CPython distribution without symlinks."
             },
             {
               "name": "ensure_managed_python",
               "sig": "ensure_managed_python(self, target_version, progress_cb)",
-              "start_line": 626,
-              "end_line": 682,
+              "start_line": 637,
+              "end_line": 693,
               "doc": "Provision a private Python runtime with uv when the host has no matching Python."
             },
             {
               "name": "kill_all_subprocesses",
               "sig": "kill_all_subprocesses(self)",
-              "start_line": 684,
-              "end_line": 686,
+              "start_line": 695,
+              "end_line": 697,
               "doc": "Force terminate any lingering isolated worker subprocesses."
             },
             {
               "name": "remove_environment",
               "sig": "remove_environment(self, feature_name)",
-              "start_line": 688,
-              "end_line": 728,
+              "start_line": 699,
+              "end_line": 739,
               "doc": "Remove an isolated feature environment without touching its models."
             },
             {
               "name": "prune_cuda_artifacts",
               "sig": "prune_cuda_artifacts(env_dir)",
-              "start_line": 731,
-              "end_line": 739,
+              "start_line": 742,
+              "end_line": 750,
               "doc": "No-op safeguard retained for backward compatibility with callers."
             },
             {
               "name": "get_runtime_executable",
               "sig": "get_runtime_executable(self, feature_name, progress_cb)",
-              "start_line": 741,
-              "end_line": 745,
+              "start_line": 752,
+              "end_line": 756,
               "doc": "Ensure and return the executable for an isolated feature runtime."
             },
             {
               "name": "get_plugin_requirements",
               "sig": "get_plugin_requirements(self, feature_name, plugin_dir)",
-              "start_line": 747,
-              "end_line": 776,
+              "start_line": 758,
+              "end_line": 787,
               "doc": "Read requirements-runtime.txt from plugin directory if available, fallback to ENV_CONFIGS."
             },
             {
               "name": "is_env_up_to_date",
               "sig": "is_env_up_to_date(self, feature_name)",
-              "start_line": 778,
-              "end_line": 801,
+              "start_line": 789,
+              "end_line": 812,
               "doc": "Verifies if environment exists and matches current config version and specs."
             },
             {
               "name": "write_manifest",
               "sig": "write_manifest(self, feature_name, python_used, packages)",
-              "start_line": 803,
-              "end_line": 823,
+              "start_line": 814,
+              "end_line": 834,
               "doc": "Writes configuration metadata upon successful environment creation."
             },
             {
               "name": "ensure_environment",
               "sig": "ensure_environment(self, feature_name, force_rebuild, progress_cb, plugin_dir, cancel_event)",
-              "start_line": 825,
-              "end_line": 998,
+              "start_line": 836,
+              "end_line": 1009,
               "doc": "Creates or upgrades an isolated feature environment."
             }
           ]
@@ -22284,35 +22284,35 @@
           "name": "_robust_urlretrieve",
           "sig": "_robust_urlretrieve(url, destination, timeout)",
           "start_line": 81,
-          "end_line": 116,
+          "end_line": 127,
           "doc": "Download url to destination with explicit timeout, SSL certificate verification, and atomic write."
         },
         {
           "name": "_emit_progress",
           "sig": "_emit_progress(progress_cb, percent, message)",
-          "start_line": 119,
-          "end_line": 132,
+          "start_line": 130,
+          "end_line": 143,
           "doc": "Safely emit progress supporting both 1-argument (message) and 2-argument (percent, message) callbacks."
         },
         {
           "name": "_run_pip_with_progress",
           "sig": "_run_pip_with_progress(cmd, feature_name, packages, progress_cb, env, creationflags, start_pct, end_pct, cancel_event)",
-          "start_line": 135,
-          "end_line": 250,
+          "start_line": 146,
+          "end_line": 261,
           "doc": "Execute pip or uv pip with real-time output monitoring and progress reporting."
         },
         {
           "name": "detect_nvidia_gpu",
           "sig": "detect_nvidia_gpu()",
-          "start_line": 322,
-          "end_line": 336,
+          "start_line": 333,
+          "end_line": 347,
           "doc": "Best-effort check for a usable NVIDIA GPU on this machine, so the"
         },
         {
           "name": "_remove_macos_quarantine",
           "sig": "_remove_macos_quarantine(target_path)",
-          "start_line": 339,
-          "end_line": 353,
+          "start_line": 350,
+          "end_line": 364,
           "doc": "Strip Gatekeeper com.apple.quarantine attribute on macOS for standalone executables."
         }
       ]
@@ -28985,7 +28985,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 990,
-      "summary": "Radio & TV Segmenter v3.13.23-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.24-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -30929,7 +30929,7 @@
     },
     "updater_workers.py": {
       "path": "updater_workers.py",
-      "lines": 194,
+      "lines": 201,
       "summary": "Background QThread workers for GitHub release checking and installer downloads.",
       "exports": [
         "CheckUpdateWorker",
@@ -30967,7 +30967,7 @@
             "QThread"
           ],
           "start_line": 98,
-          "end_line": 188,
+          "end_line": 195,
           "doc": "",
           "methods": [
             {
@@ -30988,7 +30988,7 @@
               "name": "run",
               "sig": "run(self)",
               "start_line": 113,
-              "end_line": 188,
+              "end_line": 195,
               "doc": ""
             }
           ]
@@ -31866,7 +31866,7 @@
     },
     "window_ipc.py": {
       "path": "window_ipc.py",
-      "lines": 401,
+      "lines": 405,
       "summary": "Cross-window graceful Close All Windows IPC using Qt QLocalServer / QLocalSocket.",
       "exports": [
         "WindowCloseListener",
@@ -31885,7 +31885,7 @@
             "QObject"
           ],
           "start_line": 38,
-          "end_line": 169,
+          "end_line": 173,
           "doc": "Per-window QLocalServer listening for graceful cross-window close and raise requests.",
           "methods": [
             {
@@ -31899,42 +31899,42 @@
               "name": "_write_marker",
               "sig": "_write_marker(self)",
               "start_line": 63,
-              "end_line": 75,
+              "end_line": 79,
               "doc": ""
             },
             {
               "name": "update_metadata",
               "sig": "update_metadata(self, *, project_type, project_file)",
-              "start_line": 77,
-              "end_line": 89,
+              "start_line": 81,
+              "end_line": 93,
               "doc": "Update the window's registered workspace mode and open project file path."
             },
             {
               "name": "start",
               "sig": "start(self)",
-              "start_line": 91,
-              "end_line": 107,
+              "start_line": 95,
+              "end_line": 111,
               "doc": "Start listening for peer close/raise commands and write the discovery marker."
             },
             {
               "name": "_invoke_gui_callback",
               "sig": "_invoke_gui_callback(self, callback)",
-              "start_line": 109,
-              "end_line": 121,
+              "start_line": 113,
+              "end_line": 125,
               "doc": ""
             },
             {
               "name": "_handle_connection",
               "sig": "_handle_connection(self)",
-              "start_line": 123,
-              "end_line": 149,
+              "start_line": 127,
+              "end_line": 153,
               "doc": ""
             },
             {
               "name": "cleanup",
               "sig": "cleanup(self)",
-              "start_line": 151,
-              "end_line": 169,
+              "start_line": 155,
+              "end_line": 173,
               "doc": "Stop the local IPC server and remove its discovery marker."
             }
           ]
@@ -31951,50 +31951,50 @@
         {
           "name": "_is_pid_running",
           "sig": "_is_pid_running(pid)",
-          "start_line": 172,
-          "end_line": 205,
+          "start_line": 176,
+          "end_line": 209,
           "doc": "Return True if a process with `pid` is currently alive."
         },
         {
           "name": "list_sibling_rtvs_windows",
           "sig": "list_sibling_rtvs_windows(*, exclude_server_name, registry_dir)",
-          "start_line": 208,
-          "end_line": 253,
+          "start_line": 212,
+          "end_line": 257,
           "doc": "Return live sibling RTVS3 window metadata dicts, pruning stale markers."
         },
         {
           "name": "has_other_open_windows",
           "sig": "has_other_open_windows(*, exclude_server_name, registry_dir)",
-          "start_line": 256,
-          "end_line": 267,
+          "start_line": 260,
+          "end_line": 271,
           "doc": "Return True if at least one other live RTVS3 window is registered."
         },
         {
           "name": "raise_sibling_rtvs_window",
           "sig": "raise_sibling_rtvs_window(server_name, *, timeout_ms)",
-          "start_line": 270,
-          "end_line": 295,
+          "start_line": 274,
+          "end_line": 299,
           "doc": "Send a `RAISE` command to a specific sibling RTVS3 window."
         },
         {
           "name": "bring_window_to_front",
           "sig": "bring_window_to_front(window)",
-          "start_line": 298,
-          "end_line": 311,
+          "start_line": 302,
+          "end_line": 315,
           "doc": "Safely unminimize, raise, and activate an RTVS3 MainWindow."
         },
         {
           "name": "broadcast_graceful_close",
           "sig": "broadcast_graceful_close(*, exclude_server_name, registry_dir, timeout_ms)",
-          "start_line": 314,
-          "end_line": 372,
+          "start_line": 318,
+          "end_line": 376,
           "doc": "Send a graceful `CLOSE` command to every sibling RTVS3 window and prune stale markers."
         },
         {
           "name": "close_all_rtvs_windows",
           "sig": "close_all_rtvs_windows(current_window, *, registry_dir)",
-          "start_line": 375,
-          "end_line": 389,
+          "start_line": 379,
+          "end_line": 393,
           "doc": "Gracefully close all sibling RTVS3 windows (each running its own closeEvent) and `current_window`."
         }
       ]

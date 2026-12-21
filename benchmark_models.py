@@ -177,9 +177,10 @@ def download_sample_audio(
                             progress_callback(pct, f"Downloading sample audio: {mb_cur:.1f}/{mb_tot:.1f} MB ({pct}%)")
 
                 if temp_path.exists() and temp_path.stat().st_size > 10000:
-                    if dest_path.exists():
-                        dest_path.unlink()
-                    temp_path.rename(dest_path)
+                    if total_size > 0 and downloaded < total_size:
+                        raise RuntimeError(f"Sample download truncated ({downloaded}/{total_size} bytes).")
+                    from core_utils import safe_replace
+                    safe_replace(temp_path, dest_path)
                     if progress_callback:
                         progress_callback(100, f"Download complete ({dest_path.stat().st_size / (1024*1024):.1f} MB).")
                     return dest_path

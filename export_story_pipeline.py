@@ -164,7 +164,10 @@ class ExportStoryPipelineMixin:
                         ws = float(w.get("start", seg.get("start", st_lo)) or 0.0)
                         we = float(w.get("end", ws) or ws)
                         if we > st_lo and ws < st_hi:
-                            clipped_words.append(w)
+                            w_copy = dict(w)
+                            w_copy["start"] = max(st_lo, ws)
+                            w_copy["end"] = min(st_hi, max(w_copy["start"], we))
+                            clipped_words.append(w_copy)
                     if not clipped_words:
                         continue
                     seg_copy = dict(seg)
@@ -204,8 +207,8 @@ class ExportStoryPipelineMixin:
                         curr_spk_blocks.append({
                             "speaker": spk,
                             "text": t_seg.get("text", "").strip(),
-                            "start": s_start,
-                            "end": s_end,
+                            "start": max(story.start, s_start),
+                            "end": min(story.end, max(story.start, s_end)),
                             "_source_index": s_idx,
                         })
                     blocks = self.build_story_blocks(curr_spk_blocks) if curr_spk_blocks else []

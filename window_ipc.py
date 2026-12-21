@@ -69,8 +69,12 @@ class WindowCloseListener(QObject):
             "project_file": self._project_file,
         }
         try:
+            from core_utils import safe_replace
+
             self._registry_dir.mkdir(parents=True, exist_ok=True)
-            self._marker_path.write_text(json.dumps(payload), encoding="utf-8")
+            tmp_marker = self._marker_path.with_suffix(".json.tmp")
+            tmp_marker.write_text(json.dumps(payload), encoding="utf-8")
+            safe_replace(tmp_marker, self._marker_path)
         except OSError:
             pass
 

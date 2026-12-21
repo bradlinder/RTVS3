@@ -162,6 +162,12 @@ class DownloadUpdateWorker(QThread):
             if not temp_dest.exists():
                 self.error.emit("Downloaded file could not be finalized.")
                 return
+            if total_bytes > 0 and downloaded < total_bytes:
+                temp_dest.unlink(missing_ok=True)
+                self.error.emit(
+                    f"Download incomplete ({format_byte_size(downloaded)} of {format_byte_size(total_bytes)})."
+                )
+                return
 
             expected_sha256 = _find_release_checksum(self.release_info, self.file_name)
             if expected_sha256:
@@ -174,7 +180,8 @@ class DownloadUpdateWorker(QThread):
             else:
                 self.checksum_verified = False
 
-            shutil.move(str(temp_dest), str(destination))
+            from core_utils import safe_replace
+            safe_replace(temp_dest, destination)
             # Automatically purge older installer packages, retaining recent installers
             cleanup_old_installers(max_to_keep=2)
             self.completed.emit(str(destination))

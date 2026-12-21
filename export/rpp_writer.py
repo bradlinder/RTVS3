@@ -188,7 +188,7 @@ def build_rpp_render_target_lines(
     render_pattern: str,
     render_end_sec: float,
     *,
-    render_format: str = "wav24",
+    render_format: str = "flac",
     sample_rate: int = 44100,
 ) -> List[str]:
     """Build REAPER project-level render settings (`RENDER_FILE`, `RENDER_PATTERN`, bounds & `<RENDER_CFG`)."""
@@ -196,8 +196,8 @@ def build_rpp_render_target_lines(
     clean_pat = sanitize_rpp_token(str(render_pattern or "reaper_processed"))
     end_s = max(0.05, float(render_end_sec or 0.05))
     sr = max(8000, int(sample_rate or 44100))
-    fmt_key = str(render_format or "wav24").strip().lower()
-    cfg_b64 = _REAPER_RENDER_CFG_B64.get(fmt_key, _REAPER_RENDER_CFG_B64["wav24"])
+    fmt_key = str(render_format or "flac").strip().lower()
+    cfg_b64 = _REAPER_RENDER_CFG_B64.get(fmt_key, _REAPER_RENDER_CFG_B64["flac"])
     return [
         f'  RENDER_FILE "{clean_dir}"',
         f'  RENDER_PATTERN "{clean_pat}"',

@@ -495,7 +495,7 @@ class WordPressClient:
                 if not next_url.startswith(("http://", "https://")):
                     next_url = urllib.parse.urljoin(current_url, next_url)
                 if not self._is_safe_redirect(current_url, next_url):
-                    current_auth = None
+                    raise RuntimeError(f"Refusing unsafe WordPress redirect from {current_url} to {next_url}")
                 current_url = next_url
                 continue
             return resp
@@ -523,7 +523,7 @@ class WordPressClient:
                 if not next_url.startswith(("http://", "https://")):
                     next_url = urllib.parse.urljoin(current_url, next_url)
                 if not self._is_safe_redirect(current_url, next_url):
-                    current_auth = None
+                    raise RuntimeError(f"Refusing unsafe WordPress redirect from {current_url} to {next_url}")
                 current_url = next_url
                 continue
             return resp

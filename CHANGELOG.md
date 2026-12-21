@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.13.24-beta
+- **Improved — Download Integrity, Redirect Safety, Story Slice Clamping & UI Polish**:
+  - Added strict download completeness (`Content-Length`) checks and atomic file replacement to app updates, runtime downloads, and benchmark sample downloads so truncated files are rejected cleanly.
+  - Hardened WordPress publishing to refuse unsafe HTTP-downgrade or cross-host redirects on POST and media uploads instead of forwarding content or files.
+  - Clamped per-story word and translated segment timestamps to each story's boundaries so Story 2+ subtitles never overrun exported clip durations.
+  - Preserved Story Builder narration estimated duration, inline continuation, and REAPER fade curves across script round-trips and `.rpp` exports, defaulted the REAPER render target helper to lossless 24-bit FLAC, made cross-window IPC marker writes atomic, and fixed missing ampersands (`&`) in the **Reclaim Project WAV Space** dialog.
+
 ## v3.13.23-beta
 - **Fixed — Timeline Undo, Project Load Sync, Export Cancellation, DAW Path & Memory Stability**:
   - Fixed timeline story-edge dragging so `Ctrl+Z` reverts cleanly to the original pre-drag boundary instead of the first mouse-move position.

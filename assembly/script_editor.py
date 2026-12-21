@@ -1693,6 +1693,8 @@ class StoryScriptDocumentEdit(QTextEdit):
             "fade_out": float(getattr(clip, "fade_out", 0.0) or 0.0),
             "fade_curve": str(getattr(clip, "fade_curve", "linear") or "linear"),
             "is_muted": bool(getattr(clip, "is_muted", False)),
+            "inline_continuation": bool(getattr(clip, "inline_continuation", False)),
+            "estimated_duration": float(getattr(clip, "estimated_duration", 0.0) or 0.0),
             "orig_word_count": len(words),
             "orig_start": clip.start,
             "orig_end": clip.end,
