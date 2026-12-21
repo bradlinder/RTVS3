@@ -591,8 +591,17 @@ class WordPressExportDestination(ExportDestination):
                 try:
                     post_existing_id = post.get("existing_post_id")
                     is_updating_post = bool(post_existing_id and int(post_existing_id) > 0)
-                    post_replace_audio = bool(post.get("replace_existing_audio", False)) if is_updating_post else True
-                    effective_inc_audio = (inc_audio and post_replace_audio) if is_updating_post else inc_audio
+                    post_update_scope = str(post.get("update_scope") or "full").strip().lower() if is_updating_post else "full"
+                    if post_update_scope == "transcript_only":
+                        post_replace_audio = False
+                        effective_inc_audio = False
+                    elif post_update_scope == "audio_only":
+                        post_replace_audio = True
+                        effective_inc_audio = True
+                    else:
+                        post_update_scope = "full"
+                        post_replace_audio = bool(post.get("replace_existing_audio", False)) if is_updating_post else True
+                        effective_inc_audio = (inc_audio and post_replace_audio) if is_updating_post else inc_audio
                     target_status = full_status if is_parent_episode else story_status
                     if is_updating_post and is_parent_episode and not explicit_full_status and post.get("existing_post_status"):
                         target_status = str(post.get("existing_post_status"))
@@ -608,7 +617,7 @@ class WordPressExportDestination(ExportDestination):
                     def _run_post_upload(progress_cb, cancel_chk):
                         if cancel_chk():
                             raise InterruptedError("Export cancelled by user.")
-                        eff_thumb = materialize_post_featured_image(
+                        eff_thumb = "" if post_update_scope in ("transcript_only", "audio_only") else materialize_post_featured_image(
                             post,
                             main_window,
                             post_index=idx,
@@ -682,6 +691,7 @@ class WordPressExportDestination(ExportDestination):
                             youtube_use_story_time=eff_yt_st,
                             existing_post_id=post_existing_id,
                             replace_existing_audio_and_podcast=post_replace_audio,
+                            update_scope=post_update_scope,
                             post_status=target_status,
                             publication_date=pub_date_raw,
                             post_slug=target_slug,
@@ -720,7 +730,7 @@ class WordPressExportDestination(ExportDestination):
                                 "link": post_link,
                             }
                             parent_episode_post_id = post_id
-                            parent_episode_content = post_data.get("_generated_content") or (post_data.get("content", {}).get("raw", "") if isinstance(post_data.get("content"), dict) else "")
+                            parent_episode_content = "" if post_update_scope == "audio_only" else (post_data.get("_generated_content") or (post_data.get("content", {}).get("raw", "") if isinstance(post_data.get("content"), dict) else ""))
                             if hasattr(main_window, "project_metadata") and isinstance(getattr(main_window, "project_metadata", None), dict):
                                 main_window.project_metadata.setdefault("wordpress", {})["parent_episode"] = dict(parent_episode_info)
                                 main_window.project_metadata["wordpress"]["full_episode_link"] = post_link

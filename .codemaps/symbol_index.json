@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 17:50:30",
+  "generated_at": "2026-12-21 18:31:10",
   "total_files": 270,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 871,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.33-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.34-beta",
       "exports": null,
       "classes": [
         {
@@ -8305,7 +8305,7 @@
     },
     "diagnostics/export_wordpress_media.py": {
       "path": "diagnostics/export_wordpress_media.py",
-      "lines": 826,
+      "lines": 887,
       "summary": "WordPress featured image metadata and Castos podcast diagnostic tests.",
       "exports": null,
       "classes": [
@@ -8313,7 +8313,7 @@
           "name": "DiagnosticExportWordPressMediaMixin",
           "bases": [],
           "start_line": 10,
-          "end_line": 826,
+          "end_line": 887,
           "doc": "",
           "methods": [
             {
@@ -8327,7 +8327,7 @@
               "name": "_test_wordpress_castos_podcast_integration",
               "sig": "_test_wordpress_castos_podcast_integration(self, item)",
               "start_line": 410,
-              "end_line": 826,
+              "end_line": 887,
               "doc": ""
             }
           ]
@@ -8544,7 +8544,7 @@
     },
     "diagnostics/voice_and_media_tests.py": {
       "path": "diagnostics/voice_and_media_tests.py",
-      "lines": 711,
+      "lines": 708,
       "summary": "Voice profile matching, waveform peak cache, and playback rate diagnostic tests.",
       "exports": null,
       "classes": [
@@ -8552,7 +8552,7 @@
           "name": "DiagnosticVoiceAndMediaTestsMixin",
           "bases": [],
           "start_line": 13,
-          "end_line": 711,
+          "end_line": 708,
           "doc": "",
           "methods": [
             {
@@ -8587,7 +8587,7 @@
               "name": "_test_diarization_zero_padding_vad_trimming_and_speaker_labels",
               "sig": "_test_diarization_zero_padding_vad_trimming_and_speaker_labels(self, item)",
               "start_line": 440,
-              "end_line": 711,
+              "end_line": 708,
               "doc": "Validates exact-length zero-padding-free WeSpeaker batching, <1.0s tail right-alignment,"
             }
           ]
@@ -14038,7 +14038,7 @@
     },
     "plugins/wordpress/client.py": {
       "path": "plugins/wordpress/client.py",
-      "lines": 2475,
+      "lines": 2533,
       "summary": "WordPress Plugin \u2014 Client, Credential Storage, and Upload Engine.",
       "exports": null,
       "classes": [
@@ -14392,20 +14392,25 @@
         },
         {
           "name": "execute_wordpress_upload",
-          "sig": "execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement, save_local_mp3_dir, mp3_quality)",
+          "sig": "execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, update_scope, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement, save_local_mp3_dir, mp3_quality)",
           "start_line": 1745,
-          "end_line": 2475,
+          "end_line": 2533,
           "doc": "Extract media clip, upload to WordPress media library, and create or update a post."
         }
       ]
     },
     "plugins/wordpress/episode_lookup.py": {
       "path": "plugins/wordpress/episode_lookup.py",
-      "lines": 498,
+      "lines": 619,
       "summary": "Headless WordPress episode lookup, REST parsing, slug/date helpers, and MP3 download.",
       "exports": [
         "MODE_NEW_EPISODE",
         "MODE_UPDATE_EXISTING",
+        "UPDATE_SCOPE_FULL",
+        "UPDATE_SCOPE_TRANSCRIPT_ONLY",
+        "UPDATE_SCOPE_AUDIO_ONLY",
+        "splice_wp_transcript_into_content",
+        "replace_wp_audio_in_content",
         "extract_slug_or_id_from_url",
         "clean_html_to_plain_excerpt",
         "build_story_slug",
@@ -14417,98 +14422,117 @@
       "classes": [],
       "functions": [
         {
+          "name": "splice_wp_transcript_into_content",
+          "sig": "splice_wp_transcript_into_content(existing_html, new_transcript_html)",
+          "start_line": 28,
+          "end_line": 85,
+          "doc": "Replace only the transcript section of an existing WordPress post body."
+        },
+        {
+          "name": "replace_wp_audio_in_content",
+          "sig": "replace_wp_audio_in_content(existing_html, new_media_url, new_audio_block)",
+          "start_line": 88,
+          "end_line": 136,
+          "doc": "Replace only the audio source URL inside an existing WordPress post body."
+        },
+        {
           "name": "extract_slug_or_id_from_url",
           "sig": "extract_slug_or_id_from_url(url_or_id)",
-          "start_line": 24,
-          "end_line": 54,
+          "start_line": 139,
+          "end_line": 169,
           "doc": "Parse a WordPress post URL, query URL, numeric ID, or slug into (post_id, slug)."
         },
         {
           "name": "clean_html_to_plain_excerpt",
           "sig": "clean_html_to_plain_excerpt(raw_html)",
-          "start_line": 57,
-          "end_line": 74,
+          "start_line": 172,
+          "end_line": 189,
           "doc": "Convert WordPress HTML/block content into clean plain text for post excerpts."
         },
         {
           "name": "build_story_slug",
           "sig": "build_story_slug(title)",
-          "start_line": 77,
-          "end_line": 83,
+          "start_line": 192,
+          "end_line": 198,
           "doc": "Build a clean URL-safe WordPress slug from a post title."
         },
         {
           "name": "normalize_wp_iso_date",
           "sig": "normalize_wp_iso_date(date_str)",
-          "start_line": 86,
-          "end_line": 121,
+          "start_line": 201,
+          "end_line": 236,
           "doc": "Normalize a user-entered date/time string into WordPress ISO-8601 format (YYYY-MM-DDTHH:MM:SS)."
         },
         {
           "name": "format_wp_date_for_input",
           "sig": "format_wp_date_for_input(iso_date)",
-          "start_line": 124,
-          "end_line": 135,
+          "start_line": 239,
+          "end_line": 250,
           "doc": "Format a WordPress ISO-8601 date string for compact UI display (YYYY-MM-DD HH:MM)."
         },
         {
           "name": "_extract_audio_url_from_post_payload",
           "sig": "_extract_audio_url_from_post_payload(post, html_fallback)",
-          "start_line": 138,
-          "end_line": 177,
+          "start_line": 253,
+          "end_line": 292,
           "doc": "Locate the episode MP3 URL from WordPress REST metadata, enclosures, or rendered HTML."
         },
         {
           "name": "_parse_wp_post_json",
           "sig": "_parse_wp_post_json(post, client, fallback_url)",
-          "start_line": 180,
-          "end_line": 259,
+          "start_line": 295,
+          "end_line": 375,
           "doc": "Normalize a WordPress REST post dictionary and extract Option B excerpt & audio URL."
         },
         {
           "name": "resolve_wp_post_from_url",
           "sig": "resolve_wp_post_from_url(client, url_or_id)",
-          "start_line": 262,
-          "end_line": 321,
+          "start_line": 378,
+          "end_line": 437,
           "doc": "Fetch an existing WordPress post by URL, slug, or ID via the WordPress REST API."
         },
         {
           "name": "_resolve_download_dir",
           "sig": "_resolve_download_dir(main_window, target_dir)",
-          "start_line": 324,
-          "end_line": 344,
+          "start_line": 440,
+          "end_line": 460,
           "doc": "Choose a writable directory for downloaded WordPress episode audio files."
         },
         {
           "name": "download_wp_episode_audio",
           "sig": "download_wp_episode_audio(post_info, main_window, target_dir)",
-          "start_line": 347,
-          "end_line": 420,
+          "start_line": 463,
+          "end_line": 536,
           "doc": "Download the MP3 file associated with an existing WordPress episode post."
         },
         {
           "name": "_copy_fetched_post_fields",
           "sig": "_copy_fetched_post_fields(target, post_info)",
-          "start_line": 423,
-          "end_line": 440,
+          "start_line": 539,
+          "end_line": 556,
           "doc": "Apply normalized WordPress post metadata onto a post item or project wp_meta dict."
         },
         {
           "name": "_populate_project_from_fetched_post",
           "sig": "_populate_project_from_fetched_post(main_window, post_info)",
-          "start_line": 443,
-          "end_line": 485,
+          "start_line": 559,
+          "end_line": 601,
           "doc": "Store fetched WordPress post details into main_window.project_metadata for Update mode."
         }
       ]
     },
     "plugins/wordpress/episode_updater.py": {
       "path": "plugins/wordpress/episode_updater.py",
-      "lines": 56,
+      "lines": 66,
       "summary": "Backward-compatible facade for WordPress Existing Episode Lookup, Backfill Mode & MP3 Import.",
       "exports": [
         "MODE_NEW_EPISODE",
         "MODE_UPDATE_EXISTING",
+        "UPDATE_SCOPE_FULL",
+        "UPDATE_SCOPE_TRANSCRIPT_ONLY",
+        "UPDATE_SCOPE_AUDIO_ONLY",
+        "splice_wp_transcript_into_content",
+        "replace_wp_audio_in_content",
         "extract_slug_or_id_from_url",
         "clean_html_to_plain_excerpt",
         "build_story_slug",
@@ -14528,7 +14552,7 @@
     },
     "plugins/wordpress/episode_updater_ui.py": {
       "path": "plugins/wordpress/episode_updater_ui.py",
-      "lines": 728,
+      "lines": 796,
       "summary": "Qt UI panels and dialog for WordPress existing episode lookup and backfill workflow.",
       "exports": [
         "PublicationDateLineEdit",
@@ -14545,92 +14569,92 @@
           "bases": [
             "QDialog"
           ],
-          "start_line": 463,
-          "end_line": 708,
+          "start_line": 531,
+          "end_line": 776,
           "doc": "Dialog for starting or updating a project from an existing WordPress/podcast episode URL.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, main_window, parent)",
-              "start_line": 466,
-              "end_line": 524,
+              "start_line": 534,
+              "end_line": 592,
               "doc": ""
             },
             {
               "name": "_sync_local_row_enabled",
               "sig": "_sync_local_row_enabled(self)",
-              "start_line": 526,
-              "end_line": 529,
+              "start_line": 594,
+              "end_line": 597,
               "doc": ""
             },
             {
               "name": "_on_browse_local",
               "sig": "_on_browse_local(self)",
-              "start_line": 531,
-              "end_line": 540,
+              "start_line": 599,
+              "end_line": 608,
               "doc": ""
             },
             {
               "name": "_resolve_target",
               "sig": "_resolve_target(self, url)",
-              "start_line": 542,
-              "end_line": 555,
+              "start_line": 610,
+              "end_line": 623,
               "doc": ""
             },
             {
               "name": "_start_bg_worker",
               "sig": "_start_bg_worker(self, work_fn, on_ok, on_err)",
-              "start_line": 557,
-              "end_line": 574,
+              "start_line": 625,
+              "end_line": 642,
               "doc": ""
             },
             {
               "name": "_cleanup_bg_workers",
               "sig": "_cleanup_bg_workers(self)",
-              "start_line": 576,
-              "end_line": 591,
+              "start_line": 644,
+              "end_line": 659,
               "doc": ""
             },
             {
               "name": "accept",
               "sig": "accept(self)",
-              "start_line": 593,
-              "end_line": 595,
+              "start_line": 661,
+              "end_line": 663,
               "doc": ""
             },
             {
               "name": "reject",
               "sig": "reject(self)",
-              "start_line": 597,
-              "end_line": 599,
+              "start_line": 665,
+              "end_line": 667,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 601,
-              "end_line": 603,
+              "start_line": 669,
+              "end_line": 671,
               "doc": ""
             },
             {
               "name": "_resolve_target_with_client",
               "sig": "_resolve_target_with_client(self, url, client)",
-              "start_line": 605,
-              "end_line": 617,
+              "start_line": 673,
+              "end_line": 685,
               "doc": ""
             },
             {
               "name": "_on_fetch_clicked",
               "sig": "_on_fetch_clicked(self)",
-              "start_line": 619,
-              "end_line": 653,
+              "start_line": 687,
+              "end_line": 721,
               "doc": ""
             },
             {
               "name": "_on_load_clicked",
               "sig": "_on_load_clicked(self)",
-              "start_line": 655,
-              "end_line": 708,
+              "start_line": 723,
+              "end_line": 776,
               "doc": ""
             }
           ]
@@ -14640,85 +14664,92 @@
         {
           "name": "_refresh_dialog_export_button",
           "sig": "_refresh_dialog_export_button(tab_widget)",
-          "start_line": 24,
-          "end_line": 27,
+          "start_line": 27,
+          "end_line": 30,
           "doc": ""
         },
         {
           "name": "_is_update_mode",
           "sig": "_is_update_mode(tab_widget)",
-          "start_line": 30,
-          "end_line": 32,
+          "start_line": 33,
+          "end_line": 35,
           "doc": ""
         },
         {
           "name": "_get_current_tab_post",
           "sig": "_get_current_tab_post(tab_widget)",
-          "start_line": 35,
-          "end_line": 40,
+          "start_line": 38,
+          "end_line": 43,
           "doc": ""
         },
         {
           "name": "sync_wp_audio_checkbox_label",
           "sig": "sync_wp_audio_checkbox_label(tab_widget)",
-          "start_line": 43,
-          "end_line": 57,
+          "start_line": 46,
+          "end_line": 60,
           "doc": "Update the Media tab audio checkbox wording so Update mode clarifies that only new Story clips upload audio."
+        },
+        {
+          "name": "_sync_update_scope_controls",
+          "sig": "_sync_update_scope_controls(tab_widget)",
+          "start_line": 63,
+          "end_line": 82,
+          "doc": "Keep the Replace Audio checkbox aligned with the selected Update Scope."
         },
         {
           "name": "_sync_mode_visibility",
           "sig": "_sync_mode_visibility(tab_widget)",
-          "start_line": 60,
-          "end_line": 79,
+          "start_line": 85,
+          "end_line": 109,
           "doc": "Update visibility of the Existing Episode panel and default status dropdowns."
         },
         {
           "name": "load_episode_updater_from_post",
           "sig": "load_episode_updater_from_post(tab_widget, post)",
-          "start_line": 82,
-          "end_line": 122,
+          "start_line": 112,
+          "end_line": 156,
           "doc": "Synchronize mode, URL, publication date, and status controls from project and post data."
         },
         {
           "name": "_update_existing_status_label",
           "sig": "_update_existing_status_label(tab_widget, post)",
-          "start_line": 125,
-          "end_line": 144,
+          "start_line": 159,
+          "end_line": 178,
           "doc": ""
         },
         {
           "name": "apply_fetched_post_to_tab",
           "sig": "apply_fetched_post_to_tab(tab_widget, post_info, target_idx)",
-          "start_line": 147,
-          "end_line": 175,
+          "start_line": 181,
+          "end_line": 209,
           "doc": "Populate tab_widget's target post (default: current or Full Episode) with fetched WP post data."
         },
         {
           "name": "_get_configured_client",
           "sig": "_get_configured_client(parent_widget)",
-          "start_line": 178,
-          "end_line": 194,
+          "start_line": 212,
+          "end_line": 228,
           "doc": ""
         },
         {
           "name": "setup_wp_mode_and_date_ui",
           "sig": "setup_wp_mode_and_date_ui(tab_widget, parent_section)",
-          "start_line": 197,
-          "end_line": 460,
+          "start_line": 231,
+          "end_line": 528,
           "doc": "Build workflow mode toggle, existing post URL lookup, publication date, and status controls."
         },
         {
           "name": "prompt_load_existing_wp_episode_dialog",
           "sig": "prompt_load_existing_wp_episode_dialog(main_window, parent)",
-          "start_line": 714,
-          "end_line": 717,
+          "start_line": 782,
+          "end_line": 785,
           "doc": "Launch the Load Existing WordPress Episode dialog and return True if accepted."
         }
       ]
     },
     "plugins/wordpress/export_destination.py": {
       "path": "plugins/wordpress/export_destination.py",
-      "lines": 952,
+      "lines": 962,
       "summary": "WordPress Export Destination for UnifiedExportDialog.",
       "exports": [
         "WordPressExportDestination",
@@ -14748,7 +14779,7 @@
             "ExportDestination"
           ],
           "start_line": 46,
-          "end_line": 814,
+          "end_line": 824,
           "doc": "Export destination handler for WordPress REST API Draft Posts.",
           "methods": [
             {
@@ -14839,7 +14870,7 @@
               "name": "execute_export",
               "sig": "execute_export(self, main_window, export_data, progress_dialog)",
               "start_line": 211,
-              "end_line": 814,
+              "end_line": 824,
               "doc": ""
             }
           ]
@@ -14849,50 +14880,50 @@
           "bases": [
             "QDialog"
           ],
-          "start_line": 817,
-          "end_line": 914,
+          "start_line": 827,
+          "end_line": 924,
           "doc": "Full-featured WordPress post & story metadata editor dialog.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent, main_window, target_story_index)",
-              "start_line": 820,
-              "end_line": 876,
+              "start_line": 830,
+              "end_line": 886,
               "doc": ""
             },
             {
               "name": "_on_save_clicked",
               "sig": "_on_save_clicked(self)",
-              "start_line": 878,
-              "end_line": 883,
+              "start_line": 888,
+              "end_line": 893,
               "doc": ""
             },
             {
               "name": "_on_close_clicked",
               "sig": "_on_close_clicked(self)",
-              "start_line": 885,
-              "end_line": 887,
+              "start_line": 895,
+              "end_line": 897,
               "doc": ""
             },
             {
               "name": "_on_save_and_close",
               "sig": "_on_save_and_close(self)",
-              "start_line": 889,
-              "end_line": 890,
+              "start_line": 899,
+              "end_line": 900,
               "doc": ""
             },
             {
               "name": "done",
               "sig": "done(self, r)",
-              "start_line": 892,
-              "end_line": 902,
+              "start_line": 902,
+              "end_line": 912,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 904,
-              "end_line": 914,
+              "start_line": 914,
+              "end_line": 924,
               "doc": ""
             }
           ]
@@ -29154,7 +29185,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 990,
-      "summary": "Radio & TV Segmenter v3.13.33-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.34-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -29948,7 +29979,7 @@
     },
     "ui_i18n.py": {
       "path": "ui_i18n.py",
-      "lines": 723,
+      "lines": 728,
       "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
       "exports": null,
       "classes": [],
@@ -29956,29 +29987,29 @@
         {
           "name": "normalize_ui_language",
           "sig": "normalize_ui_language(lang)",
-          "start_line": 567,
-          "end_line": 570,
+          "start_line": 572,
+          "end_line": 575,
           "doc": "Normalize any UI language code to 'en' or 'es'."
         },
         {
           "name": "get_ui_language",
           "sig": "get_ui_language(obj)",
-          "start_line": 573,
-          "end_line": 590,
+          "start_line": 578,
+          "end_line": 595,
           "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
         },
         {
           "name": "tr_ui",
           "sig": "tr_ui(text, lang)",
-          "start_line": 593,
-          "end_line": 605,
+          "start_line": 598,
+          "end_line": 610,
           "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
         },
         {
           "name": "localize_widget_tree",
           "sig": "localize_widget_tree(root, lang)",
-          "start_line": 608,
-          "end_line": 723,
+          "start_line": 613,
+          "end_line": 728,
           "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
         }
       ]

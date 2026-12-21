@@ -13,6 +13,9 @@ from PySide6.QtWidgets import (
 from plugins.wordpress.episode_lookup import (
     MODE_NEW_EPISODE,
     MODE_UPDATE_EXISTING,
+    UPDATE_SCOPE_AUDIO_ONLY,
+    UPDATE_SCOPE_FULL,
+    UPDATE_SCOPE_TRANSCRIPT_ONLY,
     _copy_fetched_post_fields,
     _populate_project_from_fetched_post,
     download_wp_episode_audio,
@@ -57,6 +60,28 @@ def sync_wp_audio_checkbox_label(tab_widget: Any) -> None:
         cb.setToolTip("When enabled, uploads audio recordings to the WordPress Media Library and embeds an audio player in each post. When disabled, exports only transcript text (and featured images, when selected), omitting audio file uploads.")
 
 
+def _sync_update_scope_controls(tab_widget: Any) -> None:
+    """Keep the Replace Audio checkbox aligned with the selected Update Scope."""
+    combo = getattr(tab_widget, "wp_update_scope_combo", None)
+    cb = getattr(tab_widget, "wp_cb_replace_existing_audio", None)
+    if combo is None or cb is None:
+        return
+    scope = str(combo.currentData() or UPDATE_SCOPE_FULL)
+    prev_sync = getattr(tab_widget, "_syncing_post_editor", False)
+    tab_widget._syncing_post_editor = True
+    try:
+        if scope == UPDATE_SCOPE_TRANSCRIPT_ONLY:
+            cb.setChecked(False)
+            cb.setEnabled(False)
+        elif scope == UPDATE_SCOPE_AUDIO_ONLY:
+            cb.setChecked(True)
+            cb.setEnabled(False)
+        else:
+            cb.setEnabled(True)
+    finally:
+        tab_widget._syncing_post_editor = prev_sync
+
+
 def _sync_mode_visibility(tab_widget: Any) -> None:
     """Update visibility of the Existing Episode panel and default status dropdowns."""
     is_upd = _is_update_mode(tab_widget)
@@ -67,10 +92,15 @@ def _sync_mode_visibility(tab_widget: Any) -> None:
     if box is not None:
         box.setVisible(is_upd or has_post_url)
 
+    if hasattr(tab_widget, "wp_update_scope_combo"):
+        tab_widget.wp_update_scope_combo.setVisible(is_upd or has_post_url)
+    if hasattr(tab_widget, "wp_update_scope_label"):
+        tab_widget.wp_update_scope_label.setVisible(is_upd or has_post_url)
     if hasattr(tab_widget, "wp_cb_replace_existing_audio"):
         tab_widget.wp_cb_replace_existing_audio.setVisible(is_upd or has_post_url)
     if hasattr(tab_widget, "wp_load_existing_mp3_btn"):
         tab_widget.wp_load_existing_mp3_btn.setVisible(is_upd)
+    _sync_update_scope_controls(tab_widget)
     sync_wp_audio_checkbox_label(tab_widget)
 
     proj_meta = getattr(getattr(tab_widget, "main_window", None), "project_metadata", None)
@@ -97,6 +127,10 @@ def load_episode_updater_from_post(tab_widget: Any, post: Dict[str, Any]) -> Non
                 tab_widget.wp_rad_mode_new.setChecked(True)
 
         tab_widget.wp_existing_url_edit.setText(str(post.get("existing_post_url") or ""))
+        if hasattr(tab_widget, "wp_update_scope_combo"):
+            saved_scope = str(post.get("update_scope") or wp_proj.get("update_scope") or UPDATE_SCOPE_FULL)
+            sc_idx = tab_widget.wp_update_scope_combo.findData(saved_scope)
+            tab_widget.wp_update_scope_combo.setCurrentIndex(max(0, sc_idx))
         replace_aud = bool(post.get("replace_existing_audio", False))
         if hasattr(tab_widget, "wp_cb_replace_existing_audio"):
             tab_widget.wp_cb_replace_existing_audio.setChecked(replace_aud)
@@ -249,6 +283,20 @@ def setup_wp_mode_and_date_ui(tab_widget: Any, parent_section: Any) -> None:
     url_row.addWidget(tab_widget.wp_load_existing_mp3_btn)
     ex_layout.addLayout(url_row)
 
+    scope_row = QHBoxLayout()
+    scope_row.setSpacing(6)
+    tab_widget.wp_update_scope_label = QLabel("Update Scope:")
+    scope_row.addWidget(tab_widget.wp_update_scope_label)
+    tab_widget.wp_update_scope_combo = QComboBox()
+    tab_widget.wp_update_scope_combo.addItem("Full Post (Content, Title & Metadata)", UPDATE_SCOPE_FULL)
+    tab_widget.wp_update_scope_combo.addItem("Update Transcript Only (Keep Title, Audio & Metadata)", UPDATE_SCOPE_TRANSCRIPT_ONLY)
+    tab_widget.wp_update_scope_combo.addItem("Update Audio Only (Keep Title, Transcript & Metadata)", UPDATE_SCOPE_AUDIO_ONLY)
+    tab_widget.wp_update_scope_combo.setToolTip(
+        "Choose what to update on the existing WordPress post: full post, transcript text only, or audio file only."
+    )
+    scope_row.addWidget(tab_widget.wp_update_scope_combo, 1)
+    ex_layout.addLayout(scope_row)
+
     tab_widget.wp_cb_replace_existing_audio = QCheckBox(
         "Replace existing Full Episode MP3 file and Seriously Simple Podcasting metadata"
     )
@@ -328,6 +376,25 @@ def setup_wp_mode_and_date_ui(tab_widget: Any, parent_section: Any) -> None:
             if hasattr(tab_widget, "_sync_to_proj"):
                 tab_widget._sync_to_proj(tab_widget._current_post_index)
         _refresh_dialog_export_button(tab_widget)
+
+    def _on_update_scope_changed():
+        if getattr(tab_widget, "_syncing_post_editor", False):
+            return
+        scope_val = str(tab_widget.wp_update_scope_combo.currentData() or UPDATE_SCOPE_FULL)
+        post = _get_current_tab_post(tab_widget)
+        if post:
+            post["update_scope"] = scope_val
+            if scope_val == UPDATE_SCOPE_TRANSCRIPT_ONLY:
+                post["replace_existing_audio"] = False
+            elif scope_val == UPDATE_SCOPE_AUDIO_ONLY:
+                post["replace_existing_audio"] = True
+            if hasattr(tab_widget, "_sync_to_proj"):
+                tab_widget._sync_to_proj(tab_widget._current_post_index)
+        pm = getattr(getattr(tab_widget, "main_window", None), "project_metadata", None)
+        if isinstance(pm, dict):
+            pm.setdefault("wordpress", {})["update_scope"] = scope_val
+        _sync_update_scope_controls(tab_widget)
+        sync_wp_audio_checkbox_label(tab_widget)
 
     def _on_replace_audio_toggled(checked: bool):
         if getattr(tab_widget, "_syncing_post_editor", False):
@@ -451,6 +518,7 @@ def setup_wp_mode_and_date_ui(tab_widget: Any, parent_section: Any) -> None:
 
     tab_widget.wp_rad_mode_update.toggled.connect(lambda _: _on_mode_toggled())
     tab_widget.wp_existing_url_edit.textEdited.connect(_on_existing_url_edited)
+    tab_widget.wp_update_scope_combo.currentIndexChanged.connect(lambda _: _on_update_scope_changed())
     tab_widget.wp_cb_replace_existing_audio.toggled.connect(_on_replace_audio_toggled)
     tab_widget.wp_pub_date_edit.textEdited.connect(_on_pub_date_edited)
     tab_widget.wp_clear_date_btn.clicked.connect(_on_clear_date_clicked)

@@ -549,6 +549,11 @@ EN_TO_ES: Dict[str, str] = {
     "Send to REAPER with Options... (Ctrl+Shift+R)": "Enviar a REAPER con opciones... (Ctrl+Shift+R)",
     "Advanced REAPER Sync": "Sincronización avanzada de REAPER",
     "&Advanced REAPER Sync": "Sincronización &avanzada de REAPER",
+    # --- WordPress Update Scope ---
+    "Update Scope:": "Alcance de actualización:",
+    "Full Post (Content, Title & Metadata)": "Publicación completa (contenido, título y metadatos)",
+    "Update Transcript Only (Keep Title, Audio & Metadata)": "Actualizar solo la transcripción (conservar título, audio y metadatos)",
+    "Update Audio Only (Keep Title, Transcript & Metadata)": "Actualizar solo el audio (conservar título, transcripción y metadatos)",
 }
 
 # Build strict reverse mapping for collision-free ES -> EN switching.

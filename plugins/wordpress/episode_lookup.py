@@ -20,6 +20,121 @@ from prs_shared import (
 MODE_NEW_EPISODE = "new_episode"
 MODE_UPDATE_EXISTING = "update_existing"
 
+UPDATE_SCOPE_FULL = "full"
+UPDATE_SCOPE_TRANSCRIPT_ONLY = "transcript_only"
+UPDATE_SCOPE_AUDIO_ONLY = "audio_only"
+
+
+def splice_wp_transcript_into_content(existing_html: str, new_transcript_html: str) -> str:
+    """Replace only the transcript section of an existing WordPress post body.
+
+    Preserves leading non-transcript blocks (audio players, embeds, YouTube iframes,
+    Castos/SSP shortcodes, and intro paragraphs before the first transcript marker)
+    and appends ``new_transcript_html`` directly after them.
+    """
+    existing = str(existing_html or "").strip()
+    new_tr = str(new_transcript_html or "").strip()
+    if not existing:
+        return new_tr
+    if not new_tr:
+        return existing
+
+    # Locate the earliest marker that begins the existing transcript body.
+    marker_patterns = [
+        r"<!--\s*wp:html\s*-->\s*<details[^>]*class=[\"'][^\"']*rtvs-language-accordion",
+        r"<details[^>]*class=[\"'][^\"']*rtvs-language-accordion",
+        r"<!--\s*wp:heading[^>]*-->\s*<h[1-6][^>]*>\s*(?:English|Espa[nñ]ol|Transcript)\s*</h[1-6]>",
+        r"<h[1-6][^>]*>\s*(?:English|Espa[nñ]ol|Transcript)\s*</h[1-6]>",
+        r"<!--\s*wp:paragraph[^>]*-->\s*<p[^>]*>\s*<strong>[^<:]{1,60}:</strong>",
+        r"<p[^>]*>\s*<strong>[^<:]{1,60}:</strong>",
+    ]
+    split_idx: Optional[int] = None
+    for pat in marker_patterns:
+        m = re.search(pat, existing, flags=re.I)
+        if m and (split_idx is None or m.start() < split_idx):
+            split_idx = m.start()
+
+    if split_idx is None:
+        # No existing transcript marker found: keep all existing content and append new transcript.
+        return f"{existing}\n\n{new_tr}"
+
+    prefix = existing[:split_idx].rstrip()
+
+    # Locate the earliest trailing footer/link block after the transcript starts so
+    # Stories in this Episode TOCs, parent episode back-links, bottom notices, and
+    # bottom embeds are preserved verbatim.
+    tail_region = existing[split_idx:]
+    footer_patterns = [
+        r"<!--\s*wp:heading[^>]*rtvs-episode-stories-heading[^>]*-->",
+        r"<h[1-6][^>]*rtvs-episode-stories-heading",
+        r"<h[1-6][^>]*>\s*Stories in this Episode\s*</h[1-6]>",
+        r"<!--\s*wp:html\s*-->\s*<p[^>]*class=[\"'][^\"']*rtvs-parent-episode-notice",
+        r"<p[^>]*class=[\"'][^\"']*rtvs-parent-episode-notice",
+        r"<!--\s*wp:html\s*-->\s*<div[^>]*class=[\"'][^\"']*rtvs-custom-notice",
+        r"<div[^>]*class=[\"'][^\"']*rtvs-custom-notice",
+        r"<!--\s*wp:embed\b",
+    ]
+    footer_idx: Optional[int] = None
+    for pat in footer_patterns:
+        m = re.search(pat, tail_region, flags=re.I)
+        if m and (footer_idx is None or m.start() < footer_idx):
+            footer_idx = m.start()
+
+    suffix = tail_region[footer_idx:].strip() if footer_idx is not None else ""
+    parts = [p for p in (prefix, new_tr, suffix) if p]
+    return "\n\n".join(parts)
+
+
+def replace_wp_audio_in_content(
+    existing_html: str,
+    new_media_url: str,
+    new_audio_block: str = "",
+) -> str:
+    """Replace only the audio source URL inside an existing WordPress post body.
+
+    Leaves surrounding transcript text, headings, and embeds untouched. If no existing
+    ``<audio>`` tag is found and ``new_audio_block`` is provided, prepends it above
+    the existing content.
+    """
+    existing = str(existing_html or "").strip()
+    media_url = str(new_media_url or "").strip()
+    audio_block = str(new_audio_block or "").strip()
+
+    if not existing:
+        return audio_block
+    if not media_url:
+        return existing
+
+    # Replace src="..." or src='...' inside the first <audio ...> tag (or nested <source ...> inside <audio>...</audio>)
+    replaced = False
+
+    def _swap_src_in_audio(match: re.Match[str]) -> str:
+        nonlocal replaced
+        block = match.group(0)
+        if re.search(r'\bsrc=(["\'])[^"\']*\1', block, flags=re.I):
+            replaced = True
+            return re.sub(
+                r'(\bsrc=)(["\'])[^"\']*\2',
+                lambda sm: f'{sm.group(1)}{sm.group(2)}{html.escape(media_url, quote=True)}{sm.group(2)}',
+                block,
+                count=1,
+                flags=re.I,
+            )
+        return block
+
+    updated = re.sub(r"<audio\b[^>]*>.*?</audio>", _swap_src_in_audio, existing, count=1, flags=re.I | re.S)
+    if replaced:
+        return updated
+
+    # Fallback: self-closing or unclosed <audio ... src="...">
+    updated = re.sub(r"<audio\b[^>]*>", _swap_src_in_audio, existing, count=1, flags=re.I)
+    if replaced:
+        return updated
+
+    if audio_block:
+        return f"{audio_block}\n\n{existing}"
+    return existing
+
 
 def extract_slug_or_id_from_url(url_or_id: str) -> Tuple[Optional[int], str]:
     """Parse a WordPress post URL, query URL, numeric ID, or slug into (post_id, slug)."""
@@ -248,6 +363,7 @@ def _parse_wp_post_json(post: Dict[str, Any], client: Any = None, fallback_url: 
         "date": iso_date,
         "date_display": format_wp_date_for_input(iso_date),
         "title": title,
+        "raw_content": raw_content,
         "raw_excerpt": raw_excerpt,
         "content_text": content_text,
         "excerpt": resolved_excerpt,
@@ -488,6 +604,11 @@ def _populate_project_from_fetched_post(main_window: Any, post_info: Dict[str, A
 __all__ = [
     "MODE_NEW_EPISODE",
     "MODE_UPDATE_EXISTING",
+    "UPDATE_SCOPE_FULL",
+    "UPDATE_SCOPE_TRANSCRIPT_ONLY",
+    "UPDATE_SCOPE_AUDIO_ONLY",
+    "splice_wp_transcript_into_content",
+    "replace_wp_audio_in_content",
     "extract_slug_or_id_from_url",
     "clean_html_to_plain_excerpt",
     "build_story_slug",

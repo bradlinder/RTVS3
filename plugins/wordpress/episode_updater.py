@@ -8,6 +8,9 @@ from __future__ import annotations
 from plugins.wordpress.episode_lookup import (
     MODE_NEW_EPISODE,
     MODE_UPDATE_EXISTING,
+    UPDATE_SCOPE_AUDIO_ONLY,
+    UPDATE_SCOPE_FULL,
+    UPDATE_SCOPE_TRANSCRIPT_ONLY,
     _copy_fetched_post_fields,
     _extract_audio_url_from_post_payload,
     _parse_wp_post_json,
@@ -19,7 +22,9 @@ from plugins.wordpress.episode_lookup import (
     extract_slug_or_id_from_url,
     format_wp_date_for_input,
     normalize_wp_iso_date,
+    replace_wp_audio_in_content,
     resolve_wp_post_from_url,
+    splice_wp_transcript_into_content,
 )
 from plugins.wordpress.episode_updater_ui import (
     LoadWordPressEpisodeDialog,
@@ -40,6 +45,11 @@ from plugins.wordpress.episode_updater_ui import (
 __all__ = [
     "MODE_NEW_EPISODE",
     "MODE_UPDATE_EXISTING",
+    "UPDATE_SCOPE_FULL",
+    "UPDATE_SCOPE_TRANSCRIPT_ONLY",
+    "UPDATE_SCOPE_AUDIO_ONLY",
+    "splice_wp_transcript_into_content",
+    "replace_wp_audio_in_content",
     "extract_slug_or_id_from_url",
     "clean_html_to_plain_excerpt",
     "build_story_slug",

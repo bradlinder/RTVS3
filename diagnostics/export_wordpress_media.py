@@ -815,6 +815,67 @@ class DiagnosticExportWordPressMediaMixin:
             if "<!-- wp:audio -->" not in client_story.created_posts[0]["content"]["rendered"]:
                 raise AssertionError("Story post missing wp:audio block")
 
+            # 4c. Test splice_wp_transcript_into_content & replace_wp_audio_in_content helpers
+            from plugins.wordpress.episode_lookup import (
+                replace_wp_audio_in_content,
+                splice_wp_transcript_into_content,
+            )
+            orig_html = (
+                '<!-- wp:audio -->\n<figure class="wp-block-audio"><audio controls src="https://example.com/old.mp3"></audio></figure>\n<!-- /wp:audio -->\n\n'
+                '<!-- wp:paragraph -->\n<p>Intro text stays.</p>\n<!-- /wp:paragraph -->\n\n'
+                '<!-- wp:paragraph -->\n<p><strong>Old Host:</strong> Old transcript.</p>\n<!-- /wp:paragraph -->\n\n'
+                '<!-- wp:html -->\n<div data-nosnippet="true" class="rtvs-custom-notice"><p>Note: Machine-generated.</p></div>\n<!-- /wp:html -->\n\n'
+                '<!-- wp:heading {"level":3,"className":"rtvs-episode-stories-heading"} -->\n<h3 class="wp-block-heading rtvs-episode-stories-heading">Stories in this Episode</h3>\n<!-- /wp:heading -->\n'
+                '<!-- wp:list -->\n<ul><li><a href="https://example.com/story-1/">Story 1</a></li></ul>\n<!-- /wp:list -->'
+            )
+            new_tr = '<!-- wp:paragraph -->\n<p><strong>New Host:</strong> Updated transcript.</p>\n<!-- /wp:paragraph -->'
+            spliced = splice_wp_transcript_into_content(orig_html, new_tr)
+            assert "old.mp3" in spliced and "Intro text stays." in spliced, f"Prefix lost in splice: {spliced}"
+            assert "Old transcript." not in spliced and "Updated transcript." in spliced, f"Transcript not replaced: {spliced}"
+            assert "rtvs-custom-notice" in spliced and "Stories in this Episode" in spliced and "https://example.com/story-1/" in spliced, f"Footer lost in splice: {spliced}"
+
+            swapped = replace_wp_audio_in_content(orig_html, "https://example.com/new.mp3")
+            assert "https://example.com/new.mp3" in swapped and "old.mp3" not in swapped, f"Audio URL not replaced: {swapped}"
+            assert "Old transcript." in swapped and "Intro text stays." in swapped, f"Transcript disturbed by audio replace: {swapped}"
+
+            # 4d. Test execute_wordpress_upload with update_scope="transcript_only"
+            client_tr = MockBackfillClient()
+            wp_client.execute_wordpress_upload(
+                main_window=win_pod,
+                client=client_tr,
+                post_title="Should Not Be Sent",
+                post_excerpt="Should Not Be Sent",
+                start=0.0,
+                end=5.0,
+                include_audio=True,
+                existing_post_id=420,
+                update_scope="transcript_only",
+            )
+            assert len(client_tr.uploaded_files) == 0, "transcript_only must not upload audio"
+            assert len(client_tr.updated_calls) == 1
+            tr_pid, tr_kw = client_tr.updated_calls[0]
+            assert tr_pid == 420 and set(tr_kw.keys()) == {"content"}, f"transcript_only must send ONLY post_id & content, got pid={tr_pid}, keys={tr_kw.keys()}"
+
+            # 4e. Test execute_wordpress_upload with update_scope="audio_only"
+            client_ao = MockBackfillClient()
+            wp_client.execute_wordpress_upload(
+                main_window=win_pod,
+                client=client_ao,
+                post_title="Should Not Be Sent",
+                post_excerpt="Should Not Be Sent",
+                start=0.0,
+                end=5.0,
+                include_audio=False,
+                existing_post_id=420,
+                update_scope="audio_only",
+                is_podcast=False,
+            )
+            assert len(client_ao.uploaded_files) == 1, "audio_only must upload audio"
+            assert len(client_ao.updated_calls) == 1
+            _, ao_kw = client_ao.updated_calls[0]
+            for forbidden in ("title", "excerpt", "status", "category_ids", "author_ids", "featured_media_id", "date", "slug"):
+                assert forbidden not in ao_kw, f"audio_only must not overwrite {forbidden}: {ao_kw}"
+
         finally:
             wp_client.subprocess.run = orig_sub_run
             try:

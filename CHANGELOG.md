@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.13.34-beta
+- **Added — Update Transcript Only & Update Audio Only for Existing WordPress Posts**:
+  - When updating an existing WordPress post in **Export… → WordPress**, a new **Update Scope** dropdown lets you choose between:
+    - **Full Post (Content, Title & Metadata)** — existing behavior.
+    - **Update Transcript Only (Keep Title, Audio & Metadata)** — replaces only the transcript section of the live post while keeping its title, excerpt, categories, authors, featured image, publication date, slug, and embedded audio player untouched.
+    - **Update Audio Only (Keep Title, Transcript & Metadata)** — uploads a replacement audio file, swaps the audio player URL inside the existing post (plus podcast metadata when marked as a podcast episode), and leaves the title, transcript text, and other metadata untouched.
+
 ## v3.13.33-beta
 - **Fixed & Improved — Speaker Detection & Station Voice Profile Accuracy**:
   - **Cluster-Level Station Voice Matching**: Recurring station voices are now matched to each speaker group as a whole (using a duration-weighted voiceprint) instead of per individual transcript snippet. Short sentence endings and brief trailing phrases inside an unbroken turn now consistently inherit the speaker's name instead of reverting to generic `Speaker 1` / `Speaker 3` labels. If a single speaker group clearly mixes two different saved voices, matching safely falls back to per-turn labeling for that group.

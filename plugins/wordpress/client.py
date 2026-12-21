@@ -1785,6 +1785,7 @@ def execute_wordpress_upload(
     youtube_use_story_time: bool = True,
     existing_post_id: int | None = None,
     replace_existing_audio_and_podcast: bool = True,
+    update_scope: str = "full",
     post_status: str = "draft",
     publication_date: str | None = None,
     post_slug: str | None = None,
@@ -1804,7 +1805,18 @@ def execute_wordpress_upload(
                 pass
 
     is_updating_existing = bool(existing_post_id and int(existing_post_id) > 0)
-    skip_audio_for_existing = bool(is_updating_existing and not replace_existing_audio_and_podcast)
+    eff_update_scope = str(update_scope or "full").strip().lower() if is_updating_existing else "full"
+    if eff_update_scope not in ("full", "transcript_only", "audio_only"):
+        eff_update_scope = "full"
+    if eff_update_scope == "transcript_only":
+        skip_audio_for_existing = True
+        include_audio = False
+    elif eff_update_scope == "audio_only":
+        skip_audio_for_existing = False
+        include_audio = True
+        replace_existing_audio_and_podcast = True
+    else:
+        skip_audio_for_existing = bool(is_updating_existing and not replace_existing_audio_and_podcast)
 
     audio_src = getattr(main_window, "audio_file", None)
     if include_audio and not skip_audio_for_existing and (not audio_src or not Path(audio_src).exists()):
@@ -1816,8 +1828,8 @@ def execute_wordpress_upload(
     media_filesize = None
     saved_local_mp3_path: Optional[str] = None
 
-    # Upload featured image if selected
-    if featured_image_path and Path(featured_image_path).is_file():
+    # Upload featured image if selected (skip in transcript_only / audio_only modes)
+    if eff_update_scope == "full" and featured_image_path and Path(featured_image_path).is_file():
         try:
             report_progress(1, "Uploading featured image…")
             img_item = client.upload_media(featured_image_path, filename=Path(featured_image_path).name)
@@ -2405,7 +2417,53 @@ def execute_wordpress_upload(
             except Exception:
                 pass
 
-    if is_updating_existing:
+    if is_updating_existing and eff_update_scope in ("transcript_only", "audio_only"):
+        from plugins.wordpress.episode_lookup import (
+            replace_wp_audio_in_content,
+            resolve_wp_post_from_url,
+            splice_wp_transcript_into_content,
+        )
+        existing_html = ""
+        try:
+            fetched_post = resolve_wp_post_from_url(client, str(existing_post_id))
+            if isinstance(fetched_post, dict):
+                existing_html = str(fetched_post.get("raw_content") or "")
+        except Exception:
+            existing_html = ""
+
+        if eff_update_scope == "transcript_only":
+            # Build transcript-only HTML (exclude audio, YouTube embeds, custom notices, and parent links)
+            tr_only_parts = []
+            for p in content_parts:
+                if "rtvs-custom-notice" in p or (parent_notice_html and p == parent_notice_html):
+                    continue
+                if "rtvs-language-accordion" in p or "<!-- wp:paragraph -->" in p or "wp-block-heading" in p:
+                    tr_only_parts.append(p)
+            new_tr_html = "\n".join(part.strip() for part in tr_only_parts if part and str(part).strip())
+            if not new_tr_html:
+                new_tr_html = "\n".join(part.strip() for part in (en_blocks or es_blocks) if part and str(part).strip())
+            final_content = splice_wp_transcript_into_content(existing_html, new_tr_html)
+            report_progress(4, f"Updating transcript on WordPress Post #{existing_post_id}…")
+            post_data = client.update_post(post_id=int(existing_post_id), content=final_content)
+        else:
+            # audio_only
+            audio_block_html = (
+                f'<!-- wp:audio -->\n<figure class="wp-block-audio"><audio controls src="{media_url}"></audio></figure>\n<!-- /wp:audio -->'
+                if media_url else ""
+            )
+            final_content = replace_wp_audio_in_content(existing_html, media_url, new_audio_block=audio_block_html)
+            report_progress(4, f"Updating audio on WordPress Post #{existing_post_id}…")
+            audio_update_kwargs: dict[str, Any] = {
+                "post_id": int(existing_post_id),
+                "content": final_content,
+            }
+            if castos_meta:
+                audio_update_kwargs["meta"] = castos_meta
+            if podcast_series_ids:
+                audio_update_kwargs["podcast_series"] = podcast_series_ids
+            post_data = client.update_post(**audio_update_kwargs)
+        full_content = final_content
+    elif is_updating_existing:
         report_progress(4, f"Updating WordPress Post #{existing_post_id}…")
         update_kwargs: dict[str, Any] = {
             "post_id": int(existing_post_id),

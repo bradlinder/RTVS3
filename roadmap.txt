@@ -40,14 +40,17 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.13.32-beta — Bidirectional Story Builder Timeline & Script Navigation (`assembly/script_editor.py`, `assembly/canvas_widget.py`, `timeline_widgets.py`, `timeline_painter.py`) [x] [COMPLETED in v3.13.32-beta]
-   [x] 1.1 Added clickable Story / Section Divider pill hit-testing on `TimelineCanvas`, `_on_timeline_position_clicked()` / `scroll_to_timeline_time()` with `_center_cursor_in_viewport()`, section heading click → timeline seek, fresh-load scroll-to-top (`00:00`), and centered script search matches.
+1. Immediate Predecessor Release: v3.13.33-beta — Speaker Detection & Station Voice Profile Coherence (`worker_diarization_engine.py`, `diarization_processing.py`, `diagnostic_core_tests.py`, `diagnostics/voice_and_media_tests.py`) [x] [COMPLETED in v3.13.33-beta]
+   [x] 1.1 Fixed `DiarizeResult` Pydantic `ValidationError` in `run_transcript_guided_diarization()` when `cluster_embeddings_story_scoped()` returns dict metadata, preventing silent fallback to standalone VAD on multi-story shows.
+   [x] 1.2 Added `kind == "warning"` forwarding in `on_diarization_output()` so worker fallback warnings appear in the Activity Log as `[SPEAKER DETECT WARNING]`.
+   [x] 1.3 Upgraded `_apply_diarization_result()` to match Station Voice Profiles at the cluster level (duration-weighted centroid + multi-profile conflict guard), clear stale auto-generated `SEG_*_SPEAKER` / `Speaker N` keys on re-run (undoable, preserving custom names), invalidate `_diar_index_key`, and log cluster match confidence.
+   [x] 1.4 Added regression tests for story-scoped `run_transcript_guided_diarization()`, cluster-coherent Voice Profile matching, mixed-cluster fallback, stale-override cleanup, and worker warning forwarding.
 
-2. Active Release: v3.13.33-beta — Speaker Detection & Station Voice Profile Coherence (`worker_diarization_engine.py`, `diarization_processing.py`, `diagnostic_core_tests.py`, `diagnostics/voice_and_media_tests.py`) [x] [COMPLETED in v3.13.33-beta]
-   [x] 2.1 Fixed `DiarizeResult` Pydantic `ValidationError` in `run_transcript_guided_diarization()` when `cluster_embeddings_story_scoped()` returns dict metadata, preventing silent fallback to standalone VAD on multi-story shows.
-   [x] 2.2 Added `kind == "warning"` forwarding in `on_diarization_output()` so worker fallback warnings appear in the Activity Log as `[SPEAKER DETECT WARNING]`.
-   [x] 2.3 Upgraded `_apply_diarization_result()` to match Station Voice Profiles at the cluster level (duration-weighted centroid + multi-profile conflict guard), clear stale auto-generated `SEG_*_SPEAKER` / `Speaker N` keys on re-run (undoable, preserving custom names), invalidate `_diar_index_key`, and log cluster match confidence.
-   [x] 2.4 Added regression tests for story-scoped `run_transcript_guided_diarization()`, cluster-coherent Voice Profile matching, mixed-cluster fallback, stale-override cleanup, and worker warning forwarding.
+2. Active Release: v3.13.34-beta — WordPress Update Transcript Only & Update Audio Only Modes (`plugins/wordpress/episode_lookup.py`, `plugins/wordpress/episode_updater.py`, `plugins/wordpress/episode_updater_ui.py`, `plugins/wordpress/export_destination.py`, `plugins/wordpress/client.py`, `ui_i18n.py`, `diagnostics/export_wordpress_media.py`) [x] [COMPLETED in v3.13.34-beta]
+   [x] 2.1 Added `UPDATE_SCOPE_*` constants, `splice_wp_transcript_into_content()`, `replace_wp_audio_in_content()`, and `raw_content` in `episode_lookup.py` (re-exported via `episode_updater.py`).
+   [x] 2.2 Added **Update Scope** dropdown (`Full Post`, `Update Transcript Only`, `Update Audio Only`) in `episode_updater_ui.py` with automatic `Replace Audio` checkbox synchronization and bilingual EN/ES strings in `ui_i18n.py`.
+   [x] 2.3 Wired `update_scope` through `export_destination.py` and `execute_wordpress_upload()` in `client.py` so `transcript_only` sends only `post_id` + spliced `content` and `audio_only` sends only `post_id` + updated audio `content` (plus podcast `meta`/`podcast_series` when applicable).
+   [x] 2.4 Added unit tests in `diagnostics/export_wordpress_media.py` covering splice/replace helpers and both restricted `update_scope` upload payloads.
 
 3. Planned Multi-Show Workflow Milestone: Unified Show Profiles (`show_profiles.py`, `preferences_dialog.py`, `export/dialog.py`, `id3_editor.py`, `plugins/wordpress/`) [ ] [PLANNED]
    [ ] 3.1 Unified Show Profiles for Multi-Show Producers: Bundle per-show defaults under a single selectable profile (default MP3 export bitrate/channel preset, ID3 Show Preset & artwork, and WordPress default categories, tags, and author) so producers can switch between shows in one click.
