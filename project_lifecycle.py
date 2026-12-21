@@ -2655,10 +2655,14 @@ class ProjectLifecycleMixin:
                 try:
                     from assembly.model import AssemblyProject
                     from assembly.standard_flatten import write_standard_project_from_reaper_render
+                    from reaper_bundle_paths import resolve_final_standard_rtvs_path
 
                     asm = AssemblyProject.load(story_proj_path)
-                    out_dir = story_proj_path.parent
-                    out_rtvs = out_dir / f"{cand_path.stem}.rtvs"
+                    out_rtvs = resolve_final_standard_rtvs_path(
+                        rendered_audio=cand_path,
+                        story_project_path=story_proj_path,
+                        project_title=getattr(asm, "title", "") or "",
+                    )
                     written_rtvs, stats = write_standard_project_from_reaper_render(
                         asm,
                         cand_path,
@@ -2843,11 +2847,15 @@ class ProjectLifecycleMixin:
                         if dlg.selected_action == ReaperReturnDialog.ACTION_OPEN_STANDARD:
                             try:
                                 from assembly.standard_flatten import write_standard_project_from_reaper_render
+                                from reaper_bundle_paths import resolve_final_standard_rtvs_path
 
                                 proj_file = getattr(self, "project_file", None)
                                 base_dir = Path(str(proj_file)).parent if proj_file else cand_path.parent
-                                out_dir = Path(str(proj_file)).parent if proj_file else cand_path.parent
-                                out_rtvs = out_dir / f"{cand_path.stem}.rtvs"
+                                out_rtvs = resolve_final_standard_rtvs_path(
+                                    rendered_audio=cand_path,
+                                    story_project_path=proj_file,
+                                    project_title=getattr(asm, "title", "") or "",
+                                )
                                 written_rtvs, stats = write_standard_project_from_reaper_render(
                                     asm,
                                     cand_path,

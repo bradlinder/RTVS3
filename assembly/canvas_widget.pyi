@@ -237,6 +237,9 @@ class StoryBuilderWorkspace(QWidget):
     def _open_flattened_standard_project(self, project_path: Path) -> None:
         ...
 
+    def finish_in_reaper(self) -> None:
+        ...
+
     def open_in_reaper(self) -> None:
         ...
 

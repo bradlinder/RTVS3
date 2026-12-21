@@ -33,7 +33,7 @@ def _reaper_source_type(src_path: Path) -> str:
 def _speaker_track_name(clip: AssemblyClip) -> str:
     ...
 
-def export_assembly_reaper_rpp(project: AssemblyProject, output_path: str | Path, *, base_dir: Optional[Path]=..., embed_clip_ids: bool=..., include_notes: bool=..., color_items: bool=..., include_markers: bool=..., marker_style: str=..., track_layout: str=...) -> Path:
+def export_assembly_reaper_rpp(project: AssemblyProject, output_path: str | Path, *, base_dir: Optional[Path]=..., embed_clip_ids: bool=..., include_notes: bool=..., color_items: bool=..., include_markers: bool=..., marker_style: str=..., track_layout: str=..., story_project_path: Optional[str | Path]=...) -> Path:
     ...
 
 def export_assembly_edl(project: AssemblyProject, output_path: str | Path, *, base_dir: Optional[Path]=...) -> Path:

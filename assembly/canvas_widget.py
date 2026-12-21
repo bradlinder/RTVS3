@@ -319,45 +319,58 @@ class StoryBuilderWorkspace(QWidget):
         )
         self.export_btn.setMenu(export_menu)
 
+        self.finish_in_reaper_btn = QPushButton("Finish in REAPER", self)
+        self.finish_in_reaper_btn.setToolTip(
+            "Save rough cut, organize REAPER session inside the project folder, and launch REAPER in one click "
+            "(press Alt+Shift+R in REAPER when done to return directly to Standard View)"
+        )
+        self.finish_in_reaper_btn.clicked.connect(lambda _chk=False: self.finish_in_reaper())
+
         self.reaper_sync_btn = QPushButton("DAW / NLE", self)
         self.reaper_sync_btn.setToolTip(
-            "Send to REAPER (with non-destructive dialogue round-trip sync) or export multi-track timelines for DaVinci Resolve, Final Cut Pro, Premiere Pro, Audition, and Pro Tools"
+            "REAPER round-trip options or export multi-track timelines for DaVinci Resolve, Final Cut Pro, Premiere Pro, Audition, and Pro Tools"
         )
         reaper_sync_menu = QMenu(self)
         self._reaper_menu_actions: List[Any] = []
+        act_finish_rpr = reaper_sync_menu.addAction(
+            "Finish in REAPER (One-Click)",
+            lambda _chk=False: self.finish_in_reaper(),
+        )
         act_send_rpr = reaper_sync_menu.addAction(
-            "Send to REAPER (Ctrl+Shift+R)",
+            "Send to REAPER with Options... (Ctrl+Shift+R)",
             lambda _chk=False: self.open_in_reaper(),
         )
         sep_rpr_1 = reaper_sync_menu.addSeparator()
-        self.reaper_push_action = reaper_sync_menu.addAction(
-            "Push Dialogue Update to REAPER (Alt+Shift+U)",
-            lambda _chk=False: self.push_dialogue_to_reaper(),
-        )
-        self.reaper_pull_action = reaper_sync_menu.addAction(
-            "Pull Editorial Cut from REAPER (Alt+Shift+B)",
-            lambda _chk=False: self.pull_editorial_from_reaper(),
-        )
-        sep_rpr_2 = reaper_sync_menu.addSeparator()
         self.reaper_live_sync_action = reaper_sync_menu.addAction("Live Playhead Sync (REAPER Companion)")
         self.reaper_live_sync_action.setCheckable(True)
         self.reaper_live_sync_action.toggled.connect(self.toggle_reaper_live_sync)
-        sep_rpr_3 = reaper_sync_menu.addSeparator()
-        act_inst_rpr = reaper_sync_menu.addAction(
+        sep_rpr_2 = reaper_sync_menu.addSeparator()
+        self.reaper_advanced_sync_menu = reaper_sync_menu.addMenu("Advanced REAPER Sync")
+        self.reaper_push_action = self.reaper_advanced_sync_menu.addAction(
+            "Push Dialogue Update to REAPER (Alt+Shift+U)",
+            lambda _chk=False: self.push_dialogue_to_reaper(),
+        )
+        self.reaper_pull_action = self.reaper_advanced_sync_menu.addAction(
+            "Pull Editorial Cut from REAPER (Alt+Shift+B)",
+            lambda _chk=False: self.pull_editorial_from_reaper(),
+        )
+        self.reaper_pull_action.setToolTip(
+            "Optional mid-edit sync: Alt+Shift+R already returns both processed audio and edited dialogue timings in one step."
+        )
+        self.reaper_advanced_sync_menu.addSeparator()
+        act_inst_rpr = self.reaper_advanced_sync_menu.addAction(
             "Install REAPER Lua Scripts...",
             lambda _chk=False: self.install_reaper_lua_scripts(),
         )
-        sep_rpr_4 = reaper_sync_menu.addSeparator()
+        sep_rpr_3 = reaper_sync_menu.addSeparator()
         self._reaper_menu_actions.extend([
+            act_finish_rpr,
             act_send_rpr,
             sep_rpr_1,
-            self.reaper_push_action,
-            self.reaper_pull_action,
-            sep_rpr_2,
             self.reaper_live_sync_action,
+            sep_rpr_2,
+            self.reaper_advanced_sync_menu.menuAction(),
             sep_rpr_3,
-            act_inst_rpr,
-            sep_rpr_4,
         ])
         self.daw_fcpxml_action = reaper_sync_menu.addAction(
             "Export FCPXML (DaVinci Resolve / Final Cut)...",
@@ -378,6 +391,7 @@ class StoryBuilderWorkspace(QWidget):
         header_row.addWidget(self.source_bin_toggle_btn)
         header_row.addWidget(self.relink_btn)
         header_row.addWidget(self.export_btn)
+        header_row.addWidget(self.finish_in_reaper_btn)
         header_row.addWidget(self.reaper_sync_btn)
         root_layout.addLayout(header_row)
 
@@ -1400,6 +1414,11 @@ class StoryBuilderWorkspace(QWidget):
                 show_reaper = str(raw).strip().lower() in ("1", "true", "yes")
             except Exception:
                 show_reaper = True
+        if hasattr(self, "finish_in_reaper_btn") and self.finish_in_reaper_btn is not None:
+            try:
+                self.finish_in_reaper_btn.setVisible(bool(show_reaper))
+            except Exception:
+                pass
         for act in getattr(self, "_reaper_menu_actions", []) or []:
             try:
                 act.setVisible(bool(show_reaper))
@@ -2114,6 +2133,45 @@ class StoryBuilderWorkspace(QWidget):
         win = self.window()
         if win is not None and win is not self and hasattr(win, "load_project_file"):
             win.load_project_file(Path(project_path))
+
+    def finish_in_reaper(self) -> None:
+        """One-click zero-prompt handoff into REAPER/<Project>.rpp inside the project bundle folder."""
+        win = self.window()
+        if win is not None and win is not self and hasattr(win, "finish_in_reaper"):
+            win.finish_in_reaper()
+            return
+        if not any(c.clip_type == "audio" for c in self._project.clips):
+            QMessageBox.information(
+                self,
+                "Finish in REAPER",
+                "Add at least one audio clip to the Story Builder before sending to REAPER.",
+            )
+            return
+        from reaper_bundle_paths import resolve_story_builder_reaper_bundle
+        from reaper_launcher import export_and_launch_in_reaper, infer_assembly_fallback_dir
+
+        fb_dir = infer_assembly_fallback_dir(self._project, base_dir=self._project_base_dir)
+        bundle = resolve_story_builder_reaper_bundle(
+            project_title=getattr(self._project, "title", "") or "Story_Builder",
+            fallback_dir=fb_dir,
+            location_mode="reaper_subfolder",
+        )
+        try:
+            bundle.bundle_dir.mkdir(parents=True, exist_ok=True)
+            self._project.save(bundle.story_file, base_dir=bundle.bundle_dir)
+            self._project_base_dir = bundle.bundle_dir
+        except Exception:
+            pass
+
+        class _StandaloneHost:
+            project_type = "assembly"
+            project_file = bundle.story_file
+            settings_store = None
+            story_builder_workspace = self
+
+        res = export_and_launch_in_reaper(_StandaloneHost(), output_path=bundle.rpp_file)
+        if not res.get("ok"):
+            QMessageBox.information(self, "Finish in REAPER", str(res.get("message") or "Could not send project to REAPER."))
 
     def open_in_reaper(self) -> None:
         win = self.window()

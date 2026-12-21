@@ -65,9 +65,14 @@ class ExportDialogsMixin:
         """Standard trigger for the main toolbar Export button."""
         self.open_unified_export_dialog()
 
-    def open_in_reaper(self):
+    def finish_in_reaper(self):
+        """One-click zero-prompt handoff: auto-save bundle, export REAPER/<Project>.rpp, and launch REAPER."""
+        return self.open_in_reaper(zero_prompt=True, bundle_reaper_subfolder=True)
+
+    def open_in_reaper(self, *, zero_prompt: bool = False, bundle_reaper_subfolder: bool = False):
         """Export a companion .rpp project and send it directly to Cockos REAPER."""
         import sys as _sys
+        from reaper_bundle_paths import resolve_story_builder_reaper_bundle
         from reaper_launcher import (
             _read_reaper_export_prefs,
             build_versioned_rpp_path,
@@ -96,7 +101,7 @@ class ExportDialogsMixin:
             if not any(getattr(c, "clip_type", "") == "audio" for c in clips):
                 QMessageBox.information(
                     self,
-                    "Send to REAPER",
+                    "Finish in REAPER" if zero_prompt else "Send to REAPER",
                     "Add at least one audio clip to the Story Builder before sending to REAPER.",
                 )
                 return {"ok": False, "error": "no_audio_clips"}
@@ -104,32 +109,72 @@ class ExportDialogsMixin:
                 proj,
                 base_dir=getattr(ws, "_project_base_dir", None),
             )
-            default_rpp = resolve_companion_rpp_path(
+            eff_sb_loc_mode = (
+                "custom_dir"
+                if (bundle_reaper_subfolder and loc_mode == "custom_dir" and str(loc_custom or "").strip())
+                else ("reaper_subfolder" if bundle_reaper_subfolder else loc_mode)
+            )
+            bundle = resolve_story_builder_reaper_bundle(
                 project_file=getattr(self, "project_file", None),
                 project_title=getattr(proj, "title", "") or "Story_Builder",
                 fallback_dir=sb_fallback_dir,
-                location_mode=loc_mode,
+                location_mode=eff_sb_loc_mode,
                 custom_dir=loc_custom,
             )
+            if zero_prompt:
+                # Single-folder zero-prompt handoff (Milestone 3.2): keep .rtvs-story saved inside
+                # the bundle root automatically so Alt+Shift+R always finds it on return.
+                try:
+                    bundle.bundle_dir.mkdir(parents=True, exist_ok=True)
+                    bundle.media_dir.mkdir(parents=True, exist_ok=True)
+                    cur_pf = getattr(self, "project_file", None)
+                    need_save = (cur_pf is None) or bool(getattr(self, "project_dirty", False))
+                    if need_save and hasattr(proj, "save"):
+                        proj.save(bundle.story_file, base_dir=bundle.bundle_dir)
+                        self.project_file = bundle.story_file
+                        if ws is not None:
+                            ws._project_base_dir = bundle.bundle_dir
+                        if hasattr(self, "project_dirty"):
+                            self.project_dirty = False
+                        if hasattr(self, "update_window_title"):
+                            self.update_window_title()
+                        if hasattr(self, "_sync_window_ipc_metadata"):
+                            self._sync_window_ipc_metadata()
+                except Exception:
+                    pass
+                default_rpp = bundle.rpp_file
+            else:
+                default_rpp = resolve_companion_rpp_path(
+                    project_file=getattr(self, "project_file", None),
+                    project_title=getattr(proj, "title", "") or "Story_Builder",
+                    fallback_dir=sb_fallback_dir,
+                    location_mode=eff_sb_loc_mode,
+                    custom_dir=loc_custom,
+                )
         else:
             audio_file = getattr(self, "audio_file", None)
             if not audio_file or not str(audio_file).strip():
                 QMessageBox.information(
                     self,
-                    "Send to REAPER",
+                    "Finish in REAPER" if zero_prompt else "Send to REAPER",
                     "Open an audio or video file before sending the project to REAPER.",
                 )
                 return {"ok": False, "error": "no_media"}
+            eff_std_loc_mode = (
+                "custom_dir"
+                if (bundle_reaper_subfolder and loc_mode == "custom_dir" and str(loc_custom or "").strip())
+                else ("reaper_subfolder" if bundle_reaper_subfolder else loc_mode)
+            )
             default_rpp = resolve_companion_rpp_path(
                 project_file=getattr(self, "project_file", None),
                 media_file=audio_file,
                 project_title=Path(str(audio_file)).stem,
-                location_mode=loc_mode,
+                location_mode=eff_std_loc_mode,
                 custom_dir=loc_custom,
             )
 
         export_options = None
-        if prefs.get("prompt_before_send", True):
+        if not zero_prompt and prefs.get("prompt_before_send", True):
             from reaper_send_dialog import SendToReaperDialog
 
             dlg = SendToReaperDialog(self, parent=self, default_rpp_path=default_rpp)
@@ -142,7 +187,7 @@ class ExportDialogsMixin:
                 default_rpp = Path(chosen_out)
 
         target_output_path = default_rpp
-        if default_rpp.exists():
+        if not zero_prompt and default_rpp.exists():
             eff_opts = export_options or prefs
             suggested_mod = ""
             if str(eff_opts.get("track_layout", "single")) == "per_speaker":
@@ -194,9 +239,12 @@ class ExportDialogsMixin:
         )
         if res.get("ok"):
             rpp_p = res.get("rpp_path")
-            msg = f"Sent {rpp_p.name} to REAPER" if rpp_p else "Sent project to REAPER"
+            if zero_prompt and rpp_p:
+                msg = f"Opened {rpp_p.name} in REAPER — press Alt+Shift+R in REAPER when finished to return to Standard View."
+            else:
+                msg = f"Sent {rpp_p.name} to REAPER" if rpp_p else "Sent project to REAPER"
             if hasattr(self, "statusBar") and self.statusBar():
-                self.statusBar().showMessage(msg, 6000)
+                self.statusBar().showMessage(msg, 7000)
             if hasattr(self, "log_activity"):
                 try:
                     self.log_activity(f"[REAPER] {msg}", mark_dirty=False)

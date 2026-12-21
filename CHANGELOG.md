@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.13.8-beta
+- **Added — Single-Folder Zero-Prompt REAPER Handoff & One-Click "Finish in REAPER" (`reaper_bundle_paths.py`, `assembly/canvas_widget.py`, `assembly/exporter.py`, `export_dialogs.py`, `reaper_launcher.py`, `project_lifecycle.py`, `scripts/reaper/rtvs_reaper_return_audio.lua`)**:
+  - Kept Story Builder sequences (`<Project>.rtvs-story`), companion REAPER sessions (`REAPER/<Project>.rpp`), processed renders (`Media/<Project>_reaper_processed.wav`), and flattened Standard View masters (`<Project>_Final.rtvs`) automatically organized inside a single project bundle folder without repeated Save-As prompts—fixing `RENDER_FILE` and Lua fallback paths so `REAPER/` sessions always render cleanly into sibling `Media/`.
+  - Added a dedicated one-click **Finish in REAPER** toolbar button in Story Builder (plus **Finish in REAPER (One-Click)** in Story Builder's `DAW / NLE` menu and `Tools > REAPER Sync`) that auto-saves unsaved or modified `.rtvs-story` projects in the bundle folder, exports `REAPER/<Project>.rpp`, and launches REAPER immediately with zero modal popups.
+- **Improved — Unified "Finish & Return (`Alt+Shift+R`)" Default Workflow (`ui_menus.py`, `assembly/canvas_widget.py`, `ui_i18n.py`)**:
+  - Streamlined both `Tools > REAPER Sync` and Story Builder's `DAW / NLE` menu around one-click **Finish in REAPER** → `Alt+Shift+R` as the primary workflow, moving standalone **Push Dialogue Update (`Alt+Shift+U`)** and **Pull Editorial Cut (`Alt+Shift+B`)** into an **Advanced REAPER Sync** submenu (localized in English and Spanish).
+
 ## v3.13.7-beta
 - **Added — Direct `Alt+Shift+R` Handoff to Standard View & Auto-Raise (`reaper_return_dialog.py`, `reaper_return_mapper.py`, `window_ipc.py`, `project_lifecycle.py`, `RadioTVSegmenter.py`)**:
   - Either open RTVS window (Standard View or Story Builder) can now catch a REAPER `Alt+Shift+R` processed render automatically via lightweight IPC mtime monitoring and cross-window handoff claim deduplication, bringing RTVS to the foreground automatically when REAPER finishes rendering.

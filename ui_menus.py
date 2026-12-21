@@ -551,7 +551,9 @@ class UiMenusMixin:
 
         send_reaper_act = QAction("Send to &REAPER", self)
         send_reaper_act.setShortcut(platform_seq("Ctrl+Shift+R"))
-        send_reaper_act.setToolTip("Export a companion REAPER project (.rpp) and open it directly in REAPER")
+        send_reaper_act.setToolTip(
+            "Export a companion REAPER project (.rpp) and open it in REAPER (press Alt+Shift+R in REAPER when finished to return)"
+        )
         send_reaper_act.triggered.connect(lambda: self.open_in_reaper() if hasattr(self, "open_in_reaper") else None)
         self.open_in_reaper_action = send_reaper_act
         self.send_to_reaper_action = send_reaper_act
@@ -1091,6 +1093,15 @@ class UiMenusMixin:
 
         self.reaper_sync_tools_menu = tools_menu.addMenu("REAPER &Sync")
 
+        self.tools_finish_in_reaper_action = QAction("Finish in &REAPER (One-Click)", self)
+        self.tools_finish_in_reaper_action.setStatusTip(
+            "Save and launch a single-folder REAPER session in one click; press Alt+Shift+R in REAPER to return audio and timing changes together."
+        )
+        self.tools_finish_in_reaper_action.triggered.connect(
+            lambda _checked=False: self.finish_in_reaper() if hasattr(self, "finish_in_reaper") else None
+        )
+        self.reaper_sync_tools_menu.addAction(self.tools_finish_in_reaper_action)
+
         self.tools_reaper_live_sync_action = QAction("Toggle REAPER &Live Sync", self)
         self.tools_reaper_live_sync_action.setCheckable(True)
         self.tools_reaper_live_sync_action.setEnabled(False)
@@ -1099,19 +1110,24 @@ class UiMenusMixin:
         )
         self.reaper_sync_tools_menu.addAction(self.tools_reaper_live_sync_action)
 
+        self.reaper_advanced_sync_tools_menu = self.reaper_sync_tools_menu.addMenu("&Advanced REAPER Sync")
+
         self.tools_reaper_push_action = QAction("&Push Dialogue Update to REAPER", self)
         self.tools_reaper_push_action.setEnabled(False)
         self.tools_reaper_push_action.triggered.connect(
             lambda _checked=False: self._invoke_sb_reaper_sync_action("push_dialogue_to_reaper")
         )
-        self.reaper_sync_tools_menu.addAction(self.tools_reaper_push_action)
+        self.reaper_advanced_sync_tools_menu.addAction(self.tools_reaper_push_action)
 
         self.tools_reaper_pull_action = QAction("P&ull Editorial Cut from REAPER", self)
         self.tools_reaper_pull_action.setEnabled(False)
+        self.tools_reaper_pull_action.setStatusTip(
+            "Optional mid-edit editorial sync (Alt+Shift+B). Alt+Shift+R already returns both processed audio and edited dialogue timings in one step."
+        )
         self.tools_reaper_pull_action.triggered.connect(
             lambda _checked=False: self._invoke_sb_reaper_sync_action("pull_editorial_from_reaper")
         )
-        self.reaper_sync_tools_menu.addAction(self.tools_reaper_pull_action)
+        self.reaper_advanced_sync_tools_menu.addAction(self.tools_reaper_pull_action)
 
         self.reaper_sync_tools_menu.addSeparator()
 

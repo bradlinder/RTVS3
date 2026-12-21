@@ -507,6 +507,13 @@ EN_TO_ES: Dict[str, str] = {
     "Open Master in Standard View (Ready to Publish)": "Abrir máster en Vista estándar (listo para publicar)",
     "Keep Editing in Story Builder": "Seguir editando en Story Builder",
     "Apply in Standard View": "Aplicar en Vista estándar",
+    # --- One-Click Finish in REAPER & Advanced Sync Menus (3.2 & 3.3) ---
+    "Finish in REAPER": "Finalizar en REAPER",
+    "Finish in REAPER (One-Click)": "Finalizar en REAPER (un clic)",
+    "Finish in &REAPER (One-Click)": "Finalizar en &REAPER (un clic)",
+    "Send to REAPER with Options... (Ctrl+Shift+R)": "Enviar a REAPER con opciones... (Ctrl+Shift+R)",
+    "Advanced REAPER Sync": "Sincronización avanzada de REAPER",
+    "&Advanced REAPER Sync": "Sincronización &avanzada de REAPER",
 }
 
 # Build strict reverse mapping for collision-free ES -> EN switching.

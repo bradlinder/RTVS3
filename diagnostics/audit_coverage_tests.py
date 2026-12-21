@@ -3663,4 +3663,94 @@ class DiagnosticAuditCoverageTestsMixin:
             assert _i18n100.tr_ui("Open Master in Standard View (Ready to Publish)", "es") == "Abrir máster en Vista estándar (listo para publicar)"
             assert _i18n100.tr_ui("Keep Editing in Story Builder", "es") == "Seguir editando en Story Builder"
 
+            # v3.13.8-beta: Milestones 3.2 & 3.3 — Single-folder zero-prompt REAPER bundle,
+            # one-click "Finish in REAPER", and streamlined Advanced REAPER Sync menus
+            import reaper_bundle_paths as _rbp3138
+            assert _rbp3138.normalize_bundle_stem("Episode_12_reaper_processed_Final") == "Episode_12"
+            assert _rbp3138.normalize_bundle_stem("12-20_edit_reaper") == "12-20_edit"
+
+            _bundle_root3138 = _td109_p / "bundle_3138"
+            _rpp_sub3138 = _bundle_root3138 / "REAPER" / "MorningShow.rpp"
+            _rpp_flat3138 = _bundle_root3138 / "MorningShow_reaper.rpp"
+            assert _rbp3138.resolve_bundle_render_dir(_rpp_sub3138) == (_bundle_root3138 / "Media").resolve()
+            assert _rbp3138.resolve_bundle_render_dir(_rpp_flat3138) == (_bundle_root3138 / "Media").resolve()
+
+            _bundle3138 = _rbp3138.resolve_story_builder_reaper_bundle(
+                project_file=_bundle_root3138 / "MorningShow.rtvs-story",
+                project_title="Morning Show",
+                location_mode="reaper_subfolder",
+            )
+            assert _bundle3138.story_file == (_bundle_root3138 / "MorningShow.rtvs-story").resolve()
+            assert _bundle3138.rpp_file == (_bundle_root3138 / "REAPER" / "MorningShow.rpp").resolve()
+            assert _bundle3138.media_dir == (_bundle_root3138 / "Media").resolve()
+            assert _bundle3138.render_pattern == "MorningShow_reaper_processed"
+            assert _bundle3138.final_rtvs_file == (_bundle_root3138 / "MorningShow_Final.rtvs").resolve()
+
+            _custom_rpp_dir3138 = _td109_p / "custom_reaper_dir"
+            _bundle_custom3138 = _rbp3138.resolve_story_builder_reaper_bundle(
+                project_file=None,
+                project_title="Draft Story",
+                fallback_dir=_bundle_root3138,
+                location_mode="custom_dir",
+                custom_dir=_custom_rpp_dir3138,
+            )
+            assert _bundle_custom3138.story_file == (_bundle_root3138 / "Draft_Story.rtvs-story").resolve()
+            assert _bundle_custom3138.rpp_file == (_custom_rpp_dir3138 / "Draft_Story.rpp").resolve()
+
+            _rend_bundle_wav3138 = _bundle_root3138 / "Media" / "MorningShow_reaper_processed.wav"
+            assert _rbp3138.resolve_final_standard_rtvs_path(
+                rendered_audio=_rend_bundle_wav3138,
+                story_project_path=_bundle3138.story_file,
+            ) == (_bundle_root3138 / "MorningShow_Final.rtvs").resolve()
+            assert _rbp3138.resolve_final_standard_rtvs_path(
+                rendered_audio=_rend_bundle_wav3138,
+                story_project_path=None,
+            ) == (_bundle_root3138 / "MorningShow_Final.rtvs").resolve()
+
+            # Verify RPP export into REAPER/ subfolder points RENDER_FILE to sibling Media/ and embeds story project note
+            _bundle3138.story_file.parent.mkdir(parents=True, exist_ok=True)
+            _bundle3138.story_file.write_text("{}", encoding="utf-8")
+            _rpp_sub3138.parent.mkdir(parents=True, exist_ok=True)
+            from assembly.exporter import export_assembly_reaper_rpp as _exp_rpp3138
+            _exp_rpp3138(
+                _ap3132,
+                str(_rpp_sub3138),
+                story_project_path=str(_bundle3138.story_file),
+            )
+            _rpp_sub_txt3138 = _rpp_sub3138.read_text(encoding="utf-8")
+            _expected_media_str3138 = str((_bundle_root3138 / "Media").resolve()).replace("\\", "/")
+            assert f'RENDER_FILE "{_expected_media_str3138}"' in _rpp_sub_txt3138
+            assert 'RENDER_PATTERN "MorningShow_reaper_processed"' in _rpp_sub_txt3138
+            assert "|RTVS_STORY_PROJECT:" in _rpp_sub_txt3138
+
+            # Verify companion story lookup works seamlessly for REAPER/<Project>.rpp
+            _comp_story3138 = _rrm3137.resolve_companion_story_project_for_payload(
+                {"rpp_path": str(_rpp_sub3138)},
+                _rend_bundle_wav3138,
+            )
+            assert _comp_story3138 is not None and _comp_story3138.resolve() == _bundle3138.story_file.resolve()
+
+            # Verify Lua script handles REAPER/ subfolder -> sibling Media/ fallback
+            assert 'reaper' in _lua_ret_txt3137.lower() and 'parent_dir' in _lua_ret_txt3137
+
+            # Verify static UI wiring for Milestones 3.2 & 3.3
+            _canvas_src3138 = (Path(os.getcwd()) / "assembly" / "canvas_widget.py").read_text(encoding="utf-8")
+            assert "self.finish_in_reaper_btn" in _canvas_src3138
+            assert "def finish_in_reaper(" in _canvas_src3138
+            assert "self.reaper_advanced_sync_menu" in _canvas_src3138
+
+            _menus_src3138 = (Path(os.getcwd()) / "ui_menus.py").read_text(encoding="utf-8")
+            assert "self.tools_finish_in_reaper_action" in _menus_src3138
+            assert "self.reaper_advanced_sync_tools_menu" in _menus_src3138
+
+            _expdlg_src3138 = (Path(os.getcwd()) / "export_dialogs.py").read_text(encoding="utf-8")
+            assert "def finish_in_reaper(" in _expdlg_src3138
+            assert "zero_prompt" in _expdlg_src3138
+
+            # Verify EN -> ES localization for new Milestone 3.2 & 3.3 labels
+            assert _i18n100.tr_ui("Finish in REAPER", "es") == "Terminar en REAPER"
+            assert _i18n100.tr_ui("Finish in REAPER (One-Click)", "es") == "Terminar en REAPER (un clic)"
+            assert _i18n100.tr_ui("Advanced REAPER Sync", "es") == "Sincronización avanzada de REAPER"
+
+
 

@@ -493,6 +493,7 @@ def export_companion_rpp_for_window(
                 include_markers=(marker_style_sb != "none"),
                 marker_style=marker_style_sb,
                 track_layout=sb_layout,
+                story_project_path=getattr(main_win, "project_file", None),
             )
         except Exception as exc:
             return False, f"Failed to generate REAPER project: {exc}", None

@@ -345,10 +345,12 @@ def export_assembly_reaper_rpp(
     include_markers: bool = False,
     marker_style: str = "speakers",
     track_layout: str = "per_speaker",
+    story_project_path: Optional[str | Path] = None,
 ) -> Path:
     """Export a non-destructive REAPER `.rpp` using the shared `export.rpp_writer` emitter."""
     from export.rpp_writer import build_rpp_item_lines, build_rpp_track_lines
     from reaper_bridge import reaper_color_from_hex
+    from reaper_bundle_paths import normalize_bundle_stem, resolve_bundle_render_dir
     from speaker_palette import SpeakerColorAssigner
 
     color_assigner = SpeakerColorAssigner()
@@ -362,11 +364,19 @@ def export_assembly_reaper_rpp(
         norm_layout = "per_speaker"
     norm_mstyle = str(marker_style or "speakers").strip().lower()
 
-    render_dir = str((out_path.parent / "Media").resolve()).replace("\\", "/")
-    rpp_stem = out_path.stem
-    if rpp_stem.lower().endswith("_reaper") and len(rpp_stem) > 7:
-        rpp_stem = rpp_stem[:-7]
+    render_dir_path = resolve_bundle_render_dir(out_path)
+    try:
+        render_dir_path.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+    render_dir = str(render_dir_path).replace("\\", "/")
+    rpp_stem = normalize_bundle_stem(out_path.stem, fallback=out_path.stem)
     render_pattern = _rpp_escape(f"{rpp_stem}_reaper_processed")
+
+    note_lines = [f"    |RTVS_PROJECT: {proj_title}"]
+    if story_project_path and str(story_project_path).strip():
+        sp_clean = str(Path(str(story_project_path)).expanduser().resolve()).replace("\\", "/")
+        note_lines.append(f"    |RTVS_STORY_PROJECT: {_rpp_escape(sp_clean)}")
 
     lines: List[str] = [
         '<REAPER_PROJECT 0.1 "7.0" 1700000000',
@@ -378,7 +388,7 @@ def export_assembly_reaper_rpp(
         f'  RENDER_PATTERN "{render_pattern}"',
         "  RENDER_FMT 0 2 44100",
         "  <NOTES",
-        f"    |RTVS_PROJECT: {proj_title}",
+        *note_lines,
         "  >",
     ]
 

@@ -344,6 +344,12 @@ function ReturnAudio.run(silent)
 
     if eff_dir == "" or eff_pat == "" then
         local base_dir = dir_of(rpp_path)
+        if base_dir ~= "" and base_dir:match("[/\\][Rr][Ee][Aa][Pp][Ee][Rr]$") then
+            local bundle_parent = dir_of(base_dir)
+            if bundle_parent ~= "" then
+                base_dir = bundle_parent
+            end
+        end
         if base_dir == "" then base_dir = dir_of(source_audio) end
         if base_dir == "" then base_dir = reaper.GetProjectPath("") end
         local media_dir = join_path(base_dir, "Media")
