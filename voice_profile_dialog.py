@@ -83,9 +83,20 @@ class VoiceProfileMatchDialog(QDialog):
         self._user_deselected_ids = set()
         self._is_updating_table = False
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(18, 18, 18, 18)
+        from PySide6.QtWidgets import QFrame, QScrollArea
+        outer_layout = QVBoxLayout(self)
+        outer_layout.setContentsMargins(14, 14, 14, 14)
+        outer_layout.setSpacing(10)
+
+        scroll_area = QScrollArea(self)
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+        scroll_body = QWidget(scroll_area)
+        layout = QVBoxLayout(scroll_body)
+        layout.setContentsMargins(4, 4, 8, 4)
         layout.setSpacing(12)
+        scroll_area.setWidget(scroll_body)
+        outer_layout.addWidget(scroll_area, 1)
 
         # Header Title & Description
         header_layout = QVBoxLayout()
@@ -655,7 +666,7 @@ class VoiceProfileMatchDialog(QDialog):
         self.btn_cancel.clicked.connect(self.reject)
         btn_layout.addWidget(self.btn_cancel, 1)
 
-        layout.addLayout(btn_layout)
+        outer_layout.addLayout(btn_layout)
 
         # Hook up playback state monitoring if player exists
         if self.parent_window and hasattr(self.parent_window, "player"):

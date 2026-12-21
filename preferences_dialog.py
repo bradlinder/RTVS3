@@ -54,7 +54,7 @@ class PreferencesDialogMixin(PreferencesResetMixin):
         if os.environ.get("RTVS_TEST_MODE"):
             dialog.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
         dialog.setWindowTitle(f"Preferences — {APP_DISPLAY_NAME}")
-        dialog.resize(800, 560)
+        dialog.resize(1060, 660)
         dialog.setMinimumSize(720, 480)
         dialog.setWindowModality(Qt.WindowModality.NonModal)
         dialog.setAttribute(Qt.WidgetAttribute.WA_QuitOnClose, False)

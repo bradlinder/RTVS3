@@ -192,7 +192,7 @@ def create_benchmark_dialog(parent=None):
             self.setWindowTitle("System Performance & Speed Benchmark")
             self.setWindowFlags(self.windowFlags() | Qt.WindowType.WindowMaximizeButtonHint)
             self.setMinimumSize(640, 420)
-            default_w, default_h = 780, 540
+            default_w, default_h = 900, 650
             screen = None
             try:
                 from PySide6.QtGui import QGuiApplication
@@ -217,7 +217,7 @@ def create_benchmark_dialog(parent=None):
                         avail = screen.availableGeometry()
                         saved_w = min(saved_w, avail.width())
                         saved_h = min(saved_h, avail.height())
-                    self.resize(saved_w, saved_h)
+                    self.resize(max(int(saved_w), default_w), max(int(saved_h), default_h))
             except Exception:
                 pass
 

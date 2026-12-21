@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.13.12-beta
+- **Improved — Multi-Dialog Layout Audit & Overflow Sweep (EN/ES × 100%/150% DPI)**:
+  - Audited all 40 application dialogs live across English and Spanish at 100% and 150% display scaling and resolved every clipping and overflow issue:
+    - Added scrollable bodies with pinned bottom action buttons to **WordPress Connection Settings** and **Acoustic Voice Profile Matcher** so controls never squash on 720p screens.
+    - Enabled word wrapping on long headers/summaries in **Plugin Manager** and **Backup & Restore Center**.
+    - Right-sized initial window dimensions for **Preferences**, **Send to REAPER**, **Backup & Restore Center**, **Clear / Purge Project Data**, **Audio Fades**, and **System Performance Benchmark** so every dialog opens cleanly without truncation.
+  - Synchronized embedded offline User Guides (EN & ES) with the latest REAPER integration documentation.
+
 ## v3.13.11-beta
 - **Fixed — Automatic Audio Output Hot-Swap When Headphones or System Default Changes**:
   - RTVS now monitors system audio output changes while open (with a brief debounce to absorb rapid USB/Bluetooth connect events) and automatically switches playback in both Standard View and Story Builder whenever your Windows/OS default output changes—no restart required.

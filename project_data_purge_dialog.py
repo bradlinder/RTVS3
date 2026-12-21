@@ -24,7 +24,7 @@ class ProjectDataPurgeDialog(QDialog):
         super().__init__(parent)
         self.is_es = is_es
         self.setWindowTitle("Limpiar / Purgar datos del proyecto" if is_es else "Clear / Purge Project Data")
-        self.resize(540, 440)
+        self.resize(540, 470)
         make_dialog_maximizable(self)
         self.setModal(True)
         self._init_ui()

@@ -60,6 +60,7 @@ class PluginManagerDialog(QDialog):
             "<b>Installed Plugins & Extensions</b><br>"
             "<span style='color: #64748b;'>Enable, disable, configure, or install optional publishing destinations and workflow extensions in batch.</span>"
         )
+        header.setWordWrap(True)
         layout.addWidget(header)
 
         # Batch Selection Toolbar

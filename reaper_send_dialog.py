@@ -70,7 +70,7 @@ class SendToReaperDialog(QDialog):
 
         self.setWindowTitle("Send to REAPER")
         self.setMinimumWidth(580)
-        self.resize(620, 480 if not self._is_assembly else 400)
+        self.resize(620, 580 if not self._is_assembly else 460)
 
         root = QVBoxLayout(self)
         root.setSpacing(10)

@@ -1092,12 +1092,24 @@ class WordPressSettingsDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("WordPress Connection Settings")
         self.setMinimumWidth(480)
+        self.resize(620, 640)
         from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QFrame, QScrollArea
         self.setWindowFlags(self.windowFlags() | Qt.WindowType.WindowMaximizeButtonHint)
         self.settings = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
 
-        layout = QVBoxLayout(self)
+        outer_layout = QVBoxLayout(self)
+        outer_layout.setSpacing(10)
+
+        scroll_area = QScrollArea(self)
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+        scroll_body = QWidget(scroll_area)
+        layout = QVBoxLayout(scroll_body)
+        layout.setContentsMargins(0, 0, 6, 0)
         layout.setSpacing(12)
+        scroll_area.setWidget(scroll_body)
+        outer_layout.addWidget(scroll_area, 1)
 
         desc = QLabel(
             "Configure your WordPress site connection using an <b>Application Password</b>.<br>"
@@ -1235,7 +1247,7 @@ class WordPressSettingsDialog(QDialog):
 
         self.status_label = QLabel("")
         self.status_label.setWordWrap(True)
-        layout.addWidget(self.status_label)
+        outer_layout.addWidget(self.status_label)
 
         btn_box = QHBoxLayout()
         self.test_btn = QPushButton("Test Connection")
@@ -1246,7 +1258,7 @@ class WordPressSettingsDialog(QDialog):
         btn_box.addStretch()
         btn_box.addWidget(self.save_btn)
         btn_box.addWidget(self.cancel_btn)
-        layout.addLayout(btn_box)
+        outer_layout.addLayout(btn_box)
 
         self.test_btn.clicked.connect(self._test_connection)
         self.save_btn.clicked.connect(self._save_settings)

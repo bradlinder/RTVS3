@@ -24,7 +24,7 @@ except ImportError:
         from prs_shared import INTERNAL_APP_ID, make_dialog_maximizable, PROJECT_VERSION
     except Exception:
         INTERNAL_APP_ID = "RadioTVStorySegmenter"
-        PROJECT_VERSION = "3.13.11-beta"
+        PROJECT_VERSION = "3.13.12-beta"
         def make_dialog_maximizable(dlg): pass
 
 logger = logging.getLogger(__name__)
@@ -491,7 +491,7 @@ if HAS_QT:
             self.main_window = parent
             self.setWindowTitle("Backup & Restore Center")
             self.setMinimumSize(720, 520)
-            self.resize(780, 580)
+            self.resize(840, 630)
             make_dialog_maximizable(self)
             self._setup_ui()
             self._refresh_local_summary()
@@ -539,6 +539,7 @@ if HAS_QT:
             self.summary_box = QGroupBox("Active System State Summary")
             box_layout = QVBoxLayout(self.summary_box)
             self.summary_label = QLabel("Analyzing current state...")
+            self.summary_label.setWordWrap(True)
             self.summary_label.setStyleSheet("color: #cbd5e1; font-size: 13px;")
             box_layout.addWidget(self.summary_label)
             layout.addWidget(self.summary_box)

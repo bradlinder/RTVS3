@@ -33,7 +33,7 @@ class StoryFadesDialog(QDialog):
         self._has_applied = False
         title = story.title if story and getattr(story, "title", None) else f"Story #{story_index + 1}"
         self.setWindowTitle(f"Audio Fades — {title}")
-        self.resize(450, 310)
+        self.resize(560, 450)
         make_dialog_maximizable(self)
         self._init_ui()
 

@@ -285,7 +285,7 @@ def check_live_responsive_layout_e2e(
 
     vp = viewports or [(680, 720), (1280, 720), (1366, 768)]
     env = dict(os.environ)
-    env["QT_QPA_PLATFORM"] = "offscreen"
+    env["QT_QPA_PLATFORM"] = os.environ.get("RTVS_LAYOUT_AUDIT_PLATFORM", "offscreen")
     env["RTVS_TEST_MODE"] = "1"
     env["RTVS_LAYOUT_VIEWPORTS"] = json.dumps([[int(w), int(h)] for w, h in vp])
     env["RTVS_LAYOUT_LANG"] = "es" if str(lang or "en").strip().lower().startswith("es") else "en"
@@ -375,7 +375,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Audit responsive Qt layouts, menus, dialogs, and text clipping.")
     parser.add_argument("--static", action="store_true", help="Run static AST & dialog registry scan (no PySide6 required).")
     parser.add_argument("--live", action="store_true", help="Run live offscreen PySide6 multi-resolution & multi-dialog probe.")
-    parser.add_argument("--matrix", action="store_true", help="Run live PySide6 sweep across EN + ES at 100% and 150% DPI.")
+    parser.add_argument("--matrix", action="store_true", help="Run live PySide6 sweep across EN + ES at 100%% and 150%% DPI.")
     parser.add_argument("--all", action="store_true", help="Run both static and live probes (default if no flag given).")
     parser.add_argument("--scale", type=float, default=1.0, help="Simulated QT_SCALE_FACTOR for live probe (e.g. 1.25 or 1.5).")
     parser.add_argument("--lang", choices=["en", "es"], default="en", help="UI language to test during live probe (en or es).")

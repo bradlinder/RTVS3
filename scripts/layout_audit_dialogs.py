@@ -295,8 +295,8 @@ def _instantiate_dialog(spec: DialogProbeSpec, win: Any, lang: str) -> Any:
         from batch_dialog import BatchProcessingDialog
         return BatchProcessingDialog(win)
     if lbl == "BenchmarkDialog":
-        from benchmark_dialog import BenchmarkDialog
-        return BenchmarkDialog(win)
+        from benchmark_dialog import create_benchmark_dialog
+        return create_benchmark_dialog(win)
     if lbl == "ClearCacheDialog":
         from cache_manager import ClearCacheDialog
         return ClearCacheDialog(win, language="es" if is_es else "en", auto_refresh=False)
@@ -466,6 +466,7 @@ def run_live_offscreen_probe() -> None:
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
     win = MainWindow()
+    win.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
     win.show()
     app.processEvents()
     if audit_lang.startswith("es") and hasattr(win, "set_language"):
@@ -649,6 +650,7 @@ def run_live_offscreen_probe() -> None:
                 init_w, init_h = dlg.width(), dlg.height()
 
             if not dlg.isVisible():
+                dlg.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
                 dlg.show()
             app.processEvents()
 
