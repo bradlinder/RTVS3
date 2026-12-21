@@ -92,6 +92,9 @@ class ProcessingMixin(TranscriptionProcessingMixin, DiarizationProcessingMixin, 
     def _run_next_selected_processing(self):
         ...
 
+    def start_direct_story_builder_pipeline(self) -> bool:
+        ...
+
     def start_transcribe_and_diarize(self):
         ...
 

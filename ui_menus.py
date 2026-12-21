@@ -490,6 +490,19 @@ class UiMenusMixin:
         self.open_media_action = open_media_act
         open_menu.addAction(open_media_act)
 
+        open_media_sb_act = QAction(f"Media in &{STORY_BUILDER_NAME}...", self)
+        open_media_sb_act.setToolTip(
+            f"Open a raw audio or video file, transcribe it, and jump straight into {STORY_BUILDER_NAME} for rough-cut editing."
+        )
+        open_media_sb_act.setStatusTip(
+            f"Open a raw audio or video file, transcribe it, and jump straight into {STORY_BUILDER_NAME} for rough-cut editing."
+        )
+        open_media_sb_act.triggered.connect(
+            lambda _checked=False: getattr(self, "open_media_in_story_builder", lambda: None)()
+        )
+        self.open_media_story_builder_action = open_media_sb_act
+        open_menu.addAction(open_media_sb_act)
+
         open_proj_act = QAction("&Project...", self)
         open_proj_act.setShortcut(platform_seq("Ctrl+Shift+O"))
         open_proj_act.triggered.connect(self.open_project_dialog)

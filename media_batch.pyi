@@ -166,6 +166,9 @@ class MediaBatchMixin:
     def open_media(self):
         ...
 
+    def open_media_in_story_builder(self, filename: Optional[str]=...) -> bool:
+        ...
+
     def prepare_for_new_media(self):
         ...
 

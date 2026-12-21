@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-21 12:05:25 | Total Files: 267
+> Generated: 2026-12-21 12:11:45 | Total Files: 267
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 870 | Radio & TV Segmenter — v3.13.12-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 870 | Radio & TV Segmenter — v3.13.13-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -107,7 +107,7 @@
 | `installer/build_tools/env_checks.py` | 188 | Environment validation, external tool resolution, and sub... | `exe_name()`, `find_tool()`, `check_cpu_only_torch()`, `torch_windows_binary_flags()` *(+1 more)* |
 | `installer/build_tools/packaging.py` | 387 | Bundle pruning, plugin archive packaging, runtime tools, ... | `provision_optional_runtime_tools()`, `prune_unneeded_bundled_files()`, `sync_installer_scripts()`, `compile_windows_installer()` *(+1 more)* |
 | `installer/pyinstaller/torch_dll_hook.py` | 70 | PyInstaller runtime hook for Windows ML/native DLL resolu... | - |
-| `media_batch.py` | 1934 | Radio & TV Segmenter v1.1.1 — media batch responsibilities. | `MediaBatchMixin` |
+| `media_batch.py` | 1961 | Radio & TV Segmenter v1.1.1 — media batch responsibilities. | `MediaBatchMixin` |
 | `model_cleanup_dialog.py` | 591 | Manage Models dialog and shared runtime cleanup helpers f... | `ModelCleanupDialog`, `format_directory_size()` |
 | `model_install_workers.py` | 286 | Radio & TV Segmenter — Model Download and Installation Ba... | `WhisperModelInstallWorker`, `DiarizationModelInstallWorker`, `PathRemovalWorker`, `get_diarization_model_dir()` *(+1 more)* |
 | `model_management.py` | 695 | Radio & TV Segmenter v1.1.1 — model management responsibi... | `_DummyTranslationWorker`, `ModelManagementMixin` |
@@ -165,7 +165,7 @@
 | `preferences_tabs_media.py` | 742 | Radio & TV Story Segmenter — Preferences Modal Media & Wo... | `build_playback_timeline_tab()`, `build_detection_tab()`, `build_batch_tab()`, `build_cleanup_tab()` *(+1 more)* |
 | `preview_manager.py` | 270 | AI Studio Web Preview Manager for Radio & TV Story Segmen... | `get_project_version()`, `restore_preview()`, `sync_version()`, `main()` |
 | `process_lifecycle.py` | 254 | Radio & TV Segmenter — Subprocess tracking and OS-level j... | `init_child_process_job_isolation()`, `bind_subprocess_to_job()`, `register_process()`, `unregister_process()` *(+3 more)* |
-| `processing.py` | 1345 | Radio & TV Segmenter v3.3.29 — processing responsibilities. | `RuntimeSetupWorker`, `ProcessingMixin` |
+| `processing.py` | 1398 | Radio & TV Segmenter v3.3.29 — processing responsibilities. | `RuntimeSetupWorker`, `ProcessingMixin` |
 | `project_data_purge_dialog.py` | 169 | Modal dialog allowing users to selectively clear/purge pr... | `ProjectDataPurgeDialog` |
 | `project_export.py` | 524 | Radio & TV Story Segmenter — Unified Project & Media Expo... | `ProjectExportMixin` |
 | `project_lifecycle.py` | 2938 | Radio & TV Story Segmenter — Project Lifecycle & Persiste... | `ProjectLifecycleMixin` |
@@ -243,15 +243,15 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.12-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.13-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
 | `translation.py` | 1032 | Radio & TV Segmenter — Local Translation Mixin. | `TranslationEnvSetupWorker`, `TranslationMixin` |
 | `ui_dialog_launchers.py` | 589 | Dialog launchers and external modal helpers for Radio & T... | `UiDialogLaunchersMixin` |
-| `ui_i18n.py` | 690 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
+| `ui_i18n.py` | 692 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
 | `ui_layout.py` | 1322 | Radio & TV Segmenter — UI Layout & Menu Construction Mixin. | `_LeftWordCountStatusBar`, `UiLayoutMixin` |
-| `ui_menus.py` | 1599 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
+| `ui_menus.py` | 1612 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
 | `ui_responsive.py` | 135 | Responsive Qt layout utilities (FlowLayout & narrow-windo... | `FlowLayout` |
 | `ui_window_helpers.py` | 773 | ui_window_helpers.py — Reusable Qt UI cursor and screen-s... | `DialogAutoFitResult`, `clear_adaptive_cursor_cache()`, `get_adaptive_ibeam_cursor()`, `compute_inner_geometry_for_outer_rect()` *(+7 more)* |
 | `updater.py` | 80 | Update manager and GitHub release installer facade for Ra... | - |
@@ -278,7 +278,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (870 lines)
-*Radio & TV Segmenter — v3.13.12-beta*
+*Radio & TV Segmenter — v3.13.13-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–720):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L435]
@@ -2089,9 +2089,9 @@
 ### `installer/pyinstaller/torch_dll_hook.py` (70 lines)
 *PyInstaller runtime hook for Windows ML/native DLL resolution.*
 
-### `media_batch.py` (1934 lines)
+### `media_batch.py` (1961 lines)
 *Radio & TV Segmenter v1.1.1 — media batch responsibilities.*
-- **class `MediaBatchMixin`** (lines 25–1934):
+- **class `MediaBatchMixin`** (lines 25–1961):
   - `probe_media_duration(self, path)` [L26-L40] — *Probe duration locally so video timelines can be populated immediately.*
   - `_track_worker_thread(self, thread)` [L42-L54] — *Keep a strong reference to active worker threads so Python GC never destroys them while executing.*
   - `stop_waveform_worker(self, timeout_ms)` [L56-L87] — *Stop the current waveform worker completely before replacing it or closing.*
@@ -2144,15 +2144,16 @@
   - `open_document(self)` [L1533-L1558]
   - `export_text_file(self)` [L1560-L1568]
   - `open_media(self)` [L1570-L1579]
-  - `prepare_for_new_media(self)` [L1581-L1614] — *Checks for unsaved changes before loading new media.*
-  - `_batch_media_error(self, message)` [L1616-L1638]
-  - `_get_batch_project_target_path(self, base_name)` [L1640-L1661] — *Determines consistent target .rtvs project file path during batch processing.*
-  - `_batch_save_project_file(self)` [L1663-L1678] — *Saves project .rtvs to dedicated directory structure during batch processing.*
-  - `_batch_export_current(self)` [L1680-L1767] — *Handles automatic export or project saving during batch processing.*
-  - `load_media_file(self, filename, source, restore_adjacent_project)` [L1769-L1891]
-  - `update_active_media_source(self)` [L1893-L1928] — *Update media player source and refresh waveform when normalization state changes.*
-  - `open_audio(self)` [L1930-L1931]
-  - `handle_media_drop(self, filename)` [L1933-L1934]
+  - `open_media_in_story_builder(self, filename)` [L1581-L1606] — *Open a raw media file directly into a transcribe -> Story Builder rough-cut flow.*
+  - `prepare_for_new_media(self)` [L1608-L1641] — *Checks for unsaved changes before loading new media.*
+  - `_batch_media_error(self, message)` [L1643-L1665]
+  - `_get_batch_project_target_path(self, base_name)` [L1667-L1688] — *Determines consistent target .rtvs project file path during batch processing.*
+  - `_batch_save_project_file(self)` [L1690-L1705] — *Saves project .rtvs to dedicated directory structure during batch processing.*
+  - `_batch_export_current(self)` [L1707-L1794] — *Handles automatic export or project saving during batch processing.*
+  - `load_media_file(self, filename, source, restore_adjacent_project)` [L1796-L1918]
+  - `update_active_media_source(self)` [L1920-L1955] — *Update media player source and refresh waveform when normalization state changes.*
+  - `open_audio(self)` [L1957-L1958]
+  - `handle_media_drop(self, filename)` [L1960-L1961]
 
 ### `model_cleanup_dialog.py` (591 lines)
 *Manage Models dialog and shared runtime cleanup helpers for Radio & TV Segmenter.*
@@ -3230,43 +3231,44 @@
   - `terminate_all_registered_processes()` [L160-L184] — *Terminate and wait on all active child processes upon application close.*
   - `spawn_independent_process(cmd, cwd)` [L187-L247] — *Spawn a detached, independent GUI/application process that outlives the parent window.*
 
-### `processing.py` (1345 lines)
+### `processing.py` (1398 lines)
 *Radio & TV Segmenter v3.3.29 — processing responsibilities.*
 - **class `RuntimeSetupWorker(QThread)`** (lines 56–85):
   *Runs runtime_manager.ensure_environment() off the GUI thread, so that*
   - `__init__(self, runtime_mgr, feature, parent, ensure_kwargs)` [L64-L69]
   - `cancel(self)` [L71-L72]
   - `run(self)` [L74-L85]
-- **class `ProcessingMixin(TranscriptionProcessingMixin, DiarizationProcessingMixin, StoryDetectionProcessingMixin)`** (lines 92–1344):
+- **class `ProcessingMixin(TranscriptionProcessingMixin, DiarizationProcessingMixin, StoryDetectionProcessingMixin)`** (lines 92–1397):
   - `_ensure_runtime_environment_responsive(self, feature, **ensure_kwargs)` [L103-L193] — *Make sure the isolated venv for `feature` is ready before*
-  - `cancel_current_process(self)` [L195-L328]
-  - `update_skip_stage_button_visibility(self)` [L330-L340] — *Show or hide the 'Skip Stage' button based on active pipeline state.*
-  - `skip_current_pipeline_stage(self)` [L342-L390] — *Cancel the active pipeline stage and advance directly to the next queued stage.*
-  - `commit_story_change(self, old_stories, new_stories, description)` [L392-L410]
-  - `apply_story_selection_indices(self, selected_rows, seek)` [L412-L503]
-  - `on_timeline_story_clicked(self, index)` [L505-L515] — *Handle user clicking a story region directly on the timeline canvas.*
-  - `story_selection_changed(self)` [L517-L534]
-  - `handle_timeline_multi_selection(self, selected_indices)` [L536-L547]
-  - `set_tools_actions_enabled(self, enabled)` [L549-L602]
-  - `stop_story_detection_worker(self, timeout_ms)` [L604-L627] — *Cancel Story Detection and wait for its QThread to finish.*
-  - `stop_all_processing(self, timeout_ms)` [L629-L649] — *Stop every local processing job before changing media/projects or exiting.*
-  - `confirm_stop_processing_for_media_change(self)` [L651-L679]
-  - `worker_thread_finished(self)` [L681-L683]
-  - `_get_pipeline_stage_default(self, key, model_installed)` [L685-L700] — *Return remembered Run Processing checkbox state for a stage.*
-  - `_save_pipeline_stage_prefs(self, stage_states)` [L702-L709] — *Persist user-chosen Run Processing checkbox defaults without clobbering already-complete stages.*
-  - `start_full_auto_pipeline(self)` [L711-L910] — *Open a chooser for the processing stages to run, then run them in order.*
-  - `_confirm_pipeline_rerun_if_needed(self, stages, parent)` [L912-L981] — *Look ahead at stages about to run in a pipeline. If any have already*
-  - `_run_next_selected_processing(self)` [L983-L1068]
-  - `start_transcribe_and_diarize(self)` [L1070-L1089]
-  - `_processing_choice(self, kind)` [L1091-L1130] — *Return: run, continue, start_over, or cancel based on current state.*
-  - `_worker_command(self, args)` [L1132-L1151] — *Return (executable, args, env_overrides) for the local AI worker,*
-  - `_resolve_worker_command(self, args)` [L1153-L1200] — *Return (executable, args, env_overrides) for the local AI worker.*
-  - `_apply_worker_env_overrides(self, process, env_overrides)` [L1203-L1239] — *Applies extra environment variables (e.g. GPU device selection, SSL certs,*
-  - `_download_model_and_continue_transcription(self, model_name, label)` [L1241-L1274] — *Asynchronously download a missing model with responsive in-dialog progress and auto-resume.*
-  - `_on_transcription_dl_progress(self, pct, msg)` [L1276-L1286]
-  - `_on_transcription_dl_cancel(self)` [L1288-L1295]
-  - `_on_transcription_dl_finished(self, err)` [L1297-L1330]
-  - `_on_transcription_dl_thread_cleanup(self)` [L1332-L1344]
+  - `cancel_current_process(self)` [L195-L329]
+  - `update_skip_stage_button_visibility(self)` [L331-L341] — *Show or hide the 'Skip Stage' button based on active pipeline state.*
+  - `skip_current_pipeline_stage(self)` [L343-L391] — *Cancel the active pipeline stage and advance directly to the next queued stage.*
+  - `commit_story_change(self, old_stories, new_stories, description)` [L393-L411]
+  - `apply_story_selection_indices(self, selected_rows, seek)` [L413-L504]
+  - `on_timeline_story_clicked(self, index)` [L506-L516] — *Handle user clicking a story region directly on the timeline canvas.*
+  - `story_selection_changed(self)` [L518-L535]
+  - `handle_timeline_multi_selection(self, selected_indices)` [L537-L548]
+  - `set_tools_actions_enabled(self, enabled)` [L550-L603]
+  - `stop_story_detection_worker(self, timeout_ms)` [L605-L628] — *Cancel Story Detection and wait for its QThread to finish.*
+  - `stop_all_processing(self, timeout_ms)` [L630-L650] — *Stop every local processing job before changing media/projects or exiting.*
+  - `confirm_stop_processing_for_media_change(self)` [L652-L680]
+  - `worker_thread_finished(self)` [L682-L684]
+  - `_get_pipeline_stage_default(self, key, model_installed)` [L686-L701] — *Return remembered Run Processing checkbox state for a stage.*
+  - `_save_pipeline_stage_prefs(self, stage_states)` [L703-L710] — *Persist user-chosen Run Processing checkbox defaults without clobbering already-complete stages.*
+  - `start_full_auto_pipeline(self)` [L712-L919] — *Open a chooser for the processing stages to run, then run them in order.*
+  - `_confirm_pipeline_rerun_if_needed(self, stages, parent)` [L921-L990] — *Look ahead at stages about to run in a pipeline. If any have already*
+  - `_run_next_selected_processing(self)` [L992-L1033]
+  - `start_direct_story_builder_pipeline(self)` [L1035-L1121] — *Start Transcription (+ Speaker Detection if default-enabled) and open Story Builder on completion.*
+  - `start_transcribe_and_diarize(self)` [L1123-L1142]
+  - `_processing_choice(self, kind)` [L1144-L1183] — *Return: run, continue, start_over, or cancel based on current state.*
+  - `_worker_command(self, args)` [L1185-L1204] — *Return (executable, args, env_overrides) for the local AI worker,*
+  - `_resolve_worker_command(self, args)` [L1206-L1253] — *Return (executable, args, env_overrides) for the local AI worker.*
+  - `_apply_worker_env_overrides(self, process, env_overrides)` [L1256-L1292] — *Applies extra environment variables (e.g. GPU device selection, SSL certs,*
+  - `_download_model_and_continue_transcription(self, model_name, label)` [L1294-L1327] — *Asynchronously download a missing model with responsive in-dialog progress and auto-resume.*
+  - `_on_transcription_dl_progress(self, pct, msg)` [L1329-L1339]
+  - `_on_transcription_dl_cancel(self)` [L1341-L1348]
+  - `_on_transcription_dl_finished(self, err)` [L1350-L1383]
+  - `_on_transcription_dl_thread_cleanup(self)` [L1385-L1397]
 
 ### `project_data_purge_dialog.py` (169 lines)
 *Modal dialog allowing users to selectively clear/purge project components.*
@@ -4990,7 +4992,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (969 lines)
-*Radio & TV Segmenter v3.13.12-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.13.13-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–968):
   - `render_transcript(self)` [L64-L497]
@@ -5115,13 +5117,13 @@
   - `toggle_word_count(self, checked)` [L559-L569] — *Toggle live status-bar word count visibility and persist the setting.*
   - `open_word_count_dialog(self)` [L571-L586] — *Open the Word Count & Timing breakdown dialog for the active mode.*
 
-### `ui_i18n.py` (690 lines)
+### `ui_i18n.py` (692 lines)
 *Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.*
 - **Functions**:
-  - `normalize_ui_language(lang)` [L534-L537] — *Normalize any UI language code to 'en' or 'es'.*
-  - `get_ui_language(obj)` [L540-L557] — *Resolve active UI language ('en' or 'es') from widget ancestry or QSettings.*
-  - `tr_ui(text, lang)` [L560-L572] — *Translate a known UI string into the target UI language ('en' or 'es').*
-  - `localize_widget_tree(root, lang)` [L575-L690] — *Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es').*
+  - `normalize_ui_language(lang)` [L536-L539] — *Normalize any UI language code to 'en' or 'es'.*
+  - `get_ui_language(obj)` [L542-L559] — *Resolve active UI language ('en' or 'es') from widget ancestry or QSettings.*
+  - `tr_ui(text, lang)` [L562-L574] — *Translate a known UI string into the target UI language ('en' or 'es').*
+  - `localize_widget_tree(root, lang)` [L577-L692] — *Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es').*
 
 ### `ui_layout.py` (1322 lines)
 *Radio & TV Segmenter — UI Layout & Menu Construction Mixin.*
@@ -5153,13 +5155,13 @@
   - `setup_plugin_story_extensions(self)` [L1286-L1308] — *Populate plugin-provided widgets in the story panel.*
   - `notify_story_selection_to_plugins(self, selected_story)` [L1310-L1318] — *Notify all enabled plugins when the active story selection changes.*
 
-### `ui_menus.py` (1599 lines)
+### `ui_menus.py` (1612 lines)
 *Main application menu bar and action assembly for Radio & TV Story Segmenter.*
 - **class `PersistentMenu(QMenu)`** (lines 51–74):
   *A QMenu subclass that stays open when checkable toggle options are activated,*
   - `addMenu(self, *args, **kwargs)` [L55-L60]
   - `mouseReleaseEvent(self, event)` [L62-L74]
-- **class `UiMenusMixin`** (lines 79–1598):
+- **class `UiMenusMixin`** (lines 79–1611):
   *Mixin providing menu construction, action shortcut wiring, and menu synchronization.*
   - `_is_assembly_mode(self)` [L82-L86]
   - `_sync_undo_redo_actions(self)` [L88-L119]
@@ -5180,18 +5182,18 @@
   - `_trigger_replace(self)` [L365-L366]
   - `_trigger_find_next(self)` [L368-L376]
   - `_trigger_find_prev(self)` [L378-L386]
-  - `build_menus(self)` [L388-L1317] — *Construct the main application menu bar and associated keyboard shortcuts.*
-  - `apply_user_shortcuts(self)` [L1319-L1324] — *Rebind all menu actions and application shortcuts according to user preferences.*
-  - `_refresh_recent_projects_menu(self)` [L1326-L1354] — *Update recent projects submenu items based on user settings store.*
-  - `_check_external_dependencies(self)` [L1356-L1370] — *Check bundled media tools and record actionable diagnostics.*
-  - `_remember_directory(self, path)` [L1372-L1382] — *Persist directory of chosen file to improve user file dialog experience.*
-  - `update_processing_menu_status(self)` [L1385-L1401] — *Update label annotations on Tools actions reflecting pipeline stage completion.*
-  - `refresh_plugin_menus(self)` [L1404-L1524] — *Dynamically populate plugin export actions, tools menu actions, and core UI controls.*
-  - `trigger_smart_copy(self)` [L1526-L1546] — *Smart copy routing: active text cursor selection -> focused widget -> highlighted story transcript.*
-  - `trigger_deselect_all(self)` [L1548-L1564] — *Clear all active selections across stories, timeline range, and transcript.*
-  - `_invoke_sb_reaper_sync_action(self, method_name, *args)` [L1566-L1571] — *Delegate a Tools > REAPER Sync action to the active Story Builder workspace.*
-  - `_install_reaper_scripts_from_tools_menu(self)` [L1573-L1577] — *Install or refresh the bundled REAPER Companion Lua scripts from Tools > REAPER Sync.*
-  - `_sync_reaper_integration_visibility(self)` [L1579-L1598] — *Show or hide REAPER-specific menu items based on the 'show_reaper_integration' preference.*
+  - `build_menus(self)` [L388-L1330] — *Construct the main application menu bar and associated keyboard shortcuts.*
+  - `apply_user_shortcuts(self)` [L1332-L1337] — *Rebind all menu actions and application shortcuts according to user preferences.*
+  - `_refresh_recent_projects_menu(self)` [L1339-L1367] — *Update recent projects submenu items based on user settings store.*
+  - `_check_external_dependencies(self)` [L1369-L1383] — *Check bundled media tools and record actionable diagnostics.*
+  - `_remember_directory(self, path)` [L1385-L1395] — *Persist directory of chosen file to improve user file dialog experience.*
+  - `update_processing_menu_status(self)` [L1398-L1414] — *Update label annotations on Tools actions reflecting pipeline stage completion.*
+  - `refresh_plugin_menus(self)` [L1417-L1537] — *Dynamically populate plugin export actions, tools menu actions, and core UI controls.*
+  - `trigger_smart_copy(self)` [L1539-L1559] — *Smart copy routing: active text cursor selection -> focused widget -> highlighted story transcript.*
+  - `trigger_deselect_all(self)` [L1561-L1577] — *Clear all active selections across stories, timeline range, and transcript.*
+  - `_invoke_sb_reaper_sync_action(self, method_name, *args)` [L1579-L1584] — *Delegate a Tools > REAPER Sync action to the active Story Builder workspace.*
+  - `_install_reaper_scripts_from_tools_menu(self)` [L1586-L1590] — *Install or refresh the bundled REAPER Companion Lua scripts from Tools > REAPER Sync.*
+  - `_sync_reaper_integration_visibility(self)` [L1592-L1611] — *Show or hide REAPER-specific menu items based on the 'show_reaper_integration' preference.*
 
 ### `ui_responsive.py` (135 lines)
 *Responsive Qt layout utilities (FlowLayout & narrow-window breakpoint helpers).*

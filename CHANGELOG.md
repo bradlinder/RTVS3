@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.13.13-beta
+- **Added — Direct-to-Story-Builder Media Entry & Post-Transcription Handoff**:
+  - Added **File → Open → Media in Story Builder...** so you can open a raw audio or video file, automatically run transcription (and speaker detection when enabled), and jump straight into Story Builder for rough-cut editing without stopping in Standard View first.
+  - Added a **Start Rough Cut in Story Builder when done** option inside the **Run Processing** dialog (plus a `Ctrl+Alt+E` status hint when normal processing finishes), localized in English and Spanish.
+
 ## v3.13.12-beta
 - **Improved — Multi-Dialog Layout Audit & Overflow Sweep (EN/ES × 100%/150% DPI)**:
   - Audited all 40 application dialogs live across English and Spanish at 100% and 150% display scaling and resolved every clipping and overflow issue:

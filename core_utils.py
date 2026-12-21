@@ -31,7 +31,7 @@ else:
 
 INTERNAL_APP_ID = "RadioTVStorySegmenter"
 APP_DISPLAY_NAME = "Radio & TV Segmenter"
-PROJECT_VERSION = "3.13.12-beta"
+PROJECT_VERSION = "3.13.13-beta"
 DEFAULT_GITHUB_REPO = "bradlinder/RTVS3"
 
 

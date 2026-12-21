@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 12:05:25",
+  "generated_at": "2026-12-21 12:11:45",
   "total_files": 267,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 870,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.12-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.13-beta",
       "exports": null,
       "classes": [
         {
@@ -11051,7 +11051,7 @@
     },
     "media_batch.py": {
       "path": "media_batch.py",
-      "lines": 1934,
+      "lines": 1961,
       "summary": "Radio & TV Segmenter v1.1.1 \u2014 media batch responsibilities.",
       "exports": null,
       "classes": [
@@ -11059,7 +11059,7 @@
           "name": "MediaBatchMixin",
           "bases": [],
           "start_line": 25,
-          "end_line": 1934,
+          "end_line": 1961,
           "doc": "",
           "methods": [
             {
@@ -11427,66 +11427,73 @@
               "doc": ""
             },
             {
+              "name": "open_media_in_story_builder",
+              "sig": "open_media_in_story_builder(self, filename)",
+              "start_line": 1581,
+              "end_line": 1606,
+              "doc": "Open a raw media file directly into a transcribe -> Story Builder rough-cut flow."
+            },
+            {
               "name": "prepare_for_new_media",
               "sig": "prepare_for_new_media(self)",
-              "start_line": 1581,
-              "end_line": 1614,
+              "start_line": 1608,
+              "end_line": 1641,
               "doc": "Checks for unsaved changes before loading new media."
             },
             {
               "name": "_batch_media_error",
               "sig": "_batch_media_error(self, message)",
-              "start_line": 1616,
-              "end_line": 1638,
+              "start_line": 1643,
+              "end_line": 1665,
               "doc": ""
             },
             {
               "name": "_get_batch_project_target_path",
               "sig": "_get_batch_project_target_path(self, base_name)",
-              "start_line": 1640,
-              "end_line": 1661,
+              "start_line": 1667,
+              "end_line": 1688,
               "doc": "Determines consistent target .rtvs project file path during batch processing."
             },
             {
               "name": "_batch_save_project_file",
               "sig": "_batch_save_project_file(self)",
-              "start_line": 1663,
-              "end_line": 1678,
+              "start_line": 1690,
+              "end_line": 1705,
               "doc": "Saves project .rtvs to dedicated directory structure during batch processing."
             },
             {
               "name": "_batch_export_current",
               "sig": "_batch_export_current(self)",
-              "start_line": 1680,
-              "end_line": 1767,
+              "start_line": 1707,
+              "end_line": 1794,
               "doc": "Handles automatic export or project saving during batch processing."
             },
             {
               "name": "load_media_file",
               "sig": "load_media_file(self, filename, source, restore_adjacent_project)",
-              "start_line": 1769,
-              "end_line": 1891,
+              "start_line": 1796,
+              "end_line": 1918,
               "doc": ""
             },
             {
               "name": "update_active_media_source",
               "sig": "update_active_media_source(self)",
-              "start_line": 1893,
-              "end_line": 1928,
+              "start_line": 1920,
+              "end_line": 1955,
               "doc": "Update media player source and refresh waveform when normalization state changes."
             },
             {
               "name": "open_audio",
               "sig": "open_audio(self)",
-              "start_line": 1930,
-              "end_line": 1931,
+              "start_line": 1957,
+              "end_line": 1958,
               "doc": ""
             },
             {
               "name": "handle_media_drop",
               "sig": "handle_media_drop(self, filename)",
-              "start_line": 1933,
-              "end_line": 1934,
+              "start_line": 1960,
+              "end_line": 1961,
               "doc": ""
             }
           ]
@@ -17985,7 +17992,7 @@
     },
     "processing.py": {
       "path": "processing.py",
-      "lines": 1345,
+      "lines": 1398,
       "summary": "Radio & TV Segmenter v3.3.29 \u2014 processing responsibilities.",
       "exports": null,
       "classes": [
@@ -18029,7 +18036,7 @@
             "StoryDetectionProcessingMixin"
           ],
           "start_line": 92,
-          "end_line": 1344,
+          "end_line": 1397,
           "doc": "",
           "methods": [
             {
@@ -18043,196 +18050,203 @@
               "name": "cancel_current_process",
               "sig": "cancel_current_process(self)",
               "start_line": 195,
-              "end_line": 328,
+              "end_line": 329,
               "doc": ""
             },
             {
               "name": "update_skip_stage_button_visibility",
               "sig": "update_skip_stage_button_visibility(self)",
-              "start_line": 330,
-              "end_line": 340,
+              "start_line": 331,
+              "end_line": 341,
               "doc": "Show or hide the 'Skip Stage' button based on active pipeline state."
             },
             {
               "name": "skip_current_pipeline_stage",
               "sig": "skip_current_pipeline_stage(self)",
-              "start_line": 342,
-              "end_line": 390,
+              "start_line": 343,
+              "end_line": 391,
               "doc": "Cancel the active pipeline stage and advance directly to the next queued stage."
             },
             {
               "name": "commit_story_change",
               "sig": "commit_story_change(self, old_stories, new_stories, description)",
-              "start_line": 392,
-              "end_line": 410,
+              "start_line": 393,
+              "end_line": 411,
               "doc": ""
             },
             {
               "name": "apply_story_selection_indices",
               "sig": "apply_story_selection_indices(self, selected_rows, seek)",
-              "start_line": 412,
-              "end_line": 503,
+              "start_line": 413,
+              "end_line": 504,
               "doc": ""
             },
             {
               "name": "on_timeline_story_clicked",
               "sig": "on_timeline_story_clicked(self, index)",
-              "start_line": 505,
-              "end_line": 515,
+              "start_line": 506,
+              "end_line": 516,
               "doc": "Handle user clicking a story region directly on the timeline canvas."
             },
             {
               "name": "story_selection_changed",
               "sig": "story_selection_changed(self)",
-              "start_line": 517,
-              "end_line": 534,
+              "start_line": 518,
+              "end_line": 535,
               "doc": ""
             },
             {
               "name": "handle_timeline_multi_selection",
               "sig": "handle_timeline_multi_selection(self, selected_indices)",
-              "start_line": 536,
-              "end_line": 547,
+              "start_line": 537,
+              "end_line": 548,
               "doc": ""
             },
             {
               "name": "set_tools_actions_enabled",
               "sig": "set_tools_actions_enabled(self, enabled)",
-              "start_line": 549,
-              "end_line": 602,
+              "start_line": 550,
+              "end_line": 603,
               "doc": ""
             },
             {
               "name": "stop_story_detection_worker",
               "sig": "stop_story_detection_worker(self, timeout_ms)",
-              "start_line": 604,
-              "end_line": 627,
+              "start_line": 605,
+              "end_line": 628,
               "doc": "Cancel Story Detection and wait for its QThread to finish."
             },
             {
               "name": "stop_all_processing",
               "sig": "stop_all_processing(self, timeout_ms)",
-              "start_line": 629,
-              "end_line": 649,
+              "start_line": 630,
+              "end_line": 650,
               "doc": "Stop every local processing job before changing media/projects or exiting."
             },
             {
               "name": "confirm_stop_processing_for_media_change",
               "sig": "confirm_stop_processing_for_media_change(self)",
-              "start_line": 651,
-              "end_line": 679,
+              "start_line": 652,
+              "end_line": 680,
               "doc": ""
             },
             {
               "name": "worker_thread_finished",
               "sig": "worker_thread_finished(self)",
-              "start_line": 681,
-              "end_line": 683,
+              "start_line": 682,
+              "end_line": 684,
               "doc": ""
             },
             {
               "name": "_get_pipeline_stage_default",
               "sig": "_get_pipeline_stage_default(self, key, model_installed)",
-              "start_line": 685,
-              "end_line": 700,
+              "start_line": 686,
+              "end_line": 701,
               "doc": "Return remembered Run Processing checkbox state for a stage."
             },
             {
               "name": "_save_pipeline_stage_prefs",
               "sig": "_save_pipeline_stage_prefs(self, stage_states)",
-              "start_line": 702,
-              "end_line": 709,
+              "start_line": 703,
+              "end_line": 710,
               "doc": "Persist user-chosen Run Processing checkbox defaults without clobbering already-complete stages."
             },
             {
               "name": "start_full_auto_pipeline",
               "sig": "start_full_auto_pipeline(self)",
-              "start_line": 711,
-              "end_line": 910,
+              "start_line": 712,
+              "end_line": 919,
               "doc": "Open a chooser for the processing stages to run, then run them in order."
             },
             {
               "name": "_confirm_pipeline_rerun_if_needed",
               "sig": "_confirm_pipeline_rerun_if_needed(self, stages, parent)",
-              "start_line": 912,
-              "end_line": 981,
+              "start_line": 921,
+              "end_line": 990,
               "doc": "Look ahead at stages about to run in a pipeline. If any have already"
             },
             {
               "name": "_run_next_selected_processing",
               "sig": "_run_next_selected_processing(self)",
-              "start_line": 983,
-              "end_line": 1068,
+              "start_line": 992,
+              "end_line": 1033,
               "doc": ""
+            },
+            {
+              "name": "start_direct_story_builder_pipeline",
+              "sig": "start_direct_story_builder_pipeline(self)",
+              "start_line": 1035,
+              "end_line": 1121,
+              "doc": "Start Transcription (+ Speaker Detection if default-enabled) and open Story Builder on completion."
             },
             {
               "name": "start_transcribe_and_diarize",
               "sig": "start_transcribe_and_diarize(self)",
-              "start_line": 1070,
-              "end_line": 1089,
+              "start_line": 1123,
+              "end_line": 1142,
               "doc": ""
             },
             {
               "name": "_processing_choice",
               "sig": "_processing_choice(self, kind)",
-              "start_line": 1091,
-              "end_line": 1130,
+              "start_line": 1144,
+              "end_line": 1183,
               "doc": "Return: run, continue, start_over, or cancel based on current state."
             },
             {
               "name": "_worker_command",
               "sig": "_worker_command(self, args)",
-              "start_line": 1132,
-              "end_line": 1151,
+              "start_line": 1185,
+              "end_line": 1204,
               "doc": "Return (executable, args, env_overrides) for the local AI worker,"
             },
             {
               "name": "_resolve_worker_command",
               "sig": "_resolve_worker_command(self, args)",
-              "start_line": 1153,
-              "end_line": 1200,
+              "start_line": 1206,
+              "end_line": 1253,
               "doc": "Return (executable, args, env_overrides) for the local AI worker."
             },
             {
               "name": "_apply_worker_env_overrides",
               "sig": "_apply_worker_env_overrides(self, process, env_overrides)",
-              "start_line": 1203,
-              "end_line": 1239,
+              "start_line": 1256,
+              "end_line": 1292,
               "doc": "Applies extra environment variables (e.g. GPU device selection, SSL certs,"
             },
             {
               "name": "_download_model_and_continue_transcription",
               "sig": "_download_model_and_continue_transcription(self, model_name, label)",
-              "start_line": 1241,
-              "end_line": 1274,
+              "start_line": 1294,
+              "end_line": 1327,
               "doc": "Asynchronously download a missing model with responsive in-dialog progress and auto-resume."
             },
             {
               "name": "_on_transcription_dl_progress",
               "sig": "_on_transcription_dl_progress(self, pct, msg)",
-              "start_line": 1276,
-              "end_line": 1286,
+              "start_line": 1329,
+              "end_line": 1339,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_cancel",
               "sig": "_on_transcription_dl_cancel(self)",
-              "start_line": 1288,
-              "end_line": 1295,
+              "start_line": 1341,
+              "end_line": 1348,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_finished",
               "sig": "_on_transcription_dl_finished(self, err)",
-              "start_line": 1297,
-              "end_line": 1330,
+              "start_line": 1350,
+              "end_line": 1383,
               "doc": ""
             },
             {
               "name": "_on_transcription_dl_thread_cleanup",
               "sig": "_on_transcription_dl_thread_cleanup(self)",
-              "start_line": 1332,
-              "end_line": 1344,
+              "start_line": 1385,
+              "end_line": 1397,
               "doc": ""
             }
           ]
@@ -28936,7 +28950,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.13.12-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.13-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -29730,7 +29744,7 @@
     },
     "ui_i18n.py": {
       "path": "ui_i18n.py",
-      "lines": 690,
+      "lines": 692,
       "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
       "exports": null,
       "classes": [],
@@ -29738,29 +29752,29 @@
         {
           "name": "normalize_ui_language",
           "sig": "normalize_ui_language(lang)",
-          "start_line": 534,
-          "end_line": 537,
+          "start_line": 536,
+          "end_line": 539,
           "doc": "Normalize any UI language code to 'en' or 'es'."
         },
         {
           "name": "get_ui_language",
           "sig": "get_ui_language(obj)",
-          "start_line": 540,
-          "end_line": 557,
+          "start_line": 542,
+          "end_line": 559,
           "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
         },
         {
           "name": "tr_ui",
           "sig": "tr_ui(text, lang)",
-          "start_line": 560,
-          "end_line": 572,
+          "start_line": 562,
+          "end_line": 574,
           "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
         },
         {
           "name": "localize_widget_tree",
           "sig": "localize_widget_tree(root, lang)",
-          "start_line": 575,
-          "end_line": 690,
+          "start_line": 577,
+          "end_line": 692,
           "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
         }
       ]
@@ -29960,7 +29974,7 @@
     },
     "ui_menus.py": {
       "path": "ui_menus.py",
-      "lines": 1599,
+      "lines": 1612,
       "summary": "Main application menu bar and action assembly for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -29993,7 +30007,7 @@
           "name": "UiMenusMixin",
           "bases": [],
           "start_line": 79,
-          "end_line": 1598,
+          "end_line": 1611,
           "doc": "Mixin providing menu construction, action shortcut wiring, and menu synchronization.",
           "methods": [
             {
@@ -30133,84 +30147,84 @@
               "name": "build_menus",
               "sig": "build_menus(self)",
               "start_line": 388,
-              "end_line": 1317,
+              "end_line": 1330,
               "doc": "Construct the main application menu bar and associated keyboard shortcuts."
             },
             {
               "name": "apply_user_shortcuts",
               "sig": "apply_user_shortcuts(self)",
-              "start_line": 1319,
-              "end_line": 1324,
+              "start_line": 1332,
+              "end_line": 1337,
               "doc": "Rebind all menu actions and application shortcuts according to user preferences."
             },
             {
               "name": "_refresh_recent_projects_menu",
               "sig": "_refresh_recent_projects_menu(self)",
-              "start_line": 1326,
-              "end_line": 1354,
+              "start_line": 1339,
+              "end_line": 1367,
               "doc": "Update recent projects submenu items based on user settings store."
             },
             {
               "name": "_check_external_dependencies",
               "sig": "_check_external_dependencies(self)",
-              "start_line": 1356,
-              "end_line": 1370,
+              "start_line": 1369,
+              "end_line": 1383,
               "doc": "Check bundled media tools and record actionable diagnostics."
             },
             {
               "name": "_remember_directory",
               "sig": "_remember_directory(self, path)",
-              "start_line": 1372,
-              "end_line": 1382,
+              "start_line": 1385,
+              "end_line": 1395,
               "doc": "Persist directory of chosen file to improve user file dialog experience."
             },
             {
               "name": "update_processing_menu_status",
               "sig": "update_processing_menu_status(self)",
-              "start_line": 1385,
-              "end_line": 1401,
+              "start_line": 1398,
+              "end_line": 1414,
               "doc": "Update label annotations on Tools actions reflecting pipeline stage completion."
             },
             {
               "name": "refresh_plugin_menus",
               "sig": "refresh_plugin_menus(self)",
-              "start_line": 1404,
-              "end_line": 1524,
+              "start_line": 1417,
+              "end_line": 1537,
               "doc": "Dynamically populate plugin export actions, tools menu actions, and core UI controls."
             },
             {
               "name": "trigger_smart_copy",
               "sig": "trigger_smart_copy(self)",
-              "start_line": 1526,
-              "end_line": 1546,
+              "start_line": 1539,
+              "end_line": 1559,
               "doc": "Smart copy routing: active text cursor selection -> focused widget -> highlighted story transcript."
             },
             {
               "name": "trigger_deselect_all",
               "sig": "trigger_deselect_all(self)",
-              "start_line": 1548,
-              "end_line": 1564,
+              "start_line": 1561,
+              "end_line": 1577,
               "doc": "Clear all active selections across stories, timeline range, and transcript."
             },
             {
               "name": "_invoke_sb_reaper_sync_action",
               "sig": "_invoke_sb_reaper_sync_action(self, method_name, *args)",
-              "start_line": 1566,
-              "end_line": 1571,
+              "start_line": 1579,
+              "end_line": 1584,
               "doc": "Delegate a Tools > REAPER Sync action to the active Story Builder workspace."
             },
             {
               "name": "_install_reaper_scripts_from_tools_menu",
               "sig": "_install_reaper_scripts_from_tools_menu(self)",
-              "start_line": 1573,
-              "end_line": 1577,
+              "start_line": 1586,
+              "end_line": 1590,
               "doc": "Install or refresh the bundled REAPER Companion Lua scripts from Tools > REAPER Sync."
             },
             {
               "name": "_sync_reaper_integration_visibility",
               "sig": "_sync_reaper_integration_visibility(self)",
-              "start_line": 1579,
-              "end_line": 1598,
+              "start_line": 1592,
+              "end_line": 1611,
               "doc": "Show or hide REAPER-specific menu items based on the 'show_reaper_integration' preference."
             }
           ]

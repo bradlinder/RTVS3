@@ -39,6 +39,8 @@ EN_TO_ES: Dict[str, str] = {
     # --- File Menu Actions ---
     "&Standard Project": "Proyecto &estándar",
     "&Media File...": "Archivo &multimedia...",
+    "Media in &Story Builder...": "Medio en &Story Builder...",
+    "Start Rough Cut in Story Builder when done": "Iniciar corte preliminar en Story Builder al finalizar",
     "&Project...": "&Proyecto...",
     "&Document...": "&Documento...",
     "&Open Media...": "&Abrir medio...",

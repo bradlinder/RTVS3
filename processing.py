@@ -275,6 +275,7 @@ class ProcessingMixin(
             self.set_tools_actions_enabled(True)
             self.log_activity("[TRANSCRIPTION] Canceled by user.")
             self.statusBar().showMessage("Transcription canceled by user.")
+            self._open_in_story_builder_after_processing = False
             return
 
         if is_trans_running:
@@ -806,6 +807,13 @@ class ProcessingMixin(
         except Exception:
             auto_match_vp_cb = None
 
+        open_sb_cb = QCheckBox("Start Rough Cut in Story Builder when done")
+        open_sb_cb.setChecked(bool(getattr(self, "_open_in_story_builder_after_processing", False)))
+        open_sb_cb.setToolTip(
+            "Automatically open the completed transcript in Story Builder as soon as processing finishes"
+        )
+        layout.addWidget(open_sb_cb)
+
         layout.addSpacing(8)
         buttons = QHBoxLayout()
         select_all = QPushButton("Select All")
@@ -901,6 +909,7 @@ class ProcessingMixin(
             self.pending_diarization = False
             self.pending_auto_detect_stories = False
             self.pipeline_speaker_detection_requested = False
+            self._open_in_story_builder_after_processing = bool(open_sb_cb.isChecked())
             self.log_activity(
                 "[AUTOMATION] Run Processing selected: " + ", ".join(selected) + "."
             )
@@ -1001,9 +1010,53 @@ class ProcessingMixin(
             self.set_processing_stage(None)
             self.set_tools_actions_enabled(True)
             self.update_processing_stage_summary()
-            self.statusBar().showMessage("Selected processing complete.")
+            want_sb = bool(getattr(self, "_open_in_story_builder_after_processing", False))
+            self._open_in_story_builder_after_processing = False
+            has_transcript = bool(isinstance(getattr(self, "transcript", None), dict) and self.transcript.get("segments"))
+            if want_sb and getattr(self, "audio_file", None) and has_transcript and hasattr(self, "edit_full_transcript_in_story_builder"):
+                self.statusBar().showMessage("Processing complete — opening Story Builder...", 5000)
+                self.log_activity("[STORY BUILDER] Auto-opening completed transcript in Story Builder.")
+                QTimer.singleShot(
+                    0,
+                    self,
+                    lambda: self.edit_full_transcript_in_story_builder(prompt=False, open_in_new_window=False),
+                )
+                return
+            if has_transcript:
+                self.statusBar().showMessage(
+                    "Selected processing complete — press Ctrl+Alt+E to start a rough cut in Story Builder.",
+                    8000,
+                )
+            else:
+                self.statusBar().showMessage("Selected processing complete.")
             self.log_activity("[AUTOMATION] Selected processing complete.")
             return
+
+    def start_direct_story_builder_pipeline(self) -> bool:
+        """Start Transcription (+ Speaker Detection if default-enabled) and open Story Builder on completion."""
+        if not getattr(self, "audio_file", None):
+            return False
+        stages = ["transcription"]
+        try:
+            if self._get_pipeline_stage_default("diarization", model_installed=True):
+                stages.append("diarization")
+        except Exception:
+            stages.append("diarization")
+        self._open_in_story_builder_after_processing = True
+        self.pipeline_queue = list(stages)
+        self.pipeline_total_stages = len(stages)
+        self.pipeline_all_stages = list(stages)
+        self.pipeline_current_stage_idx = 0
+        self.pipeline_rerun_confirmed = True
+        self.pipeline_active = True
+        import time
+        self.pipeline_start_monotonic = time.monotonic()
+        self.pending_diarization = False
+        self.pending_auto_detect_stories = False
+        self.pipeline_speaker_detection_requested = False
+        self.log_activity("[STORY BUILDER] Direct media entry: running " + ", ".join(stages) + " -> Story Builder.")
+        QTimer.singleShot(0, self._run_next_selected_processing)
+        return True
 
         kind = self.pipeline_queue.pop(0)
         self.pipeline_current_stage_idx = max(1, getattr(self, "pipeline_total_stages", 1) - len(self.pipeline_queue))

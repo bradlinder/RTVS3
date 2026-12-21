@@ -1578,6 +1578,33 @@ class MediaBatchMixin:
             self._remember_open_directory(filename)
             self.load_media_file(filename, source="file dialog")
 
+    def open_media_in_story_builder(self, filename: Optional[str] = None) -> bool:
+        """Open a raw media file directly into a transcribe -> Story Builder rough-cut flow."""
+        if not filename:
+            filename, _ = QFileDialog.getOpenFileName(
+                self,
+                "Open Media in Story Builder",
+                self._dialog_directory(),
+                "Media Files (*.*);;All Files (*)",
+            )
+        if not filename:
+            return False
+        self._remember_open_directory(filename)
+        if not self.load_media_file(filename, source="story builder direct open"):
+            return False
+        self._open_in_story_builder_after_processing = True
+        if hasattr(self, "statusBar"):
+            self.statusBar().showMessage(
+                f"Loaded {Path(filename).name} — transcribing and preparing Story Builder...",
+                6000,
+            )
+        if hasattr(self, "start_direct_story_builder_pipeline"):
+            return bool(self.start_direct_story_builder_pipeline())
+        if hasattr(self, "open_processing_dialog"):
+            self.open_processing_dialog()
+            return True
+        return True
+
     def prepare_for_new_media(self):
         """
         Checks for unsaved changes before loading new media.
