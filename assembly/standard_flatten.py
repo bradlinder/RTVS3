@@ -176,7 +176,8 @@ def build_standard_project_from_assembly(
                 continue
             w_s = float(w.get("start", eff_start) or eff_start)
             w_e = float(w.get("end", w_s) or w_s)
-            if w_e < eff_start - 0.05 or w_s > eff_end + 0.05:
+            w_mid = 0.5 * (w_s + w_e)
+            if w_mid < eff_start or w_mid > eff_end:
                 continue
             new_s = round(t_start + max(0.0, w_s - eff_start), 3)
             new_e = round(min(t_end, max(new_s, t_start + max(0.0, min(eff_end, w_e) - eff_start))), 3)
@@ -422,11 +423,16 @@ def build_standard_project_from_reaper_render(
 
     def _find_matching_clip(it: Dict[str, Any]) -> Optional[AssemblyClip]:
         cid = str(it.get("rtvs_clip_id") or "").strip()
-        if cid and cid in clip_by_id:
-            return clip_by_id[cid]
         src_name = Path(str(it.get("source_file") or "")).name.lower()
         s_in = float(it.get("source_in", 0.0) or 0.0)
         s_out = float(it.get("source_out", s_in) or s_in)
+        if cid and cid in clip_by_id:
+            tagged = clip_by_id[cid]
+            # Verify the tagged clip actually overlaps this REAPER item's source range
+            # (prevents split/extended REAPER items inheriting an adjacent clip's ID from duplicating its text)
+            ov_tagged = min(float(tagged.effective_end), s_out) - max(float(tagged.effective_start), s_in)
+            if ov_tagged > 0.05 or (s_out <= s_in):
+                return tagged
         best: Optional[AssemblyClip] = None
         best_overlap = 0.0
         for c in audio_clips:
@@ -471,7 +477,8 @@ def build_standard_project_from_reaper_render(
                 continue
             w_s = float(w.get("start", s_in) or s_in)
             w_e = float(w.get("end", w_s) or w_s)
-            if w_e < s_in - 0.05 or w_s > s_out + 0.05:
+            w_mid = 0.5 * (w_s + w_e)
+            if w_mid < s_in or w_mid > s_out:
                 continue
             new_s = round(t_start + max(0.0, (w_s - s_in) / playrate), 3)
             new_e = round(min(t_end, max(new_s, t_start + max(0.0, (min(s_out, w_e) - s_in) / playrate))), 3)
@@ -482,7 +489,7 @@ def build_standard_project_from_reaper_render(
             remapped_words.append(w_copy)
 
         seg_text = " ".join(w["word"] for w in remapped_words).strip()
-        if not seg_text:
+        if not seg_text and not src_words:
             seg_text = str(getattr(clip, "text", "") or "").strip()
         if not seg_text:
             continue

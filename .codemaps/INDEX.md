@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-21 13:58:13 | Total Files: 267
+> Generated: 2026-12-21 09:20:08 | Total Files: 267
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 868 | Radio & TV Segmenter — v3.13.8-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 868 | Radio & TV Segmenter — v3.13.9-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -21,14 +21,14 @@
 | `assembly/peak_slicer.py` | 215 | assembly/peak_slicer.py — Headless Source-File Waveform P... | `SourcePeakCache`, `slice_assembly_peaks_from_sources()` |
 | `assembly/preferences.py` | 486 | assembly/preferences.py — Headless Story Builder Preferen... | `sanitize_filename_suffix()`, `apply_story_builder_filename_suffix()`, `resolve_story_builder_default_save_path()`, `parse_silence_duration_input()` *(+7 more)* |
 | `assembly/preview_renderer.py` | 704 | assembly/preview_renderer.py — Background FFmpeg Stitched... | `AssemblyPreviewSession`, `AssemblyPreviewRenderWorker`, `recommended_preview_peak_bins()`, `resolve_playable_preview_segments()` *(+4 more)* |
-| `assembly/reaper_sync.py` | 947 | assembly/reaper_sync.py — Headless Scoped Editorial Round... | `DivergenceWarning`, `EditorialReconcileResult`, `get_reaper_editorial_push_paths()`, `get_reaper_editorial_pull_paths()` *(+12 more)* |
+| `assembly/reaper_sync.py` | 948 | assembly/reaper_sync.py — Headless Scoped Editorial Round... | `DivergenceWarning`, `EditorialReconcileResult`, `get_reaper_editorial_push_paths()`, `get_reaper_editorial_pull_paths()` *(+12 more)* |
 | `assembly/script_editor.py` | 3225 | assembly/script_editor.py — Descript-Style Single-Documen... | `StoryScriptSpellHighlighter`, `StoryScriptDocumentEdit`, `format_narration_estimate()` |
 | `assembly/script_ergonomics.py` | 526 | assembly/script_ergonomics.py — Headless Script Editor Er... | `clamp_font_scale_pct()`, `font_pt_for_scale()`, `format_font_scale_label()`, `parse_font_scale_label()` *(+8 more)* |
 | `assembly/script_formatting.py` | 463 | assembly/script_formatting.py — Headless Broadcast Script... | `sanitize_highlight_name()`, `normalize_format_spans()`, `split_text_into_styled_runs()`, `toggle_format_on_spans()` *(+5 more)* |
 | `assembly/silence_ops.py` | 261 | assembly/silence_ops.py — Headless Story Builder Silence ... | `format_silence_duration()`, `format_silence_marker()`, `insert_silence_at_timeline_time()`, `replace_time_range_with_silence()` *(+4 more)* |
-| `assembly/source_bin.py` | 288 | assembly/source_bin.py — Headless Source Bin .rtvs Projec... | `extract_transcript_snippet()`, `build_source_ref_from_rtvs()`, `extract_marked_clips_from_source()`, `extract_full_transcript_clips_from_source()` |
+| `assembly/source_bin.py` | 289 | assembly/source_bin.py — Headless Source Bin .rtvs Projec... | `extract_transcript_snippet()`, `build_source_ref_from_rtvs()`, `extract_marked_clips_from_source()`, `extract_full_transcript_clips_from_source()` |
 | `assembly/speaker_relabel.py` | 295 | assembly/speaker_relabel.py — Speaker Picker & Source-Awa... | `StoryBuilderSpeakerScopeDialog`, `SpeakerNamePickerDialog`, `apply_speaker_relabel()`, `prompt_relabel_story_speaker()` |
-| `assembly/standard_flatten.py` | 641 | assembly/standard_flatten.py — Headless Story Builder → S... | `build_standard_project_from_assembly()`, `flatten_assembly_to_standard_project()`, `build_standard_project_from_reaper_render()`, `write_standard_project_from_reaper_render()` |
+| `assembly/standard_flatten.py` | 648 | assembly/standard_flatten.py — Headless Story Builder → S... | `build_standard_project_from_assembly()`, `flatten_assembly_to_standard_project()`, `build_standard_project_from_reaper_render()`, `write_standard_project_from_reaper_render()` |
 | `assembly/streaming_player.py` | 964 | assembly/streaming_player.py — On-Demand Streaming PCM Pl... | `StreamingTimelineBuffer`, `StoryBuilderStreamPlayer`, `build_atempo_filter_chain()`, `synthesize_silence_pcm16()` *(+4 more)* |
 | `assembly/trim_dialog.py` | 424 | assembly/trim_dialog.py — Visual Mini-Waveform Trimmer Di... | `_TrimWaveformCanvas`, `ClipTrimDialog` |
 | `assembly/trim_engine.py` | 1231 | assembly/trim_engine.py — Headless Word-Level Trimming, C... | `ensure_clip_words()`, `trim_or_split_clip_by_word_indices()`, `split_clip_at_word_index()`, `reconcile_runs_to_clips()` *(+11 more)* |
@@ -243,7 +243,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.8-beta — transcript story resp... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.9-beta — transcript story resp... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -278,7 +278,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (868 lines)
-*Radio & TV Segmenter — v3.13.8-beta*
+*Radio & TV Segmenter — v3.13.9-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–718):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L433]
@@ -721,7 +721,7 @@
   - `compute_wav_peaks(wav_path, num_bins)` [L465-L503] — *Read a 16-bit PCM WAV file into normalized `[0.0..1.0]` peak amplitudes.*
   - `extract_clip_waveform_peaks(audio_path, window_start, window_end, ffmpeg_exe, num_bins)` [L664-L704] — *Decode a short audio window via FFmpeg into normalized `[0.0..1.0]` peak amplitudes.*
 
-### `assembly/reaper_sync.py` (947 lines)
+### `assembly/reaper_sync.py` (948 lines)
 *assembly/reaper_sync.py — Headless Scoped Editorial Round-Trip Sync for REAPER.*
 - **class `DivergenceWarning`** (lines 58–66):
   *Describes a REAPER dialogue item that diverged from raw source alignment.*
@@ -734,18 +734,18 @@
   - `write_dialogue_push_payload(project, *, base_dir, project_path, custom_paths)` [L179-L204] — *Atomically write the scoped dialogue push payload to the REAPER IPC folder.*
   - `load_editorial_pull_payload(custom_paths)` [L207-L239] — *Load the newest valid REAPER -> RTVS editorial pull JSON payload from disk.*
   - `_detect_item_divergences(raw_item, orig_clip, base_dir)` [L242-L300] — *Detect REAPER edits that break 1:1 raw source timestamp alignment.*
-  - `_recover_transcript_for_range(orig_clip, source_project_path, new_start, new_end, *, project_cache)` [L303-L359] — *Re-sync spoken text and word timestamps to `[new_start, new_end]` in source time.*
-  - `_count_reordered_ids(original_order, new_order)` [L362-L375] — *Count surviving clip IDs whose relative sequence changed vs. original_order.*
-  - `_format_divergence_note(reasons)` [L378-L386]
-  - `reconcile_reaper_editorial_pull(project, pull_payload, *, base_dir, silence_gap_threshold_sec, project_cache)` [L389-L694] — *Reconcile a scoped REAPER editorial pull into a new Story Builder clip list.*
-  - `get_reaper_live_playhead_paths()` [L701-L714] — *Return IPC paths for REAPER -> RTVS live playhead/selection snapshots.*
-  - `get_reaper_seek_command_paths()` [L717-L730] — *Return IPC paths for RTVS -> REAPER edit-cursor seek commands.*
-  - `write_reaper_seek_command(timeline_pos, *, clip_id, source_sec, seq, custom_paths)` [L733-L768] — *Atomically emit a read-only cursor seek command from RTVS to REAPER.*
-  - `load_reaper_live_playhead(custom_paths, *, max_age_sec, since_mtime)` [L771-L807] — *Load the newest REAPER live playhead snapshot, or None if unavailable/stale/unchanged.*
-  - `resolve_live_playhead_target(project, playhead_payload, preview_offsets)` [L810-L885] — *Map a REAPER live playhead payload to `(clip_id, source_sec, timeline_sec)` without mutating state.*
-  - `build_next_version_project_path(project_file)` [L891-L908] — *Return the next non-existing versioned `.rtvs` path (`_v2`, `_v3`, ...) next to `project_file`.*
-  - `has_matching_reaper_clip_ids(project, pull_payload)` [L911-L931] — *Return True if `pull_payload` shares at least one RTVS clip ID with `project`.*
-  - `get_newest_editorial_pull_mtime()` [L934-L945] — *Return the newest mtime across candidate `reaper_editorial_pull.json` files, or 0.0.*
+  - `_recover_transcript_for_range(orig_clip, source_project_path, new_start, new_end, *, project_cache)` [L303-L360] — *Re-sync spoken text and word timestamps to `[new_start, new_end]` in source time.*
+  - `_count_reordered_ids(original_order, new_order)` [L363-L376] — *Count surviving clip IDs whose relative sequence changed vs. original_order.*
+  - `_format_divergence_note(reasons)` [L379-L387]
+  - `reconcile_reaper_editorial_pull(project, pull_payload, *, base_dir, silence_gap_threshold_sec, project_cache)` [L390-L695] — *Reconcile a scoped REAPER editorial pull into a new Story Builder clip list.*
+  - `get_reaper_live_playhead_paths()` [L702-L715] — *Return IPC paths for REAPER -> RTVS live playhead/selection snapshots.*
+  - `get_reaper_seek_command_paths()` [L718-L731] — *Return IPC paths for RTVS -> REAPER edit-cursor seek commands.*
+  - `write_reaper_seek_command(timeline_pos, *, clip_id, source_sec, seq, custom_paths)` [L734-L769] — *Atomically emit a read-only cursor seek command from RTVS to REAPER.*
+  - `load_reaper_live_playhead(custom_paths, *, max_age_sec, since_mtime)` [L772-L808] — *Load the newest REAPER live playhead snapshot, or None if unavailable/stale/unchanged.*
+  - `resolve_live_playhead_target(project, playhead_payload, preview_offsets)` [L811-L886] — *Map a REAPER live playhead payload to `(clip_id, source_sec, timeline_sec)` without mutating state.*
+  - `build_next_version_project_path(project_file)` [L892-L909] — *Return the next non-existing versioned `.rtvs` path (`_v2`, `_v3`, ...) next to `project_file`.*
+  - `has_matching_reaper_clip_ids(project, pull_payload)` [L912-L932] — *Return True if `pull_payload` shares at least one RTVS clip ID with `project`.*
+  - `get_newest_editorial_pull_mtime()` [L935-L946] — *Return the newest mtime across candidate `reaper_editorial_pull.json` files, or 0.0.*
 
 ### `assembly/script_editor.py` (3225 lines)
 *assembly/script_editor.py — Descript-Style Single-Document Word-Processor Editor.*
@@ -906,15 +906,15 @@
   - `capture_hidden_silence_anchors(clips)` [L204-L225] — *Record positional anchors for every silence clip so they survive script edits while hidden.*
   - `reinterleave_hidden_silences(visible_clips, hidden_anchors)` [L228-L261] — *Re-insert preserved hidden silence clips into reconciled visible clips in exact order.*
 
-### `assembly/source_bin.py` (288 lines)
+### `assembly/source_bin.py` (289 lines)
 *assembly/source_bin.py — Headless Source Bin .rtvs Project Inspection & Segment Importer.*
 - **Functions**:
   - `_resolve_diarization_speaker(diarization, start, end)` [L23-L40] — *Return the speaker with greatest overlap in `diarization` for `[start, end]`.*
   - `_resolve_display_speaker(raw_speaker, speaker_names)` [L43-L54]
-  - `extract_transcript_snippet(transcript, start, end, *, speaker_names, segment_speaker_overrides, diarization)` [L57-L113] — *Extract concatenated text, primary speaker, and words overlapping [start, end].*
-  - `build_source_ref_from_rtvs(proj_path, base_dir)` [L116-L147] — *Read a source `.rtvs` file and return an `AssemblySourceRef`.*
-  - `extract_marked_clips_from_source(source_ref, base_dir)` [L150-L216] — *Load marked `stories` from a source `.rtvs` project as `AssemblyClip` items.*
-  - `extract_full_transcript_clips_from_source(source_ref, base_dir)` [L219-L287] — *Load the entire transcript from a source `.rtvs` project split by contiguous speaker turns.*
+  - `extract_transcript_snippet(transcript, start, end, *, speaker_names, segment_speaker_overrides, diarization)` [L57-L114] — *Extract concatenated text, primary speaker, and words overlapping [start, end].*
+  - `build_source_ref_from_rtvs(proj_path, base_dir)` [L117-L148] — *Read a source `.rtvs` file and return an `AssemblySourceRef`.*
+  - `extract_marked_clips_from_source(source_ref, base_dir)` [L151-L217] — *Load marked `stories` from a source `.rtvs` project as `AssemblyClip` items.*
+  - `extract_full_transcript_clips_from_source(source_ref, base_dir)` [L220-L288] — *Load the entire transcript from a source `.rtvs` project split by contiguous speaker turns.*
 
 ### `assembly/speaker_relabel.py` (295 lines)
 *assembly/speaker_relabel.py — Speaker Picker & Source-Aware Relabel Dialog for Story Builder.*
@@ -933,17 +933,17 @@
   - `apply_speaker_relabel(clips, target_clip_id, new_speaker, scope)` [L177-L219] — *Pure headless helper: return `(updated_clips, changed_count)` for scope in {'single','source','all'}.*
   - `prompt_relabel_story_speaker(parent, clips, target_clip_id, current_speaker, *, preset_new_speaker, voice_profile_names)` [L222-L287] — *Interactive picker + source-aware scope prompt returning `(new_clips, undo_description)` or None.*
 
-### `assembly/standard_flatten.py` (641 lines)
+### `assembly/standard_flatten.py` (648 lines)
 *assembly/standard_flatten.py — Headless Story Builder → Standard Project Flattener.*
 - **Public Exports (`__all__`)**: build_standard_project_from_assembly, build_standard_project_from_reaper_render, flatten_assembly_to_standard_project, write_standard_project_from_reaper_render
 - **Functions**:
   - `_apply_formatting_spans_to_words(text, words, formatting)` [L24-L66] — *Map Story Builder character-offset formatting spans onto Standard View word dicts.*
   - `_extract_clip_comment_text(clip)` [L69-L82] — *Combine producer comments and notes attached to an AssemblyClip into a clean string.*
-  - `build_standard_project_from_assembly(project, rendered_audio_path, output_project_path, *, base_dir, include_narration_silence)` [L85-L264] — *Build a valid Standard `.rtvs` project dict aligned to `rendered_audio_path`.*
-  - `flatten_assembly_to_standard_project(project, output_project_path, *, audio_format, base_dir, ffmpeg_exe, normalize_loudness, target_lufs, embed_chapters, include_narration_silence, mp3_quality, timeout, cancel_check)` [L267-L327] — *Render stitched master audio and write a matching Standard `.rtvs` project atomically.*
-  - `_apply_reaper_regions_and_markers_to_payload(payload, stats, *, reaper_regions, reaper_markers)` [L330-L363] — *Apply optional REAPER regions (as Standard View stories) and point markers (as comments).*
-  - `build_standard_project_from_reaper_render(project, rendered_audio_path, output_project_path, *, reaper_items, reaper_regions, reaper_markers, base_dir, include_narration_silence, audio_duration_override)` [L366-L586] — *Build a Standard `.rtvs` project aligned to a REAPER-rendered Story Builder WAV.*
-  - `write_standard_project_from_reaper_render(project, rendered_audio_path, output_project_path, *, reaper_items, reaper_regions, reaper_markers, base_dir, include_narration_silence, audio_duration_override)` [L589-L633] — *Atomically write a Standard `.rtvs` project aligned to a REAPER-rendered WAV.*
+  - `build_standard_project_from_assembly(project, rendered_audio_path, output_project_path, *, base_dir, include_narration_silence)` [L85-L265] — *Build a valid Standard `.rtvs` project dict aligned to `rendered_audio_path`.*
+  - `flatten_assembly_to_standard_project(project, output_project_path, *, audio_format, base_dir, ffmpeg_exe, normalize_loudness, target_lufs, embed_chapters, include_narration_silence, mp3_quality, timeout, cancel_check)` [L268-L328] — *Render stitched master audio and write a matching Standard `.rtvs` project atomically.*
+  - `_apply_reaper_regions_and_markers_to_payload(payload, stats, *, reaper_regions, reaper_markers)` [L331-L364] — *Apply optional REAPER regions (as Standard View stories) and point markers (as comments).*
+  - `build_standard_project_from_reaper_render(project, rendered_audio_path, output_project_path, *, reaper_items, reaper_regions, reaper_markers, base_dir, include_narration_silence, audio_duration_override)` [L367-L593] — *Build a Standard `.rtvs` project aligned to a REAPER-rendered Story Builder WAV.*
+  - `write_standard_project_from_reaper_render(project, rendered_audio_path, output_project_path, *, reaper_items, reaper_regions, reaper_markers, base_dir, include_narration_silence, audio_duration_override)` [L596-L640] — *Atomically write a Standard `.rtvs` project aligned to a REAPER-rendered WAV.*
 
 ### `assembly/streaming_player.py` (964 lines)
 *assembly/streaming_player.py — On-Demand Streaming PCM Playback Engine for Story Builder.*
@@ -4982,7 +4982,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (969 lines)
-*Radio & TV Segmenter v3.13.8-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.13.9-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–968):
   - `render_transcript(self)` [L64-L497]

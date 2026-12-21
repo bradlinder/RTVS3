@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.13.9-beta
+- **Fixed — Boundary Echo Words & Duplicate Lines After REAPER Round-Trip**:
+  - Switched Story Builder and REAPER clip word-slicing from loose edge-overlap matching to strict word-midpoint containment so small REAPER fade handles and exact cut boundaries no longer pull ghost echo words from adjacent sentences (such as trailing words repeating at the start of the next speaker turn).
+  - Fixed REAPER `Render & Return` clip matching so split or extended REAPER items that inherit an adjacent clip tag match the actual overlapping source timestamps instead of repeating the previous clip's text.
+
 ## v3.13.8-beta
 - **Added — Single-Folder Zero-Prompt REAPER Handoff & One-Click "Finish in REAPER" (`reaper_bundle_paths.py`, `assembly/canvas_widget.py`, `assembly/exporter.py`, `export_dialogs.py`, `reaper_launcher.py`, `project_lifecycle.py`, `scripts/reaper/rtvs_reaper_return_audio.lua`)**:
   - Kept Story Builder sequences (`<Project>.rtvs-story`), companion REAPER sessions (`REAPER/<Project>.rpp`), processed renders (`Media/<Project>_reaper_processed.wav`), and flattened Standard View masters (`<Project>_Final.rtvs`) automatically organized inside a single project bundle folder without repeated Save-As prompts—fixing `RENDER_FILE` and Lua fallback paths so `REAPER/` sessions always render cleanly into sibling `Media/`.

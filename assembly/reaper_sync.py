@@ -350,8 +350,9 @@ def _recover_transcript_for_range(
         kept = [
             dict(w)
             for w in base_words
-            if float(w.get("end", 0.0) or 0.0) > new_start + _TIME_CHANGE_TOLERANCE_SEC
-            and float(w.get("start", 0.0) or 0.0) < new_end - _TIME_CHANGE_TOLERANCE_SEC
+            if new_start
+            <= 0.5 * (float(w.get("start", 0.0) or 0.0) + float(w.get("end", 0.0) or 0.0))
+            <= new_end
         ]
         if kept:
             return (" ".join(w["word"] for w in kept), kept)

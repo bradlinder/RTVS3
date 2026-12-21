@@ -96,7 +96,8 @@ def extract_transcript_snippet(
                     continue
                 ws = float(w.get("start", seg_s) or seg_s)
                 we = float(w.get("end", seg_e) or seg_e)
-                if we >= start and ws <= end:
+                w_mid = 0.5 * (ws + we)
+                if start <= w_mid <= end:
                     words.append(dict(w))
                     wt = str(w.get("word") or w.get("text") or "").strip()
                     if wt:

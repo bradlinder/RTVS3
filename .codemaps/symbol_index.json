@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 13:58:13",
+  "generated_at": "2026-12-21 09:20:08",
   "total_files": 267,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 868,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.8-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.9-beta",
       "exports": null,
       "classes": [
         {
@@ -2884,7 +2884,7 @@
     },
     "assembly/reaper_sync.py": {
       "path": "assembly/reaper_sync.py",
-      "lines": 947,
+      "lines": 948,
       "summary": "assembly/reaper_sync.py \u2014 Headless Scoped Editorial Round-Trip Sync for REAPER.",
       "exports": null,
       "classes": [
@@ -2952,84 +2952,84 @@
           "name": "_recover_transcript_for_range",
           "sig": "_recover_transcript_for_range(orig_clip, source_project_path, new_start, new_end, *, project_cache)",
           "start_line": 303,
-          "end_line": 359,
+          "end_line": 360,
           "doc": "Re-sync spoken text and word timestamps to `[new_start, new_end]` in source time."
         },
         {
           "name": "_count_reordered_ids",
           "sig": "_count_reordered_ids(original_order, new_order)",
-          "start_line": 362,
-          "end_line": 375,
+          "start_line": 363,
+          "end_line": 376,
           "doc": "Count surviving clip IDs whose relative sequence changed vs. original_order."
         },
         {
           "name": "_format_divergence_note",
           "sig": "_format_divergence_note(reasons)",
-          "start_line": 378,
-          "end_line": 386,
+          "start_line": 379,
+          "end_line": 387,
           "doc": ""
         },
         {
           "name": "reconcile_reaper_editorial_pull",
           "sig": "reconcile_reaper_editorial_pull(project, pull_payload, *, base_dir, silence_gap_threshold_sec, project_cache)",
-          "start_line": 389,
-          "end_line": 694,
+          "start_line": 390,
+          "end_line": 695,
           "doc": "Reconcile a scoped REAPER editorial pull into a new Story Builder clip list."
         },
         {
           "name": "get_reaper_live_playhead_paths",
           "sig": "get_reaper_live_playhead_paths()",
-          "start_line": 701,
-          "end_line": 714,
+          "start_line": 702,
+          "end_line": 715,
           "doc": "Return IPC paths for REAPER -> RTVS live playhead/selection snapshots."
         },
         {
           "name": "get_reaper_seek_command_paths",
           "sig": "get_reaper_seek_command_paths()",
-          "start_line": 717,
-          "end_line": 730,
+          "start_line": 718,
+          "end_line": 731,
           "doc": "Return IPC paths for RTVS -> REAPER edit-cursor seek commands."
         },
         {
           "name": "write_reaper_seek_command",
           "sig": "write_reaper_seek_command(timeline_pos, *, clip_id, source_sec, seq, custom_paths)",
-          "start_line": 733,
-          "end_line": 768,
+          "start_line": 734,
+          "end_line": 769,
           "doc": "Atomically emit a read-only cursor seek command from RTVS to REAPER."
         },
         {
           "name": "load_reaper_live_playhead",
           "sig": "load_reaper_live_playhead(custom_paths, *, max_age_sec, since_mtime)",
-          "start_line": 771,
-          "end_line": 807,
+          "start_line": 772,
+          "end_line": 808,
           "doc": "Load the newest REAPER live playhead snapshot, or None if unavailable/stale/unchanged."
         },
         {
           "name": "resolve_live_playhead_target",
           "sig": "resolve_live_playhead_target(project, playhead_payload, preview_offsets)",
-          "start_line": 810,
-          "end_line": 885,
+          "start_line": 811,
+          "end_line": 886,
           "doc": "Map a REAPER live playhead payload to `(clip_id, source_sec, timeline_sec)` without mutating state."
         },
         {
           "name": "build_next_version_project_path",
           "sig": "build_next_version_project_path(project_file)",
-          "start_line": 891,
-          "end_line": 908,
+          "start_line": 892,
+          "end_line": 909,
           "doc": "Return the next non-existing versioned `.rtvs` path (`_v2`, `_v3`, ...) next to `project_file`."
         },
         {
           "name": "has_matching_reaper_clip_ids",
           "sig": "has_matching_reaper_clip_ids(project, pull_payload)",
-          "start_line": 911,
-          "end_line": 931,
+          "start_line": 912,
+          "end_line": 932,
           "doc": "Return True if `pull_payload` shares at least one RTVS clip ID with `project`."
         },
         {
           "name": "get_newest_editorial_pull_mtime",
           "sig": "get_newest_editorial_pull_mtime()",
-          "start_line": 934,
-          "end_line": 945,
+          "start_line": 935,
+          "end_line": 946,
           "doc": "Return the newest mtime across candidate `reaper_editorial_pull.json` files, or 0.0."
         }
       ]
@@ -4085,7 +4085,7 @@
     },
     "assembly/source_bin.py": {
       "path": "assembly/source_bin.py",
-      "lines": 288,
+      "lines": 289,
       "summary": "assembly/source_bin.py \u2014 Headless Source Bin .rtvs Project Inspection & Segment Importer.",
       "exports": null,
       "classes": [],
@@ -4108,28 +4108,28 @@
           "name": "extract_transcript_snippet",
           "sig": "extract_transcript_snippet(transcript, start, end, *, speaker_names, segment_speaker_overrides, diarization)",
           "start_line": 57,
-          "end_line": 113,
+          "end_line": 114,
           "doc": "Extract concatenated text, primary speaker, and words overlapping [start, end]."
         },
         {
           "name": "build_source_ref_from_rtvs",
           "sig": "build_source_ref_from_rtvs(proj_path, base_dir)",
-          "start_line": 116,
-          "end_line": 147,
+          "start_line": 117,
+          "end_line": 148,
           "doc": "Read a source `.rtvs` file and return an `AssemblySourceRef`."
         },
         {
           "name": "extract_marked_clips_from_source",
           "sig": "extract_marked_clips_from_source(source_ref, base_dir)",
-          "start_line": 150,
-          "end_line": 216,
+          "start_line": 151,
+          "end_line": 217,
           "doc": "Load marked `stories` from a source `.rtvs` project as `AssemblyClip` items."
         },
         {
           "name": "extract_full_transcript_clips_from_source",
           "sig": "extract_full_transcript_clips_from_source(source_ref, base_dir)",
-          "start_line": 219,
-          "end_line": 287,
+          "start_line": 220,
+          "end_line": 288,
           "doc": "Load the entire transcript from a source `.rtvs` project split by contiguous speaker turns."
         }
       ]
@@ -4229,7 +4229,7 @@
     },
     "assembly/standard_flatten.py": {
       "path": "assembly/standard_flatten.py",
-      "lines": 641,
+      "lines": 648,
       "summary": "assembly/standard_flatten.py \u2014 Headless Story Builder \u2192 Standard Project Flattener.",
       "exports": [
         "build_standard_project_from_assembly",
@@ -4257,35 +4257,35 @@
           "name": "build_standard_project_from_assembly",
           "sig": "build_standard_project_from_assembly(project, rendered_audio_path, output_project_path, *, base_dir, include_narration_silence)",
           "start_line": 85,
-          "end_line": 264,
+          "end_line": 265,
           "doc": "Build a valid Standard `.rtvs` project dict aligned to `rendered_audio_path`."
         },
         {
           "name": "flatten_assembly_to_standard_project",
           "sig": "flatten_assembly_to_standard_project(project, output_project_path, *, audio_format, base_dir, ffmpeg_exe, normalize_loudness, target_lufs, embed_chapters, include_narration_silence, mp3_quality, timeout, cancel_check)",
-          "start_line": 267,
-          "end_line": 327,
+          "start_line": 268,
+          "end_line": 328,
           "doc": "Render stitched master audio and write a matching Standard `.rtvs` project atomically."
         },
         {
           "name": "_apply_reaper_regions_and_markers_to_payload",
           "sig": "_apply_reaper_regions_and_markers_to_payload(payload, stats, *, reaper_regions, reaper_markers)",
-          "start_line": 330,
-          "end_line": 363,
+          "start_line": 331,
+          "end_line": 364,
           "doc": "Apply optional REAPER regions (as Standard View stories) and point markers (as comments)."
         },
         {
           "name": "build_standard_project_from_reaper_render",
           "sig": "build_standard_project_from_reaper_render(project, rendered_audio_path, output_project_path, *, reaper_items, reaper_regions, reaper_markers, base_dir, include_narration_silence, audio_duration_override)",
-          "start_line": 366,
-          "end_line": 586,
+          "start_line": 367,
+          "end_line": 593,
           "doc": "Build a Standard `.rtvs` project aligned to a REAPER-rendered Story Builder WAV."
         },
         {
           "name": "write_standard_project_from_reaper_render",
           "sig": "write_standard_project_from_reaper_render(project, rendered_audio_path, output_project_path, *, reaper_items, reaper_regions, reaper_markers, base_dir, include_narration_silence, audio_duration_override)",
-          "start_line": 589,
-          "end_line": 633,
+          "start_line": 596,
+          "end_line": 640,
           "doc": "Atomically write a Standard `.rtvs` project aligned to a REAPER-rendered WAV."
         }
       ]
@@ -28880,7 +28880,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.13.8-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.9-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
