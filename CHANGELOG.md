@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.13.20-beta
+- **Improved — Updated English & Spanish REAPER and Story Builder User Guides (With Real App Screenshots)**:
+  - Updated the English and Spanish **REAPER & DAW Live Bridge** user guides (and synchronized offline in-app Help guides) to match the latest workflow: default lossless **24-bit FLAC** render target, **Direct-to-Story-Builder** media entry, single-folder project bundle & unified **Send to REAPER**, direct `Alt+Shift+R` auto-raise & **Returned from REAPER** confirmation, REAPER **Regions** & named **Point Markers** (auto-opening the Comments Sidebar), explicit `Alt+Shift+R` / `Alt+Shift+B` action labels & **Advanced REAPER Sync**, and **Reclaim Project WAV Space...** / **Archive Finished Episode...**.
+  - Added 4 real PySide6 dialog screenshots (**Send to REAPER**, **Returned from REAPER**, **External Audio & Video Editors Preferences**, and **Reclaim Project WAV Space**) and aligned Story Builder guides with **Audio Mixdown (WAV / MP3)** and the updated REAPER workflow.
+
 ## v3.13.19-beta
 - **Added — REAPER Sidecar Pruning, Superseded Render Detection & One-Click Episode Archive**:
   - Expanded **Tools → Media & Cache Maintenance → Reclaim Project WAV Space...** with opt-in, previewed cleanup for regenerable REAPER sidecars and backups (`.reapeaks`, `.rpp-bak`, `.rpp-undo`) and automatic detection of superseded `*_reaper_processed.wav` files when a newer lossless `.flac` render is already in place.
