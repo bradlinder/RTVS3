@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 12:30:17",
-  "total_files": 263,
+  "generated_at": "2026-12-21 12:51:55",
+  "total_files": 264,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 842,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.5-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.6-beta",
       "exports": null,
       "classes": [
         {
@@ -7622,7 +7622,7 @@
     },
     "diagnostics/audit_coverage_tests.py": {
       "path": "diagnostics/audit_coverage_tests.py",
-      "lines": 3419,
+      "lines": 3499,
       "summary": "Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.",
       "exports": null,
       "classes": [
@@ -7674,35 +7674,35 @@
           "name": "DiagnosticAuditCoverageTestsMixin",
           "bases": [],
           "start_line": 41,
-          "end_line": 3418,
+          "end_line": 3498,
           "doc": "Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.",
           "methods": [
             {
               "name": "_test_preferences_reset_and_static_wiring_contracts",
               "sig": "_test_preferences_reset_and_static_wiring_contracts(self, item)",
               "start_line": 44,
-              "end_line": 276,
+              "end_line": 356,
               "doc": "Verify Tier 1 QSettings/worker static audits and PreferencesResetMixin scoped category resets."
             },
             {
               "name": "_test_ai_benchmark_engine_and_hardware_estimation_models",
               "sig": "_test_ai_benchmark_engine_and_hardware_estimation_models(self, item)",
-              "start_line": 278,
-              "end_line": 324,
+              "start_line": 358,
+              "end_line": 404,
               "doc": "Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models."
             },
             {
               "name": "_test_worker_constructors_and_dialog_launcher_contracts",
               "sig": "_test_worker_constructors_and_dialog_launcher_contracts(self, item)",
-              "start_line": 326,
-              "end_line": 407,
+              "start_line": 406,
+              "end_line": 487,
               "doc": "Verify previously-untested QThread worker constructors and dialog launcher module imports cleanly."
             },
             {
               "name": "_verify_wave1_p0_hotfix_regressions",
               "sig": "_verify_wave1_p0_hotfix_regressions(self)",
-              "start_line": 409,
-              "end_line": 3418,
+              "start_line": 489,
+              "end_line": 3498,
               "doc": "Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta)."
             }
           ]
@@ -22236,7 +22236,7 @@
     },
     "scripts/layout_audit.py": {
       "path": "scripts/layout_audit.py",
-      "lines": 562,
+      "lines": 435,
       "summary": "Responsive Layout, DPI Scaling & Text-Clipping Audit Engine for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [],
@@ -22294,22 +22294,84 @@
           "name": "check_responsive_layout_static",
           "sig": "check_responsive_layout_static(root_dir, strict)",
           "start_line": 241,
-          "end_line": 258,
-          "doc": "Run static AST scan for brittle fixed-size patterns on dialogs and text-bearing widgets."
+          "end_line": 267,
+          "doc": "Run static AST scan for brittle fixed-size patterns and dialog probe registry integrity."
         },
         {
           "name": "check_live_responsive_layout_e2e",
-          "sig": "check_live_responsive_layout_e2e(root_dir, viewports, scale_factor, lang, strict)",
-          "start_line": 465,
-          "end_line": 513,
-          "doc": "Run an offscreen Qt multi-resolution responsive layout & text-clipping probe."
+          "sig": "check_live_responsive_layout_e2e(root_dir, viewports, scale_factor, lang, strict, dialog_filter)",
+          "start_line": 270,
+          "end_line": 335,
+          "doc": "Run an offscreen Qt multi-resolution, multi-dialog responsive layout & clipping probe."
+        },
+        {
+          "name": "check_live_responsive_layout_matrix",
+          "sig": "check_live_responsive_layout_matrix(root_dir, scales, langs, strict, dialog_filter)",
+          "start_line": 338,
+          "end_line": 371,
+          "doc": "Sweep all languages x DPI scale factors (default EN/ES at 100% and 150% DPI)."
         },
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 516,
-          "end_line": 558,
+          "start_line": 374,
+          "end_line": 430,
           "doc": ""
+        }
+      ]
+    },
+    "scripts/layout_audit_dialogs.py": {
+      "path": "scripts/layout_audit_dialogs.py",
+      "lines": 727,
+      "summary": "Dialog Probe Registry & Live Offscreen Qt Probe Runner for Layout Audits.",
+      "exports": null,
+      "classes": [
+        {
+          "name": "DialogProbeSpec",
+          "bases": [
+            "NamedTuple"
+          ],
+          "start_line": 23,
+          "end_line": 30,
+          "doc": "Metadata describing a dialog probed during live layout audits.",
+          "methods": []
+        }
+      ],
+      "functions": [
+        {
+          "name": "_resolve_module_path",
+          "sig": "_resolve_module_path(root_dir, module_name)",
+          "start_line": 83,
+          "end_line": 91,
+          "doc": ""
+        },
+        {
+          "name": "verify_dialog_probe_registry",
+          "sig": "verify_dialog_probe_registry(root_dir, specs)",
+          "start_line": 94,
+          "end_line": 181,
+          "doc": "Statically verify every dialog spec points to an existing module and class/method symbol."
+        },
+        {
+          "name": "evaluate_dialog_geometry_issues",
+          "sig": "evaluate_dialog_geometry_issues(label, viewport, *, init_size, shown_size, size_hint, min_size_hint, has_explicit_init_size, has_scroll_area, tall_threshold, tolerance)",
+          "start_line": 184,
+          "end_line": 256,
+          "doc": "Pure-Python evaluator checking a dialog's default start size and post-show geometry."
+        },
+        {
+          "name": "_instantiate_dialog",
+          "sig": "_instantiate_dialog(spec, win, lang)",
+          "start_line": 259,
+          "end_line": 424,
+          "doc": "Instantiate a dialog from ``DIALOG_PROBE_SPECS`` with lightweight offline fixtures."
+        },
+        {
+          "name": "run_live_offscreen_probe",
+          "sig": "run_live_offscreen_probe()",
+          "start_line": 427,
+          "end_line": 723,
+          "doc": "Execute the live offscreen PySide6 multi-viewport & multi-dialog geometry audit."
         }
       ]
     },
@@ -28474,7 +28536,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.13.5-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.6-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -29890,7 +29952,7 @@
     },
     "ui_window_helpers.py": {
       "path": "ui_window_helpers.py",
-      "lines": 765,
+      "lines": 773,
       "summary": "ui_window_helpers.py \u2014 Reusable Qt UI cursor and screen-safe window frame helpers.",
       "exports": null,
       "classes": [
@@ -30001,28 +30063,28 @@
           "name": "fit_dialog_to_contents",
           "sig": "fit_dialog_to_contents(dialog, *, max_screen_ratio, allow_scroll_fallback, force)",
           "start_line": 526,
-          "end_line": 659,
+          "end_line": 667,
           "doc": "Expand a dialog on first show if its initial size is smaller than ``sizeHint()``."
         },
         {
           "name": "_get_autofit_filter_classes",
           "sig": "_get_autofit_filter_classes()",
-          "start_line": 665,
-          "end_line": 717,
+          "start_line": 673,
+          "end_line": 725,
           "doc": "Lazily create QObject event filter subclasses so module stays headless-safe."
         },
         {
           "name": "install_dialog_autofit",
           "sig": "install_dialog_autofit(dialog, *, max_screen_ratio)",
-          "start_line": 720,
-          "end_line": 740,
+          "start_line": 728,
+          "end_line": 748,
           "doc": "Attach a first-show auto-fit event filter to a single dialog (idempotent)."
         },
         {
           "name": "install_global_dialog_autofit",
           "sig": "install_global_dialog_autofit(app, *, max_screen_ratio)",
-          "start_line": 743,
-          "end_line": 764,
+          "start_line": 751,
+          "end_line": 772,
           "doc": "Install an application-wide first-show auto-fit safeguard for all QDialogs (idempotent)."
         }
       ]

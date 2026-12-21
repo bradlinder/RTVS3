@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.13.6-beta
+- **Improved — Hardened Multi-Dialog Layout Audit Engine (`scripts/layout_audit.py`, `scripts/layout_audit_dialogs.py`, `ui_window_helpers.py`)**:
+  - Removed silent `except Exception: pass` skips during dialog probing so any broken import or constructor failure is surfaced explicitly as a `dialog_probe_error`, and fixed the broken `PreferencesDialog` probe to invoke `PreferencesDialogMixin.open_preferences_dialog()`.
+  - Expanded dialog coverage from 6 dialogs to all 40 core, Story Builder, and plugin dialogs (`DIALOG_PROBE_SPECS`), added AST-backed registry verification directly into `--static`, added multi-page iteration across all **Preferences** categories, **Unified Export** destinations, and nested `QTabWidget` pages, added `--matrix` (EN/ES at 100% & 150% DPI) and `--dialog` CLI filters, and recorded pre-autofit initial dimensions (`_rtvs_pre_autofit_metrics`) so the probe flags any dialog whose hardcoded `resize(w, h)` starts smaller than its `sizeHint()`.
+
 ## v3.13.5-beta
 - **Added — Central Runtime Dialog Auto-Fit Safeguard (`ui_window_helpers.py`, `core_utils.py`, `RadioTVSegmenter.py`)**:
   - Upgraded `make_dialog_maximizable()` and installed an application-wide `QDialog` first-show safeguard (`install_global_dialog_autofit()`) so dialogs across both core and plugins automatically expand on first show whenever their initial `resize(w, h)` is smaller than their real `sizeHint()` (or wrapped `heightForWidth()`), without shrinking intentionally larger dialogs or bloating compact unresized dialogs.

@@ -242,13 +242,22 @@ def check_responsive_layout_static(
     root_dir: Path = ROOT_DIR,
     strict: bool = False,
 ) -> Tuple[bool, str, List[Dict[str, Any]]]:
-    """Run static AST scan for brittle fixed-size patterns on dialogs and text-bearing widgets."""
+    """Run static AST scan for brittle fixed-size patterns and dialog probe registry integrity."""
     all_findings: List[Dict[str, Any]] = []
     for p in _iter_prod_py_files(root_dir):
         all_findings.extend(_scan_file_static(p, root_dir))
 
+    # Also verify every dialog spec in scripts/layout_audit_dialogs.py resolves cleanly
+    try:
+        from scripts.layout_audit_dialogs import verify_dialog_probe_registry
+    except ImportError:
+        from layout_audit_dialogs import verify_dialog_probe_registry  # type: ignore
+
+    _reg_ok, _reg_msg, reg_findings = verify_dialog_probe_registry(root_dir)
+    all_findings.extend(reg_findings)
+
     if not all_findings:
-        return True, "No fixed-size dialog or text-widget clipping hazards found", []
+        return True, f"No fixed-size dialog or text-widget clipping hazards found ({_reg_msg})", []
 
     summary = f"{len(all_findings)} layout-sizing hotspot(s): " + "; ".join(
         f"{f['file']}:{f['line']} ({f['kind']})" for f in all_findings[:4]
@@ -258,220 +267,21 @@ def check_responsive_layout_static(
     return True, f"Advisory: {summary}", all_findings
 
 
-_LIVE_PROBE_SCRIPT = r"""
-import json, os, sys
-from PySide6.QtCore import Qt, QPoint
-from PySide6.QtGui import QFontMetrics
-from PySide6.QtWidgets import (
-    QAbstractScrollArea, QApplication, QCheckBox, QComboBox, QDialog,
-    QLabel, QMenuBar, QPushButton, QRadioButton, QScrollArea, QTabBar,
-    QToolButton, QWidget,
-)
-from RadioTVSegmenter import MainWindow
-
-VIEWPORTS = json.loads(os.environ.get("RTVS_LAYOUT_VIEWPORTS", "[[1280,720],[1366,768]]"))
-SCALE_LABEL = os.environ.get("QT_SCALE_FACTOR", "1.0")
-
-sys.argv = ["RadioTVSegmenter.py", "--new-window"]
-app = QApplication(sys.argv)
-app.setQuitOnLastWindowClosed(False)
-win = MainWindow()
-win.show()
-app.processEvents()
-AUDIT_LANG = os.environ.get("RTVS_LAYOUT_LANG", "en").strip().lower()
-if AUDIT_LANG.startswith("es") and hasattr(win, "set_language"):
-    win.set_language("es", persist=False)
-    app.processEvents()
-
-issues = []
-
-def _clean_label(txt: str) -> str:
-    return str(txt or "").replace("&&", "\x00").replace("&", "").replace("\x00", "&").strip()
-
-def _in_scroll_area(w: QWidget) -> bool:
-    p = w.parentWidget()
-    while p is not None:
-        if isinstance(p, QAbstractScrollArea):
-            return True
-        p = p.parentWidget()
-    return False
-
-def _audit_widget_tree(root: QWidget, context_name: str, vp_label: str) -> None:
-    app.processEvents()
-    # 1. MenuBar overflow / wrapping check
-    if hasattr(root, "menuBar") and callable(root.menuBar):
-        mb = root.menuBar()
-        if mb is not None and mb.isVisible():
-            mb_rect = mb.rect()
-            for act in mb.actions():
-                if not act.isVisible() or not act.text():
-                    continue
-                geom = mb.actionGeometry(act)
-                if geom.isEmpty() or geom.right() > mb_rect.right() + 2 or geom.bottom() > mb_rect.bottom() + 2:
-                    issues.append({
-                        "context": context_name,
-                        "viewport": vp_label,
-                        "kind": "menubar_overflow",
-                        "widget": f"QMenuBar/{_clean_label(act.text())}",
-                        "detail": f"Menu item rect {geom.width()}x{geom.height()}@{geom.x()},{geom.y()} exceeds menu bar {mb_rect.width()}x{mb_rect.height()}",
-                    })
-
-    # 2. Visible text controls & tab bars
-    for w in root.findChildren(QWidget):
-        if not w.isVisible() or w.width() <= 0 or w.height() <= 0:
-            continue
-        cls_name = type(w).__name__
-        w_id = w.objectName() or cls_name
-
-        # TabBar tab text clipping
-        if isinstance(w, QTabBar):
-            fm = QFontMetrics(w.font())
-            for i in range(w.count()):
-                if hasattr(w, "isTabVisible") and not w.isTabVisible(i):
-                    continue
-                tab_txt = _clean_label(w.tabText(i))
-                if not tab_txt:
-                    continue
-                t_rect = w.tabRect(i)
-                needed_w = fm.horizontalAdvance(tab_txt)
-                if t_rect.width() > 0 and needed_w > t_rect.width() + 2:
-                    issues.append({
-                        "context": context_name,
-                        "viewport": vp_label,
-                        "kind": "tab_text_clipped",
-                        "widget": f"{w_id}[{i}] ({tab_txt!r})",
-                        "detail": f"Tab text needs {needed_w}px, tab width is {t_rect.width()}px",
-                    })
-            continue
-
-        # Text-bearing controls
-        if isinstance(w, (QPushButton, QToolButton, QCheckBox, QRadioButton, QLabel, QComboBox)):
-            if isinstance(w, QLabel) and w.wordWrap():
-                continue
-            if isinstance(w, QComboBox):
-                txt = _clean_label(w.currentText())
-                pad = 24
-            else:
-                txt = _clean_label(w.text() if hasattr(w, "text") else "")
-                pad = 16 if isinstance(w, (QCheckBox, QRadioButton)) else 8
-            if not txt or "\n" in txt or len(txt) <= 1:
-                continue
-            fm = QFontMetrics(w.font())
-            needed_w = fm.horizontalAdvance(txt) + pad
-            needed_h = fm.height()
-            avail_w = w.contentsRect().width()
-            avail_h = w.contentsRect().height()
-            if avail_w > 0 and needed_w > avail_w + 6 and not _in_scroll_area(w):
-                issues.append({
-                    "context": context_name,
-                    "viewport": vp_label,
-                    "kind": "text_width_clipped",
-                    "widget": f"{cls_name}:{w_id} ({txt[:40]!r})",
-                    "detail": f"Needs ~{needed_w}px width, available {avail_w}px",
-                })
-            elif avail_h > 0 and needed_h > avail_h + 4:
-                issues.append({
-                    "context": context_name,
-                    "viewport": vp_label,
-                    "kind": "text_height_squashed",
-                    "widget": f"{cls_name}:{w_id} ({txt[:40]!r})",
-                    "detail": f"Font height {needed_h}px exceeds available {avail_h}px",
-                })
-
-        # Severe horizontal squashing below minimumSizeHint on non-scroll direct controls
-        if isinstance(w, (QPushButton, QComboBox, QCheckBox, QRadioButton)) and not _in_scroll_area(w):
-            msh = w.minimumSizeHint()
-            if msh.isValid() and 0 < msh.width() <= 400 and w.width() < msh.width() - 6:
-                issues.append({
-                    "context": context_name,
-                    "viewport": vp_label,
-                    "kind": "widget_squashed",
-                    "widget": f"{cls_name}:{w_id}",
-                    "detail": f"Actual width {w.width()}px < minimumSizeHint {msh.width()}px",
-                })
-
-for vw, vh in VIEWPORTS:
-    vp_lbl = f"{vw}x{vh}@{SCALE_LABEL}x"
-    win.resize(vw, vh)
-    app.processEvents()
-    if hasattr(win, "workspace_stack"):
-        win.workspace_stack.setCurrentIndex(0)
-        app.processEvents()
-    if win.width() > vw + 12:
-        issues.append({
-            "context": "MainWindow/StandardView",
-            "viewport": vp_lbl,
-            "kind": "window_min_width_exceeded",
-            "widget": "MainWindow",
-            "detail": f"Window refused to shrink to {vw}px (actual width {win.width()}px)",
-        })
-    _audit_widget_tree(win, "MainWindow/StandardView", vp_lbl)
-
-    if hasattr(win, "workspace_stack") and win.workspace_stack.count() > 1:
-        win.workspace_stack.setCurrentIndex(1)
-        app.processEvents()
-        if win.width() > vw + 12:
-            issues.append({
-                "context": "MainWindow/StoryBuilder",
-                "viewport": vp_lbl,
-                "kind": "window_min_width_exceeded",
-                "widget": "MainWindow",
-                "detail": f"Window refused to shrink to {vw}px (actual width {win.width()}px)",
-            })
-        _audit_widget_tree(win, "MainWindow/StoryBuilder", vp_lbl)
-        win.workspace_stack.setCurrentIndex(0)
-        app.processEvents()
-
-# 3. Audit key dialogs for 720p vertical overflow & clipping
-dialog_specs = [
-    ("PreferencesDialog", "preferences_dialog", "PreferencesDialog"),
-    ("ID3TagEditorDialog", "id3_editor", "ID3TagEditorDialog"),
-    ("ModelCleanupDialog", "model_cleanup_dialog", "ModelCleanupDialog"),
-    ("UnifiedExportDialog", "export.dialog", "UnifiedExportDialog"),
-    ("UserGuideDialog", "user_guide_dialog", "UserGuideDialog"),
-    ("SendToReaperDialog", "reaper_send_dialog", "SendToReaperDialog"),
-]
-for label, mod_name, cls_name in dialog_specs:
-    try:
-        mod = __import__(mod_name, fromlist=[cls_name])
-        dlg_cls = getattr(mod, cls_name)
-        dlg = dlg_cls(win)
-        dlg.show()
-        app.processEvents()
-        sh = dlg.sizeHint()
-        has_scroll = bool(dlg.findChildren(QScrollArea))
-        if sh.isValid() and sh.height() > 680 and not has_scroll:
-            issues.append({
-                "context": label,
-                "viewport": f"1280x720@{SCALE_LABEL}x",
-                "kind": "dialog_tall_no_scroll",
-                "widget": label,
-                "detail": f"Dialog sizeHint height {sh.height()}px > 680px without a QScrollArea",
-            })
-        dlg.resize(min(dlg.width(), 1200), min(dlg.height(), 680))
-        app.processEvents()
-        _audit_widget_tree(dlg, label, f"1280x720@{SCALE_LABEL}x")
-        dlg.close()
-        app.processEvents()
-    except Exception:
-        pass
-
-print("LAYOUT_AUDIT_JSON:" + json.dumps({"issues": issues}), flush=True)
-sys.stdout.flush()
-os._exit(0)
-"""
-
-
 def check_live_responsive_layout_e2e(
     root_dir: Path = ROOT_DIR,
     viewports: List[Tuple[int, int]] | None = None,
     scale_factor: float = 1.0,
     lang: str = "en",
     strict: bool = False,
+    dialog_filter: str = "",
 ) -> Tuple[bool, str, List[Dict[str, Any]]]:
-    """Run an offscreen Qt multi-resolution responsive layout & text-clipping probe."""
+    """Run an offscreen Qt multi-resolution, multi-dialog responsive layout & clipping probe."""
     if importlib.util.find_spec("PySide6") is None:
         return True, "Skipped live Qt layout probe (PySide6 not installed in this environment)", []
+
+    probe_script = root_dir / "scripts" / "layout_audit_dialogs.py"
+    if not probe_script.is_file():
+        return False, f"Missing live dialog probe script: {probe_script}", []
 
     vp = viewports or [(680, 720), (1280, 720), (1366, 768)]
     env = dict(os.environ)
@@ -479,16 +289,22 @@ def check_live_responsive_layout_e2e(
     env["RTVS_TEST_MODE"] = "1"
     env["RTVS_LAYOUT_VIEWPORTS"] = json.dumps([[int(w), int(h)] for w, h in vp])
     env["RTVS_LAYOUT_LANG"] = "es" if str(lang or "en").strip().lower().startswith("es") else "en"
+    if dialog_filter:
+        env["RTVS_LAYOUT_DIALOG_FILTER"] = str(dialog_filter).strip()
+    else:
+        env.pop("RTVS_LAYOUT_DIALOG_FILTER", None)
     if scale_factor and abs(float(scale_factor) - 1.0) > 0.01:
         env["QT_SCALE_FACTOR"] = str(scale_factor)
+    else:
+        env.pop("QT_SCALE_FACTOR", None)
 
     res = subprocess.run(
-        [sys.executable, "-c", _LIVE_PROBE_SCRIPT],
+        [sys.executable, str(probe_script)],
         capture_output=True,
         text=True,
         cwd=str(root_dir),
         env=env,
-        timeout=35,
+        timeout=120,
     )
 
     payload_line = next(
@@ -501,11 +317,17 @@ def check_live_responsive_layout_e2e(
 
     data = json.loads(payload_line.split("LAYOUT_AUDIT_JSON:", 1)[1])
     issues = data.get("issues", [])
+    probed_count = len(data.get("probed_dialogs", []))
+    total_specs = int(data.get("total_specs", probed_count))
     if not issues:
         vp_str = ", ".join(f"{w}x{h}" for w, h in vp)
-        return True, f"Zero menu/text clipping or squashed widgets across {vp_str} (@{scale_factor}x, lang={env['RTVS_LAYOUT_LANG']})", []
+        return (
+            True,
+            f"Zero layout/clipping issues across {vp_str} and {probed_count}/{total_specs} dialogs (@{scale_factor}x, lang={env['RTVS_LAYOUT_LANG']})",
+            [],
+        )
 
-    summary = f"{len(issues)} live layout/clipping issue(s): " + "; ".join(
+    summary = f"{len(issues)} live layout/clipping issue(s) across {probed_count}/{total_specs} dialogs: " + "; ".join(
         f"{i['context']} [{i['viewport']}] {i['widget']} ({i['kind']})" for i in issues[:4]
     )
     if strict:
@@ -513,19 +335,58 @@ def check_live_responsive_layout_e2e(
     return True, f"Advisory: {summary}", issues
 
 
+def check_live_responsive_layout_matrix(
+    root_dir: Path = ROOT_DIR,
+    scales: Tuple[float, ...] = (1.0, 1.5),
+    langs: Tuple[str, ...] = ("en", "es"),
+    strict: bool = False,
+    dialog_filter: str = "",
+) -> Tuple[bool, str, List[Dict[str, Any]]]:
+    """Sweep all languages x DPI scale factors (default EN/ES at 100% and 150% DPI)."""
+    if importlib.util.find_spec("PySide6") is None:
+        return True, "Skipped live Qt layout matrix (PySide6 not installed in this environment)", []
+
+    all_issues: List[Dict[str, Any]] = []
+    all_ok = True
+    run_summaries: List[str] = []
+    for lang in langs:
+        for scale in scales:
+            ok, msg, issues = check_live_responsive_layout_e2e(
+                root_dir,
+                scale_factor=scale,
+                lang=lang,
+                strict=strict,
+                dialog_filter=dialog_filter,
+            )
+            all_issues.extend(issues)
+            if not ok:
+                all_ok = False
+            run_summaries.append(f"{lang}@{scale}x: {len(issues)} issue(s)")
+
+    if not all_issues and all_ok:
+        return True, f"Matrix clean ({', '.join(run_summaries)})", []
+    summary = f"{len(all_issues)} total matrix issue(s) ({', '.join(run_summaries)})"
+    if strict:
+        return False, summary, all_issues
+    return all_ok, f"Advisory: {summary}", all_issues
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Audit responsive Qt layouts, menus, and text clipping.")
-    parser.add_argument("--static", action="store_true", help="Run static AST fixed-size/clipping scan (no PySide6 required).")
-    parser.add_argument("--live", action="store_true", help="Run live offscreen PySide6 multi-resolution layout probe.")
+    parser = argparse.ArgumentParser(description="Audit responsive Qt layouts, menus, dialogs, and text clipping.")
+    parser.add_argument("--static", action="store_true", help="Run static AST & dialog registry scan (no PySide6 required).")
+    parser.add_argument("--live", action="store_true", help="Run live offscreen PySide6 multi-resolution & multi-dialog probe.")
+    parser.add_argument("--matrix", action="store_true", help="Run live PySide6 sweep across EN + ES at 100% and 150% DPI.")
     parser.add_argument("--all", action="store_true", help="Run both static and live probes (default if no flag given).")
     parser.add_argument("--scale", type=float, default=1.0, help="Simulated QT_SCALE_FACTOR for live probe (e.g. 1.25 or 1.5).")
     parser.add_argument("--lang", choices=["en", "es"], default="en", help="UI language to test during live probe (en or es).")
+    parser.add_argument("--dialog", default="", help="Optional substring filter to probe specific dialog(s) only.")
     parser.add_argument("--strict", action="store_true", help="Exit with non-zero status if any layout issues are found.")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Emit structured JSON output.")
     args = parser.parse_args()
 
-    run_static = args.static or args.all or (not args.static and not args.live)
-    run_live = args.live or args.all or (not args.static and not args.live)
+    run_static = args.static or args.all or (not args.static and not args.live and not args.matrix)
+    run_live = args.live or args.all or (not args.static and not args.live and not args.matrix)
+    run_matrix = bool(args.matrix)
 
     report: Dict[str, Any] = {}
     exit_code = 0
@@ -536,9 +397,20 @@ def main() -> None:
         if not ok:
             exit_code = 1
 
-    if run_live:
+    if run_matrix:
+        ok, msg, issues = check_live_responsive_layout_matrix(
+            ROOT_DIR, strict=args.strict, dialog_filter=args.dialog
+        )
+        report["matrix"] = {"ok": ok, "message": msg, "count": len(issues), "issues": issues}
+        if not ok:
+            exit_code = 1
+    elif run_live:
         ok, msg, issues = check_live_responsive_layout_e2e(
-            ROOT_DIR, scale_factor=args.scale, lang=args.lang, strict=args.strict
+            ROOT_DIR,
+            scale_factor=args.scale,
+            lang=args.lang,
+            strict=args.strict,
+            dialog_filter=args.dialog,
         )
         report["live"] = {"ok": ok, "message": msg, "count": len(issues), "issues": issues}
         if not ok:
@@ -550,7 +422,7 @@ def main() -> None:
         for section, res in report.items():
             tag = "PASS" if res["ok"] else "FAIL"
             print(f"[{tag}] {section.upper()}: {res['message']}")
-            for item in res.get("findings", res.get("issues", []))[:30]:
+            for item in res.get("findings", res.get("issues", []))[:40]:
                 if "file" in item:
                     print(f"  - {item['file']}:{item['line']} [{item['kind']}] {item['detail']}")
                 else:
@@ -560,3 +432,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

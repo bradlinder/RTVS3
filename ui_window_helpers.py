@@ -581,6 +581,14 @@ def fit_dialog_to_contents(
         min_w = _safe_int(dialog.minimumWidth(), 0) if hasattr(dialog, "minimumWidth") else 0
         min_h = _safe_int(dialog.minimumHeight(), 0) if hasattr(dialog, "minimumHeight") else 0
 
+        if not hasattr(dialog, "_rtvs_pre_autofit_metrics"):
+            dialog._rtvs_pre_autofit_metrics = {
+                "init_size": (cur_w, cur_h),
+                "has_explicit_size": has_explicit_size,
+                "pre_autofit_size_hint": (sh_w, sh_h),
+                "pre_autofit_min_hint": (msh_w, msh_h),
+            }
+
         avail_rect = _resolve_dialog_screen_available_rect(dialog)
         avail_size = (avail_rect[2], avail_rect[3]) if avail_rect is not None else None
 

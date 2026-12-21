@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-21 12:30:17 | Total Files: 263
+> Generated: 2026-12-21 12:51:55 | Total Files: 264
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 842 | Radio & TV Segmenter — v3.13.5-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 842 | Radio & TV Segmenter — v3.13.6-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -63,7 +63,7 @@
 | `diagnostic_wordpress_tests.py` | 109 | Diagnostic tests for WordPress PublishPress Author mappin... | `DiagnosticWordPressTestsMixin` |
 | `diagnostics/__init__.py` | 28 | Modular diagnostic test mixin components for the RTVS Tes... | - |
 | `diagnostics/assembly_model_clipboard_tests.py` | 1536 | Diagnostic tests for Milestone 4.1: Story Builder Model, ... | `_MockMimeData`, `_MockClipboard`, `_StubStatusBar`, `DiagnosticAssemblyModelClipboardTestsMixin` |
-| `diagnostics/audit_coverage_tests.py` | 3419 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
+| `diagnostics/audit_coverage_tests.py` | 3499 | Headless diagnostic coverage tests for static wiring audi... | `_InMemorySettingsStore`, `DiagnosticAuditCoverageTestsMixin` |
 | `diagnostics/batch_export_tests.py` | 559 | Batch processing, drag-and-drop ingestion, PDF, and DAW e... | `DiagnosticBatchExportTestsMixin` |
 | `diagnostics/cloud_storage_tests.py` | 736 | Plugin interface, project persistence, cache management, ... | `DiagnosticCloudStorageTestsMixin` |
 | `diagnostics/desktop_runtime_tests.py` | 443 | Desktop-runtime diagnostic tests requiring real PySide6, ... | `DiagnosticDesktopRuntimeTestsMixin` |
@@ -186,7 +186,8 @@
 | `scripts/dev_check.py` | 893 | scripts/dev_check.py - Ultra-Fast Pre-Flight Development ... | `check_syntax()`, `check_typing_stubs()`, `check_preview_sync()`, `check_modular_budget()` *(+14 more)* |
 | `scripts/generate_pyi_stubs.py` | 214 | generate_pyi_stubs.py — Automated Interface Typing Stub (... | `StubTransformer`, `generate_stub_source()`, `get_large_modules()`, `generate_stub_file()` *(+1 more)* |
 | `scripts/generate_symbol_index.py` | 380 | generate_symbol_index.py — Fast AST Symbol Indexer & Repo... | `parse_function_signature()`, `analyze_file()`, `scan_repository()`, `generate_index_markdown()` *(+4 more)* |
-| `scripts/layout_audit.py` | 562 | Responsive Layout, DPI Scaling & Text-Clipping Audit Engi... | `check_responsive_layout_static()`, `check_live_responsive_layout_e2e()`, `main()` |
+| `scripts/layout_audit.py` | 435 | Responsive Layout, DPI Scaling & Text-Clipping Audit Engi... | `check_responsive_layout_static()`, `check_live_responsive_layout_e2e()`, `check_live_responsive_layout_matrix()`, `main()` |
+| `scripts/layout_audit_dialogs.py` | 727 | Dialog Probe Registry & Live Offscreen Qt Probe Runner fo... | `DialogProbeSpec`, `verify_dialog_probe_registry()`, `evaluate_dialog_geometry_issues()`, `run_live_offscreen_probe()` |
 | `scripts/log_summary.py` | 150 | log_summary.py — Compact Error & Exception Extraction Engine | `is_project_frame()`, `extract_log_summary()`, `main()` |
 | `scripts/modular_audit.py` | 771 | scripts/modular_audit.py — AST Decomposition Suggester & ... | `ModuleStructure`, `DecompositionPlan`, `scan_repository()`, `print_audit_report()` *(+4 more)* |
 | `scripts/static_audit_rules_ext.py` | 235 | Extended static reliability & security AST gates for scri... | `check_packaging_pyside6_and_lazy_imports()`, `check_bare_worker_finished_disconnect()`, `check_wordpress_safe_redirect_requests()`, `check_embedded_cleanup_propagation()` *(+4 more)* |
@@ -239,7 +240,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.5-beta — transcript story resp... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 969 | Radio & TV Segmenter v3.13.6-beta — transcript story resp... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -249,7 +250,7 @@
 | `ui_layout.py` | 1322 | Radio & TV Segmenter — UI Layout & Menu Construction Mixin. | `_LeftWordCountStatusBar`, `UiLayoutMixin` |
 | `ui_menus.py` | 1583 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
 | `ui_responsive.py` | 135 | Responsive Qt layout utilities (FlowLayout & narrow-windo... | `FlowLayout` |
-| `ui_window_helpers.py` | 765 | ui_window_helpers.py — Reusable Qt UI cursor and screen-s... | `DialogAutoFitResult`, `clear_adaptive_cursor_cache()`, `get_adaptive_ibeam_cursor()`, `compute_inner_geometry_for_outer_rect()` *(+7 more)* |
+| `ui_window_helpers.py` | 773 | ui_window_helpers.py — Reusable Qt UI cursor and screen-s... | `DialogAutoFitResult`, `clear_adaptive_cursor_cache()`, `get_adaptive_ibeam_cursor()`, `compute_inner_geometry_for_outer_rect()` *(+7 more)* |
 | `updater.py` | 80 | Update manager and GitHub release installer facade for Ra... | - |
 | `updater_core.py` | 821 | Headless GitHub release metadata, semantic versioning, ch... | `parse_version_tuple()`, `is_version_newer()`, `is_version_older()`, `format_byte_size()` *(+5 more)* |
 | `updater_dialog.py` | 847 | Qt UI dialog and main-window mixin for checking, download... | `CheckUpdateDialog`, `UpdaterMixin` |
@@ -274,7 +275,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (842 lines)
-*Radio & TV Segmenter — v3.13.5-beta*
+*Radio & TV Segmenter — v3.13.6-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–692):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L420]
@@ -1503,7 +1504,7 @@
   *Validates Milestone 4.1 headless model, clipboard, and .rtvs serialization.*
   - `_test_story_builder_model_dual_format_clipboard_and_rtvs_serialization(self, item)` [L56-L1536]
 
-### `diagnostics/audit_coverage_tests.py` (3419 lines)
+### `diagnostics/audit_coverage_tests.py` (3499 lines)
 *Headless diagnostic coverage tests for static wiring audits, preferences reset, benchmark engine, and workers.*
 - **class `_InMemorySettingsStore`** (lines 12–38):
   *Minimal QSettings-compatible in-memory store for headless Preferences reset verification.*
@@ -1512,12 +1513,12 @@
   - `setValue(self, key, val)` [L31-L32]
   - `contains(self, key)` [L34-L35]
   - `remove(self, key)` [L37-L38]
-- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–3418):
+- **class `DiagnosticAuditCoverageTestsMixin`** (lines 41–3498):
   *Headless audit tests covering static wiring guards, Preferences Reset, Benchmark Engine, and Worker contracts.*
-  - `_test_preferences_reset_and_static_wiring_contracts(self, item)` [L44-L276] — *Verify Tier 1 QSettings/worker static audits and PreferencesResetMixin scoped category resets.*
-  - `_test_ai_benchmark_engine_and_hardware_estimation_models(self, item)` [L278-L324] — *Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models.*
-  - `_test_worker_constructors_and_dialog_launcher_contracts(self, item)` [L326-L407] — *Verify previously-untested QThread worker constructors and dialog launcher module imports cleanly.*
-  - `_verify_wave1_p0_hotfix_regressions(self)` [L409-L3418] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
+  - `_test_preferences_reset_and_static_wiring_contracts(self, item)` [L44-L356] — *Verify Tier 1 QSettings/worker static audits and PreferencesResetMixin scoped category resets.*
+  - `_test_ai_benchmark_engine_and_hardware_estimation_models(self, item)` [L358-L404] — *Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models.*
+  - `_test_worker_constructors_and_dialog_launcher_contracts(self, item)` [L406-L487] — *Verify previously-untested QThread worker constructors and dialog launcher module imports cleanly.*
+  - `_verify_wave1_p0_hotfix_regressions(self)` [L489-L3498] — *Regression suite verifying all 11 Wave 1 P0 hotfixes (v3.12.58-beta).*
 
 ### `diagnostics/batch_export_tests.py` (559 lines)
 *Batch processing, drag-and-drop ingestion, PDF, and DAW export structure tests.*
@@ -3877,7 +3878,7 @@
   - `build_and_save_index()` [L322-L342] — *Build the symbol index and save both JSON and Markdown into .codemaps/.*
   - `main()` [L345-L376]
 
-### `scripts/layout_audit.py` (562 lines)
+### `scripts/layout_audit.py` (435 lines)
 *Responsive Layout, DPI Scaling & Text-Clipping Audit Engine for Radio & TV Story Segmenter.*
 - **Functions**:
   - `_iter_prod_py_files(root_dir)` [L52-L60]
@@ -3887,9 +3888,21 @@
   - `_target_name(node)` [L83-L88]
   - `_call_class_name(node)` [L91-L96]
   - `_scan_file_static(path, root_dir)` [L99-L238]
-  - `check_responsive_layout_static(root_dir, strict)` [L241-L258] — *Run static AST scan for brittle fixed-size patterns on dialogs and text-bearing widgets.*
-  - `check_live_responsive_layout_e2e(root_dir, viewports, scale_factor, lang, strict)` [L465-L513] — *Run an offscreen Qt multi-resolution responsive layout & text-clipping probe.*
-  - `main()` [L516-L558]
+  - `check_responsive_layout_static(root_dir, strict)` [L241-L267] — *Run static AST scan for brittle fixed-size patterns and dialog probe registry integrity.*
+  - `check_live_responsive_layout_e2e(root_dir, viewports, scale_factor, lang, strict, dialog_filter)` [L270-L335] — *Run an offscreen Qt multi-resolution, multi-dialog responsive layout & clipping probe.*
+  - `check_live_responsive_layout_matrix(root_dir, scales, langs, strict, dialog_filter)` [L338-L371] — *Sweep all languages x DPI scale factors (default EN/ES at 100% and 150% DPI).*
+  - `main()` [L374-L430]
+
+### `scripts/layout_audit_dialogs.py` (727 lines)
+*Dialog Probe Registry & Live Offscreen Qt Probe Runner for Layout Audits.*
+- **class `DialogProbeSpec(NamedTuple)`** (lines 23–30):
+  *Metadata describing a dialog probed during live layout audits.*
+- **Functions**:
+  - `_resolve_module_path(root_dir, module_name)` [L83-L91]
+  - `verify_dialog_probe_registry(root_dir, specs)` [L94-L181] — *Statically verify every dialog spec points to an existing module and class/method symbol.*
+  - `evaluate_dialog_geometry_issues(label, viewport, *, init_size, shown_size, size_hint, min_size_hint, has_explicit_init_size, has_scroll_area, tall_threshold, tolerance)` [L184-L256] — *Pure-Python evaluator checking a dialog's default start size and post-show geometry.*
+  - `_instantiate_dialog(spec, win, lang)` [L259-L424] — *Instantiate a dialog from ``DIALOG_PROBE_SPECS`` with lightweight offline fixtures.*
+  - `run_live_offscreen_probe()` [L427-L723] — *Execute the live offscreen PySide6 multi-viewport & multi-dialog geometry audit.*
 
 ### `scripts/log_summary.py` (150 lines)
 *log_summary.py — Compact Error & Exception Extraction Engine*
@@ -4907,7 +4920,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (969 lines)
-*Radio & TV Segmenter v3.13.5-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.13.6-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–968):
   - `render_transcript(self)` [L64-L497]
@@ -5131,7 +5144,7 @@
   - `_do_layout(self, rect, *, test_only)` [L94-L127]
   - `_smart_spacing(self, pm)` [L129-L135]
 
-### `ui_window_helpers.py` (765 lines)
+### `ui_window_helpers.py` (773 lines)
 *ui_window_helpers.py — Reusable Qt UI cursor and screen-safe window frame helpers.*
 - **class `DialogAutoFitResult(NamedTuple)`** (lines 259–270):
   *Structured sizing decision returned by ``compute_autofit_dialog_size``.*
@@ -5149,10 +5162,10 @@
   - `_ensure_dialog_scroll_fallback(dialog)` [L435-L488] — *Wrap an overflowing non-scrolling ``QVBoxLayout`` dialog body in a ``QScrollArea``.*
   - `_resolve_dialog_screen_available_rect(dialog)` [L491-L516] — *Return ``(x, y, w, h)`` for the active monitor's available work area, or None.*
   - `_is_system_dialog(dialog)` [L519-L523]
-  - `fit_dialog_to_contents(dialog, *, max_screen_ratio, allow_scroll_fallback, force)` [L526-L659] — *Expand a dialog on first show if its initial size is smaller than ``sizeHint()``.*
-  - `_get_autofit_filter_classes()` [L665-L717] — *Lazily create QObject event filter subclasses so module stays headless-safe.*
-  - `install_dialog_autofit(dialog, *, max_screen_ratio)` [L720-L740] — *Attach a first-show auto-fit event filter to a single dialog (idempotent).*
-  - `install_global_dialog_autofit(app, *, max_screen_ratio)` [L743-L764] — *Install an application-wide first-show auto-fit safeguard for all QDialogs (idempotent).*
+  - `fit_dialog_to_contents(dialog, *, max_screen_ratio, allow_scroll_fallback, force)` [L526-L667] — *Expand a dialog on first show if its initial size is smaller than ``sizeHint()``.*
+  - `_get_autofit_filter_classes()` [L673-L725] — *Lazily create QObject event filter subclasses so module stays headless-safe.*
+  - `install_dialog_autofit(dialog, *, max_screen_ratio)` [L728-L748] — *Attach a first-show auto-fit event filter to a single dialog (idempotent).*
+  - `install_global_dialog_autofit(app, *, max_screen_ratio)` [L751-L772] — *Install an application-wide first-show auto-fit safeguard for all QDialogs (idempotent).*
 
 ### `updater.py` (80 lines)
 *Update manager and GitHub release installer facade for Radio & TV Segmenter.*

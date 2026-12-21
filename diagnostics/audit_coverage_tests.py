@@ -247,6 +247,7 @@ class DiagnosticAuditCoverageTestsMixin:
         r1 = fit_dialog_to_contents(fake_dlg)
         assert r1 is not None and (r1.width, r1.height) == (580, 440)
         assert fake_dlg.resized_calls == [(580, 440)]
+        assert getattr(fake_dlg, "_rtvs_pre_autofit_metrics", {}).get("init_size") == (450, 310)
         assert len(fake_dlg.moved_calls) == 1
         mx, my = fake_dlg.moved_calls[0]
         assert mx + 580 + 2 <= 1280 and my + 440 + 33 <= 720 and mx >= 0 and my >= 0
@@ -269,11 +270,90 @@ class DiagnosticAuditCoverageTestsMixin:
         assert install_global_dialog_autofit(fake_app) is False
         assert len(fake_app.filters) == 1
 
-        rtvs_src = (Path(__file__).resolve().parent.parent / "RadioTVSegmenter.py").read_text(encoding="utf-8")
+        repo_root = Path(__file__).resolve().parent.parent
+        rtvs_src = (repo_root / "RadioTVSegmenter.py").read_text(encoding="utf-8")
         assert "install_global_dialog_autofit" in rtvs_src
 
+        # v3.13.6-beta: Hardened Multi-Dialog Layout Audit Engine (Milestone 4.2 - AI Studio portion)
+        from scripts.layout_audit import (
+            check_live_responsive_layout_e2e,
+            check_live_responsive_layout_matrix,
+            check_responsive_layout_static,
+        )
+        from scripts.layout_audit_dialogs import (
+            DIALOG_PROBE_SPECS,
+            DialogProbeSpec,
+            evaluate_dialog_geometry_issues,
+            verify_dialog_probe_registry,
+        )
+
+        assert callable(check_live_responsive_layout_e2e)
+        assert callable(check_live_responsive_layout_matrix)
+        assert len(DIALOG_PROBE_SPECS) >= 38, f"Expected >=38 dialog specs, got {len(DIALOG_PROBE_SPECS)}"
+        spec_map = {s.label: s for s in DIALOG_PROBE_SPECS}
+        assert "PreferencesDialog" in spec_map
+        assert spec_map["PreferencesDialog"].symbol == "PreferencesDialogMixin.open_preferences_dialog"
+        assert spec_map["PreferencesDialog"].multi_page == "preferences"
+        assert "UnifiedExportDialog" in spec_map and spec_map["UnifiedExportDialog"].multi_page == "unified_export"
+
+        reg_ok, reg_msg, reg_findings = verify_dialog_probe_registry(repo_root)
+        assert reg_ok and not reg_findings, f"Dialog probe registry invalid: {reg_msg} {reg_findings}"
+
+        # Registry verifier must catch broken symbol imports (like old PreferencesDialog bug)
+        bad_ok, _bad_msg, bad_findings = verify_dialog_probe_registry(
+            repo_root,
+            specs=[DialogProbeSpec("BrokenPrefs", "preferences_dialog", "PreferencesDialog")],
+        )
+        assert bad_ok is False and any(f["kind"] == "missing_dialog_symbol" for f in bad_findings)
+
+        # Every spec label must have a matching factory branch in _instantiate_dialog
+        dlg_probe_src = (repo_root / "scripts" / "layout_audit_dialogs.py").read_text(encoding="utf-8")
+        for spec in DIALOG_PROBE_SPECS:
+            assert f'lbl == "{spec.label}"' in dlg_probe_src, f"Missing factory branch for {spec.label}"
+        assert '"dialog_probe_error"' in dlg_probe_src
+
+        # Geometry evaluator catches initial resize < sizeHint, tall non-scroll, and shown < minHint
+        iss_under = evaluate_dialog_geometry_issues(
+            "StoryFadesDialog",
+            "1280x720@1.0x/en",
+            init_size=(450, 310),
+            shown_size=(560, 420),
+            size_hint=(560, 420),
+            min_size_hint=(520, 400),
+            has_explicit_init_size=True,
+            has_scroll_area=False,
+        )
+        assert [i["kind"] for i in iss_under] == ["dialog_initial_size_below_hint"]
+
+        iss_tall = evaluate_dialog_geometry_issues(
+            "TallDialog",
+            "1280x720@1.0x/en",
+            init_size=(800, 740),
+            shown_size=(800, 650),
+            size_hint=(800, 740),
+            min_size_hint=(780, 700),
+            has_explicit_init_size=True,
+            has_scroll_area=False,
+        )
+        assert {i["kind"] for i in iss_tall} == {"dialog_tall_no_scroll", "dialog_shown_below_min_hint"}
+
+        iss_scroll_ok = evaluate_dialog_geometry_issues(
+            "PreferencesDialog",
+            "1280x720@1.0x/en",
+            init_size=(800, 560),
+            shown_size=(800, 560),
+            size_hint=(760, 920),
+            min_size_hint=(720, 480),
+            has_explicit_init_size=True,
+            has_scroll_area=True,
+        )
+        assert iss_scroll_ok == []
+
+        static_ok, static_msg, static_findings = check_responsive_layout_static(repo_root, strict=True)
+        assert static_ok and not static_findings, f"Static layout audit failed: {static_msg}"
+
         item.status = "PASS"
-        item.message = f"Static wiring audits ({wiring_summary}), scoped Preferences reset, and dialog auto-fit safeguard verified"
+        item.message = f"Static wiring audits ({wiring_summary}), Preferences reset, dialog auto-fit, and layout audit engine verified"
 
     def _test_ai_benchmark_engine_and_hardware_estimation_models(self, item: DiagnosticItem):
         """Verify BenchmarkEngine pure-Python metrics, composite scoring, and hardware estimation models."""
