@@ -215,6 +215,21 @@ def build_external_editors_tab(
     reaper_layout.addLayout(layout_row)
     live_widgets["reaper_track_layout_combo"] = layout_combo
 
+    render_fmt_row = QHBoxLayout()
+    render_fmt_lbl = QLabel("Default REAPER Render Target:")
+    render_fmt_combo = QComboBox()
+    render_fmt_combo.addItem("24-bit WAV (Uncompressed)", "wav24")
+    render_fmt_combo.addItem("24-bit FLAC (Lossless, ~50% smaller)", "flac")
+    cur_rfmt = str(win.settings_store.value("reaper_render_format", "wav24") or "wav24").strip().lower()
+    idx_rf = render_fmt_combo.findData(cur_rfmt)
+    if idx_rf >= 0:
+        render_fmt_combo.setCurrentIndex(idx_rf)
+    render_fmt_row.addWidget(render_fmt_lbl)
+    render_fmt_row.addWidget(render_fmt_combo)
+    render_fmt_row.addStretch()
+    reaper_layout.addLayout(render_fmt_row)
+    live_widgets["reaper_render_format_combo"] = render_fmt_combo
+
     rpp_loc_row = QHBoxLayout()
     rpp_loc_lbl = QLabel("Default .rpp Save Location:")
     rpp_loc_combo = QComboBox()

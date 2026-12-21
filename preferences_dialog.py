@@ -812,6 +812,12 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                     "reaper_track_layout",
                     str(reaper_layout_combo.currentData() or "single"),
                 )
+            reaper_rfmt_combo = live_widgets.get("reaper_render_format_combo")
+            if reaper_rfmt_combo:
+                self.settings_store.setValue(
+                    "reaper_render_format",
+                    str(reaper_rfmt_combo.currentData() or "wav24"),
+                )
             reaper_rpp_mode_combo = live_widgets.get("reaper_rpp_location_mode_combo")
             if reaper_rpp_mode_combo:
                 self.settings_store.setValue(

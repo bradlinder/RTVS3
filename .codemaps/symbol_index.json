@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 12:11:45",
-  "total_files": 267,
+  "generated_at": "2026-12-21 12:19:03",
+  "total_files": 269,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 870,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.13-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.14-beta",
       "exports": null,
       "classes": [
         {
@@ -2179,7 +2179,7 @@
     },
     "assembly/exporter.py": {
       "path": "assembly/exporter.py",
-      "lines": 873,
+      "lines": 893,
       "summary": "assembly/exporter.py \u2014 Headless Story Builder Multi-Track DAW, Rough-Cut Audio & Script Exporter.",
       "exports": null,
       "classes": [],
@@ -2244,42 +2244,42 @@
           "name": "export_assembly_reaper_rpp",
           "sig": "export_assembly_reaper_rpp(project, output_path, *, base_dir, embed_clip_ids, include_notes, color_items, include_markers, marker_style, track_layout, story_project_path)",
           "start_line": 337,
-          "end_line": 518,
+          "end_line": 538,
           "doc": "Export a non-destructive REAPER `.rpp` using the shared `export.rpp_writer` emitter."
         },
         {
           "name": "export_assembly_edl",
           "sig": "export_assembly_edl(project, output_path, *, base_dir)",
-          "start_line": 524,
-          "end_line": 565,
+          "start_line": 544,
+          "end_line": 585,
           "doc": "Export a CMX 3600 `.edl` referencing full original source media."
         },
         {
           "name": "export_assembly_fcpxml",
           "sig": "export_assembly_fcpxml(project, output_path, *, base_dir)",
-          "start_line": 571,
-          "end_line": 648,
+          "start_line": 591,
+          "end_line": 668,
           "doc": "Export a non-destructive multi-track FCPXML 1.9 timeline grouped by Track Role."
         },
         {
           "name": "format_broadcast_script_lines",
           "sig": "format_broadcast_script_lines(project, base_dir)",
-          "start_line": 654,
-          "end_line": 677,
+          "start_line": 674,
+          "end_line": 697,
           "doc": "Build clean broadcast script lines for printable DOCX/PDF/TXT export."
         },
         {
           "name": "export_assembly_script_docx",
           "sig": "export_assembly_script_docx(project, output_path, *, base_dir)",
-          "start_line": 680,
-          "end_line": 799,
+          "start_line": 700,
+          "end_line": 819,
           "doc": "Export a formatted printable broadcast script `.docx` with emphasis formatting and native Word comments."
         },
         {
           "name": "export_assembly_script_pdf",
           "sig": "export_assembly_script_pdf(project, output_path, *, base_dir)",
-          "start_line": 802,
-          "end_line": 873,
+          "start_line": 822,
+          "end_line": 893,
           "doc": "Export a formatted printable broadcast script `.pdf` preserving emphasis formatting and producer notes."
         }
       ]
@@ -10939,7 +10939,7 @@
     },
     "installer/build_tools/config.py": {
       "path": "installer/build_tools/config.py",
-      "lines": 244,
+      "lines": 246,
       "summary": "Build configuration constants and CLI argument parser.",
       "exports": null,
       "classes": [],
@@ -10947,8 +10947,8 @@
         {
           "name": "parse_build_args",
           "sig": "parse_build_args()",
-          "start_line": 169,
-          "end_line": 244,
+          "start_line": 171,
+          "end_line": 246,
           "doc": "Parse build target, plugin selection, installer, and version CLI flags."
         }
       ]
@@ -17594,7 +17594,7 @@
     },
     "preferences_dialog.py": {
       "path": "preferences_dialog.py",
-      "lines": 1100,
+      "lines": 1106,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Modal Dialog.",
       "exports": null,
       "classes": [
@@ -17604,14 +17604,14 @@
             "PreferencesResetMixin"
           ],
           "start_line": 34,
-          "end_line": 1100,
+          "end_line": 1106,
           "doc": "Provides the main open_preferences_dialog method and settings persistence.",
           "methods": [
             {
               "name": "open_preferences_dialog",
               "sig": "open_preferences_dialog(self, initial_category, modal)",
               "start_line": 37,
-              "end_line": 1100,
+              "end_line": 1106,
               "doc": "Open the multi-category Preferences dialog as a non-modal floating inspector."
             }
           ]
@@ -17621,7 +17621,7 @@
     },
     "preferences_reset.py": {
       "path": "preferences_reset.py",
-      "lines": 818,
+      "lines": 823,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Reset & Factory Defaults Engine.",
       "exports": null,
       "classes": [
@@ -17668,21 +17668,21 @@
           "name": "PreferencesResetMixin",
           "bases": [],
           "start_line": 169,
-          "end_line": 818,
+          "end_line": 823,
           "doc": "Provides methods for resetting settings to defaults across all app categories.",
           "methods": [
             {
               "name": "apply_settings_reset",
               "sig": "apply_settings_reset(self, selected_ids, live_widgets)",
               "start_line": 172,
-              "end_line": 807,
+              "end_line": 812,
               "doc": "Apply factory default settings to the requested categories and update live widgets if present."
             },
             {
               "name": "open_restore_system_defaults_dialog",
               "sig": "open_restore_system_defaults_dialog(self)",
-              "start_line": 809,
-              "end_line": 818,
+              "start_line": 814,
+              "end_line": 823,
               "doc": "Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center."
             }
           ]
@@ -17763,7 +17763,7 @@
     },
     "preferences_tab_daw.py": {
       "path": "preferences_tab_daw.py",
-      "lines": 339,
+      "lines": 354,
       "summary": "preferences_tab_daw.py \u2014 External Audio & Video Editors Preferences Tab.",
       "exports": null,
       "classes": [],
@@ -17772,7 +17772,7 @@
           "name": "build_external_editors_tab",
           "sig": "build_external_editors_tab(win, dialog, live_widgets, add_custom_defaults_btn)",
           "start_line": 26,
-          "end_line": 339,
+          "end_line": 354,
           "doc": "Construct the External Audio & Video Editors preferences tab."
         }
       ]
@@ -18363,7 +18363,7 @@
     },
     "project_lifecycle.py": {
       "path": "project_lifecycle.py",
-      "lines": 2938,
+      "lines": 2993,
       "summary": "Radio & TV Story Segmenter \u2014 Project Lifecycle & Persistence Management.",
       "exports": [
         "ProjectLifecycleMixin",
@@ -18374,7 +18374,7 @@
           "name": "ProjectLifecycleMixin",
           "bases": [],
           "start_line": 65,
-          "end_line": 2935,
+          "end_line": 2990,
           "doc": "Provides project lifecycle and persistence methods for MainWindow.",
           "methods": [
             {
@@ -18612,70 +18612,77 @@
               "name": "revert_to_original_audio_file",
               "sig": "revert_to_original_audio_file(self, *, interactive)",
               "start_line": 2177,
-              "end_line": 2202,
+              "end_line": 2235,
               "doc": "Restore the original pre-replacement media file while keeping transcript & stories."
+            },
+            {
+              "name": "open_reclaim_wav_space_dialog",
+              "sig": "open_reclaim_wav_space_dialog(self)",
+              "start_line": 2237,
+              "end_line": 2257,
+              "doc": "Open the Reclaim Project WAV Space cleanup & FLAC conversion dialog."
             },
             {
               "name": "_sync_window_ipc_metadata",
               "sig": "_sync_window_ipc_metadata(self)",
-              "start_line": 2204,
-              "end_line": 2214,
+              "start_line": 2259,
+              "end_line": 2269,
               "doc": "Keep this window's IPC discovery marker synchronized with active project mode/file."
             },
             {
               "name": "_poll_reaper_handoff_ipc",
               "sig": "_poll_reaper_handoff_ipc(self)",
-              "start_line": 2216,
-              "end_line": 2244,
+              "start_line": 2271,
+              "end_line": 2299,
               "doc": "Lightweight mtime poll on reaper_processed_audio.json to catch Alt+Shift+R automatically."
             },
             {
               "name": "schedule_reaper_processed_audio_check",
               "sig": "schedule_reaper_processed_audio_check(self, *, from_ipc_poll)",
-              "start_line": 2246,
-              "end_line": 2262,
+              "start_line": 2301,
+              "end_line": 2317,
               "doc": "Schedule a non-blocking check for newly rendered REAPER audio on focus or IPC update."
             },
             {
               "name": "_apply_reaper_regions_and_markers",
               "sig": "_apply_reaper_regions_and_markers(self, raw_regions, raw_markers, *, import_regions, import_markers)",
-              "start_line": 2264,
-              "end_line": 2333,
+              "start_line": 2319,
+              "end_line": 2388,
               "doc": "Apply imported REAPER regions (as Stories) and point markers (as Editorial Comments) with undo."
             },
             {
               "name": "_check_for_reaper_processed_audio",
               "sig": "_check_for_reaper_processed_audio(self)",
-              "start_line": 2335,
-              "end_line": 2448,
+              "start_line": 2390,
+              "end_line": 2503,
               "doc": "Detect an unseen processed REAPER render off the GUI thread and prompt on the GUI thread."
             },
             {
               "name": "_on_reaper_processed_scan_done",
               "sig": "_on_reaper_processed_scan_done(self, expected_audio, found_payload, *, cross_sb_payload, from_ipc_poll)",
-              "start_line": 2450,
-              "end_line": 2591,
+              "start_line": 2505,
+              "end_line": 2646,
               "doc": ""
             },
             {
               "name": "_handle_cross_window_story_builder_return",
               "sig": "_handle_cross_window_story_builder_return(self, cand_path, mtime_ns, raw_ipc, story_proj_path, probed_dur, *, from_ipc_poll)",
-              "start_line": 2593,
-              "end_line": 2700,
+              "start_line": 2648,
+              "end_line": 2755,
               "doc": "Catch a Story Builder Alt+Shift+R render directly in Standard View (Milestone 3.1)."
             },
             {
               "name": "_check_for_story_builder_reaper_updates",
               "sig": "_check_for_story_builder_reaper_updates(self, *, from_ipc_poll)",
-              "start_line": 2702,
-              "end_line": 2780,
+              "start_line": 2757,
+              "end_line": 2835,
               "doc": "Off-thread check for Story Builder REAPER Render & Return or updated source `.rtvs` audio."
             },
             {
               "name": "_on_story_builder_reaper_scan_done",
               "sig": "_on_story_builder_reaper_scan_done(self, sb_render_payload, src_updates, *, from_ipc_poll)",
-              "start_line": 2782,
-              "end_line": 2935,
+              "start_line": 2837,
+              "end_line": 2990,
               "doc": ""
             }
           ]
@@ -21238,7 +21245,7 @@
     },
     "reaper_launcher.py": {
       "path": "reaper_launcher.py",
-      "lines": 706,
+      "lines": 708,
       "summary": "Radio & TV Story Segmenter \u2014 One-Click \"Open in REAPER\" Export & Launch.",
       "exports": null,
       "classes": [],
@@ -21338,21 +21345,21 @@
           "name": "_read_reaper_export_prefs",
           "sig": "_read_reaper_export_prefs(main_win)",
           "start_line": 387,
-          "end_line": 427,
+          "end_line": 429,
           "doc": "Read REAPER preferences safely from ``main_win.settings_store``."
         },
         {
           "name": "export_companion_rpp_for_window",
           "sig": "export_companion_rpp_for_window(main_win, output_path, export_options)",
-          "start_line": 430,
-          "end_line": 641,
+          "start_line": 432,
+          "end_line": 643,
           "doc": "Write a companion ``.rpp`` project for the active Standard View or Story Builder session."
         },
         {
           "name": "export_and_launch_in_reaper",
           "sig": "export_and_launch_in_reaper(main_win, custom_reaper_path, output_path, launch, popen_fn, platform_name, env, which_fn, home_dir, export_options)",
-          "start_line": 644,
-          "end_line": 706,
+          "start_line": 646,
+          "end_line": 708,
           "doc": "Generate the companion ``.rpp`` project and open it directly in REAPER."
         }
       ]
@@ -28950,7 +28957,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.13.13-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.14-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -29744,7 +29751,7 @@
     },
     "ui_i18n.py": {
       "path": "ui_i18n.py",
-      "lines": 692,
+      "lines": 699,
       "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
       "exports": null,
       "classes": [],
@@ -29752,29 +29759,29 @@
         {
           "name": "normalize_ui_language",
           "sig": "normalize_ui_language(lang)",
-          "start_line": 536,
-          "end_line": 539,
+          "start_line": 543,
+          "end_line": 546,
           "doc": "Normalize any UI language code to 'en' or 'es'."
         },
         {
           "name": "get_ui_language",
           "sig": "get_ui_language(obj)",
-          "start_line": 542,
-          "end_line": 559,
+          "start_line": 549,
+          "end_line": 566,
           "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
         },
         {
           "name": "tr_ui",
           "sig": "tr_ui(text, lang)",
-          "start_line": 562,
-          "end_line": 574,
+          "start_line": 569,
+          "end_line": 581,
           "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
         },
         {
           "name": "localize_widget_tree",
           "sig": "localize_widget_tree(root, lang)",
-          "start_line": 577,
-          "end_line": 692,
+          "start_line": 584,
+          "end_line": 699,
           "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
         }
       ]
@@ -29974,7 +29981,7 @@
     },
     "ui_menus.py": {
       "path": "ui_menus.py",
-      "lines": 1612,
+      "lines": 1624,
       "summary": "Main application menu bar and action assembly for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [
@@ -30007,7 +30014,7 @@
           "name": "UiMenusMixin",
           "bases": [],
           "start_line": 79,
-          "end_line": 1611,
+          "end_line": 1623,
           "doc": "Mixin providing menu construction, action shortcut wiring, and menu synchronization.",
           "methods": [
             {
@@ -30147,84 +30154,84 @@
               "name": "build_menus",
               "sig": "build_menus(self)",
               "start_line": 388,
-              "end_line": 1330,
+              "end_line": 1342,
               "doc": "Construct the main application menu bar and associated keyboard shortcuts."
             },
             {
               "name": "apply_user_shortcuts",
               "sig": "apply_user_shortcuts(self)",
-              "start_line": 1332,
-              "end_line": 1337,
+              "start_line": 1344,
+              "end_line": 1349,
               "doc": "Rebind all menu actions and application shortcuts according to user preferences."
             },
             {
               "name": "_refresh_recent_projects_menu",
               "sig": "_refresh_recent_projects_menu(self)",
-              "start_line": 1339,
-              "end_line": 1367,
+              "start_line": 1351,
+              "end_line": 1379,
               "doc": "Update recent projects submenu items based on user settings store."
             },
             {
               "name": "_check_external_dependencies",
               "sig": "_check_external_dependencies(self)",
-              "start_line": 1369,
-              "end_line": 1383,
+              "start_line": 1381,
+              "end_line": 1395,
               "doc": "Check bundled media tools and record actionable diagnostics."
             },
             {
               "name": "_remember_directory",
               "sig": "_remember_directory(self, path)",
-              "start_line": 1385,
-              "end_line": 1395,
+              "start_line": 1397,
+              "end_line": 1407,
               "doc": "Persist directory of chosen file to improve user file dialog experience."
             },
             {
               "name": "update_processing_menu_status",
               "sig": "update_processing_menu_status(self)",
-              "start_line": 1398,
-              "end_line": 1414,
+              "start_line": 1410,
+              "end_line": 1426,
               "doc": "Update label annotations on Tools actions reflecting pipeline stage completion."
             },
             {
               "name": "refresh_plugin_menus",
               "sig": "refresh_plugin_menus(self)",
-              "start_line": 1417,
-              "end_line": 1537,
+              "start_line": 1429,
+              "end_line": 1549,
               "doc": "Dynamically populate plugin export actions, tools menu actions, and core UI controls."
             },
             {
               "name": "trigger_smart_copy",
               "sig": "trigger_smart_copy(self)",
-              "start_line": 1539,
-              "end_line": 1559,
+              "start_line": 1551,
+              "end_line": 1571,
               "doc": "Smart copy routing: active text cursor selection -> focused widget -> highlighted story transcript."
             },
             {
               "name": "trigger_deselect_all",
               "sig": "trigger_deselect_all(self)",
-              "start_line": 1561,
-              "end_line": 1577,
+              "start_line": 1573,
+              "end_line": 1589,
               "doc": "Clear all active selections across stories, timeline range, and transcript."
             },
             {
               "name": "_invoke_sb_reaper_sync_action",
               "sig": "_invoke_sb_reaper_sync_action(self, method_name, *args)",
-              "start_line": 1579,
-              "end_line": 1584,
+              "start_line": 1591,
+              "end_line": 1596,
               "doc": "Delegate a Tools > REAPER Sync action to the active Story Builder workspace."
             },
             {
               "name": "_install_reaper_scripts_from_tools_menu",
               "sig": "_install_reaper_scripts_from_tools_menu(self)",
-              "start_line": 1586,
-              "end_line": 1590,
+              "start_line": 1598,
+              "end_line": 1602,
               "doc": "Install or refresh the bundled REAPER Companion Lua scripts from Tools > REAPER Sync."
             },
             {
               "name": "_sync_reaper_integration_visibility",
               "sig": "_sync_reaper_integration_visibility(self)",
-              "start_line": 1592,
-              "end_line": 1611,
+              "start_line": 1604,
+              "end_line": 1623,
               "doc": "Show or hide REAPER-specific menu items based on the 'show_reaper_integration' preference."
             }
           ]
@@ -31601,6 +31608,147 @@
         }
       ],
       "functions": []
+    },
+    "wav_space_reclaimer.py": {
+      "path": "wav_space_reclaimer.py",
+      "lines": 320,
+      "summary": "wav_space_reclaimer.py \u2014 Headless Intermediate WAV Cleanup & FLAC Space Reclaimer.",
+      "exports": [
+        "convert_wav_to_flac_and_relink",
+        "delete_unreferenced_wavs",
+        "scan_project_wav_candidates"
+      ],
+      "classes": [],
+      "functions": [
+        {
+          "name": "_norm_key",
+          "sig": "_norm_key(p)",
+          "start_line": 28,
+          "end_line": 32,
+          "doc": ""
+        },
+        {
+          "name": "_read_json_or_gzip",
+          "sig": "_read_json_or_gzip(path)",
+          "start_line": 35,
+          "end_line": 45,
+          "doc": ""
+        },
+        {
+          "name": "_write_rtvs_preserving_format",
+          "sig": "_write_rtvs_preserving_format(path, data)",
+          "start_line": 48,
+          "end_line": 73,
+          "doc": "Atomically write updated `.rtvs` preserving gzip vs plain JSON encoding."
+        },
+        {
+          "name": "_collect_rtvs_audio_refs",
+          "sig": "_collect_rtvs_audio_refs(proj_path)",
+          "start_line": 76,
+          "end_line": 109,
+          "doc": "Return normalized audio path keys referenced by a `.rtvs` or `.rtvs-story` file."
+        },
+        {
+          "name": "_collect_rpp_audio_refs",
+          "sig": "_collect_rpp_audio_refs(rpp_path)",
+          "start_line": 112,
+          "end_line": 127,
+          "doc": "Return normalized audio path keys referenced by a REAPER `.rpp` project."
+        },
+        {
+          "name": "scan_project_wav_candidates",
+          "sig": "scan_project_wav_candidates(project_dir, *, active_audio_paths)",
+          "start_line": 130,
+          "end_line": 224,
+          "doc": "Scan `project_dir` (and immediate `Media/`, `Exports/`, `REAPER/` subfolders) for `.wav` cleanup candidates."
+        },
+        {
+          "name": "delete_unreferenced_wavs",
+          "sig": "delete_unreferenced_wavs(paths)",
+          "start_line": 227,
+          "end_line": 243,
+          "doc": "Safely delete selected unreferenced `.wav` files. Returns `(deleted_count, bytes_reclaimed, errors)`."
+        },
+        {
+          "name": "convert_wav_to_flac_and_relink",
+          "sig": "convert_wav_to_flac_and_relink(wav_path, rtvs_files, *, ffmpeg_exe)",
+          "start_line": 246,
+          "end_line": 313,
+          "doc": "Convert `wav_path` to lossless FLAC, verify on disk, relink `.rtvs` files, then delete `.wav`."
+        }
+      ]
+    },
+    "wav_space_reclaimer_dialog.py": {
+      "path": "wav_space_reclaimer_dialog.py",
+      "lines": 250,
+      "summary": "wav_space_reclaimer_dialog.py \u2014 Reclaim Project WAV Space dialog.",
+      "exports": [
+        "ReclaimWavSpaceDialog"
+      ],
+      "classes": [
+        {
+          "name": "ReclaimWavSpaceDialog",
+          "bases": [
+            "QDialog"
+          ],
+          "start_line": 35,
+          "end_line": 247,
+          "doc": "Dialog to safely delete unreferenced intermediate WAVs or convert master WAVs to lossless FLAC.",
+          "methods": [
+            {
+              "name": "__init__",
+              "sig": "__init__(self, parent, *, initial_dir, active_audio_paths)",
+              "start_line": 38,
+              "end_line": 68,
+              "doc": ""
+            },
+            {
+              "name": "_build_ui",
+              "sig": "_build_ui(self)",
+              "start_line": 70,
+              "end_line": 127,
+              "doc": ""
+            },
+            {
+              "name": "_choose_folder",
+              "sig": "_choose_folder(self)",
+              "start_line": 129,
+              "end_line": 134,
+              "doc": ""
+            },
+            {
+              "name": "_refresh_scan",
+              "sig": "_refresh_scan(self)",
+              "start_line": 136,
+              "end_line": 172,
+              "doc": ""
+            },
+            {
+              "name": "_on_delete_unreferenced",
+              "sig": "_on_delete_unreferenced(self)",
+              "start_line": 174,
+              "end_line": 200,
+              "doc": ""
+            },
+            {
+              "name": "_on_convert_to_flac",
+              "sig": "_on_convert_to_flac(self)",
+              "start_line": 202,
+              "end_line": 247,
+              "doc": ""
+            }
+          ]
+        }
+      ],
+      "functions": [
+        {
+          "name": "_fmt_mb",
+          "sig": "_fmt_mb(num_bytes)",
+          "start_line": 31,
+          "end_line": 32,
+          "doc": ""
+        }
+      ]
     },
     "waveform_envelope.py": {
       "path": "waveform_envelope.py",

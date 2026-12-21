@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.13.14-beta
+- **Added — Intermediate WAV Cleanup, Optional Lossless FLAC REAPER Renders & Space Reclaimer**:
+  - **Reclaim Project WAV Space...** (**Tools → Media & Cache Maintenance**): Scans your project folder (`Media/`, `Exports/`, `REAPER/`) to safely delete unreferenced intermediate WAV files or convert referenced master WAVs to lossless 24-bit FLAC (~50% smaller), verifying the FLAC output before relinking `.rtvs` projects and removing the large WAV.
+  - **Optional Lossless FLAC REAPER Render Target**: Added **Default REAPER Render Target** (`24-bit WAV` or `24-bit FLAC (Lossless, ~50% smaller)`) under **Settings → Preferences → External Audio & Video Editors**, applied automatically to both Standard View and Story Builder REAPER `.rpp` exports.
+  - **Revert to Original Audio Cleanup Prompt**: Reverting from a processed REAPER render back to the original audio now optionally offers to delete the unused `_reaper_processed` file (defaulting to **No** for safety).
+
 ## v3.13.13-beta
 - **Added — Direct-to-Story-Builder Media Entry & Post-Transcription Handoff**:
   - Added **File → Open → Media in Story Builder...** so you can open a raw audio or video file, automatically run transcription (and speaker detection when enabled), and jump straight into Story Builder for rough-cut editing without stopping in Standard View first.

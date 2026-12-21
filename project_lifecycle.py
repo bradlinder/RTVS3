@@ -2187,6 +2187,14 @@ class ProjectLifecycleMixin:
                 QMessageBox.warning(self, "Revert to Original Audio", f"Original media file could not be found:\n{orig_p}")
             return False
 
+        prev_audio_p: Optional[Path] = None
+        cur_audio_raw = getattr(self, "audio_file", None)
+        if cur_audio_raw:
+            try:
+                prev_audio_p = Path(cur_audio_raw).expanduser().resolve()
+            except Exception:
+                prev_audio_p = None
+
         from audio_replacement import probe_media_streams_and_duration
         orig_dur, _ha, _hv, _err = probe_media_streams_and_duration(orig_p)
         self.original_audio_file = None
@@ -2199,7 +2207,54 @@ class ProjectLifecycleMixin:
             self.log_activity(f"[AUDIO REPLACE] Reverted active media to original file: {orig_p.name}.", mark_dirty=False)
         if hasattr(self, "statusBar"):
             self.statusBar().showMessage(f"Reverted to original audio: {orig_p.name}.", 5000)
+
+        if (
+            interactive
+            and not os.environ.get("RTVS_TEST_MODE")
+            and prev_audio_p is not None
+            and prev_audio_p != orig_p
+            and prev_audio_p.is_file()
+            and "_reaper_processed" in prev_audio_p.stem.lower()
+        ):
+            try:
+                size_mb = prev_audio_p.stat().st_size / (1024.0 * 1024.0)
+                del_reply = QMessageBox.question(
+                    self,
+                    "Delete Unused Processed Render?",
+                    f"Reverted to original audio ({orig_p.name}).\n\n"
+                    f"Delete the unused REAPER render ({prev_audio_p.name}, {size_mb:.1f} MB) to free disk space?",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                    QMessageBox.StandardButton.No,
+                )
+                if del_reply == QMessageBox.StandardButton.Yes:
+                    prev_audio_p.unlink()
+                    if hasattr(self, "log_activity"):
+                        self.log_activity(f"[AUDIO REPLACE] Deleted unused REAPER render: {prev_audio_p.name}.", mark_dirty=False)
+            except Exception:
+                pass
         return True
+
+    def open_reclaim_wav_space_dialog(self) -> None:
+        """Open the Reclaim Project WAV Space cleanup & FLAC conversion dialog."""
+        from wav_space_reclaimer_dialog import ReclaimWavSpaceDialog
+
+        proj_file = getattr(self, "project_file", None)
+        cur_audio = getattr(self, "audio_file", None)
+        init_dir = None
+        if proj_file:
+            init_dir = Path(str(proj_file)).expanduser().resolve().parent
+        elif cur_audio:
+            init_dir = Path(str(cur_audio)).expanduser().resolve().parent
+        active_paths = [Path(str(cur_audio))] if cur_audio else []
+        dlg = ReclaimWavSpaceDialog(self, initial_dir=init_dir, active_audio_paths=active_paths)
+        dlg.exec()
+        if dlg.relinked_audio_map and cur_audio:
+            cur_key = str(Path(str(cur_audio)).expanduser().resolve()).lower()
+            new_flac = dlg.relinked_audio_map.get(cur_key)
+            if new_flac and new_flac.is_file() and hasattr(self, "_swap_project_media_file"):
+                from audio_replacement import probe_media_streams_and_duration
+                new_dur, _ha, _hv, _err = probe_media_streams_and_duration(new_flac)
+                self._swap_project_media_file(new_flac, new_duration=new_dur, reason=f"Converted master WAV to {new_flac.name}")
 
     def _sync_window_ipc_metadata(self) -> None:
         """Keep this window's IPC discovery marker synchronized with active project mode/file."""

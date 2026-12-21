@@ -121,6 +121,9 @@ class ProjectLifecycleMixin:
     def revert_to_original_audio_file(self, *, interactive: bool=...) -> bool:
         ...
 
+    def open_reclaim_wav_space_dialog(self) -> None:
+        ...
+
     def _sync_window_ipc_metadata(self) -> None:
         ...
 

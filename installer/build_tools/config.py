@@ -145,6 +145,8 @@ HIDDEN_IMPORTS = [
     "word_count_stats",
     "word_count_dialog",
     "audio_replacement",
+    "wav_space_reclaimer",
+    "wav_space_reclaimer_dialog",
     "audio_normalization_worker",
     "user_guide_dialog",
     "embedded_guides",

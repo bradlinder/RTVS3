@@ -378,15 +378,35 @@ def export_assembly_reaper_rpp(
         sp_clean = str(Path(str(story_project_path)).expanduser().resolve()).replace("\\", "/")
         note_lines.append(f"    |RTVS_STORY_PROJECT: {_rpp_escape(sp_clean)}")
 
+    from export.rpp_writer import build_rpp_render_target_lines
+
+    sb_render_fmt = "wav24"
+    try:
+        from PySide6.QtCore import QSettings
+        from prs_shared import INTERNAL_APP_ID
+        _rset = QSettings(INTERNAL_APP_ID, INTERNAL_APP_ID)
+        _rf = str(_rset.value("reaper_render_format", "wav24") or "wav24").strip().lower()
+        if _rf in ("wav24", "flac", "mp3"):
+            sb_render_fmt = _rf
+    except Exception:
+        pass
+
+    total_est = max(0.05, float(entries[-1]["timeline_end"]) if entries else 0.05)
+    render_lines = build_rpp_render_target_lines(
+        render_dir,
+        render_pattern,
+        total_est,
+        render_format=sb_render_fmt,
+        sample_rate=44100,
+    )
+
     lines: List[str] = [
         '<REAPER_PROJECT 0.1 "7.0" 1700000000',
         "  RIPPLE 0",
         "  GROUPOVERRIDE 0 0 0",
         "  AUTOXFADE 1",
         "  SAMPLERATE 44100 0 0",
-        f'  RENDER_FILE "{_rpp_escape(render_dir)}"',
-        f'  RENDER_PATTERN "{render_pattern}"',
-        "  RENDER_FMT 0 2 44100",
+        *render_lines,
         "  <NOTES",
         *note_lines,
         "  >",

@@ -1196,6 +1196,18 @@ class UiMenusMixin:
         self.manage_cached_media_action.triggered.connect(self.open_manage_cached_media_dialog)
         maintenance_menu.addAction(self.manage_cached_media_action)
 
+        self.reclaim_wav_space_action = QAction("Reclaim Project &WAV Space...", self)
+        self.reclaim_wav_space_action.setToolTip(
+            "Delete unreferenced intermediate WAVs or convert master WAV files to lossless FLAC (~50% smaller)."
+        )
+        self.reclaim_wav_space_action.setStatusTip(
+            "Delete unreferenced intermediate WAVs or convert master WAV files to lossless FLAC (~50% smaller)."
+        )
+        self.reclaim_wav_space_action.triggered.connect(
+            lambda _checked=False: getattr(self, "open_reclaim_wav_space_dialog", lambda: None)()
+        )
+        maintenance_menu.addAction(self.reclaim_wav_space_action)
+
         self.manage_plugins_action = QAction("&Manage Plugins && Add-ons...", self)
         self.manage_plugins_action.setShortcut(platform_seq("Ctrl+Shift+X"))
         self.manage_plugins_action.triggered.connect(self.open_plugins_manager)
