@@ -243,7 +243,7 @@ class StoryBuilderWorkspace(QWidget):
     def finish_in_reaper(self) -> None:
         ...
 
-    def open_in_reaper(self) -> None:
+    def open_in_reaper(self, *, force_options: bool=...) -> None:
         ...
 
     def push_dialogue_to_reaper(self) -> None:

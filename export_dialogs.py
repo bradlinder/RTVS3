@@ -69,7 +69,13 @@ class ExportDialogsMixin:
         """One-click zero-prompt handoff: auto-save bundle, export REAPER/<Project>.rpp, and launch REAPER."""
         return self.open_in_reaper(zero_prompt=True, bundle_reaper_subfolder=True)
 
-    def open_in_reaper(self, *, zero_prompt: bool = False, bundle_reaper_subfolder: bool = False):
+    def open_in_reaper(
+        self,
+        *,
+        zero_prompt: bool = False,
+        bundle_reaper_subfolder: bool = False,
+        force_options: bool = False,
+    ):
         """Export a companion .rpp project and send it directly to Cockos REAPER."""
         import sys as _sys
         from reaper_bundle_paths import resolve_story_builder_reaper_bundle
@@ -89,6 +95,7 @@ class ExportDialogsMixin:
                 pass
 
         prefs = _read_reaper_export_prefs(self)
+        eff_zero_prompt = bool(zero_prompt or (not force_options and not prefs.get("prompt_before_send", True)))
         loc_mode = str(prefs.get("rpp_location_mode", "project_dir"))
         loc_custom = prefs.get("rpp_custom_dir", "")
 
@@ -121,7 +128,7 @@ class ExportDialogsMixin:
                 location_mode=eff_sb_loc_mode,
                 custom_dir=loc_custom,
             )
-            if zero_prompt:
+            if eff_zero_prompt:
                 # Single-folder zero-prompt handoff (Milestone 3.2): keep .rtvs-story saved inside
                 # the bundle root automatically so Alt+Shift+R always finds it on return.
                 try:
@@ -174,7 +181,7 @@ class ExportDialogsMixin:
             )
 
         export_options = None
-        if not zero_prompt and prefs.get("prompt_before_send", True):
+        if force_options or (not eff_zero_prompt and prefs.get("prompt_before_send", True)):
             from reaper_send_dialog import SendToReaperDialog
 
             dlg = SendToReaperDialog(self, parent=self, default_rpp_path=default_rpp)
@@ -187,7 +194,7 @@ class ExportDialogsMixin:
                 default_rpp = Path(chosen_out)
 
         target_output_path = default_rpp
-        if not zero_prompt and default_rpp.exists():
+        if not eff_zero_prompt and default_rpp.exists():
             eff_opts = export_options or prefs
             suggested_mod = ""
             if str(eff_opts.get("track_layout", "single")) == "per_speaker":

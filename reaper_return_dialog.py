@@ -57,6 +57,8 @@ class ReaperReturnDialog(QDialog):
         self.mode = str(mode or "story_builder").strip().lower()
         self.selected_action: str = self.ACTION_CANCEL
         self._language = str(language or "en")
+        self._region_count = max(0, int(region_count or 0))
+        self._marker_count = max(0, int(marker_count or 0))
 
         self.setWindowTitle("Returned from REAPER")
         self.setModal(True)
@@ -213,11 +215,11 @@ class ReaperReturnDialog(QDialog):
 
     @property
     def import_regions(self) -> bool:
-        return bool(self.regions_checkbox.isVisible() and self.regions_checkbox.isChecked())
+        return bool(self._region_count > 0 and self.regions_checkbox.isChecked())
 
     @property
     def import_markers(self) -> bool:
-        return bool(self.markers_checkbox.isVisible() and self.markers_checkbox.isChecked())
+        return bool(self._marker_count > 0 and self.markers_checkbox.isChecked())
 
     def _on_primary(self) -> None:
         self.selected_action = (

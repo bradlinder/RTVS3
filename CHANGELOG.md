@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.13.16-beta
+- **Fixed — REAPER Point Markers & Regions Dropped on Return**:
+  - Fixed a dialog state bug in the **Returned from REAPER** confirmation dialog where checking checkbox visibility after the dialog closed caused both REAPER Regions and named Point Markers to be silently skipped; imported point markers now appear cleanly in the Comments Sidebar and regions import as Standard View stories.
+- **Improved — Unified "Send to REAPER" Naming Across Standard View & Story Builder**:
+  - Unified the Story Builder toolbar button and `Tools > REAPER Sync` / `DAW / NLE` menu labels under **Send to REAPER** (following your *Prompt before sending to REAPER* preference—one-click single-folder handoff when disabled, options dialog when enabled—plus **Send to REAPER with Options...** whenever you want to override settings on demand).
+
 ## v3.13.15-beta
 - **Fixed — Visible Processing Progress When Opening Raw Media From Story Builder**:
   - Opening a raw audio or video file (via **File → Open → Media in Story Builder...** or **File → Open → Media File...**) while Story Builder is active now switches to the waveform/processing view so the live transcription and speaker detection progress bar and Cancel button are immediately visible, then automatically transitions into Story Builder once processing completes.

@@ -67,6 +67,8 @@ EN_TO_ES: Dict[str, str] = {
     "Unrecorded Narration (Plain Text)": "Narración sin grabar (texto plano)",
     "DAW / NLE": "DAW / NLE",
     "DAW / NLE (Live)": "DAW / NLE (En vivo)",
+    "Send to REAPER (Ctrl+Shift+R)": "Enviar a REAPER (Ctrl+Mayús+R)",
+    "Send to REAPER with Options...": "Enviar a REAPER con opciones...",
     "Show REAPER integration in menus and toolbars": "Mostrar integración de REAPER en menús y barras de herramientas",
     "Export FCPXML (DaVinci Resolve / Final Cut)...": "Exportar FCPXML (DaVinci Resolve / Final Cut)...",
     "Export EDL (Premiere / Audition / Pro Tools)...": "Exportar EDL (Premiere / Audition / Pro Tools)...",

@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21 12:31:06",
+  "generated_at": "2026-12-21 12:39:04",
   "total_files": 269,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 870,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.15-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.16-beta",
       "exports": null,
       "classes": [
         {
@@ -939,7 +939,7 @@
             },
             {
               "name": "open_in_reaper",
-              "sig": "open_in_reaper(self)",
+              "sig": "open_in_reaper(self, *, force_options)",
               "start_line": 2198,
               "end_line": 2220,
               "doc": ""
@@ -9948,7 +9948,7 @@
     },
     "export_dialogs.py": {
       "path": "export_dialogs.py",
-      "lines": 726,
+      "lines": 733,
       "summary": "Radio & TV Story Segmenter \u2014 Export Dialogs & Scope Selection Interface.",
       "exports": null,
       "classes": [
@@ -9956,7 +9956,7 @@
           "name": "ExportDialogsMixin",
           "bases": [],
           "start_line": 53,
-          "end_line": 726,
+          "end_line": 733,
           "doc": "Provides dialog launchers, format selectors, and destination routing for MainWindow.",
           "methods": [
             {
@@ -9989,30 +9989,30 @@
             },
             {
               "name": "open_in_reaper",
-              "sig": "open_in_reaper(self, *, zero_prompt, bundle_reaper_subfolder)",
+              "sig": "open_in_reaper(self, *, zero_prompt, bundle_reaper_subfolder, force_options)",
               "start_line": 72,
-              "end_line": 307,
+              "end_line": 314,
               "doc": "Export a companion .rpp project and send it directly to Cockos REAPER."
             },
             {
               "name": "open_unified_export_dialog",
               "sig": "open_unified_export_dialog(self, initial_scope, initial_dest, modal)",
-              "start_line": 309,
-              "end_line": 410,
+              "start_line": 316,
+              "end_line": 417,
               "doc": "Unified Export Dialog entry point for local file exports, WordPress publishing,"
             },
             {
               "name": "_dispatch_unified_export_result",
               "sig": "_dispatch_unified_export_result(self, result)",
-              "start_line": 412,
-              "end_line": 573,
+              "start_line": 419,
+              "end_line": 580,
               "doc": "Execute the selected export operation after UnifiedExportDialog is accepted."
             },
             {
               "name": "_choose_export_formats",
               "sig": "_choose_export_formats(self, title, allow_media)",
-              "start_line": 575,
-              "end_line": 726,
+              "start_line": 582,
+              "end_line": 733,
               "doc": "Modal dialog to choose formats and transcript options for classic export flows."
             }
           ]
@@ -21366,7 +21366,7 @@
     },
     "reaper_return_dialog.py": {
       "path": "reaper_return_dialog.py",
-      "lines": 239,
+      "lines": 241,
       "summary": "reaper_return_dialog.py \u2014 Unified \"Returned from REAPER\" Confirmation Dialog.",
       "exports": [
         "ReaperReturnDialog"
@@ -21378,56 +21378,56 @@
             "QDialog"
           ],
           "start_line": 33,
-          "end_line": 236,
+          "end_line": 238,
           "doc": "Unified confirmation dialog for processed audio returned from REAPER.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent, *, mode, rendered_audio, duration_sec, item_count, region_count, marker_count, regions_match_existing, extra_note, show_keep_story_builder, language)",
               "start_line": 41,
-              "end_line": 202,
+              "end_line": 204,
               "doc": ""
             },
             {
               "name": "apply_language",
               "sig": "apply_language(self, lang)",
-              "start_line": 204,
-              "end_line": 212,
+              "start_line": 206,
+              "end_line": 214,
               "doc": ""
             },
             {
               "name": "import_regions",
               "sig": "import_regions(self)",
-              "start_line": 215,
-              "end_line": 216,
+              "start_line": 217,
+              "end_line": 218,
               "doc": ""
             },
             {
               "name": "import_markers",
               "sig": "import_markers(self)",
-              "start_line": 219,
-              "end_line": 220,
+              "start_line": 221,
+              "end_line": 222,
               "doc": ""
             },
             {
               "name": "_on_primary",
               "sig": "_on_primary(self)",
-              "start_line": 222,
-              "end_line": 228,
+              "start_line": 224,
+              "end_line": 230,
               "doc": ""
             },
             {
               "name": "_on_keep_story_builder",
               "sig": "_on_keep_story_builder(self)",
-              "start_line": 230,
-              "end_line": 232,
+              "start_line": 232,
+              "end_line": 234,
               "doc": ""
             },
             {
               "name": "_on_cancel",
               "sig": "_on_cancel(self)",
-              "start_line": 234,
-              "end_line": 236,
+              "start_line": 236,
+              "end_line": 238,
               "doc": ""
             }
           ]
@@ -28957,7 +28957,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 969,
-      "summary": "Radio & TV Segmenter v3.13.15-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.16-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -29751,7 +29751,7 @@
     },
     "ui_i18n.py": {
       "path": "ui_i18n.py",
-      "lines": 699,
+      "lines": 701,
       "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
       "exports": null,
       "classes": [],
@@ -29759,29 +29759,29 @@
         {
           "name": "normalize_ui_language",
           "sig": "normalize_ui_language(lang)",
-          "start_line": 543,
-          "end_line": 546,
+          "start_line": 545,
+          "end_line": 548,
           "doc": "Normalize any UI language code to 'en' or 'es'."
         },
         {
           "name": "get_ui_language",
           "sig": "get_ui_language(obj)",
-          "start_line": 549,
-          "end_line": 566,
+          "start_line": 551,
+          "end_line": 568,
           "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
         },
         {
           "name": "tr_ui",
           "sig": "tr_ui(text, lang)",
-          "start_line": 569,
-          "end_line": 581,
+          "start_line": 571,
+          "end_line": 583,
           "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
         },
         {
           "name": "localize_widget_tree",
           "sig": "localize_widget_tree(root, lang)",
-          "start_line": 584,
-          "end_line": 699,
+          "start_line": 586,
+          "end_line": 701,
           "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
         }
       ]

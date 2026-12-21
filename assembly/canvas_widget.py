@@ -319,12 +319,12 @@ class StoryBuilderWorkspace(QWidget):
         )
         self.export_btn.setMenu(export_menu)
 
-        self.finish_in_reaper_btn = QPushButton("Finish in REAPER", self)
+        self.finish_in_reaper_btn = QPushButton("Send to REAPER", self)
         self.finish_in_reaper_btn.setToolTip(
-            "Save rough cut, organize REAPER session inside the project folder, and launch REAPER in one click "
-            "(press Alt+Shift+R in REAPER when done to return directly to Standard View)"
+            "Send this Story Builder sequence to Cockos REAPER (follows your Send to REAPER prompt preference; "
+            "press Alt+Shift+R in REAPER when done to return processed audio and edits)"
         )
-        self.finish_in_reaper_btn.clicked.connect(lambda _chk=False: self.finish_in_reaper())
+        self.finish_in_reaper_btn.clicked.connect(lambda _chk=False: self.open_in_reaper())
 
         self.reaper_sync_btn = QPushButton("DAW / NLE", self)
         self.reaper_sync_btn.setToolTip(
@@ -333,12 +333,12 @@ class StoryBuilderWorkspace(QWidget):
         reaper_sync_menu = QMenu(self)
         self._reaper_menu_actions: List[Any] = []
         act_finish_rpr = reaper_sync_menu.addAction(
-            "Finish in REAPER (One-Click)",
-            lambda _chk=False: self.finish_in_reaper(),
+            "Send to REAPER (Ctrl+Shift+R)",
+            lambda _chk=False: self.open_in_reaper(),
         )
         act_send_rpr = reaper_sync_menu.addAction(
-            "Send to REAPER with Options... (Ctrl+Shift+R)",
-            lambda _chk=False: self.open_in_reaper(),
+            "Send to REAPER with Options...",
+            lambda _chk=False: self.open_in_reaper(force_options=True),
         )
         sep_rpr_1 = reaper_sync_menu.addSeparator()
         self.reaper_live_sync_action = reaper_sync_menu.addAction("Live Playhead Sync (REAPER Companion)")
@@ -2195,10 +2195,10 @@ class StoryBuilderWorkspace(QWidget):
         if not res.get("ok"):
             QMessageBox.information(self, "Finish in REAPER", str(res.get("message") or "Could not send project to REAPER."))
 
-    def open_in_reaper(self) -> None:
+    def open_in_reaper(self, *, force_options: bool = False) -> None:
         win = self.window()
         if win is not None and win is not self and hasattr(win, "open_in_reaper"):
-            win.open_in_reaper()
+            win.open_in_reaper(force_options=force_options)
             return
         if not any(c.clip_type == "audio" for c in self._project.clips):
             QMessageBox.information(

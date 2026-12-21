@@ -1106,12 +1106,12 @@ class UiMenusMixin:
 
         self.reaper_sync_tools_menu = tools_menu.addMenu("REAPER &Sync")
 
-        self.tools_finish_in_reaper_action = QAction("Finish in &REAPER (One-Click)", self)
+        self.tools_finish_in_reaper_action = QAction("Send to &REAPER", self)
         self.tools_finish_in_reaper_action.setStatusTip(
-            "Save and launch a single-folder REAPER session in one click; press Alt+Shift+R in REAPER to return audio and timing changes together."
+            "Send the active project to REAPER (uses your prompt preference in Settings > Preferences; press Alt+Shift+R in REAPER to return)."
         )
         self.tools_finish_in_reaper_action.triggered.connect(
-            lambda _checked=False: self.finish_in_reaper() if hasattr(self, "finish_in_reaper") else None
+            lambda _checked=False: self.open_in_reaper() if hasattr(self, "open_in_reaper") else None
         )
         self.reaper_sync_tools_menu.addAction(self.tools_finish_in_reaper_action)
 
