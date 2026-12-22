@@ -48,7 +48,7 @@ RTVS3 uses state-of-the-art AI speech models running locally on your computer to
 4. The processing panel shows live progress through each stage:
    - **VAD (Voice Activity Detection)**: Isolates spoken speech from background silence or noise.
    - **Transcription**: Generates word-level aligned text with accurate timestamps, optionally seeded with your **Glossary & Custom Vocabulary...** (**Ctrl+Alt+V**).
-   - **Diarization**: Distinguishes between speakers (*Speaker 1*, *Speaker 2*, etc.) and can auto-tag recurring hosts using saved **Station Voice Profiles**.
+   - **Diarization**: Distinguishes between speakers (*Speaker 1*, *Speaker 2*, etc.) and can auto-tag recurring hosts using saved **Station Voice Profiles**. Matching runs at the speaker-cluster level so short trailing phrases inside an unbroken turn stay cleanly attributed to the same speaker.
 
 ---
 

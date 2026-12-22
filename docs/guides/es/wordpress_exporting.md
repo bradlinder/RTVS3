@@ -48,9 +48,9 @@ Abre el Centro de exportación unificado (**Archivo > Exportar y publicar...** o
 
 ---
 
-## 4. Configuración de las pestañas de publicación de WordPress
+## 4. Configuración de las 5 pestañas de publicación de WordPress
 
-En la columna izquierda (**Entradas a exportar:**), haz clic en cualquier elemento para editar sus opciones en las cuatro pestañas de la derecha.
+En la columna izquierda (**Entradas a exportar:**), haz clic en cualquier elemento para editar sus opciones en las cinco pestañas de la derecha. En la barra compacta superior **Modo de flujo de trabajo**, una insignia muestra de un vistazo la entrada vinculada y su alcance (por ejemplo, `Post #2596 · Transcript Only`).
 
 ### Pestaña 1: Contenido (Content)
 ![Pestaña de contenido de WordPress](../../images/wordpress_export_content_tab.png)
@@ -81,6 +81,16 @@ En la columna izquierda (**Entradas a exportar:**), haz clic en cualquier elemen
 - **Estado de entrada**: Elige **Borrador (Draft)** (recomendado para revisión editorial previa), **Pendiente de revisión**, **Privado**, **Programado (Future)** o **Publicado**.
 - **Fecha y hora de publicación**: Programa el episodio completo y todas sus notas para que se publiquen coordinadamente a la misma hora (respetando la zona horaria configurada en tu sitio de WordPress).
 - **Tipo de entrada**: Publica como entrada estándar (`post`) o tipo de entrada personalizado de pódcast (por ejemplo, `podcast`).
+
+### Pestaña 5: Actualizar y programar (Update & Schedule)
+![Pestaña de actualización y programación de WordPress](../../images/wordpress_export_update_schedule_tab.png)
+
+- **URL de entrada existente**: Pega la URL o el ID de una entrada existente y haz clic en **Obtener información** (o **Descargar y cargar MP3 del episodio**).
+- **Alcance de actualización**:
+  - **Publicación completa (contenido, título y metadatos)**: Comportamiento estándar de actualización completa.
+  - **Actualizar solo la transcripción (conservar título, audio y metadatos)**: Omite la subida de imagen y audio, reemplaza únicamente el cuerpo de la transcripción y conserva automáticamente los bloques superiores (reproductor de audio, incrustaciones e introducción) y los bloques finales (**Stories in this Episode**, enlace al episodio completo y aviso de transcripción automática), sin tocar título, extracto, autores, categorías, imagen destacada, fecha ni slug.
+  - **Actualizar solo el audio (conservar título, transcripción y metadatos)**: Sube un archivo de audio de reemplazo, actualiza la URL del reproductor en la entrada existente (y los metadatos de pódcast si corresponde) y deja intactos el título, la transcripción y el resto de metadatos.
+- **Fecha de publicación y estado**: Configura la fecha/hora compartida y el estado independiente de **Episodio completo** y **Notas**. Las tarjetas de pie de página (**Stories in this Episode** y enlace **Listen to Full Episode →**) usan un diseño neutro adaptable a temas claros y oscuros.
 
 ---
 

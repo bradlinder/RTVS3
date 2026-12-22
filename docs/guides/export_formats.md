@@ -8,14 +8,14 @@ Radio & TV Segmenter provides a versatile Unified Export Center (`Ctrl+E` or `Fi
 
 ## 1. Export Destinations Overview
 
-At the top of the Unified Export Center, choose between the available export destinations:
+At the top of the Unified Export Center, use the compact single-row **Export To:** segmented bar (with **⇅ Reorder…** on the right) to switch between destinations, and the inline **Export Scope:** dropdown directly underneath:
 1. **Local Files (Media & Transcripts)**: Split audio cuts, Word/PDF cue sheets, subtitles, and chapter tracklists saved directly to disk.
-2. **WordPress Draft Post**: Multi-segment draft posts with Gutenberg audio players, taxonomy/authors, and responsive YouTube video embeds.
+2. **WordPress Draft Post**: Multi-segment draft posts with Gutenberg audio players, taxonomy/authors, responsive YouTube video embeds, and in-place post updates (**Full Post**, **Update Transcript Only**, or **Update Audio Only**).
 3. **Timeline & DAW Interchange**: Non-destructive multi-track project sequences for digital audio workstations and NLEs.
 4. **YouTube Video Publisher**: Zero-Auth assisted YouTube export packages (MP4, thumbnail, captions, and clipboard chapters for YouTube Studio).
 
 ### Export Scope & Custom Selection
-Use the **Export Scope** dropdown to export **Custom Selection**, **All Segments**, **Full Episode**, or **Full Episode & All Segments**. Choosing **Custom Selection** displays the checkable **Items to Export:** sidebar on the left (**Full Episode** plus every segment, with **Select All** and **Clear** buttons) so you can mix and match the Full Episode and any subset of segments across all four destinations.
+Use the inline **Export Scope:** dropdown to export **Custom Selection**, **All Segments**, **Full Episode**, or **Full Episode & All Segments**. Choosing **Custom Selection** displays the checkable **Items to Export:** sidebar on the left (**Full Episode** plus every segment, with **Select All** and **Clear** buttons) so you can mix and match the Full Episode and any subset of segments across all four destinations.
 
 ---
 

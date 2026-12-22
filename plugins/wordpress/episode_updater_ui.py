@@ -168,7 +168,9 @@ def _refresh_mode_summary_pill(tab_widget: Any, post: Optional[Dict[str, Any]] =
     if not (is_upd or pid or url):
         pill.setVisible(False)
         return
-    scope = str(post.get("update_scope") or UPDATE_SCOPE_FULL) if isinstance(post, dict) else UPDATE_SCOPE_FULL
+    combo = getattr(tab_widget, "wp_update_scope_combo", None)
+    combo_scope = str(combo.currentData() or "") if combo is not None else ""
+    scope = str((post.get("update_scope") if isinstance(post, dict) else "") or combo_scope or UPDATE_SCOPE_FULL)
     scope_labels = {
         UPDATE_SCOPE_FULL: "Full Post",
         UPDATE_SCOPE_TRANSCRIPT_ONLY: "Transcript Only",

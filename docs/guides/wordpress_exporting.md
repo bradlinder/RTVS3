@@ -50,21 +50,17 @@ When starting a backfill project from an older episode—or after segmenting a n
   4. After exporting to WordPress, cached remote downloads are marked as exported so older exported files are cleaned up first if the cache fills up, and the completion dialog offers an optional **Free Cached Media** button if you want to reclaim disk space immediately.
 - **Opening the WordPress Export Panel (`Ctrl+E` / `File > Export & Publish...`)**:
   1. Press **Ctrl+E** (or go to **File > Export & Publish...**).
-  2. In the **Export Destination** bar at the top, select **WordPress Draft Post**.
+  2. In the compact single-row **Export To:** bar at the top, select **WordPress Draft Post**.
 
 ![WordPress Content Tab](../images/wordpress_export_content_tab.png)
 
-### Choosing Workflow Mode & Publication Date:
-At the top of **WordPress Post Configuration**, select a **Workflow Mode**:
+### Choosing Workflow Mode:
+At the top of the WordPress panel, use the slim **Workflow Mode** bar (which also displays a compact live status pill such as `Post #2596 · Transcript Only` when linked to an existing post):
 - **Create New Episode & Stories (Default)**: Creates new WordPress posts (defaulting to **Draft** status) for your episode and/or selected stories.
-- **Update Existing Episode & Backfill Stories**: Updates an existing episode page in-place by URL without changing its permalink slug, Post ID, or **Published** status; preserves its existing MP3 file and Seriously Simple Podcasting (Castos) RSS feed metadata (`Replace existing Full Episode MP3 file and Seriously Simple Podcasting metadata` unchecked by default); moves any existing page text into the WordPress **Excerpt** field (preserving podcast show notes and archive teasers); replaces the page body with the formatted transcript and linked story index; and creates backdated **Draft** posts with segmented MP3 clips for each individual story. Keep **Include audio files for new Story clips (existing Full Episode MP3 preserved)** checked on the **Media** tab so the new Story posts receive audio players without re-uploading the Full Episode MP3.
-
-In **both modes**, use the shared scheduling & status bar:
-- **Publication Date**: Enter a custom date/time (`YYYY-MM-DD` or `YYYY-MM-DD HH:MM`) to apply to the Full Episode and all Stories in the export, or leave blank to use the current date and time. In Update mode, this auto-fills with the fetched episode's original publication date.
-- **Full Episode / Stories Status**: Choose `Draft` or `Published` independently for the Full Episode (defaults to **Published (Keep Live)** in Update mode) and Story posts (defaults to **Draft**). When a live Full Episode links to draft stories in its *Stories in this Episode* Table of Contents, RTVS3 automatically assigns clean story slugs and canonical `{site_url}/{slug}/` links instead of temporary `?p=` draft preview URLs.
+- **Update Existing Episode & Backfill Stories**: Updates an existing episode page in-place by URL without changing its permalink slug, Post ID, or **Published** status. Switching to this mode without a URL automatically focuses the **Update & Schedule** tab so you can paste the post URL immediately.
 
 ### Choosing Export Scope:
-In the **Export Scope** dropdown, choose which posts you want to generate:
+In the inline **Export Scope** dropdown right below the **Export To:** bar, choose which posts you want to generate:
 - **Custom Selection**: Opens the checkable **Items to Export:** sidebar on the left (**Full Episode** at the top plus every segment, with live `(X of Y)` counts and **Select All** / **Clear** controls). Check any combination—such as the Full Episode plus a chosen subset of segments—to export them in one pass with automatic parent-episode cross-linking and a filtered Table of Contents.
 - **All Segments**: Generates separate draft posts for every detected segment.
 - **Full Episode**: Generates one post containing the complete episode transcript.
@@ -72,11 +68,11 @@ In the **Export Scope** dropdown, choose which posts you want to generate:
 
 ---
 
-## 4. Customizing Individual Post Details Across the 4 Tabs
+## 4. Customizing Individual Post Details Across the 5 Tabs
 
-Under **WordPress Post Configuration**, select any post in the left-hand **Posts to Export:** list (or in the shared **Items to Export:** sidebar when **Custom Selection** is active). The divider between the post list and the editor pane is an expandable splitter that you can drag to widen the sidebar.
+Select any post in the left-hand **Posts to Export:** list (or in the shared **Items to Export:** sidebar when **Custom Selection** is active). The divider between the post list and the editor pane is an expandable splitter that you can drag to widen the sidebar.
 
-Configure each post across the 4 editor tabs:
+Configure each post across the 5 editor tabs:
 
 ### Tab 1: Post Content
 - **Post Title**: The headline of the WordPress draft post.
@@ -114,7 +110,20 @@ Configure each post across the 4 editor tabs:
 ![WordPress Publishing & Formatting Tab](../images/wordpress_export_publishing_tab.png)
 
 - **Transcript Languages**: Select your primary spoken language and choose any translated languages to append to the post draft.
-- **Episode Cross-Linking**: Automatically insert hyperlinks back to the full broadcast master post or related story segments.
+- **Episode Cross-Linking**: Automatically insert clean, soft-styled footer cards linking the Full Episode post (**Stories in this Episode** with monospace timestamp pills) and individual story posts (**Listen to Full Episode →**). The neutral translucent card styling adapts cleanly to both light and dark WordPress themes.
+
+### Tab 5: Update & Schedule
+
+![WordPress Update & Schedule Tab](../images/wordpress_export_update_schedule_tab.png)
+
+- **Existing Post URL**: Paste an existing WordPress post URL or numeric Post ID, then click **Fetch Post Info** to link it (or **Download & Load Episode MP3** to pull its audio into the project).
+- **Update Scope** *(when updating an existing post)*:
+  - **Full Post (Content, Title & Metadata)**: Updates the full post body, title, excerpt, taxonomy, and optional audio replacement.
+  - **Update Transcript Only (Keep Title, Audio & Metadata)**: Skips image and audio uploads, replaces only the transcript section of the live post, and automatically preserves both leading blocks (audio players, embeds, intro text) and trailing footer blocks (**Stories in this Episode** cards, **Full Episode** back-links, and machine-generated notices) — leaving the post title, excerpt, categories, authors, featured image, publication date, slug, and RSS metadata completely untouched.
+  - **Update Audio Only (Keep Title, Transcript & Metadata)**: Uploads a replacement audio file, swaps the audio player URL inside the live post (plus podcast metadata when marked as a podcast episode), and leaves the title, transcript text, and other metadata untouched.
+- **Replace Existing Full Episode MP3 & Podcast Metadata**: Automatically synced and locked by **Update Scope** when using **Transcript Only** or **Audio Only**; configurable freely in **Full Post** mode.
+- **Publication Date**: Enter a custom date/time (`YYYY-MM-DD` or `YYYY-MM-DD HH:MM`) applied to the Full Episode and all Stories, or leave blank for the current time. Auto-fills with the fetched episode's original date in Update mode.
+- **Full Episode / Stories Status**: Choose `Draft` or `Published` independently (defaults to **Published (Keep Live)** for Full Episode in Update mode and **Draft** for Stories). When a live Full Episode links to draft stories in its *Stories in this Episode* card, RTVS3 assigns clean story slugs and canonical `{site_url}/{slug}/` links instead of temporary `?p=` URLs.
 
 ---
 

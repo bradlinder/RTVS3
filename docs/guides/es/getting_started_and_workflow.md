@@ -59,7 +59,7 @@ La línea de tiempo interactiva superior sincroniza tu forma de onda de audio, m
 - **Renombrar locutor**: Haz clic derecho sobre cualquier encabezado de locutor (por ejemplo, `SPEAKER_01`) para asignarle su nombre real (por ejemplo, `Presentador` o `María López`) en todo el episodio o solo en ese turno.
 - **Herramientas de perfil de voz (`Herramientas > Herramientas de perfil de voz`)**:
   - **Enseñar / Coincidir voz en el proyecto...**: Usa un fragmento limpio de un locutor para reasignar automáticamente todas sus intervenciones en el episodio actual.
-  - **Establecer como perfil de referencia para nuevo locutor...**: Guarda la huella vocal en tu biblioteca persistente de emisora para que futuros programas reconozcan automáticamente al presentador o reportero.
+  - **Establecer como perfil de referencia para nuevo locutor...**: Guarda la huella vocal en tu biblioteca persistente de emisora para que futuros programas reconozcan automáticamente al presentador o reportero. La coincidencia se realiza a nivel de grupo de locutor para que las frases finales cortas dentro de un turno continuo conserven siempre el nombre correcto.
   - **Refinar turnos de diálogo rápido (Clasificador A/B)...**: Mejora la precisión en entrevistas rápidas o debates con superposición de voces.
   - **Administrar locutores y grupos de detección (`Ctrl+Alt+S`)** y **Administrar perfiles de voz...**: Fusiona locutores duplicados, personaliza colores de identificación o elimina perfiles obsoletos.
 

@@ -8,14 +8,14 @@ Radio & TV Segmenter ofrece un **Centro de exportación unificado** (`Ctrl+E` o 
 
 ## 1. Resumen de destinos de exportación
 
-En la parte superior del Centro de exportación unificado, elige entre los destinos disponibles:
+En la parte superior del Centro de exportación unificado, usa la barra compacta de una sola fila **Exportar a:** (con **⇅ Reordenar…** a la derecha) para cambiar de destino, y el selector en línea **Alcance de exportación:** justo debajo:
 1. **Archivos locales (Medios y transcripciones)**: Cortes de audio divididos, hojas de guion en Word/PDF, subtítulos y listas de capítulos guardados directamente en disco.
-2. **Borrador de WordPress**: Borradores de entradas multisegmento con reproductores de audio Gutenberg, taxonomías/autores e incrustaciones responsivas de video de YouTube.
+2. **Borrador de WordPress**: Borradores de entradas multisegmento con reproductores de audio Gutenberg, taxonomías/autores, incrustaciones responsivas de video de YouTube y actualización selectiva de entradas existentes (**Publicación completa**, **Actualizar solo la transcripción** o **Actualizar solo el audio**).
 3. **Intercambio de línea de tiempo y DAW**: Secuencias multipista no destructivas para estaciones de trabajo de audio digital y editores no lineales (NLE).
 4. **Publicador de video de YouTube**: Paquetes de exportación asistida sin autenticación (MP4, miniatura, subtítulos y capítulos copiados al portapapeles para YouTube Studio).
 
 ### Alcance de exportación y selección personalizada
-Usa el selector **Alcance de exportación** para exportar **Selección personalizada**, **Todos los segmentos**, **Episodio completo** o **Episodio completo y todos los segmentos**. Al elegir **Selección personalizada** aparece la barra lateral **Elementos a exportar:** a la izquierda (**Episodio completo** más cada segmento, con botones **Seleccionar todo** y **Limpiar**) para combinar libremente el episodio completo con cualquier subconjunto de segmentos en los cuatro destinos.
+Usa el selector en línea **Alcance de exportación:** para exportar **Selección personalizada**, **Todos los segmentos**, **Episodio completo** o **Episodio completo y todos los segmentos**. Al elegir **Selección personalizada** aparece la barra lateral **Elementos a exportar:** a la izquierda (**Episodio completo** más cada segmento, con botones **Seleccionar todo** y **Limpiar**) para combinar libremente el episodio completo con cualquier subconjunto de segmentos en los cuatro destinos.
 
 ---
 
