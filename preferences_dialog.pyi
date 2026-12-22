@@ -12,6 +12,7 @@ from preferences_tabs_core import build_general_tab, build_shortcuts_tab, build_
 from preferences_tabs_media import build_playback_timeline_tab, build_detection_tab, build_batch_tab, build_cleanup_tab, build_youtube_tab
 from preferences_tab_daw import build_external_editors_tab
 from preferences_tab_story_builder import build_story_builder_tab
+from preferences_tab_show_profiles import build_show_profiles_tab
 
 class PreferencesDialogMixin(PreferencesResetMixin):
 

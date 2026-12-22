@@ -212,6 +212,16 @@ class ExportDestination:
         """Called when export scope changes in the dialog (full, selected, all)."""
         pass
 
+    def apply_show_profile(self, profile: Dict[str, Any], *, only_if_empty: bool = False) -> Dict[str, Any]:
+        """Apply optional show-level defaults from a Unified Show Profile.
+
+        Only populated fields in `profile` should be applied; empty/unset fields
+        must be left untouched. When `only_if_empty=True` (automatic default
+        profile application on fresh project open), existing non-empty fields
+        must also be preserved.
+        """
+        return {}
+
     def validate(self) -> tuple[bool, str]:
         """Validate destination settings before export begins. Returns (ok, error_msg)."""
         return True, ""

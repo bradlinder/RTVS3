@@ -67,6 +67,7 @@ DIALOG_PROBE_SPECS: Tuple[DialogProbeSpec, ...] = (
     DialogProbeSpec("WordCountDialog", "word_count_dialog", "WordCountDialog"),
     DialogProbeSpec("ReaperReturnDialog", "reaper_return_dialog", "ReaperReturnDialog"),
     DialogProbeSpec("ReclaimWavSpaceDialog", "wav_space_reclaimer_dialog", "ReclaimWavSpaceDialog"),
+    DialogProbeSpec("ShowProfileEditorDialog", "show_profile_dialog", "ShowProfileEditorDialog"),
     DialogProbeSpec("PluginManagerDialog", "plugins.manager_dialog", "PluginManagerDialog"),
     # --- Story Builder Dialogs ---
     DialogProbeSpec("StoryBuilderExportDialog", "assembly.export_dialog", "StoryBuilderExportDialog"),
@@ -433,6 +434,12 @@ def _instantiate_dialog(spec: DialogProbeSpec, win: Any, lang: str) -> Any:
             ],
         )
         return WordCountDialog(summary, parent=win)
+    if lbl == "ShowProfileEditorDialog":
+        from show_profile_dialog import ShowProfileEditorDialog
+        return ShowProfileEditorDialog(
+            profile={"name": "Morning Brief", "mp3_quality": "96k_mono"},
+            parent=win,
+        )
     if lbl == "PluginManagerDialog":
         from plugins.manager_dialog import PluginManagerDialog
         return PluginManagerDialog(getattr(win, "plugin_manager", None), parent=win)

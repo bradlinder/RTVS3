@@ -9,10 +9,17 @@ from core_utils import apply_window_titlebar_theme, get_active_theme_mode
 from plugin_base import ExportDestination
 from export.reorder_dialog import DEFAULT_EXPORT_DESTINATIONS_ORDER, _get_export_theme_mode, get_export_destinations_order, save_export_destinations_order, ReorderExportDestinationsDialog
 from export.story_selector import ExportStorySelectorSidebar
+from export.show_profile_bar import apply_default_show_profile_on_open, attach_show_profile_controls, refresh_show_profiles_combo, select_show_profile_in_dialog
 
 class UnifiedExportDialog(QDialog):
 
     def __init__(self, main_window: Any, initial_scope: Optional[str]=..., initial_dest: Optional[str]=..., parent: Optional[QWidget]=...):
+        ...
+
+    def refresh_show_profiles(self, select_name: Optional[str]=...) -> None:
+        ...
+
+    def select_show_profile(self, profile_name: str, *, apply_defaults: bool=...) -> Dict[str, Any]:
         ...
 
     def showEvent(self, event):

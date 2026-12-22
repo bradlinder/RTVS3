@@ -108,6 +108,7 @@ from diagnostics.story_builder_ergonomics_tests import DiagnosticStoryBuilderErg
 from diagnostics.audit_coverage_tests import DiagnosticAuditCoverageTestsMixin
 from diagnostics.desktop_runtime_tests import DiagnosticDesktopRuntimeTestsMixin
 from diagnostics.reaper_sync_tests import DiagnosticReaperSyncTestsMixin
+from diagnostics.show_profiles_tests import DiagnosticShowProfilesTestsMixin
 
 
 # ---------------------------------------------------------------------------
@@ -129,6 +130,7 @@ class DiagnosticEngine(
     DiagnosticAuditCoverageTestsMixin,
     DiagnosticDesktopRuntimeTestsMixin,
     DiagnosticReaperSyncTestsMixin,
+    DiagnosticShowProfilesTestsMixin,
 ):
     """Executes tests across Core File Formats, Subtitle Generators, AI Runtimes,
     and Download Pipelines with optional progress reporting.
@@ -673,6 +675,11 @@ class DiagnosticEngine(
                 "REAPER Scoped Editorial Round-Trip Sync",
                 "Subtitles & Export Formats",
                 "Verifies bundled REAPER Lua round-trip scripts, scoped dialogue push/pull reconciliation, silence gaps, and divergence warnings",
+            ),
+            DiagnosticItem(
+                "Unified Show Profiles and Sparse Defaults",
+                "Export & Packaging Engines",
+                "Verifies Show Profile CRUD, atomic persistence, sparse rotating-host defaults, WordPress resolution, and core/plugin decoupling",
             ),
         ]
 

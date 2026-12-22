@@ -111,6 +111,14 @@ class WordPressExportDestination(ExportDestination):
         if tab:
             tab.rebuild_post_items(scope=scope)
 
+    def apply_show_profile(self, profile: Dict[str, Any], *, only_if_empty: bool = False) -> Dict[str, Any]:
+        tab = self._ensure_tab_widget()
+        if not tab:
+            return {}
+        from plugins.wordpress.wp_show_profile import apply_wp_show_profile_to_tab
+
+        return apply_wp_show_profile_to_tab(tab, profile, only_if_empty=only_if_empty)
+
     def validate(self) -> Tuple[bool, str]:
         if not self._ensure_tab_widget():
             return False, "WordPress tab not initialized."

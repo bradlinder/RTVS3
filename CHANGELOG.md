@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.13.36-beta
+- **Added — Unified Show Profiles for Multi-Show Producers**:
+  - **One-Click Show Switching (`Unified Export Center`)**: Added a compact inline **Show Profile** selector and **Manage...** button directly in the Export Center top bar so producers can switch between recurring shows in one click.
+  - **Sparse / Rotating-Host Safe Defaults (`show_profiles.py`, `show_profile_dialog.py`)**: Only the profile name is required—every other field (MP3 quality preset, MP3 chapter embedding, linked ID3 Show Preset & cover art, and optional WordPress categories, tags, authors, and podcast episode/series feed) is completely optional. Blank or `(Leave unchanged)` fields are skipped when applied, so shows with rotating hosts or per-episode tags never have episode-specific metadata overwritten.
+  - **Preferences Management (`Preferences → Show Profiles`)**: Added a dedicated **Show Profiles** category in Preferences to create, edit, duplicate, rename, delete, apply to the current project, and configure an optional default startup Show Profile (which gently fills empty fields on fresh projects without clobbering manual edits).
+  - **WordPress Plugin & Localization**: Added `ExportDestination.apply_show_profile()` and `plugins/wordpress/wp_show_profile.py` (keeping core 100% decoupled from `plugins/`), added EN/ES UI translations in `ui_i18n.py`, registered `ShowProfileEditorDialog` in `scripts/layout_audit_dialogs.py`, added headless tests in `diagnostics/show_profiles_tests.py`, and repackaged `wordpress.rtvs-addon` (`3.13.36-beta`).
+
 ## v3.13.35-beta
 - **Improved — Compact Unified Export Center & WordPress Update & Schedule Tab**:
   - **Compact Top Bar**: Replaced the tall stacked **Export Destination** and **Export Scope** collapsible panels with a prominent single-row destination toggle bar and a compact inline scope dropdown, keeping **Unified Export Center** on one line and reclaiming roughly 300px of vertical space for the post editor at default window size.

@@ -48,6 +48,9 @@ class WordPressExportDestination(ExportDestination):
     def on_scope_changed(self, scope: str, stories: list) -> None:
         ...
 
+    def apply_show_profile(self, profile: Dict[str, Any], *, only_if_empty: bool=...) -> Dict[str, Any]:
+        ...
+
     def validate(self) -> Tuple[bool, str]:
         ...
 

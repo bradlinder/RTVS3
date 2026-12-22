@@ -27,6 +27,7 @@ from preferences_tabs_media import (
 )
 from preferences_tab_daw import build_external_editors_tab
 from preferences_tab_story_builder import build_story_builder_tab
+from preferences_tab_show_profiles import build_show_profiles_tab
 
 logger = logging.getLogger(__name__)
 
@@ -145,7 +146,7 @@ class PreferencesDialogMixin(PreferencesResetMixin):
         cat_list.setMinimumWidth(220)
         cat_list.setMaximumWidth(250)
         categories = [
-            "General", "Keyboard Shortcuts", "Audio Settings", "Updates & GitHub",
+            "General", "Show Profiles", "Keyboard Shortcuts", "Audio Settings", "Updates & GitHub",
             "AI Models", "GPU Acceleration", "Playback & Timeline", "Story Builder",
             "External Audio & Video Editors", "Detection", "Batch Processing", "Cleanup Data"
         ]
@@ -207,6 +208,7 @@ class PreferencesDialogMixin(PreferencesResetMixin):
 
         # Build Core Tabs (Shortcuts keeps its own full-height self-scrolling QTableWidget)
         stack.addWidget(_wrap_page_scroll(build_general_tab(self, dialog, live_widgets, _add_custom_defaults_btn)))
+        stack.addWidget(_wrap_page_scroll(build_show_profiles_tab(self, dialog, live_widgets, _add_custom_defaults_btn)))
         stack.addWidget(build_shortcuts_tab(self, dialog, live_widgets))
         stack.addWidget(_wrap_page_scroll(build_audio_hardware_tab(self, dialog, live_widgets, _add_custom_defaults_btn)))
         stack.addWidget(_wrap_page_scroll(build_updates_tab(self, dialog, live_widgets, _add_custom_defaults_btn)))
@@ -346,6 +348,12 @@ class PreferencesDialogMixin(PreferencesResetMixin):
         cat_list.currentRowChanged.connect(stack.setCurrentIndex)
         aliases = {
             "general": "general",
+            "show": "show profiles",
+            "shows": "show profiles",
+            "profile": "show profiles",
+            "profiles": "show profiles",
+            "show profile": "show profiles",
+            "show profiles": "show profiles",
             "shortcuts": "keyboard shortcuts",
             "shortcut": "keyboard shortcuts",
             "keyboard": "keyboard shortcuts",
@@ -587,6 +595,16 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                 self.settings_store.setValue(
                     MP3_EXPORT_QUALITY_KEY,
                     normalize_mp3_quality_preset(mp3_quality_combo.currentData()),
+                )
+
+            # Save Default Show Profile
+            default_show_profile_combo = live_widgets.get("default_show_profile_combo")
+            if default_show_profile_combo is not None:
+                from show_profiles import set_default_show_profile_name
+                set_default_show_profile_name(
+                    str(default_show_profile_combo.currentData() or ""),
+                    settings_store=self.settings_store,
+                    main_window=self,
                 )
 
             # Save Updates

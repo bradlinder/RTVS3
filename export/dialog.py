@@ -60,6 +60,12 @@ from export.reorder_dialog import (
     ReorderExportDestinationsDialog,
 )
 from export.story_selector import ExportStorySelectorSidebar
+from export.show_profile_bar import (
+    apply_default_show_profile_on_open,
+    attach_show_profile_controls,
+    refresh_show_profiles_combo,
+    select_show_profile_in_dialog,
+)
 
 
 class UnifiedExportDialog(QDialog):
@@ -214,6 +220,12 @@ class UnifiedExportDialog(QDialog):
                 self.scope_combo.setCurrentIndex(2)
 
         scope_bar_layout.addWidget(self.scope_combo, 1)
+        attach_show_profile_controls(
+            self,
+            self.scope_bar_widget,
+            scope_bar_layout,
+            btn_qss=hdr_btn_qss,
+        )
         layout.addWidget(self.dest_bar_widget)
         layout.addWidget(self.scope_bar_widget)
 
@@ -287,6 +299,15 @@ class UnifiedExportDialog(QDialog):
                     break
 
         self._on_dest_changed()
+        apply_default_show_profile_on_open(self)
+
+    def refresh_show_profiles(self, select_name: Optional[str] = None) -> None:
+        """Refresh the Show Profile selector dropdown from disk."""
+        refresh_show_profiles_combo(self, select_name=select_name, apply_if_default=False)
+
+    def select_show_profile(self, profile_name: str, *, apply_defaults: bool = True) -> Dict[str, Any]:
+        """Select (and optionally apply) a named Show Profile in the Export Center."""
+        return select_show_profile_in_dialog(self, profile_name, apply_defaults=apply_defaults)
 
     def showEvent(self, event):
         super().showEvent(event)
