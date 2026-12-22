@@ -88,7 +88,7 @@ class GitHubPluginsDialog(QDialog):
 
         batch_bar.addSpacing(10)
 
-        self.batch_download_btn = QPushButton("Download & Install Selected")
+        self.batch_download_btn = QPushButton("Download && Install Selected")
         self.batch_download_btn.setStyleSheet("font-weight: bold;")
         self.batch_download_btn.clicked.connect(self.download_selected_plugins)
         batch_bar.addWidget(self.batch_download_btn)
@@ -266,7 +266,7 @@ class GitHubPluginsDialog(QDialog):
 
             btn_style = "QPushButton { min-height: 28px; padding: 4px 12px; }"
             if not is_installed:
-                download_btn = QPushButton("Download & Install")
+                download_btn = QPushButton("Download && Install")
                 download_btn.setStyleSheet("QPushButton { font-weight: bold; min-height: 28px; padding: 4px 12px; }")
                 download_btn.clicked.connect(lambda _, it=item: self.download_and_install_plugin(it))
                 action_layout.addWidget(download_btn)

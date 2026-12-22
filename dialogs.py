@@ -123,7 +123,7 @@ class AudioLoudnessNormalizationDialog(QDialog):
         layout.addWidget(grp_metrics)
 
         # 2. Target Standard & Gain Preview Group
-        grp_target = QGroupBox("Target Loudness Standard & Gain Preview")
+        grp_target = QGroupBox("Target Loudness Standard && Gain Preview")
         form_target = QFormLayout(grp_target)
 
         self.combo_standard = QComboBox()

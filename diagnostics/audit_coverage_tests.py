@@ -3300,7 +3300,7 @@ class DiagnosticAuditCoverageTestsMixin:
             _exp_rpp3132(_rc_proj3131, _rpp3132)
             _rpp_txt3132 = _rpp3132.read_text(encoding="utf-8")
             assert "RENDER_FILE " in _rpp_txt3132
-            assert 'RENDER_PATTERN "12-20_edit_reaper_processed"' in _rpp_txt3132
+            assert 'RENDER_PATTERN "12-20_reaper_processed"' in _rpp_txt3132
 
             # 2. Lua script exports project_mode + [RTVS_CLIP_ID:...] items
             _lua3132 = (root_dir / "scripts" / "reaper" / "rtvs_reaper_return_audio.lua").read_text(encoding="utf-8")
@@ -3741,7 +3741,7 @@ class DiagnosticAuditCoverageTestsMixin:
             # one-click "Finish in REAPER", and streamlined Advanced REAPER Sync menus
             import reaper_bundle_paths as _rbp3138
             assert _rbp3138.normalize_bundle_stem("Episode_12_reaper_processed_Final") == "Episode_12"
-            assert _rbp3138.normalize_bundle_stem("12-20_edit_reaper") == "12-20_edit"
+            assert _rbp3138.normalize_bundle_stem("12-20_edit_reaper") == "12-20"
 
             _bundle_root3138 = _td109_p / "bundle_3138"
             _rpp_sub3138 = _bundle_root3138 / "REAPER" / "MorningShow.rpp"

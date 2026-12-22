@@ -215,7 +215,7 @@ class SpeakerDialogRefinementMixin:
 
         layout.addLayout(form)
 
-        preview_box = QGroupBox("Selected Dialog Range & Context Preview", dlg)
+        preview_box = QGroupBox("Selected Dialog Range && Context Preview", dlg)
         preview_box.setStyleSheet("""
             QGroupBox {
                 font-weight: bold;

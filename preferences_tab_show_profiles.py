@@ -275,11 +275,11 @@ def build_show_profiles_tab(
 
     profiles_list.currentRowChanged.connect(lambda _row: _sync_buttons())
     profiles_list.itemDoubleClicked.connect(lambda _item: _on_edit_profile())
-    new_btn.clicked.connect(_on_new_profile)
-    edit_btn.clicked.connect(_on_edit_profile)
-    dup_btn.clicked.connect(_on_duplicate_profile)
-    del_btn.clicked.connect(_on_delete_profile)
-    apply_btn.clicked.connect(_on_apply_profile)
+    new_btn.clicked.connect(lambda _checked=False: _on_new_profile())
+    edit_btn.clicked.connect(lambda _checked=False: _on_edit_profile())
+    dup_btn.clicked.connect(lambda _checked=False: _on_duplicate_profile())
+    del_btn.clicked.connect(lambda _checked=False: _on_delete_profile())
+    apply_btn.clicked.connect(lambda _checked=False: _on_apply_profile())
 
     _refresh_profiles()
     live_widgets["refresh_show_profiles_tab"] = _refresh_profiles

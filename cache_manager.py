@@ -493,6 +493,7 @@ def get_cache_disk_usage(
         [
             default_audio_path,
             get_app_data_dir() / "cache" / "audio",
+            get_app_data_dir() / "cache" / "normalized",
             get_app_data_dir() / "cache" / "temp",
         ]
         if include_global_caches else []
@@ -634,6 +635,7 @@ def purge_caches(
             [
                 Path(tempfile.gettempdir()) / "prs_audio_extracts",
                 get_app_data_dir() / "cache" / "audio",
+                get_app_data_dir() / "cache" / "normalized",
                 get_app_data_dir() / "cache" / "temp",
             ]
             if include_global_caches else []

@@ -24,13 +24,117 @@ except ImportError:
         from prs_shared import INTERNAL_APP_ID, make_dialog_maximizable, PROJECT_VERSION
     except Exception:
         INTERNAL_APP_ID = "RadioTVStorySegmenter"
-        PROJECT_VERSION = "3.13.36-beta"
+        PROJECT_VERSION = "3.13.38-beta"
         def make_dialog_maximizable(dlg): pass
 
 logger = logging.getLogger(__name__)
 
 BACKUP_FORMAT_IDENTIFIER = "RadioTVStorySegmenter-Backup"
-BACKUP_SCHEMA_VERSION = "3.8.0"
+BACKUP_SCHEMA_VERSION = "3.9.0"
+
+# Declarative single source of truth for persistent user-data JSON files in get_app_data_dir().
+# Enforced by scripts/static_audit_rules_ext.py:check_app_data_store_registry().
+USER_DATA_STORES: Tuple[Dict[str, str], ...] = (
+    {"key": "voice_profiles", "filename": "voice_profiles.json", "label": "Station Voice Profiles"},
+    {"key": "id3_presets", "filename": "id3_presets.json", "label": "ID3 Show Presets"},
+    {"key": "show_profiles", "filename": "show_profiles.json", "label": "Show Profiles"},
+)
+
+# Ephemeral IPC / scratch JSON files under get_app_data_dir() intentionally excluded from backups.
+EPHEMERAL_APP_DATA_JSON_FILES: frozenset[str] = frozenset({
+    "reaper_ipc/reaper_processed_audio.json",
+    "reaper_ipc/latest_clip_cue.json",
+    "reaper_ipc/latest_transcript_index.json",
+    "reaper_ipc/rtvs_dialogue_push.json",
+    "reaper_ipc/reaper_editorial_pull.json",
+    "reaper_ipc/reaper_live_playhead.json",
+    "reaper_ipc/rtvs_reaper_seek_cmd.json",
+    "reaper_processed_audio.json",
+    "latest_clip_cue.json",
+    "latest_transcript_index.json",
+    "rtvs_dialogue_push.json",
+    "reaper_editorial_pull.json",
+    "reaper_live_playhead.json",
+    "rtvs_reaper_seek_cmd.json",
+})
+
+# Machine-specific local paths skipped on restore if they do not exist on the target computer.
+_MACHINE_SPECIFIC_PATH_PREF_KEYS: frozenset[str] = frozenset({
+    "default_projects_dir",
+    "reaper_executable_path",
+    "models_storage_dir",
+    "last_opened_project",
+    "export_opt_custom_dir",
+    "batch_custom_dir",
+    "reaper_rpp_custom_dir",
+})
+
+
+def _resolve_app_data_dir(app_data_dir: Optional[Path] = None) -> Path:
+    if app_data_dir is not None:
+        return Path(app_data_dir)
+    try:
+        from core_utils import get_app_data_dir
+        return Path(get_app_data_dir())
+    except Exception:
+        return Path.home() / ".radiotvsegmenter"
+
+
+def _write_json_atomic(path: Path, payload: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        content = json.dumps(payload, indent=2, ensure_ascii=False)
+        with open(tmp_path, "w", encoding="utf-8") as fh:
+            fh.write(content)
+            fh.flush()
+            try:
+                os.fsync(fh.fileno())
+            except OSError:
+                pass
+        try:
+            from core_utils import safe_replace
+            safe_replace(tmp_path, path)
+        except Exception:
+            os.replace(str(tmp_path), str(path))
+    finally:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+
+def _count_store_entries(store_key: str, raw_obj: Any) -> int:
+    if raw_obj is None:
+        return 0
+    if store_key in ("voice_profiles", "show_profiles"):
+        if isinstance(raw_obj, dict) and isinstance(raw_obj.get("profiles"), (dict, list)):
+            return len(raw_obj["profiles"])
+        if isinstance(raw_obj, (dict, list)):
+            return len(raw_obj)
+        return 0
+    if isinstance(raw_obj, dict):
+        return len(raw_obj)
+    if isinstance(raw_obj, list):
+        return len(raw_obj)
+    return 0
+
+
+def serialize_user_data_stores(app_data_dir: Optional[Path] = None) -> Dict[str, Any]:
+    """Read all registered persistent user-data JSON stores from app data dir."""
+    base_dir = _resolve_app_data_dir(app_data_dir)
+    out: Dict[str, Any] = {}
+    for spec in USER_DATA_STORES:
+        fpath = base_dir / spec["filename"]
+        if not fpath.is_file():
+            continue
+        try:
+            parsed = json.loads(fpath.read_text(encoding="utf-8"))
+            if isinstance(parsed, (dict, list)) and len(parsed) > 0:
+                out[spec["key"]] = parsed
+        except Exception as exc:
+            logger.warning(f"Failed reading user data store '{spec['filename']}': {exc}")
+    return out
 
 
 def compute_data_checksum(data: Dict[str, Any]) -> str:
@@ -179,6 +283,7 @@ def create_backup_payload(
     settings_store=None,
     shortcuts_mgr=None,
     main_window=None,
+    app_data_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """Creates a unified, cryptographically verified state backup payload dictionary."""
     data = {
@@ -188,6 +293,7 @@ def create_backup_payload(
         "models_inventory": serialize_models_inventory(),
         "plugins": serialize_plugin_states(settings_store),
     }
+    data.update(serialize_user_data_stores(app_data_dir))
 
     checksum = compute_data_checksum(data)
     payload = {
@@ -248,8 +354,9 @@ def apply_backup_payload(
     main_window=None,
     settings_store=None,
     shortcuts_mgr=None,
+    app_data_dir: Optional[Path] = None,
 ) -> Tuple[bool, List[str]]:
-    """Applies a verified backup payload to system settings, shortcuts, and glossary."""
+    """Applies a verified backup payload to system settings, shortcuts, glossary, and user data stores."""
     valid, msg, validated_payload = verify_backup_payload(payload)
     if not valid or not validated_payload:
         return False, [f"Validation error: {msg}"]
@@ -268,10 +375,19 @@ def apply_backup_payload(
     prefs = data.get("preferences", {})
     if isinstance(prefs, dict) and prefs and settings_store is not None:
         restored_pref_count = 0
+        skipped_paths_count = 0
         for k, v in prefs.items():
             # Guard against legacy backups that serialized Qt binary objects as repr strings
             if isinstance(v, str) and (v.startswith("PySide6.QtCore.QByteArray(") or v.startswith("PySide6.QtCore.QRect(") or v.startswith("PySide6.QtCore.QSize(")):
                 continue
+            if k in _MACHINE_SPECIFIC_PATH_PREF_KEYS and isinstance(v, str) and v.strip():
+                try:
+                    if not Path(v.strip()).exists():
+                        skipped_paths_count += 1
+                        continue
+                except Exception:
+                    skipped_paths_count += 1
+                    continue
             try:
                 settings_store.setValue(k, v)
                 restored_pref_count += 1
@@ -279,7 +395,11 @@ def apply_backup_payload(
                 logger.warning(f"Failed restoring preference '{k}': {exc}")
         if hasattr(settings_store, "sync"):
             settings_store.sync()
-        restored_items.append(f"Preferences ({restored_pref_count} keys restored)")
+        pref_summary = f"Preferences ({restored_pref_count} keys restored"
+        if skipped_paths_count:
+            pref_summary += f", {skipped_paths_count} missing local path(s) skipped"
+        pref_summary += ")"
+        restored_items.append(pref_summary)
 
     # 2. Keyboard Shortcuts
     shortcuts = data.get("keyboard_shortcuts")
@@ -352,6 +472,34 @@ def apply_backup_payload(
         if hasattr(settings_store, "sync"):
             settings_store.sync()
         restored_items.append(f"Plugin States ({len(plugins_data)} plugins configured)")
+
+    # 4b. Registered User Data Stores (Voice Profiles, ID3 Show Presets, Show Profiles)
+    target_data_dir = _resolve_app_data_dir(app_data_dir)
+    for spec in USER_DATA_STORES:
+        key = spec["key"]
+        raw_store = data.get(key)
+        if not isinstance(raw_store, (dict, list)) or len(raw_store) == 0:
+            continue
+        try:
+            _write_json_atomic(target_data_dir / spec["filename"], raw_store)
+            cnt = _count_store_entries(key, raw_store)
+            restored_items.append(f"{spec['label']} ({cnt} restored)")
+            if main_window is not None:
+                if key == "voice_profiles":
+                    vp_store = getattr(main_window, "voice_profile_store", None)
+                    if vp_store is not None and callable(getattr(vp_store, "load", None)):
+                        vp_store.load()
+                    try:
+                        from spellcheck_widgets import refresh_all_spellcheckers
+                        refresh_all_spellcheckers(main_window=main_window)
+                    except Exception:
+                        pass
+                elif key == "show_profiles":
+                    active_exp = getattr(main_window, "_active_export_dialog", None)
+                    if active_exp is not None and callable(getattr(active_exp, "refresh_show_profiles", None)):
+                        active_exp.refresh_show_profiles()
+        except Exception as exc:
+            logger.warning(f"Failed restoring user data store '{spec['filename']}': {exc}")
 
     # 5. Live UI Refresh
     if main_window is not None:
@@ -495,6 +643,11 @@ if HAS_QT:
             make_dialog_maximizable(self)
             self._setup_ui()
             self._refresh_local_summary()
+            try:
+                from ui_i18n import get_ui_language, localize_widget_tree
+                localize_widget_tree(self, get_ui_language(parent))
+            except Exception:
+                pass
 
         def _setup_ui(self):
             layout = QVBoxLayout(self)
@@ -502,67 +655,48 @@ if HAS_QT:
             layout.setSpacing(12)
 
             # Header
-            header_lbl = QLabel("<h2>Backup & Restore Center</h2>")
+            header_lbl = QLabel("<h2>Backup & Restore Center</h2>", self)
             header_lbl.setStyleSheet("color: #38bdf8; margin-bottom: 2px;")
             layout.addWidget(header_lbl)
 
             desc_lbl = QLabel(
-                "Export, preserve, and restore all application configurations, custom keyboard shortcuts, "
-                "glossary dictionaries, and plugin states using cryptographically verified local archive files."
+                "Export and restore your preferences, keyboard shortcuts, glossary, station voice profiles, "
+                "ID3 show presets (with cover art), show profiles, and plugin states as a single "
+                ".rtvs-settings backup file.",
+                self,
             )
             desc_lbl.setWordWrap(True)
-            desc_lbl.setStyleSheet("color: #94a3b8; font-size: 13px; margin-bottom: 8px;")
+            desc_lbl.setStyleSheet("color: #94a3b8; font-size: 13px; margin-bottom: 6px;")
             layout.addWidget(desc_lbl)
 
-            # Tabs
-            self.tabs = QTabWidget(self)
-            self.local_tab = QWidget()
-            self.tabs.addTab(self.local_tab, "Local Archive")
-            layout.addWidget(self.tabs)
-
-            self._build_local_tab()
-
-            # Close button
-            btn_row = QHBoxLayout()
-            btn_row.addStretch()
-            close_btn = QPushButton("Close")
-            close_btn.clicked.connect(self.accept)
-            btn_row.addWidget(close_btn)
-            layout.addLayout(btn_row)
-
-        def _build_local_tab(self):
-            layout = QVBoxLayout(self.local_tab)
-            layout.setContentsMargins(12, 12, 12, 12)
-            layout.setSpacing(12)
-
             # Current state summary card
-            self.summary_box = QGroupBox("Active System State Summary")
+            self.summary_box = QGroupBox("Active System State Summary", self)
             box_layout = QVBoxLayout(self.summary_box)
-            self.summary_label = QLabel("Analyzing current state...")
+            self.summary_label = QLabel("Analyzing current state...", self.summary_box)
             self.summary_label.setWordWrap(True)
             self.summary_label.setStyleSheet("color: #cbd5e1; font-size: 13px;")
             box_layout.addWidget(self.summary_label)
             layout.addWidget(self.summary_box)
 
             # Actions Box
-            actions_box = QGroupBox("Local Archive Actions")
+            actions_box = QGroupBox("Backup && Restore Actions", self)
             act_layout = QHBoxLayout(actions_box)
             act_layout.setSpacing(12)
 
-            self.btn_export_local = QPushButton("Create Local Settings File (.rtvs-settings)...")
+            self.btn_export_local = QPushButton("Backup Settings...", actions_box)
             self.btn_export_local.setStyleSheet("background-color: #0284c7; color: white; font-weight: bold; padding: 8px 14px;")
-            self.btn_export_local.clicked.connect(self._on_export_local)
+            self.btn_export_local.clicked.connect(lambda _checked=False: self._on_export_local())
             act_layout.addWidget(self.btn_export_local)
 
-            self.btn_restore_local = QPushButton("Restore from Settings File...")
+            self.btn_restore_local = QPushButton("Restore from Backup...", actions_box)
             self.btn_restore_local.setStyleSheet("background-color: #334155; color: white; font-weight: bold; padding: 8px 14px;")
-            self.btn_restore_local.clicked.connect(self._on_restore_local)
+            self.btn_restore_local.clicked.connect(lambda _checked=False: self._on_restore_local())
             act_layout.addWidget(self.btn_restore_local)
 
-            self.btn_restore_defaults = QPushButton("Restore System Defaults…")
+            self.btn_restore_defaults = QPushButton("Restore System Defaults...", actions_box)
             self.btn_restore_defaults.setStyleSheet("background-color: #475569; color: white; font-weight: bold; padding: 8px 14px;")
             self.btn_restore_defaults.setToolTip("Reset system preferences, shortcuts, and configurations back to factory defaults.")
-            def _on_restore_defaults_clicked():
+            def _on_restore_defaults_clicked(_checked=False):
                 if self.main_window and hasattr(self.main_window, "open_restore_system_defaults_dialog"):
                     self.main_window.open_restore_system_defaults_dialog()
                     self._refresh_local_summary()
@@ -572,11 +706,19 @@ if HAS_QT:
             layout.addWidget(actions_box)
 
             # Status log
-            layout.addWidget(QLabel("<b>Operation Log & Verification:</b>"))
-            self.log_text = QTextEdit()
+            layout.addWidget(QLabel("<b>Operation Log & Verification:</b>", self))
+            self.log_text = QTextEdit(self)
             self.log_text.setReadOnly(True)
             self.log_text.setStyleSheet("background-color: #0f172a; color: #cbd5e1; font-family: monospace; font-size: 11px;")
-            layout.addWidget(self.log_text)
+            layout.addWidget(self.log_text, 1)
+
+            # Close button
+            btn_row = QHBoxLayout()
+            btn_row.addStretch()
+            close_btn = QPushButton("Close", self)
+            close_btn.clicked.connect(lambda _checked=False: self.accept())
+            btn_row.addWidget(close_btn)
+            layout.addLayout(btn_row)
 
         def _refresh_local_summary(self):
             prefs = serialize_preferences()
@@ -584,12 +726,19 @@ if HAS_QT:
             glossary = serialize_glossary()
             models = serialize_models_inventory()
             plugins = serialize_plugin_states()
+            stores = serialize_user_data_stores()
+            vp_count = _count_store_entries("voice_profiles", stores.get("voice_profiles"))
+            id3_count = _count_store_entries("id3_presets", stores.get("id3_presets"))
+            sp_count = _count_store_entries("show_profiles", stores.get("show_profiles"))
 
             summary = (
-                f"• Preferences: <b>{len(prefs)}</b> persistent keys\n"
-                f"• Custom Keyboard Shortcuts: <b>{len(shortcuts)}</b> overrides\n"
-                f"• Glossary Rules: <b>{len(glossary)}</b> custom terms\n"
-                f"• Downloaded Models: <b>{len(models)}</b> model packages\n"
+                f"• Preferences: <b>{len(prefs)}</b> persistent keys<br>"
+                f"• Custom Keyboard Shortcuts: <b>{len(shortcuts)}</b> overrides<br>"
+                f"• Glossary Rules: <b>{len(glossary)}</b> custom terms<br>"
+                f"• Station Voice Profiles: <b>{vp_count}</b> saved voices<br>"
+                f"• ID3 Show Presets: <b>{id3_count}</b> presets (with embedded cover art)<br>"
+                f"• Show Profiles: <b>{sp_count}</b> saved shows<br>"
+                f"• Downloaded Models: <b>{len(models)}</b> model packages<br>"
                 f"• Active Plugins: <b>{len(plugins)}</b> extensions"
             )
             self.summary_label.setText(summary)
@@ -599,7 +748,7 @@ if HAS_QT:
             default_name = f"RTVS_Settings_{now_str}.rtvs-settings"
             save_path, _ = QFileDialog.getSaveFileName(
                 self,
-                "Save Local Settings File",
+                "Backup Settings",
                 default_name,
                 "RTVS Settings (*.rtvs-settings *.rtvs-preferences *.rtvs-backup);;JSON Files (*.json);;All Files (*)",
             )

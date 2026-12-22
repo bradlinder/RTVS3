@@ -107,7 +107,7 @@ class StoryBuilderExportDialog(QDialog):
         columns.addWidget(fmt_box, 1)
 
         # Right column: Audio polish & MP3 metadata options
-        opt_box = QGroupBox("Audio Polish & MP3 Options", self)
+        opt_box = QGroupBox("Audio Polish && MP3 Options", self)
         opt_form = QFormLayout(opt_box)
         self.loudnorm_check = QCheckBox("Normalize loudness (EBU R128 / LUFS)", opt_box)
         self.loudnorm_check.setChecked(bool(getattr(self._project, "preview_normalize_loudness", False)))

@@ -324,7 +324,7 @@ class YouTubeExportTabWidget(QWidget):
         self.yt_cb_subtitles.setChecked(self.settings.value("export_yt_subtitles", True, type=bool))
         yt_extras_layout.addWidget(self.yt_cb_subtitles)
 
-        self.yt_cb_copy_clipboard = QCheckBox("Copy description & chapters to clipboard")
+        self.yt_cb_copy_clipboard = QCheckBox("Copy description && chapters to clipboard")
         self.yt_cb_copy_clipboard.setChecked(self.settings.value("export_yt_copy_clipboard", True, type=bool))
         yt_extras_layout.addWidget(self.yt_cb_copy_clipboard)
 

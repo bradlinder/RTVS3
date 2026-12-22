@@ -211,28 +211,33 @@ def _scan_file_static(path: Path, root_dir: Path) -> List[Dict[str, Any]]:
                                 "detail": f"{owner}.setMaximumWidth({int(first_num)}) on {w_cls}({w_txt!r}) may squash text at 125–150% DPI",
                             })
 
-            # 3. Long unwrapped QCheckBox/QRadioButton labels & unescaped single '&' in QGroupBox titles
-            if isinstance(sub, ast.Call):
+            # 3. Long unwrapped QCheckBox/QRadioButton labels & unescaped single '&' in mnemonic widgets
+            for sub in ast.walk(fn):
+                if not isinstance(sub, ast.Call):
+                    continue
+                lineno = getattr(sub, "lineno", 0)
+                if _is_ignored(lineno):
+                    continue
                 call_cls = _call_class_name(sub)
                 if call_cls in ("QCheckBox", "QRadioButton") and sub.args:
                     lbl_txt = _const_str(sub.args[0])
                     if lbl_txt and len(lbl_txt) > 88:
                         findings.append({
                             "file": rel,
-                            "line": getattr(sub, "lineno", 0),
+                            "line": lineno,
                             "kind": "long_unwrapped_checkbox",
                             "severity": "P1",
                             "detail": f"{call_cls} label is {len(lbl_txt)} chars (Qt checkboxes do not wrap); shorten label and use a word-wrapped QLabel hint",
                         })
-                elif call_cls == "QGroupBox" and sub.args:
-                    gb_txt = _const_str(sub.args[0])
-                    if gb_txt and " & " in gb_txt:
+                if call_cls in ("QGroupBox", "QPushButton", "QCheckBox", "QRadioButton") and sub.args:
+                    w_txt = _const_str(sub.args[0])
+                    if w_txt and " & " in w_txt:
                         findings.append({
                             "file": rel,
-                            "line": getattr(sub, "lineno", 0),
-                            "kind": "unescaped_groupbox_ampersand",
+                            "line": lineno,
+                            "kind": "unescaped_widget_ampersand",
                             "severity": "P1",
-                            "detail": f"QGroupBox({gb_txt!r}) has unescaped ' & ' (renders as blank space in Qt; use ' && ')",
+                            "detail": f"{call_cls}({w_txt!r}) has unescaped ' & ' (renders as blank space in Qt; use ' && ')",
                         })
 
     return findings

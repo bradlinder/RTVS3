@@ -70,7 +70,7 @@ def _ensure_runtime_bin_on_path():
 _ensure_runtime_bin_on_path()
 
 # Re-exports from Phase 1 modularization (core_utils, transcript_cleaner, project_serialization, process_lifecycle)
-PROJECT_VERSION = "3.13.36-beta"
+PROJECT_VERSION = "3.13.38-beta"
 from core_utils import (
     INTERNAL_APP_ID,
     APP_DISPLAY_NAME,
@@ -964,7 +964,7 @@ class ExportDialog(QDialog):
             self.media_checkbox.setChecked(True)
             self.media_checkbox.setToolTip("Export corresponding media clips for each story segment.")
 
-        self.notes_checkbox = QCheckBox("Include Segment & Project Notes")
+        self.notes_checkbox = QCheckBox("Include Segment && Project Notes")
         self.notes_checkbox.setChecked(True)
 
         self.highlights_checkbox = QCheckBox("Include Comment Highlights")

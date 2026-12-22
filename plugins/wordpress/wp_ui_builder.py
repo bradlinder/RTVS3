@@ -448,7 +448,7 @@ def setup_wp_tab_ui(self: Any):
     from plugins.wordpress.episode_updater import sync_wp_audio_checkbox_label
     sync_wp_audio_checkbox_label(self)
 
-    self.wp_cb_apply_fades = QCheckBox("Apply audio fades to story clips (fade-in & fade-out)")
+    self.wp_cb_apply_fades = QCheckBox("Apply audio fades to story clips (fade-in && fade-out)")
     self.wp_cb_apply_fades.setToolTip(
         "When enabled, renders volume fade-in and fade-out ramps into new MP3 files before uploading them to WordPress. "
         "When disabled, exports story clips without fade envelope modifications."

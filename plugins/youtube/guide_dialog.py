@@ -92,7 +92,7 @@ class YouTubeAssistedUploadGuideDialog(QDialog):
 
         # Action Buttons
         btn_box = QHBoxLayout()
-        copy_desc_btn = QPushButton("Copy Description & Chapters")
+        copy_desc_btn = QPushButton("Copy Description && Chapters")
         copy_desc_btn.clicked.connect(self._copy_description)
         copy_title_btn = QPushButton("Copy Title")
         copy_title_btn.clicked.connect(self._copy_title)

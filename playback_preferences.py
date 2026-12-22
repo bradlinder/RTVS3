@@ -642,24 +642,37 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
             self._user_guide_dialog.activateWindow()
 
     def show_about_dialog(self):
+        try:
+            from theme_tokens import get_active_theme_mode
+            theme_mode = get_active_theme_mode("dark")
+        except Exception:
+            theme_mode = "dark"
+        if theme_mode == "light":
+            muted_color, body_color, link_color = "#475569", "#334155", "#0369a1"
+        elif theme_mode == "high_contrast":
+            muted_color, body_color, link_color = "#e2e8f0", "#ffffff", "#ffff00"
+        else:
+            muted_color, body_color, link_color = "#94a3b8", "#cbd5e1", "#38bdf8"
+
         about_text = (
             f"<h2>{APP_DISPLAY_NAME}</h2>"
             f"<p><b>Version {PROJECT_VERSION}</b></p>"
             f"<p>An automated broadcast audio segmentation, transcription, "
             f"and speaker detection platform built for radio production.</p>"
-            f"<p style='font-size:12px; color:#555;'>Developed with the aid of AI tools, including Gemini, Claude, and ChatGPT.</p>"
+            f"<p style='font-size:12px; color:{muted_color};'>Developed with the aid of AI tools, including Gemini, Claude, and ChatGPT.</p>"
             f"<hr>"
             f"<p><b>Open-Source Licensing &amp; Attribution:</b></p>"
-            f"<p style='font-size:12px; color:#444; line-height:1.4;'>"
+            f"<p style='font-size:12px; color:{body_color}; line-height:1.4;'>"
             f"  <b>Application Icon:</b> <i>'Electronic Media'</i> by Fatam Organa from "
-            f"<a href='https://thenounproject.com/icon/electronic-media-5929933/'>Noun Project</a> "
+            f"<a style='color:{link_color};' href='https://thenounproject.com/icon/electronic-media-5929933/'>Noun Project</a> "
             f"(licensed under CC BY 3.0).<br>"
             f"  <b>PySide6 / Qt 6:</b> The Qt Company (LGPLv3). Dynamically linked.<br>"
             f"  <b>FFmpeg:</b> FFmpeg developers (LGPLv2.1+ / GPLv2+). Invoked as separate binary.<br>"
-            f"  <b>AI &amp; Speech:</b> OpenAI Whisper (MIT), faster-whisper &amp; CTranslate2 (MIT), "
-            f"WeSpeaker &amp; ONNX Runtime (Apache 2.0 / MIT), PyTorch (BSD-3), Hugging Face Transformers &amp; Hub (Apache 2.0).<br>"
+            f"  <b>AI &amp; Speech:</b> NVIDIA Parakeet TDT (CC BY 4.0), OpenAI Whisper (MIT), faster-whisper &amp; CTranslate2 (MIT), "
+            f"Silero VAD (MIT), sherpa-onnx (Apache 2.0), WeSpeaker &amp; ONNX Runtime (Apache 2.0 / MIT), PyTorch (BSD-3), "
+            f"Hugging Face Transformers &amp; Hub (Apache 2.0).<br>"
             f"</p>"
-            f"<p style='font-size:11px; color:#666;'>"
+            f"<p style='font-size:11px; color:{muted_color};'>"
             f"Click 'View Licenses' to review full license texts, compliance disclosures, and copyright notices."
             f"</p>"
         )
@@ -674,6 +687,12 @@ class PlaybackPreferencesMixin(ThemePreferencesMixin, PlaybackControllerMixin, P
         check_updates_btn = msg_box.addButton("Check for Updates…", QMessageBox.ButtonRole.ActionRole)
         view_licenses_btn = msg_box.addButton("View Licenses", QMessageBox.ButtonRole.ActionRole)
         msg_box.addButton(QMessageBox.StandardButton.Ok)
+
+        try:
+            from ui_i18n import get_ui_language, localize_widget_tree
+            localize_widget_tree(msg_box, get_ui_language(self))
+        except Exception:
+            pass
 
         msg_box.exec()
 

@@ -141,7 +141,7 @@ class YouTubeSettingsDialog(QDialog):
         opts_layout = QVBoxLayout(opts_group)
         opts_layout.setSpacing(6)
 
-        self.cb_copy = QCheckBox("Automatically copy Title, Description & Chapters to clipboard")
+        self.cb_copy = QCheckBox("Automatically copy Title, Description && Chapters to clipboard")
         self.cb_copy.setChecked(self.settings.value("export_yt_copy_clipboard", True, type=bool))
         opts_layout.addWidget(self.cb_copy)
 
@@ -258,7 +258,7 @@ class Plugin(BasePlugin):
 
     def get_preferences_widget(self, parent=None) -> Any:
         from plugins.youtube.yt_import_dialog import open_yt_dlp_updater_dialog
-        box = QGroupBox("YouTube Video Publishing & Import", parent)
+        box = QGroupBox("YouTube Video Publishing && Import", parent)
         layout = QVBoxLayout(box)
         lbl = QLabel(
             "<b>YouTube Video Publisher & Importer</b><br>"

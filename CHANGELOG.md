@@ -1,5 +1,20 @@
 # Changelog
 
+## v3.13.38-beta
+- **Improved — Complete Settings Backup & Restore, Cache Cleanup & Reset Defaults**:
+  - **Backup & Restore Center (Schema `3.9.0`)**: Settings backups (`.rtvs-settings`) now include **Station Voice Profiles**, **ID3 Show Presets** (with embedded cover art), and **Show Profiles** alongside Preferences, Keyboard Shortcuts, Glossary Rules, and Plugin States. Restoring onto another computer automatically skips missing local folder/file paths and stays backward-compatible with older `3.8.0` backup files.
+  - **Cache Management**: Normalized audio cache files (`cache/normalized`) are now scanned and cleared alongside temporary audio workfiles.
+  - **Restore System Defaults**: Now clears cached WordPress podcast feeds, resets UI language to English under Theme & Startup Mode, and offers a dedicated **Show Profiles (Default Selection)** option without deleting saved profiles or presets.
+  - **App-Data Store Registry Guard**: Added an automated pre-flight check ensuring every new persistent app-data JSON store is registered in Backup & Restore (or explicitly marked ephemeral).
+  - **Backup & Restore UI & Copy Cleanup**: Removed the unused single-tab "Local Archive" wrapper, simplified wording to **Backup Settings...** / **Restore from Backup...**, fixed line breaks in the **Active System State Summary**, added Spanish UI localization, and updated outdated AI model, GPU acceleration, and diagnostic descriptions to match current behavior.
+
+## v3.13.37-beta
+- **Fixed & Improved — Show Profiles Reliability, Spanish Localization, Packaging & Documentation**:
+  - **Spanish UI Support for Show Profiles**: Localized the Show Profile editor dialog, the Export Center Show Profile label, and refreshed dropdown entries so switching to Spanish translates all Show Profile controls consistently.
+  - **Safer Project Saving & Metadata Preservation**: Applying a Show Profile now properly marks the project as modified (so assigned profiles and merged ID3 settings prompt to save on close), avoids redundant dirty marks when nothing changed, preserves existing WordPress category/author IDs when editing a profile before WordPress metadata is cached, and keeps the open Export Center Show Profile selector in sync when switching projects or export scopes.
+  - **Case-Insensitive Profile Handling & Packaging**: Eliminated case-variant duplicate keys when saving or deleting Show Profiles programmatically, and registered Show Profile modules for frozen desktop installers.
+  - **Third-Party Notices & README Refresh**: Added missing license notices for Pillow, PyAV, `python-build-standalone`, and the optional on-demand GPU runtime, added Pillow to `installer/requirements.txt`, clarified the app icon attribution reference, and updated `README.md` to highlight Bilingual EN/ES UI & guides, Unified Show Profiles, Story Builder section dividers & direct entry, REAPER lossless FLAC round-trips, WordPress Update & Schedule, and project media cleanup/archiving.
+
 ## v3.13.36-beta
 - **Added — Unified Show Profiles for Multi-Show Producers**:
   - **One-Click Show Switching (`Unified Export Center`)**: Added a compact inline **Show Profile** selector and **Manage...** button directly in the Export Center top bar so producers can switch between recurring shows in one click.

@@ -341,7 +341,7 @@ class ModelCleanupDialog(QDialog):
         footer_lbl.setWordWrap(True)
         layout.addWidget(footer_lbl)
         buttons = QHBoxLayout()
-        purge_all_btn = QPushButton("Purge All Models & Cache Data…")
+        purge_all_btn = QPushButton("Purge All Models && Cache Data…")
         purge_all_btn.setToolTip(
             "Delete all downloaded ASR/translation models, log files, and caches to reclaim disk space."
         )

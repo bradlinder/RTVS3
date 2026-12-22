@@ -72,6 +72,12 @@ class ShowProfileEditorDialog(QDialog):
 
         self._build_ui()
         self._populate_from_profile(self._initial_profile)
+        try:
+            from ui_i18n import get_ui_language, localize_widget_tree
+
+            localize_widget_tree(self, get_ui_language(parent))
+        except Exception:
+            pass
 
     def _build_ui(self) -> None:
         root_layout = QVBoxLayout(self)
@@ -429,6 +435,11 @@ class ShowProfileEditorDialog(QDialog):
             raw_cats = self.wp_cat_fallback_edit.text().strip()
             if raw_cats:
                 cat_names = [c.strip() for c in raw_cats.split(",") if c.strip()]
+            init_wp = self._initial_profile.get("wordpress") or {}
+            init_cat_names_cf = [str(n).strip().casefold() for n in (init_wp.get("category_names") or []) if str(n).strip()]
+            cur_cat_names_cf = [str(n).strip().casefold() for n in cat_names if str(n).strip()]
+            if init_cat_names_cf and cur_cat_names_cf == init_cat_names_cf:
+                cat_ids = list(init_wp.get("category_ids") or [])
 
         author_ids: List[int] = []
         author_term_ids: List[int] = []
@@ -459,6 +470,12 @@ class ShowProfileEditorDialog(QDialog):
             raw_auths = self.wp_author_fallback_edit.text().strip()
             if raw_auths:
                 author_names = [a.strip() for a in raw_auths.split(",") if a.strip()]
+            init_wp = self._initial_profile.get("wordpress") or {}
+            init_auth_names_cf = [str(n).strip().casefold() for n in (init_wp.get("author_names") or []) if str(n).strip()]
+            cur_auth_names_cf = [str(n).strip().casefold() for n in author_names if str(n).strip()]
+            if init_auth_names_cf and cur_auth_names_cf == init_auth_names_cf:
+                author_ids = list(init_wp.get("author_ids") or [])
+                author_term_ids = list(init_wp.get("author_term_ids") or [])
 
         tags = [t.strip() for t in self.wp_tags_edit.text().split(",") if t.strip()]
 

@@ -25,6 +25,21 @@ class _DictSettingsStore:
     def contains(self, key: str) -> bool:
         return key in self._data
 
+    def allKeys(self) -> list[str]:
+        if getattr(self, "_in_group", None):
+            prefix = f"{self._in_group}/"
+            return [k[len(prefix):] for k in self._data if k.startswith(prefix)]
+        return list(self._data.keys())
+
+    def remove(self, key: str) -> None:
+        self._data.pop(key, None)
+
+    def beginGroup(self, prefix: str) -> None:
+        self._in_group = prefix
+
+    def endGroup(self) -> None:
+        self._in_group = None
+
     def sync(self) -> None:
         pass
 
@@ -258,6 +273,169 @@ class DiagnosticShowProfilesTestsMixin:
                     elif isinstance(node, ast.ImportFrom):
                         mod = node.module or ""
                         assert not mod.startswith("plugins"), f"{rel} illegally imports from {mod}"
+
+            # 9. Case-insensitive save/delete & dirty-state propagation
+            save_show_profile(
+                {"name": "Morning Brief", "mp3_quality": "128k"},
+                profiles_path=profiles_path,
+            )
+            save_show_profile(
+                {"name": "morning brief", "mp3_quality": "192k"},
+                profiles_path=profiles_path,
+            )
+            all_after_case = load_show_profiles(profiles_path)
+            assert sum(1 for k in all_after_case if k.casefold() == "morning brief") == 1
+            assert all_after_case["morning brief"]["mp3_quality"] == "192k"
+            assert delete_show_profile("MORNING BRIEF", profiles_path=profiles_path) is True
+            assert get_show_profile("morning brief", profiles_path=profiles_path) is None
+
+            dirty_calls: list[str] = []
+            mw_dirty = SimpleNamespace(
+                settings_store=store,
+                project_metadata={"id3_tags": {}},
+                mark_project_dirty=lambda reason="": dirty_calls.append(reason),
+            )
+            apply_show_profile_core(
+                saved,
+                main_window=mw_dirty,
+                settings_store=store,
+                id3_presets_path=id3_path,
+                only_if_empty=False,
+            )
+            assert len(dirty_calls) == 1
+            dirty_calls.clear()
+            apply_show_profile_core(
+                saved,
+                main_window=mw_dirty,
+                settings_store=store,
+                id3_presets_path=id3_path,
+                only_if_empty=True,
+            )
+            assert dirty_calls == []
+
+            # 10. ShowProfileEditorDialog preserves uncached WP IDs when fallback text unchanged
+            try:
+                from PySide6.QtWidgets import QApplication
+                from show_profile_dialog import ShowProfileEditorDialog
+
+                if QApplication.instance() is not None:
+                    empty_store = _DictSettingsStore()
+                    dlg = ShowProfileEditorDialog(
+                        profile={
+                            "name": "Uncached WP Show",
+                            "wordpress": {
+                                "category_ids": [12, 34],
+                                "category_names": ["News", "Local"],
+                                "author_ids": [5],
+                                "author_term_ids": [55],
+                                "author_names": ["Alex Host"],
+                            },
+                        },
+                        settings_store=empty_store,
+                    )
+                    collected = dlg.collect_profile()
+                    assert collected["wordpress"]["category_ids"] == [12, 34]
+                    assert collected["wordpress"]["author_ids"] == [5]
+                    assert collected["wordpress"]["author_term_ids"] == [55]
+                    dlg.deleteLater()
+            except ImportError:
+                pass
+
+            # 11. Backup & Restore round-trips user data stores (incl. base64 cover art),
+            # skips missing machine-specific paths, and stays backward-compatible with 3.8.0.
+            import json as _json
+            from backup_manager import (
+                BACKUP_FORMAT_IDENTIFIER,
+                apply_backup_payload,
+                compute_data_checksum,
+                create_backup_payload,
+                verify_backup_payload,
+            )
+
+            src_appdata = tmp / "src_appdata"
+            dst_appdata = tmp / "dst_appdata"
+            src_appdata.mkdir(parents=True, exist_ok=True)
+            dst_appdata.mkdir(parents=True, exist_ok=True)
+
+            (src_appdata / "voice_profiles.json").write_text(
+                _json.dumps({"profiles": [{"id": "vp1", "name": "Host A", "vector": [0.1, 0.2]}]}),
+                encoding="utf-8",
+            )
+            (src_appdata / "id3_presets.json").write_text(
+                _json.dumps(
+                    {
+                        "Morning Brief ID3": {
+                            "album": "Morning News Brief",
+                            "cover_b64": "YWJj",
+                            "cover_mime": "image/jpeg",
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (src_appdata / "show_profiles.json").write_text(
+                _json.dumps({"version": 1, "profiles": {"Morning Brief": {"name": "Morning Brief", "mp3_quality": "96k_mono"}}}),
+                encoding="utf-8",
+            )
+
+            bkp_store = _DictSettingsStore(
+                {
+                    "language": "es",
+                    "default_projects_dir": str(tmp / "nonexistent_dir_on_target"),
+                }
+            )
+            payload = create_backup_payload(settings_store=bkp_store, app_data_dir=src_appdata)
+            assert payload["schema_version"] == "3.9.0"
+            assert "voice_profiles" in payload["data"]
+            assert "id3_presets" in payload["data"]
+            assert "show_profiles" in payload["data"]
+            ok_v, msg_v, _ = verify_backup_payload(payload)
+            assert ok_v, msg_v
+
+            restore_store = _DictSettingsStore()
+            ok_r, items_r = apply_backup_payload(payload, settings_store=restore_store, app_data_dir=dst_appdata)
+            assert ok_r, items_r
+            assert (dst_appdata / "voice_profiles.json").is_file()
+            assert (dst_appdata / "id3_presets.json").is_file()
+            assert (dst_appdata / "show_profiles.json").is_file()
+            restored_id3 = _json.loads((dst_appdata / "id3_presets.json").read_text(encoding="utf-8"))
+            assert restored_id3["Morning Brief ID3"]["cover_b64"] == "YWJj"
+            assert restore_store.value("language") == "es"
+            assert restore_store.value("default_projects_dir") is None  # Missing path skipped
+
+            # Backward-compatible 3.8.0 backup without user data stores
+            legacy_data = {"preferences": {"theme_mode": "light"}, "keyboard_shortcuts": {}, "glossary": [], "plugins": {}}
+            legacy_payload = {
+                "format": BACKUP_FORMAT_IDENTIFIER,
+                "schema_version": "3.8.0",
+                "archive_checksum": compute_data_checksum(legacy_data),
+                "data": legacy_data,
+            }
+            legacy_store = _DictSettingsStore()
+            ok_l, _ = apply_backup_payload(legacy_payload, settings_store=legacy_store, app_data_dir=dst_appdata)
+            assert ok_l and legacy_store.value("theme_mode") == "light"
+
+            # 12. cache_manager includes cache/normalized in scan_caches and purge_caches
+            from unittest.mock import patch as _patch
+            import cache_manager as _cm
+
+            fake_appdata = tmp / "cache_appdata"
+            norm_dir = fake_appdata / "cache" / "normalized"
+            norm_dir.mkdir(parents=True, exist_ok=True)
+            norm_file = norm_dir / "ep_norm16k.wav"
+            norm_file.write_bytes(b"RIFF12345678")
+            with _patch.object(_cm, "get_app_data_dir", return_value=fake_appdata):
+                stats = _cm.get_cache_disk_usage(project_dirs=[], include_global_caches=True)
+                assert stats["audio_extracts"]["count"] >= 1
+                freed_files, _ = _cm.purge_caches(
+                    clear_thumbnails=False,
+                    clear_waveforms=False,
+                    clear_audio_extracts=True,
+                    project_dirs=[],
+                    include_global_caches=True,
+                )
+                assert freed_files >= 1
+                assert not norm_file.exists()
 
         item.status = "PASS"
         item.message = "Unified Show Profiles CRUD, sparse rotating-host defaults, WordPress resolution, and decoupling verified."

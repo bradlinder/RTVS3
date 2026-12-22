@@ -561,7 +561,7 @@ class UnifiedExportDialog(QDialog):
         media_ext = Path(audio_file).suffix.lower() if audio_file else "media"
         self.cb_media = QCheckBox(f"Media clip ({media_ext})")
 
-        self.cb_apply_fades = QCheckBox("Apply audio fade-in & fade-out")
+        self.cb_apply_fades = QCheckBox("Apply audio fade-in && fade-out")
         self.cb_apply_fades.setToolTip("Renders smooth audio fade ramps at start and end of exported story media clips.")
         settings = QSettings("RadioTVStorySegmenter", "RadioTVStorySegmenter")
         self.cb_apply_fades.setChecked(str(settings.value("export_apply_audio_fades", "true")).lower() in {"1", "true", "yes"})
@@ -950,7 +950,7 @@ class UnifiedExportDialog(QDialog):
         )
         self.tl_cb_rpp = QCheckBox("Cockos REAPER project (.rpp)")
         self.tl_cb_edl = QCheckBox("Magix Samplitude EDL v1.5 (.edl)")
-        self.tl_cb_fcp7_xml = QCheckBox("Final Cut Pro 7 XML (.xml) / Adobe Premiere & Audition")
+        self.tl_cb_fcp7_xml = QCheckBox("Final Cut Pro 7 XML (.xml) / Adobe Premiere && Audition")
         self.tl_cb_fcpxml = QCheckBox("Final Cut Pro X XML (.fcpxml) / DaVinci Resolve")
         self.tl_cb_aaf = QCheckBox("Universal AAF Interchange (.aaf) / Avid Media Composer")
         self.tl_cb_hindenburg = QCheckBox("Hindenburg Broadcast Session (.nhx)")
@@ -1042,7 +1042,7 @@ class UnifiedExportDialog(QDialog):
         unsel_row.addStretch()
         self.tl_params_section.add_layout(unsel_row)
 
-        self.tl_cb_apply_fades = QCheckBox("Apply audio fade-in & fade-out to timeline clips")
+        self.tl_cb_apply_fades = QCheckBox("Apply audio fade-in && fade-out to timeline clips")
         self.tl_cb_apply_fades.setToolTip("Embeds fade ramp parameters directly into clip items across supported DAW projects.")
         self.tl_cb_apply_fades.setChecked(True)
         self.tl_params_section.add_widget(self.tl_cb_apply_fades)
@@ -1810,6 +1810,8 @@ class UnifiedExportDialog(QDialog):
                     pass
             self._persist_plugin_draft_states()
             self._sync_story_selector_visibility()
+            if hasattr(self, "refresh_show_profiles") and callable(self.refresh_show_profiles):
+                self.refresh_show_profiles()
             for _, dest, page in getattr(self, "_plugin_destinations", []):
                 tab = getattr(dest, "tab_widget", None) or page
                 if tab and hasattr(tab, "rebuild_post_items") and callable(tab.rebuild_post_items):

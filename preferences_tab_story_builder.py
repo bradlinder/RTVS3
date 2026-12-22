@@ -310,7 +310,7 @@ def build_story_builder_tab(
     live_widgets["sb_full_transcript_new_window_chk"] = full_tx_new_win_chk
 
     preserve_non_speech_chk = QCheckBox(
-        "Default: Preserve intro, outro, and non-speech audio when sending to Story Builder (do not truncate)"
+        "Default: Preserve intro, outro, and non-speech audio in Story Builder"
     )
     preserve_non_speech_chk.setChecked(bool(prefs.get("sb_preserve_non_speech_audio", True)))
     preserve_non_speech_chk.setToolTip(
@@ -320,7 +320,7 @@ def build_story_builder_tab(
     live_widgets["sb_preserve_non_speech_audio_chk"] = preserve_non_speech_chk
 
     prompt_preserve_chk = QCheckBox(
-        "Ask whether to preserve intro/outro & non-speech audio each time when sending to Story Builder"
+        "Ask whether to preserve intro/outro && non-speech audio before sending"
     )
     prompt_preserve_chk.setChecked(bool(prefs.get("sb_prompt_preserve_non_speech", True)))
     prompt_preserve_chk.setToolTip(

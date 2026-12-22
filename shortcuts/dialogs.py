@@ -270,7 +270,7 @@ class KeyboardShortcutsPage(QWidget):
 
         bottom_bar.addStretch()
 
-        self.save_btn = QPushButton("Apply & Save Shortcuts")
+        self.save_btn = QPushButton("Apply && Save Shortcuts")
         self.save_btn.setStyleSheet(
             "QPushButton { background-color: #2563eb; color: white; font-weight: bold; border-radius: 4px; padding: 6px 14px; }"
             "QPushButton:hover { background-color: #1d4ed8; }"

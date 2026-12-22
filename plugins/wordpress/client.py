@@ -1185,7 +1185,7 @@ class WordPressSettingsDialog(QDialog):
         cg_layout.addLayout(pos_row)
 
         opt_layout = QVBoxLayout()
-        self.chk_no_snippet = QCheckBox("Hide from Google & search engine snippets (data-nosnippet)")
+        self.chk_no_snippet = QCheckBox("Hide from Google && search engine snippets (data-nosnippet)")
         self.chk_no_excerpt = QCheckBox("Exclude this text from WordPress post excerpts")
         self.chk_no_snippet.setChecked(
             str(self.settings.value("wp_custom_text_no_snippet", "true")).lower() in ("true", "1", "yes")
@@ -1470,7 +1470,7 @@ class WordPressPreferencesPage(QWidget):
         cg_layout.addLayout(pos_row)
 
         opt_layout = QVBoxLayout()
-        self.chk_no_snippet = QCheckBox("Hide from Google & search engine snippets (data-nosnippet)")
+        self.chk_no_snippet = QCheckBox("Hide from Google && search engine snippets (data-nosnippet)")
         self.chk_no_snippet.setToolTip(
             "Wraps custom text in data-nosnippet and Google search engine directives so search engines index the story but exclude this notice from search result summaries."
         )

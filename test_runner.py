@@ -251,9 +251,9 @@ class DiagnosticEngine(
                 "Validates ONNX Runtime and Sherpa-ONNX execution providers",
             ),
             DiagnosticItem(
-                "DirectML & GPU Device Enumeration",
+                "GPU Acceleration & Device Detection",
                 "AI Runtimes & Inference Stack",
-                "Detects DirectX DirectML / NVIDIA CUDA acceleration devices on current host",
+                "Detects available GPU acceleration devices (NVIDIA CUDA) or CPU fallback on current host",
             ),
 
             # 4. Model Download & Provisioning
@@ -468,7 +468,7 @@ class DiagnosticEngine(
                 "Verifies temporary cache size calculation, file inspection, and safe cache cleanup",
             ),
             DiagnosticItem(
-                "YouTube Data API and Direct Video Upload Engine",
+                "YouTube Upload Package & Metadata Export",
                 "Subtitles & Export Formats",
                 "Verifies YouTube export packaging (MP4 video, thumbnail, .srt captions, and description with chapters and speakers)",
             ),
@@ -488,7 +488,7 @@ class DiagnosticEngine(
                 "Verifies child process spawning and resource handling inside the AI worker runtime",
             ),
             DiagnosticItem(
-                "Comprehensive Local and Cloud Backup and Restore Engine",
+                "Settings Backup and Restore Engine",
                 "Core Logic & File I/O",
                 "Verifies backing up and restoring preferences, shortcuts, glossary, and plugins with file integrity checks",
             ),
@@ -645,6 +645,7 @@ class DiagnosticEngine(
                 "Preferences Reset and Static Wiring Contracts",
                 "Core Logic & File I/O",
                 "Verifies QSettings key parity, worker/dialog constructor call signatures, and scoped Preferences factory-reset behavior",
+                dev_only=True,
             ),
             DiagnosticItem(
                 "AI Benchmark Engine and Hardware Estimation Models",
@@ -655,6 +656,7 @@ class DiagnosticEngine(
                 "Worker Constructors and Dialog Launcher Contracts",
                 "Core Logic & File I/O",
                 "Verifies instantiation contracts across Story Builder, WordPress, YouTube, and plugin installer QThread workers plus dialog launchers",
+                dev_only=True,
             ),
             DiagnosticItem(
                 "Video Frame Capture (8-Bit and 10-Bit)",
@@ -735,6 +737,9 @@ class DiagnosticEngine(
         "_test_video_frame_capture_8_bit_and_10_bit": "_test_real_ffmpeg_video_frame_capture_8bit_and_10bit",
         "_test_background_worker_threads_and_signals": "_test_real_qthread_worker_lifecycle_and_signals",
         "_test_desktop_dialogs_and_playback_sync": "_test_real_pyside6_dialogs_and_playback_sync_smoke",
+        "_test_gpu_acceleration_and_device_detection": "_test_directml_and_gpu_device_enumeration",
+        "_test_settings_backup_and_restore_engine": "_test_comprehensive_local_and_cloud_backup_and_restore_engine",
+        "_test_youtube_upload_package_and_metadata_export": "_test_youtube_data_api_and_direct_video_upload_engine",
     }
 
     def _normalize_name(self, name: str) -> str:

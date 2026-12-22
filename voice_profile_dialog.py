@@ -319,7 +319,7 @@ class VoiceProfileMatchDialog(QDialog):
         self.hints_box.setVisible(show_hints)
         self.btn_toggle_hints.setText("Hide Hints" if show_hints else "Usage Hints")
 
-        ref_card = QGroupBox("Reference Speaker Turn & Profile Baseline", self)
+        ref_card = QGroupBox("Reference Speaker Turn && Profile Baseline", self)
         if vp_mode == "light":
             ref_card.setStyleSheet("""
                 QGroupBox {
@@ -530,7 +530,7 @@ class VoiceProfileMatchDialog(QDialog):
         layout.addWidget(target_group)
 
         # Controls Grid
-        controls_group = QGroupBox("Matching Search Scope & Sensitivity", self)
+        controls_group = QGroupBox("Matching Search Scope && Sensitivity", self)
         controls_group.setStyleSheet("""
             QGroupBox {
                 font-weight: bold;

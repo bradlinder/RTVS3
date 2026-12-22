@@ -49,6 +49,7 @@ class WordPressExportDestination(ExportDestination):
     def __init__(self, plugin: Any = None):
         self.plugin = plugin
         self.tab_widget: Optional[WordPressExportTabWidget] = None
+        self._last_show_profile: Optional[Dict[str, Any]] = None
         super().__init__(
             id="wordpress",
             title="WordPress Draft Post",
@@ -110,8 +111,13 @@ class WordPressExportDestination(ExportDestination):
         tab = self._ensure_tab_widget()
         if tab:
             tab.rebuild_post_items(scope=scope)
+            if self._last_show_profile is not None:
+                from plugins.wordpress.wp_show_profile import apply_wp_show_profile_to_tab
+
+                apply_wp_show_profile_to_tab(tab, self._last_show_profile, only_if_empty=True)
 
     def apply_show_profile(self, profile: Dict[str, Any], *, only_if_empty: bool = False) -> Dict[str, Any]:
+        self._last_show_profile = dict(profile) if isinstance(profile, dict) else None
         tab = self._ensure_tab_widget()
         if not tab:
             return {}

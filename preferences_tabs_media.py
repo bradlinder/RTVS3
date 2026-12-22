@@ -460,7 +460,7 @@ def build_cleanup_tab(win, dialog, live_widgets, add_custom_defaults_btn) -> QWi
     cleanup_desc.setWordWrap(True)
     cleanup_layout.addWidget(cleanup_desc)
 
-    cleanup_group = QGroupBox("Data Management & Cleanup Controls")
+    cleanup_group = QGroupBox("Data Management && Cleanup Controls")
     cleanup_form = QVBoxLayout(cleanup_group)
     cleanup_form.setSpacing(10)
 
@@ -492,7 +492,7 @@ def build_cleanup_tab(win, dialog, live_widgets, add_custom_defaults_btn) -> QWi
     open_mgr_btn.clicked.connect(_on_open_mgr)
     cleanup_form.addWidget(open_mgr_btn)
 
-    clear_cache_btn = QPushButton("Clear Temporary Caches (Waveforms, Audio Extracts, & Thumbnails)…")
+    clear_cache_btn = QPushButton("Clear Temporary Caches (Waveforms, Audio Extracts, && Thumbnails)…")
     clear_cache_btn.setToolTip("Inspect disk space usage and clear generated waveform peak files, temporary audio segment extracts, and video thumbnails.")
     def _on_clear_cache():
         project_dirs = []
@@ -544,7 +544,7 @@ def build_cleanup_tab(win, dialog, live_widgets, add_custom_defaults_btn) -> QWi
     clear_prefs_btn.clicked.connect(_on_clear_prefs)
     cleanup_form.addWidget(clear_prefs_btn)
 
-    clear_logs_btn = QPushButton("Clear All other App Data, Activity Logs & Update Packages…")
+    clear_logs_btn = QPushButton("Clear All other App Data, Activity Logs && Update Packages…")
     clear_logs_btn.setToolTip("Delete application activity logs, crash reports, and downloaded update installer packages.")
     def _on_clear_logs():
         ans = QMessageBox.question(
@@ -583,7 +583,7 @@ def build_cleanup_tab(win, dialog, live_widgets, add_custom_defaults_btn) -> QWi
     clear_logs_btn.clicked.connect(_on_clear_logs)
     cleanup_form.addWidget(clear_logs_btn)
 
-    clear_everything_btn = QPushButton("Clear Everything (All Models, Caches, Preferences & App Data)…")
+    clear_everything_btn = QPushButton("Clear Everything (All Models, Caches, Preferences && App Data)…")
     clear_everything_btn.setToolTip("Completely purge all downloaded AI models, temporary caches, reset all user preferences to defaults, and clear app logs and updater files.")
     clear_everything_btn.setStyleSheet("color: #b3261e; font-weight: 600; padding: 6px;")
     def _on_clear_everything():
@@ -716,7 +716,7 @@ def build_youtube_tab(win, dialog, live_widgets, add_custom_defaults_btn) -> QWi
     yt_auto_group = QGroupBox("Workflow Automation Defaults")
     yt_auto_layout = QVBoxLayout(yt_auto_group)
 
-    yt_cb_copy_input = QCheckBox("Automatically copy Title, Description & Chapters to clipboard")
+    yt_cb_copy_input = QCheckBox("Automatically copy Title, Description && Chapters to clipboard")
     yt_cb_copy_input.setChecked(yt_settings.value("export_yt_copy_clipboard", True, type=bool))
     yt_auto_layout.addWidget(yt_cb_copy_input)
     live_widgets["yt_cb_copy_input"] = yt_cb_copy_input

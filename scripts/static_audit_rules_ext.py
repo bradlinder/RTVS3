@@ -221,8 +221,57 @@ def check_aligned_pcm_frombuffer(root_dir: Path, trees: Dict[Any, ast.AST]) -> T
     return (False, "; ".join(violations)) if violations else (True, "Worker PCM pipe np.frombuffer alignment verified")
 
 
+def check_app_data_store_registry(root_dir: Path, trees: Dict[Any, ast.AST]) -> Tuple[bool, str]:
+    """Ensure every *.json file under get_app_data_dir() is registered in backup_manager."""
+    try:
+        from backup_manager import EPHEMERAL_APP_DATA_JSON_FILES, USER_DATA_STORES
+    except Exception as exc:
+        return False, f"Failed to import backup_manager registry: {exc}"
+
+    known: Set[str] = {spec["filename"] for spec in USER_DATA_STORES} | set(EPHEMERAL_APP_DATA_JSON_FILES)
+    unregistered: List[str] = []
+
+    def _flatten_div_chain(node: ast.AST) -> List[str]:
+        parts: List[str] = []
+        cur = node
+        while isinstance(cur, ast.BinOp) and isinstance(cur.op, ast.Div):
+            if isinstance(cur.right, ast.Constant) and isinstance(cur.right.value, str):
+                parts.append(cur.right.value)
+            else:
+                parts.append("<dyn>")
+            cur = cur.left
+        parts.reverse()
+        root_src = ast.unparse(cur) if hasattr(ast, "unparse") else ""
+        if "get_app_data_dir" in root_src or "storage_dir" in root_src:
+            return parts
+        return []
+
+    for rel, tree in trees.items():
+        rel_s = rel.as_posix() if hasattr(rel, "as_posix") else str(rel)
+        if rel_s.startswith(("diagnostics/", "scripts/")):
+            continue
+        for n in ast.walk(tree):
+            if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div):
+                if isinstance(n.right, ast.Constant) and isinstance(n.right.value, str) and n.right.value.endswith(".json"):
+                    chain = _flatten_div_chain(n)
+                    if not chain:
+                        continue
+                    rel_json = "/".join(chain)
+                    base_json = chain[-1]
+                    if rel_json not in known and base_json not in known:
+                        unregistered.append(f"{rel_s}:{n.lineno} ({rel_json})")
+
+    if unregistered:
+        return (
+            False,
+            "Unregistered get_app_data_dir() JSON store(s) not in backup_manager.USER_DATA_STORES or "
+            f"EPHEMERAL_APP_DATA_JSON_FILES: {', '.join(sorted(set(unregistered)))}",
+        )
+    return True, f"All get_app_data_dir() JSON stores registered ({len(USER_DATA_STORES)} backed up)"
+
+
 def run_extended_static_audit_rules(root_dir: Path, trees: Dict[Any, ast.AST]) -> List[str]:
-    """Run all 7 extended static audit rules and return a list of violation strings (empty = all pass)."""
+    """Run all 8 extended static audit rules and return a list of violation strings (empty = all pass)."""
     checks = (
         check_packaging_pyside6_and_lazy_imports(root_dir, trees),
         check_bare_worker_finished_disconnect(root_dir, trees),
@@ -231,5 +280,6 @@ def run_extended_static_audit_rules(root_dir: Path, trees: Dict[Any, ast.AST]) -
         check_story_builder_muted_exporter_parity(root_dir),
         check_close_event_is_closing_reset(root_dir, trees),
         check_aligned_pcm_frombuffer(root_dir, trees),
+        check_app_data_store_registry(root_dir, trees),
     )
     return [msg for ok, msg in checks if not ok]

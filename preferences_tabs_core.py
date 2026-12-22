@@ -256,11 +256,11 @@ def build_audio_hardware_tab(win, dialog, live_widgets, add_custom_defaults_btn)
     audio_layout.addLayout(audio_form)
 
     # --- Audio Loudness Normalization & Auto-Boost Group ---
-    norm_group = QGroupBox("Audio Loudness Normalization & Auto-Boost")
+    norm_group = QGroupBox("Audio Loudness Normalization && Auto-Boost")
     norm_layout = QVBoxLayout(norm_group)
     norm_form = QFormLayout()
 
-    auto_norm_chk = QCheckBox("Automatically boost quiet audio on import for transcription & speaker detection")
+    auto_norm_chk = QCheckBox("Automatically boost quiet audio on import for transcription && speaker detection")
     curr_auto_norm = str(win.settings_store.value("auto_loudness_normalization", "true")).lower() in {"1", "true", "yes"}
     auto_norm_chk.setChecked(curr_auto_norm)
     norm_form.addRow("Auto-Boost on Import:", auto_norm_chk)
@@ -455,7 +455,7 @@ def build_ai_models_tab(win, dialog, live_widgets, add_custom_defaults_btn) -> Q
     mod_form.addRow("Transcription Model:", pref_whisper_combo)
     live_widgets["pref_whisper_combo"] = pref_whisper_combo
 
-    pref_auto_lang_chk = QCheckBox("Auto-detect non-English speech & fall back to Whisper Small for non-English audio")
+    pref_auto_lang_chk = QCheckBox("Auto-detect non-English speech && fall back to Whisper Small for non-English audio")
     pref_auto_lang_chk.setToolTip("When Parakeet ONNX (English-only) is selected, inspects the initial audio. If non-English speech (such as Spanish) is detected, automatically switches to Whisper Small.")
     curr_auto_lang = str(win.settings_store.value("auto_detect_fallback_whisper", "true")).lower() == "true"
     pref_auto_lang_chk.setChecked(curr_auto_lang)
@@ -565,7 +565,7 @@ def build_gpu_tab(win, dialog, live_widgets, add_custom_defaults_btn) -> QWidget
     except Exception:
         gpu_installed = False
 
-    status_box = QGroupBox("Hardware & Runtime Status")
+    status_box = QGroupBox("Hardware && Runtime Status")
     status_form = QFormLayout(status_box)
 
     hw_label = QLabel("NVIDIA GPU detected on system" if has_nvidia else "No NVIDIA GPU detected (CPU mode only)")

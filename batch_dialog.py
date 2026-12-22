@@ -427,7 +427,7 @@ class BatchProcessingDialog(QDialog):
         options_layout.addWidget(proc_group)
 
         # --- Section 2: Project & Save Options ---
-        opts_group = QGroupBox("2. Project & Save Options")
+        opts_group = QGroupBox("2. Project && Save Options")
         opts_layout = QVBoxLayout(opts_group)
 
         self.save_project_check = QCheckBox("Auto-save updated project (.rtvs) files to specified directory (or default)")
@@ -441,7 +441,7 @@ class BatchProcessingDialog(QDialog):
         layout.addWidget(opts_group)
 
         # --- Section 3: Output Formats & Scope (for standard exports) ---
-        self.export_group = QGroupBox("3. Output Formats & Scope")
+        self.export_group = QGroupBox("3. Output Formats && Scope")
         export_layout = QVBoxLayout(self.export_group)
 
         self.save_project_only_check = QCheckBox("Save projects only (do not export text or media files)")

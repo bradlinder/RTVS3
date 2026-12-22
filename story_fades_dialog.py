@@ -59,7 +59,7 @@ class StoryFadesDialog(QDialog):
         self.enable_fades_cb.toggled.connect(self._on_enable_fades_toggled)
         layout.addWidget(self.enable_fades_cb)
 
-        form_group = QGroupBox("Audio Fade Durations & Profile", self)
+        form_group = QGroupBox("Audio Fade Durations && Profile", self)
         form_layout = QFormLayout(form_group)
         form_layout.setContentsMargins(14, 14, 14, 14)
         form_layout.setSpacing(10)

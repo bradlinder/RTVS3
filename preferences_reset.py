@@ -28,8 +28,8 @@ class RestoreSelectedSettingsDialog(QDialog):
         ("keyboard_shortcuts", "Keyboard Shortcuts", "Custom keyboard shortcut assignments for all menu actions, tools, navigation, and editing commands."),
         ("audio_hardware", "Audio Settings & Volume", "Audio output device (System Default), default volume (100%), automatic loudness normalization, and default MP3 export quality (128 kbps CBR)."),
         ("software_updates", "Software Updates & Repository", "Automatic update checks (Enabled), release channel (Stable), and official GitHub repository."),
-        ("ai_models", "AI Models & Storage Directory", "Whisper speech recognition model (small, beam size 5), translation model (OPUS-MT), and models storage folder."),
-        ("gpu_acceleration", "Hardware / GPU Acceleration", "GPU and DirectML hardware acceleration settings."),
+        ("ai_models", "AI Models & Storage Directory", "Speech recognition model (parakeet-onnx, beam size 5), translation model (OPUS-MT), and models storage folder."),
+        ("gpu_acceleration", "Hardware / GPU Acceleration", "Optional NVIDIA CUDA GPU hardware acceleration settings."),
         ("playback_timeline", "Playback & Timeline Display", "Skip duration (5s), waveform visibility, thumbnail strip, and transcript selection mode."),
         ("audio_fades", "Audio Fades & Fade Curve Defaults", "Enable audio fades (disabled), fade audio preview (disabled), default fade-in duration (0.0s), default fade-out duration (1.0s), and default fade curve (linear)."),
         ("story_builder", "Story Builder Editing & Preview", "Timeline split/delete and drag-cut safety, clip-edge trimming, seam micro-fades (15 ms), waveform resolution (160 peaks/s), default WPM (150), and side-by-side split ratio."),
@@ -38,7 +38,8 @@ class RestoreSelectedSettingsDialog(QDialog):
         ("batch_processing", "Batch Processing Tool Options", "Batch tasks (transcribe, diarize, detect stories), output formats, and batch custom directory."),
         ("export_options", "Export Window: Formats & Content Options", "Export formats (TXT, DOCX, Media enabled; SRT, VTT disabled) and content options (speakers, timestamps, languages)."),
         ("export_directory", "Export Window: Custom Location", "Clear saved custom export location and restore default project folder export routing."),
-        ("wordpress_settings", "WordPress: Site Connection & Credentials", "Configured WordPress site URL, credentials, and cached categories/authors."),
+        ("show_profiles", "Show Profiles (Default Selection)", "Clear the default Show Profile selection (your saved Show Profiles and ID3 Presets are kept)."),
+        ("wordpress_settings", "WordPress: Site Connection & Credentials", "Configured WordPress site URL, credentials, and cached categories/authors/podcast feeds."),
     ]
 
     def __init__(self, parent=None, on_restore_selected=None):
@@ -179,6 +180,7 @@ class PreferencesResetMixin:
         # 1. General Appearance
         if "general_appearance" in selected_set:
             self.settings_store.setValue("theme_mode", "dark")
+            self.settings_store.setValue("language", "en")
             self.settings_store.setValue("startup_project_mode", "last")
             self.settings_store.setValue("single_instance_mode", "single")
             self.settings_store.setValue("show_floating_selection_toolbar", "true")
@@ -777,6 +779,14 @@ class PreferencesResetMixin:
             except Exception:
                 pass
 
+        # 12b. Show Profiles default selection
+        if "show_profiles" in selected_set:
+            from show_profiles import ACTIVE_SHOW_PROFILE_KEY, DEFAULT_SHOW_PROFILE_KEY
+            self.settings_store.setValue(DEFAULT_SHOW_PROFILE_KEY, "")
+            self.settings_store.setValue(ACTIVE_SHOW_PROFILE_KEY, "")
+            if "default_show_profile_combo" in lw and lw["default_show_profile_combo"]:
+                lw["default_show_profile_combo"].setCurrentIndex(0)
+
         # 13. WordPress Connection & Credentials
         if "wordpress_settings" in selected_set:
             try:
@@ -790,6 +800,7 @@ class PreferencesResetMixin:
                 wp_settings.remove("wp_custom_text_no_excerpt")
                 wp_settings.remove("wp_cached_categories")
                 wp_settings.remove("wp_cached_authors")
+                wp_settings.remove("wp_cached_podcast_feeds")
                 if wp_user:
                     wp_settings.remove(f"wp_pass_{wp_user}")
                     try:

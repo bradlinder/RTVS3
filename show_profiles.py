@@ -213,23 +213,34 @@ def save_show_profile(
     path = Path(profiles_path) if profiles_path is not None else get_show_profiles_path()
     raw = _read_raw_profiles_file(path)
     prev = str(previous_name or "").strip()
-    if prev and prev != norm["name"] and prev in raw:
-        del raw[prev]
+    target_cf = norm["name"].casefold()
+    prev_cf = prev.casefold() if prev else ""
+    for existing_key in list(raw.keys()):
+        ek_cf = existing_key.casefold()
+        if existing_key != norm["name"] and (ek_cf == target_cf or (prev_cf and ek_cf == prev_cf)):
+            del raw[existing_key]
     raw[norm["name"]] = norm
     _write_raw_profiles_file(path, raw)
     return normalize_show_profile(norm)
 
 
 def delete_show_profile(name: str, profiles_path: Optional[Path] = None) -> bool:
-    """Delete a Show Profile by name. Returns True if removed."""
+    """Delete a Show Profile by exact or case-insensitive name. Returns True if removed."""
     clean = str(name or "").strip()
     if not clean:
         return False
     path = Path(profiles_path) if profiles_path is not None else get_show_profiles_path()
     raw = _read_raw_profiles_file(path)
-    if clean not in raw:
+    target_key = clean if clean in raw else None
+    if target_key is None:
+        clean_cf = clean.casefold()
+        for existing_key in raw.keys():
+            if existing_key.casefold() == clean_cf:
+                target_key = existing_key
+                break
+    if target_key is None:
         return False
-    del raw[clean]
+    del raw[target_key]
     _write_raw_profiles_file(path, raw)
     return True
 
@@ -354,6 +365,12 @@ def apply_show_profile_core(
     norm = normalize_show_profile(profile)
     store = _resolve_settings_store(settings_store, main_window)
 
+    prev_proj_profile = ""
+    proj_meta_before = getattr(main_window, "project_metadata", None)
+    if isinstance(proj_meta_before, dict):
+        prev_proj_profile = str(proj_meta_before.get("show_profile") or "").strip()
+    project_mutated = bool(isinstance(proj_meta_before, dict) and prev_proj_profile != norm["name"])
+
     set_active_show_profile_name(norm["name"], main_window=main_window, settings_store=store)
 
     mp3_applied = ""
@@ -376,6 +393,7 @@ def apply_show_profile_core(
 
     id3_applied = ""
     id3_missing = ""
+    dirty_already_marked = False
     preset_name = norm["id3_preset_name"]
     if preset_name:
         try:
@@ -412,12 +430,27 @@ def apply_show_profile_core(
                         merged = apply_id3_preset_to_tags(current_tags, filtered_preset)
                     else:
                         merged = apply_id3_preset_to_tags(current_tags, preset_tags)
-                    set_project_id3_tags(main_window, merged)
+                    if merged != current_tags:
+                        project_mutated = True
+                        set_project_id3_tags(main_window, merged)
+                        dirty_already_marked = True
                 id3_applied = preset_name
             else:
                 id3_missing = preset_name
         except Exception:
             id3_missing = preset_name
+
+    if not only_if_empty and project_mutated and not dirty_already_marked and main_window is not None:
+        try:
+            mark_dirty = getattr(main_window, "mark_project_dirty", None)
+            if callable(mark_dirty):
+                mark_dirty("Apply Show Profile")
+            else:
+                upd_title = getattr(main_window, "update_window_title", None)
+                if callable(upd_title):
+                    upd_title()
+        except Exception:
+            pass
 
     return {
         "profile_name": norm["name"],

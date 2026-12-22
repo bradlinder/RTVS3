@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional
 
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QSettings, Qt
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QWidget
 
 from prs_shared import INTERNAL_APP_ID
@@ -58,7 +58,7 @@ def attach_show_profile_controls(
     target_layout.addWidget(manage_btn)
 
     combo.currentIndexChanged.connect(lambda _idx: _on_show_profile_combo_changed(dialog))
-    manage_btn.clicked.connect(lambda: _open_show_profiles_manager(dialog))
+    manage_btn.clicked.connect(lambda _checked=False: _open_show_profiles_manager(dialog))
 
     refresh_show_profiles_combo(dialog, apply_if_default=False)
 
@@ -90,15 +90,23 @@ def refresh_show_profiles_combo(
     else:
         target = get_active_show_profile_name(main_window=mw, settings_store=store)
 
+    none_label = "(None — Custom)"
+    try:
+        from ui_i18n import get_ui_language, tr_ui
+
+        none_label = tr_ui(none_label, get_ui_language(mw))
+    except Exception:
+        pass
+
     dialog._syncing_show_profile = True
     try:
         combo.blockSignals(True)
         combo.clear()
-        combo.addItem("(None — Custom)", "")
+        combo.addItem(none_label, "")
         for name, prof in profiles.items():
             combo.addItem(name, name)
             idx = combo.count() - 1
-            combo.setItemData(idx, format_profile_summary(prof), 3)  # Qt.ItemDataRole.ToolTipRole == 3
+            combo.setItemData(idx, format_profile_summary(prof), Qt.ItemDataRole.ToolTipRole)
         chosen_idx = combo.findData(target) if target else 0
         combo.setCurrentIndex(chosen_idx if chosen_idx >= 0 else 0)
         _update_combo_tooltip(combo, profiles)

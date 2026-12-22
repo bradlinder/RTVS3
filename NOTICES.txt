@@ -119,6 +119,12 @@ notices and license terms are reproduced below.
    modification, are permitted provided that the copyright notices and
    BSD 3-Clause conditions are met.
 
+   Optional GPU Acceleration Runtime (downloaded on demand only if enabled
+   by the user in Settings > Preferences > GPU Acceleration):
+     - CUDA-enabled PyTorch wheels (BSD 3-Clause + NVIDIA CUDA Toolkit terms)
+     - onnxruntime-gpu (MIT License, Copyright (c) Microsoft Corporation)
+     - intel-openmp (Intel Simplified Software License)
+
 -------------------------------------------------------------------------------
 8. FFmpeg
    License: LGPL v2.1+ / GPL v2+ (depending on build flags)
@@ -155,6 +161,12 @@ notices and license terms are reproduced below.
     certifi:        Mozilla Public License 2.0 (MPL-2.0) — https://mozilla.org/MPL/2.0/
     pywin32-ctypes: BSD 3-Clause License — Copyright (c) Enthought, Inc. (Windows)
     pywinstyles:    MIT License — Copyright (c) Akash Bora (Windows)
+    Pillow (PIL):   MIT-CMU (HPND) License
+                    Copyright (c) 1997-2011 Secret Labs AB
+                    Copyright (c) 1995-2011 Fredrik Lundh and contributors
+                    Copyright (c) 2010-2026 Jeffrey A. Clark and contributors
+    PyAV (av):      BSD 3-Clause License — Copyright (c) Mike Boers and contributors
+                    (transitive FFmpeg binding used by faster-whisper)
 
 -------------------------------------------------------------------------------
 12. cryptography & keyring
@@ -164,16 +176,21 @@ notices and license terms are reproduced below.
                   Copyright Jason R. Coombs and contributors.
 
 -------------------------------------------------------------------------------
-13. uv (Astral Software)
-    License: Dual-licensed under MIT License and Apache License, Version 2.0
-    Copyright (c) 2024 Astral Software Inc.
-    https://github.com/astral-sh/uv
+13. uv & python-build-standalone (Astral Software) / CPython
+    uv:                      Dual-licensed under MIT License and Apache License, Version 2.0
+                             Copyright (c) 2024 Astral Software Inc.
+                             https://github.com/astral-sh/uv
+    python-build-standalone: BSD 3-Clause License (packaging) / PSF-2.0 (CPython runtime)
+                             Copyright (c) Astral Software Inc. & Python Software Foundation
+                             https://github.com/astral-sh/python-build-standalone
+                             Downloaded on demand for optional isolated plugin/GPU runtimes.
 
 -------------------------------------------------------------------------------
 14. Iconography & Graphical Assets
-    - noun_electronicmedia_5929933.svg
+    - resources/icon.svg (derived from noun_electronicmedia_5929933.svg)
       Created via The Noun Project.
       Licensed under Creative Commons Attribution 3.0 (CC BY 3.0 US).
       https://creativecommons.org/licenses/by/3.0/us/
-      Attribution: "Electronic Media" icon from The Noun Project.
+      Attribution: "Electronic Media" icon by Fatam Organa from The Noun Project
+      (https://thenounproject.com/icon/electronic-media-5929933/).
 ===============================================================================

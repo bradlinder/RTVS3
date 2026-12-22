@@ -656,6 +656,91 @@ def run_live_offscreen_probe() -> None:
                         "detail": f"Actual width {w.width()}px < minimumSizeHint {msh.width()}px",
                     })
 
+        # 3. Unmanaged child widgets & overlapping visible siblings
+        from PySide6.QtWidgets import (
+            QAbstractScrollArea, QGroupBox, QLineEdit, QListWidget, QMenuBar,
+            QPlainTextEdit, QSplitter, QStackedWidget, QStatusBar, QTableWidget,
+            QTextEdit, QToolBar, QTreeWidget,
+        )
+        _skip_containers = (
+            QScrollArea, QTabWidget, QStackedWidget, QSplitter,
+            QAbstractScrollArea, QComboBox, QToolBar, QMenuBar, QStatusBar,
+        )
+        _check_child_types = (
+            QPushButton, QToolButton, QCheckBox, QRadioButton, QLabel,
+            QLineEdit, QComboBox, QGroupBox, QTextEdit, QPlainTextEdit,
+            QListWidget, QTableWidget, QTreeWidget,
+        )
+        _overlap_types = (QPushButton, QLabel, QCheckBox, QRadioButton, QLineEdit, QComboBox)
+
+        def _collect_layout_widgets(lay, out_set):
+            if lay is None:
+                return
+            for idx in range(lay.count()):
+                it = lay.itemAt(idx)
+                if it is None:
+                    continue
+                iw = it.widget()
+                if iw is not None:
+                    out_set.add(iw)
+                sub_l = it.layout()
+                if sub_l is not None:
+                    _collect_layout_widgets(sub_l, out_set)
+
+        for container in [root] + root.findChildren(QWidget):
+            if not container.isVisible() or isinstance(container, _skip_containers):
+                continue
+            lay = container.layout()
+            if lay is None:
+                continue
+            managed: set = set()
+            _collect_layout_widgets(lay, managed)
+            overlap_candidates = []
+            for ch in container.children():
+                if not isinstance(ch, QWidget) or ch.parentWidget() is not container:
+                    continue
+                if not ch.isVisible() or ch.objectName().startswith("qt_"):
+                    continue
+                if getattr(ch, "_rtvs_floating_overlay", False):
+                    continue
+                if isinstance(ch, _check_child_types) and ch not in managed:
+                    ch_id = ch.objectName() or type(ch).__name__
+                    issues.append({
+                        "context": context_name,
+                        "viewport": vp_label,
+                        "kind": "unmanaged_child_widget",
+                        "widget": f"{type(ch).__name__}:{ch_id}",
+                        "detail": (
+                            f"Visible child widget at ({ch.x()},{ch.y()}) is not managed by "
+                            f"parent {type(container).__name__}'s layout (likely duplicate _setup_ui or missing addWidget)"
+                        ),
+                    })
+                if isinstance(ch, _overlap_types) and ch.width() >= 10 and ch.height() >= 10:
+                    overlap_candidates.append(ch)
+            for i in range(len(overlap_candidates)):
+                w1 = overlap_candidates[i]
+                r1 = w1.geometry()
+                a1 = r1.width() * r1.height()
+                for j in range(i + 1, len(overlap_candidates)):
+                    w2 = overlap_candidates[j]
+                    r2 = w2.geometry()
+                    inter = r1.intersected(r2)
+                    if inter.isEmpty() or inter.width() < 10 or inter.height() < 10:
+                        continue
+                    min_area = min(a1, r2.width() * r2.height())
+                    if min_area > 0 and (inter.width() * inter.height()) / min_area >= 0.60:
+                        issues.append({
+                            "context": context_name,
+                            "viewport": vp_label,
+                            "kind": "overlapping_sibling_widgets",
+                            "widget": f"{type(w1).__name__} vs {type(w2).__name__}",
+                            "detail": (
+                                f"Siblings overlap {inter.width()}x{inter.height()}px inside "
+                                f"{type(container).__name__} ({r1.x()},{r1.y()},{r1.width()}x{r1.height()} "
+                                f"vs {r2.x()},{r2.y()},{r2.width()}x{r2.height()})"
+                            ),
+                        })
+
     def _audit_tab_widgets(root: QWidget, base_context: str, vp_label: str) -> None:
         for tw in root.findChildren(QTabWidget):
             if not tw.isVisible() or tw.count() <= 1:
