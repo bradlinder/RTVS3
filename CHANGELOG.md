@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.13.35-beta
+- **Improved — Compact Unified Export Center & WordPress Update & Schedule Tab**:
+  - **Compact Top Bar**: Replaced the tall stacked **Export Destination** and **Export Scope** collapsible panels with a prominent single-row destination toggle bar and a compact inline scope dropdown, keeping **Unified Export Center** on one line and reclaiming roughly 300px of vertical space for the post editor at default window size.
+  - **Dedicated `Update & Schedule` Tab (WordPress)**: Removed the redundant outer WordPress configuration wrapper and boilerplate summary line, keeping a slim one-line **Workflow Mode** bar with a live status pill (e.g., `Post #2596 · Transcript Only`). Moved **Existing Post URL**, **Fetch Post Info**, **Download & Load Episode MP3**, **Update Scope**, **Replace Audio**, **Publication Date**, and **Full Episode / Stories** status controls into a dedicated **Update & Schedule** tab. Switching to **Update Existing** without a URL automatically focuses that tab.
+  - **Button Label Fix**: Fixed the missing `&` in **Update Episode & Export Story Drafts...**.
+- **Improved — Softer Card Styling for WordPress Footer Links & Notices**:
+  - Redesigned the **Stories in this Episode** table of contents, the **Full Episode** back-link strip on story pages, and the machine-generated transcript notice using subtle neutral card backgrounds, thin borders, monospace timestamp pills, and a clean outlined **Listen to Full Episode** button (safe for both light and dark themes, and automatically preserved by **Update Transcript Only**).
+
 ## v3.13.34-beta
 - **Added — Update Transcript Only & Update Audio Only for Existing WordPress Posts**:
   - When updating an existing WordPress post in **Export… → WordPress**, a new **Update Scope** dropdown lets you choose between:

@@ -65,7 +65,7 @@ class WordPressExportDestination(ExportDestination):
                 p.get("existing_post_id") or p.get("existing_post_url") for p in tab.wp_post_items
             )
             if is_upd:
-                return "Update Episode & Export Story Drafts..." if count > 1 else "Update Existing WordPress Post"
+                return "Update Episode && Export Story Drafts..." if count > 1 else "Update Existing WordPress Post"
             return "Export to WordPress Drafts..." if count > 1 else "Export to WordPress Draft"
         return "Export to WordPress Draft"
 

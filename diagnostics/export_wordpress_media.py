@@ -825,14 +825,23 @@ class DiagnosticExportWordPressMediaMixin:
                 '<!-- wp:paragraph -->\n<p>Intro text stays.</p>\n<!-- /wp:paragraph -->\n\n'
                 '<!-- wp:paragraph -->\n<p><strong>Old Host:</strong> Old transcript.</p>\n<!-- /wp:paragraph -->\n\n'
                 '<!-- wp:html -->\n<div data-nosnippet="true" class="rtvs-custom-notice"><p>Note: Machine-generated.</p></div>\n<!-- /wp:html -->\n\n'
-                '<!-- wp:heading {"level":3,"className":"rtvs-episode-stories-heading"} -->\n<h3 class="wp-block-heading rtvs-episode-stories-heading">Stories in this Episode</h3>\n<!-- /wp:heading -->\n'
-                '<!-- wp:list -->\n<ul><li><a href="https://example.com/story-1/">Story 1</a></li></ul>\n<!-- /wp:list -->'
+                '<!-- wp:html -->\n<div class="rtvs-episode-stories-card"><h3 class="wp-block-heading rtvs-episode-stories-heading">Stories in this Episode</h3>'
+                '<ul class="wp-block-list rtvs-episode-stories-list"><li><a href="https://example.com/story-1/">Story 1</a></li></ul></div>\n<!-- /wp:html -->'
             )
             new_tr = '<!-- wp:paragraph -->\n<p><strong>New Host:</strong> Updated transcript.</p>\n<!-- /wp:paragraph -->'
             spliced = splice_wp_transcript_into_content(orig_html, new_tr)
             assert "old.mp3" in spliced and "Intro text stays." in spliced, f"Prefix lost in splice: {spliced}"
             assert "Old transcript." not in spliced and "Updated transcript." in spliced, f"Transcript not replaced: {spliced}"
-            assert "rtvs-custom-notice" in spliced and "Stories in this Episode" in spliced and "https://example.com/story-1/" in spliced, f"Footer lost in splice: {spliced}"
+            assert "rtvs-custom-notice" in spliced and "rtvs-episode-stories-card" in spliced and "https://example.com/story-1/" in spliced, f"Footer lost in splice: {spliced}"
+
+            # Also verify <div class="rtvs-parent-episode-notice"> card footer is preserved
+            orig_story_html = (
+                '<!-- wp:paragraph -->\n<p><strong>Host:</strong> Old story line.</p>\n<!-- /wp:paragraph -->\n\n'
+                '<!-- wp:html -->\n<div class="rtvs-parent-episode-notice"><a href="https://example.com/ep/">Listen to Full Episode</a></div>\n<!-- /wp:html -->'
+            )
+            spliced_story = splice_wp_transcript_into_content(orig_story_html, new_tr)
+            assert "Old story line." not in spliced_story and "Updated transcript." in spliced_story
+            assert "rtvs-parent-episode-notice" in spliced_story and "https://example.com/ep/" in spliced_story
 
             swapped = replace_wp_audio_in_content(orig_html, "https://example.com/new.mp3")
             assert "https://example.com/new.mp3" in swapped and "old.mp3" not in swapped, f"Audio URL not replaced: {swapped}"

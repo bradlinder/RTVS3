@@ -291,49 +291,64 @@ def format_parent_episode_notice(
     else:
         notice_html = f"This story was broadcast as part of {link_html}."
 
+    safe_btn_url = html.escape(clean_url, quote=True)
     return (
         f'<!-- wp:html -->\n'
-        f'<p class="rtvs-parent-episode-notice" style="font-size: 0.95em; opacity: 0.9; margin: 12px 0 16px 0;">\n'
-        f'  <em>{notice_html}</em>\n'
-        f'</p>\n<!-- /wp:html -->'
+        f'<div class="rtvs-parent-episode-notice" style="margin: 20px 0 28px 0; padding: 16px 20px; background: rgba(128, 128, 128, 0.03); border: 1px solid rgba(128, 128, 128, 0.14); border-radius: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">\n'
+        f'  <div>\n'
+        f'    <div style="font-size: 0.75em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.6; margin-bottom: 4px;">Full Episode</div>\n'
+        f'    <div style="font-weight: 500;">{notice_html}</div>\n'
+        f'  </div>\n'
+        f'  <a href="{safe_btn_url}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 7px 14px; border: 1px solid rgba(128, 128, 128, 0.28); border-radius: 6px; font-weight: 600; font-size: 0.88em; text-decoration: none; white-space: nowrap;">Listen to Full Episode &rarr;</a>\n'
+        f'</div>\n<!-- /wp:html -->'
     )
 
 
 def build_episode_stories_toc(stories: list[dict]) -> str:
-    """Build a Gutenberg Table of Contents block listing all stories in the episode."""
+    """Build a soft card Gutenberg Table of Contents block listing all stories in the episode."""
     if not stories:
         return ""
 
     items_html = []
-    for st in stories:
+    total = len(stories)
+    for i, st in enumerate(stories):
         title = html.escape(st.get("title") or "Story")
         link = st.get("link") or ""
         start = st.get("start")
         end = st.get("end")
 
-        time_str = ""
+        time_label = ""
         if start is not None and end is not None:
-            time_str = f" ({format_time(start, include_millis=False)} – {format_time(end, include_millis=False)})"
+            time_label = f"{format_time(start, include_millis=False)} – {format_time(end, include_millis=False)}"
         elif start is not None:
-            time_str = f" ({format_time(start, include_millis=False)})"
+            time_label = format_time(start, include_millis=False)
 
         if link:
             safe_link = html.escape(link, quote=True)
-            link_item = f'<a href="{safe_link}"><strong>{title}</strong></a>{time_str}'
+            link_item = f'<a href="{safe_link}" style="font-weight: 600; text-decoration: none;">{title}</a>'
         else:
-            link_item = f'<strong>{title}</strong>{time_str}'
+            link_item = f'<span style="font-weight: 600;">{title}</span>'
 
-        items_html.append(f'<!-- wp:list-item -->\n<li>{link_item}</li>\n<!-- /wp:list-item -->')
+        pill_html = (
+            f'\n      <span style="flex-shrink: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78em; padding: 2px 8px; border-radius: 999px; background: rgba(128, 128, 128, 0.08); opacity: 0.8;">{time_label}</span>'
+            if time_label else ""
+        )
+        li_style = (
+            "display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0 2px 0;"
+            if i == total - 1
+            else "display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(128, 128, 128, 0.12);"
+        )
+        items_html.append(f'    <li style="{li_style}">\n      {link_item}{pill_html}\n    </li>')
 
     list_content = "\n".join(items_html)
     return (
-        f'<!-- wp:heading {{"level":3,"className":"rtvs-episode-stories-heading"}} -->\n'
-        f'<h3 class="wp-block-heading rtvs-episode-stories-heading">Stories in this Episode</h3>\n'
-        f'<!-- /wp:heading -->\n'
-        f'<!-- wp:list {{"className":"rtvs-episode-stories-list"}} -->\n'
-        f'<ul class="wp-block-list rtvs-episode-stories-list">\n'
+        f'<!-- wp:html -->\n'
+        f'<div class="rtvs-episode-stories-card" style="margin: 20px 0 28px 0; padding: 18px 22px; background: rgba(128, 128, 128, 0.03); border: 1px solid rgba(128, 128, 128, 0.14); border-radius: 8px;">\n'
+        f'  <h3 class="wp-block-heading rtvs-episode-stories-heading" style="margin: 0 0 10px 0; font-size: 0.78em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.65;">Stories in this Episode</h3>\n'
+        f'  <ul class="wp-block-list rtvs-episode-stories-list" style="list-style: none; margin: 0; padding: 0;">\n'
         f'{list_content}\n'
-        f'</ul>\n<!-- /wp:list -->'
+        f'  </ul>\n'
+        f'</div>\n<!-- /wp:html -->'
     )
 
 
@@ -2337,13 +2352,13 @@ def execute_wordpress_upload(
 
     if custom_text:
         text_formatted = format_rich_text_to_html(custom_text).replace("\n\n", "</p><p>").replace("\n", "<br/>")
-        inner_html = f"<p>{text_formatted}</p>"
+        inner_html = f'<p style="margin: 0;">{text_formatted}</p>'
         snippet_attr = ' data-nosnippet="true"' if no_snippet else ""
         google_wrap_start = "<!--googleoff: all-->\n" if no_snippet else ""
         google_wrap_end = "\n<!--googleon: all-->" if no_snippet else ""
         custom_html = (
             f'<!-- wp:html -->\n'
-            f'<div{snippet_attr} class="rtvs-custom-notice" style="font-style: italic; opacity: 0.85; margin: 16px 0;">\n'
+            f'<div{snippet_attr} class="rtvs-custom-notice" style="margin: 24px 0 18px 0; padding-top: 12px; border-top: 1px solid rgba(128, 128, 128, 0.14); font-size: 0.85em; font-style: italic; opacity: 0.7;">\n'
             f'{google_wrap_start}{inner_html}{google_wrap_end}\n'
             f'</div>\n<!-- /wp:html -->'
         )

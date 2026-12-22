@@ -101,7 +101,7 @@ class UnifiedExportDialog(QDialog):
         hdr_row.setContentsMargins(2, 0, 2, 0)
         hdr_row.setSpacing(6)
         hdr_label = QLabel("<b>Unified Export Center</b>")
-        hdr_label.setWordWrap(True)
+        hdr_label.setWordWrap(False)
         if theme_mode == "light":
             hdr_label.setStyleSheet("font-size: 13px; font-weight: bold; color: #22262c;")
             b_bg, b_fg, b_bd, h_bg, h_fg, a_bg, a_fg = "#e3e6ea", "#22262c", "#b6bcc4", "#d0d4d9", "#22262c", "#0284c7", "#ffffff"
@@ -155,21 +155,32 @@ class UnifiedExportDialog(QDialog):
         hdr_row.addWidget(self.maximize_btn)
         layout.addLayout(hdr_row)
 
-        # Export Destination Selection
-        self.dest_section = CollapsibleSection("Export Destination", self, is_expanded=True)
-        self.dest_content_layout = QGridLayout()
-        self.dest_content_layout.setContentsMargins(4, 4, 4, 4)
-        self.dest_content_layout.setHorizontalSpacing(14)
-        self.dest_content_layout.setVerticalSpacing(6)
-        self.dest_content_layout.setColumnStretch(0, 1)
-        self.dest_content_layout.setColumnStretch(1, 1)
+        # Compact, prominent single-row Export Destination segmented bar
+        self.dest_bar_widget = QWidget(self)
+        self.dest_bar_layout = QHBoxLayout(self.dest_bar_widget)
+        self.dest_bar_layout.setContentsMargins(0, 2, 0, 2)
+        self.dest_bar_layout.setSpacing(6)
+        self.dest_bar_label = QLabel("<b>Export To:</b>", self.dest_bar_widget)
+        self.dest_bar_layout.addWidget(self.dest_bar_label)
+        self.dest_content_layout = QHBoxLayout()
+        self.dest_content_layout.setContentsMargins(0, 0, 0, 0)
+        self.dest_content_layout.setSpacing(6)
+        self.dest_bar_layout.addLayout(self.dest_content_layout, 1)
+        self.dest_section = self.dest_bar_widget
         self.dest_button_group = QButtonGroup(self)
+        self.dest_button_group.setExclusive(True)
 
-        # Scope Selection
+        # Compact inline Export Scope row
         vocab = get_story_vocabulary(self.main_window)
         term_plural = vocab.plural
-        self.scope_section = CollapsibleSection("Export Scope", self, is_expanded=True)
-        self.scope_combo = QComboBox()
+        self.scope_bar_widget = QWidget(self)
+        scope_bar_layout = QHBoxLayout(self.scope_bar_widget)
+        scope_bar_layout.setContentsMargins(0, 0, 0, 2)
+        scope_bar_layout.setSpacing(8)
+        scope_lbl = QLabel("<b>Export Scope:</b>", self.scope_bar_widget)
+        scope_bar_layout.addWidget(scope_lbl)
+        self.scope_section = self.scope_bar_widget
+        self.scope_combo = QComboBox(self.scope_bar_widget)
         self.scope_combo.addItem("Custom Selection", "selected_stories")
         self.scope_combo.addItem(f"All {term_plural}", "all_stories")
         self.scope_combo.addItem("Full Episode", "full")
@@ -202,9 +213,9 @@ class UnifiedExportDialog(QDialog):
             else:
                 self.scope_combo.setCurrentIndex(2)
 
-        self.scope_section.add_widget(self.scope_combo)
-        layout.addWidget(self.dest_section)
-        layout.addWidget(self.scope_section)
+        scope_bar_layout.addWidget(self.scope_combo, 1)
+        layout.addWidget(self.dest_bar_widget)
+        layout.addWidget(self.scope_bar_widget)
 
         # Stacked Widget for Destinations paired with checkable Selected-Stories Sidebar
         self.export_body_splitter = QSplitter(Qt.Orientation.Horizontal)
@@ -228,17 +239,18 @@ class UnifiedExportDialog(QDialog):
         self.save_defaults_btn.setToolTip("Save the current export options as the default for future exports.")
         self.cancel_btn = QPushButton("Cancel")
 
-        # Build Destination Radio Buttons and Pages
-        self.radio_local = QRadioButton("Local Files (Media && Transcripts)")
+        # Build Destination Toggle Buttons and Pages
+        self.radio_local = QPushButton("Local Files (Media && Transcripts)")
+        self.radio_local.setCheckable(True)
         self.local_page = self._create_local_page()
         self.stacked_widget.addWidget(self.local_page)
 
-        self.radio_timeline = QRadioButton("Timeline && DAW Interchange")
+        self.radio_timeline = QPushButton("Timeline && DAW Interchange")
+        self.radio_timeline.setCheckable(True)
         self.timeline_page = self._create_timeline_page()
         self.stacked_widget.addWidget(self.timeline_page)
 
         self._build_destinations_layout()
-        self.dest_section.add_layout(self.dest_content_layout)
 
         layout.addWidget(self.export_body_splitter, 1)
 
@@ -360,7 +372,8 @@ class UnifiedExportDialog(QDialog):
                         pass
 
             clean_t = dest_obj.title.replace("&&", "&")
-            radio = QRadioButton(clean_t)
+            radio = QPushButton(clean_t.replace("&", "&&"))
+            radio.setCheckable(True)
             raw_entries.append({
                 "id": dest_obj.id,
                 "title": clean_t,
@@ -381,17 +394,40 @@ class UnifiedExportDialog(QDialog):
         sorted_entries = sorted(raw_entries, key=_sort_key)
         self._dest_entries = sorted_entries
 
-        # Add to button group and layout
-        for idx, entry in enumerate(sorted_entries):
+        # Add styled segmented toggle buttons to single top row
+        dest_theme_mode = _get_export_theme_mode()
+        if dest_theme_mode == "light":
+            seg_qss = (
+                "QPushButton { background-color: #e3e6ea; color: #22262c; border: 1px solid #b6bcc4; "
+                "border-radius: 5px; padding: 6px 12px; font-size: 11px; font-weight: 600; }\n"
+                "QPushButton:hover { background-color: #d0d4d9; }\n"
+                "QPushButton:checked { background-color: #0284c7; color: #ffffff; border-color: #0284c7; }"
+            )
+        elif dest_theme_mode == "high_contrast":
+            seg_qss = (
+                "QPushButton { background-color: #000000; color: #ffffff; border: 1px solid #ffffff; "
+                "border-radius: 5px; padding: 6px 12px; font-size: 11px; font-weight: 600; }\n"
+                "QPushButton:hover { background-color: #1a1a1a; color: #ffff00; }\n"
+                "QPushButton:checked { background-color: #ffff00; color: #000000; border-color: #ffff00; }"
+            )
+        else:
+            seg_qss = (
+                "QPushButton { background-color: #1e293b; color: #cbd5e1; border: 1px solid #334155; "
+                "border-radius: 5px; padding: 6px 12px; font-size: 11px; font-weight: 600; }\n"
+                "QPushButton:hover { background-color: #334155; color: #f8fafc; }\n"
+                "QPushButton:checked { background-color: #0284c7; color: #ffffff; border-color: #38bdf8; }"
+            )
+        for entry in sorted_entries:
             radio = entry["radio"]
+            radio.setStyleSheet(seg_qss)
             self.dest_button_group.addButton(radio)
-            self.dest_content_layout.addWidget(radio, idx // 2, idx % 2)
+            self.dest_content_layout.addWidget(radio)
             radio.toggled.connect(self._on_dest_changed)
+        self.dest_content_layout.addStretch(1)
 
         # Add Reorder Button
         self.reorder_dests_btn = QPushButton("⇅ Reorder…")
         self.reorder_dests_btn.setToolTip("Customize the display order of export destinations")
-        dest_theme_mode = _get_export_theme_mode()
         if dest_theme_mode == "light":
             self.reorder_dests_btn.setStyleSheet("""
                 QPushButton {
@@ -441,9 +477,8 @@ class UnifiedExportDialog(QDialog):
                 }
             """)
         self.reorder_dests_btn.clicked.connect(self._on_reorder_destinations)
-        reorder_row = (len(sorted_entries) + 1) // 2
         self.dest_content_layout.addWidget(
-            self.reorder_dests_btn, reorder_row, 1, alignment=Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+            self.reorder_dests_btn, alignment=Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         )
 
         # Select first destination if none selected

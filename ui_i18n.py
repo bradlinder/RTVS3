@@ -554,6 +554,10 @@ EN_TO_ES: Dict[str, str] = {
     "Full Post (Content, Title & Metadata)": "Publicación completa (contenido, título y metadatos)",
     "Update Transcript Only (Keep Title, Audio & Metadata)": "Actualizar solo la transcripción (conservar título, audio y metadatos)",
     "Update Audio Only (Keep Title, Transcript & Metadata)": "Actualizar solo el audio (conservar título, transcripción y metadatos)",
+    # --- Compact Export Center & Update Tab ---
+    "Export To:": "Exportar a:",
+    "Export Scope:": "Alcance de exportación:",
+    "Update && Schedule": "Actualizar y programar",
 }
 
 # Build strict reverse mapping for collision-free ES -> EN switching.

@@ -1,0 +1,89 @@
+# episode_updater_ui.pyi — Typing and Interface Stub for episode_updater_ui
+from __future__ import annotations
+from __future__ import annotations
+from pathlib import Path
+from typing import Any, Dict, Optional
+from PySide6.QtWidgets import QButtonGroup, QCheckBox, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QRadioButton, QVBoxLayout, QWidget
+from plugins.wordpress.episode_lookup import MODE_NEW_EPISODE, MODE_UPDATE_EXISTING, UPDATE_SCOPE_AUDIO_ONLY, UPDATE_SCOPE_FULL, UPDATE_SCOPE_TRANSCRIPT_ONLY, _copy_fetched_post_fields, _populate_project_from_fetched_post, download_wp_episode_audio, resolve_wp_post_from_url
+from plugins.wordpress.pub_date_picker import PublicationDateLineEdit
+
+def _refresh_dialog_export_button(tab_widget: Any) -> None:
+    ...
+
+def _is_update_mode(tab_widget: Any) -> bool:
+    ...
+
+def _get_current_tab_post(tab_widget: Any) -> Optional[Dict[str, Any]]:
+    ...
+
+def sync_wp_audio_checkbox_label(tab_widget: Any) -> None:
+    ...
+
+def _sync_update_scope_controls(tab_widget: Any) -> None:
+    ...
+
+def _sync_mode_visibility(tab_widget: Any) -> None:
+    ...
+
+def load_episode_updater_from_post(tab_widget: Any, post: Dict[str, Any]) -> None:
+    ...
+
+def _refresh_mode_summary_pill(tab_widget: Any, post: Optional[Dict[str, Any]]=...) -> None:
+    ...
+
+def _update_existing_status_label(tab_widget: Any, post: Optional[Dict[str, Any]]) -> None:
+    ...
+
+def apply_fetched_post_to_tab(tab_widget: Any, post_info: Dict[str, Any], target_idx: Optional[int]=...) -> None:
+    ...
+
+def _get_configured_client(parent_widget: QWidget) -> Any:
+    ...
+
+def _attach_widget_to_target(target: Any, widget: QWidget) -> None:
+    ...
+
+def setup_wp_mode_and_date_ui(tab_widget: Any, parent_section: Any, details_parent: Any=...) -> None:
+    ...
+
+class LoadWordPressEpisodeDialog(QDialog):
+
+    def __init__(self, main_window: Any, parent: Optional[QWidget]=...):
+        ...
+
+    def _sync_local_row_enabled(self):
+        ...
+
+    def _on_browse_local(self):
+        ...
+
+    def _resolve_target(self, url: str) -> Dict[str, Any]:
+        ...
+
+    def _start_bg_worker(self, work_fn, on_ok, on_err):
+        ...
+
+    def _cleanup_bg_workers(self):
+        ...
+
+    def accept(self):
+        ...
+
+    def reject(self):
+        ...
+
+    def closeEvent(self, event):
+        ...
+
+    def _resolve_target_with_client(self, url: str, client: Any) -> Dict[str, Any]:
+        ...
+
+    def _on_fetch_clicked(self):
+        ...
+
+    def _on_load_clicked(self):
+        ...
+_DETACHED_EP_UPDATER_WORKERS: set = ...
+
+def prompt_load_existing_wp_episode_dialog(main_window: Any, parent: Optional[QWidget]=...) -> bool:
+    ...

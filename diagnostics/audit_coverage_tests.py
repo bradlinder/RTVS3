@@ -2898,9 +2898,10 @@ class DiagnosticAuditCoverageTestsMixin:
             _pn118 = _pnotice118("Full Ep", "https://example.org/ep")
             assert _pn118.startswith("<!-- wp:html -->") and "rtvs-parent-episode-notice" in _pn118
             _t118 = _toc118([{"title": "Story 1", "link": "https://example.org/s1", "start": 0.0, "end": 60.0}])
+            assert 'class="rtvs-episode-stories-card"' in _t118
             assert 'class="wp-block-heading rtvs-episode-stories-heading"' in _t118
             assert 'class="wp-block-list rtvs-episode-stories-list"' in _t118
-            assert "<!-- wp:list-item -->" in _t118
+            assert "<!-- wp:html -->" in _t118
             _mw118 = type("_MW118", (), {
                 "audio_file": None,
                 "duration": 10.0,

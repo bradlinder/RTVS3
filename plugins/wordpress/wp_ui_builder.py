@@ -52,22 +52,12 @@ def setup_wp_tab_ui(self: Any):
     wp_layout.setContentsMargins(2, 2, 2, 2)
     wp_layout.setSpacing(8)
 
-    self.wp_info_section = CollapsibleSection("WordPress Post Configuration", self, is_expanded=True, subtitle="Title, Excerpt, Authors, Categories, Media, Publishing")
-    if getattr(self, "metadata_editor_mode", False):
-        wp_notice = QLabel(
-            "Configure WordPress post titles, excerpts, authors, categories, and featured images "
-            "for the full episode and all stories. Changes are saved directly to your project."
-        )
-    else:
-        wp_notice = QLabel(
-            "Extracts audio as <b>128 kbps MP3</b>, uploads to your WordPress Media Library, "
-            "and creates a <b>Draft Post</b> with Gutenberg audio player and formatted transcript."
-        )
-    wp_notice.setWordWrap(True)
-    self.wp_info_section.add_widget(wp_notice)
-
-    from plugins.wordpress.episode_updater import setup_wp_mode_and_date_ui
-    setup_wp_mode_and_date_ui(self, self.wp_info_section)
+    # Direct layout (no redundant outer CollapsibleSection / boilerplate summary line)
+    self.wp_info_section = wp_scroll_content
+    self._wp_mode_host_layout = QVBoxLayout()
+    self._wp_mode_host_layout.setContentsMargins(0, 0, 0, 0)
+    self._wp_mode_host_layout.setSpacing(4)
+    wp_layout.addLayout(self._wp_mode_host_layout)
 
     # Master-Detail Container for Posts (Expandable QSplitter)
     self.wp_posts_container = QSplitter(Qt.Orientation.Horizontal)
@@ -805,9 +795,32 @@ def setup_wp_tab_ui(self: Any):
             t4_outer.addWidget(tab_pub_scroll)
             self.wp_editor_tabs.addTab(tab_pub, "Publishing && Formatting")
 
+            # Tab 5: Update & Schedule (Existing Post URL, Update Scope, Replace Audio, Publication Date & Status)
+            self.wp_update_schedule_tab = QWidget()
+            tab_upd_scroll = QScrollArea()
+            tab_upd_scroll.setWidgetResizable(True)
+            tab_upd_scroll.setFrameShape(QFrame.Shape.NoFrame)
+            tab_upd_inner = QWidget()
+            t5_layout = QVBoxLayout(tab_upd_inner)
+            t5_layout.setContentsMargins(8, 8, 8, 8)
+            t5_layout.setSpacing(8)
+            from plugins.wordpress.episode_updater import setup_wp_mode_and_date_ui
+            setup_wp_mode_and_date_ui(self, self._wp_mode_host_layout, details_parent=t5_layout)
+            t5_layout.addStretch()
+            tab_upd_scroll.setWidget(tab_upd_inner)
+            t5_outer = QVBoxLayout(self.wp_update_schedule_tab)
+            t5_outer.setContentsMargins(0, 0, 0, 0)
+            t5_outer.addWidget(tab_upd_scroll)
+            self.wp_editor_tabs.addTab(self.wp_update_schedule_tab, "Update && Schedule")
+        else:
+            from plugins.wordpress.episode_updater import setup_wp_mode_and_date_ui
+            setup_wp_mode_and_date_ui(self, self._wp_mode_host_layout)
+
         editor_body_layout.addWidget(self.wp_editor_tabs, 1)
 
     elif layout_style == "split":
+        from plugins.wordpress.episode_updater import setup_wp_mode_and_date_ui
+        setup_wp_mode_and_date_ui(self, self._wp_mode_host_layout)
         self.wp_split_widget = QWidget()
         split_layout = QHBoxLayout(self.wp_split_widget)
         split_layout.setContentsMargins(0, 0, 0, 0)
@@ -840,6 +853,8 @@ def setup_wp_tab_ui(self: Any):
 
     else:
         # Classic Vertical Accordion Stack
+        from plugins.wordpress.episode_updater import setup_wp_mode_and_date_ui
+        setup_wp_mode_and_date_ui(self, self._wp_mode_host_layout)
         editor_body_layout.addLayout(post_title_row)
         editor_body_layout.addLayout(excerpt_box)
         editor_body_layout.addLayout(tax_container)
@@ -904,7 +919,7 @@ def setup_wp_tab_ui(self: Any):
     self.wp_posts_container.setSizes([260, 680])
     self.wp_posts_container.setStretchFactor(0, 0)
     self.wp_posts_container.setStretchFactor(1, 1)
-    self.wp_info_section.add_widget(self.wp_posts_container)
+    wp_layout.addWidget(self.wp_posts_container, 1)
 
     self.wp_posts_list.currentRowChanged.connect(self._on_wp_post_selection_changed)
     self.wp_posts_list.itemDoubleClicked.connect(self._on_wp_post_double_clicked)
@@ -920,9 +935,7 @@ def setup_wp_tab_ui(self: Any):
     self.wp_refresh_meta_btn.clicked.connect(self._refresh_wp_metadata)
     meta_btn_row.addStretch()
     meta_btn_row.addWidget(self.wp_refresh_meta_btn)
-    self.wp_info_section.add_layout(meta_btn_row)
-
-    wp_layout.addWidget(self.wp_info_section, 1)
+    wp_layout.addLayout(meta_btn_row)
 
     if getattr(self, "metadata_editor_mode", False):
         self.wp_lang_section.setVisible(False)

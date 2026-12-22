@@ -141,8 +141,8 @@ class DiagnosticExportWordPressCoreMixin:
             wp_set_dlg.close()
 
             tab_w = WordPressExportTabWidget(None, mock_widget.main_window)
-            if hasattr(tab_w, "wp_editor_tabs") and tab_w.wp_editor_tabs.count() != 4:
-                raise AssertionError(f"Expected 4 tabs in WordPressExportTabWidget, got {tab_w.wp_editor_tabs.count()}")
+            if hasattr(tab_w, "wp_editor_tabs") and tab_w.wp_editor_tabs.count() != 5:
+                raise AssertionError(f"Expected 5 tabs in WordPressExportTabWidget, got {tab_w.wp_editor_tabs.count()}")
             if tab_w.wp_bulk_box.isVisible():
                 raise AssertionError("wp_bulk_box should be hidden")
 

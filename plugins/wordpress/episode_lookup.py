@@ -65,9 +65,13 @@ def splice_wp_transcript_into_content(existing_html: str, new_transcript_html: s
     # bottom embeds are preserved verbatim.
     tail_region = existing[split_idx:]
     footer_patterns = [
+        r"<!--\s*wp:html\s*-->\s*<div[^>]*class=[\"'][^\"']*rtvs-episode-stories-card",
+        r"<div[^>]*class=[\"'][^\"']*rtvs-episode-stories-card",
         r"<!--\s*wp:heading[^>]*rtvs-episode-stories-heading[^>]*-->",
         r"<h[1-6][^>]*rtvs-episode-stories-heading",
         r"<h[1-6][^>]*>\s*Stories in this Episode\s*</h[1-6]>",
+        r"<!--\s*wp:html\s*-->\s*<div[^>]*class=[\"'][^\"']*rtvs-parent-episode-notice",
+        r"<div[^>]*class=[\"'][^\"']*rtvs-parent-episode-notice",
         r"<!--\s*wp:html\s*-->\s*<p[^>]*class=[\"'][^\"']*rtvs-parent-episode-notice",
         r"<p[^>]*class=[\"'][^\"']*rtvs-parent-episode-notice",
         r"<!--\s*wp:html\s*-->\s*<div[^>]*class=[\"'][^\"']*rtvs-custom-notice",

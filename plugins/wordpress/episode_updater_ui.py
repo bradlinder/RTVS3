@@ -156,26 +156,56 @@ def load_episode_updater_from_post(tab_widget: Any, post: Dict[str, Any]) -> Non
     _sync_mode_visibility(tab_widget)
 
 
+def _refresh_mode_summary_pill(tab_widget: Any, post: Optional[Dict[str, Any]] = None) -> None:
+    pill = getattr(tab_widget, "wp_mode_summary_pill", None)
+    if pill is None:
+        return
+    if post is None:
+        post = _get_current_tab_post(tab_widget)
+    is_upd = _is_update_mode(tab_widget)
+    pid = post.get("existing_post_id") if isinstance(post, dict) else None
+    url = str(post.get("existing_post_url") or "").strip() if isinstance(post, dict) else ""
+    if not (is_upd or pid or url):
+        pill.setVisible(False)
+        return
+    scope = str(post.get("update_scope") or UPDATE_SCOPE_FULL) if isinstance(post, dict) else UPDATE_SCOPE_FULL
+    scope_labels = {
+        UPDATE_SCOPE_FULL: "Full Post",
+        UPDATE_SCOPE_TRANSCRIPT_ONLY: "Transcript Only",
+        UPDATE_SCOPE_AUDIO_ONLY: "Audio Only",
+    }
+    scope_txt = scope_labels.get(scope, "Full Post")
+    if pid:
+        pill.setText(f"Post #{pid} · {scope_txt}")
+        pill.setStyleSheet("color: #4ade80; font-size: 11px; font-weight: 600; padding: 2px 8px; border: 1px solid rgba(74, 222, 128, 0.35); border-radius: 10px;")
+    elif url:
+        pill.setText(f"URL set · {scope_txt}")
+        pill.setStyleSheet("color: #38bdf8; font-size: 11px; font-weight: 600; padding: 2px 8px; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px;")
+    else:
+        pill.setText("No post linked yet")
+        pill.setStyleSheet("color: #94a3b8; font-size: 11px; padding: 2px 8px; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 10px;")
+    pill.setVisible(True)
+
+
 def _update_existing_status_label(tab_widget: Any, post: Optional[Dict[str, Any]]) -> None:
     lbl = getattr(tab_widget, "wp_existing_status_label", None)
-    if not lbl:
-        return
-    if not post:
-        lbl.setText("Enter the URL of an existing WordPress post to update in place.")
-        lbl.setStyleSheet("color: #94a3b8; font-size: 11px;")
-        return
-
-    pid = post.get("existing_post_id")
-    if pid:
-        p_status = str(post.get("existing_post_status") or "publish").capitalize()
-        p_date = str(post.get("existing_post_date") or "")
-        date_note = f", Date: {p_date}" if p_date else ""
-        exc_note = " (Existing text preserved in Excerpt)" if post.get("excerpt_from_existing") else ""
-        lbl.setText(f"Linked to WordPress Post #{pid} (Status: {p_status}{date_note}){exc_note}")
-        lbl.setStyleSheet("color: #4ade80; font-size: 11px;")
-    else:
-        lbl.setText("Paste an existing WordPress episode URL and click Fetch Post Info (or Export to resolve automatically).")
-        lbl.setStyleSheet("color: #94a3b8; font-size: 11px;")
+    if lbl:
+        if not post:
+            lbl.setText("Enter the URL of an existing WordPress post to update in place.")
+            lbl.setStyleSheet("color: #94a3b8; font-size: 11px;")
+        else:
+            pid = post.get("existing_post_id")
+            if pid:
+                p_status = str(post.get("existing_post_status") or "publish").capitalize()
+                p_date = str(post.get("existing_post_date") or "")
+                date_note = f", Date: {p_date}" if p_date else ""
+                exc_note = " (Existing text preserved in Excerpt)" if post.get("excerpt_from_existing") else ""
+                lbl.setText(f"Linked to WordPress Post #{pid} (Status: {p_status}{date_note}){exc_note}")
+                lbl.setStyleSheet("color: #4ade80; font-size: 11px;")
+            else:
+                lbl.setText("Paste an existing WordPress episode URL and click Fetch Post Info (or Export to resolve automatically).")
+                lbl.setStyleSheet("color: #94a3b8; font-size: 11px;")
+    _refresh_mode_summary_pill(tab_widget, post)
 
 
 def apply_fetched_post_to_tab(tab_widget: Any, post_info: Dict[str, Any], target_idx: Optional[int] = None) -> None:
@@ -228,14 +258,28 @@ def _get_configured_client(parent_widget: QWidget) -> Any:
     return None
 
 
-def setup_wp_mode_and_date_ui(tab_widget: Any, parent_section: Any) -> None:
-    """Build workflow mode toggle, existing post URL lookup, publication date, and status controls."""
-    container = QWidget(tab_widget)
-    vbox = QVBoxLayout(container)
-    vbox.setContentsMargins(0, 4, 0, 4)
-    vbox.setSpacing(6)
+def _attach_widget_to_target(target: Any, widget: QWidget) -> None:
+    if hasattr(target, "add_widget"):
+        target.add_widget(widget)
+    elif hasattr(target, "addWidget"):
+        target.addWidget(widget)
+    elif hasattr(target, "layout") and target.layout() is not None:
+        target.layout().addWidget(widget)
 
-    # Row 1: Workflow Mode Toggle
+
+def setup_wp_mode_and_date_ui(tab_widget: Any, parent_section: Any, details_parent: Any = None) -> None:
+    """Build workflow mode toggle, existing post URL lookup, publication date, and status controls.
+
+    When ``details_parent`` is provided (e.g., the dedicated ``Update & Schedule`` editor tab),
+    only the slim 1-line Workflow Mode bar + live summary pill are placed in ``parent_section``,
+    reclaiming substantial vertical space for the post editor.
+    """
+    mode_container = QWidget(tab_widget)
+    mode_vbox = QVBoxLayout(mode_container)
+    mode_vbox.setContentsMargins(0, 0, 0, 2)
+    mode_vbox.setSpacing(4)
+
+    # Row 1: Slim Workflow Mode Toggle + Live Status Pill
     mode_row = QHBoxLayout()
     mode_row.setSpacing(10)
     mode_lbl = QLabel("<b>Workflow Mode:</b>")
@@ -250,17 +294,27 @@ def setup_wp_mode_and_date_ui(tab_widget: Any, parent_section: Any) -> None:
         "Updates an existing published episode page in-place without changing its URL, published status, or podcast MP3, "
         "moves existing page text into the Excerpt, and creates backdated story drafts."
     )
+    tab_widget.wp_mode_summary_pill = QLabel("", mode_container)
+    tab_widget.wp_mode_summary_pill.setVisible(False)
     mode_row.addWidget(mode_lbl)
     mode_row.addWidget(tab_widget.wp_rad_mode_new)
     mode_row.addWidget(tab_widget.wp_rad_mode_update)
     mode_row.addStretch()
-    vbox.addLayout(mode_row)
+    mode_row.addWidget(tab_widget.wp_mode_summary_pill)
+    mode_vbox.addLayout(mode_row)
+    _attach_widget_to_target(parent_section, mode_container)
 
-    # Row 2: Existing Episode URL Box (shown in Update mode)
-    tab_widget.wp_existing_episode_box = QFrame(container)
+    # Details container (placed in Update & Schedule tab when provided, else right under mode row)
+    details_container = QWidget(tab_widget)
+    details_vbox = QVBoxLayout(details_container)
+    details_vbox.setContentsMargins(0, 2, 0, 2)
+    details_vbox.setSpacing(8)
+
+    # Existing Episode URL Box (shown in Update mode)
+    tab_widget.wp_existing_episode_box = QFrame(details_container)
     tab_widget.wp_existing_episode_box.setFrameShape(QFrame.Shape.StyledPanel)
     ex_layout = QVBoxLayout(tab_widget.wp_existing_episode_box)
-    ex_layout.setContentsMargins(8, 6, 8, 6)
+    ex_layout.setContentsMargins(8, 8, 8, 8)
     ex_layout.setSpacing(6)
 
     url_row = QHBoxLayout()
@@ -269,19 +323,23 @@ def setup_wp_mode_and_date_ui(tab_widget: Any, parent_section: Any) -> None:
     tab_widget.wp_existing_url_edit = QLineEdit()
     tab_widget.wp_existing_url_edit.setPlaceholderText("Paste existing WordPress post URL or ID...")
     url_row.addWidget(tab_widget.wp_existing_url_edit, 1)
+    ex_layout.addLayout(url_row)
 
+    url_btn_row = QHBoxLayout()
+    url_btn_row.setSpacing(6)
     tab_widget.wp_fetch_existing_btn = QPushButton("Fetch Post Info")
     tab_widget.wp_fetch_existing_btn.setToolTip(
         "Look up the existing WordPress post by URL, populate its title, date, authors, categories, and move existing page text into the Excerpt."
     )
-    url_row.addWidget(tab_widget.wp_fetch_existing_btn)
+    url_btn_row.addWidget(tab_widget.wp_fetch_existing_btn)
 
     tab_widget.wp_load_existing_mp3_btn = QPushButton("Download && Load Episode MP3")
     tab_widget.wp_load_existing_mp3_btn.setToolTip(
         "Download the episode's existing MP3 from WordPress and open it in this project for segmentation and transcription."
     )
-    url_row.addWidget(tab_widget.wp_load_existing_mp3_btn)
-    ex_layout.addLayout(url_row)
+    url_btn_row.addWidget(tab_widget.wp_load_existing_mp3_btn)
+    url_btn_row.addStretch()
+    ex_layout.addLayout(url_btn_row)
 
     scope_row = QHBoxLayout()
     scope_row.setSpacing(6)
@@ -314,12 +372,18 @@ def setup_wp_mode_and_date_ui(tab_widget: Any, parent_section: Any) -> None:
     ex_layout.addWidget(tab_widget.wp_existing_status_label)
 
     tab_widget.wp_existing_episode_box.setVisible(False)
-    vbox.addWidget(tab_widget.wp_existing_episode_box)
+    details_vbox.addWidget(tab_widget.wp_existing_episode_box)
 
-    # Row 3: Shared Publication Date & Post Status Controls (Visible in Both Modes)
-    sched_row = QHBoxLayout()
-    sched_row.setSpacing(8)
-    sched_row.addWidget(QLabel("Publication Date:"))
+    # Publication Date & Post Status Controls (Visible in Both Modes)
+    sched_frame = QFrame(details_container)
+    sched_frame.setFrameShape(QFrame.Shape.StyledPanel)
+    sched_vbox = QVBoxLayout(sched_frame)
+    sched_vbox.setContentsMargins(8, 8, 8, 8)
+    sched_vbox.setSpacing(6)
+
+    date_row = QHBoxLayout()
+    date_row.setSpacing(6)
+    date_row.addWidget(QLabel("Publication Date:"))
     tab_widget.wp_pub_date_edit = PublicationDateLineEdit()
     tab_widget.wp_pub_date_edit.setPlaceholderText("Leave blank for current time (click for calendar or type YYYY-MM-DD HH:MM)")
     tab_widget.wp_pub_date_edit.setToolTip(
@@ -327,26 +391,34 @@ def setup_wp_mode_and_date_ui(tab_widget: Any, parent_section: Any) -> None:
         "Click to pick from the calendar/time popup or type a date directly; leave blank for the current time."
     )
     tab_widget.wp_pub_date_edit.setMinimumWidth(160)
-    sched_row.addWidget(tab_widget.wp_pub_date_edit, 1)
+    date_row.addWidget(tab_widget.wp_pub_date_edit, 1)
 
     tab_widget.wp_clear_date_btn = QPushButton("Clear")
     tab_widget.wp_clear_date_btn.setToolTip("Clear custom date to use the current date and time")
-    sched_row.addWidget(tab_widget.wp_clear_date_btn)
+    date_row.addWidget(tab_widget.wp_clear_date_btn)
+    sched_vbox.addLayout(date_row)
 
-    sched_row.addWidget(QLabel("Full Episode:"))
+    status_row = QHBoxLayout()
+    status_row.setSpacing(8)
+    status_row.addWidget(QLabel("Full Episode:"))
     tab_widget.wp_full_status_combo = QComboBox()
     tab_widget.wp_full_status_combo.addItem("Draft", "draft")
     tab_widget.wp_full_status_combo.addItem("Published (Keep Live)", "publish")
-    sched_row.addWidget(tab_widget.wp_full_status_combo)
+    status_row.addWidget(tab_widget.wp_full_status_combo)
 
-    sched_row.addWidget(QLabel("Stories:"))
+    status_row.addWidget(QLabel("Stories:"))
     tab_widget.wp_story_status_combo = QComboBox()
     tab_widget.wp_story_status_combo.addItem("Draft", "draft")
     tab_widget.wp_story_status_combo.addItem("Published", "publish")
-    sched_row.addWidget(tab_widget.wp_story_status_combo)
-    vbox.addLayout(sched_row)
+    status_row.addWidget(tab_widget.wp_story_status_combo)
+    status_row.addStretch()
+    sched_vbox.addLayout(status_row)
+    details_vbox.addWidget(sched_frame)
 
-    parent_section.add_widget(container)
+    if details_parent is not None:
+        _attach_widget_to_target(details_parent, details_container)
+    else:
+        _attach_widget_to_target(parent_section, details_container)
 
     # Event wiring
     def _on_mode_toggled():
@@ -361,7 +433,16 @@ def setup_wp_mode_and_date_ui(tab_widget: Any, parent_section: Any) -> None:
             tab_widget.wp_cb_replace_existing_audio.setChecked(False)
         _on_status_changed()
         _sync_mode_visibility(tab_widget)
+        _refresh_mode_summary_pill(tab_widget)
         _refresh_dialog_export_button(tab_widget)
+        # Smart UX: when switching to Update Existing without a URL yet, jump to Update & Schedule tab
+        if (
+            is_upd
+            and not tab_widget.wp_existing_url_edit.text().strip()
+            and hasattr(tab_widget, "wp_editor_tabs")
+            and hasattr(tab_widget, "wp_update_schedule_tab")
+        ):
+            tab_widget.wp_editor_tabs.setCurrentWidget(tab_widget.wp_update_schedule_tab)
 
     def _on_existing_url_edited(text: str):
         if getattr(tab_widget, "_syncing_post_editor", False):
@@ -394,6 +475,7 @@ def setup_wp_mode_and_date_ui(tab_widget: Any, parent_section: Any) -> None:
         if isinstance(pm, dict):
             pm.setdefault("wordpress", {})["update_scope"] = scope_val
         _sync_update_scope_controls(tab_widget)
+        _refresh_mode_summary_pill(tab_widget, post)
         sync_wp_audio_checkbox_label(tab_widget)
 
     def _on_replace_audio_toggled(checked: bool):
