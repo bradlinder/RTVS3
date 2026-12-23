@@ -40,16 +40,14 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.13.42-beta — Preferences Remnant Cleanup, Dead-Pref AST Guard & ID3 Show Preset Editor (`plugins/wordpress/client.py`, `plugins/wordpress/wp_ui_builder.py`, `batch_dialog.py`, `preferences_tab_daw.py`, `preferences_dialog.py`, `preferences_reset.py`, `plugins/youtube/plugin.py`, `id3_editor.py`, `show_profile_dialog.py`, `scripts/static_audit_rules_ext.py`, `AGENTS.md`, `scripts/agent_rules/audit_rubric.md`) [x] [COMPLETED in v3.13.42-beta]
-   [x] 1.1 Removed obsolete `wordpress_layout_style` switcher and `split`/`classic` branches, fixed horizontal clipping on WordPress Preferences page, wired `batch_custom_output_dir` into `BatchProcessingDialog`, removed dead `daw_wav_clipboard` checkbox and `export_yt_mode` write.
-   [x] 1.2 Added `check_preferences_terminal_consumption()` AST guard in `scripts/static_audit_rules_ext.py` and updated `AGENTS.md` §4 & `audit_rubric.md` Pillar 6.
-   [x] 1.3 Added dedicated `preset_mode` to `ID3TagEditorDialog` when opened from `ShowProfileEditorDialog`, plus empty-state placeholder and taller default height; repackaged `wordpress.rtvs-addon` & `youtube.rtvs-addon`.
+1. Immediate Predecessor Release: v3.13.43-beta — Show Profiles, ID3 Tag Editor & Export Dialog UX Polish (`id3_editor.py`, `show_profile_dialog.py`, `export/dialog.py`, `export/show_profile_bar.py`, `assembly/export_dialog.py`, `batch_dialog.py`, `ui_i18n.py`, `diagnostics/show_profiles_tests.py`) [x] [COMPLETED in v3.13.43-beta]
+   [x] 1.1 Hidden per-episode `Title`/`Year`/`Track` rows in `ID3TagEditorDialog` `preset_mode` with explanatory note, and auto-applied presets on dropdown selection.
+   [x] 1.2 Disabled `wp_podcast_feed_combo` when `Not a Podcast Episode` is selected in `ShowProfileEditorDialog`, and toggled `New ID3 Preset...` / `Edit ID3 Preset...` dynamically.
+   [x] 1.3 Added visible `MP3 Quality:` dropdown synced with Show Profiles in `UnifiedExportDialog`, and added `Manage...` buttons next to `Show Profile:` in `StoryBuilderExportDialog` and `BatchProcessingDialog`.
+   [x] 1.4 Flattened Story Builder `context_bar` into a single `FlowLayout` to eliminate `680x720/es` sibling overlap, wrapped `StoryBuilderExportDialog` columns in a `QScrollArea`, and tightened verbose labels in `StoryBuilderExportDialog` & `BatchProcessingDialog`.
 
-2. Active Release: v3.13.43-beta — Show Profiles, ID3 Tag Editor & Export Dialog UX Polish (`id3_editor.py`, `show_profile_dialog.py`, `export/dialog.py`, `export/show_profile_bar.py`, `assembly/export_dialog.py`, `batch_dialog.py`, `ui_i18n.py`, `diagnostics/show_profiles_tests.py`) [x] [COMPLETED in v3.13.43-beta]
-   [x] 2.1 Hidden per-episode `Title`/`Year`/`Track` rows in `ID3TagEditorDialog` `preset_mode` with explanatory note, and auto-applied presets on dropdown selection.
-   [x] 2.2 Disabled `wp_podcast_feed_combo` when `Not a Podcast Episode` is selected in `ShowProfileEditorDialog`, and toggled `New ID3 Preset...` / `Edit ID3 Preset...` dynamically.
-   [x] 2.3 Added visible `MP3 Quality:` dropdown synced with Show Profiles in `UnifiedExportDialog`, and added `Manage...` buttons next to `Show Profile:` in `StoryBuilderExportDialog` and `BatchProcessingDialog`.
-   [x] 2.4 Flattened Story Builder `context_bar` into a single `FlowLayout` to eliminate `680x720/es` sibling overlap, wrapped `StoryBuilderExportDialog` columns in a `QScrollArea`, and tightened verbose labels in `StoryBuilderExportDialog` & `BatchProcessingDialog`.
+2. Active Release: v3.14.0 — Stable Channel Graduation (`[verified-stable]`) [x] [COMPLETED in v3.14.0]
+   [x] 2.1 Promoted `v3.13.x` cycle (Unified Show Profiles, ID3 Show Preset Editor, Backup & Restore v3.9.0, WordPress Default Tags & single canonical layout, Bilingual EN/ES UI & guides, AST reliability guards, and narrow-window layout fixes) to Stable Channel (`v3.14.0`, `prerelease: false`, `make_latest: true`).
 
 3. Planned Performance & Async Milestone: Multi-Hour Audio RAM & Streaming Optimization (`background_workers.py`, `audio_normalization.py`, `batch_dialog.py`) [-] [IN-PROGRESS]
    - *(Completed `v3.12.x`–`v3.13.x` milestones — including WordPress Async Refactor, `WaveformWorker`/Parakeet mmap/AHC pre-clustering, REAPER Round-Trip UX, Dialog Auto-Fit & Layout Audit Sweep, REAPER Sidecar Pruning & Episode Archive, and Unified Show Profiles & Multi-Show Export UX Polish — are archived in `docs/ROADMAP_ARCHIVE.md`.)*

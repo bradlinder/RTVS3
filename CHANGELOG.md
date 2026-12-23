@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.14.0
+- **Stable Release (`verified-stable`) — Graduating the `v3.13.x` Feature Cycle**:
+  - **Unified Show Profiles & ID3 Show Preset Editor**: One-click Show Profiles across Unified Export Center, Story Builder Export, and Batch Processing (MP3 quality, chapters, optional output folder & filename prefix, ID3 Show Presets with embedded cover art, and WordPress defaults), plus the dedicated ID3 Show Preset Editor.
+  - **Complete Settings Backup & Restore (`3.9.0`)**: `.rtvs-settings` backups now include Station Voice Profiles, ID3 Show Presets (with embedded cover art), and Show Profiles alongside Preferences, Keyboard Shortcuts, Glossary Rules, and Plugin States.
+  - **WordPress Publishing & Preferences Polish**: Default Tags REST API publishing (`/wp/v2/tags`), optional per-post Tags field, single canonical 5-tab WordPress export layout, and cleaned-up Preferences & Backup UI.
+  - **Bilingual EN/ES UI & Guides**: Full English/Spanish localization across Show Profiles, ID3 Tag Editor, Backup & Restore, and synchronized EN/ES user guides.
+  - **Reliability & Stability Guards**: Expanded static reliability invariants, App-Data Store Registry guard, Dead-Preference terminal consumption guard, and narrow-window layout fixes.
+
 ## v3.13.43-beta
 - **Improved — Clearer Show Profiles, ID3 Tag Editor & Export Dialogs**:
   - **ID3 Show Preset Editor**: Hidden per-episode fields (**Title**, **Year**, and **Track / No.**) when editing a Show Preset and added a brief note explaining they remain per-episode so nothing entered disappears on save.
