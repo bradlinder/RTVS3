@@ -24,7 +24,7 @@ except ImportError:
         from prs_shared import INTERNAL_APP_ID, make_dialog_maximizable, PROJECT_VERSION
     except Exception:
         INTERNAL_APP_ID = "RadioTVStorySegmenter"
-        PROJECT_VERSION = "3.14.0"
+        PROJECT_VERSION = "3.14.1"
         def make_dialog_maximizable(dlg): pass
 
 logger = logging.getLogger(__name__)
@@ -68,6 +68,25 @@ _MACHINE_SPECIFIC_PATH_PREF_KEYS: frozenset[str] = frozenset({
     "batch_custom_dir",
     "reaper_rpp_custom_dir",
 })
+
+# Sensitive login credential keys excluded from both backup export and restore
+# (WordPress Site URL `wp_site_url` is intentionally preserved for station setup).
+_EXCLUDED_CREDENTIAL_PREF_KEYS: frozenset[str] = frozenset({
+    "wp_username",
+})
+_EXCLUDED_CREDENTIAL_PREF_PREFIXES: Tuple[str, ...] = (
+    "wp_pass_",
+)
+
+
+def _is_excluded_credential_pref_key(key: str) -> bool:
+    """Return True if *key* stores login credentials that must never enter backups."""
+    if not isinstance(key, str):
+        return False
+    norm = key.strip().lstrip("/").lower()
+    return norm in _EXCLUDED_CREDENTIAL_PREF_KEYS or any(
+        norm.startswith(prefix) for prefix in _EXCLUDED_CREDENTIAL_PREF_PREFIXES
+    )
 
 
 def _resolve_app_data_dir(app_data_dir: Optional[Path] = None) -> Path:
@@ -157,6 +176,8 @@ def serialize_preferences(settings_store=None) -> Dict[str, Any]:
         keys = settings_store.allKeys() if hasattr(settings_store, "allKeys") else []
         for k in keys:
             if k.startswith("keyboard_shortcuts/"):
+                continue
+            if _is_excluded_credential_pref_key(k):
                 continue
             val = settings_store.value(k)
             if isinstance(val, (str, int, float, bool, list, dict)) or val is None:
@@ -377,6 +398,8 @@ def apply_backup_payload(
         restored_pref_count = 0
         skipped_paths_count = 0
         for k, v in prefs.items():
+            if _is_excluded_credential_pref_key(k):
+                continue
             # Guard against legacy backups that serialized Qt binary objects as repr strings
             if isinstance(v, str) and (v.startswith("PySide6.QtCore.QByteArray(") or v.startswith("PySide6.QtCore.QRect(") or v.startswith("PySide6.QtCore.QSize(")):
                 continue

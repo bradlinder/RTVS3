@@ -349,6 +349,7 @@ class DiagnosticShowProfilesTestsMixin:
                 apply_backup_payload,
                 compute_data_checksum,
                 create_backup_payload,
+                export_local_backup,
                 verify_backup_payload,
             )
 
@@ -382,6 +383,10 @@ class DiagnosticShowProfilesTestsMixin:
                 {
                     "language": "es",
                     "default_projects_dir": str(tmp / "nonexistent_dir_on_target"),
+                    "wp_site_url": "https://station.example.org",
+                    "wp_username": "producer_alice",
+                    "wp_pass_producer_alice": "super-secret-app-password",
+                    "wp_pass_producer_alice_enc": False,
                 }
             )
             payload = create_backup_payload(settings_store=bkp_store, app_data_dir=src_appdata)
@@ -389,8 +394,23 @@ class DiagnosticShowProfilesTestsMixin:
             assert "voice_profiles" in payload["data"]
             assert "id3_presets" in payload["data"]
             assert "show_profiles" in payload["data"]
+            assert payload["data"]["preferences"].get("wp_site_url") == "https://station.example.org"
+            assert "wp_username" not in payload["data"]["preferences"]
+            assert "wp_pass_producer_alice" not in payload["data"]["preferences"]
+            assert "wp_pass_producer_alice_enc" not in payload["data"]["preferences"]
             ok_v, msg_v, _ = verify_backup_payload(payload)
             assert ok_v, msg_v
+
+            # Terminal-sink check: exported .rtvs-settings file on disk omits WP login credentials
+            backup_file = tmp / "exported.rtvs-settings"
+            ok_exp, exp_res = export_local_backup(backup_file, settings_store=bkp_store)
+            assert ok_exp, exp_res
+            raw_exported = backup_file.read_text(encoding="utf-8")
+            assert "https://station.example.org" in raw_exported
+            assert "producer_alice" not in raw_exported
+            assert "super-secret-app-password" not in raw_exported
+            assert "wp_username" not in raw_exported
+            assert "wp_pass_" not in raw_exported
 
             restore_store = _DictSettingsStore()
             ok_r, items_r = apply_backup_payload(payload, settings_store=restore_store, app_data_dir=dst_appdata)
@@ -401,19 +421,36 @@ class DiagnosticShowProfilesTestsMixin:
             restored_id3 = _json.loads((dst_appdata / "id3_presets.json").read_text(encoding="utf-8"))
             assert restored_id3["Morning Brief ID3"]["cover_b64"] == "YWJj"
             assert restore_store.value("language") == "es"
+            assert restore_store.value("wp_site_url") == "https://station.example.org"
+            assert restore_store.value("wp_username") is None
             assert restore_store.value("default_projects_dir") is None  # Missing path skipped
 
-            # Backward-compatible 3.8.0 backup without user data stores
-            legacy_data = {"preferences": {"theme_mode": "light"}, "keyboard_shortcuts": {}, "glossary": [], "plugins": {}}
+            # Backward-compatible 3.8.0 backup without user data stores; legacy WP credentials must be ignored
+            legacy_data = {
+                "preferences": {
+                    "theme_mode": "light",
+                    "wp_site_url": "https://legacy.example.org",
+                    "wp_username": "leaked_user",
+                    "wp_pass_leaked_user": "leaked-secret",
+                    "wp_pass_leaked_user_enc": False,
+                },
+                "keyboard_shortcuts": {},
+                "glossary": [],
+                "plugins": {},
+            }
             legacy_payload = {
                 "format": BACKUP_FORMAT_IDENTIFIER,
                 "schema_version": "3.8.0",
                 "archive_checksum": compute_data_checksum(legacy_data),
                 "data": legacy_data,
             }
-            legacy_store = _DictSettingsStore()
+            legacy_store = _DictSettingsStore({"wp_username": "existing_local_user"})
             ok_l, _ = apply_backup_payload(legacy_payload, settings_store=legacy_store, app_data_dir=dst_appdata)
             assert ok_l and legacy_store.value("theme_mode") == "light"
+            assert legacy_store.value("wp_site_url") == "https://legacy.example.org"
+            assert legacy_store.value("wp_username") == "existing_local_user"
+            assert legacy_store.value("wp_pass_leaked_user") is None
+            assert legacy_store.value("wp_pass_leaked_user_enc") is None
 
             # 12. cache_manager includes cache/normalized in scan_caches and purge_caches
             from unittest.mock import patch as _patch

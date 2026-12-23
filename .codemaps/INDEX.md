@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-23 13:16:53 | Total Files: 276
+> Generated: 2026-12-23 20:52:47 | Total Files: 276
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 871 | Radio & TV Segmenter — v3.14.0 | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 871 | Radio & TV Segmenter — v3.14.1 | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -37,7 +37,7 @@
 | `audio_normalization_worker.py` | 140 | Background QThread worker for non-blocking EBU R128 loudn... | `AudioLoudnessProbeWorker`, `VideoAudioRemuxWorker` |
 | `audio_replacement.py` | 760 | Headless audio replacement validation, video-stream remux... | `AudioReplacementValidation`, `is_video_source_file()`, `probe_media_streams_and_duration()`, `validate_replacement_audio()` *(+6 more)* |
 | `background_workers.py` | 987 | Radio & TV Story Segmenter — Background Worker Threads & ... | `StoryAutoDetectWorker`, `WaveformWorker`, `get_waveform_peak_cache_path()`, `read_waveform_peak_cache()` *(+2 more)* |
-| `backup_manager.py` | 829 | Unified State Serialization & Local Backup & Restore Engine. | `serialize_user_data_stores()`, `compute_data_checksum()`, `serialize_preferences()`, `serialize_keyboard_shortcuts()` *(+8 more)* |
+| `backup_manager.py` | 852 | Unified State Serialization & Local Backup & Restore Engine. | `serialize_user_data_stores()`, `compute_data_checksum()`, `serialize_preferences()`, `serialize_keyboard_shortcuts()` *(+8 more)* |
 | `batch_dialog.py` | 979 | Radio & TV Story Segmenter — Batch Processing Dialog & Dr... | `BatchFileListWidget`, `BatchProcessingDialog`, `is_supported_batch_media()`, `collect_batch_media_paths()` *(+1 more)* |
 | `benchmark.py` | 248 | Radio & TV Story Segmenter — Performance & Speed Benchmar... | `run_stream_json_benchmark()`, `run_cli_benchmark()`, `main()` |
 | `benchmark_dialog.py` | 804 | benchmark_dialog.py - PySide6 Graphical Benchmark Dialog ... | `create_benchmark_dialog()` |
@@ -75,7 +75,7 @@
 | `diagnostics/export_wordpress_media.py` | 896 | WordPress featured image metadata and Castos podcast diag... | `DiagnosticExportWordPressMediaMixin` |
 | `diagnostics/export_wordpress_upload.py` | 685 | WordPress multi-story upload, Gutenberg hygiene, and audi... | `DiagnosticExportWordPressUploadMixin` |
 | `diagnostics/reaper_sync_tests.py` | 607 | diagnostics/reaper_sync_tests.py — Scoped REAPER Editoria... | `DiagnosticReaperSyncTestsMixin` |
-| `diagnostics/show_profiles_tests.py` | 754 | Diagnostic unit tests for Unified Show Profiles (Mileston... | `_DictSettingsStore`, `DiagnosticShowProfilesTestsMixin` |
+| `diagnostics/show_profiles_tests.py` | 791 | Diagnostic unit tests for Unified Show Profiles (Mileston... | `_DictSettingsStore`, `DiagnosticShowProfilesTestsMixin` |
 | `diagnostics/story_builder_ergonomics_tests.py` | 327 | diagnostics/story_builder_ergonomics_tests.py — Headless ... | `_MemSettings`, `DiagnosticStoryBuilderErgonomicsTestsMixin` |
 | `diagnostics/system_runtime_tests.py` | 609 | System runtime, updater, theme, packaging, roadmap, and m... | `DiagnosticSystemRuntimeTestsMixin` |
 | `diagnostics/voice_and_media_tests.py` | 708 | Voice profile matching, waveform peak cache, and playback... | `DiagnosticVoiceAndMediaTestsMixin` |
@@ -250,7 +250,7 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 990 | Radio & TV Segmenter v3.14.0 — transcript story responsib... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 990 | Radio & TV Segmenter v3.14.1 — transcript story responsib... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
@@ -287,7 +287,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (871 lines)
-*Radio & TV Segmenter — v3.14.0*
+*Radio & TV Segmenter — v3.14.1*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–721):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L436]
@@ -1163,24 +1163,25 @@
   - `write_waveform_peak_cache(audio_file, peaks, points_per_second, project_file, levels, skip_if_exists)` [L659-L701] — *Write waveform peak envelope and multi-resolution mipmapped levels to binary cache with atomic rename.*
   - `invalidate_waveform_peak_cache(audio_file, project_file)` [L704-L724] — *Delete any cached waveform peak binary file for audio_file, including legacy paths.*
 
-### `backup_manager.py` (829 lines)
+### `backup_manager.py` (852 lines)
 *Unified State Serialization & Local Backup & Restore Engine.*
 - **Functions**:
-  - `_resolve_app_data_dir(app_data_dir)` [L73-L80]
-  - `_write_json_atomic(path, payload)` [L83-L104]
-  - `_count_store_entries(store_key, raw_obj)` [L107-L120]
-  - `serialize_user_data_stores(app_data_dir)` [L123-L137] — *Read all registered persistent user-data JSON stores from app data dir.*
-  - `compute_data_checksum(data)` [L140-L143] — *Computes a deterministic SHA-256 checksum over normalized JSON serialization of data.*
-  - `serialize_preferences(settings_store)` [L146-L170] — *Extracts all persistent preferences from QSettings while safely coercing values.*
-  - `serialize_keyboard_shortcuts(settings_store, shortcuts_mgr)` [L173-L200] — *Extracts custom keyboard shortcut keybindings from ShortcutsManager or QSettings.*
-  - `serialize_glossary(settings_store)` [L203-L209] — *Extracts shared terminology glossary entries.*
-  - `serialize_models_inventory(models_dir_override)` [L212-L259] — *Extracts installed local model metadata.*
-  - `serialize_plugin_states(settings_store)` [L262-L279] — *Extracts enabled states for installed plugins.*
-  - `create_backup_payload(settings_store, shortcuts_mgr, main_window, app_data_dir)` [L282-L308] — *Creates a unified, cryptographically verified state backup payload dictionary.*
-  - `verify_backup_payload(payload_raw)` [L311-L349] — *Validates structure, format identifier, and SHA-256 cryptographic checksum.*
-  - `apply_backup_payload(payload, main_window, settings_store, shortcuts_mgr, app_data_dir)` [L352-L547] — *Applies a verified backup payload to system settings, shortcuts, glossary, and user data stores.*
-  - `export_local_backup(target_path, settings_store, shortcuts_mgr, main_window)` [L550-L580] — *Writes a verified state backup archive to a local file atomically.*
-  - `restore_local_backup(source_path, main_window, settings_store, shortcuts_mgr)` [L583-L608] — *Restores settings and configurations from a local backup file.*
+  - `_is_excluded_credential_pref_key(key)` [L82-L89] — *Return True if *key* stores login credentials that must never enter backups.*
+  - `_resolve_app_data_dir(app_data_dir)` [L92-L99]
+  - `_write_json_atomic(path, payload)` [L102-L123]
+  - `_count_store_entries(store_key, raw_obj)` [L126-L139]
+  - `serialize_user_data_stores(app_data_dir)` [L142-L156] — *Read all registered persistent user-data JSON stores from app data dir.*
+  - `compute_data_checksum(data)` [L159-L162] — *Computes a deterministic SHA-256 checksum over normalized JSON serialization of data.*
+  - `serialize_preferences(settings_store)` [L165-L191] — *Extracts all persistent preferences from QSettings while safely coercing values.*
+  - `serialize_keyboard_shortcuts(settings_store, shortcuts_mgr)` [L194-L221] — *Extracts custom keyboard shortcut keybindings from ShortcutsManager or QSettings.*
+  - `serialize_glossary(settings_store)` [L224-L230] — *Extracts shared terminology glossary entries.*
+  - `serialize_models_inventory(models_dir_override)` [L233-L280] — *Extracts installed local model metadata.*
+  - `serialize_plugin_states(settings_store)` [L283-L300] — *Extracts enabled states for installed plugins.*
+  - `create_backup_payload(settings_store, shortcuts_mgr, main_window, app_data_dir)` [L303-L329] — *Creates a unified, cryptographically verified state backup payload dictionary.*
+  - `verify_backup_payload(payload_raw)` [L332-L370] — *Validates structure, format identifier, and SHA-256 cryptographic checksum.*
+  - `apply_backup_payload(payload, main_window, settings_store, shortcuts_mgr, app_data_dir)` [L373-L570] — *Applies a verified backup payload to system settings, shortcuts, glossary, and user data stores.*
+  - `export_local_backup(target_path, settings_store, shortcuts_mgr, main_window)` [L573-L603] — *Writes a verified state backup archive to a local file atomically.*
+  - `restore_local_backup(source_path, main_window, settings_store, shortcuts_mgr)` [L606-L631] — *Restores settings and configurations from a local backup file.*
 
 ### `batch_dialog.py` (979 lines)
 *Radio & TV Story Segmenter — Batch Processing Dialog & Droppable File List.*
@@ -1659,7 +1660,7 @@
   *Tests for Story Builder <-> REAPER scoped dialogue-only round-trip sync.*
   - `_test_reaper_scoped_editorial_round_trip_sync(self, item)` [L14-L607]
 
-### `diagnostics/show_profiles_tests.py` (754 lines)
+### `diagnostics/show_profiles_tests.py` (791 lines)
 *Diagnostic unit tests for Unified Show Profiles (Milestone 3.1).*
 - **class `_DictSettingsStore`** (lines 13–44):
   *In-memory QSettings stand-in for headless Show Profile tests.*
@@ -1672,9 +1673,9 @@
   - `beginGroup(self, prefix)` [L37-L38]
   - `endGroup(self)` [L40-L41]
   - `sync(self)` [L43-L44]
-- **class `DiagnosticShowProfilesTestsMixin`** (lines 47–754):
+- **class `DiagnosticShowProfilesTestsMixin`** (lines 47–791):
   *Tests headless CRUD, sparse/rotating-host invariants, WordPress resolution, and decoupling.*
-  - `_test_unified_show_profiles_and_sparse_defaults(self, item)` [L50-L754]
+  - `_test_unified_show_profiles_and_sparse_defaults(self, item)` [L50-L791]
 
 ### `diagnostics/story_builder_ergonomics_tests.py` (327 lines)
 *diagnostics/story_builder_ergonomics_tests.py — Headless Milestone 4.10 Tests.*
@@ -5151,7 +5152,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (990 lines)
-*Radio & TV Segmenter v3.14.0 — transcript story responsibilities.*
+*Radio & TV Segmenter v3.14.1 — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–989):
   - `render_transcript(self)` [L64-L497]

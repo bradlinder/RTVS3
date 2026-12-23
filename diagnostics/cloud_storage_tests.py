@@ -649,6 +649,10 @@ class DiagnosticCloudStorageTestsMixin:
                     "show_timestamps": "true",
                     "show_milliseconds": "false",
                     "default_project_directory": "/tmp/projects",
+                    "wp_site_url": "https://newsroom.example.org",
+                    "wp_username": "editor_jane",
+                    "wp_pass_editor_jane": "app-pass-secret-1234",
+                    "wp_pass_editor_jane_enc": False,
                     "glossary": json.dumps([{"source": "RTVS", "preferred": "Radio & TV Story Segmenter", "do_not_translate": True}]),
                     "plugin_youtube_enabled": True,
                 }
@@ -689,12 +693,16 @@ class DiagnosticCloudStorageTestsMixin:
 
         mock_store = MockSettingsStore()
 
-        # 3. Create Backup Payload & Verify Structure
+        # 3. Create Backup Payload & Verify Structure (WordPress URL kept; login credentials excluded)
         payload = create_backup_payload(settings_store=mock_store)
         assert payload.get("format") == BACKUP_FORMAT_IDENTIFIER, f"Invalid format identifier: {payload.get('format')}"
         assert payload.get("schema_version") == BACKUP_SCHEMA_VERSION, f"Invalid schema version: {payload.get('schema_version')}"
         assert "data" in payload, "Missing 'data' dictionary in backup payload"
         assert "archive_checksum" in payload, "Missing 'archive_checksum' in backup payload"
+        assert payload["data"]["preferences"].get("wp_site_url") == "https://newsroom.example.org"
+        assert "wp_username" not in payload["data"]["preferences"]
+        assert "wp_pass_editor_jane" not in payload["data"]["preferences"]
+        assert "wp_pass_editor_jane_enc" not in payload["data"]["preferences"]
 
         # 4. Validate Authentic Payload Verification
         valid, msg, val_payload = verify_backup_payload(payload)
@@ -708,12 +716,18 @@ class DiagnosticCloudStorageTestsMixin:
         assert not t_valid, "Tampered payload MUST be rejected by cryptographic checksum"
         assert "SHA-256 digest mismatch" in t_msg, f"Expected checksum error message, got: {t_msg}"
 
-        # 6. Local File Export & Restore Round-Trip
+        # 6. Local File Export & Restore Round-Trip (terminal-sink file check + legacy credential filter)
         with tempfile.TemporaryDirectory() as tmp_dir:
             backup_file = Path(tmp_dir) / "test_state.rtvs-settings"
             ok, exp_res = export_local_backup(backup_file, settings_store=mock_store)
             assert ok, f"Export local backup failed: {exp_res}"
             assert backup_file.is_file(), "Backup file was not created on disk"
+            raw_backup_text = backup_file.read_text(encoding="utf-8")
+            assert "https://newsroom.example.org" in raw_backup_text
+            assert "editor_jane" not in raw_backup_text
+            assert "app-pass-secret-1234" not in raw_backup_text
+            assert "wp_username" not in raw_backup_text
+            assert "wp_pass_" not in raw_backup_text
 
             # Create a clean mock store to restore into
             fresh_store = MockSettingsStore()
@@ -725,9 +739,45 @@ class DiagnosticCloudStorageTestsMixin:
             assert len(items) >= 3, f"Expected restored items, got: {items}"
             assert fresh_store.value("language") == "en"
             assert fresh_store.value("show_timestamps") == "true"
+            assert fresh_store.value("wp_site_url") == "https://newsroom.example.org"
+            assert fresh_store.value("wp_username") is None
             fresh_store.beginGroup("keyboard_shortcuts")
             assert fresh_store.value("split_turn") == "Ctrl+T"
             fresh_store.endGroup()
+
+            # Legacy backup containing wp_username / wp_pass_* must not overwrite local credentials
+            from backup_manager import compute_data_checksum
+            legacy_data = {
+                "preferences": {
+                    "wp_site_url": "https://legacy-station.example.org",
+                    "wp_username": "legacy_login",
+                    "wp_pass_legacy_login": "legacy-secret",
+                    "wp_pass_legacy_login_enc": False,
+                },
+                "keyboard_shortcuts": {},
+                "glossary": [],
+                "plugins": {},
+            }
+            legacy_file = Path(tmp_dir) / "legacy_state.rtvs-settings"
+            legacy_file.write_text(
+                json.dumps(
+                    {
+                        "format": BACKUP_FORMAT_IDENTIFIER,
+                        "schema_version": "3.8.0",
+                        "archive_checksum": compute_data_checksum(legacy_data),
+                        "data": legacy_data,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            target_store = MockSettingsStore()
+            target_store._data = {"wp_username": "keep_my_local_user"}
+            l_ok, l_msg, _ = restore_local_backup(legacy_file, settings_store=target_store)
+            assert l_ok, f"Legacy restore failed: {l_msg}"
+            assert target_store.value("wp_site_url") == "https://legacy-station.example.org"
+            assert target_store.value("wp_username") == "keep_my_local_user"
+            assert target_store.value("wp_pass_legacy_login") is None
+            assert target_store.value("wp_pass_legacy_login_enc") is None
 
         cs = payload["archive_checksum"]
         assert len(cs) == 64, f"SHA-256 checksum must be 64 hex characters, got {len(cs)}"

@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-23 13:16:53",
+  "generated_at": "2026-12-23 20:52:47",
   "total_files": 276,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 871,
-      "summary": "Radio & TV Segmenter \u2014 v3.14.0",
+      "summary": "Radio & TV Segmenter \u2014 v3.14.1",
       "exports": null,
       "classes": [
         {
@@ -5596,114 +5596,121 @@
     },
     "backup_manager.py": {
       "path": "backup_manager.py",
-      "lines": 829,
+      "lines": 852,
       "summary": "Unified State Serialization & Local Backup & Restore Engine.",
       "exports": null,
       "classes": [],
       "functions": [
         {
+          "name": "_is_excluded_credential_pref_key",
+          "sig": "_is_excluded_credential_pref_key(key)",
+          "start_line": 82,
+          "end_line": 89,
+          "doc": "Return True if *key* stores login credentials that must never enter backups."
+        },
+        {
           "name": "_resolve_app_data_dir",
           "sig": "_resolve_app_data_dir(app_data_dir)",
-          "start_line": 73,
-          "end_line": 80,
+          "start_line": 92,
+          "end_line": 99,
           "doc": ""
         },
         {
           "name": "_write_json_atomic",
           "sig": "_write_json_atomic(path, payload)",
-          "start_line": 83,
-          "end_line": 104,
+          "start_line": 102,
+          "end_line": 123,
           "doc": ""
         },
         {
           "name": "_count_store_entries",
           "sig": "_count_store_entries(store_key, raw_obj)",
-          "start_line": 107,
-          "end_line": 120,
+          "start_line": 126,
+          "end_line": 139,
           "doc": ""
         },
         {
           "name": "serialize_user_data_stores",
           "sig": "serialize_user_data_stores(app_data_dir)",
-          "start_line": 123,
-          "end_line": 137,
+          "start_line": 142,
+          "end_line": 156,
           "doc": "Read all registered persistent user-data JSON stores from app data dir."
         },
         {
           "name": "compute_data_checksum",
           "sig": "compute_data_checksum(data)",
-          "start_line": 140,
-          "end_line": 143,
+          "start_line": 159,
+          "end_line": 162,
           "doc": "Computes a deterministic SHA-256 checksum over normalized JSON serialization of data."
         },
         {
           "name": "serialize_preferences",
           "sig": "serialize_preferences(settings_store)",
-          "start_line": 146,
-          "end_line": 170,
+          "start_line": 165,
+          "end_line": 191,
           "doc": "Extracts all persistent preferences from QSettings while safely coercing values."
         },
         {
           "name": "serialize_keyboard_shortcuts",
           "sig": "serialize_keyboard_shortcuts(settings_store, shortcuts_mgr)",
-          "start_line": 173,
-          "end_line": 200,
+          "start_line": 194,
+          "end_line": 221,
           "doc": "Extracts custom keyboard shortcut keybindings from ShortcutsManager or QSettings."
         },
         {
           "name": "serialize_glossary",
           "sig": "serialize_glossary(settings_store)",
-          "start_line": 203,
-          "end_line": 209,
+          "start_line": 224,
+          "end_line": 230,
           "doc": "Extracts shared terminology glossary entries."
         },
         {
           "name": "serialize_models_inventory",
           "sig": "serialize_models_inventory(models_dir_override)",
-          "start_line": 212,
-          "end_line": 259,
+          "start_line": 233,
+          "end_line": 280,
           "doc": "Extracts installed local model metadata."
         },
         {
           "name": "serialize_plugin_states",
           "sig": "serialize_plugin_states(settings_store)",
-          "start_line": 262,
-          "end_line": 279,
+          "start_line": 283,
+          "end_line": 300,
           "doc": "Extracts enabled states for installed plugins."
         },
         {
           "name": "create_backup_payload",
           "sig": "create_backup_payload(settings_store, shortcuts_mgr, main_window, app_data_dir)",
-          "start_line": 282,
-          "end_line": 308,
+          "start_line": 303,
+          "end_line": 329,
           "doc": "Creates a unified, cryptographically verified state backup payload dictionary."
         },
         {
           "name": "verify_backup_payload",
           "sig": "verify_backup_payload(payload_raw)",
-          "start_line": 311,
-          "end_line": 349,
+          "start_line": 332,
+          "end_line": 370,
           "doc": "Validates structure, format identifier, and SHA-256 cryptographic checksum."
         },
         {
           "name": "apply_backup_payload",
           "sig": "apply_backup_payload(payload, main_window, settings_store, shortcuts_mgr, app_data_dir)",
-          "start_line": 352,
-          "end_line": 547,
+          "start_line": 373,
+          "end_line": 570,
           "doc": "Applies a verified backup payload to system settings, shortcuts, glossary, and user data stores."
         },
         {
           "name": "export_local_backup",
           "sig": "export_local_backup(target_path, settings_store, shortcuts_mgr, main_window)",
-          "start_line": 550,
-          "end_line": 580,
+          "start_line": 573,
+          "end_line": 603,
           "doc": "Writes a verified state backup archive to a local file atomically."
         },
         {
           "name": "restore_local_backup",
           "sig": "restore_local_backup(source_path, main_window, settings_store, shortcuts_mgr)",
-          "start_line": 583,
-          "end_line": 608,
+          "start_line": 606,
+          "end_line": 631,
           "doc": "Restores settings and configurations from a local backup file."
         }
       ]
@@ -8471,7 +8478,7 @@
     },
     "diagnostics/show_profiles_tests.py": {
       "path": "diagnostics/show_profiles_tests.py",
-      "lines": 754,
+      "lines": 791,
       "summary": "Diagnostic unit tests for Unified Show Profiles (Milestone 3.1).",
       "exports": null,
       "classes": [
@@ -8551,14 +8558,14 @@
           "name": "DiagnosticShowProfilesTestsMixin",
           "bases": [],
           "start_line": 47,
-          "end_line": 754,
+          "end_line": 791,
           "doc": "Tests headless CRUD, sparse/rotating-host invariants, WordPress resolution, and decoupling.",
           "methods": [
             {
               "name": "_test_unified_show_profiles_and_sparse_defaults",
               "sig": "_test_unified_show_profiles_and_sparse_defaults(self, item)",
               "start_line": 50,
-              "end_line": 754,
+              "end_line": 791,
               "doc": ""
             }
           ]
@@ -29876,7 +29883,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 990,
-      "summary": "Radio & TV Segmenter v3.14.0 \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.14.1 \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",

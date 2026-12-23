@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.14.1
+- **Improved — Safer Settings Backups (WordPress Login Exclusion)**:
+  - **WordPress Credentials Excluded from Backups**: Settings backups (`.rtvs-settings`) now exclude your WordPress username and any fallback password entries while keeping your WordPress Site URL so backup files are safe to store or share across station computers.
+  - **Safe Legacy Restore**: Restoring an older `.rtvs-settings` backup file also ignores any WordPress username or fallback password entries it may contain so existing local logins are never overwritten.
+
 ## v3.14.0
 - **Stable Release (`verified-stable`) — Graduating the `v3.13.x` Feature Cycle**:
   - **Unified Show Profiles & ID3 Show Preset Editor**: One-click Show Profiles across Unified Export Center, Story Builder Export, and Batch Processing (MP3 quality, chapters, optional output folder & filename prefix, ID3 Show Presets with embedded cover art, and WordPress defaults), plus the dedicated ID3 Show Preset Editor.

@@ -40,44 +40,37 @@ ROADMAP MAINTENANCE POLICY: N-1 SLIDING-WINDOW & STATUS TRACKING
 --------------------------------------------------------------------------------
 TABLE OF CONTENTS & STATUS OVERVIEW
 --------------------------------------------------------------------------------
-1. Immediate Predecessor Release: v3.13.43-beta — Show Profiles, ID3 Tag Editor & Export Dialog UX Polish (`id3_editor.py`, `show_profile_dialog.py`, `export/dialog.py`, `export/show_profile_bar.py`, `assembly/export_dialog.py`, `batch_dialog.py`, `ui_i18n.py`, `diagnostics/show_profiles_tests.py`) [x] [COMPLETED in v3.13.43-beta]
-   [x] 1.1 Hidden per-episode `Title`/`Year`/`Track` rows in `ID3TagEditorDialog` `preset_mode` with explanatory note, and auto-applied presets on dropdown selection.
-   [x] 1.2 Disabled `wp_podcast_feed_combo` when `Not a Podcast Episode` is selected in `ShowProfileEditorDialog`, and toggled `New ID3 Preset...` / `Edit ID3 Preset...` dynamically.
-   [x] 1.3 Added visible `MP3 Quality:` dropdown synced with Show Profiles in `UnifiedExportDialog`, and added `Manage...` buttons next to `Show Profile:` in `StoryBuilderExportDialog` and `BatchProcessingDialog`.
-   [x] 1.4 Flattened Story Builder `context_bar` into a single `FlowLayout` to eliminate `680x720/es` sibling overlap, wrapped `StoryBuilderExportDialog` columns in a `QScrollArea`, and tightened verbose labels in `StoryBuilderExportDialog` & `BatchProcessingDialog`.
+1. Immediate Predecessor Release: v3.14.0 — Stable Channel Graduation (`[verified-stable]`) [x] [COMPLETED in v3.14.0]
+   [x] 1.1 Promoted `v3.13.x` cycle (Unified Show Profiles, ID3 Show Preset Editor, Backup & Restore v3.9.0, WordPress Default Tags & single canonical layout, Bilingual EN/ES UI & guides, AST reliability guards, and narrow-window layout fixes) to Stable Channel (`v3.14.0`, `prerelease: false`, `make_latest: true`).
 
-2. Active Release: v3.14.0 — Stable Channel Graduation (`[verified-stable]`) [x] [COMPLETED in v3.14.0]
-   [x] 2.1 Promoted `v3.13.x` cycle (Unified Show Profiles, ID3 Show Preset Editor, Backup & Restore v3.9.0, WordPress Default Tags & single canonical layout, Bilingual EN/ES UI & guides, AST reliability guards, and narrow-window layout fixes) to Stable Channel (`v3.14.0`, `prerelease: false`, `make_latest: true`).
+2. Active Release: v3.14.1 — Exclude WordPress Login Credentials from Settings Backups (`backup_manager.py`, `diagnostics/show_profiles_tests.py`) [x] [COMPLETED in v3.14.1]
+   [x] 2.1 Filtered `wp_username` and `wp_pass_*` keys out of both `serialize_preferences()` and `apply_backup_payload()` in `backup_manager.py` while keeping `wp_site_url` included on export and restore, with terminal-sink `.rtvs-settings` file and legacy-restore unit tests in `diagnostics/show_profiles_tests.py`.
 
-3. Planned Performance & Async Milestone: Multi-Hour Audio RAM & Streaming Optimization (`background_workers.py`, `audio_normalization.py`, `batch_dialog.py`) [-] [IN-PROGRESS]
+3. Planned Next Milestone: Story Builder Live Video Preview (`assembly/canvas_widget.py`, `assembly/streaming_player.py`) [PLANNED] [NOT STARTED]
+   [ ] 3.1 Live Video Preview in Story Builder [Larger Scope, ~4–6+ sessions in Antigravity]:
+     * Add a synchronized video preview pane to `assembly/canvas_widget.py` and extend `assembly/streaming_player.py` to decode and render frame-accurate video in sync with `QAudioSink` across word cuts, soft-cuts, reordered multi-source video files, and variable playback speeds (`0.5x–2.0x`), plus optional filmstrip thumbnails on the Story Builder timeline.
+
+4. Planned Performance & Async Milestone: Multi-Hour Audio RAM & Streaming Optimization (`background_workers.py`, `audio_normalization.py`, `batch_dialog.py`) [-] [IN-PROGRESS]
    - *(Completed `v3.12.x`–`v3.13.x` milestones — including WordPress Async Refactor, `WaveformWorker`/Parakeet mmap/AHC pre-clustering, REAPER Round-Trip UX, Dialog Auto-Fit & Layout Audit Sweep, REAPER Sidecar Pruning & Episode Archive, and Unified Show Profiles & Multi-Show Export UX Polish — are archived in `docs/ROADMAP_ARCHIVE.md`.)*
-   [-] 3.1 Multi-Hour Audio RAM & Streaming Optimization — Remaining Optional Tail:
+   [-] 4.1 Multi-Hour Audio RAM & Streaming Optimization — Remaining Optional Tail:
      * [ ] `batch_dialog.py` async folder `rglob` scan (Safe in AI Studio; quick cancel/close smoke test in Antigravity).
      * [ ] `audio_normalization.py` async load-time probe & streaming `StoryAutoDetectWorker` WAV reads (Recommended for Antigravity: requires live `QMediaPlayer` source-swapping, `QThread` teardown, and `silero_vad`/FFmpeg accuracy + RSS checks on real long recordings).
 
-4. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
-   [ ] 4.1 Social Reel Plugin Architecture & Manifest (`plugins/social_reel/plugin.py`, `plugins/social_reel/manifest.json`, `plugins/social_reel/export_destination.py`)
-   [ ] 4.2 Multi-Source Input & Template Image Configuration (`plugins/social_reel/reel_config.py`, `plugins/social_reel/reel_dialog.py`)
-   [ ] 4.3 9:16 Vertical Video Compositor & Audiogram Pipeline (`plugins/social_reel/reel_renderer.py`, `export_media_clipper.py`)
-   [ ] 4.4 Burned-in Subtitles & Platform Safe Zone Enforcement (`plugins/social_reel/reel_subtitles.py`)
-   [ ] 4.5 Unified Export Integration & Social Reel Diagnostic Tests (`export/dialog.py`, `test_runner.py`)
+5. Optional Future Milestone: Social Reel & Short Video Export Plugin (Instagram Reels, YouTube Shorts, TikTok) (`plugins/social_reel/`, `export_media_clipper.py`, `export_dialogs.py`) [PLANNED] [NOT STARTED]
+   [ ] 5.1 Social Reel Plugin Architecture & Manifest (`plugins/social_reel/plugin.py`, `plugins/social_reel/manifest.json`, `plugins/social_reel/export_destination.py`)
+   [ ] 5.2 Multi-Source Input & Template Image Configuration (`plugins/social_reel/reel_config.py`, `plugins/social_reel/reel_dialog.py`)
+   [ ] 5.3 9:16 Vertical Video Compositor & Audiogram Pipeline (`plugins/social_reel/reel_renderer.py`, `export_media_clipper.py`)
+   [ ] 5.4 Burned-in Subtitles & Platform Safe Zone Enforcement (`plugins/social_reel/reel_subtitles.py`)
+   [ ] 5.5 Unified Export Integration & Social Reel Diagnostic Tests (`export/dialog.py`, `test_runner.py`)
 
-5. Optional Future Milestone: Drupal Publishing & Export Plugin (`plugins/drupal/`, `export_destination.py`) [PLANNED / ON HOLD] [NOT STARTED]
-   [ ] 5.1 Drupal JSON:API Integration & Content Modeling: Direct publishing of segmented stories, transcripts, formatted HTML bodies, and audio/media file uploads to Drupal sites via the core JSON:API module (`/jsonapi/node/{bundle}`) with configurable authentication (Basic Auth / API Key / OAuth2) and bundle/field mapping. Detailed architectural planning deferred pending target site specifications.
+6. Optional Future Milestone: Drupal Publishing & Export Plugin (`plugins/drupal/`, `export_destination.py`) [PLANNED / ON HOLD] [NOT STARTED]
+   [ ] 6.1 Drupal JSON:API Integration & Content Modeling: Direct publishing of segmented stories, transcripts, formatted HTML bodies, and audio/media file uploads to Drupal sites via the core JSON:API module (`/jsonapi/node/{bundle}`) with configurable authentication (Basic Auth / API Key / OAuth2) and bundle/field mapping. Detailed architectural planning deferred pending target site specifications.
 
-6. Optional Future Milestone: Story Builder Word-Level Video Cutting (`assembly/video_exporter.py`, `assembly/export_dialog.py`, `assembly/background_worker.py`, `assembly/streaming_player.py`, `assembly/canvas_widget.py`) [PLANNED / OPTIONAL] [NOT STARTED]
-   - *Decision Gate (REQUIRED Before Starting)*: Before implementing this milestone, ALWAYS ask the user which option to pursue (**Option A: Export-Only Rough-Cut Video**, **Option B: Live Video Preview + Export**, or **Option A first, Option B later**).
-   [ ] 6.1 Option A — Export-Only Rough-Cut Video (`.mp4`) [Recommended — Smaller Scope, ~1–2 sessions in Antigravity]:
-     * Add `assembly/video_exporter.py` using FFprobe + FFmpeg `-filter_complex_script` (`trim`/`concat`, H.264/AAC, `-pix_fmt yuv420p`, `-movflags +faststart`) to render frame-accurate video cuts from Story Builder's kept word/clip segments, auto-normalizing mixed resolutions/framerates and inserting black/still fallback frames for audio-only clips or silence/narration pauses while reusing existing crossfades, room tone, and EBU R128 loudness polish.
-     * Surface **Rough-Cut Video (MP4)** (and optional **Standard Project (.rtvs + MP4)**) in `assembly/export_dialog.py` and `assembly/background_worker.py` whenever the story includes video source clips.
-   [ ] 6.2 Option B — Live Video Preview in Story Builder [Larger Scope, ~4–6+ sessions in Antigravity]:
-     * Add a synchronized video preview pane to `assembly/canvas_widget.py` and extend `assembly/streaming_player.py` to decode and render frame-accurate video in sync with `QAudioSink` across word cuts, soft-cuts, reordered multi-source video files, and variable playback speeds (`0.5x–2.0x`), plus optional filmstrip thumbnails on the Story Builder timeline.
-
-7. Optional Future Ideas & Long-Term Moonshots: Audacity 4 Bridge, Hindenburg-Like Mixing & FLAME MP3 Encoder [LOW PRIORITY / OPTIONAL] [NOT STARTED]
-   [ ] 7.1 Audacity 4 DAW Bridge (Low Priority — Deferred Pending Audacity 4 Scripting Maturity): Companion round-trip bridge for Audacity 4 (send project/labels, exchange processed audio) to give users a free, open-source DAW partner alongside REAPER—without inheriting C++ fork maintenance.
-   [ ] 7.2 Hindenburg-Like Broadcast Mixing in Story Builder (Low-Priority Moonshot / Most Likely Not Pursued): Keep in mind as a far-future concept—adding 2–4 broadcast lanes (Dialogue, Narration, Music Bed/SFX), simple ducking/volume automation, and lightweight voice polish directly inside Story Builder rather than forking a full C++ DAW.
-   [ ] 7.3 Optional External FLAME MP3 Encoder (`marcoarment/flame`, Low Priority — Watch & Revisit): Revisit only if FLAME matures with prebuilt cross-platform binaries and independent listening validation, as an optional external CLI encoder piped from FFmpeg for low-bitrate (64–96 kbps) 44.1 kHz CBR podcast files rather than replacing FFmpeg/LAME.
-   [ ] 7.4 Voice-Focus Speaker Detection Mode (Field Audio & Music Beds, Optional — Low Priority): Opt-in speech-focused pre-filtering (lightweight FFmpeg speech-band / gentle denoise or small ONNX speech denoiser such as DeepFilterNet/RNNoise) applied strictly to the temporary WAV fed into WeSpeaker—plus optional mid-sentence continuity smoothing—to reduce speaker splits on noisy field interviews and background music beds without altering project audio. Could later be extended with an optional neural **Vocal Separation** model (e.g., Demucs / UVR) if needed for loud music-heavy recaps/promos.
+7. Optional Future Ideas & Long-Term Moonshots: Voice-Focus Speaker Detection, Audacity 4 Bridge, Hindenburg-Like Mixing & FLAME MP3 Encoder [LOW PRIORITY / OPTIONAL] [NOT STARTED]
+   [ ] 7.1 Voice-Focus Speaker Detection Mode (Field Audio & Music Beds, Optional — Low Priority): Opt-in speech-focused pre-filtering (lightweight FFmpeg speech-band / gentle denoise or small ONNX speech denoiser such as DeepFilterNet/RNNoise) applied strictly to the temporary WAV fed into WeSpeaker—plus optional mid-sentence continuity smoothing—to reduce speaker splits on noisy field interviews and background music beds without altering project audio. Could later be extended with an optional neural **Vocal Separation** model (e.g., Demucs / UVR) if needed for loud music-heavy recaps/promos.
+   [ ] 7.2 Audacity 4 DAW Bridge (Low Priority — Deferred Pending Audacity 4 Scripting Maturity): Companion round-trip bridge for Audacity 4 (send project/labels, exchange processed audio) to give users a free, open-source DAW partner alongside REAPER—without inheriting C++ fork maintenance.
+   [ ] 7.3 Hindenburg-Like Broadcast Mixing in Story Builder (Low-Priority Moonshot / Most Likely Not Pursued): Keep in mind as a far-future concept—adding 2–4 broadcast lanes (Dialogue, Narration, Music Bed/SFX), simple ducking/volume automation, and lightweight voice polish directly inside Story Builder rather than forking a full C++ DAW.
+   [ ] 7.4 Optional External FLAME MP3 Encoder (`marcoarment/flame`, Low Priority — Watch & Revisit): Revisit only if FLAME matures with prebuilt cross-platform binaries and independent listening validation, as an optional external CLI encoder piped from FFmpeg for low-bitrate (64–96 kbps) 44.1 kHz CBR podcast files rather than replacing FFmpeg/LAME.
 
 8. Maintenance & Modularization: Domain Separation & Legacy Monolith Splits (`scripts/modular_audit.py`) [DEFERRED / OPPORTUNISTIC]
    - *Purpose*: Keep grandfathered legacy monoliths cataloged by blast-radius tier. Priority 1 (8.1) is recommended for its high testability and multi-plugin ROI; Priorities 2–3 (8.2–8.3) remain deferred for opportunistic "extract-the-slice" splits only when actively modifying those files for real features (see `AGENTS.md` §4 & `scripts/agent_rules/modularity_and_workflows.md`).
@@ -95,7 +88,14 @@ DETAILED MILESTONE SPECIFICATIONS
 ================================================================================
 *(Recent release summaries for Sections 1 & 2 live in the Table of Contents above and in `CHANGELOG.md`; Detailed Specifications cover active and upcoming milestones `3+`.)*
 
-3. PLANNED PERFORMANCE & ASYNC MILESTONE (MULTI-HOUR AUDIO STREAMING - REMAINING OPTIONAL TAIL):
+3. PLANNED NEXT MILESTONE: STORY BUILDER LIVE VIDEO PREVIEW:
+- Purpose: Provide a synchronized live video preview pane inside Story Builder so video edits (word deletions, soft-cuts, pause trims, and clip reorders) can be reviewed frame-accurately alongside `QAudioSink` playback.
+- Target Release: Next Active Milestone (~4–6+ sessions in Antigravity)
+- Environment Recommendation:
+  * `3.1` Live Video Preview in Story Builder: Strictly Antigravity — real-time frame decoding synced to `QAudioSink` across word cuts, soft-cuts, clip reorders, `0.5x–2.0x` playback speeds, and optional filmstrip thumbnails requires a live Qt event loop and real visual/audio sync inspection.
+- Technical References: `assembly/canvas_widget.py`, `assembly/streaming_player.py`.
+
+4. PLANNED PERFORMANCE & ASYNC MILESTONE (MULTI-HOUR AUDIO STREAMING - REMAINING OPTIONAL TAIL):
 - Purpose: Eliminate remaining GUI-thread I/O stalls and bound RAM usage on 3–5+ hour broadcast recordings.
 - Target Release: Dedicated future milestone (one PR per subsystem with targeted latency/RSS benchmarks).
 - Environment Recommendation:
@@ -103,15 +103,15 @@ DETAILED MILESTONE SPECIFICATIONS
   * Better in Antigravity: Moving `audio_normalization.py` load-time probes off the GUI thread (live `QMediaPlayer` source-swapping & stale-callback races) and streaming `StoryAutoDetectWorker` WAV reads (requires real multi-hour recordings, `silero_vad`/FFmpeg boundary accuracy checks, and real RSS memory measurements).
 - Technical References: `background_workers.py`, `audio_normalization.py`, `batch_dialog.py`.
 
-4. OPTIONAL FUTURE MILESTONE: SOCIAL REEL & SHORT VIDEO EXPORT PLUGIN:
+5. OPTIONAL FUTURE MILESTONE: SOCIAL REEL & SHORT VIDEO EXPORT PLUGIN:
 - Purpose: Vertical 9:16 video renderer with animated audiograms, platform safe-zone margin enforcement, and burned-in subtitles for social platforms.
 - Target Release: Optional / Planned
 - Environment Recommendation: Split across both environments —
-  * Safe in AI Studio: `4.1` plugin manifest/scaffolding, `4.2` config schema/presets & initial `reel_dialog.py` layout, `4.4` SRT/ASS burned-in subtitle & safe-zone margin math, and `4.5` Unified Export destination wiring + headless unit tests.
-  * Better in Antigravity: `4.3` 9:16 FFmpeg video compositor & audiogram renderer (`reel_renderer.py` — needs real media to verify `libass` font rendering, audiogram visuals, template overlays, A/V sync, and Windows filter-path escaping), plus final `reel_dialog.py` visual polish and `.rtvs-addon` end-to-end packaging tests.
+  * Safe in AI Studio: `5.1` plugin manifest/scaffolding, `5.2` config schema/presets & initial `reel_dialog.py` layout, `5.4` SRT/ASS burned-in subtitle & safe-zone margin math, and `5.5` Unified Export destination wiring + headless unit tests.
+  * Better in Antigravity: `5.3` 9:16 FFmpeg video compositor & audiogram renderer (`reel_renderer.py` — needs real media to verify `libass` font rendering, audiogram visuals, template overlays, A/V sync, and Windows filter-path escaping), plus final `reel_dialog.py` visual polish and `.rtvs-addon` end-to-end packaging tests.
 - Technical References: Subsystem architecture, plugin manifest, and FFmpeg filtergraph pipeline specifications in `ARCHITECTURE.md` (Section 6).
 
-5. OPTIONAL FUTURE MILESTONE: DRUPAL PUBLISHING & EXPORT PLUGIN:
+6. OPTIONAL FUTURE MILESTONE: DRUPAL PUBLISHING & EXPORT PLUGIN:
 - Purpose: Direct publishing of segmented stories, transcripts, HTML notes, and audio media to Drupal installations via Drupal's core JSON:API module.
 - Target Release: Optional / On Hold (pending target site specifications)
 - Technical References: `plugins/drupal/`, modeled on `plugins/wordpress/` export destination architecture.
@@ -120,21 +120,12 @@ DETAILED MILESTONE SPECIFICATIONS
   * [ ] Authentication Adapters: Support HTTP Basic Authentication (`basic_auth`), API Key (`key_auth`), and OAuth2 Bearer tokens.
   * [ ] Content Type & Field Mapping: Dynamic bundle discovery (`GET /jsonapi/`) with flexible field mapping (Body, Summary, Tags, Media/Audio).
 
-6. OPTIONAL FUTURE MILESTONE: STORY BUILDER WORD-LEVEL VIDEO CUTTING:
-- Purpose: Allow Story Builder transcript edits (word deletions, soft-cuts, pause trims, and clip reorders) to produce cut video output directly without requiring an external NLE round-trip.
-- Decision Gate (REQUIRED): When starting this milestone, ask the user whether to pursue **Option A** (Export-Only Rough-Cut `.mp4` via FFmpeg filter script — low blast radius, ~1–2 sessions), **Option B** (Full Live Video Preview in Story Builder synced to `QAudioSink` + video export — large scope, ~4–6+ sessions), or **Option A first with Option B deferred**.
-- Target Release: Optional / Planned
-- Environment Recommendation:
-  * `6.1` Option A (Export-Only Rough-Cut `.mp4`): Pure cut-list/interval math, `-filter_complex_script` builder, `assembly/export_dialog.py` wiring, and unit tests can optionally be drafted in AI Studio, but end-to-end implementation and verification are strongly recommended in Antigravity on real `.mp4`/`.mov` files (VFR/CFR quirks, mixed resolution/aspect-ratio normalization, audio-only/silence fallback frames, and A/V sync across rapid word cuts).
-  * `6.2` Option B (Live Video Preview in Story Builder): Strictly Antigravity — real-time frame decoding synced to `QAudioSink` across word cuts, soft-cuts, clip reorders, `0.5x–2.0x` playback speeds, and optional filmstrip thumbnails requires a live Qt event loop and real visual/audio sync inspection.
-- Technical References: `assembly/video_exporter.py` (new), `assembly/exporter.py`, `assembly/export_dialog.py`, `assembly/background_worker.py`, `assembly/streaming_player.py`, `assembly/canvas_widget.py`.
-
-7. OPTIONAL FUTURE IDEAS & LONG-TERM MOONSHOTS (AUDACITY 4 BRIDGE, HINDENBURG-LIKE MIXING & FLAME):
-- Purpose: Record exploratory DAW-ecosystem, broadcast-mixing, and codec ideas without committing active scope.
-- Audacity 4 Bridge (7.1 — Low Priority): Good idea for giving non-REAPER users a free, open-source DAW partner once Audacity 4's scripting/macro support matures; keep as a lightweight bridge rather than forking Audacity's C++ codebase.
-- Hindenburg-Like Story Builder Mixing (7.2 — Low-Priority Moonshot): Multi-lane broadcast audio (Dialogue, Narration, Music Bed/SFX, ducking, simple voice polish) kept on the radar as a potential long-term evolution, though unlikely to be pursued unless scope expands significantly beyond RTVS's current mission.
-- FLAME MP3 Encoder (7.3 — Low Priority / Watch): Revisit `marcoarment/flame` only if stable cross-platform binaries and independent listening benchmarks emerge, as an optional external CLI encoder for low-bitrate (64–96 kbps) 44.1 kHz CBR podcast files.
-- Voice-Focus Speaker Detection Mode (7.4 — Optional / Low Priority): Opt-in pre-filtering for the temporary WeSpeaker audio feed (lightweight FFmpeg high-pass + gentle denoise, or a small ONNX speech denoiser for field noise) plus mid-sentence continuity smoothing to cut down phantom speaker splits without modifying source audio. Note: Full neural **Vocal Separation** (e.g., Demucs / UVR stem isolation) could be added later as an optional download if loud music-heavy recaps/promos ever warrant it.
+7. OPTIONAL FUTURE IDEAS & LONG-TERM MOONSHOTS (VOICE-FOCUS SPEAKER DETECTION, AUDACITY 4 BRIDGE, HINDENBURG-LIKE MIXING & FLAME):
+- Purpose: Record exploratory speaker-detection, DAW-ecosystem, broadcast-mixing, and codec ideas without committing active scope.
+- Voice-Focus Speaker Detection Mode (7.1 — Optional / Low Priority): Opt-in pre-filtering for the temporary WeSpeaker audio feed (lightweight FFmpeg high-pass + gentle denoise, or a small ONNX speech denoiser for field noise) plus mid-sentence continuity smoothing to cut down phantom speaker splits without modifying source audio. Note: Full neural **Vocal Separation** (e.g., Demucs / UVR stem isolation) could be added later as an optional download if loud music-heavy recaps/promos ever warrant it.
+- Audacity 4 Bridge (7.2 — Low Priority): Good idea for giving non-REAPER users a free, open-source DAW partner once Audacity 4's scripting/macro support matures; keep as a lightweight bridge rather than forking Audacity's C++ codebase.
+- Hindenburg-Like Story Builder Mixing (7.3 — Low-Priority Moonshot): Multi-lane broadcast audio (Dialogue, Narration, Music Bed/SFX, ducking, simple voice polish) kept on the radar as a potential long-term evolution, though unlikely to be pursued unless scope expands significantly beyond RTVS's current mission.
+- FLAME MP3 Encoder (7.4 — Low Priority / Watch): Revisit `marcoarment/flame` only if stable cross-platform binaries and independent listening benchmarks emerge, as an optional external CLI encoder for low-bitrate (64–96 kbps) 44.1 kHz CBR podcast files.
 - Target Release: Optional / Low Priority / Exploratory
 
 8. MAINTENANCE & MODULARIZATION: DOMAIN SEPARATION & LEGACY MONOLITH SPLITS:
