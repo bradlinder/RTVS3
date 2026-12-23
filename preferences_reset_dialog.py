@@ -626,6 +626,7 @@ class PreferencesResetMixin:
                 wp_settings.remove("wp_cached_categories")
                 wp_settings.remove("wp_cached_authors")
                 wp_settings.remove("wp_cached_podcast_feeds")
+                wp_settings.remove("wp_show_tags_field")
                 if wp_user:
                     wp_settings.remove(f"wp_pass_{wp_user}")
                     try:

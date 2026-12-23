@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-23 12:11:25",
+  "generated_at": "2026-12-23 08:52:45",
   "total_files": 276,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 871,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.39-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.41-beta",
       "exports": null,
       "classes": [
         {
@@ -2075,7 +2075,7 @@
     },
     "assembly/export_dialog.py": {
       "path": "assembly/export_dialog.py",
-      "lines": 434,
+      "lines": 547,
       "summary": "assembly/export_dialog.py \u2014 Story Builder Export Dialog.",
       "exports": null,
       "classes": [
@@ -2085,112 +2085,126 @@
             "QDialog"
           ],
           "start_line": 48,
-          "end_line": 434,
+          "end_line": 547,
           "doc": "Clean modal dialog for exporting a Story Builder project.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, project, *, base_dir, initial_format, parent)",
               "start_line": 51,
-              "end_line": 78,
+              "end_line": 87,
               "doc": ""
             },
             {
               "name": "_build_ui",
               "sig": "_build_ui(self)",
-              "start_line": 80,
-              "end_line": 207,
+              "start_line": 89,
+              "end_line": 232,
               "doc": ""
             },
             {
               "name": "_on_format_changed",
               "sig": "_on_format_changed(self, idx)",
-              "start_line": 209,
-              "end_line": 237,
+              "start_line": 234,
+              "end_line": 262,
               "doc": ""
             },
             {
               "name": "_open_id3_editor",
               "sig": "_open_id3_editor(self)",
-              "start_line": 239,
-              "end_line": 256,
+              "start_line": 264,
+              "end_line": 281,
               "doc": ""
             },
             {
               "name": "_update_elapsed_status",
               "sig": "_update_elapsed_status(self)",
-              "start_line": 258,
-              "end_line": 263,
+              "start_line": 283,
+              "end_line": 288,
+              "doc": ""
+            },
+            {
+              "name": "_populate_show_profiles_combo",
+              "sig": "_populate_show_profiles_combo(self)",
+              "start_line": 290,
+              "end_line": 322,
+              "doc": ""
+            },
+            {
+              "name": "_on_show_profile_changed",
+              "sig": "_on_show_profile_changed(self)",
+              "start_line": 324,
+              "end_line": 371,
               "doc": ""
             },
             {
               "name": "_set_busy",
               "sig": "_set_busy(self, busy, message)",
-              "start_line": 265,
-              "end_line": 286,
+              "start_line": 373,
+              "end_line": 395,
               "doc": ""
             },
             {
               "name": "done",
               "sig": "done(self, result)",
-              "start_line": 288,
-              "end_line": 290,
+              "start_line": 397,
+              "end_line": 399,
               "doc": ""
             },
             {
               "name": "_suggest_standard_project_stem",
               "sig": "_suggest_standard_project_stem(self, default_dir)",
-              "start_line": 292,
-              "end_line": 313,
+              "start_line": 401,
+              "end_line": 422,
               "doc": "Build a distinct default `.rtvs` filename stem that never collides with the open Story Builder file."
             },
             {
               "name": "_run_export",
               "sig": "_run_export(self)",
-              "start_line": 315,
-              "end_line": 366,
+              "start_line": 424,
+              "end_line": 479,
               "doc": ""
             },
             {
               "name": "_load_reaper_export_prefs",
               "sig": "_load_reaper_export_prefs(settings)",
-              "start_line": 369,
-              "end_line": 392,
+              "start_line": 482,
+              "end_line": 505,
               "doc": "Read REAPER export preferences from QSettings for Story Builder .rpp exports."
             },
             {
               "name": "_on_export_finished",
               "sig": "_on_export_finished(self, out_path_str)",
-              "start_line": 394,
-              "end_line": 402,
+              "start_line": 507,
+              "end_line": 515,
               "doc": ""
             },
             {
               "name": "_on_export_failed",
               "sig": "_on_export_failed(self, error_msg)",
-              "start_line": 404,
-              "end_line": 408,
+              "start_line": 517,
+              "end_line": 521,
               "doc": ""
             },
             {
               "name": "accept",
               "sig": "accept(self)",
-              "start_line": 410,
-              "end_line": 413,
+              "start_line": 523,
+              "end_line": 526,
               "doc": ""
             },
             {
               "name": "reject",
               "sig": "reject(self)",
-              "start_line": 415,
-              "end_line": 423,
+              "start_line": 528,
+              "end_line": 536,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 425,
-              "end_line": 434,
+              "start_line": 538,
+              "end_line": 547,
               "doc": ""
             }
           ]
@@ -5689,7 +5703,7 @@
     },
     "batch_dialog.py": {
       "path": "batch_dialog.py",
-      "lines": 877,
+      "lines": 942,
       "summary": "Radio & TV Story Segmenter \u2014 Batch Processing Dialog & Droppable File List.",
       "exports": null,
       "classes": [
@@ -5752,112 +5766,126 @@
             "QDialog"
           ],
           "start_line": 245,
-          "end_line": 865,
+          "end_line": 930,
           "doc": "",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent)",
               "start_line": 246,
-              "end_line": 575,
+              "end_line": 593,
               "doc": ""
             },
             {
               "name": "eventFilter",
               "sig": "eventFilter(self, watched, event)",
-              "start_line": 577,
-              "end_line": 593,
+              "start_line": 595,
+              "end_line": 611,
               "doc": ""
             },
             {
               "name": "_load_saved_options",
               "sig": "_load_saved_options(self)",
-              "start_line": 595,
-              "end_line": 657,
+              "start_line": 613,
+              "end_line": 675,
               "doc": ""
             },
             {
               "name": "save_options_to_settings",
               "sig": "save_options_to_settings(self, as_default, *, save_paths)",
-              "start_line": 659,
-              "end_line": 696,
+              "start_line": 677,
+              "end_line": 714,
               "doc": ""
             },
             {
               "name": "reset_options_to_defaults",
               "sig": "reset_options_to_defaults(self)",
-              "start_line": 698,
-              "end_line": 740,
+              "start_line": 716,
+              "end_line": 758,
               "doc": ""
             },
             {
               "name": "_on_start_clicked",
               "sig": "_on_start_clicked(self)",
-              "start_line": 742,
-              "end_line": 744,
+              "start_line": 760,
+              "end_line": 762,
               "doc": ""
             },
             {
               "name": "dragEnterEvent",
               "sig": "dragEnterEvent(self, event)",
-              "start_line": 746,
-              "end_line": 753,
+              "start_line": 764,
+              "end_line": 771,
               "doc": ""
             },
             {
               "name": "dragMoveEvent",
               "sig": "dragMoveEvent(self, event)",
-              "start_line": 755,
-              "end_line": 762,
+              "start_line": 773,
+              "end_line": 780,
               "doc": ""
             },
             {
               "name": "dropEvent",
               "sig": "dropEvent(self, event)",
-              "start_line": 764,
-              "end_line": 772,
+              "start_line": 782,
+              "end_line": 790,
               "doc": ""
             },
             {
               "name": "add_paths",
               "sig": "add_paths(self, paths)",
-              "start_line": 774,
-              "end_line": 786,
+              "start_line": 792,
+              "end_line": 804,
               "doc": ""
             },
             {
               "name": "_update_resolved_paths_preview",
               "sig": "_update_resolved_paths_preview(self, *_args)",
-              "start_line": 788,
-              "end_line": 822,
+              "start_line": 806,
+              "end_line": 840,
               "doc": "Show a live preview of where projects (.rtvs) and exports/transcripts will be saved."
             },
             {
               "name": "add_files",
               "sig": "add_files(self)",
-              "start_line": 824,
-              "end_line": 837,
+              "start_line": 842,
+              "end_line": 855,
               "doc": ""
             },
             {
               "name": "choose_output",
               "sig": "choose_output(self)",
-              "start_line": 839,
-              "end_line": 844,
+              "start_line": 857,
+              "end_line": 862,
               "doc": ""
             },
             {
               "name": "choose_transcripts_output",
               "sig": "choose_transcripts_output(self)",
-              "start_line": 846,
-              "end_line": 856,
+              "start_line": 864,
+              "end_line": 874,
+              "doc": ""
+            },
+            {
+              "name": "_populate_show_profiles_combo",
+              "sig": "_populate_show_profiles_combo(self)",
+              "start_line": 876,
+              "end_line": 903,
+              "doc": ""
+            },
+            {
+              "name": "_on_show_profile_changed",
+              "sig": "_on_show_profile_changed(self)",
+              "start_line": 905,
+              "end_line": 921,
               "doc": ""
             },
             {
               "name": "auto_detect_options",
               "sig": "auto_detect_options(self)",
-              "start_line": 858,
-              "end_line": 865,
+              "start_line": 923,
+              "end_line": 930,
               "doc": "Ensure media batch export options remain enabled for supported media queues."
             }
           ]
@@ -8429,7 +8457,7 @@
     },
     "diagnostics/show_profiles_tests.py": {
       "path": "diagnostics/show_profiles_tests.py",
-      "lines": 534,
+      "lines": 667,
       "summary": "Diagnostic unit tests for Unified Show Profiles (Milestone 3.1).",
       "exports": null,
       "classes": [
@@ -8509,14 +8537,14 @@
           "name": "DiagnosticShowProfilesTestsMixin",
           "bases": [],
           "start_line": 47,
-          "end_line": 534,
+          "end_line": 667,
           "doc": "Tests headless CRUD, sparse/rotating-host invariants, WordPress resolution, and decoupling.",
           "methods": [
             {
               "name": "_test_unified_show_profiles_and_sparse_defaults",
               "sig": "_test_unified_show_profiles_and_sparse_defaults(self, item)",
               "start_line": 50,
-              "end_line": 534,
+              "end_line": 667,
               "doc": ""
             }
           ]
@@ -9752,7 +9780,7 @@
     },
     "export/show_profile_bar.py": {
       "path": "export/show_profile_bar.py",
-      "lines": 274,
+      "lines": 316,
       "summary": "Compact Show Profile selector bar & wiring helper for UnifiedExportDialog.",
       "exports": [
         "apply_default_show_profile_on_open",
@@ -9766,64 +9794,64 @@
         {
           "name": "attach_show_profile_controls",
           "sig": "attach_show_profile_controls(dialog, parent_widget, target_layout, *, btn_qss)",
-          "start_line": 27,
-          "end_line": 63,
+          "start_line": 28,
+          "end_line": 64,
           "doc": "Attach the inline Show Profile dropdown + Manage button to `UnifiedExportDialog`."
         },
         {
           "name": "_get_settings_store",
           "sig": "_get_settings_store(dialog)",
-          "start_line": 66,
-          "end_line": 71,
+          "start_line": 67,
+          "end_line": 72,
           "doc": ""
         },
         {
           "name": "refresh_show_profiles_combo",
           "sig": "refresh_show_profiles_combo(dialog, *, select_name, apply_if_default)",
-          "start_line": 74,
-          "end_line": 118,
+          "start_line": 75,
+          "end_line": 119,
           "doc": "Repopulate `dialog.show_profile_combo` from `show_profiles.json`."
         },
         {
           "name": "_update_combo_tooltip",
           "sig": "_update_combo_tooltip(combo, profiles)",
-          "start_line": 121,
-          "end_line": 133,
+          "start_line": 122,
+          "end_line": 134,
           "doc": ""
         },
         {
           "name": "apply_selected_show_profile",
           "sig": "apply_selected_show_profile(dialog, profile_name, *, only_if_empty)",
-          "start_line": 136,
-          "end_line": 199,
+          "start_line": 137,
+          "end_line": 241,
           "doc": "Apply a named Show Profile across Local Files UI and all plugin export destinations."
         },
         {
           "name": "apply_default_show_profile_on_open",
           "sig": "apply_default_show_profile_on_open(dialog)",
-          "start_line": 202,
-          "end_line": 217,
+          "start_line": 244,
+          "end_line": 259,
           "doc": "If the project has no Show Profile assigned yet and a default exists, gently apply it."
         },
         {
           "name": "select_show_profile_in_dialog",
           "sig": "select_show_profile_in_dialog(dialog, profile_name, *, apply_defaults)",
-          "start_line": 220,
-          "end_line": 230,
+          "start_line": 262,
+          "end_line": 272,
           "doc": "Programmatically select a Show Profile in `UnifiedExportDialog`."
         },
         {
           "name": "_on_show_profile_combo_changed",
           "sig": "_on_show_profile_combo_changed(dialog)",
-          "start_line": 233,
-          "end_line": 240,
+          "start_line": 275,
+          "end_line": 282,
           "doc": ""
         },
         {
           "name": "_open_show_profiles_manager",
           "sig": "_open_show_profiles_manager(dialog)",
-          "start_line": 243,
-          "end_line": 265,
+          "start_line": 285,
+          "end_line": 307,
           "doc": ""
         }
       ]
@@ -14262,7 +14290,7 @@
     },
     "plugins/wordpress/client.py": {
       "path": "plugins/wordpress/client.py",
-      "lines": 2721,
+      "lines": 2745,
       "summary": "WordPress Plugin \u2014 Client, Credential Storage, and Upload Engine.",
       "exports": null,
       "classes": [
@@ -14407,63 +14435,63 @@
             "QDialog"
           ],
           "start_line": 1235,
-          "end_line": 1522,
+          "end_line": 1534,
           "doc": "Dialog for entering and testing WordPress site credentials.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent)",
               "start_line": 1238,
-              "end_line": 1412,
+              "end_line": 1422,
               "doc": ""
             },
             {
               "name": "_test_connection",
               "sig": "_test_connection(self)",
-              "start_line": 1414,
-              "end_line": 1444,
+              "start_line": 1424,
+              "end_line": 1454,
               "doc": ""
             },
             {
               "name": "_on_test_connection_done",
               "sig": "_on_test_connection_done(self, ok, msg)",
-              "start_line": 1446,
-              "end_line": 1457,
+              "start_line": 1456,
+              "end_line": 1467,
               "doc": ""
             },
             {
               "name": "_cleanup_workers",
               "sig": "_cleanup_workers(self)",
-              "start_line": 1459,
-              "end_line": 1475,
+              "start_line": 1469,
+              "end_line": 1485,
               "doc": ""
             },
             {
               "name": "accept",
               "sig": "accept(self)",
-              "start_line": 1477,
-              "end_line": 1479,
+              "start_line": 1487,
+              "end_line": 1489,
               "doc": ""
             },
             {
               "name": "reject",
               "sig": "reject(self)",
-              "start_line": 1481,
-              "end_line": 1483,
+              "start_line": 1491,
+              "end_line": 1493,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 1485,
-              "end_line": 1487,
+              "start_line": 1495,
+              "end_line": 1497,
               "doc": ""
             },
             {
               "name": "_save_settings",
               "sig": "_save_settings(self)",
-              "start_line": 1489,
-              "end_line": 1522,
+              "start_line": 1499,
+              "end_line": 1534,
               "doc": ""
             }
           ]
@@ -14473,57 +14501,57 @@
           "bases": [
             "QWidget"
           ],
-          "start_line": 1539,
-          "end_line": 1793,
+          "start_line": 1551,
+          "end_line": 1817,
           "doc": "Preferences page widget for WordPress integration inside the application Preferences dialog.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent, app)",
-              "start_line": 1542,
-              "end_line": 1546,
+              "start_line": 1554,
+              "end_line": 1558,
               "doc": ""
             },
             {
               "name": "setup_ui",
               "sig": "setup_ui(self)",
-              "start_line": 1548,
-              "end_line": 1693,
+              "start_line": 1560,
+              "end_line": 1715,
               "doc": ""
             },
             {
               "name": "_test_connection",
               "sig": "_test_connection(self)",
-              "start_line": 1695,
-              "end_line": 1721,
+              "start_line": 1717,
+              "end_line": 1743,
               "doc": ""
             },
             {
               "name": "_on_test_connection_done",
               "sig": "_on_test_connection_done(self, ok, msg)",
-              "start_line": 1723,
-              "end_line": 1734,
+              "start_line": 1745,
+              "end_line": 1756,
               "doc": ""
             },
             {
               "name": "_cleanup_workers",
               "sig": "_cleanup_workers(self)",
-              "start_line": 1736,
-              "end_line": 1752,
+              "start_line": 1758,
+              "end_line": 1774,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 1754,
-              "end_line": 1756,
+              "start_line": 1776,
+              "end_line": 1778,
               "doc": ""
             },
             {
               "name": "save_preferences",
               "sig": "save_preferences(self, dialog)",
-              "start_line": 1758,
-              "end_line": 1793,
+              "start_line": 1780,
+              "end_line": 1817,
               "doc": ""
             }
           ]
@@ -14603,29 +14631,29 @@
         {
           "name": "get_wp_client",
           "sig": "get_wp_client()",
-          "start_line": 1528,
-          "end_line": 1536,
+          "start_line": 1540,
+          "end_line": 1548,
           "doc": "Instantiate WordPressClient from stored settings if configured."
         },
         {
           "name": "_group_segments_into_paragraphs",
           "sig": "_group_segments_into_paragraphs(segments, min_words)",
-          "start_line": 1796,
-          "end_line": 1858,
+          "start_line": 1820,
+          "end_line": 1882,
           "doc": "Group consecutive segments with same speaker into natural paragraph blocks."
         },
         {
           "name": "_build_audio_fade_filter",
           "sig": "_build_audio_fade_filter(duration, fade_in, fade_out, fade_curve)",
-          "start_line": 1861,
-          "end_line": 1889,
+          "start_line": 1885,
+          "end_line": 1913,
           "doc": "Construct FFmpeg afade audio filter chain for story clips."
         },
         {
           "name": "execute_wordpress_upload",
           "sig": "execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, update_scope, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement, save_local_mp3_dir, mp3_quality, tags, tag_ids)",
-          "start_line": 1892,
-          "end_line": 2721,
+          "start_line": 1916,
+          "end_line": 2745,
           "doc": "Extract media clip, upload to WordPress media library, and create or update a post."
         }
       ]
@@ -15953,7 +15981,7 @@
     },
     "plugins/wordpress/wp_tab_widget.py": {
       "path": "plugins/wordpress/wp_tab_widget.py",
-      "lines": 1141,
+      "lines": 1159,
       "summary": "WordPress export tab configuration widget and preview controller.",
       "exports": null,
       "classes": [
@@ -15963,7 +15991,7 @@
             "QWidget"
           ],
           "start_line": 43,
-          "end_line": 1140,
+          "end_line": 1158,
           "doc": "Configuration and preview panel for WordPress Draft Posts.",
           "methods": [
             {
@@ -16313,133 +16341,140 @@
               "name": "_load_post_editor_state",
               "sig": "_load_post_editor_state(self, index)",
               "start_line": 733,
-              "end_line": 769,
+              "end_line": 774,
+              "doc": ""
+            },
+            {
+              "name": "_on_wp_tags_changed",
+              "sig": "_on_wp_tags_changed(self, text)",
+              "start_line": 776,
+              "end_line": 787,
               "doc": ""
             },
             {
               "name": "_on_wp_thumb_mode_changed",
               "sig": "_on_wp_thumb_mode_changed(self)",
-              "start_line": 771,
-              "end_line": 772,
+              "start_line": 789,
+              "end_line": 790,
               "doc": ""
             },
             {
               "name": "_on_wp_thumb_meta_changed",
               "sig": "_on_wp_thumb_meta_changed(self)",
-              "start_line": 774,
-              "end_line": 781,
+              "start_line": 792,
+              "end_line": 799,
               "doc": ""
             },
             {
               "name": "_capture_wp_frame",
               "sig": "_capture_wp_frame(self, pos, user_initiated)",
-              "start_line": 783,
-              "end_line": 840,
+              "start_line": 801,
+              "end_line": 858,
               "doc": ""
             },
             {
               "name": "_on_wp_browse_thumb",
               "sig": "_on_wp_browse_thumb(self)",
-              "start_line": 842,
-              "end_line": 864,
+              "start_line": 860,
+              "end_line": 882,
               "doc": ""
             },
             {
               "name": "_cleanup_temp_files",
               "sig": "_cleanup_temp_files(self)",
-              "start_line": 866,
-              "end_line": 875,
+              "start_line": 884,
+              "end_line": 893,
               "doc": "Purge temporary frame grabs and preview images."
             },
             {
               "name": "_detach_running_worker",
               "sig": "_detach_running_worker(self, worker)",
-              "start_line": 877,
-              "end_line": 894,
+              "start_line": 895,
+              "end_line": 912,
               "doc": "Keep a still-running QThread alive after widget teardown until OS exit."
             },
             {
               "name": "_stop_bg_worker",
               "sig": "_stop_bg_worker(self, attr, wait_ms)",
-              "start_line": 896,
-              "end_line": 918,
+              "start_line": 914,
+              "end_line": 936,
               "doc": ""
             },
             {
               "name": "cleanup",
               "sig": "cleanup(self)",
-              "start_line": 920,
-              "end_line": 954,
+              "start_line": 938,
+              "end_line": 972,
               "doc": "Stop timers, background thumbnail/metadata workers, and clean up temp files."
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 956,
-              "end_line": 958,
+              "start_line": 974,
+              "end_line": 976,
               "doc": ""
             },
             {
               "name": "select_full_episode",
               "sig": "select_full_episode(self)",
-              "start_line": 960,
-              "end_line": 969,
+              "start_line": 978,
+              "end_line": 987,
               "doc": ""
             },
             {
               "name": "select_story_index",
               "sig": "select_story_index(self, story_idx)",
-              "start_line": 971,
-              "end_line": 980,
+              "start_line": 989,
+              "end_line": 998,
               "doc": ""
             },
             {
               "name": "rebuild_post_items",
               "sig": "rebuild_post_items(self, scope)",
-              "start_line": 982,
-              "end_line": 1054,
+              "start_line": 1000,
+              "end_line": 1072,
               "doc": ""
             },
             {
               "name": "_apply_wp_metadata_lists",
               "sig": "_apply_wp_metadata_lists(self, categories, authors, podcast_feeds)",
-              "start_line": 1056,
-              "end_line": 1058,
+              "start_line": 1074,
+              "end_line": 1076,
               "doc": ""
             },
             {
               "name": "_start_wp_metadata_fetch",
               "sig": "_start_wp_metadata_fetch(self, client, test_conn, feeds_only, notify)",
-              "start_line": 1060,
-              "end_line": 1099,
+              "start_line": 1078,
+              "end_line": 1117,
               "doc": ""
             },
             {
               "name": "_populate_wp_export_metadata",
               "sig": "_populate_wp_export_metadata(self, force_refresh)",
-              "start_line": 1101,
-              "end_line": 1121,
+              "start_line": 1119,
+              "end_line": 1139,
               "doc": ""
             },
             {
               "name": "_prompt_wp_credentials",
               "sig": "_prompt_wp_credentials(self, title, message)",
-              "start_line": 1123,
-              "end_line": 1126,
+              "start_line": 1141,
+              "end_line": 1144,
               "doc": ""
             },
             {
               "name": "_refresh_castos_feeds",
               "sig": "_refresh_castos_feeds(self)",
-              "start_line": 1128,
-              "end_line": 1133,
+              "start_line": 1146,
+              "end_line": 1151,
               "doc": ""
             },
             {
               "name": "_refresh_wp_metadata",
               "sig": "_refresh_wp_metadata(self)",
-              "start_line": 1135,
-              "end_line": 1140,
+              "start_line": 1153,
+              "end_line": 1158,
               "doc": ""
             }
           ]
@@ -16706,7 +16741,7 @@
     },
     "plugins/wordpress/wp_ui_builder.py": {
       "path": "plugins/wordpress/wp_ui_builder.py",
-      "lines": 1090,
+      "lines": 1105,
       "summary": "UI layout construction and widget setup for WordPressExportTabWidget.",
       "exports": null,
       "classes": [],
@@ -16715,42 +16750,42 @@
           "name": "setup_wp_tab_ui",
           "sig": "setup_wp_tab_ui(self)",
           "start_line": 39,
-          "end_line": 979,
+          "end_line": 994,
           "doc": "Construct all controls, forms, sliders, list widgets, and tabbed panels for the WordPress export tab."
         },
         {
           "name": "_format_excluded_role_label",
           "sig": "_format_excluded_role_label(tab_widget, role_value)",
-          "start_line": 982,
-          "end_line": 997,
+          "start_line": 997,
+          "end_line": 1012,
           "doc": "Return a clean human-readable name for a sidebar role value (-1 or story index)."
         },
         {
           "name": "show_wp_excluded_placeholder",
           "sig": "show_wp_excluded_placeholder(tab_widget, role_value)",
-          "start_line": 1000,
-          "end_line": 1025,
+          "start_line": 1015,
+          "end_line": 1040,
           "doc": "Hide per-post metadata controls and explain that the focused item is unchecked for export."
         },
         {
           "name": "hide_wp_excluded_placeholder",
           "sig": "hide_wp_excluded_placeholder(tab_widget)",
-          "start_line": 1028,
-          "end_line": 1033,
+          "start_line": 1043,
+          "end_line": 1048,
           "doc": "Restore the active WordPress post metadata editor controls."
         },
         {
           "name": "include_excluded_item_in_export",
           "sig": "include_excluded_item_in_export(tab_widget)",
-          "start_line": 1036,
-          "end_line": 1055,
+          "start_line": 1051,
+          "end_line": 1070,
           "doc": "Check the currently focused excluded item in ExportStorySelectorSidebar and open its editor."
         },
         {
           "name": "sync_wp_excluded_state_for_sidebar",
           "sig": "sync_wp_excluded_state_for_sidebar(tab_widget, ext_sidebar, fallback_row)",
-          "start_line": 1058,
-          "end_line": 1090,
+          "start_line": 1073,
+          "end_line": 1105,
           "doc": "Return the wp_post_items row to display, or None if the Not Included placeholder was shown."
         }
       ]
@@ -18108,7 +18143,7 @@
     },
     "preferences_reset.py": {
       "path": "preferences_reset.py",
-      "lines": 834,
+      "lines": 835,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Reset & Factory Defaults Engine.",
       "exports": null,
       "classes": [
@@ -18155,21 +18190,21 @@
           "name": "PreferencesResetMixin",
           "bases": [],
           "start_line": 170,
-          "end_line": 834,
+          "end_line": 835,
           "doc": "Provides methods for resetting settings to defaults across all app categories.",
           "methods": [
             {
               "name": "apply_settings_reset",
               "sig": "apply_settings_reset(self, selected_ids, live_widgets)",
               "start_line": 173,
-              "end_line": 823,
+              "end_line": 824,
               "doc": "Apply factory default settings to the requested categories and update live widgets if present."
             },
             {
               "name": "open_restore_system_defaults_dialog",
               "sig": "open_restore_system_defaults_dialog(self)",
-              "start_line": 825,
-              "end_line": 834,
+              "start_line": 826,
+              "end_line": 835,
               "doc": "Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center."
             }
           ]
@@ -18179,7 +18214,7 @@
     },
     "preferences_reset_dialog.py": {
       "path": "preferences_reset_dialog.py",
-      "lines": 660,
+      "lines": 661,
       "summary": "Radio & TV Segmenter \u2014 Preferences reset and factory default restore engine.",
       "exports": null,
       "classes": [
@@ -18226,21 +18261,21 @@
           "name": "PreferencesResetMixin",
           "bases": [],
           "start_line": 167,
-          "end_line": 659,
+          "end_line": 660,
           "doc": "Mixin providing settings reset and restore dialog actions.",
           "methods": [
             {
               "name": "apply_settings_reset",
               "sig": "apply_settings_reset(self, selected_ids, live_widgets)",
               "start_line": 170,
-              "end_line": 648,
+              "end_line": 649,
               "doc": "Apply factory default settings to the requested categories and update live widgets if present."
             },
             {
               "name": "open_restore_system_defaults_dialog",
               "sig": "open_restore_system_defaults_dialog(self)",
-              "start_line": 650,
-              "end_line": 659,
+              "start_line": 651,
+              "end_line": 660,
               "doc": "Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center."
             }
           ]
@@ -22528,7 +22563,7 @@
     },
     "roadmap_manager.py": {
       "path": "roadmap_manager.py",
-      "lines": 259,
+      "lines": 260,
       "summary": "roadmap_manager.py \u2014 Automated Roadmap & N-1 Sliding-Window Management Engine",
       "exports": null,
       "classes": [
@@ -22536,7 +22571,7 @@
           "name": "RoadmapManager",
           "bases": [],
           "start_line": 45,
-          "end_line": 205,
+          "end_line": 206,
           "doc": "",
           "methods": [
             {
@@ -22571,28 +22606,28 @@
               "name": "audit",
               "sig": "audit(self)",
               "start_line": 104,
-              "end_line": 148,
+              "end_line": 149,
               "doc": "Audit roadmap.txt against N-1 sliding window and status tracking invariants."
             },
             {
               "name": "set_item_status",
               "sig": "set_item_status(self, item_num, status)",
-              "start_line": 150,
-              "end_line": 173,
+              "start_line": 151,
+              "end_line": 174,
               "doc": "Synchronously update the status checkbox for an item (e.g. '2.1', '3.2') to [x], [-], or [ ]."
             },
             {
               "name": "sync_current_version",
               "sig": "sync_current_version(self, target_version)",
-              "start_line": 175,
-              "end_line": 197,
+              "start_line": 176,
+              "end_line": 198,
               "doc": "Synchronize the current release version in roadmap.txt to target_version or prs_shared.py."
             },
             {
               "name": "count_item_statuses",
               "sig": "count_item_statuses(self)",
-              "start_line": 199,
-              "end_line": 205,
+              "start_line": 200,
+              "end_line": 206,
               "doc": "Count completed, in-progress, and planned items in the roadmap."
             }
           ]
@@ -22609,8 +22644,8 @@
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 207,
-          "end_line": 256,
+          "start_line": 208,
+          "end_line": 257,
           "doc": ""
         }
       ]
@@ -23523,7 +23558,7 @@
     },
     "scripts/static_audit_rules_ext.py": {
       "path": "scripts/static_audit_rules_ext.py",
-      "lines": 285,
+      "lines": 377,
       "summary": "Extended static reliability & security AST gates for scripts/static_wiring_audits.py.",
       "exports": null,
       "classes": [],
@@ -23585,11 +23620,18 @@
           "doc": "Ensure every *.json file under get_app_data_dir() is registered in backup_manager."
         },
         {
+          "name": "check_show_profile_wp_field_consumption",
+          "sig": "check_show_profile_wp_field_consumption(root_dir, trees)",
+          "start_line": 273,
+          "end_line": 361,
+          "doc": "Verify every WordPress post dict key written by wp_show_profile.py is consumed during export."
+        },
+        {
           "name": "run_extended_static_audit_rules",
           "sig": "run_extended_static_audit_rules(root_dir, trees)",
-          "start_line": 273,
-          "end_line": 285,
-          "doc": "Run all 8 extended static audit rules and return a list of violation strings (empty = all pass)."
+          "start_line": 364,
+          "end_line": 377,
+          "doc": "Run all 9 extended static audit rules and return a list of violation strings (empty = all pass)."
         }
       ]
     },
@@ -24245,7 +24287,7 @@
     },
     "show_profile_dialog.py": {
       "path": "show_profile_dialog.py",
-      "lines": 544,
+      "lines": 664,
       "summary": "Show Profile Editor Dialog for Unified Show Profiles.",
       "exports": [
         "ShowProfileEditorDialog"
@@ -24256,64 +24298,78 @@
           "bases": [
             "QDialog"
           ],
-          "start_line": 39,
-          "end_line": 541,
+          "start_line": 41,
+          "end_line": 661,
           "doc": "Modal dialog for creating or editing a Unified Show Profile.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, profile, *, existing_names, settings_store, parent)",
-              "start_line": 42,
-              "end_line": 80,
+              "start_line": 44,
+              "end_line": 82,
               "doc": ""
             },
             {
               "name": "_build_ui",
               "sig": "_build_ui(self)",
-              "start_line": 82,
-              "end_line": 293,
+              "start_line": 84,
+              "end_line": 348,
               "doc": ""
             },
             {
               "name": "_refresh_id3_presets_combo",
               "sig": "_refresh_id3_presets_combo(self, select_name)",
-              "start_line": 295,
-              "end_line": 309,
+              "start_line": 350,
+              "end_line": 365,
+              "doc": ""
+            },
+            {
+              "name": "_browse_export_dir",
+              "sig": "_browse_export_dir(self)",
+              "start_line": 367,
+              "end_line": 371,
+              "doc": ""
+            },
+            {
+              "name": "_update_id3_preset_preview",
+              "sig": "_update_id3_preset_preview(self)",
+              "start_line": 373,
+              "end_line": 425,
               "doc": ""
             },
             {
               "name": "_open_id3_presets_editor",
               "sig": "_open_id3_presets_editor(self)",
-              "start_line": 311,
-              "end_line": 319,
+              "start_line": 427,
+              "end_line": 435,
               "doc": ""
             },
             {
               "name": "_populate_from_profile",
               "sig": "_populate_from_profile(self, profile)",
-              "start_line": 321,
-              "end_line": 416,
+              "start_line": 437,
+              "end_line": 534,
               "doc": ""
             },
             {
               "name": "collect_profile",
               "sig": "collect_profile(self)",
-              "start_line": 418,
-              "end_line": 520,
+              "start_line": 536,
+              "end_line": 640,
               "doc": "Collect current form fields into a normalized Show Profile dict."
             },
             {
               "name": "_on_accept",
               "sig": "_on_accept(self)",
-              "start_line": 522,
-              "end_line": 537,
+              "start_line": 642,
+              "end_line": 657,
               "doc": ""
             },
             {
               "name": "get_profile",
               "sig": "get_profile(self)",
-              "start_line": 539,
-              "end_line": 541,
+              "start_line": 659,
+              "end_line": 661,
               "doc": "Return the accepted normalized Show Profile, or None if cancelled."
             }
           ]
@@ -24323,11 +24379,12 @@
     },
     "show_profiles.py": {
       "path": "show_profiles.py",
-      "lines": 566,
+      "lines": 602,
       "summary": "Headless Unified Show Profiles storage, normalization, and sparse application.",
       "exports": [
         "ACTIVE_SHOW_PROFILE_KEY",
         "DEFAULT_SHOW_PROFILE_KEY",
+        "apply_filename_prefix",
         "apply_show_profile_core",
         "delete_show_profile",
         "duplicate_show_profile",
@@ -24384,112 +24441,119 @@
           "name": "normalize_show_profile",
           "sig": "normalize_show_profile(data, name_override)",
           "start_line": 120,
-          "end_line": 139,
+          "end_line": 141,
           "doc": "Normalize a raw Show Profile dictionary into canonical sparse form."
+        },
+        {
+          "name": "apply_filename_prefix",
+          "sig": "apply_filename_prefix(base_name, new_prefix, previous_prefix)",
+          "start_line": 144,
+          "end_line": 164,
+          "doc": "Apply or swap a Show Profile filename prefix cleanly without duplicating it."
         },
         {
           "name": "_read_raw_profiles_file",
           "sig": "_read_raw_profiles_file(path)",
-          "start_line": 142,
-          "end_line": 158,
+          "start_line": 167,
+          "end_line": 183,
           "doc": ""
         },
         {
           "name": "_write_raw_profiles_file",
           "sig": "_write_raw_profiles_file(path, data)",
-          "start_line": 161,
-          "end_line": 178,
+          "start_line": 186,
+          "end_line": 203,
           "doc": ""
         },
         {
           "name": "load_show_profiles",
           "sig": "load_show_profiles(profiles_path)",
-          "start_line": 181,
-          "end_line": 185,
+          "start_line": 206,
+          "end_line": 210,
           "doc": "Load all saved Show Profiles sorted case-insensitively by name."
         },
         {
           "name": "get_show_profile",
           "sig": "get_show_profile(name, profiles_path)",
-          "start_line": 188,
-          "end_line": 200,
+          "start_line": 213,
+          "end_line": 225,
           "doc": "Retrieve a single Show Profile by exact or case-insensitive name."
         },
         {
           "name": "save_show_profile",
           "sig": "save_show_profile(profile, profiles_path, *, previous_name)",
-          "start_line": 203,
-          "end_line": 224,
+          "start_line": 228,
+          "end_line": 249,
           "doc": "Create or update a Show Profile (supporting rename via `previous_name`)."
         },
         {
           "name": "delete_show_profile",
           "sig": "delete_show_profile(name, profiles_path)",
-          "start_line": 227,
-          "end_line": 245,
+          "start_line": 252,
+          "end_line": 270,
           "doc": "Delete a Show Profile by exact or case-insensitive name. Returns True if removed."
         },
         {
           "name": "duplicate_show_profile",
           "sig": "duplicate_show_profile(source_name, new_name, profiles_path)",
-          "start_line": 248,
-          "end_line": 261,
+          "start_line": 273,
+          "end_line": 286,
           "doc": "Clone an existing Show Profile under `new_name`."
         },
         {
           "name": "_resolve_settings_store",
           "sig": "_resolve_settings_store(settings_store, main_window)",
-          "start_line": 264,
-          "end_line": 275,
+          "start_line": 289,
+          "end_line": 300,
           "doc": ""
         },
         {
           "name": "get_default_show_profile_name",
           "sig": "get_default_show_profile_name(settings_store, main_window)",
-          "start_line": 278,
-          "end_line": 286,
+          "start_line": 303,
+          "end_line": 311,
           "doc": "Return the user's configured default Show Profile name (or '')."
         },
         {
           "name": "set_default_show_profile_name",
           "sig": "set_default_show_profile_name(name, settings_store, main_window)",
-          "start_line": 289,
-          "end_line": 298,
+          "start_line": 314,
+          "end_line": 323,
           "doc": "Persist the user's default Show Profile name in QSettings."
         },
         {
           "name": "get_active_show_profile_name",
           "sig": "get_active_show_profile_name(main_window, settings_store)",
-          "start_line": 301,
-          "end_line": 317,
+          "start_line": 326,
+          "end_line": 342,
           "doc": "Resolve the active Show Profile for the current project, falling back to default."
         },
         {
           "name": "set_active_show_profile_name",
           "sig": "set_active_show_profile_name(name, main_window, settings_store)",
-          "start_line": 320,
-          "end_line": 335,
+          "start_line": 345,
+          "end_line": 360,
           "doc": "Record the active Show Profile name on the project metadata and QSettings."
         },
         {
           "name": "apply_show_profile_core",
           "sig": "apply_show_profile_core(profile, *, main_window, settings_store, id3_presets_path, only_if_empty)",
-          "start_line": 338,
-          "end_line": 462,
+          "start_line": 363,
+          "end_line": 491,
           "doc": "Apply core (non-plugin) Show Profile defaults sparsely."
         },
         {
           "name": "format_profile_summary",
           "sig": "format_profile_summary(profile)",
-          "start_line": 465,
-          "end_line": 515,
+          "start_line": 494,
+          "end_line": 550,
           "doc": "Build a compact plain-text summary of populated defaults in a Show Profile."
         },
         {
           "name": "read_cached_wp_metadata",
           "sig": "read_cached_wp_metadata(settings_store)",
-          "start_line": 518,
-          "end_line": 546,
+          "start_line": 553,
+          "end_line": 581,
           "doc": "Read cached WordPress categories, authors, and podcast feeds from QSettings."
         }
       ]
@@ -29777,7 +29841,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 990,
-      "summary": "Radio & TV Segmenter v3.13.39-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.41-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -30571,7 +30635,7 @@
     },
     "ui_i18n.py": {
       "path": "ui_i18n.py",
-      "lines": 764,
+      "lines": 770,
       "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
       "exports": null,
       "classes": [],
@@ -30579,29 +30643,29 @@
         {
           "name": "normalize_ui_language",
           "sig": "normalize_ui_language(lang)",
-          "start_line": 608,
-          "end_line": 611,
+          "start_line": 614,
+          "end_line": 617,
           "doc": "Normalize any UI language code to 'en' or 'es'."
         },
         {
           "name": "get_ui_language",
           "sig": "get_ui_language(obj)",
-          "start_line": 614,
-          "end_line": 631,
+          "start_line": 620,
+          "end_line": 637,
           "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
         },
         {
           "name": "tr_ui",
           "sig": "tr_ui(text, lang)",
-          "start_line": 634,
-          "end_line": 646,
+          "start_line": 640,
+          "end_line": 652,
           "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
         },
         {
           "name": "localize_widget_tree",
           "sig": "localize_widget_tree(root, lang)",
-          "start_line": 649,
-          "end_line": 764,
+          "start_line": 655,
+          "end_line": 770,
           "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
         }
       ]

@@ -1,13 +1,13 @@
 # Repository Symbol Index & API Map
 
-> Generated: 2026-12-23 12:11:25 | Total Files: 276
+> Generated: 2026-12-23 08:52:45 | Total Files: 276
 > Use `python scripts/generate_symbol_index.py --outline <file>` for exact line numbers.
 
 ## Modules Overview
 
 | Module | Lines | Summary | Primary Classes / Functions |
 | :--- | :---: | :--- | :--- |
-| `RadioTVSegmenter.py` | 871 | Radio & TV Segmenter — v3.13.39-beta | `MainWindow`, `main()` |
+| `RadioTVSegmenter.py` | 871 | Radio & TV Segmenter — v3.13.41-beta | `MainWindow`, `main()` |
 | `ai_job_guard.py` | 122 | ai_job_guard.py — Cross-process active AI job registry an... | `register_active_ai_job()`, `unregister_active_ai_job()`, `get_other_active_ai_jobs()`, `confirm_concurrent_ai_job()` |
 | `assembly/__init__.py` | 87 | assembly — Multi-Window Paper-Edit & Story Builder Projec... | - |
 | `assembly/audio_polish.py` | 400 | assembly/audio_polish.py — Headless Room Tone Fill & EBU ... | `normalize_source_key()`, `resolve_room_tone_spec()`, `decode_room_tone_sample_pcm16()`, `synthesize_room_tone_loop_pcm16()` *(+6 more)* |
@@ -15,7 +15,7 @@
 | `assembly/canvas_widget.py` | 4856 | assembly/canvas_widget.py — Single-Document Word-Processo... | `StoryBuilderWorkspace`, `compute_adjacent_edit_point()`, `format_broadcast_runtime()` |
 | `assembly/clipboard.py` | 931 | assembly/clipboard.py — Dual-Format OS Clipboard & Smart ... | `build_clip_from_transcript_selection()`, `extract_clips_from_main_window()`, `extract_clip_from_main_window()`, `extract_full_transcript_clips()` *(+7 more)* |
 | `assembly/cut_pause_ops.py` | 439 | assembly/cut_pause_ops.py — Headless Soft-Cut & Long-Paus... | `count_soft_cuts()`, `capture_hidden_soft_cut_anchors()`, `reinterleave_hidden_soft_cuts()`, `soft_cut_clip_by_id()` *(+9 more)* |
-| `assembly/export_dialog.py` | 434 | assembly/export_dialog.py — Story Builder Export Dialog. | `StoryBuilderExportDialog` |
+| `assembly/export_dialog.py` | 547 | assembly/export_dialog.py — Story Builder Export Dialog. | `StoryBuilderExportDialog` |
 | `assembly/exporter.py` | 908 | assembly/exporter.py — Headless Story Builder Multi-Track... | `build_rough_cut_ffmpeg_command()`, `export_assembly_rough_cut_audio()`, `export_assembly_reaper_rpp()`, `export_assembly_edl()` *(+4 more)* |
 | `assembly/model.py` | 918 | assembly/model.py — Headless Story Builder / Assembly Pro... | `AssemblyClip`, `AssemblySourceRef`, `AssemblyProject`, `story_builder_title_tag()` *(+6 more)* |
 | `assembly/peak_slicer.py` | 215 | assembly/peak_slicer.py — Headless Source-File Waveform P... | `SourcePeakCache`, `slice_assembly_peaks_from_sources()` |
@@ -38,7 +38,7 @@
 | `audio_replacement.py` | 760 | Headless audio replacement validation, video-stream remux... | `AudioReplacementValidation`, `is_video_source_file()`, `probe_media_streams_and_duration()`, `validate_replacement_audio()` *(+6 more)* |
 | `background_workers.py` | 987 | Radio & TV Story Segmenter — Background Worker Threads & ... | `StoryAutoDetectWorker`, `WaveformWorker`, `get_waveform_peak_cache_path()`, `read_waveform_peak_cache()` *(+2 more)* |
 | `backup_manager.py` | 829 | Unified State Serialization & Local Backup & Restore Engine. | `serialize_user_data_stores()`, `compute_data_checksum()`, `serialize_preferences()`, `serialize_keyboard_shortcuts()` *(+8 more)* |
-| `batch_dialog.py` | 877 | Radio & TV Story Segmenter — Batch Processing Dialog & Dr... | `BatchFileListWidget`, `BatchProcessingDialog`, `is_supported_batch_media()`, `collect_batch_media_paths()` *(+1 more)* |
+| `batch_dialog.py` | 942 | Radio & TV Story Segmenter — Batch Processing Dialog & Dr... | `BatchFileListWidget`, `BatchProcessingDialog`, `is_supported_batch_media()`, `collect_batch_media_paths()` *(+1 more)* |
 | `benchmark.py` | 248 | Radio & TV Story Segmenter — Performance & Speed Benchmar... | `run_stream_json_benchmark()`, `run_cli_benchmark()`, `main()` |
 | `benchmark_dialog.py` | 804 | benchmark_dialog.py - PySide6 Graphical Benchmark Dialog ... | `create_benchmark_dialog()` |
 | `benchmark_engine.py` | 913 | benchmark_engine.py - Core High-Precision Performance Ben... | `BenchmarkEngine` |
@@ -75,7 +75,7 @@
 | `diagnostics/export_wordpress_media.py` | 896 | WordPress featured image metadata and Castos podcast diag... | `DiagnosticExportWordPressMediaMixin` |
 | `diagnostics/export_wordpress_upload.py` | 685 | WordPress multi-story upload, Gutenberg hygiene, and audi... | `DiagnosticExportWordPressUploadMixin` |
 | `diagnostics/reaper_sync_tests.py` | 607 | diagnostics/reaper_sync_tests.py — Scoped REAPER Editoria... | `DiagnosticReaperSyncTestsMixin` |
-| `diagnostics/show_profiles_tests.py` | 534 | Diagnostic unit tests for Unified Show Profiles (Mileston... | `_DictSettingsStore`, `DiagnosticShowProfilesTestsMixin` |
+| `diagnostics/show_profiles_tests.py` | 667 | Diagnostic unit tests for Unified Show Profiles (Mileston... | `_DictSettingsStore`, `DiagnosticShowProfilesTestsMixin` |
 | `diagnostics/story_builder_ergonomics_tests.py` | 327 | diagnostics/story_builder_ergonomics_tests.py — Headless ... | `_MemSettings`, `DiagnosticStoryBuilderErgonomicsTestsMixin` |
 | `diagnostics/system_runtime_tests.py` | 609 | System runtime, updater, theme, packaging, roadmap, and m... | `DiagnosticSystemRuntimeTestsMixin` |
 | `diagnostics/voice_and_media_tests.py` | 708 | Voice profile matching, waveform peak cache, and playback... | `DiagnosticVoiceAndMediaTestsMixin` |
@@ -92,7 +92,7 @@
 | `export/pdf.py` | 477 | PDF export formatter for Radio & TV Story Segmenter. | `TranscriptPdfWriter` |
 | `export/reorder_dialog.py` | 255 | export/reorder_dialog.py — Dialog for customizing the dis... | `ReorderExportDestinationsDialog`, `get_export_destinations_order()`, `save_export_destinations_order()` |
 | `export/rpp_writer.py` | 210 | export/rpp_writer.py — Shared Headless Cockos REAPER (.rp... | `sanitize_rpp_token()`, `sanitize_rpp_path()`, `sanitize_rpp_note_line()`, `reaper_source_type()` *(+4 more)* |
-| `export/show_profile_bar.py` | 274 | Compact Show Profile selector bar & wiring helper for Uni... | `attach_show_profile_controls()`, `refresh_show_profiles_combo()`, `apply_selected_show_profile()`, `apply_default_show_profile_on_open()` *(+1 more)* |
+| `export/show_profile_bar.py` | 316 | Compact Show Profile selector bar & wiring helper for Uni... | `attach_show_profile_controls()`, `refresh_show_profiles_combo()`, `apply_selected_show_profile()`, `apply_default_show_profile_on_open()` *(+1 more)* |
 | `export/story_selector.py` | 471 | Checkable story/segment selection sidebar for UnifiedExpo... | `ExportStorySelectorSidebar` |
 | `export/subtitles.py` | 277 | Subtitle and timeline formatters for Radio & TV Story Seg... | `format_subtitle_timestamp()`, `format_srt_timestamp()`, `format_vtt_timestamp()`, `format_cue_timestamp()` *(+9 more)* |
 | `export/timeline.py` | 1016 | Multi-Platform Timeline and DAW Interchange Engine for Ra... | `reaper_color_from_hex()`, `format_edl_timestamp()`, `build_timeline_clips()`, `generate_reaper_project()` *(+8 more)* |
@@ -132,7 +132,7 @@
 | `plugins/wordpress/__init__.py` | 6 | WordPress Publisher Plugin for Radio & TV Segmenter. | - |
 | `plugins/wordpress/authors.py` | 143 | Pure-Python helpers for WordPress user and PublishPress A... | `extract_checked_author_ids()`, `is_author_item_selected()`, `resolve_selected_author_names()`, `count_selected_authors()` *(+1 more)* |
 | `plugins/wordpress/castos.py` | 725 | Seriously Simple Podcasting (Castos) integration for Word... | `format_castos_duration()`, `build_castos_post_meta()`, `copy_podcast_meta()`, `fetch_castos_feeds()` *(+5 more)* |
-| `plugins/wordpress/client.py` | 2721 | WordPress Plugin — Client, Credential Storage, and Upload... | `WordPressClient`, `WordPressSettingsDialog`, `WordPressPreferencesPage`, `format_rich_text_to_html()` *(+6 more)* |
+| `plugins/wordpress/client.py` | 2745 | WordPress Plugin — Client, Credential Storage, and Upload... | `WordPressClient`, `WordPressSettingsDialog`, `WordPressPreferencesPage`, `format_rich_text_to_html()` *(+6 more)* |
 | `plugins/wordpress/episode_lookup.py` | 623 | Headless WordPress episode lookup, REST parsing, slug/dat... | `splice_wp_transcript_into_content()`, `replace_wp_audio_in_content()`, `extract_slug_or_id_from_url()`, `clean_html_to_plain_excerpt()` *(+5 more)* |
 | `plugins/wordpress/episode_updater.py` | 66 | Backward-compatible facade for WordPress Existing Episode... | - |
 | `plugins/wordpress/episode_updater_ui.py` | 880 | Qt UI panels and dialog for WordPress existing episode lo... | `LoadWordPressEpisodeDialog`, `sync_wp_audio_checkbox_label()`, `load_episode_updater_from_post()`, `apply_fetched_post_to_tab()` *(+2 more)* |
@@ -146,10 +146,10 @@
 | `plugins/wordpress/wp_preflight.py` | 656 | Non-blocking pre-flight checklist and MP3 filename helper... | `PreFlightItem`, `WordPressPreFlightDialog`, `is_wp_preflight_enabled()`, `set_wp_preflight_enabled()` *(+7 more)* |
 | `plugins/wordpress/wp_publish_dialog.py` | 638 | WordPress single-story publish dialog with featured image... | `WordPressPublishDialog` |
 | `plugins/wordpress/wp_show_profile.py` | 292 | WordPress Show Profile sparse default resolution and appl... | `resolve_wp_category_ids()`, `resolve_wp_author_ids()`, `resolve_wp_podcast_feeds()`, `apply_wp_show_profile_to_posts()` *(+1 more)* |
-| `plugins/wordpress/wp_tab_widget.py` | 1141 | WordPress export tab configuration widget and preview con... | `WordPressExportTabWidget` |
+| `plugins/wordpress/wp_tab_widget.py` | 1159 | WordPress export tab configuration widget and preview con... | `WordPressExportTabWidget` |
 | `plugins/wordpress/wp_thumb_ui.py` | 414 | UI presentation controller for WordPress Featured Image c... | `ClickableThumbnailLabel`, `FeaturedImageLightboxDialog`, `set_preview_pixmap()`, `clear_preview_pixmap()` *(+4 more)* |
 | `plugins/wordpress/wp_thumbnail_defaults.py` | 445 | Headless YouTube-source featured image defaults, thumbnai... | `extract_youtube_id_headless()`, `get_youtube_thumbnail_cache_path()`, `get_youtube_source_info()`, `resolve_post_youtube_video_id()` *(+6 more)* |
-| `plugins/wordpress/wp_ui_builder.py` | 1090 | UI layout construction and widget setup for WordPressExpo... | `setup_wp_tab_ui()`, `show_wp_excluded_placeholder()`, `hide_wp_excluded_placeholder()`, `include_excluded_item_in_export()` *(+1 more)* |
+| `plugins/wordpress/wp_ui_builder.py` | 1105 | UI layout construction and widget setup for WordPressExpo... | `setup_wp_tab_ui()`, `show_wp_excluded_placeholder()`, `hide_wp_excluded_placeholder()`, `include_excluded_item_in_export()` *(+1 more)* |
 | `plugins/wordpress/wp_workers.py` | 363 | Background QThread worker for publishing individual WordP... | `WordPressPublishWorker`, `YouTubeThumbnailFetchWorker`, `WordPressMetadataWorker`, `WPVideoFrameCaptureWorker` *(+4 more)* |
 | `plugins/wordpress/youtube_embed.py` | 672 | YouTube Video Embed helpers, Gutenberg iframe generator, ... | `extract_youtube_video_id()`, `build_youtube_embed_block()`, `setup_wp_youtube_ui()`, `update_youtube_status_label()` *(+4 more)* |
 | `plugins/youtube/__init__.py` | 9 | YouTube Video Publisher Plugin for Radio & TV Segmenter. | - |
@@ -161,8 +161,8 @@
 | `plugins/youtube/yt_import_dialog.py` | 829 | Qt Dialogs for importing existing YouTube videos, re-down... | `LoadYouTubeEpisodeDialog`, `populate_project_from_youtube_import()`, `open_yt_dlp_updater_dialog()`, `prompt_load_youtube_episode_dialog()` *(+1 more)* |
 | `plugins/youtube/yt_import_workers.py` | 269 | Background QThread workers for yt-dlp provisioning, YouTu... | `YtDlpInstallWorker`, `YouTubeProbeWorker`, `YouTubeDownloadWorker`, `YtDlpVersionWorker` |
 | `preferences_dialog.py` | 1124 | Radio & TV Story Segmenter — Preferences Modal Dialog. | `PreferencesDialogMixin` |
-| `preferences_reset.py` | 834 | Radio & TV Story Segmenter — Preferences Reset & Factory ... | `RestoreSelectedSettingsDialog`, `PreferencesResetMixin` |
-| `preferences_reset_dialog.py` | 660 | Radio & TV Segmenter — Preferences reset and factory defa... | `RestoreSelectedSettingsDialog`, `PreferencesResetMixin` |
+| `preferences_reset.py` | 835 | Radio & TV Story Segmenter — Preferences Reset & Factory ... | `RestoreSelectedSettingsDialog`, `PreferencesResetMixin` |
+| `preferences_reset_dialog.py` | 661 | Radio & TV Segmenter — Preferences reset and factory defa... | `RestoreSelectedSettingsDialog`, `PreferencesResetMixin` |
 | `preferences_tab_daw.py` | 354 | preferences_tab_daw.py — External Audio & Video Editors P... | `build_external_editors_tab()` |
 | `preferences_tab_show_profiles.py` | 291 | preferences_tab_show_profiles.py — Show Profiles Preferen... | `build_show_profiles_tab()` |
 | `preferences_tab_story_builder.py` | 450 | preferences_tab_story_builder.py — Story Builder Preferen... | `build_story_builder_tab()` |
@@ -188,7 +188,7 @@
 | `reaper_send_dialog.py` | 278 | reaper_send_dialog.py — Compact "Send to REAPER" Options ... | `SendToReaperDialog` |
 | `remote_media_cache.py` | 641 | Headless Managed Remote Media Cache for YouTube and WordP... | `RemoteMediaCacheManager`, `format_bytes_human()`, `get_remote_media_cache_dir()`, `is_path_inside_cache()` *(+2 more)* |
 | `remote_media_cache_dialog.py` | 447 | Qt Dialog for inspecting and managing the Managed Remote ... | `ManageCachedMediaDialog`, `get_configured_cache_cap_gb()`, `find_redownload_provider()`, `reattach_downloaded_media_to_project()` *(+1 more)* |
-| `roadmap_manager.py` | 259 | roadmap_manager.py — Automated Roadmap & N-1 Sliding-Wind... | `RoadmapManager`, `get_current_app_version()`, `main()` |
+| `roadmap_manager.py` | 260 | roadmap_manager.py — Automated Roadmap & N-1 Sliding-Wind... | `RoadmapManager`, `get_current_app_version()`, `main()` |
 | `runtime_manager.py` | 1009 |  | `RuntimeManager`, `register_process()`, `unregister_process()`, `kill_all_subprocesses()` *(+1 more)* |
 | `scripts/capture_guide_screenshots.py` | 152 | Programmatic headless screenshot generator for RTVS3 user... | `MockCaptureMainWindow`, `capture_widget()`, `main()` |
 | `scripts/dev_check.py` | 901 | scripts/dev_check.py - Ultra-Fast Pre-Flight Development ... | `check_syntax()`, `check_typing_stubs()`, `check_preview_sync()`, `check_modular_budget()` *(+15 more)* |
@@ -198,7 +198,7 @@
 | `scripts/layout_audit_dialogs.py` | 905 | Dialog Probe Registry & Live Offscreen Qt Probe Runner fo... | `DialogProbeSpec`, `verify_dialog_probe_registry()`, `evaluate_dialog_geometry_issues()`, `run_live_offscreen_probe()` |
 | `scripts/log_summary.py` | 150 | log_summary.py — Compact Error & Exception Extraction Engine | `is_project_frame()`, `extract_log_summary()`, `main()` |
 | `scripts/modular_audit.py` | 851 | scripts/modular_audit.py — AST Decomposition Suggester & ... | `ModuleStructure`, `DecompositionPlan`, `scan_repository()`, `print_audit_report()` *(+4 more)* |
-| `scripts/static_audit_rules_ext.py` | 285 | Extended static reliability & security AST gates for scri... | `check_packaging_pyside6_and_lazy_imports()`, `check_bare_worker_finished_disconnect()`, `check_wordpress_safe_redirect_requests()`, `check_embedded_cleanup_propagation()` *(+5 more)* |
+| `scripts/static_audit_rules_ext.py` | 377 | Extended static reliability & security AST gates for scri... | `check_packaging_pyside6_and_lazy_imports()`, `check_bare_worker_finished_disconnect()`, `check_wordpress_safe_redirect_requests()`, `check_embedded_cleanup_propagation()` *(+6 more)* |
 | `scripts/static_wiring_audits.py` | 996 | scripts/static_wiring_audits.py - High-signal AST static ... | `check_qsettings_key_parity()`, `check_worker_and_dialog_call_signatures()`, `check_mainwindow_getattr_contracts()`, `check_static_reliability_invariants()` *(+7 more)* |
 | `scripts/sync_embedded_guides.py` | 102 | Synchronize embedded_guides.py from docs/guides/*.md (Eng... | `build_embedded_guides_source()`, `main()` |
 | `sentence_boundaries.py` | 140 | Context-aware sentence-boundary and abbreviation detectio... | `is_ambiguous_abbreviation()`, `is_non_terminal_abbreviation()`, `is_sentence_end()` |
@@ -209,8 +209,8 @@
 | `shortcuts/schema.py` | 1289 | shortcuts/schema.py — Shortcut definitions, dataclass mod... | `ShortcutDef`, `get_platform_default()`, `format_sequence_display()`, `normalize_sequence_string()` |
 | `shortcuts/widgets.py` | 151 | shortcuts/widgets.py — Interactive Key Sequence Recorder ... | `KeySequenceRecorderEdit` |
 | `shortcuts_manager.py` | 30 | Shortcuts Manager for Radio & TV Story Segmenter (Compati... | - |
-| `show_profile_dialog.py` | 544 | Show Profile Editor Dialog for Unified Show Profiles. | `ShowProfileEditorDialog` |
-| `show_profiles.py` | 566 | Headless Unified Show Profiles storage, normalization, an... | `get_show_profiles_path()`, `normalize_show_profile()`, `load_show_profiles()`, `get_show_profile()` *(+10 more)* |
+| `show_profile_dialog.py` | 664 | Show Profile Editor Dialog for Unified Show Profiles. | `ShowProfileEditorDialog` |
+| `show_profiles.py` | 602 | Headless Unified Show Profiles storage, normalization, an... | `get_show_profiles_path()`, `normalize_show_profile()`, `apply_filename_prefix()`, `load_show_profiles()` *(+11 more)* |
 | `snapshot_manager.py` | 276 | Snapshot Manager for Radio & TV Story Segmenter | `load_manifest()`, `save_manifest()`, `get_current_project_version()`, `ensure_git_repo()` *(+4 more)* |
 | `speaker_dialog_refinement_mixin.py` | 560 | Radio & TV Story Segmenter — Speaker Dialog Refinement & ... | `SpeakerDialogRefinementMixin` |
 | `speaker_dialogs.py` | 931 | speaker_dialogs.py — Dialogs for speaker renaming, turn a... | `ChangeSpeakerDialog`, `SpeakerNameDelegate`, `SpeakerManagerDialog` |
@@ -250,13 +250,13 @@
 | `transcript_navigation_mixin.py` | 300 | transcript_navigation_mixin.py - Timestamp discovery, car... | `TranscriptNavigationMixin` |
 | `transcript_playback_highlight_mixin.py` | 277 | Radio & TV Story Segmenter — Interactive Transcript Playb... | `TranscriptPlaybackHighlightMixin` |
 | `transcript_selection_mixin.py` | 519 | transcript_selection_mixin.py - Multi-selection, timeline... | `TranscriptSelectionMixin` |
-| `transcript_story.py` | 990 | Radio & TV Segmenter v3.13.39-beta — transcript story res... | `TranscriptStoryMixin` |
+| `transcript_story.py` | 990 | Radio & TV Segmenter v3.13.41-beta — transcript story res... | `TranscriptStoryMixin` |
 | `transcript_styles.py` | 104 | transcript_styles.py - Transcript view stylesheets and da... | `transcript_text_view_stylesheet()`, `clean_dark_mode_clipboard_html()` |
 | `transcript_timeline_sync_mixin.py` | 672 | Radio & TV Story Segmenter — Transcript Timeline & Playba... | `TranscriptTimelineSyncMixin` |
 | `transcription_processing.py` | 602 | Transcription background process management for Radio & T... | `TranscriptionProcessingMixin` |
 | `translation.py` | 1032 | Radio & TV Segmenter — Local Translation Mixin. | `TranslationEnvSetupWorker`, `TranslationMixin` |
 | `ui_dialog_launchers.py` | 589 | Dialog launchers and external modal helpers for Radio & T... | `UiDialogLaunchersMixin` |
-| `ui_i18n.py` | 764 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
+| `ui_i18n.py` | 770 | Centralized bidirectional English / Spanish UI localizati... | `normalize_ui_language()`, `get_ui_language()`, `tr_ui()`, `localize_widget_tree()` |
 | `ui_layout.py` | 1322 | Radio & TV Segmenter — UI Layout & Menu Construction Mixin. | `_LeftWordCountStatusBar`, `UiLayoutMixin` |
 | `ui_menus.py` | 1624 | Main application menu bar and action assembly for Radio &... | `PersistentMenu`, `UiMenusMixin` |
 | `ui_responsive.py` | 135 | Responsive Qt layout utilities (FlowLayout & narrow-windo... | `FlowLayout` |
@@ -287,7 +287,7 @@
 ## Detailed Symbol Catalog
 
 ### `RadioTVSegmenter.py` (871 lines)
-*Radio & TV Segmenter — v3.13.39-beta*
+*Radio & TV Segmenter — v3.13.41-beta*
 - **class `MainWindow(ModelManagementMixin, MediaBatchMixin, PlaybackPreferencesMixin, UiLayoutMixin, ProcessingMixin, TranslationMixin, TranscriptStoryMixin, ProjectExportMixin, GpuAccelerationMixin, QMainWindow)`** (lines 175–721):
   *Main application window for Radio & TV Segmenter.*
   - `__init__(self)` [L193-L436]
@@ -596,25 +596,27 @@
   - `shorten_all_long_pauses_in_clips(clips, threshold_sec, target_sec)` [L305-L344] — *Batch-shorten all detected long pauses >= `threshold_sec` down to `target_sec`.*
   - `compute_auto_paragraph_break_indices(words, *, min_words, silence_threshold, initial_word_count, language, trailing_same_speaker_words, prev_word)` [L350-L416] — *Return word indices where a new visual paragraph should begin within a same-speaker turn.*
 
-### `assembly/export_dialog.py` (434 lines)
+### `assembly/export_dialog.py` (547 lines)
 *assembly/export_dialog.py — Story Builder Export Dialog.*
-- **class `StoryBuilderExportDialog(QDialog)`** (lines 48–434):
+- **class `StoryBuilderExportDialog(QDialog)`** (lines 48–547):
   *Clean modal dialog for exporting a Story Builder project.*
-  - `__init__(self, project, *, base_dir, initial_format, parent)` [L51-L78]
-  - `_build_ui(self)` [L80-L207]
-  - `_on_format_changed(self, idx)` [L209-L237]
-  - `_open_id3_editor(self)` [L239-L256]
-  - `_update_elapsed_status(self)` [L258-L263]
-  - `_set_busy(self, busy, message)` [L265-L286]
-  - `done(self, result)` [L288-L290]
-  - `_suggest_standard_project_stem(self, default_dir)` [L292-L313] — *Build a distinct default `.rtvs` filename stem that never collides with the open Story Builder file.*
-  - `_run_export(self)` [L315-L366]
-  - `_load_reaper_export_prefs(settings)` [L369-L392] — *Read REAPER export preferences from QSettings for Story Builder .rpp exports.*
-  - `_on_export_finished(self, out_path_str)` [L394-L402]
-  - `_on_export_failed(self, error_msg)` [L404-L408]
-  - `accept(self)` [L410-L413]
-  - `reject(self)` [L415-L423]
-  - `closeEvent(self, event)` [L425-L434]
+  - `__init__(self, project, *, base_dir, initial_format, parent)` [L51-L87]
+  - `_build_ui(self)` [L89-L232]
+  - `_on_format_changed(self, idx)` [L234-L262]
+  - `_open_id3_editor(self)` [L264-L281]
+  - `_update_elapsed_status(self)` [L283-L288]
+  - `_populate_show_profiles_combo(self)` [L290-L322]
+  - `_on_show_profile_changed(self)` [L324-L371]
+  - `_set_busy(self, busy, message)` [L373-L395]
+  - `done(self, result)` [L397-L399]
+  - `_suggest_standard_project_stem(self, default_dir)` [L401-L422] — *Build a distinct default `.rtvs` filename stem that never collides with the open Story Builder file.*
+  - `_run_export(self)` [L424-L479]
+  - `_load_reaper_export_prefs(settings)` [L482-L505] — *Read REAPER export preferences from QSettings for Story Builder .rpp exports.*
+  - `_on_export_finished(self, out_path_str)` [L507-L515]
+  - `_on_export_failed(self, error_msg)` [L517-L521]
+  - `accept(self)` [L523-L526]
+  - `reject(self)` [L528-L536]
+  - `closeEvent(self, event)` [L538-L547]
 
 ### `assembly/exporter.py` (908 lines)
 *assembly/exporter.py — Headless Story Builder Multi-Track DAW, Rough-Cut Audio & Script Exporter.*
@@ -1179,7 +1181,7 @@
   - `export_local_backup(target_path, settings_store, shortcuts_mgr, main_window)` [L550-L580] — *Writes a verified state backup archive to a local file atomically.*
   - `restore_local_backup(source_path, main_window, settings_store, shortcuts_mgr)` [L583-L608] — *Restores settings and configurations from a local backup file.*
 
-### `batch_dialog.py` (877 lines)
+### `batch_dialog.py` (942 lines)
 *Radio & TV Story Segmenter — Batch Processing Dialog & Droppable File List.*
 - **class `BatchFileListWidget(QListWidget)`** (lines 137–243):
   - `__init__(self, parent)` [L140-L147]
@@ -1188,22 +1190,24 @@
   - `dragLeaveEvent(self, event)` [L170-L173]
   - `dropEvent(self, event)` [L175-L185]
   - `paintEvent(self, event)` [L187-L243]
-- **class `BatchProcessingDialog(QDialog)`** (lines 245–865):
-  - `__init__(self, parent)` [L246-L575]
-  - `eventFilter(self, watched, event)` [L577-L593]
-  - `_load_saved_options(self)` [L595-L657]
-  - `save_options_to_settings(self, as_default, *, save_paths)` [L659-L696]
-  - `reset_options_to_defaults(self)` [L698-L740]
-  - `_on_start_clicked(self)` [L742-L744]
-  - `dragEnterEvent(self, event)` [L746-L753]
-  - `dragMoveEvent(self, event)` [L755-L762]
-  - `dropEvent(self, event)` [L764-L772]
-  - `add_paths(self, paths)` [L774-L786]
-  - `_update_resolved_paths_preview(self, *_args)` [L788-L822] — *Show a live preview of where projects (.rtvs) and exports/transcripts will be saved.*
-  - `add_files(self)` [L824-L837]
-  - `choose_output(self)` [L839-L844]
-  - `choose_transcripts_output(self)` [L846-L856]
-  - `auto_detect_options(self)` [L858-L865] — *Ensure media batch export options remain enabled for supported media queues.*
+- **class `BatchProcessingDialog(QDialog)`** (lines 245–930):
+  - `__init__(self, parent)` [L246-L593]
+  - `eventFilter(self, watched, event)` [L595-L611]
+  - `_load_saved_options(self)` [L613-L675]
+  - `save_options_to_settings(self, as_default, *, save_paths)` [L677-L714]
+  - `reset_options_to_defaults(self)` [L716-L758]
+  - `_on_start_clicked(self)` [L760-L762]
+  - `dragEnterEvent(self, event)` [L764-L771]
+  - `dragMoveEvent(self, event)` [L773-L780]
+  - `dropEvent(self, event)` [L782-L790]
+  - `add_paths(self, paths)` [L792-L804]
+  - `_update_resolved_paths_preview(self, *_args)` [L806-L840] — *Show a live preview of where projects (.rtvs) and exports/transcripts will be saved.*
+  - `add_files(self)` [L842-L855]
+  - `choose_output(self)` [L857-L862]
+  - `choose_transcripts_output(self)` [L864-L874]
+  - `_populate_show_profiles_combo(self)` [L876-L903]
+  - `_on_show_profile_changed(self)` [L905-L921]
+  - `auto_detect_options(self)` [L923-L930] — *Ensure media batch export options remain enabled for supported media queues.*
 - **Functions**:
   - `is_supported_batch_media(path)` [L53-L55] — *Return True if *path* has a supported audio/video media extension.*
   - `collect_batch_media_paths(paths, existing_paths)` [L58-L90] — *Expand files/folders into deduplicated media paths and count skipped non-media files.*
@@ -1653,7 +1657,7 @@
   *Tests for Story Builder <-> REAPER scoped dialogue-only round-trip sync.*
   - `_test_reaper_scoped_editorial_round_trip_sync(self, item)` [L14-L607]
 
-### `diagnostics/show_profiles_tests.py` (534 lines)
+### `diagnostics/show_profiles_tests.py` (667 lines)
 *Diagnostic unit tests for Unified Show Profiles (Milestone 3.1).*
 - **class `_DictSettingsStore`** (lines 13–44):
   *In-memory QSettings stand-in for headless Show Profile tests.*
@@ -1666,9 +1670,9 @@
   - `beginGroup(self, prefix)` [L37-L38]
   - `endGroup(self)` [L40-L41]
   - `sync(self)` [L43-L44]
-- **class `DiagnosticShowProfilesTestsMixin`** (lines 47–534):
+- **class `DiagnosticShowProfilesTestsMixin`** (lines 47–667):
   *Tests headless CRUD, sparse/rotating-host invariants, WordPress resolution, and decoupling.*
-  - `_test_unified_show_profiles_and_sparse_defaults(self, item)` [L50-L534]
+  - `_test_unified_show_profiles_and_sparse_defaults(self, item)` [L50-L667]
 
 ### `diagnostics/story_builder_ergonomics_tests.py` (327 lines)
 *diagnostics/story_builder_ergonomics_tests.py — Headless Milestone 4.10 Tests.*
@@ -1879,19 +1883,19 @@
   - `resolve_reaper_render_target(project_file, media_file)` [L164-L183] — *Return `(render_dir, render_pattern)` for a companion REAPER processed-audio render.*
   - `build_rpp_render_target_lines(render_dir, render_pattern, render_end_sec, *, render_format, sample_rate)` [L186-L210] — *Build REAPER project-level render settings (`RENDER_FILE`, `RENDER_PATTERN`, bounds & `<RENDER_CFG`).*
 
-### `export/show_profile_bar.py` (274 lines)
+### `export/show_profile_bar.py` (316 lines)
 *Compact Show Profile selector bar & wiring helper for UnifiedExportDialog.*
 - **Public Exports (`__all__`)**: apply_default_show_profile_on_open, apply_selected_show_profile, attach_show_profile_controls, refresh_show_profiles_combo, select_show_profile_in_dialog
 - **Functions**:
-  - `attach_show_profile_controls(dialog, parent_widget, target_layout, *, btn_qss)` [L27-L63] — *Attach the inline Show Profile dropdown + Manage button to `UnifiedExportDialog`.*
-  - `_get_settings_store(dialog)` [L66-L71]
-  - `refresh_show_profiles_combo(dialog, *, select_name, apply_if_default)` [L74-L118] — *Repopulate `dialog.show_profile_combo` from `show_profiles.json`.*
-  - `_update_combo_tooltip(combo, profiles)` [L121-L133]
-  - `apply_selected_show_profile(dialog, profile_name, *, only_if_empty)` [L136-L199] — *Apply a named Show Profile across Local Files UI and all plugin export destinations.*
-  - `apply_default_show_profile_on_open(dialog)` [L202-L217] — *If the project has no Show Profile assigned yet and a default exists, gently apply it.*
-  - `select_show_profile_in_dialog(dialog, profile_name, *, apply_defaults)` [L220-L230] — *Programmatically select a Show Profile in `UnifiedExportDialog`.*
-  - `_on_show_profile_combo_changed(dialog)` [L233-L240]
-  - `_open_show_profiles_manager(dialog)` [L243-L265]
+  - `attach_show_profile_controls(dialog, parent_widget, target_layout, *, btn_qss)` [L28-L64] — *Attach the inline Show Profile dropdown + Manage button to `UnifiedExportDialog`.*
+  - `_get_settings_store(dialog)` [L67-L72]
+  - `refresh_show_profiles_combo(dialog, *, select_name, apply_if_default)` [L75-L119] — *Repopulate `dialog.show_profile_combo` from `show_profiles.json`.*
+  - `_update_combo_tooltip(combo, profiles)` [L122-L134]
+  - `apply_selected_show_profile(dialog, profile_name, *, only_if_empty)` [L137-L241] — *Apply a named Show Profile across Local Files UI and all plugin export destinations.*
+  - `apply_default_show_profile_on_open(dialog)` [L244-L259] — *If the project has no Show Profile assigned yet and a default exists, gently apply it.*
+  - `select_show_profile_in_dialog(dialog, profile_name, *, apply_defaults)` [L262-L272] — *Programmatically select a Show Profile in `UnifiedExportDialog`.*
+  - `_on_show_profile_combo_changed(dialog)` [L275-L282]
+  - `_open_show_profiles_manager(dialog)` [L285-L307]
 
 ### `export/story_selector.py` (471 lines)
 *Checkable story/segment selection sidebar for UnifiedExportDialog.*
@@ -2619,7 +2623,7 @@
   - `sync_castos_to_post(tab_widget, post)` [L549-L612] — *Extract Castos UI state and write into post dictionary.*
   - `load_castos_from_post(tab_widget, post)` [L615-L691] — *Set Castos UI controls from post dictionary.*
 
-### `plugins/wordpress/client.py` (2721 lines)
+### `plugins/wordpress/client.py` (2745 lines)
 *WordPress Plugin — Client, Credential Storage, and Upload Engine.*
 - **class `WordPressClient`** (lines 380–1232):
   *Client for WordPress REST API using Application Passwords.*
@@ -2641,25 +2645,25 @@
   - `get_podcast_feeds(self)` [L937-L940] — *Fetch Seriously Simple Podcasting feeds/series or return default feed.*
   - `create_post(self, title, content, excerpt, status, category_ids, author_ids, author_term_ids, featured_media_id, meta, podcast_series, date, slug, tag_ids)` [L942-L1130] — *Create a post in WordPress.*
   - `update_post(self, post_id, content, title, excerpt, status, category_ids, featured_media_id, meta, podcast_series, author_ids, author_term_ids, date, slug, tag_ids)` [L1132-L1232] — *Update an existing post in WordPress.*
-- **class `WordPressSettingsDialog(QDialog)`** (lines 1235–1522):
+- **class `WordPressSettingsDialog(QDialog)`** (lines 1235–1534):
   *Dialog for entering and testing WordPress site credentials.*
-  - `__init__(self, parent)` [L1238-L1412]
-  - `_test_connection(self)` [L1414-L1444]
-  - `_on_test_connection_done(self, ok, msg)` [L1446-L1457]
-  - `_cleanup_workers(self)` [L1459-L1475]
-  - `accept(self)` [L1477-L1479]
-  - `reject(self)` [L1481-L1483]
-  - `closeEvent(self, event)` [L1485-L1487]
-  - `_save_settings(self)` [L1489-L1522]
-- **class `WordPressPreferencesPage(QWidget)`** (lines 1539–1793):
+  - `__init__(self, parent)` [L1238-L1422]
+  - `_test_connection(self)` [L1424-L1454]
+  - `_on_test_connection_done(self, ok, msg)` [L1456-L1467]
+  - `_cleanup_workers(self)` [L1469-L1485]
+  - `accept(self)` [L1487-L1489]
+  - `reject(self)` [L1491-L1493]
+  - `closeEvent(self, event)` [L1495-L1497]
+  - `_save_settings(self)` [L1499-L1534]
+- **class `WordPressPreferencesPage(QWidget)`** (lines 1551–1817):
   *Preferences page widget for WordPress integration inside the application Preferences dialog.*
-  - `__init__(self, parent, app)` [L1542-L1546]
-  - `setup_ui(self)` [L1548-L1693]
-  - `_test_connection(self)` [L1695-L1721]
-  - `_on_test_connection_done(self, ok, msg)` [L1723-L1734]
-  - `_cleanup_workers(self)` [L1736-L1752]
-  - `closeEvent(self, event)` [L1754-L1756]
-  - `save_preferences(self, dialog)` [L1758-L1793]
+  - `__init__(self, parent, app)` [L1554-L1558]
+  - `setup_ui(self)` [L1560-L1715]
+  - `_test_connection(self)` [L1717-L1743]
+  - `_on_test_connection_done(self, ok, msg)` [L1745-L1756]
+  - `_cleanup_workers(self)` [L1758-L1774]
+  - `closeEvent(self, event)` [L1776-L1778]
+  - `save_preferences(self, dialog)` [L1780-L1817]
 - **Functions**:
   - `_get_keyring()` [L51-L57] — *Safely return keyring module if available.*
   - `_local_iso_to_gmt_iso(date_str)` [L60-L78] — *Convert an ISO-8601 local (or timezone-aware) timestamp to UTC ISO-8601.*
@@ -2671,10 +2675,10 @@
   - `build_episode_stories_toc(stories)` [L307-L352] — *Build a soft card Gutenberg Table of Contents block listing all stories in the episode.*
   - `generate_wp_excerpt(text, max_words)` [L355-L365] — *Generate a clean WordPress-style post excerpt from text (standard 55 words).*
   - `is_wp_auth_error(err)` [L368-L377] — *Check if an error string or exception indicates an authentication or credential failure.*
-  - `get_wp_client()` [L1528-L1536] — *Instantiate WordPressClient from stored settings if configured.*
-  - `_group_segments_into_paragraphs(segments, min_words)` [L1796-L1858] — *Group consecutive segments with same speaker into natural paragraph blocks.*
-  - `_build_audio_fade_filter(duration, fade_in, fade_out, fade_curve)` [L1861-L1889] — *Construct FFmpeg afade audio filter chain for story clips.*
-  - `execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, update_scope, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement, save_local_mp3_dir, mp3_quality, tags, tag_ids)` [L1892-L2721] — *Extract media clip, upload to WordPress media library, and create or update a post.*
+  - `get_wp_client()` [L1540-L1548] — *Instantiate WordPressClient from stored settings if configured.*
+  - `_group_segments_into_paragraphs(segments, min_words)` [L1820-L1882] — *Group consecutive segments with same speaker into natural paragraph blocks.*
+  - `_build_audio_fade_filter(duration, fade_in, fade_out, fade_curve)` [L1885-L1913] — *Construct FFmpeg afade audio filter chain for story clips.*
+  - `execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, update_scope, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement, save_local_mp3_dir, mp3_quality, tags, tag_ids)` [L1916-L2745] — *Extract media clip, upload to WordPress media library, and create or update a post.*
 
 ### `plugins/wordpress/episode_lookup.py` (623 lines)
 *Headless WordPress episode lookup, REST parsing, slug/date helpers, and MP3 download.*
@@ -2897,9 +2901,9 @@
   - `apply_wp_show_profile_to_posts(post_items, profile, *, cached_categories, cached_authors, cached_feeds, only_if_empty)` [L160-L252] — *Sparsely apply WordPress defaults from `profile` onto `post_items` in place.*
   - `apply_wp_show_profile_to_tab(tab_widget, profile, *, only_if_empty)` [L255-L283] — *Apply Show Profile WordPress defaults to a live `WordPressExportTabWidget`.*
 
-### `plugins/wordpress/wp_tab_widget.py` (1141 lines)
+### `plugins/wordpress/wp_tab_widget.py` (1159 lines)
 *WordPress export tab configuration widget and preview controller.*
-- **class `WordPressExportTabWidget(QWidget)`** (lines 43–1140):
+- **class `WordPressExportTabWidget(QWidget)`** (lines 43–1158):
   *Configuration and preview panel for WordPress Draft Posts.*
   - `__init__(self, parent, main_window, metadata_editor_mode)` [L55-L76]
   - `_setup_ui(self)` [L78-L79]
@@ -2950,25 +2954,26 @@
   - `_on_wp_frame_captured_async(self, gen, idx, pos, out_path, ok)` [L698-L712]
   - `_on_wp_step(self, delta_secs)` [L714-L722]
   - `_on_wp_sync_playhead(self)` [L724-L731]
-  - `_load_post_editor_state(self, index)` [L733-L769]
-  - `_on_wp_thumb_mode_changed(self)` [L771-L772]
-  - `_on_wp_thumb_meta_changed(self)` [L774-L781]
-  - `_capture_wp_frame(self, pos, user_initiated)` [L783-L840]
-  - `_on_wp_browse_thumb(self)` [L842-L864]
-  - `_cleanup_temp_files(self)` [L866-L875] — *Purge temporary frame grabs and preview images.*
-  - `_detach_running_worker(self, worker)` [L877-L894] — *Keep a still-running QThread alive after widget teardown until OS exit.*
-  - `_stop_bg_worker(self, attr, wait_ms)` [L896-L918]
-  - `cleanup(self)` [L920-L954] — *Stop timers, background thumbnail/metadata workers, and clean up temp files.*
-  - `closeEvent(self, event)` [L956-L958]
-  - `select_full_episode(self)` [L960-L969]
-  - `select_story_index(self, story_idx)` [L971-L980]
-  - `rebuild_post_items(self, scope)` [L982-L1054]
-  - `_apply_wp_metadata_lists(self, categories, authors, podcast_feeds)` [L1056-L1058]
-  - `_start_wp_metadata_fetch(self, client, test_conn, feeds_only, notify)` [L1060-L1099]
-  - `_populate_wp_export_metadata(self, force_refresh)` [L1101-L1121]
-  - `_prompt_wp_credentials(self, title, message)` [L1123-L1126]
-  - `_refresh_castos_feeds(self)` [L1128-L1133]
-  - `_refresh_wp_metadata(self)` [L1135-L1140]
+  - `_load_post_editor_state(self, index)` [L733-L774]
+  - `_on_wp_tags_changed(self, text)` [L776-L787]
+  - `_on_wp_thumb_mode_changed(self)` [L789-L790]
+  - `_on_wp_thumb_meta_changed(self)` [L792-L799]
+  - `_capture_wp_frame(self, pos, user_initiated)` [L801-L858]
+  - `_on_wp_browse_thumb(self)` [L860-L882]
+  - `_cleanup_temp_files(self)` [L884-L893] — *Purge temporary frame grabs and preview images.*
+  - `_detach_running_worker(self, worker)` [L895-L912] — *Keep a still-running QThread alive after widget teardown until OS exit.*
+  - `_stop_bg_worker(self, attr, wait_ms)` [L914-L936]
+  - `cleanup(self)` [L938-L972] — *Stop timers, background thumbnail/metadata workers, and clean up temp files.*
+  - `closeEvent(self, event)` [L974-L976]
+  - `select_full_episode(self)` [L978-L987]
+  - `select_story_index(self, story_idx)` [L989-L998]
+  - `rebuild_post_items(self, scope)` [L1000-L1072]
+  - `_apply_wp_metadata_lists(self, categories, authors, podcast_feeds)` [L1074-L1076]
+  - `_start_wp_metadata_fetch(self, client, test_conn, feeds_only, notify)` [L1078-L1117]
+  - `_populate_wp_export_metadata(self, force_refresh)` [L1119-L1139]
+  - `_prompt_wp_credentials(self, title, message)` [L1141-L1144]
+  - `_refresh_castos_feeds(self)` [L1146-L1151]
+  - `_refresh_wp_metadata(self)` [L1153-L1158]
 
 ### `plugins/wordpress/wp_thumb_ui.py` (414 lines)
 *UI presentation controller for WordPress Featured Image controls and preview.*
@@ -3012,15 +3017,15 @@
   - `ensure_youtube_thumbnail_cached(video_id, thumbnail_url, timeout, cache_dir, fetcher)` [L315-L346] — *Download (if needed) and atomically cache a YouTube video's default thumbnail.*
   - `materialize_post_featured_image(post, main_window, post_index, temp_files_out, allow_network, cache_dir, fetcher, frame_capturer)` [L349-L431] — *Ensure a post's configured featured image exists on disk and return its path.*
 
-### `plugins/wordpress/wp_ui_builder.py` (1090 lines)
+### `plugins/wordpress/wp_ui_builder.py` (1105 lines)
 *UI layout construction and widget setup for WordPressExportTabWidget.*
 - **Functions**:
-  - `setup_wp_tab_ui(self)` [L39-L979] — *Construct all controls, forms, sliders, list widgets, and tabbed panels for the WordPress export tab.*
-  - `_format_excluded_role_label(tab_widget, role_value)` [L982-L997] — *Return a clean human-readable name for a sidebar role value (-1 or story index).*
-  - `show_wp_excluded_placeholder(tab_widget, role_value)` [L1000-L1025] — *Hide per-post metadata controls and explain that the focused item is unchecked for export.*
-  - `hide_wp_excluded_placeholder(tab_widget)` [L1028-L1033] — *Restore the active WordPress post metadata editor controls.*
-  - `include_excluded_item_in_export(tab_widget)` [L1036-L1055] — *Check the currently focused excluded item in ExportStorySelectorSidebar and open its editor.*
-  - `sync_wp_excluded_state_for_sidebar(tab_widget, ext_sidebar, fallback_row)` [L1058-L1090] — *Return the wp_post_items row to display, or None if the Not Included placeholder was shown.*
+  - `setup_wp_tab_ui(self)` [L39-L994] — *Construct all controls, forms, sliders, list widgets, and tabbed panels for the WordPress export tab.*
+  - `_format_excluded_role_label(tab_widget, role_value)` [L997-L1012] — *Return a clean human-readable name for a sidebar role value (-1 or story index).*
+  - `show_wp_excluded_placeholder(tab_widget, role_value)` [L1015-L1040] — *Hide per-post metadata controls and explain that the focused item is unchecked for export.*
+  - `hide_wp_excluded_placeholder(tab_widget)` [L1043-L1048] — *Restore the active WordPress post metadata editor controls.*
+  - `include_excluded_item_in_export(tab_widget)` [L1051-L1070] — *Check the currently focused excluded item in ExportStorySelectorSidebar and open its editor.*
+  - `sync_wp_excluded_state_for_sidebar(tab_widget, ext_sidebar, fallback_row)` [L1073-L1105] — *Return the wp_post_items row to display, or None if the Not Included placeholder was shown.*
 
 ### `plugins/wordpress/wp_workers.py` (363 lines)
 *Background QThread worker for publishing individual WordPress stories.*
@@ -3245,7 +3250,7 @@
   *Provides the main open_preferences_dialog method and settings persistence.*
   - `open_preferences_dialog(self, initial_category, modal)` [L38-L1124] — *Open the multi-category Preferences dialog as a non-modal floating inspector.*
 
-### `preferences_reset.py` (834 lines)
+### `preferences_reset.py` (835 lines)
 *Radio & TV Story Segmenter — Preferences Reset & Factory Defaults Engine.*
 - **class `RestoreSelectedSettingsDialog(QDialog)`** (lines 21–167):
   *Presents users with a list of customizable settings that can be restored to defaults.*
@@ -3253,12 +3258,12 @@
   - `_select_all(self)` [L130-L132]
   - `_deselect_all(self)` [L134-L136]
   - `_handle_reset(self)` [L138-L167]
-- **class `PreferencesResetMixin`** (lines 170–834):
+- **class `PreferencesResetMixin`** (lines 170–835):
   *Provides methods for resetting settings to defaults across all app categories.*
-  - `apply_settings_reset(self, selected_ids, live_widgets)` [L173-L823] — *Apply factory default settings to the requested categories and update live widgets if present.*
-  - `open_restore_system_defaults_dialog(self)` [L825-L834] — *Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center.*
+  - `apply_settings_reset(self, selected_ids, live_widgets)` [L173-L824] — *Apply factory default settings to the requested categories and update live widgets if present.*
+  - `open_restore_system_defaults_dialog(self)` [L826-L835] — *Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center.*
 
-### `preferences_reset_dialog.py` (660 lines)
+### `preferences_reset_dialog.py` (661 lines)
 *Radio & TV Segmenter — Preferences reset and factory default restore engine.*
 - **class `RestoreSelectedSettingsDialog(QDialog)`** (lines 20–164):
   *Presents users with a list of customizable settings that can be restored to defaults.*
@@ -3266,10 +3271,10 @@
   - `_select_all(self)` [L127-L129]
   - `_deselect_all(self)` [L131-L133]
   - `_handle_reset(self)` [L135-L164]
-- **class `PreferencesResetMixin`** (lines 167–659):
+- **class `PreferencesResetMixin`** (lines 167–660):
   *Mixin providing settings reset and restore dialog actions.*
-  - `apply_settings_reset(self, selected_ids, live_widgets)` [L170-L648] — *Apply factory default settings to the requested categories and update live widgets if present.*
-  - `open_restore_system_defaults_dialog(self)` [L650-L659] — *Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center.*
+  - `apply_settings_reset(self, selected_ids, live_widgets)` [L170-L649] — *Apply factory default settings to the requested categories and update live widgets if present.*
+  - `open_restore_system_defaults_dialog(self)` [L651-L660] — *Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center.*
 
 ### `preferences_tab_daw.py` (354 lines)
 *preferences_tab_daw.py — External Audio & Video Editors Preferences Tab.*
@@ -3939,20 +3944,20 @@
   - `reattach_downloaded_media_to_project(main_window, media_path)` [L360-L391] — *Bind a newly re-downloaded remote media file onto an already-loaded .rtvs project.*
   - `prompt_redownload_missing_remote_media(main_window, source_meta, parent)` [L394-L437] — *Offer 1-click re-download when an opened .rtvs project's cached remote media is missing.*
 
-### `roadmap_manager.py` (259 lines)
+### `roadmap_manager.py` (260 lines)
 *roadmap_manager.py — Automated Roadmap & N-1 Sliding-Window Management Engine*
-- **class `RoadmapManager`** (lines 45–205):
+- **class `RoadmapManager`** (lines 45–206):
   - `__init__(self, roadmap_path)` [L46-L49]
   - `load(self)` [L51-L54]
   - `save(self)` [L56-L57]
   - `get_sections_info(self)` [L59-L102] — *Parse TOC and identify release sections.*
-  - `audit(self)` [L104-L148] — *Audit roadmap.txt against N-1 sliding window and status tracking invariants.*
-  - `set_item_status(self, item_num, status)` [L150-L173] — *Synchronously update the status checkbox for an item (e.g. '2.1', '3.2') to [x], [-], or [ ].*
-  - `sync_current_version(self, target_version)` [L175-L197] — *Synchronize the current release version in roadmap.txt to target_version or prs_shared.py.*
-  - `count_item_statuses(self)` [L199-L205] — *Count completed, in-progress, and planned items in the roadmap.*
+  - `audit(self)` [L104-L149] — *Audit roadmap.txt against N-1 sliding window and status tracking invariants.*
+  - `set_item_status(self, item_num, status)` [L151-L174] — *Synchronously update the status checkbox for an item (e.g. '2.1', '3.2') to [x], [-], or [ ].*
+  - `sync_current_version(self, target_version)` [L176-L198] — *Synchronize the current release version in roadmap.txt to target_version or prs_shared.py.*
+  - `count_item_statuses(self)` [L200-L206] — *Count completed, in-progress, and planned items in the roadmap.*
 - **Functions**:
   - `get_current_app_version()` [L23-L43] — *Extract PROJECT_VERSION from core_utils.py or prs_shared.py.*
-  - `main()` [L207-L256]
+  - `main()` [L208-L257]
 
 ### `runtime_manager.py` (1009 lines)
 - **class `RuntimeManager`** (lines 367–1009):
@@ -4110,7 +4115,7 @@
   - `print_srp_report(results, strict)` [L676-L720] — *Prints a structured terminal report for Single Responsibility & Domain Separation.*
   - `main()` [L723-L847]
 
-### `scripts/static_audit_rules_ext.py` (285 lines)
+### `scripts/static_audit_rules_ext.py` (377 lines)
 *Extended static reliability & security AST gates for scripts/static_wiring_audits.py.*
 - **Functions**:
   - `check_packaging_pyside6_and_lazy_imports(root_dir, trees)` [L21-L81] — *Verify every PySide6.Qt* import and lazily imported local UI module is registered for frozen builds.*
@@ -4121,7 +4126,8 @@
   - `check_close_event_is_closing_reset(root_dir, trees)` [L185-L204] — *Verify closeEvent() resets self._is_closing = False before any event.ignore() after setting it True.*
   - `check_aligned_pcm_frombuffer(root_dir, trees)` [L207-L221] — *Verify np.frombuffer(raw, dtype=np.int16|float32) in worker pipe loops has sample-width alignment.*
   - `check_app_data_store_registry(root_dir, trees)` [L224-L270] — *Ensure every *.json file under get_app_data_dir() is registered in backup_manager.*
-  - `run_extended_static_audit_rules(root_dir, trees)` [L273-L285] — *Run all 8 extended static audit rules and return a list of violation strings (empty = all pass).*
+  - `check_show_profile_wp_field_consumption(root_dir, trees)` [L273-L361] — *Verify every WordPress post dict key written by wp_show_profile.py is consumed during export.*
+  - `run_extended_static_audit_rules(root_dir, trees)` [L364-L377] — *Run all 9 extended static audit rules and return a list of violation strings (empty = all pass).*
 
 ### `scripts/static_wiring_audits.py` (996 lines)
 *scripts/static_wiring_audits.py - High-signal AST static wiring audits for Tier 1 pre-flight checks.*
@@ -4237,45 +4243,48 @@
 *Shortcuts Manager for Radio & TV Story Segmenter (Compatibility Façade).*
 - **Public Exports (`__all__`)**: ShortcutDef, SHORTCUT_DEFINITIONS, get_platform_default, format_sequence_display, normalize_sequence_string, _get_shortcuts_theme_mode, ShortcutsManager, KeySequenceRecorderEdit, KeyboardShortcutsPage
 
-### `show_profile_dialog.py` (544 lines)
+### `show_profile_dialog.py` (664 lines)
 *Show Profile Editor Dialog for Unified Show Profiles.*
 - **Public Exports (`__all__`)**: ShowProfileEditorDialog
-- **class `ShowProfileEditorDialog(QDialog)`** (lines 39–541):
+- **class `ShowProfileEditorDialog(QDialog)`** (lines 41–661):
   *Modal dialog for creating or editing a Unified Show Profile.*
-  - `__init__(self, profile, *, existing_names, settings_store, parent)` [L42-L80]
-  - `_build_ui(self)` [L82-L293]
-  - `_refresh_id3_presets_combo(self, select_name)` [L295-L309]
-  - `_open_id3_presets_editor(self)` [L311-L319]
-  - `_populate_from_profile(self, profile)` [L321-L416]
-  - `collect_profile(self)` [L418-L520] — *Collect current form fields into a normalized Show Profile dict.*
-  - `_on_accept(self)` [L522-L537]
-  - `get_profile(self)` [L539-L541] — *Return the accepted normalized Show Profile, or None if cancelled.*
+  - `__init__(self, profile, *, existing_names, settings_store, parent)` [L44-L82]
+  - `_build_ui(self)` [L84-L348]
+  - `_refresh_id3_presets_combo(self, select_name)` [L350-L365]
+  - `_browse_export_dir(self)` [L367-L371]
+  - `_update_id3_preset_preview(self)` [L373-L425]
+  - `_open_id3_presets_editor(self)` [L427-L435]
+  - `_populate_from_profile(self, profile)` [L437-L534]
+  - `collect_profile(self)` [L536-L640] — *Collect current form fields into a normalized Show Profile dict.*
+  - `_on_accept(self)` [L642-L657]
+  - `get_profile(self)` [L659-L661] — *Return the accepted normalized Show Profile, or None if cancelled.*
 
-### `show_profiles.py` (566 lines)
+### `show_profiles.py` (602 lines)
 *Headless Unified Show Profiles storage, normalization, and sparse application.*
-- **Public Exports (`__all__`)**: ACTIVE_SHOW_PROFILE_KEY, DEFAULT_SHOW_PROFILE_KEY, apply_show_profile_core, delete_show_profile, duplicate_show_profile, format_profile_summary, get_active_show_profile_name, get_default_show_profile_name, get_show_profile, get_show_profiles_path, load_show_profiles, normalize_show_profile, read_cached_wp_metadata, save_show_profile, set_active_show_profile_name, set_default_show_profile_name
+- **Public Exports (`__all__`)**: ACTIVE_SHOW_PROFILE_KEY, DEFAULT_SHOW_PROFILE_KEY, apply_filename_prefix, apply_show_profile_core, delete_show_profile, duplicate_show_profile, format_profile_summary, get_active_show_profile_name, get_default_show_profile_name, get_show_profile, get_show_profiles_path, load_show_profiles, normalize_show_profile, read_cached_wp_metadata, save_show_profile, set_active_show_profile_name, set_default_show_profile_name
 - **Functions**:
   - `get_show_profiles_path()` [L44-L51] — *Return the canonical path to the user's `show_profiles.json` file.*
   - `_coerce_int_list(values)` [L54-L67]
   - `_coerce_str_list(values)` [L70-L86]
   - `_coerce_optional_bool(value)` [L89-L101]
   - `_normalize_wordpress_section(raw_wp)` [L104-L117]
-  - `normalize_show_profile(data, name_override)` [L120-L139] — *Normalize a raw Show Profile dictionary into canonical sparse form.*
-  - `_read_raw_profiles_file(path)` [L142-L158]
-  - `_write_raw_profiles_file(path, data)` [L161-L178]
-  - `load_show_profiles(profiles_path)` [L181-L185] — *Load all saved Show Profiles sorted case-insensitively by name.*
-  - `get_show_profile(name, profiles_path)` [L188-L200] — *Retrieve a single Show Profile by exact or case-insensitive name.*
-  - `save_show_profile(profile, profiles_path, *, previous_name)` [L203-L224] — *Create or update a Show Profile (supporting rename via `previous_name`).*
-  - `delete_show_profile(name, profiles_path)` [L227-L245] — *Delete a Show Profile by exact or case-insensitive name. Returns True if removed.*
-  - `duplicate_show_profile(source_name, new_name, profiles_path)` [L248-L261] — *Clone an existing Show Profile under `new_name`.*
-  - `_resolve_settings_store(settings_store, main_window)` [L264-L275]
-  - `get_default_show_profile_name(settings_store, main_window)` [L278-L286] — *Return the user's configured default Show Profile name (or '').*
-  - `set_default_show_profile_name(name, settings_store, main_window)` [L289-L298] — *Persist the user's default Show Profile name in QSettings.*
-  - `get_active_show_profile_name(main_window, settings_store)` [L301-L317] — *Resolve the active Show Profile for the current project, falling back to default.*
-  - `set_active_show_profile_name(name, main_window, settings_store)` [L320-L335] — *Record the active Show Profile name on the project metadata and QSettings.*
-  - `apply_show_profile_core(profile, *, main_window, settings_store, id3_presets_path, only_if_empty)` [L338-L462] — *Apply core (non-plugin) Show Profile defaults sparsely.*
-  - `format_profile_summary(profile)` [L465-L515] — *Build a compact plain-text summary of populated defaults in a Show Profile.*
-  - `read_cached_wp_metadata(settings_store)` [L518-L546] — *Read cached WordPress categories, authors, and podcast feeds from QSettings.*
+  - `normalize_show_profile(data, name_override)` [L120-L141] — *Normalize a raw Show Profile dictionary into canonical sparse form.*
+  - `apply_filename_prefix(base_name, new_prefix, previous_prefix)` [L144-L164] — *Apply or swap a Show Profile filename prefix cleanly without duplicating it.*
+  - `_read_raw_profiles_file(path)` [L167-L183]
+  - `_write_raw_profiles_file(path, data)` [L186-L203]
+  - `load_show_profiles(profiles_path)` [L206-L210] — *Load all saved Show Profiles sorted case-insensitively by name.*
+  - `get_show_profile(name, profiles_path)` [L213-L225] — *Retrieve a single Show Profile by exact or case-insensitive name.*
+  - `save_show_profile(profile, profiles_path, *, previous_name)` [L228-L249] — *Create or update a Show Profile (supporting rename via `previous_name`).*
+  - `delete_show_profile(name, profiles_path)` [L252-L270] — *Delete a Show Profile by exact or case-insensitive name. Returns True if removed.*
+  - `duplicate_show_profile(source_name, new_name, profiles_path)` [L273-L286] — *Clone an existing Show Profile under `new_name`.*
+  - `_resolve_settings_store(settings_store, main_window)` [L289-L300]
+  - `get_default_show_profile_name(settings_store, main_window)` [L303-L311] — *Return the user's configured default Show Profile name (or '').*
+  - `set_default_show_profile_name(name, settings_store, main_window)` [L314-L323] — *Persist the user's default Show Profile name in QSettings.*
+  - `get_active_show_profile_name(main_window, settings_store)` [L326-L342] — *Resolve the active Show Profile for the current project, falling back to default.*
+  - `set_active_show_profile_name(name, main_window, settings_store)` [L345-L360] — *Record the active Show Profile name on the project metadata and QSettings.*
+  - `apply_show_profile_core(profile, *, main_window, settings_store, id3_presets_path, only_if_empty)` [L363-L491] — *Apply core (non-plugin) Show Profile defaults sparsely.*
+  - `format_profile_summary(profile)` [L494-L550] — *Build a compact plain-text summary of populated defaults in a Show Profile.*
+  - `read_cached_wp_metadata(settings_store)` [L553-L581] — *Read cached WordPress categories, authors, and podcast feeds from QSettings.*
 
 ### `snapshot_manager.py` (276 lines)
 *Snapshot Manager for Radio & TV Story Segmenter*
@@ -5137,7 +5146,7 @@
   - `_on_bubble_export(self)` [L514-L519]
 
 ### `transcript_story.py` (990 lines)
-*Radio & TV Segmenter v3.13.39-beta — transcript story responsibilities.*
+*Radio & TV Segmenter v3.13.41-beta — transcript story responsibilities.*
 - **Public Exports (`__all__`)**: TranscriptStoryMixin, Story, SetStoriesCommand, SelectStoriesCommand, StoryBoundaryChangeCommand, StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin, ChangeSpeakerDialog, VoiceProfileMatchDialog, StoryFadesDialog, SpeakerManagerDialog, FADE_CURVE_TABLES, get_fade_curve_factors
 - **class `TranscriptStoryMixin(StoryCrudMixin, SpeakerEditingMixin, VoiceProfileOpsMixin)`** (lines 63–989):
   - `render_transcript(self)` [L64-L497]
@@ -5262,13 +5271,13 @@
   - `toggle_word_count(self, checked)` [L559-L569] — *Toggle live status-bar word count visibility and persist the setting.*
   - `open_word_count_dialog(self)` [L571-L586] — *Open the Word Count & Timing breakdown dialog for the active mode.*
 
-### `ui_i18n.py` (764 lines)
+### `ui_i18n.py` (770 lines)
 *Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.*
 - **Functions**:
-  - `normalize_ui_language(lang)` [L608-L611] — *Normalize any UI language code to 'en' or 'es'.*
-  - `get_ui_language(obj)` [L614-L631] — *Resolve active UI language ('en' or 'es') from widget ancestry or QSettings.*
-  - `tr_ui(text, lang)` [L634-L646] — *Translate a known UI string into the target UI language ('en' or 'es').*
-  - `localize_widget_tree(root, lang)` [L649-L764] — *Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es').*
+  - `normalize_ui_language(lang)` [L614-L617] — *Normalize any UI language code to 'en' or 'es'.*
+  - `get_ui_language(obj)` [L620-L637] — *Resolve active UI language ('en' or 'es') from widget ancestry or QSettings.*
+  - `tr_ui(text, lang)` [L640-L652] — *Translate a known UI string into the target UI language ('en' or 'es').*
+  - `localize_widget_tree(root, lang)` [L655-L770] — *Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es').*
 
 ### `ui_layout.py` (1322 lines)
 *Radio & TV Segmenter — UI Layout & Menu Construction Mixin.*

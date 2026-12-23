@@ -1390,6 +1390,16 @@ class WordPressSettingsDialog(QDialog):
             str(self.settings.value("wp_show_preflight_checks", "true") or "true").strip().lower() not in ("false", "0", "no", "off")
         )
         lg_layout.addWidget(self.chk_wp_show_preflight)
+
+        self.chk_wp_show_tags_field = QCheckBox("Show per-post Tags field in WordPress Export", layout_group)
+        self.chk_wp_show_tags_field.setToolTip(
+            "Optional: display a comma-separated Tags input in the WordPress tab (Authors & Taxonomy) "
+            "so you can view or customize tags per post. Off by default; Show Profile default tags still apply."
+        )
+        self.chk_wp_show_tags_field.setChecked(
+            str(self.settings.value("wp_show_tags_field", "false") or "false").strip().lower() in ("true", "1", "yes", "on")
+        )
+        lg_layout.addWidget(self.chk_wp_show_tags_field)
         layout.addWidget(layout_group)
 
         self.status_label = QLabel("")
@@ -1507,6 +1517,8 @@ class WordPressSettingsDialog(QDialog):
             self.settings.setValue("wordpress_layout_style", style_val)
         if hasattr(self, "chk_wp_show_preflight"):
             self.settings.setValue("wp_show_preflight_checks", "true" if self.chk_wp_show_preflight.isChecked() else "false")
+        if hasattr(self, "chk_wp_show_tags_field"):
+            self.settings.setValue("wp_show_tags_field", "true" if self.chk_wp_show_tags_field.isChecked() else "false")
         if user and pwd:
             saved_in_keyring = _set_wp_password(user, pwd)
             if not saved_in_keyring:
@@ -1681,6 +1693,16 @@ class WordPressPreferencesPage(QWidget):
             str(self.settings.value("wp_show_preflight_checks", "true") or "true").strip().lower() not in ("false", "0", "no", "off")
         )
         lg_layout.addWidget(self.chk_wp_show_preflight)
+
+        self.chk_wp_show_tags_field = QCheckBox("Show per-post Tags field in WordPress Export", layout_group)
+        self.chk_wp_show_tags_field.setToolTip(
+            "Optional: display a comma-separated Tags input in the WordPress tab (Authors & Taxonomy) "
+            "so you can view or customize tags per post. Off by default; Show Profile default tags still apply."
+        )
+        self.chk_wp_show_tags_field.setChecked(
+            str(self.settings.value("wp_show_tags_field", "false") or "false").strip().lower() in ("true", "1", "yes", "on")
+        )
+        lg_layout.addWidget(self.chk_wp_show_tags_field)
         layout.addWidget(layout_group)
 
         self.status_label = QLabel("")
@@ -1779,6 +1801,8 @@ class WordPressPreferencesPage(QWidget):
             self.settings.setValue("wordpress_layout_style", style_val)
         if hasattr(self, "chk_wp_show_preflight"):
             self.settings.setValue("wp_show_preflight_checks", "true" if self.chk_wp_show_preflight.isChecked() else "false")
+        if hasattr(self, "chk_wp_show_tags_field"):
+            self.settings.setValue("wp_show_tags_field", "true" if self.chk_wp_show_tags_field.isChecked() else "false")
 
         if wp_user and wp_pwd and (wp_user != self.orig_user or wp_pwd != self.orig_pwd):
             saved_in_keyring = _set_wp_password(wp_user, wp_pwd)

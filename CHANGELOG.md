@@ -1,5 +1,17 @@
 # Changelog
 
+## v3.13.41-beta
+- **Added — Show Profiles in Story Builder Export & Batch Processing + Optional WordPress Tags Field**:
+  - **Story Builder Export & Batch Processing**: Added a compact **Show Profile** selector to both **Export Story Builder** and **Batch Processing** so producers can apply recurring MP3 quality, chapters, ID3 Show Presets, default output folders, and filename prefixes across every export flow.
+  - **Optional Per-Post WordPress Tags Field**: Added a **Show per-post Tags field in WordPress Export** option inside WordPress Settings (off by default to keep the interface clean). When enabled, a comma-separated **Tags:** field appears under **Authors & Taxonomy**, pre-filled from any applied Show Profile and editable per post.
+  - **Bilingual EN/ES Support & Packaging**: Added Spanish translations for the new controls and repackaged `wordpress.rtvs-addon` (`3.13.41-beta`).
+
+## v3.13.40-beta
+- **Improved — Show Profile ID3 Preview, Output Folder & Filename Prefix**:
+  - **Clearer ID3 Show Preset Preview**: Added a compact read-only preview card inside the Show Profile editor showing the linked ID3 Show Preset's populated fields (Album, Artist, Genre, Publisher, Composer, Comment) and a cover-art thumbnail, and renamed the editor button to **New / Edit ID3 Preset...** to clarify how Show Profiles link to reusable ID3 presets.
+  - **Optional Per-Show Export Folder & Filename Prefix**: Show Profiles can now optionally specify a default output folder and/or filename prefix (leaving either blank preserves your current folder and filename). Switching between Show Profiles in the Unified Export Center automatically swaps prefixes cleanly without duplicating them.
+  - **Bilingual EN/ES Support**: Added Spanish translations for all new Show Profile editor controls.
+
 ## v3.13.39-beta
 - **Fixed & Improved — WordPress Default Tags Publishing & Updated User Guides**:
   - **WordPress Default Tags Publishing**: Default Tags configured in a **Show Profile** are now matched automatically against your WordPress site's existing tags (creating missing tags when your account has permission) and attached when creating or updating posts, with caching across multi-post exports and graceful handling if tag creation is restricted.

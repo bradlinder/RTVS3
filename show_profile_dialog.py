@@ -10,11 +10,13 @@ import os
 from typing import Any, Dict, List, Optional
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
     QDialog,
     QDialogButtonBox,
+    QFileDialog,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -138,6 +140,29 @@ class ShowProfileEditorDialog(QDialog):
 
         body_layout.addWidget(mp3_box)
 
+        # 2b. Export Location & Filename Prefix (Optional)
+        loc_box = QGroupBox("Export Location && Naming (Optional)", body)
+        loc_form = QFormLayout(loc_box)
+        loc_form.setSpacing(8)
+
+        dir_row = QHBoxLayout()
+        self.export_dir_edit = QLineEdit(loc_box)
+        self.export_dir_edit.setPlaceholderText("Leave blank to use project / default export folder")
+        self.export_dir_browse_btn = QPushButton("Browse...", loc_box)
+        self.export_dir_browse_btn.clicked.connect(lambda _checked=False: self._browse_export_dir())
+        self.export_dir_clear_btn = QPushButton("Clear", loc_box)
+        self.export_dir_clear_btn.clicked.connect(lambda _checked=False: self.export_dir_edit.clear())
+        dir_row.addWidget(self.export_dir_edit, 1)
+        dir_row.addWidget(self.export_dir_browse_btn)
+        dir_row.addWidget(self.export_dir_clear_btn)
+        loc_form.addRow("Default Output Folder:", dir_row)
+
+        self.filename_prefix_edit = QLineEdit(loc_box)
+        self.filename_prefix_edit.setPlaceholderText("e.g., MorningBrief_ (optional, blank = unchanged)")
+        loc_form.addRow("Filename Prefix:", self.filename_prefix_edit)
+
+        body_layout.addWidget(loc_box)
+
         # 3. ID3 Show Preset & Artwork
         id3_box = QGroupBox("ID3 Metadata && Cover Art (Optional)", body)
         id3_layout = QVBoxLayout(id3_box)
@@ -150,14 +175,56 @@ class ShowProfileEditorDialog(QDialog):
             "Select a saved ID3 Show Preset (album, genre, publisher, cover art, etc.). "
             "Episode title, year, track, and any blank preset fields are always preserved."
         )
-        self.edit_id3_presets_btn = QPushButton("Edit ID3 Presets...", id3_box)
+        self.id3_preset_combo.currentIndexChanged.connect(lambda _idx: self._update_id3_preset_preview())
+        self.edit_id3_presets_btn = QPushButton("New / Edit ID3 Preset...", id3_box)
         self.edit_id3_presets_btn.setToolTip("Open the ID3 Tag Editor to create or update ID3 Show Presets.")
-        self.edit_id3_presets_btn.clicked.connect(self._open_id3_presets_editor)
+        self.edit_id3_presets_btn.clicked.connect(lambda _checked=False: self._open_id3_presets_editor())
 
         id3_row.addWidget(id3_lbl)
         id3_row.addWidget(self.id3_preset_combo, 1)
         id3_row.addWidget(self.edit_id3_presets_btn)
         id3_layout.addLayout(id3_row)
+
+        # Inline read-only preview of linked ID3 Show Preset fields & cover artwork
+        self.id3_preview_frame = QFrame(id3_box)
+        self.id3_preview_frame.setFrameShape(QFrame.Shape.StyledPanel)
+        self.id3_preview_frame.setStyleSheet(
+            "QFrame { background-color: rgba(148, 163, 184, 0.08); "
+            "border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 4px; }"
+        )
+        preview_layout = QHBoxLayout(self.id3_preview_frame)
+        preview_layout.setContentsMargins(8, 6, 8, 6)
+        preview_layout.setSpacing(10)
+
+        try:
+            from theme_tokens import get_active_theme_mode
+            _theme_mode = get_active_theme_mode("dark")
+        except Exception:
+            _theme_mode = "dark"
+        if _theme_mode == "light":
+            _preview_fg, _thumb_fg = "#334155", "#475569"
+        elif _theme_mode == "high_contrast":
+            _preview_fg, _thumb_fg = "#ffffff", "#e2e8f0"
+        else:
+            _preview_fg, _thumb_fg = "#cbd5e1", "#94a3b8"
+
+        self.id3_cover_thumb_lbl = QLabel("No art", self.id3_preview_frame)
+        self.id3_cover_thumb_lbl.setMinimumSize(48, 48)
+        self.id3_cover_thumb_lbl.setMaximumSize(64, 64)
+        self.id3_cover_thumb_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.id3_cover_thumb_lbl.setStyleSheet(
+            f"color: {_thumb_fg}; font-size: 10px; border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 3px;"
+        )
+        preview_layout.addWidget(self.id3_cover_thumb_lbl)
+
+        self.id3_preview_lbl = QLabel(
+            "No ID3 Show Preset linked — project ID3 tags stay per-episode.",
+            self.id3_preview_frame,
+        )
+        self.id3_preview_lbl.setWordWrap(True)
+        self.id3_preview_lbl.setStyleSheet(f"color: {_preview_fg}; font-size: 11px; border: none; background: transparent;")
+        preview_layout.addWidget(self.id3_preview_lbl, 1)
+        id3_layout.addWidget(self.id3_preview_frame)
 
         id3_note = QLabel(
             "Tip: For shows with rotating hosts, leave Artist blank in the ID3 Show Preset so only "
@@ -307,6 +374,67 @@ class ShowProfileEditorDialog(QDialog):
                 idx = self.id3_preset_combo.count() - 1
             self.id3_preset_combo.setCurrentIndex(idx)
         self.id3_preset_combo.blockSignals(False)
+        self._update_id3_preset_preview()
+
+    def _browse_export_dir(self) -> None:
+        start_dir = self.export_dir_edit.text().strip() or os.path.expanduser("~")
+        chosen = QFileDialog.getExistingDirectory(self, "Select Default Output Folder", start_dir)
+        if chosen:
+            self.export_dir_edit.setText(chosen)
+
+    def _update_id3_preset_preview(self) -> None:
+        if not hasattr(self, "id3_preview_lbl") or not hasattr(self, "id3_cover_thumb_lbl"):
+            return
+        preset_name = str(self.id3_preset_combo.currentData() or "").strip()
+        self.id3_cover_thumb_lbl.setPixmap(QPixmap())
+        self.id3_cover_thumb_lbl.setText("No art")
+        if not preset_name:
+            self.id3_preview_lbl.setText("No ID3 Show Preset linked — project ID3 tags stay per-episode.")
+            return
+        presets = load_id3_presets()
+        preset = presets.get(preset_name)
+        if preset is None:
+            cf = preset_name.casefold()
+            for k, v in presets.items():
+                if k.casefold() == cf:
+                    preset = v
+                    break
+        if preset is None:
+            self.id3_preview_lbl.setText(
+                f"Linked ID3 Show Preset '{preset_name}' was not found. Click 'New / Edit ID3 Preset...' to recreate it."
+            )
+            return
+        field_bits: List[str] = []
+        for key, label in (
+            ("album", "Album"),
+            ("artist", "Artist"),
+            ("genre", "Genre"),
+            ("publisher", "Publisher"),
+            ("composer", "Composer"),
+            ("comment", "Comment"),
+        ):
+            val = str(preset.get(key) or "").strip()
+            if val:
+                shown = val if len(val) <= 38 else val[:35] + "..."
+                field_bits.append(f"{label}: {shown}")
+            elif key == "artist":
+                field_bits.append("Artist: (per-episode)")
+        cover_bytes = preset.get("cover_bytes")
+        if cover_bytes:
+            pix = QPixmap()
+            if pix.loadFromData(bytes(cover_bytes)):
+                scaled = pix.scaled(
+                    44,
+                    44,
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation,
+                )
+                self.id3_cover_thumb_lbl.setText("")
+                self.id3_cover_thumb_lbl.setPixmap(scaled)
+                field_bits.append("Cover art embedded")
+        self.id3_preview_lbl.setText(
+            " · ".join(field_bits) if field_bits else "This ID3 Show Preset has no fields populated yet."
+        )
 
     def _open_id3_presets_editor(self) -> None:
         try:
@@ -332,6 +460,8 @@ class ShowProfileEditorDialog(QDialog):
                 self.mp3_chapters_combo.setCurrentIndex(i)
                 break
 
+        self.export_dir_edit.setText(norm["export_dir"])
+        self.filename_prefix_edit.setText(norm["filename_prefix"])
         self._refresh_id3_presets_combo(select_name=norm["id3_preset_name"])
 
         wp = norm["wordpress"]
@@ -503,6 +633,8 @@ class ShowProfileEditorDialog(QDialog):
                 "name": self.name_edit.text().strip(),
                 "mp3_quality": str(self.mp3_quality_combo.currentData() or ""),
                 "embed_mp3_chapters": self.mp3_chapters_combo.currentData(),
+                "export_dir": self.export_dir_edit.text().strip(),
+                "filename_prefix": self.filename_prefix_edit.text().strip(),
                 "id3_preset_name": str(self.id3_preset_combo.currentData() or ""),
                 "wordpress": {
                     "category_ids": cat_ids,

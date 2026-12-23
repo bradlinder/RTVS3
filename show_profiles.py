@@ -134,9 +134,34 @@ def normalize_show_profile(data: Optional[Dict[str, Any]], name_override: str = 
         "name": name,
         "mp3_quality": mp3_quality,
         "embed_mp3_chapters": _coerce_optional_bool(src.get("embed_mp3_chapters")),
+        "export_dir": str(src.get("export_dir") or "").strip(),
+        "filename_prefix": str(src.get("filename_prefix") or "").strip(),
         "id3_preset_name": str(src.get("id3_preset_name") or "").strip(),
         "wordpress": _normalize_wordpress_section(src.get("wordpress")),
     }
+
+
+def apply_filename_prefix(base_name: str, new_prefix: str, previous_prefix: str = "") -> str:
+    """Apply or swap a Show Profile filename prefix cleanly without duplicating it."""
+    base = str(base_name or "").strip()
+    prev = str(previous_prefix or "").strip()
+    new_p = str(new_prefix or "").strip()
+
+    if prev and base.casefold().startswith(prev.casefold()):
+        rem = base[len(prev):]
+        if not prev.endswith(("_", "-", " ")) and rem.startswith(("_", "-")):
+            rem = rem[1:]
+        base = rem.lstrip() if prev.endswith(" ") else rem
+
+    if not new_p:
+        return base
+    if not base:
+        return new_p.rstrip("_- ") or new_p
+    if base.casefold().startswith(new_p.casefold()):
+        return base
+    if new_p.endswith(("_", "-", " ")):
+        return f"{new_p}{base}"
+    return f"{new_p}_{base}"
 
 
 def _read_raw_profiles_file(path: Path) -> Dict[str, Dict[str, Any]]:
@@ -357,6 +382,8 @@ def apply_show_profile_core(
             "profile_name": "",
             "mp3_quality_applied": "",
             "embed_mp3_chapters_applied": None,
+            "export_dir_applied": "",
+            "filename_prefix_applied": "",
             "id3_preset_applied": "",
             "id3_preset_missing": "",
             "wordpress": _normalize_wordpress_section({}),
@@ -456,6 +483,8 @@ def apply_show_profile_core(
         "profile_name": norm["name"],
         "mp3_quality_applied": mp3_applied,
         "embed_mp3_chapters_applied": chapters_applied,
+        "export_dir_applied": norm["export_dir"],
+        "filename_prefix_applied": norm["filename_prefix"],
         "id3_preset_applied": id3_applied,
         "id3_preset_missing": id3_missing,
         "wordpress": dict(norm["wordpress"]),
@@ -484,6 +513,12 @@ def format_profile_summary(profile: Optional[Dict[str, Any]]) -> str:
 
     if norm["id3_preset_name"]:
         parts.append(f"ID3: {norm['id3_preset_name']}")
+
+    if norm["filename_prefix"]:
+        parts.append(f"Prefix: {norm['filename_prefix']}")
+
+    if norm["export_dir"]:
+        parts.append(f"Folder: {Path(norm['export_dir']).name or norm['export_dir']}")
 
     wp = norm["wordpress"]
     wp_bits: List[str] = []
@@ -549,6 +584,7 @@ def read_cached_wp_metadata(settings_store: Any = None) -> Dict[str, List[Dict[s
 __all__ = [
     "ACTIVE_SHOW_PROFILE_KEY",
     "DEFAULT_SHOW_PROFILE_KEY",
+    "apply_filename_prefix",
     "apply_show_profile_core",
     "delete_show_profile",
     "duplicate_show_profile",

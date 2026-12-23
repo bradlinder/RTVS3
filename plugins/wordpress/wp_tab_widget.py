@@ -751,6 +751,11 @@ class WordPressExportTabWidget(QWidget):
         self.wp_excerpt_edit.setPlainText(post.get("excerpt", ""))
         if hasattr(self, "wp_mp3_filename_edit") and self.wp_mp3_filename_edit is not None:
             self.wp_mp3_filename_edit.setText(str(post.get("mp3_filename") or ""))
+        if hasattr(self, "wp_tags_row_widget") and self.wp_tags_row_widget is not None:
+            _show_tags = str(self.settings.value("wp_show_tags_field", "false") or "false").strip().lower() in ("true", "1", "yes", "on")
+            self.wp_tags_row_widget.setVisible(_show_tags)
+        if hasattr(self, "wp_tags_edit") and self.wp_tags_edit is not None:
+            self.wp_tags_edit.setText(", ".join(str(t) for t in (post.get("tags") or []) if str(t).strip()))
         load_featured_image_from_post(self, index, post)
         self._syncing_post_editor = False
 
@@ -767,6 +772,19 @@ class WordPressExportTabWidget(QWidget):
 
         from plugins.wordpress.episode_updater import load_episode_updater_from_post
         load_episode_updater_from_post(self, post)
+
+    def _on_wp_tags_changed(self, text: str):
+        if self._syncing_post_editor or not (0 <= self._current_post_index < len(self.wp_post_items)):
+            return
+        seen: set[str] = set()
+        parsed: List[str] = []
+        for raw in str(text or "").split(","):
+            clean = raw.strip()
+            if clean and clean.casefold() not in seen:
+                seen.add(clean.casefold())
+                parsed.append(clean)
+        self.wp_post_items[self._current_post_index]["tags"] = parsed
+        self._sync_to_proj(self._current_post_index)
 
     def _on_wp_thumb_mode_changed(self):
         on_featured_image_mode_changed(self)

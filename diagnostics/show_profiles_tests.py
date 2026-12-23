@@ -530,5 +530,138 @@ class DiagnosticShowProfilesTestsMixin:
             update_payloads = [p for u, p in post_calls if "/posts/555" in u]
             assert update_payloads and update_payloads[-1].get("tags") == [303]
 
+            # 14. Milestone 3.4 & 3.2: export_dir / filename_prefix terminal-sink parity + ID3 preview
+            from show_profiles import apply_filename_prefix
+
+            assert apply_filename_prefix("episode_12", "MorningBrief") == "MorningBrief_episode_12"
+            assert apply_filename_prefix("MorningBrief_episode_12", "MorningBrief") == "MorningBrief_episode_12"
+            assert apply_filename_prefix("MorningBrief_episode_12", "Weekend-", previous_prefix="MorningBrief") == "Weekend-episode_12"
+            assert apply_filename_prefix("Weekend-episode_12", "", previous_prefix="Weekend-") == "episode_12"
+
+            loc_profile = save_show_profile(
+                {
+                    "name": "Morning Drive",
+                    "mp3_quality": "96k_mono",
+                    "export_dir": str(tmp / "morning_exports"),
+                    "filename_prefix": "MD_",
+                    "id3_preset_name": "Morning Brief ID3",
+                },
+                profiles_path=profiles_path,
+            )
+            loc_summary = format_profile_summary(loc_profile)
+            assert "Prefix: MD_" in loc_summary
+            assert "Folder: morning_exports" in loc_summary
+
+            applied_loc = apply_show_profile_core(
+                loc_profile,
+                main_window=mw,
+                settings_store=store,
+                id3_presets_path=id3_path,
+            )
+            assert applied_loc["export_dir_applied"] == str(tmp / "morning_exports")
+            assert applied_loc["filename_prefix_applied"] == "MD_"
+
+            try:
+                from unittest.mock import patch as _patch_sp
+                from PySide6.QtWidgets import QApplication, QComboBox, QLineEdit, QRadioButton
+                from export.show_profile_bar import apply_selected_show_profile
+                from show_profile_dialog import ShowProfileEditorDialog
+
+                if QApplication.instance() is not None:
+                    fake_dlg = SimpleNamespace(
+                        main_window=mw,
+                        show_profile_combo=QComboBox(),
+                        loc_radio_custom=QRadioButton(),
+                        loc_custom_path_edit=QLineEdit(),
+                        tl_loc_radio_custom=QRadioButton(),
+                        tl_custom_path_edit=QLineEdit(),
+                        filename_edit=QLineEdit("ep05"),
+                        tl_filename_edit=QLineEdit("ep05_tl"),
+                        _plugin_destinations=[],
+                        _applied_show_profile_prefix="",
+                    )
+                    with (
+                        _patch_sp("export.show_profile_bar.get_show_profile", return_value=loc_profile),
+                        _patch_sp("export.show_profile_bar.load_show_profiles", return_value={"Morning Drive": loc_profile}),
+                    ):
+                        apply_selected_show_profile(fake_dlg, "Morning Drive")
+                    assert fake_dlg.loc_radio_custom.isChecked() is True
+                    assert fake_dlg.loc_custom_path_edit.text() == str(tmp / "morning_exports")
+                    assert fake_dlg.filename_edit.text() == "MD_ep05"
+                    assert fake_dlg.tl_filename_edit.text() == "MD_ep05_tl"
+
+                    sparse_only = {"name": "Sparse Only", "mp3_quality": "128k"}
+                    with (
+                        _patch_sp("export.show_profile_bar.get_show_profile", return_value=sparse_only),
+                        _patch_sp("export.show_profile_bar.load_show_profiles", return_value={"Sparse Only": sparse_only}),
+                    ):
+                        apply_selected_show_profile(fake_dlg, "Sparse Only")
+                    assert fake_dlg.loc_custom_path_edit.text() == str(tmp / "morning_exports")
+                    assert fake_dlg.filename_edit.text() == "MD_ep05"
+
+                    ed = ShowProfileEditorDialog(profile=loc_profile, settings_store=store)
+                    rec = ed.collect_profile()
+                    assert rec["export_dir"] == str(tmp / "morning_exports")
+                    assert rec["filename_prefix"] == "MD_"
+                    assert ed.id3_preview_lbl.text().strip() != ""
+                    ed.deleteLater()
+
+                    # 15. Wave 2: StoryBuilderExportDialog, BatchDialog Show Profile parity & optional WP Tags field
+                    from assembly.export_dialog import StoryBuilderExportDialog
+                    from assembly.model import AssemblyProject
+                    from batch_dialog import BatchProcessingDialog
+
+                    sb_proj = AssemblyProject(title="Episode 7")
+                    with (
+                        _patch_sp("show_profiles.load_show_profiles", return_value={"Morning Drive": loc_profile}),
+                        _patch_sp("show_profiles.get_show_profile", return_value=loc_profile),
+                        _patch_sp("id3_tags.load_id3_presets", return_value={"Morning Brief ID3": {"album": "Morning News Brief"}}),
+                    ):
+                        sb_dlg = StoryBuilderExportDialog(sb_proj, base_dir=tmp)
+                        sb_idx = sb_dlg.show_profile_combo.findData("Morning Drive")
+                        assert sb_idx > 0
+                        sb_dlg.show_profile_combo.setCurrentIndex(0)
+                        sb_dlg.show_profile_combo.setCurrentIndex(sb_idx)
+                        assert sb_dlg.mp3_quality_combo.currentData() == "96k_mono"
+                        assert sb_dlg._profile_export_dir == str(tmp / "morning_exports")
+                        assert sb_dlg._profile_filename_prefix == "MD_"
+                        assert sb_proj.id3_tags.get("album") == "Morning News Brief"
+                        sb_dlg.deleteLater()
+
+                        b_dlg = BatchProcessingDialog(parent=None)
+                        b_idx = b_dlg.show_profile_combo.findData("Morning Drive")
+                        assert b_idx > 0
+                        b_dlg.show_profile_combo.setCurrentIndex(0)
+                        b_dlg.show_profile_combo.setCurrentIndex(b_idx)
+                        assert b_dlg.output.text() == str(tmp / "morning_exports")
+                        assert b_dlg.selected_show_profile_name == "Morning Drive"
+                        b_dlg.deleteLater()
+
+                    # WordPress optional per-post Tags field (off by default, visible when enabled)
+                    from plugins.wordpress.wp_show_profile import apply_wp_show_profile_to_tab
+                    from plugins.wordpress.wp_tab_widget import WordPressExportTabWidget
+
+                    wp_store_off = _DictSettingsStore({"wp_show_tags_field": "false"})
+                    wp_tab_off = WordPressExportTabWidget(None, SimpleNamespace(settings_store=wp_store_off, stories=[]))
+                    assert hasattr(wp_tab_off, "wp_tags_row_widget")
+                    assert wp_tab_off.wp_tags_row_widget.isHidden() is True
+                    wp_tab_off.cleanup()
+                    wp_tab_off.deleteLater()
+
+                    wp_store_on = _DictSettingsStore({"wp_show_tags_field": "true"})
+                    wp_tab_on = WordPressExportTabWidget(None, SimpleNamespace(settings_store=wp_store_on, stories=[]))
+                    assert wp_tab_on.wp_tags_row_widget.isHidden() is False
+                    wp_tab_on.wp_post_items = [{"task_label": "Full Episode", "is_parent_episode": True, "start": None, "tags": []}]
+                    wp_tab_on._current_post_index = 0
+                    wp_tab_on._syncing_post_editor = False
+                    wp_tab_on.wp_tags_edit.setText("daily, city-budget, Daily")
+                    assert wp_tab_on.wp_post_items[0]["tags"] == ["daily", "city-budget"]
+                    apply_wp_show_profile_to_tab(wp_tab_on, {"name": "T", "wordpress": {"tags": ["morning", "news"]}})
+                    assert wp_tab_on.wp_tags_edit.text() == "morning, news"
+                    wp_tab_on.cleanup()
+                    wp_tab_on.deleteLater()
+            except ImportError:
+                pass
+
         item.status = "PASS"
         item.message = "Unified Show Profiles CRUD, sparse rotating-host defaults, WordPress tag publishing, and decoupling verified."

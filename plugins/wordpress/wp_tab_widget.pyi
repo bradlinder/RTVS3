@@ -170,6 +170,9 @@ class WordPressExportTabWidget(QWidget):
     def _load_post_editor_state(self, index: int):
         ...
 
+    def _on_wp_tags_changed(self, text: str):
+        ...
+
     def _on_wp_thumb_mode_changed(self):
         ...
 

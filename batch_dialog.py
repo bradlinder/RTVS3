@@ -255,6 +255,22 @@ class BatchProcessingDialog(QDialog):
         layout.setContentsMargins(12, 10, 12, 10)
         layout.setSpacing(8)
 
+        # Compact Show Profile selector bar
+        self.selected_show_profile_name = ""
+        self.selected_show_profile = None
+        sp_row = QHBoxLayout()
+        sp_row.setSpacing(8)
+        sp_lbl = QLabel("Show Profile:", self)
+        self.show_profile_combo = QComboBox(self)
+        self.show_profile_combo.setMinimumWidth(180)
+        self.show_profile_combo.setToolTip(
+            "Optionally apply a saved Show Profile's MP3 quality, chapters, ID3 preset, "
+            "and default output folder for this batch run."
+        )
+        sp_row.addWidget(sp_lbl)
+        sp_row.addWidget(self.show_profile_combo, 1)
+        layout.addLayout(sp_row)
+
         columns_splitter = QSplitter(Qt.Orientation.Horizontal, self)
         columns_splitter.setChildrenCollapsible(False)
 
@@ -550,6 +566,8 @@ class BatchProcessingDialog(QDialog):
 
         # Load remembered preferences or defaults
         self._load_saved_options()
+        self._populate_show_profiles_combo()
+        self.show_profile_combo.currentIndexChanged.connect(lambda _idx: self._on_show_profile_changed())
         self._update_resolved_paths_preview()
 
         # Signal Connections
@@ -854,6 +872,58 @@ class BatchProcessingDialog(QDialog):
         d = QFileDialog.getExistingDirectory(self, "Choose Transcripts Folder", curr)
         if d:
             self.transcripts_output.setText(d)
+
+    def _populate_show_profiles_combo(self):
+        from show_profiles import format_profile_summary, get_active_show_profile_name, load_show_profiles
+
+        none_lbl = "(None — Custom)"
+        try:
+            from ui_i18n import get_ui_language, tr_ui
+
+            none_lbl = tr_ui(none_lbl, get_ui_language(self.parent()))
+        except Exception:
+            pass
+        profiles = load_show_profiles()
+        active_name = get_active_show_profile_name(main_window=self.parent())
+        self.show_profile_combo.blockSignals(True)
+        self.show_profile_combo.clear()
+        self.show_profile_combo.addItem(none_lbl, "")
+        for name, prof in profiles.items():
+            self.show_profile_combo.addItem(name, name)
+            self.show_profile_combo.setItemData(
+                self.show_profile_combo.count() - 1,
+                format_profile_summary(prof),
+                Qt.ItemDataRole.ToolTipRole,
+            )
+        idx = self.show_profile_combo.findData(active_name) if active_name else 0
+        self.show_profile_combo.setCurrentIndex(idx if idx >= 0 else 0)
+        if idx > 0 and active_name in profiles:
+            self.selected_show_profile_name = active_name
+            self.selected_show_profile = dict(profiles[active_name])
+        self.show_profile_combo.blockSignals(False)
+
+    def _on_show_profile_changed(self):
+        name = str(self.show_profile_combo.currentData() or "").strip()
+        if not name:
+            self.selected_show_profile_name = ""
+            self.selected_show_profile = None
+            return
+        from show_profiles import apply_show_profile_core, get_show_profile
+
+        profile = get_show_profile(name)
+        if not profile:
+            return
+        self.selected_show_profile_name = profile["name"]
+        self.selected_show_profile = dict(profile)
+        apply_show_profile_core(
+            profile,
+            main_window=None,
+            settings_store=getattr(self.parent(), "settings_store", None),
+            only_if_empty=False,
+        )
+        if profile.get("export_dir"):
+            self.output.setText(profile["export_dir"])
+            self._update_resolved_paths_preview()
 
     def auto_detect_options(self):
         """Ensure media batch export options remain enabled for supported media queues."""

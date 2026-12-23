@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QWidg
 
 from prs_shared import INTERNAL_APP_ID
 from show_profiles import (
+    apply_filename_prefix,
     apply_show_profile_core,
     format_profile_summary,
     get_active_show_profile_name,
@@ -145,6 +146,15 @@ def apply_selected_show_profile(
     clean_name = str(profile_name or "").strip()
 
     if not clean_name:
+        prev_prefix = str(getattr(dialog, "_applied_show_profile_prefix", "") or "")
+        if prev_prefix:
+            for edit_attr in ("filename_edit", "tl_filename_edit"):
+                edit = getattr(dialog, edit_attr, None)
+                if edit is not None and hasattr(edit, "text") and hasattr(edit, "setText"):
+                    updated = apply_filename_prefix(edit.text().strip(), "", previous_prefix=prev_prefix)
+                    if updated != edit.text().strip():
+                        edit.setText(updated)
+            dialog._applied_show_profile_prefix = ""
         set_active_show_profile_name("", main_window=mw, settings_store=store)
         _update_combo_tooltip(dialog.show_profile_combo, load_show_profiles())
         return {"profile_name": ""}
@@ -165,6 +175,38 @@ def apply_selected_show_profile(
         dialog.cb_mp3_chapters.setChecked(bool(summary["embed_mp3_chapters_applied"]))
         if callable(getattr(dialog, "_sync_media_controls", None)):
             dialog._sync_media_controls()
+
+    # Apply optional default output folder (sparse: blank leaves current folder untouched)
+    export_dir_val = str(summary.get("export_dir_applied") or "").strip()
+    if export_dir_val:
+        for radio_attr, edit_attr in (
+            ("loc_radio_custom", "loc_custom_path_edit"),
+            ("tl_loc_radio_custom", "tl_custom_path_edit"),
+        ):
+            radio = getattr(dialog, radio_attr, None)
+            edit = getattr(dialog, edit_attr, None)
+            if radio is None or edit is None:
+                continue
+            has_existing = bool(radio.isChecked() and edit.text().strip())
+            if not only_if_empty or not has_existing:
+                edit.setText(export_dir_val)
+                radio.setChecked(True)
+
+    # Apply optional filename prefix (idempotent swap; blank leaves current name untouched)
+    new_prefix = str(summary.get("filename_prefix_applied") or "").strip()
+    prev_prefix = str(getattr(dialog, "_applied_show_profile_prefix", "") or "")
+    if new_prefix:
+        for edit_attr in ("filename_edit", "tl_filename_edit"):
+            edit = getattr(dialog, edit_attr, None)
+            if edit is None or not hasattr(edit, "text") or not hasattr(edit, "setText"):
+                continue
+            cur_txt = edit.text().strip()
+            if only_if_empty and prev_prefix and cur_txt.casefold().startswith(prev_prefix.casefold()):
+                continue
+            updated = apply_filename_prefix(cur_txt, new_prefix, previous_prefix=prev_prefix)
+            if updated != cur_txt:
+                edit.setText(updated)
+        dialog._applied_show_profile_prefix = new_prefix
 
     # Notify plugin destinations (e.g., WordPress) without core importing plugins/
     plugin_results: Dict[str, Any] = {}

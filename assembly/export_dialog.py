@@ -65,6 +65,9 @@ class StoryBuilderExportDialog(QDialog):
         self._active_export_ext: str = ""
         self._busy_base_msg: str = ""
         self._export_started_at: float = 0.0
+        self._active_show_profile: Optional[dict] = None
+        self._profile_export_dir: str = ""
+        self._profile_filename_prefix: str = ""
         self._elapsed_timer = QTimer(self)
         self._elapsed_timer.setInterval(1000)
         self._elapsed_timer.timeout.connect(self._update_elapsed_status)
@@ -74,14 +77,34 @@ class StoryBuilderExportDialog(QDialog):
         else:
             self.setWindowTitle(f"Export {STORY_BUILDER_NAME}")
         self.setMinimumSize(580, 260)
-        self.resize(740, 340)
+        self.resize(740, 380)
         self._build_ui()
+        try:
+            from ui_i18n import get_ui_language, localize_widget_tree
+
+            localize_widget_tree(self, get_ui_language(parent))
+        except Exception:
+            pass
 
     def _build_ui(self) -> None:
         from PySide6.QtWidgets import QGroupBox
 
         layout = QVBoxLayout(self)
         layout.setSpacing(10)
+
+        # Compact Show Profile selector bar
+        sp_row = QHBoxLayout()
+        sp_row.setSpacing(8)
+        sp_lbl = QLabel("Show Profile:", self)
+        self.show_profile_combo = QComboBox(self)
+        self.show_profile_combo.setMinimumWidth(180)
+        self.show_profile_combo.setToolTip(
+            "Optionally apply a saved Show Profile's MP3 quality, chapters, ID3 preset, "
+            "default output folder, and filename prefix."
+        )
+        sp_row.addWidget(sp_lbl)
+        sp_row.addWidget(self.show_profile_combo, 1)
+        layout.addLayout(sp_row)
 
         columns = QHBoxLayout()
         columns.setSpacing(12)
@@ -168,6 +191,8 @@ class StoryBuilderExportDialog(QDialog):
         self.open_in_standard_check.toggled.connect(lambda _c: self._on_format_changed(self.format_combo.currentIndex()))
         opt_form.addRow(self.open_in_standard_check)
         columns.addWidget(opt_box, 1)
+        self._populate_show_profiles_combo()
+        self.show_profile_combo.currentIndexChanged.connect(lambda _idx: self._on_show_profile_changed())
 
         layout.addLayout(columns, 1)
 
@@ -262,7 +287,89 @@ class StoryBuilderExportDialog(QDialog):
         mins, rem = divmod(secs, 60)
         self.status_label.setText(f"{self._busy_base_msg} ({mins}:{rem:02d})")
 
+    def _populate_show_profiles_combo(self) -> None:
+        from PySide6.QtCore import Qt
+        from show_profiles import format_profile_summary, get_active_show_profile_name, load_show_profiles
+
+        none_lbl = "(None — Custom)"
+        try:
+            from ui_i18n import get_ui_language, tr_ui
+
+            none_lbl = tr_ui(none_lbl, get_ui_language(self.parent()))
+        except Exception:
+            pass
+
+        profiles = load_show_profiles()
+        p = self.parent()
+        top_win = p.window() if (p is not None and hasattr(p, "window")) else p
+        active_name = get_active_show_profile_name(main_window=top_win)
+        self.show_profile_combo.blockSignals(True)
+        self.show_profile_combo.clear()
+        self.show_profile_combo.addItem(none_lbl, "")
+        for name, prof in profiles.items():
+            self.show_profile_combo.addItem(name, name)
+            self.show_profile_combo.setItemData(
+                self.show_profile_combo.count() - 1,
+                format_profile_summary(prof),
+                Qt.ItemDataRole.ToolTipRole,
+            )
+        idx = self.show_profile_combo.findData(active_name) if active_name else 0
+        self.show_profile_combo.setCurrentIndex(idx if idx >= 0 else 0)
+        if idx > 0 and active_name in profiles:
+            self._active_show_profile = dict(profiles[active_name])
+            self._profile_export_dir = str(profiles[active_name].get("export_dir") or "").strip()
+            self._profile_filename_prefix = str(profiles[active_name].get("filename_prefix") or "").strip()
+        self.show_profile_combo.blockSignals(False)
+
+    def _on_show_profile_changed(self) -> None:
+        name = str(self.show_profile_combo.currentData() or "").strip()
+        if not name:
+            self._active_show_profile = None
+            self._profile_export_dir = ""
+            self._profile_filename_prefix = ""
+            return
+        from show_profiles import apply_show_profile_core, get_show_profile
+
+        profile = get_show_profile(name)
+        if not profile:
+            return
+        self._active_show_profile = dict(profile)
+        self._profile_export_dir = str(profile.get("export_dir") or "").strip()
+        self._profile_filename_prefix = str(profile.get("filename_prefix") or "").strip()
+
+        p = self.parent()
+        top_win = p.window() if (p is not None and hasattr(p, "window")) else p
+        apply_show_profile_core(profile, main_window=top_win, only_if_empty=False)
+
+        if profile.get("mp3_quality"):
+            mp3_idx = self.mp3_quality_combo.findData(profile["mp3_quality"])
+            if mp3_idx >= 0:
+                self.mp3_quality_combo.setCurrentIndex(mp3_idx)
+        if profile.get("embed_mp3_chapters") is not None:
+            self.embed_chapters_check.setChecked(bool(profile["embed_mp3_chapters"]))
+
+        preset_name = str(profile.get("id3_preset_name") or "").strip()
+        if preset_name and hasattr(self._project, "id3_tags"):
+            try:
+                from id3_tags import apply_id3_preset_to_tags, load_id3_presets, serialize_id3_tags_for_project
+
+                presets = load_id3_presets()
+                ptags = presets.get(preset_name)
+                if ptags is None:
+                    cf = preset_name.casefold()
+                    for k, v in presets.items():
+                        if k.casefold() == cf:
+                            ptags = v
+                            break
+                if ptags is not None:
+                    cur = getattr(self._project, "id3_tags", None) or {}
+                    merged = apply_id3_preset_to_tags(cur, ptags)
+                    self._project.id3_tags = serialize_id3_tags_for_project(merged)
+            except Exception:
+                pass
+
     def _set_busy(self, busy: bool, message: str = "") -> None:
+        self.show_profile_combo.setEnabled(not busy)
         self.format_combo.setEnabled(not busy)
         self.loudnorm_check.setEnabled(not busy)
         self.lufs_spin.setEnabled(not busy)
@@ -318,11 +425,15 @@ class StoryBuilderExportDialog(QDialog):
         idx = self.format_combo.currentIndex()
         label, ext, file_filter = _EXPORT_TARGETS[idx]
         file_ext = "rtvs" if ext in ("standard_wav", "standard_mp3") else ext
-        default_dir = Path(self._base_dir or Path.home())
+        default_dir = Path(self._profile_export_dir) if self._profile_export_dir else Path(self._base_dir or Path.home())
         if ext in ("standard_wav", "standard_mp3"):
             stem = self._suggest_standard_project_stem(default_dir)
         else:
             stem = safe_filename(self._project.title or "story_builder")
+        if self._profile_filename_prefix:
+            from show_profiles import apply_filename_prefix
+
+            stem = apply_filename_prefix(stem, self._profile_filename_prefix)
         dest, _ = QFileDialog.getSaveFileName(
             self,
             f"Export {label}",
