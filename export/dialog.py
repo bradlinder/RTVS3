@@ -591,12 +591,32 @@ class UnifiedExportDialog(QDialog):
         self.cb_mp3_chapters = QCheckBox("Embed MP3 Chapters", self)
         self.cb_mp3_chapters.setToolTip("Embed ID3v2.3 chapter markers (CHAP/CTOC) from story boundaries into full-episode MP3 exports")
 
+        from export.mp3_quality import MP3_QUALITY_PRESETS, get_saved_mp3_export_quality
+
+        self.mp3_quality_label = QLabel("MP3 Quality:", self)
+        self.mp3_quality_combo = QComboBox(self)
+        for _pid, _label, _bitrate, _channels in MP3_QUALITY_PRESETS:
+            self.mp3_quality_combo.addItem(_label, _pid)
+        _saved_mp3_q = get_saved_mp3_export_quality()
+        _mp3_q_idx = self.mp3_quality_combo.findData(_saved_mp3_q)
+        self.mp3_quality_combo.setCurrentIndex(_mp3_q_idx if _mp3_q_idx >= 0 else 2)
+        self.mp3_quality_combo.setToolTip(
+            "CBR bitrate and channel preset for MP3 exports (synced with Preferences and Show Profiles)."
+        )
+        self.mp3_quality_combo.currentIndexChanged.connect(
+            lambda _idx: QSettings("RadioTVStorySegmenter", "RadioTVStorySegmenter").setValue(
+                "mp3_export_quality", str(self.mp3_quality_combo.currentData() or "128k")
+            )
+        )
+
         def _sync_media_controls(_checked=None):
             media_on = bool(self.cb_media.isEnabled() and self.cb_media.isChecked())
             self.cb_apply_fades.setEnabled(media_on)
             self.media_format_combo.setEnabled(media_on)
             is_mp3 = (self.media_format_combo.currentData() == "mp3") or (self._source_media_ext == ".mp3")
             self.cb_mp3_chapters.setEnabled(media_on and is_mp3)
+            self.mp3_quality_label.setEnabled(media_on and is_mp3)
+            self.mp3_quality_combo.setEnabled(media_on and is_mp3)
 
         self._sync_media_controls = _sync_media_controls
         self.cb_media.toggled.connect(_sync_media_controls)
@@ -748,8 +768,10 @@ class UnifiedExportDialog(QDialog):
         media_row.setSpacing(10)
         media_row.addWidget(self.cb_media)
         self.media_format_combo.setStyleSheet(self.unselected_audio_combo.styleSheet())
+        self.mp3_quality_combo.setStyleSheet(self.unselected_audio_combo.styleSheet())
         media_row.addWidget(self.media_format_combo)
         media_row.addWidget(self.cb_apply_fades)
+        media_row.addStretch()
 
         self.edit_id3_btn = QPushButton("Edit ID3 Tags")
         self.edit_id3_btn.setToolTip("Edit ID3 metadata tags (applied automatically to full-episode MP3 exports)")
@@ -802,11 +824,16 @@ class UnifiedExportDialog(QDialog):
                 }
             """)
         self.edit_id3_btn.clicked.connect(self._open_id3_editor)
-        media_row.addWidget(self.edit_id3_btn)
-        media_row.addWidget(self.cb_mp3_chapters)
-        media_row.addStretch()
-
         self.formats_section.add_layout(media_row)
+
+        mp3_opts_row = QHBoxLayout()
+        mp3_opts_row.setSpacing(10)
+        mp3_opts_row.addWidget(self.edit_id3_btn)
+        mp3_opts_row.addWidget(self.cb_mp3_chapters)
+        mp3_opts_row.addWidget(self.mp3_quality_label)
+        mp3_opts_row.addWidget(self.mp3_quality_combo)
+        mp3_opts_row.addStretch()
+        self.formats_section.add_layout(mp3_opts_row)
         local_layout.addWidget(self.formats_section)
 
         # Content & Language options
@@ -1486,6 +1513,8 @@ class UnifiedExportDialog(QDialog):
         settings.setValue("export_opt_fmt_media", self.cb_media.isChecked())
         settings.setValue("export_opt_media_format", self.media_format_combo.currentData() or "original")
         settings.setValue("export_opt_mp3_chapters", self.cb_mp3_chapters.isChecked())
+        if hasattr(self, "mp3_quality_combo"):
+            settings.setValue("mp3_export_quality", str(self.mp3_quality_combo.currentData() or "128k"))
 
         settings.setValue("export_opt_include_speakers", self.cb_speakers.isChecked())
         settings.setValue("export_opt_color_speakers", self.cb_color_speakers.isChecked())
@@ -1663,6 +1692,8 @@ class UnifiedExportDialog(QDialog):
             settings.setValue("export_opt_unselected_audio_mode", unselected_mode)
             settings.setValue("export_opt_media_format", media_export_fmt)
             settings.setValue("export_opt_mp3_chapters", embed_mp3_chapters)
+            if hasattr(self, "mp3_quality_combo"):
+                settings.setValue("mp3_export_quality", str(self.mp3_quality_combo.currentData() or "128k"))
 
             options = {
                 "include_speakers": self.cb_speakers.isChecked(),

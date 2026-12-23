@@ -316,6 +316,7 @@ class ShowProfileEditorDialog(QDialog):
         self.wp_podcast_mode_combo.addItem("(Leave unchanged)", None)
         self.wp_podcast_mode_combo.addItem("Mark as Podcast Episode", True)
         self.wp_podcast_mode_combo.addItem("Not a Podcast Episode", False)
+        self.wp_podcast_mode_combo.currentIndexChanged.connect(lambda _idx: self._sync_podcast_feed_enabled())
         wp_form.addRow("Podcast Episode:", self.wp_podcast_mode_combo)
 
         self.wp_podcast_feed_combo = QComboBox(wp_box)
@@ -382,10 +383,25 @@ class ShowProfileEditorDialog(QDialog):
         if chosen:
             self.export_dir_edit.setText(chosen)
 
+    def _sync_podcast_feed_enabled(self) -> None:
+        if not hasattr(self, "wp_podcast_feed_combo") or not hasattr(self, "wp_podcast_mode_combo"):
+            return
+        is_not_podcast = self.wp_podcast_mode_combo.currentData() is False
+        self.wp_podcast_feed_combo.setEnabled(not is_not_podcast)
+
     def _update_id3_preset_preview(self) -> None:
         if not hasattr(self, "id3_preview_lbl") or not hasattr(self, "id3_cover_thumb_lbl"):
             return
         preset_name = str(self.id3_preset_combo.currentData() or "").strip()
+        if hasattr(self, "edit_id3_presets_btn"):
+            btn_lbl = "Edit ID3 Preset..." if preset_name else "New ID3 Preset..."
+            try:
+                from ui_i18n import get_ui_language, tr_ui
+
+                btn_lbl = tr_ui(btn_lbl, get_ui_language(self.parent()))
+            except Exception:
+                pass
+            self.edit_id3_presets_btn.setText(btn_lbl)
         self.id3_cover_thumb_lbl.setPixmap(QPixmap())
         self.id3_cover_thumb_lbl.setText("No art")
         if not preset_name:
@@ -549,6 +565,7 @@ class ShowProfileEditorDialog(QDialog):
             )
             matched_feed_idx = self.wp_podcast_feed_combo.count() - 1
         self.wp_podcast_feed_combo.setCurrentIndex(matched_feed_idx)
+        self._sync_podcast_feed_enabled()
 
     def collect_profile(self) -> Dict[str, Any]:
         """Collect current form fields into a normalized Show Profile dict."""

@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.13.43-beta
+- **Improved — Clearer Show Profiles, ID3 Tag Editor & Export Dialogs**:
+  - **ID3 Show Preset Editor**: Hidden per-episode fields (**Title**, **Year**, and **Track / No.**) when editing a Show Preset and added a brief note explaining they remain per-episode so nothing entered disappears on save.
+  - **Instant Preset Selection**: Selecting a Show Preset from the dropdown in the ID3 Tag Editor now populates its fields immediately (the **Apply** button remains available to re-apply after edits).
+  - **Show Profile Editor Polish**: Disabled **Podcast Series / Feed** when **Podcast Episode** is set to **Not a Podcast Episode**, and updated the ID3 preset button label dynamically between **New ID3 Preset...** and **Edit ID3 Preset...**.
+  - **Visible MP3 Quality in Unified Export Center**: Added an **MP3 Quality** dropdown right next to **Embed MP3 Chapters** in **Local Files** (synced with Preferences and applied Show Profiles).
+  - **Show Profile Management Everywhere**: Added a **Manage...** button next to **Show Profile** in both **Export Story Builder** and **Batch Processing**.
+  - **Narrow-Window & Dialog Fit Fixes**: Combined Story Builder's clip context bar into a single wrapping row to prevent overlap in narrow Spanish windows, added a scroll container to **Export Story Builder**, and tightened verbose labels in **Export Story Builder** and **Batch Processing** (moving full details into tooltips).
+
 ## v3.13.42-beta
 - **Improved — Preferences Cleanup, WordPress Settings Fit & ID3 Show Preset Workflow**:
   - **WordPress Preferences & Single Canonical Layout**: Removed the obsolete `View Layout:` switcher and outdated `Split`/`Classic` layout branches so the WordPress tab always uses the current 5-tab layout; renamed **Export Configuration View Layout** to **Export Options**; and stacked the YouTube embed placement radio buttons below their label to eliminate right-edge clipping in Preferences.

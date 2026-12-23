@@ -170,7 +170,14 @@ def apply_selected_show_profile(
         only_if_empty=only_if_empty,
     )
 
-    # Reflect optional MP3 chapter setting directly in Local Files controls
+    # Reflect optional MP3 quality & chapter settings directly in Local Files controls
+    if summary.get("mp3_quality_applied") and hasattr(dialog, "mp3_quality_combo"):
+        combo_q = dialog.mp3_quality_combo
+        q_idx = combo_q.findData(summary["mp3_quality_applied"])
+        if q_idx >= 0:
+            combo_q.blockSignals(True)
+            combo_q.setCurrentIndex(q_idx)
+            combo_q.blockSignals(False)
     if summary.get("embed_mp3_chapters_applied") is not None and hasattr(dialog, "cb_mp3_chapters"):
         dialog.cb_mp3_chapters.setChecked(bool(summary["embed_mp3_chapters_applied"]))
         if callable(getattr(dialog, "_sync_media_controls", None)):

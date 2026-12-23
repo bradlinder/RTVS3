@@ -269,6 +269,10 @@ class BatchProcessingDialog(QDialog):
         )
         sp_row.addWidget(sp_lbl)
         sp_row.addWidget(self.show_profile_combo, 1)
+        self.manage_show_profiles_btn = QPushButton("Manage...", self)
+        self.manage_show_profiles_btn.setToolTip("Create or edit Show Profiles.")
+        self.manage_show_profiles_btn.clicked.connect(lambda _checked=False: self._open_show_profiles_manager())
+        sp_row.addWidget(self.manage_show_profiles_btn)
         layout.addLayout(sp_row)
 
         columns_splitter = QSplitter(Qt.Orientation.Horizontal, self)
@@ -446,11 +450,13 @@ class BatchProcessingDialog(QDialog):
         opts_group = QGroupBox("2. Project && Save Options")
         opts_layout = QVBoxLayout(opts_group)
 
-        self.save_project_check = QCheckBox("Auto-save updated project (.rtvs) files to specified directory (or default)")
+        self.save_project_check = QCheckBox("Auto-save project (.rtvs) files")
+        self.save_project_check.setToolTip("Auto-save updated project (.rtvs) files to specified directory (or default)")
         self.save_project_check.setChecked(True)
         opts_layout.addWidget(self.save_project_check)
 
-        self.skip_existing_check = QCheckBox("Skip re-processing if requested output files already exist")
+        self.skip_existing_check = QCheckBox("Skip existing outputs")
+        self.skip_existing_check.setToolTip("Skip re-processing if requested output files already exist")
         self.skip_existing_check.setChecked(True)
         opts_layout.addWidget(self.skip_existing_check)
 
@@ -552,7 +558,8 @@ class BatchProcessingDialog(QDialog):
 
         # Dialog Action Buttons and Default Management
         btns = QHBoxLayout()
-        self.save_defaults_btn = QPushButton("Save Options as Default")
+        self.save_defaults_btn = QPushButton("Save as Default")
+        self.save_defaults_btn.setToolTip("Save current batch options as default")
         self.reset_defaults_btn = QPushButton("Reset to Defaults")
         self.start = QPushButton("Start Batch")
         self.start.setDefault(True)
@@ -904,6 +911,28 @@ class BatchProcessingDialog(QDialog):
             self.selected_show_profile_name = active_name
             self.selected_show_profile = dict(profiles[active_name])
         self.show_profile_combo.blockSignals(False)
+
+    def _open_show_profiles_manager(self):
+        from show_profile_dialog import ShowProfileEditorDialog
+        from show_profiles import get_show_profile, load_show_profiles, save_show_profile
+
+        cur_name = str(self.show_profile_combo.currentData() or "").strip()
+        cur_prof = get_show_profile(cur_name) if cur_name else None
+        dlg = ShowProfileEditorDialog(
+            profile=cur_prof,
+            existing_names=list(load_show_profiles().keys()),
+            settings_store=getattr(self.parent(), "settings_store", None),
+            parent=self,
+        )
+        if dlg.exec():
+            saved = dlg.get_profile()
+            if saved:
+                save_show_profile(saved, previous_name=cur_name)
+                self._populate_show_profiles_combo()
+                idx = self.show_profile_combo.findData(saved["name"])
+                if idx >= 0:
+                    self.show_profile_combo.setCurrentIndex(idx)
+                self._on_show_profile_changed()
 
     def _on_show_profile_changed(self):
         name = str(self.show_profile_combo.currentData() or "").strip()

@@ -662,7 +662,7 @@ class DiagnosticShowProfilesTestsMixin:
                     wp_tab_on.deleteLater()
 
                     # ID3TagEditorDialog dedicated preset_mode (launched from ShowProfileEditorDialog)
-                    from PySide6.QtWidgets import QDialog
+                    from PySide6.QtWidgets import QComboBox, QDialog
                     import id3_tags
                     from id3_editor import ID3TagEditorDialog
 
@@ -678,6 +678,9 @@ class DiagnosticShowProfilesTestsMixin:
                         assert preset_dlg.save_btn.text() == "Save Show Preset"
                         assert preset_dlg._file_box.isHidden() is True
                         assert preset_dlg.save_preset_btn.isHidden() is True
+                        assert preset_dlg.title_edit.isHidden() is True
+                        assert preset_dlg.year_edit.isHidden() is True
+                        assert preset_dlg._preset_episode_note.isHidden() is False
                         assert preset_dlg.preset_name_edit is not None
                         assert preset_dlg.preset_name_edit.text() == "Block by Block"
                         preset_dlg.album_edit.setText("Block by Block")
@@ -692,8 +695,58 @@ class DiagnosticShowProfilesTestsMixin:
                         assert saved_presets["Block by Block"]["publisher"] == "WXYZ"
                         assert saved_presets["Block by Block"]["cover_bytes"] == b"\xff\xd8\xff\xe0testjpeg"
                         preset_dlg.deleteLater()
+
+                        # Normal mode: selecting a preset in dropdown auto-applies its fields
+                        norm_id3_dlg = ID3TagEditorDialog(parent=None, preset_mode=False)
+                        p_idx = norm_id3_dlg.preset_combo.findData("Block by Block")
+                        assert p_idx > 0
+                        norm_id3_dlg.preset_combo.setCurrentIndex(p_idx)
+                        assert norm_id3_dlg.album_edit.text() == "Block by Block"
+                        assert norm_id3_dlg.pub_edit.text() == "WXYZ"
+                        norm_id3_dlg.deleteLater()
+
+                        # ShowProfileEditorDialog: dynamic ID3 button label & podcast feed enable/disable
+                        ed_ux = ShowProfileEditorDialog(profile=None, settings_store=store)
+                        assert ed_ux.edit_id3_presets_btn.text() == "New ID3 Preset..."
+                        ed_idx = ed_ux.id3_preset_combo.findData("Block by Block")
+                        assert ed_idx > 0
+                        ed_ux.id3_preset_combo.setCurrentIndex(ed_idx)
+                        assert ed_ux.edit_id3_presets_btn.text() == "Edit ID3 Preset..."
+                        not_pod_idx = ed_ux.wp_podcast_mode_combo.findData(False)
+                        ed_ux.wp_podcast_mode_combo.setCurrentIndex(not_pod_idx)
+                        assert ed_ux.wp_podcast_feed_combo.isEnabled() is False
+                        pod_idx = ed_ux.wp_podcast_mode_combo.findData(True)
+                        ed_ux.wp_podcast_mode_combo.setCurrentIndex(pod_idx)
+                        assert ed_ux.wp_podcast_feed_combo.isEnabled() is True
+                        ed_ux.deleteLater()
                     finally:
                         id3_tags.get_id3_presets_path = orig_presets_path_fn
+
+                    # StoryBuilderExportDialog & BatchProcessingDialog expose Manage... buttons
+                    sb_mgr_dlg = StoryBuilderExportDialog(sb_proj, base_dir=tmp)
+                    assert hasattr(sb_mgr_dlg, "manage_show_profiles_btn")
+                    sb_mgr_dlg.deleteLater()
+                    b_mgr_dlg = BatchProcessingDialog(parent=None)
+                    assert hasattr(b_mgr_dlg, "manage_show_profiles_btn")
+                    b_mgr_dlg.deleteLater()
+
+                    # apply_selected_show_profile syncs mp3_quality_combo in UnifiedExportDialog
+                    fake_q_combo = QComboBox()
+                    fake_q_combo.addItem("128k", "128k")
+                    fake_q_combo.addItem("96k Mono", "96k_mono")
+                    fake_q_dlg = SimpleNamespace(
+                        main_window=None,
+                        show_profile_combo=QComboBox(),
+                        mp3_quality_combo=fake_q_combo,
+                        _plugin_destinations=[],
+                        _applied_show_profile_prefix="",
+                    )
+                    with (
+                        _patch_sp("export.show_profile_bar.get_show_profile", return_value={"name": "Q", "mp3_quality": "96k_mono"}),
+                        _patch_sp("export.show_profile_bar.load_show_profiles", return_value={"Q": {"name": "Q", "mp3_quality": "96k_mono"}}),
+                    ):
+                        apply_selected_show_profile(fake_q_dlg, "Q")
+                    assert fake_q_combo.currentData() == "96k_mono"
             except ImportError:
                 pass
 

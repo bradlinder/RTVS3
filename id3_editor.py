@@ -206,7 +206,7 @@ class ID3TagEditorDialog(QDialog):
 
         self.preset_combo = QComboBox(preset_box)
         self.preset_combo.setToolTip("Apply recurring show metadata (artist, album, genre, publisher, composer, comments, and cover art)")
-        self.preset_combo.currentIndexChanged.connect(self._sync_preset_buttons)
+        self.preset_combo.currentIndexChanged.connect(self._on_preset_combo_changed)
         preset_layout.addWidget(self.preset_combo, 1)
 
         self.apply_preset_btn = QPushButton("Apply", preset_box)
@@ -289,6 +289,17 @@ class ID3TagEditorDialog(QDialog):
         self.composer_edit.setPlaceholderText("Producer / Segment Editor (TCOM)")
         form_layout.addRow("Composer / Editor:", self.composer_edit)
 
+        self._form_layout = form_layout
+        self._year_track_row = year_track_row
+
+        self._preset_episode_note = QLabel(
+            "Note: Episode Title, Year, and Track stay per-episode and are not stored in Show Presets.",
+            form_box,
+        )
+        self._preset_episode_note.setWordWrap(True)
+        self._preset_episode_note.setStyleSheet("color: #94a3b8; font-size: 11px;")
+        form_layout.addRow(self._preset_episode_note)
+
         # Two-column layout: Metadata fields on left, Comments & Cover Artwork on right
         columns_row = QHBoxLayout()
         columns_row.setSpacing(12)
@@ -335,6 +346,11 @@ class ID3TagEditorDialog(QDialog):
         right_col.addWidget(art_box)
         columns_row.addLayout(right_col, 2)
         body_layout.addLayout(columns_row)
+
+        # Apply preset-mode row visibility after layout attachment (Zero-Flash Parenting)
+        self._form_layout.setRowVisible(self.title_edit, not self._preset_mode)
+        self._form_layout.setRowVisible(self._year_track_row, not self._preset_mode)
+        self._form_layout.setRowVisible(self._preset_episode_note, self._preset_mode)
 
         # Status & Action Buttons
         self.status_lbl = QLabel("")
@@ -501,6 +517,11 @@ class ID3TagEditorDialog(QDialog):
         has_sel = bool(self.preset_combo.currentData())
         self.apply_preset_btn.setEnabled(has_sel)
         self.delete_preset_btn.setEnabled(has_sel)
+
+    def _on_preset_combo_changed(self) -> None:
+        self._sync_preset_buttons()
+        if str(self.preset_combo.currentData() or "").strip():
+            self._apply_selected_preset()
 
     def _apply_selected_preset(self) -> None:
         preset_name = str(self.preset_combo.currentData() or "").strip()

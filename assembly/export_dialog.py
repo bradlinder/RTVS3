@@ -87,7 +87,7 @@ class StoryBuilderExportDialog(QDialog):
             pass
 
     def _build_ui(self) -> None:
-        from PySide6.QtWidgets import QGroupBox
+        from PySide6.QtWidgets import QFrame, QGroupBox, QScrollArea
 
         layout = QVBoxLayout(self)
         layout.setSpacing(10)
@@ -97,13 +97,21 @@ class StoryBuilderExportDialog(QDialog):
         sp_row.setSpacing(8)
         sp_lbl = QLabel("Show Profile:", self)
         self.show_profile_combo = QComboBox(self)
-        self.show_profile_combo.setMinimumWidth(180)
+        self.show_profile_combo.setMinimumWidth(160)
+        self.show_profile_combo.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+        )
+        self.show_profile_combo.setMinimumContentsLength(14)
         self.show_profile_combo.setToolTip(
             "Optionally apply a saved Show Profile's MP3 quality, chapters, ID3 preset, "
             "default output folder, and filename prefix."
         )
         sp_row.addWidget(sp_lbl)
         sp_row.addWidget(self.show_profile_combo, 1)
+        self.manage_show_profiles_btn = QPushButton("Manage...", self)
+        self.manage_show_profiles_btn.setToolTip("Create or edit Show Profiles.")
+        self.manage_show_profiles_btn.clicked.connect(lambda _checked=False: self._open_show_profiles_manager())
+        sp_row.addWidget(self.manage_show_profiles_btn)
         layout.addLayout(sp_row)
 
         columns = QHBoxLayout()
@@ -132,7 +140,8 @@ class StoryBuilderExportDialog(QDialog):
         # Right column: Audio polish & MP3 metadata options
         opt_box = QGroupBox("Audio Polish && MP3 Options", self)
         opt_form = QFormLayout(opt_box)
-        self.loudnorm_check = QCheckBox("Normalize loudness (EBU R128 / LUFS)", opt_box)
+        self.loudnorm_check = QCheckBox("Normalize loudness (LUFS)", opt_box)
+        self.loudnorm_check.setToolTip("Normalize loudness to EBU R128 / target LUFS")
         self.loudnorm_check.setChecked(bool(getattr(self._project, "preview_normalize_loudness", False)))
         opt_form.addRow(self.loudnorm_check)
 
@@ -194,7 +203,13 @@ class StoryBuilderExportDialog(QDialog):
         self._populate_show_profiles_combo()
         self.show_profile_combo.currentIndexChanged.connect(lambda _idx: self._on_show_profile_changed())
 
-        layout.addLayout(columns, 1)
+        scroll_area = QScrollArea(self)
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+        scroll_body = QWidget(scroll_area)
+        scroll_body.setLayout(columns)
+        scroll_area.setWidget(scroll_body)
+        layout.addWidget(scroll_area, 1)
 
         self.progress_bar = QProgressBar(self)
         self.progress_bar.setRange(0, 0)
@@ -320,6 +335,30 @@ class StoryBuilderExportDialog(QDialog):
             self._profile_export_dir = str(profiles[active_name].get("export_dir") or "").strip()
             self._profile_filename_prefix = str(profiles[active_name].get("filename_prefix") or "").strip()
         self.show_profile_combo.blockSignals(False)
+
+    def _open_show_profiles_manager(self) -> None:
+        from show_profile_dialog import ShowProfileEditorDialog
+        from show_profiles import get_show_profile, load_show_profiles, save_show_profile
+
+        cur_name = str(self.show_profile_combo.currentData() or "").strip()
+        cur_prof = get_show_profile(cur_name) if cur_name else None
+        p = self.parent()
+        top_win = p.window() if (p is not None and hasattr(p, "window")) else p
+        dlg = ShowProfileEditorDialog(
+            profile=cur_prof,
+            existing_names=list(load_show_profiles().keys()),
+            settings_store=getattr(top_win, "settings_store", None),
+            parent=self,
+        )
+        if dlg.exec():
+            saved = dlg.get_profile()
+            if saved:
+                save_show_profile(saved, previous_name=cur_name)
+                self._populate_show_profiles_combo()
+                idx = self.show_profile_combo.findData(saved["name"])
+                if idx >= 0:
+                    self.show_profile_combo.setCurrentIndex(idx)
+                self._on_show_profile_changed()
 
     def _on_show_profile_changed(self) -> None:
         name = str(self.show_profile_combo.currentData() or "").strip()

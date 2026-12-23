@@ -90,6 +90,9 @@ class BatchProcessingDialog(QDialog):
     def _populate_show_profiles_combo(self):
         ...
 
+    def _open_show_profiles_manager(self):
+        ...
+
     def _on_show_profile_changed(self):
         ...
 
