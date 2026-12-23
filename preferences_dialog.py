@@ -787,7 +787,6 @@ class PreferencesDialogMixin(PreferencesResetMixin):
             reaper_color_items_chk = live_widgets.get("reaper_color_items_chk")
             reaper_auto_sync_chk = live_widgets.get("reaper_auto_sync_chk")
             reaper_marker_style_combo = live_widgets.get("reaper_marker_style_combo")
-            daw_wav_clipboard_chk = live_widgets.get("daw_wav_clipboard_chk")
             if reaper_auto_sidecar_chk:
                 self.settings_store.setValue("reaper_auto_sidecar", "true" if reaper_auto_sidecar_chk.isChecked() else "false")
             if reaper_include_notes_chk:
@@ -801,8 +800,6 @@ class PreferencesDialogMixin(PreferencesResetMixin):
                 self.settings_store.setValue("reaper_marker_style", style_val)
                 # Keep legacy setting synchronized for backward compatibility
                 self.settings_store.setValue("reaper_include_word_markers", "true" if style_val == "sentences" else "false")
-            if daw_wav_clipboard_chk:
-                self.settings_store.setValue("daw_wav_clipboard", "true" if daw_wav_clipboard_chk.isChecked() else "false")
             reaper_exe_edit = live_widgets.get("reaper_executable_path_edit")
             if reaper_exe_edit:
                 self.settings_store.setValue("reaper_executable_path", reaper_exe_edit.text().strip())

@@ -440,9 +440,14 @@ class ShowProfileEditorDialog(QDialog):
         try:
             from id3_editor import ID3TagEditorDialog
 
-            dlg = ID3TagEditorDialog(parent=self)
+            dlg = ID3TagEditorDialog(
+                parent=self,
+                suggested_preset_name=self.name_edit.text().strip(),
+                preset_mode=True,
+                initial_preset_name=str(self.id3_preset_combo.currentData() or "").strip(),
+            )
             dlg.exec()
-            self._refresh_id3_presets_combo()
+            self._refresh_id3_presets_combo(select_name=getattr(dlg, "last_saved_preset_name", ""))
         except Exception as exc:
             QMessageBox.warning(self, "ID3 Editor Error", f"Could not open ID3 Tag Editor:\n{exc}")
 

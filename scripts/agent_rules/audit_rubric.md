@@ -42,6 +42,7 @@ Do **not** rely solely on `test_runner.py` (unit tests often test isolated model
 
 6. **Code Bloat, Dead Code & Asset Hygiene**:
    - Prune unused imports, orphaned functions/classes, and duplicated helpers.
+   - Audit Preferences tabs for controls whose `QSettings` keys are only read by Preferences itself, and for superseded multi-layout UI branches.
    - Ensure unreferenced icons, test media, or scratch scripts are excluded from distribution builds (`build_installer.py`, `.iss`).
 
 7. **Architectural Invariants & Packaging**:

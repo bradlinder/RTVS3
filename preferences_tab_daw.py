@@ -326,18 +326,8 @@ def build_external_editors_tab(
     other_layout = QVBoxLayout(other_group)
     other_layout.setSpacing(8)
 
-    daw_wav_chk = QCheckBox("Enable WAV audio clip rendering (Ctrl+Shift+C) for non-REAPER DAWs")
-    wav_clip_val = win.settings_store.value("daw_wav_clipboard", "false")
-    daw_wav_chk.setChecked(str(wav_clip_val).strip().lower() in ("1", "true", "yes"))
-    daw_wav_chk.setToolTip(
-        "Renders uncompressed 24-bit 48kHz WAV audio slice to OS clipboard file list (CF_HDROP) via Ctrl+Shift+C "
-        "or right-click menu for direct paste into Audition, Premiere, or DaVinci Resolve. Standard Ctrl+C remains strictly text-only."
-    )
-    other_layout.addWidget(daw_wav_chk)
-    live_widgets["daw_wav_clipboard_chk"] = daw_wav_chk
-
     info_lbl = QLabel(
-        "<b>Dedicated Audio Clip Copying:</b> When enabled, pressing <b>Ctrl+Shift+C</b> (or choosing "
+        "<b>Dedicated Audio Clip Copying:</b> Pressing <b>Ctrl+Shift+C</b> (or choosing "
         "<i>Copy Selection as Audio Clip</i> from the context menu) renders an uncompressed WAV slice to the system "
         "file clipboard for direct pasting into external timeline editors.<br><br>"
         "Standard <b>Ctrl+C</b> remains strictly clean text (+ REAPER JSON sidecar) so copying quotes never triggers "

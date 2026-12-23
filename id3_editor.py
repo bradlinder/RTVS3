@@ -65,26 +65,54 @@ class ID3TagEditorDialog(QDialog):
         mp3_path: Optional[str] = None,
         *,
         assembly_project: Any = None,
+        suggested_preset_name: str = "",
+        preset_mode: bool = False,
+        initial_preset_name: str = "",
     ):
         super().__init__(parent)
         self.main_window = parent
         self._assembly_project = assembly_project
+        self._suggested_preset_name = str(suggested_preset_name or "").strip()
+        self._preset_mode: bool = bool(preset_mode)
+        self._initial_preset_name: str = str(initial_preset_name or "").strip()
+        self.last_saved_preset_name: str = ""
+        self.preset_name_edit: Optional[QLineEdit] = None
         self.mp3_path = mp3_path or ""
         self._project_mode: bool = False
         self._loaded_chapters: list = []
         self.cover_bytes: Optional[bytes] = None
         self.cover_mime: str = "image/jpeg"
 
-        self.setWindowTitle("ID3 Tag Editor — Radio & TV Segmenter")
+        self.setWindowTitle(
+            "ID3 Show Preset Editor — Radio & TV Segmenter"
+            if self._preset_mode
+            else "ID3 Tag Editor — Radio & TV Segmenter"
+        )
         self.setMinimumSize(740, 440)
-        self.resize(920, 540)
+        self.resize(920, 650)
         make_dialog_maximizable(self)
 
         self._build_ui()
-        self._refresh_presets_combo()
+        self._refresh_presets_combo(select_name=self._initial_preset_name if self._preset_mode else "")
 
-        # Auto-load: explicit MP3 path -> Story Builder project -> active MP3 or non-MP3 (e.g. WAV) project
-        if self.mp3_path and Path(self.mp3_path).is_file() and self.mp3_path.lower().endswith(".mp3"):
+        # Auto-load: preset mode -> explicit MP3 path -> Story Builder project -> active MP3 or non-MP3 (e.g. WAV) project
+        if self._preset_mode:
+            presets = load_id3_presets()
+            preset_tags = presets.get(self._initial_preset_name) if self._initial_preset_name else None
+            if preset_tags is not None:
+                self._apply_tags_to_form(preset_tags)
+                if self.preset_name_edit is not None:
+                    self.preset_name_edit.setText(self._initial_preset_name)
+                self.status_lbl.setText(
+                    f"Editing ID3 Show Preset '{self._initial_preset_name}'. Click 'Save Show Preset' to save and link it."
+                )
+                self.status_lbl.setStyleSheet("font-size: 12px; color: #2e7d32; font-weight: bold;")
+            else:
+                self.status_lbl.setText(
+                    "Fill in recurring show metadata and cover art, then click 'Save Show Preset' to save and link it."
+                )
+                self.status_lbl.setStyleSheet("font-size: 12px; color: #1976d2; font-weight: bold;")
+        elif self.mp3_path and Path(self.mp3_path).is_file() and self.mp3_path.lower().endswith(".mp3"):
             self._project_mode = False
             self.path_edit.setText(str(Path(self.mp3_path).resolve()))
             self.load_tags_from_file()
@@ -104,13 +132,21 @@ class ID3TagEditorDialog(QDialog):
 
         self._sync_mode_ui()
 
+        import ui_i18n
+
+        ui_i18n.localize_widget_tree(self, ui_i18n.get_ui_language(parent))
+
     def _build_ui(self):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(18, 18, 18, 18)
         layout.setSpacing(12)
 
         # Header Title
-        header_lbl = QLabel("MP3 Metadata & ID3 Tag Editor")
+        header_lbl = QLabel(
+            "ID3 Show Preset Editor"
+            if self._preset_mode
+            else "MP3 Metadata & ID3 Tag Editor"
+        )
         header_lbl.setStyleSheet("font-size: 15px; font-weight: bold;")
         layout.addWidget(header_lbl)
 
@@ -145,12 +181,27 @@ class ID3TagEditorDialog(QDialog):
             load_active_btn.clicked.connect(self._load_active_audio)
             file_layout.addWidget(load_active_btn)
 
+        self._file_box = file_box
         body_layout.addWidget(file_box)
+        self._file_box.setVisible(not self._preset_mode)
 
         # Reusable Show Presets Row
         preset_box = QGroupBox("Show Preset", self)
-        preset_layout = QHBoxLayout(preset_box)
-        preset_layout.setContentsMargins(10, 8, 10, 8)
+        preset_outer_layout = QVBoxLayout(preset_box)
+        preset_outer_layout.setContentsMargins(10, 8, 10, 8)
+        preset_outer_layout.setSpacing(8)
+
+        if self._preset_mode:
+            name_row = QHBoxLayout()
+            name_row.setSpacing(8)
+            name_row.addWidget(QLabel("Preset Name:", preset_box))
+            self.preset_name_edit = QLineEdit(preset_box)
+            self.preset_name_edit.setPlaceholderText("e.g., Block by Block")
+            self.preset_name_edit.setText(self._initial_preset_name or self._suggested_preset_name)
+            name_row.addWidget(self.preset_name_edit, 1)
+            preset_outer_layout.addLayout(name_row)
+
+        preset_layout = QHBoxLayout()
         preset_layout.setSpacing(8)
 
         self.preset_combo = QComboBox(preset_box)
@@ -167,12 +218,14 @@ class ID3TagEditorDialog(QDialog):
         self.save_preset_btn.setToolTip("Save current show fields and cover art as a reusable Show Preset")
         self.save_preset_btn.clicked.connect(self._save_current_as_preset)
         preset_layout.addWidget(self.save_preset_btn)
+        self.save_preset_btn.setVisible(not self._preset_mode)
 
         self.delete_preset_btn = QPushButton("Delete", preset_box)
         self.delete_preset_btn.setToolTip("Delete the selected Show Preset")
         self.delete_preset_btn.clicked.connect(self._delete_selected_preset)
         preset_layout.addWidget(self.delete_preset_btn)
 
+        preset_outer_layout.addLayout(preset_layout)
         body_layout.addWidget(preset_box)
 
         # Tag Form Fields
@@ -292,7 +345,7 @@ class ID3TagEditorDialog(QDialog):
         btn_row = QHBoxLayout()
         btn_row.setSpacing(10)
 
-        if self.main_window:
+        if self.main_window and not self._preset_mode:
             autofill_btn = QPushButton("Auto-Fill from Project")
             autofill_btn.setToolTip("Auto-populate tags using active project name, story titles, and speaker labels")
             autofill_btn.clicked.connect(lambda _checked=False: self._autofill_from_project())
@@ -312,7 +365,12 @@ class ID3TagEditorDialog(QDialog):
         layout.addLayout(btn_row)
 
     def _sync_mode_ui(self):
-        if self._project_mode:
+        if self._preset_mode:
+            self.save_btn.setText("Save Show Preset")
+            self.save_btn.setToolTip(
+                "Save these recurring show fields and cover art as an ID3 Show Preset and link it to the Show Profile"
+            )
+        elif self._project_mode:
             self.save_btn.setText("Save Project ID3 Tags")
             self.save_btn.setToolTip("Save these ID3 tags to the project so they are applied automatically when exporting the full episode as MP3")
         else:
@@ -424,7 +482,12 @@ class ID3TagEditorDialog(QDialog):
         presets = load_id3_presets()
         self.preset_combo.blockSignals(True)
         self.preset_combo.clear()
-        self.preset_combo.addItem("Select a show preset...", "")
+        placeholder = (
+            "Select a show preset..."
+            if presets
+            else "(No ID3 presets saved yet — fill fields below and click Save Preset...)"
+        )
+        self.preset_combo.addItem(placeholder, "")
         for name in presets.keys():
             self.preset_combo.addItem(name, name)
         if select_name:
@@ -447,6 +510,13 @@ class ID3TagEditorDialog(QDialog):
         preset_tags = presets.get(preset_name)
         if not preset_tags:
             return
+        if self._preset_mode:
+            if self.preset_name_edit is not None:
+                self.preset_name_edit.setText(preset_name)
+            self._apply_tags_to_form(preset_tags)
+            self.status_lbl.setText(f"Loaded show preset: {preset_name}")
+            self.status_lbl.setStyleSheet("font-size: 12px; color: #1976d2; font-weight: bold;")
+            return
         merged = apply_id3_preset_to_tags(self._collect_tags_from_form(), preset_tags)
         self._apply_tags_to_form(merged)
         self.status_lbl.setText(f"Applied show preset: {preset_name} (episode title, year, and track preserved)")
@@ -455,6 +525,7 @@ class ID3TagEditorDialog(QDialog):
     def _save_current_as_preset(self) -> None:
         default_name = (
             str(self.preset_combo.currentData() or "").strip()
+            or self._suggested_preset_name
             or self.album_edit.text().strip()
             or self.pub_edit.text().strip()
         )
@@ -472,6 +543,7 @@ class ID3TagEditorDialog(QDialog):
             return
         try:
             save_id3_preset(clean_name, self._collect_tags_from_form())
+            self.last_saved_preset_name = clean_name
             self._refresh_presets_combo(select_name=clean_name)
             self.status_lbl.setText(f"Saved show preset: {clean_name}")
             self.status_lbl.setStyleSheet("font-size: 12px; color: #2e7d32; font-weight: bold;")
@@ -640,6 +712,23 @@ class ID3TagEditorDialog(QDialog):
 
     def save_tags(self):
         tags = self._collect_tags_from_form()
+
+        if self._preset_mode:
+            clean_name = (
+                (self.preset_name_edit.text().strip() if self.preset_name_edit is not None else "")
+                or self._suggested_preset_name
+                or self.album_edit.text().strip()
+            )
+            if not clean_name:
+                QMessageBox.warning(self, "Invalid Name", "Please enter a non-empty preset name.")
+                return
+            try:
+                save_id3_preset(clean_name, tags)
+                self.last_saved_preset_name = clean_name
+                self.accept()
+            except Exception as exc:
+                QMessageBox.critical(self, "Preset Error", f"Failed to save show preset:\n{exc}")
+            return
 
         if self._project_mode:
             set_project_id3_tags(self.main_window, tags, assembly_project=self._assembly_project)

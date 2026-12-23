@@ -208,7 +208,6 @@ class YouTubeSettingsDialog(QDialog):
         layout.addLayout(btn_layout)
 
     def on_save(self):
-        self.settings.setValue("export_yt_mode", "assisted")
         self.settings.setValue("export_yt_category", self.category_combo.currentData())
         self.settings.setValue("export_yt_privacy", self.privacy_combo.currentData())
         self.settings.setValue("export_yt_tags", self.tags_edit.text().strip())

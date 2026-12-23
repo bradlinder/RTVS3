@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.13.42-beta
+- **Improved — Preferences Cleanup, WordPress Settings Fit & ID3 Show Preset Workflow**:
+  - **WordPress Preferences & Single Canonical Layout**: Removed the obsolete `View Layout:` switcher and outdated `Split`/`Classic` layout branches so the WordPress tab always uses the current 5-tab layout; renamed **Export Configuration View Layout** to **Export Options**; and stacked the YouTube embed placement radio buttons below their label to eliminate right-edge clipping in Preferences.
+  - **Fixed Batch Processing Custom Output Directory**: Preferences → **Batch Processing → Custom Output Directory** now properly syncs with the **Batch Processing** dialog.
+  - **Removed Dead Controls**: Removed the unused **Enable WAV audio clip rendering** checkbox from **External Audio & Video Editors** (keeping the informational note for `Ctrl+Shift+C` vs. `Ctrl+C`) and cleaned up an unused legacy YouTube mode write.
+  - **Easier ID3 Show Preset Creation**: Opening **New / Edit ID3 Preset...** from a Show Profile now launches a dedicated **ID3 Show Preset Editor** mode that hides the project/MP3 file target row, adds a **Preset Name** field pre-filled with the Show Profile name, replaces the bottom-right button with **Save Show Preset** (saving, closing, and immediately linking/previewing in one click), and opens taller so **Cover Art** is visible without scrolling. Also improved the empty-state message when no ID3 presets exist yet.
+  - **Automated Dead-Preference Guard & Plugin Packaging**: Added an automated pre-flight check ensuring every Preferences setting is consumed by runtime code, updated contributor audit rules, and repackaged `wordpress.rtvs-addon` and `youtube.rtvs-addon` (`3.13.42-beta`).
+
 ## v3.13.41-beta
 - **Added — Show Profiles in Story Builder Export & Batch Processing + Optional WordPress Tags Field**:
   - **Story Builder Export & Batch Processing**: Added a compact **Show Profile** selector to both **Export Story Builder** and **Batch Processing** so producers can apply recurring MP3 quality, chapters, ID3 Show Presets, default output folders, and filename prefixes across every export flow.

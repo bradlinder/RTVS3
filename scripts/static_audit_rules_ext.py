@@ -361,8 +361,55 @@ def check_show_profile_wp_field_consumption(root_dir: Path, trees: Dict[Any, ast
     return True, f"All {len(written_keys)} WordPress Show Profile post keys consumed end-to-end"
 
 
+def check_preferences_terminal_consumption(root_dir: Path, trees: Dict[Any, ast.AST]) -> Tuple[bool, str]:
+    """Flag QSettings keys written in Preferences tabs that are never read by any runtime module."""
+    pref_files = {
+        "preferences_dialog.py",
+        "preferences_tabs_core.py",
+        "preferences_tabs_media.py",
+        "preferences_tab_daw.py",
+        "preferences_tab_story_builder.py",
+        "preferences_tab_show_profiles.py",
+        "plugins/wordpress/client.py",
+        "plugins/youtube/plugin.py",
+    }
+    reset_prefixes = ("preferences_reset",)
+    allowlisted = frozenset({
+        "reaper_include_word_markers",  # Backward-compat mirror kept for older REAPER companion scripts
+        "gpu_acceleration_enabled",  # Read indirectly via helper in gpu_acceleration.py
+    })
+    written: Dict[str, List[str]] = {}
+    external_reads: Set[str] = set()
+
+    for rel, tree in trees.items():
+        rel_s = rel.as_posix() if hasattr(rel, "as_posix") else str(rel)
+        is_pref = rel_s in pref_files
+        is_reset = any(rel_s.startswith(p) for p in reset_prefixes)
+        for n in ast.walk(tree):
+            if (
+                isinstance(n, ast.Call)
+                and isinstance(n.func, ast.Attribute)
+                and n.args
+                and isinstance(n.args[0], ast.Constant)
+                and isinstance(n.args[0].value, str)
+            ):
+                key = n.args[0].value
+                if is_pref and n.func.attr == "setValue":
+                    written.setdefault(key, []).append(rel_s)
+                elif not is_pref and not is_reset and n.func.attr == "value":
+                    external_reads.add(key)
+
+    dead = sorted(k for k in written if k not in external_reads and k not in allowlisted)
+    if dead:
+        return (
+            False,
+            f"Preferences QSettings key(s) never read outside Preferences/Reset: {', '.join(dead)}",
+        )
+    return True, f"All {len(written)} Preferences QSettings keys consumed at runtime"
+
+
 def run_extended_static_audit_rules(root_dir: Path, trees: Dict[Any, ast.AST]) -> List[str]:
-    """Run all 9 extended static audit rules and return a list of violation strings (empty = all pass)."""
+    """Run all 10 extended static audit rules and return a list of violation strings (empty = all pass)."""
     checks = (
         check_packaging_pyside6_and_lazy_imports(root_dir, trees),
         check_bare_worker_finished_disconnect(root_dir, trees),
@@ -373,5 +420,6 @@ def run_extended_static_audit_rules(root_dir: Path, trees: Dict[Any, ast.AST]) -
         check_aligned_pcm_frombuffer(root_dir, trees),
         check_app_data_store_registry(root_dir, trees),
         check_show_profile_wp_field_consumption(root_dir, trees),
+        check_preferences_terminal_consumption(root_dir, trees),
     )
     return [msg for ok, msg in checks if not ok]

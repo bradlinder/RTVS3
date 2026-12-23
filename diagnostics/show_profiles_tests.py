@@ -660,6 +660,40 @@ class DiagnosticShowProfilesTestsMixin:
                     assert wp_tab_on.wp_tags_edit.text() == "morning, news"
                     wp_tab_on.cleanup()
                     wp_tab_on.deleteLater()
+
+                    # ID3TagEditorDialog dedicated preset_mode (launched from ShowProfileEditorDialog)
+                    from PySide6.QtWidgets import QDialog
+                    import id3_tags
+                    from id3_editor import ID3TagEditorDialog
+
+                    orig_presets_path_fn = id3_tags.get_id3_presets_path
+                    preset_tmp_path = tmp / "id3_preset_mode.json"
+                    id3_tags.get_id3_presets_path = lambda: preset_tmp_path
+                    try:
+                        preset_dlg = ID3TagEditorDialog(
+                            parent=None,
+                            suggested_preset_name="Block by Block",
+                            preset_mode=True,
+                        )
+                        assert preset_dlg.save_btn.text() == "Save Show Preset"
+                        assert preset_dlg._file_box.isHidden() is True
+                        assert preset_dlg.save_preset_btn.isHidden() is True
+                        assert preset_dlg.preset_name_edit is not None
+                        assert preset_dlg.preset_name_edit.text() == "Block by Block"
+                        preset_dlg.album_edit.setText("Block by Block")
+                        preset_dlg.pub_edit.setText("WXYZ")
+                        preset_dlg.cover_bytes = b"\xff\xd8\xff\xe0testjpeg"
+                        preset_dlg.save_tags()
+                        assert preset_dlg.last_saved_preset_name == "Block by Block"
+                        assert preset_dlg.result() == QDialog.DialogCode.Accepted
+                        saved_presets = id3_tags.load_id3_presets(preset_tmp_path)
+                        assert "Block by Block" in saved_presets
+                        assert saved_presets["Block by Block"]["album"] == "Block by Block"
+                        assert saved_presets["Block by Block"]["publisher"] == "WXYZ"
+                        assert saved_presets["Block by Block"]["cover_bytes"] == b"\xff\xd8\xff\xe0testjpeg"
+                        preset_dlg.deleteLater()
+                    finally:
+                        id3_tags.get_id3_presets_path = orig_presets_path_fn
             except ImportError:
                 pass
 

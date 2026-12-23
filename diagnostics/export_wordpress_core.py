@@ -133,11 +133,15 @@ class DiagnosticExportWordPressCoreMixin:
             from story_metadata_dialog import StoryMetadataDialog
 
             wp_pref = WordPressPreferencesPage(None, app=mock_widget.main_window)
-            if not hasattr(wp_pref, "layout_style_combo") or wp_pref.layout_style_combo.count() != 3:
-                raise AssertionError("WordPressPreferencesPage missing 3-option layout_style_combo")
+            if not hasattr(wp_pref, "chk_wp_show_preflight") or not hasattr(wp_pref, "chk_wp_show_tags_field"):
+                raise AssertionError("WordPressPreferencesPage missing export option checkboxes")
+            if hasattr(wp_pref, "layout_style_combo"):
+                raise AssertionError("Legacy layout_style_combo should be removed from WordPressPreferencesPage")
             wp_set_dlg = WordPressSettingsDialog(None)
-            if not hasattr(wp_set_dlg, "layout_style_combo") or wp_set_dlg.layout_style_combo.count() != 3:
-                raise AssertionError("WordPressSettingsDialog missing 3-option layout_style_combo")
+            if not hasattr(wp_set_dlg, "chk_wp_show_preflight") or not hasattr(wp_set_dlg, "chk_wp_show_tags_field"):
+                raise AssertionError("WordPressSettingsDialog missing export option checkboxes")
+            if hasattr(wp_set_dlg, "layout_style_combo"):
+                raise AssertionError("Legacy layout_style_combo should be removed from WordPressSettingsDialog")
             wp_set_dlg.close()
 
             tab_w = WordPressExportTabWidget(None, mock_widget.main_window)

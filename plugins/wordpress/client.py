@@ -1340,8 +1340,10 @@ class WordPressSettingsDialog(QDialog):
         )
         ytg_layout.addWidget(self.chk_wp_yt_stop_at_end)
 
-        yt_pos_row = QHBoxLayout()
         yt_pos_lbl = QLabel("Default YouTube Video Embed Placement in WordPress Posts:")
+        yt_pos_lbl.setWordWrap(True)
+        ytg_layout.addWidget(yt_pos_lbl)
+        yt_pos_row = QHBoxLayout()
         self.wp_yt_pos_button_group = QButtonGroup(self)
         self.rad_wp_yt_pos_top = QRadioButton("Place at top of post (above transcript)")
         self.rad_wp_yt_pos_bottom = QRadioButton("Place at bottom of post (below transcript)")
@@ -1352,34 +1354,15 @@ class WordPressSettingsDialog(QDialog):
             self.rad_wp_yt_pos_bottom.setChecked(True)
         else:
             self.rad_wp_yt_pos_top.setChecked(True)
-        yt_pos_row.addWidget(yt_pos_lbl)
         yt_pos_row.addWidget(self.rad_wp_yt_pos_top)
         yt_pos_row.addWidget(self.rad_wp_yt_pos_bottom)
         yt_pos_row.addStretch()
         ytg_layout.addLayout(yt_pos_row)
         layout.addWidget(yt_group)
 
-        # Export View Layout Preference
-        layout_group = QGroupBox("Export Configuration View Layout")
+        # Export Options
+        layout_group = QGroupBox("Export Options")
         lg_layout = QVBoxLayout(layout_group)
-        layout_desc = QLabel(
-            "Choose how WordPress post fields (title, excerpt, authors, categories, featured image, "
-            "and podcast feeds) are arranged in the export window:"
-        )
-        layout_desc.setWordWrap(True)
-        lg_layout.addWidget(layout_desc)
-
-        lg_form = QFormLayout()
-        self.layout_style_combo = QComboBox()
-        self.layout_style_combo.addItem("Tabs: Post Content | Authors & Taxonomy | Media | Publishing & Formatting (Recommended)", "tabs")
-        self.layout_style_combo.addItem("Split Two-Column: Post Content & Thumbnail | Authors & Categories", "split")
-        self.layout_style_combo.addItem("Classic Vertical Accordion", "classic")
-
-        saved_layout = str(self.settings.value("wordpress_layout_style", "tabs") or "tabs").lower().strip()
-        idx = self.layout_style_combo.findData(saved_layout)
-        self.layout_style_combo.setCurrentIndex(max(0, idx))
-        lg_form.addRow("View Layout:", self.layout_style_combo)
-        lg_layout.addLayout(lg_form)
 
         self.chk_wp_show_preflight = QCheckBox("Show pre-flight checklist before WordPress export")
         self.chk_wp_show_preflight.setToolTip(
@@ -1512,9 +1495,6 @@ class WordPressSettingsDialog(QDialog):
         if hasattr(self, "rad_wp_yt_pos_bottom"):
             self.settings.setValue("wp_yt_embed_placement", "bottom" if self.rad_wp_yt_pos_bottom.isChecked() else "top")
 
-        if hasattr(self, "layout_style_combo") and self.layout_style_combo:
-            style_val = self.layout_style_combo.currentData() or "tabs"
-            self.settings.setValue("wordpress_layout_style", style_val)
         if hasattr(self, "chk_wp_show_preflight"):
             self.settings.setValue("wp_show_preflight_checks", "true" if self.chk_wp_show_preflight.isChecked() else "false")
         if hasattr(self, "chk_wp_show_tags_field"):
@@ -1643,8 +1623,10 @@ class WordPressPreferencesPage(QWidget):
         )
         ytg_layout.addWidget(self.chk_wp_yt_stop_at_end)
 
-        yt_pos_row = QHBoxLayout()
         yt_pos_lbl = QLabel("Default YouTube Video Embed Placement in WordPress Posts:")
+        yt_pos_lbl.setWordWrap(True)
+        ytg_layout.addWidget(yt_pos_lbl)
+        yt_pos_row = QHBoxLayout()
         self.wp_yt_pos_button_group = QButtonGroup(self)
         self.rad_wp_yt_pos_top = QRadioButton("Place at top of post (above transcript)")
         self.rad_wp_yt_pos_bottom = QRadioButton("Place at bottom of post (below transcript)")
@@ -1655,34 +1637,15 @@ class WordPressPreferencesPage(QWidget):
             self.rad_wp_yt_pos_bottom.setChecked(True)
         else:
             self.rad_wp_yt_pos_top.setChecked(True)
-        yt_pos_row.addWidget(yt_pos_lbl)
         yt_pos_row.addWidget(self.rad_wp_yt_pos_top)
         yt_pos_row.addWidget(self.rad_wp_yt_pos_bottom)
         yt_pos_row.addStretch()
         ytg_layout.addLayout(yt_pos_row)
         layout.addWidget(yt_group)
 
-        # Export View Layout Preference
-        layout_group = QGroupBox("Export Configuration View Layout")
+        # Export Options
+        layout_group = QGroupBox("Export Options")
         lg_layout = QVBoxLayout(layout_group)
-        layout_desc = QLabel(
-            "Choose how WordPress post fields (title, excerpt, authors, categories, featured image, "
-            "and podcast feeds) are arranged in the export window:"
-        )
-        layout_desc.setWordWrap(True)
-        lg_layout.addWidget(layout_desc)
-
-        lg_form = QFormLayout()
-        self.layout_style_combo = QComboBox()
-        self.layout_style_combo.addItem("Tabs: Post Content | Authors & Taxonomy | Media | Publishing & Formatting (Recommended)", "tabs")
-        self.layout_style_combo.addItem("Split Two-Column: Post Content & Thumbnail | Authors & Categories", "split")
-        self.layout_style_combo.addItem("Classic Vertical Accordion", "classic")
-
-        saved_layout = str(self.settings.value("wordpress_layout_style", "tabs") or "tabs").lower().strip()
-        idx = self.layout_style_combo.findData(saved_layout)
-        self.layout_style_combo.setCurrentIndex(max(0, idx))
-        lg_form.addRow("View Layout:", self.layout_style_combo)
-        lg_layout.addLayout(lg_form)
 
         self.chk_wp_show_preflight = QCheckBox("Show pre-flight checklist before WordPress export")
         self.chk_wp_show_preflight.setToolTip(
@@ -1796,9 +1759,6 @@ class WordPressPreferencesPage(QWidget):
         if hasattr(self, "rad_wp_yt_pos_bottom"):
             self.settings.setValue("wp_yt_embed_placement", "bottom" if self.rad_wp_yt_pos_bottom.isChecked() else "top")
 
-        if hasattr(self, "layout_style_combo") and self.layout_style_combo:
-            style_val = self.layout_style_combo.currentData() or "tabs"
-            self.settings.setValue("wordpress_layout_style", style_val)
         if hasattr(self, "chk_wp_show_preflight"):
             self.settings.setValue("wp_show_preflight_checks", "true" if self.chk_wp_show_preflight.isChecked() else "false")
         if hasattr(self, "chk_wp_show_tags_field"):

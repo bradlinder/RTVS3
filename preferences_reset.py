@@ -523,7 +523,6 @@ class PreferencesResetMixin:
             self.settings_store.setValue("reaper_auto_sync", "true")
             self.settings_store.setValue("reaper_marker_style", "speakers")
             self.settings_store.setValue("reaper_include_word_markers", "false")
-            self.settings_store.setValue("daw_wav_clipboard", "false")
             self.settings_store.setValue("show_reaper_integration", "true")
             self.settings_store.setValue("reaper_executable_path", "")
             self.settings_store.setValue("reaper_prompt_before_send", "true")
@@ -549,8 +548,6 @@ class PreferencesResetMixin:
                 idx_rms = lw["reaper_marker_style_combo"].findData("speakers")
                 if idx_rms >= 0:
                     lw["reaper_marker_style_combo"].setCurrentIndex(idx_rms)
-            if "daw_wav_clipboard_chk" in lw and lw["daw_wav_clipboard_chk"]:
-                lw["daw_wav_clipboard_chk"].setChecked(False)
             if "reaper_executable_path_edit" in lw and lw["reaper_executable_path_edit"]:
                 lw["reaper_executable_path_edit"].clear()
             if "reaper_prompt_before_send_chk" in lw and lw["reaper_prompt_before_send_chk"]:
