@@ -139,4 +139,16 @@ This document preserves completed milestones archived out of `roadmap.txt` under
   - **10.2 Preferences & Unified Export Center Integration (`v3.13.36-beta`):** Added **Preferences → Show Profiles** (`preferences_tab_show_profiles.py`, `show_profile_dialog.py`) and an inline **Show Profile** selector + **Manage...** bar (`export/show_profile_bar.py`) inside `UnifiedExportDialog`, plus decoupled `apply_show_profile()` hook on `ExportDestination` (`plugins/wordpress/wp_show_profile.py`).
   - **10.3 Audit Fixes, Spanish Localization & Installer Registration (`v3.13.37-beta`):** Registered Show Profile modules in `HIDDEN_IMPORTS`, fixed case-insensitive save/delete key collisions, propagated dirty state on profile apply without spurious dirties on `only_if_empty=True`, preserved uncached WordPress IDs on edit, synced open Export Center on project/scope switch, and localized `ShowProfileEditorDialog` and dynamic dropdown items in Spanish.
 
+---
 
+## Milestone 11 — Multi-Show & Export UX Polish (`v3.13.39-beta` – `v3.13.41-beta`)
+
+- **Status:** `[x] COMPLETED in v3.13.41-beta`
+- **Purpose:** Streamline multi-show workflows across dialogs—reducing confusion between ID3 Show Presets and Show Profiles, bringing Show Profile selection into Story Builder Export and Batch Processing, adding optional per-show output folder/prefix defaults, completing WordPress default tags REST API publishing (+ optional per-post Tags field), and syncing EN/ES user guides.
+- **Files:** `plugins/wordpress/client.py`, `plugins/wordpress/export_destination.py`, `plugins/wordpress/wp_tab_widget.py`, `show_profiles.py`, `show_profile_dialog.py`, `export/show_profile_bar.py`, `assembly/export_dialog.py`, `batch_dialog.py`, `docs/guides/`, `embedded_guides.py`, `scripts/modular_audit.py`
+- **Completed Deliverables:**
+  - **11.1 WordPress Default Tags REST API Publishing (`v3.13.39-beta`, `v3.13.41-beta`):** Resolved/created Show Profile default tags via `/wp/v2/tags` and attached `tags` IDs on create and full update (`v3.13.39-beta`), and added an opt-in per-post **Tags:** UI row in WordPress Export (`v3.13.41-beta`).
+  - **11.2 Clarify "ID3 Show Presets" vs. "Show Profiles" (`v3.13.40-beta`):** Added a compact read-only preview of the linked ID3 preset's fields and artwork plus a direct **New / Edit ID3 Preset...** button inside `ShowProfileEditorDialog`.
+  - **11.3 Show Profile Parity in Story Builder Export & Batch Processing (`v3.13.41-beta`):** Added Show Profile selectors in Story Builder Export and Batch Processing for one-click MP3 quality, chapters, ID3 presets, folder, and prefix defaults.
+  - **11.4 Optional Per-Show Export Folder & Filename Prefix (`v3.13.40-beta`):** Allowed Show Profiles to optionally specify a default output folder and/or filename prefix (blank = unchanged) with clean prefix swapping across profile switches.
+  - **11.5 EN/ES User Guides Sync & Modular Budget Alignment (`v3.13.39-beta`):** Refreshed English and Spanish user guides (`embedded_guides.py` synced) and aligned `scripts/modular_audit.py` budget checks.
