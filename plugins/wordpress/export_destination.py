@@ -675,6 +675,7 @@ class WordPressExportDestination(ExportDestination):
                             author_ids=eff_author_ids,
                             author_term_ids=eff_author_term_ids,
                             category_ids=post.get("category_ids", []),
+                            tags=post.get("tags", []),
                             show_completion_dialog=False,
                             media_filename=media_filename,
                             featured_image_path=eff_thumb,

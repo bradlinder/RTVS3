@@ -270,8 +270,99 @@ def check_app_data_store_registry(root_dir: Path, trees: Dict[Any, ast.AST]) -> 
     return True, f"All get_app_data_dir() JSON stores registered ({len(USER_DATA_STORES)} backed up)"
 
 
+def check_show_profile_wp_field_consumption(root_dir: Path, trees: Dict[Any, ast.AST]) -> Tuple[bool, str]:
+    """Verify every WordPress post dict key written by wp_show_profile.py is consumed during export."""
+    wp_prof_rel = Path("plugins/wordpress/wp_show_profile.py")
+    export_dest_rel = Path("plugins/wordpress/export_destination.py")
+    client_rel = Path("plugins/wordpress/client.py")
+
+    def _get_tree(rel: Path) -> ast.AST | None:
+        for k, v in trees.items():
+            k_norm = k.as_posix() if hasattr(k, "as_posix") else str(k).replace("\\", "/")
+            if k_norm == rel.as_posix():
+                return v
+        p = root_dir / rel
+        if p.is_file():
+            try:
+                return ast.parse(p.read_text(encoding="utf-8", errors="ignore"), filename=str(p))
+            except SyntaxError:
+                return None
+        return None
+
+    prof_tree = _get_tree(wp_prof_rel)
+    dest_tree = _get_tree(export_dest_rel)
+    client_tree = _get_tree(client_rel)
+    if not prof_tree or not dest_tree or not client_tree:
+        return True, "Show Profile WordPress boundary check skipped (WordPress plugin files not present)"
+
+    # 1. Collect every literal string key assigned to `post["<key>"] = ...` in apply_wp_show_profile_to_posts()
+    written_keys: Set[str] = set()
+    for node in ast.walk(prof_tree):
+        if isinstance(node, ast.FunctionDef) and node.name == "apply_wp_show_profile_to_posts":
+            for sub in ast.walk(node):
+                if isinstance(sub, ast.Assign):
+                    for target in sub.targets:
+                        if (
+                            isinstance(target, ast.Subscript)
+                            and isinstance(target.value, ast.Name)
+                            and target.value.id == "post"
+                            and isinstance(target.slice, ast.Constant)
+                            and isinstance(target.slice.value, str)
+                        ):
+                            written_keys.add(target.slice.value)
+
+    if not written_keys:
+        return True, "No WordPress post keys written by wp_show_profile.py"
+
+    # 2. Verify each written key is read from `post` inside export_destination.py
+    dest_read_keys: Set[str] = set()
+    for sub in ast.walk(dest_tree):
+        if (
+            isinstance(sub, ast.Call)
+            and isinstance(sub.func, ast.Attribute)
+            and sub.func.attr == "get"
+            and isinstance(sub.func.value, ast.Name)
+            and sub.func.value.id == "post"
+            and sub.args
+            and isinstance(sub.args[0], ast.Constant)
+            and isinstance(sub.args[0].value, str)
+        ):
+            dest_read_keys.add(sub.args[0].value)
+        elif (
+            isinstance(sub, ast.Subscript)
+            and isinstance(sub.value, ast.Name)
+            and sub.value.id == "post"
+            and isinstance(sub.slice, ast.Constant)
+            and isinstance(sub.slice.value, str)
+        ):
+            dest_read_keys.add(sub.slice.value)
+
+    # 3. Verify execute_wordpress_upload() in client.py accepts every parameter name matching those keys
+    upload_params: Set[str] = set()
+    for node in ast.walk(client_tree):
+        if isinstance(node, ast.FunctionDef) and node.name == "execute_wordpress_upload":
+            upload_params.update(a.arg for a in node.args.args)
+            upload_params.update(a.arg for a in node.args.kwonlyargs)
+            break
+
+    missing_in_dest = sorted(written_keys - dest_read_keys)
+    missing_in_upload = sorted(written_keys - upload_params)
+    problems: List[str] = []
+    if missing_in_dest:
+        problems.append(
+            f"wp_show_profile.py writes post key(s) never read in export_destination.py: {', '.join(missing_in_dest)}"
+        )
+    if missing_in_upload:
+        problems.append(
+            f"wp_show_profile.py writes post key(s) missing from execute_wordpress_upload() parameters: {', '.join(missing_in_upload)}"
+        )
+    if problems:
+        return False, "; ".join(problems)
+    return True, f"All {len(written_keys)} WordPress Show Profile post keys consumed end-to-end"
+
+
 def run_extended_static_audit_rules(root_dir: Path, trees: Dict[Any, ast.AST]) -> List[str]:
-    """Run all 8 extended static audit rules and return a list of violation strings (empty = all pass)."""
+    """Run all 9 extended static audit rules and return a list of violation strings (empty = all pass)."""
     checks = (
         check_packaging_pyside6_and_lazy_imports(root_dir, trees),
         check_bare_worker_finished_disconnect(root_dir, trees),
@@ -281,5 +372,6 @@ def run_extended_static_audit_rules(root_dir: Path, trees: Dict[Any, ast.AST]) -
         check_close_event_is_closing_reset(root_dir, trees),
         check_aligned_pcm_frombuffer(root_dir, trees),
         check_app_data_store_registry(root_dir, trees),
+        check_show_profile_wp_field_consumption(root_dir, trees),
     )
     return [msg for ok, msg in checks if not ok]

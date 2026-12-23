@@ -14,8 +14,10 @@ At the top of the Unified Export Center, use the compact single-row **Export To:
 3. **Timeline & DAW Interchange**: Non-destructive multi-track project sequences for digital audio workstations and NLEs.
 4. **YouTube Video Publisher**: Zero-Auth assisted YouTube export packages (MP4, thumbnail, captions, and clipboard chapters for YouTube Studio).
 
-### Export Scope & Custom Selection
+### Export Scope, Custom Selection & Show Profiles
 Use the inline **Export Scope:** dropdown to export **Custom Selection**, **All Segments**, **Full Episode**, or **Full Episode & All Segments**. Choosing **Custom Selection** displays the checkable **Items to Export:** sidebar on the left (**Full Episode** plus every segment, with **Select All** and **Clear** buttons) so you can mix and match the Full Episode and any subset of segments across all four destinations.
+
+For multi-show producers, use the inline **Show Profile:** selector (and **Manage...** button) in the Export Center top bar—or configure profiles under **Settings > Preferences... > Show Profiles**—to switch shows in one click. Every field in a Show Profile other than its name is optional: blank fields (*Leave unchanged*) never overwrite episode-specific or rotating-host metadata.
 
 ---
 
@@ -72,8 +74,9 @@ Rather than manually exporting files, you can copy selections directly from RTVS
 
 ---
 
-## 4. Broadcast Metadata, MP3 Chapters & Story Builder Exports
+## 5. Unified Show Profiles, Broadcast Metadata, MP3 Chapters & Story Builder Exports
 
-- **Reusable ID3 Show Presets**: In the **ID3 Tag Editor** (`Ctrl+Shift+I`), save recurring station/show metadata (*Artist/Host*, *Album/Show*, *Genre*, *Publisher/Call Sign*, *Composer*, *Comments*, and *Cover Art*) as reusable presets (`id3_presets.json`). Applying a preset fills show-wide fields while preserving episode-specific *Title*, *Year*, and *Track*.
-- **Embedded MP3 Chapter Markers (`CHAP` / `CTOC`)**: Enable **Embed MP3 chapter markers** on Standard View full-episode MP3 exports (from detected story boundaries) or Story Builder rough-cut MP3 exports (aligned to playable clips) so podcast players display clickable chapter navigation.
+- **Unified Show Profiles (`show_profiles.json`)**: Under **Settings > Preferences... > Show Profiles** (or via **Show Profile > Manage...** in the Unified Export Center), bundle recurring per-show defaults—**MP3 Quality**, **Embed MP3 chapter markers**, a linked **ID3 Show Preset** (including cover art), and **WordPress** defaults (categories, default tags, authors, podcast episode toggle, and podcast feed)—under one selectable profile. You can also set an optional default startup Show Profile that gently fills empty fields on new projects without overwriting manual edits.
+- **Reusable ID3 Show Presets**: In the **ID3 Tag Editor** (`Ctrl+Shift+I`), save recurring station/show metadata (*Artist/Host*, *Album/Show*, *Genre*, *Publisher/Call Sign*, *Composer*, *Comments*, and *Cover Art*, automatically optimized for broadcast size) as reusable presets (`id3_presets.json`). Applying a preset fills show-wide fields while preserving episode-specific *Title*, *Year*, and *Track*.
+- **Embedded MP3 Chapter Markers (`CHAP` / `CTOC`)**: Enable **Embed MP3 chapter markers** on Standard View full-episode MP3 exports (from detected story boundaries) or Story Builder rough-cut MP3 exports (from Story / Section Dividers or playable clips) so podcast players display clickable chapter navigation.
 - **Story Builder Formatted Scripts & Rough Cuts**: Story Builder exports rough-cut **WAV/MP3** with active **Room Tone Fill** and **EBU R128 per-clip loudness matching**, multi-track **REAPER (`.rpp`) / EDL / FCPXML**, and studio-ready **DOCX** (with **Bold**, *Italic*, Underline, color **Highlight**, and native OpenXML Word comments) and **PDF** (with emphasis formatting and amber Producer Note callouts).

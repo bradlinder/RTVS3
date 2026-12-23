@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-22 11:15:37",
+  "generated_at": "2026-12-23 12:11:25",
   "total_files": 276,
   "files": {
     "RadioTVSegmenter.py": {
       "path": "RadioTVSegmenter.py",
       "lines": 871,
-      "summary": "Radio & TV Segmenter \u2014 v3.13.38-beta",
+      "summary": "Radio & TV Segmenter \u2014 v3.13.39-beta",
       "exports": null,
       "classes": [
         {
@@ -5575,7 +5575,7 @@
     },
     "backup_manager.py": {
       "path": "backup_manager.py",
-      "lines": 828,
+      "lines": 829,
       "summary": "Unified State Serialization & Local Backup & Restore Engine.",
       "exports": null,
       "classes": [],
@@ -5583,106 +5583,106 @@
         {
           "name": "_resolve_app_data_dir",
           "sig": "_resolve_app_data_dir(app_data_dir)",
-          "start_line": 65,
-          "end_line": 72,
+          "start_line": 73,
+          "end_line": 80,
           "doc": ""
         },
         {
           "name": "_write_json_atomic",
           "sig": "_write_json_atomic(path, payload)",
-          "start_line": 75,
-          "end_line": 96,
+          "start_line": 83,
+          "end_line": 104,
           "doc": ""
         },
         {
           "name": "_count_store_entries",
           "sig": "_count_store_entries(store_key, raw_obj)",
-          "start_line": 99,
-          "end_line": 112,
+          "start_line": 107,
+          "end_line": 120,
           "doc": ""
         },
         {
           "name": "serialize_user_data_stores",
           "sig": "serialize_user_data_stores(app_data_dir)",
-          "start_line": 115,
-          "end_line": 129,
+          "start_line": 123,
+          "end_line": 137,
           "doc": "Read all registered persistent user-data JSON stores from app data dir."
         },
         {
           "name": "compute_data_checksum",
           "sig": "compute_data_checksum(data)",
-          "start_line": 132,
-          "end_line": 135,
+          "start_line": 140,
+          "end_line": 143,
           "doc": "Computes a deterministic SHA-256 checksum over normalized JSON serialization of data."
         },
         {
           "name": "serialize_preferences",
           "sig": "serialize_preferences(settings_store)",
-          "start_line": 138,
-          "end_line": 162,
+          "start_line": 146,
+          "end_line": 170,
           "doc": "Extracts all persistent preferences from QSettings while safely coercing values."
         },
         {
           "name": "serialize_keyboard_shortcuts",
           "sig": "serialize_keyboard_shortcuts(settings_store, shortcuts_mgr)",
-          "start_line": 165,
-          "end_line": 192,
+          "start_line": 173,
+          "end_line": 200,
           "doc": "Extracts custom keyboard shortcut keybindings from ShortcutsManager or QSettings."
         },
         {
           "name": "serialize_glossary",
           "sig": "serialize_glossary(settings_store)",
-          "start_line": 195,
-          "end_line": 201,
+          "start_line": 203,
+          "end_line": 209,
           "doc": "Extracts shared terminology glossary entries."
         },
         {
           "name": "serialize_models_inventory",
           "sig": "serialize_models_inventory(models_dir_override)",
-          "start_line": 204,
-          "end_line": 251,
+          "start_line": 212,
+          "end_line": 259,
           "doc": "Extracts installed local model metadata."
         },
         {
           "name": "serialize_plugin_states",
           "sig": "serialize_plugin_states(settings_store)",
-          "start_line": 254,
-          "end_line": 271,
+          "start_line": 262,
+          "end_line": 279,
           "doc": "Extracts enabled states for installed plugins."
         },
         {
           "name": "create_backup_payload",
           "sig": "create_backup_payload(settings_store, shortcuts_mgr, main_window, app_data_dir)",
-          "start_line": 274,
-          "end_line": 300,
+          "start_line": 282,
+          "end_line": 308,
           "doc": "Creates a unified, cryptographically verified state backup payload dictionary."
         },
         {
           "name": "verify_backup_payload",
           "sig": "verify_backup_payload(payload_raw)",
-          "start_line": 303,
-          "end_line": 341,
+          "start_line": 311,
+          "end_line": 349,
           "doc": "Validates structure, format identifier, and SHA-256 cryptographic checksum."
         },
         {
           "name": "apply_backup_payload",
           "sig": "apply_backup_payload(payload, main_window, settings_store, shortcuts_mgr, app_data_dir)",
-          "start_line": 344,
-          "end_line": 539,
+          "start_line": 352,
+          "end_line": 547,
           "doc": "Applies a verified backup payload to system settings, shortcuts, glossary, and user data stores."
         },
         {
           "name": "export_local_backup",
           "sig": "export_local_backup(target_path, settings_store, shortcuts_mgr, main_window)",
-          "start_line": 542,
-          "end_line": 572,
+          "start_line": 550,
+          "end_line": 580,
           "doc": "Writes a verified state backup archive to a local file atomically."
         },
         {
           "name": "restore_local_backup",
           "sig": "restore_local_backup(source_path, main_window, settings_store, shortcuts_mgr)",
-          "start_line": 575,
-          "end_line": 600,
+          "start_line": 583,
+          "end_line": 608,
           "doc": "Restores settings and configurations from a local backup file."
         }
       ]
@@ -8429,7 +8429,7 @@
     },
     "diagnostics/show_profiles_tests.py": {
       "path": "diagnostics/show_profiles_tests.py",
-      "lines": 426,
+      "lines": 534,
       "summary": "Diagnostic unit tests for Unified Show Profiles (Milestone 3.1).",
       "exports": null,
       "classes": [
@@ -8437,7 +8437,7 @@
           "name": "_DictSettingsStore",
           "bases": [],
           "start_line": 13,
-          "end_line": 29,
+          "end_line": 44,
           "doc": "In-memory QSettings stand-in for headless Show Profile tests.",
           "methods": [
             {
@@ -8469,10 +8469,38 @@
               "doc": ""
             },
             {
+              "name": "allKeys",
+              "sig": "allKeys(self)",
+              "start_line": 28,
+              "end_line": 32,
+              "doc": ""
+            },
+            {
+              "name": "remove",
+              "sig": "remove(self, key)",
+              "start_line": 34,
+              "end_line": 35,
+              "doc": ""
+            },
+            {
+              "name": "beginGroup",
+              "sig": "beginGroup(self, prefix)",
+              "start_line": 37,
+              "end_line": 38,
+              "doc": ""
+            },
+            {
+              "name": "endGroup",
+              "sig": "endGroup(self)",
+              "start_line": 40,
+              "end_line": 41,
+              "doc": ""
+            },
+            {
               "name": "sync",
               "sig": "sync(self)",
-              "start_line": 28,
-              "end_line": 29,
+              "start_line": 43,
+              "end_line": 44,
               "doc": ""
             }
           ]
@@ -8480,15 +8508,15 @@
         {
           "name": "DiagnosticShowProfilesTestsMixin",
           "bases": [],
-          "start_line": 32,
-          "end_line": 426,
+          "start_line": 47,
+          "end_line": 534,
           "doc": "Tests headless CRUD, sparse/rotating-host invariants, WordPress resolution, and decoupling.",
           "methods": [
             {
               "name": "_test_unified_show_profiles_and_sparse_defaults",
               "sig": "_test_unified_show_profiles_and_sparse_defaults(self, item)",
-              "start_line": 35,
-              "end_line": 426,
+              "start_line": 50,
+              "end_line": 534,
               "doc": ""
             }
           ]
@@ -8560,7 +8588,7 @@
     },
     "diagnostics/system_runtime_tests.py": {
       "path": "diagnostics/system_runtime_tests.py",
-      "lines": 610,
+      "lines": 609,
       "summary": "System runtime, updater, theme, packaging, roadmap, and modularity diagnostic tests.",
       "exports": null,
       "classes": [
@@ -8568,7 +8596,7 @@
           "name": "DiagnosticSystemRuntimeTestsMixin",
           "bases": [],
           "start_line": 14,
-          "end_line": 610,
+          "end_line": 609,
           "doc": "",
           "methods": [
             {
@@ -8631,7 +8659,7 @@
               "name": "_test_source_file_modularity_and_1000_line_budget_invariant",
               "sig": "_test_source_file_modularity_and_1000_line_budget_invariant(self, item)",
               "start_line": 521,
-              "end_line": 610,
+              "end_line": 609,
               "doc": "Validates that recently decomposed modules adhere to the 1,000-line modular budget,"
             }
           ]
@@ -12535,7 +12563,7 @@
     },
     "playback_preferences.py": {
       "path": "playback_preferences.py",
-      "lines": 1023,
+      "lines": 1042,
       "summary": "Radio & TV Story Segmenter \u2014 Playback Preferences & Application Facade.",
       "exports": [
         "PlaybackPreferencesMixin",
@@ -12556,7 +12584,7 @@
             "ProjectStateMixin"
           ],
           "start_line": 52,
-          "end_line": 1023,
+          "end_line": 1042,
           "doc": "Aggregates all playback, preferences, styling, and application lifecycle mixins.",
           "methods": [
             {
@@ -12675,112 +12703,112 @@
               "name": "show_about_dialog",
               "sig": "show_about_dialog(self)",
               "start_line": 644,
-              "end_line": 683,
+              "end_line": 702,
               "doc": ""
             },
             {
               "name": "check_for_updates",
               "sig": "check_for_updates(self, interactive)",
-              "start_line": 685,
-              "end_line": 696,
+              "start_line": 704,
+              "end_line": 715,
               "doc": "Open the Check for Updates dialog to query GitHub releases and install updates."
             },
             {
               "name": "trigger_silent_update_check",
               "sig": "trigger_silent_update_check(self)",
-              "start_line": 698,
-              "end_line": 725,
+              "start_line": 717,
+              "end_line": 744,
               "doc": "Perform a background update check without showing UI unless an update is found."
             },
             {
               "name": "setup_audio_device_monitor",
               "sig": "setup_audio_device_monitor(self)",
-              "start_line": 727,
-              "end_line": 745,
+              "start_line": 746,
+              "end_line": 764,
               "doc": "Watch OS audio output device changes (e.g. plugging in headphones) and hot-swap cleanly."
             },
             {
               "name": "_on_system_audio_outputs_changed",
               "sig": "_on_system_audio_outputs_changed(self)",
-              "start_line": 747,
-              "end_line": 755,
+              "start_line": 766,
+              "end_line": 774,
               "doc": "Debounce rapid OS audio device connect/disconnect notifications before re-binding."
             },
             {
               "name": "_apply_debounced_audio_output_change",
               "sig": "_apply_debounced_audio_output_change(self)",
-              "start_line": 757,
-              "end_line": 778,
+              "start_line": 776,
+              "end_line": 797,
               "doc": ""
             },
             {
               "name": "apply_audio_output_device",
               "sig": "apply_audio_output_device(self, device_name, volume)",
-              "start_line": 780,
-              "end_line": 816,
+              "start_line": 799,
+              "end_line": 835,
               "doc": "Apply selected audio output device and volume to Standard View and Story Builder players."
             },
             {
               "name": "show_licenses_dialog",
               "sig": "show_licenses_dialog(self)",
-              "start_line": 818,
-              "end_line": 857,
+              "start_line": 837,
+              "end_line": 876,
               "doc": ""
             },
             {
               "name": "on_expected_speakers_changed",
               "sig": "on_expected_speakers_changed(self, value)",
-              "start_line": 859,
-              "end_line": 870,
+              "start_line": 878,
+              "end_line": 889,
               "doc": "Kept as a public hook in case a future toolbar control adjusts the expected-speakers hint directly."
             },
             {
               "name": "on_diarization_sensitivity_changed",
               "sig": "on_diarization_sensitivity_changed(self, value)",
-              "start_line": 872,
-              "end_line": 883,
+              "start_line": 891,
+              "end_line": 902,
               "doc": "Public hook for adjusting speaker separation sensitivity."
             },
             {
               "name": "update_auto_save_timer",
               "sig": "update_auto_save_timer(self)",
-              "start_line": 885,
-              "end_line": 889,
+              "start_line": 904,
+              "end_line": 908,
               "doc": ""
             },
             {
               "name": "prompt_set_whisper_model",
               "sig": "prompt_set_whisper_model(self)",
-              "start_line": 891,
-              "end_line": 894,
+              "start_line": 910,
+              "end_line": 913,
               "doc": ""
             },
             {
               "name": "prompt_set_skip_seconds",
               "sig": "prompt_set_skip_seconds(self)",
-              "start_line": 896,
-              "end_line": 910,
+              "start_line": 915,
+              "end_line": 929,
               "doc": ""
             },
             {
               "name": "prompt_set_auto_detect_thresholds",
               "sig": "prompt_set_auto_detect_thresholds(self)",
-              "start_line": 912,
-              "end_line": 979,
+              "start_line": 931,
+              "end_line": 998,
               "doc": ""
             },
             {
               "name": "prompt_set_auto_save",
               "sig": "prompt_set_auto_save(self)",
-              "start_line": 981,
-              "end_line": 999,
+              "start_line": 1000,
+              "end_line": 1018,
               "doc": ""
             },
             {
               "name": "trigger_auto_save",
               "sig": "trigger_auto_save(self)",
-              "start_line": 1001,
-              "end_line": 1023,
+              "start_line": 1020,
+              "end_line": 1042,
               "doc": ""
             }
           ]
@@ -14234,7 +14262,7 @@
     },
     "plugins/wordpress/client.py": {
       "path": "plugins/wordpress/client.py",
-      "lines": 2548,
+      "lines": 2721,
       "summary": "WordPress Plugin \u2014 Client, Credential Storage, and Upload Engine.",
       "exports": null,
       "classes": [
@@ -14242,7 +14270,7 @@
           "name": "WordPressClient",
           "bases": [],
           "start_line": 380,
-          "end_line": 1100,
+          "end_line": 1232,
           "doc": "Client for WordPress REST API using Application Passwords.",
           "methods": [
             {
@@ -14323,45 +14351,52 @@
               "doc": "Fetch post categories from WordPress."
             },
             {
+              "name": "resolve_or_create_tag_ids",
+              "sig": "resolve_or_create_tag_ids(self, tags)",
+              "start_line": 592,
+              "end_line": 713,
+              "doc": "Resolve tag names or integer IDs to WordPress term IDs via /wp/v2/tags."
+            },
+            {
               "name": "get_authors",
               "sig": "get_authors(self)",
-              "start_line": 592,
-              "end_line": 689,
+              "start_line": 715,
+              "end_line": 812,
               "doc": "Fetch PublishPress Authors profiles, including guest authors without users."
             },
             {
               "name": "upload_media",
               "sig": "upload_media(self, file_path, filename, caption, alt_text)",
-              "start_line": 691,
-              "end_line": 780,
+              "start_line": 814,
+              "end_line": 903,
               "doc": "Upload media using WordPress's standard multipart API, with raw fallback."
             },
             {
               "name": "update_media_metadata",
               "sig": "update_media_metadata(self, media_id, caption, alt_text)",
-              "start_line": 782,
-              "end_line": 812,
+              "start_line": 905,
+              "end_line": 935,
               "doc": "Update caption and alt_text fields on an existing WordPress Media Library attachment."
             },
             {
               "name": "get_podcast_feeds",
               "sig": "get_podcast_feeds(self)",
-              "start_line": 814,
-              "end_line": 817,
+              "start_line": 937,
+              "end_line": 940,
               "doc": "Fetch Seriously Simple Podcasting feeds/series or return default feed."
             },
             {
               "name": "create_post",
-              "sig": "create_post(self, title, content, excerpt, status, category_ids, author_ids, author_term_ids, featured_media_id, meta, podcast_series, date, slug)",
-              "start_line": 819,
-              "end_line": 1001,
+              "sig": "create_post(self, title, content, excerpt, status, category_ids, author_ids, author_term_ids, featured_media_id, meta, podcast_series, date, slug, tag_ids)",
+              "start_line": 942,
+              "end_line": 1130,
               "doc": "Create a post in WordPress."
             },
             {
               "name": "update_post",
-              "sig": "update_post(self, post_id, content, title, excerpt, status, category_ids, featured_media_id, meta, podcast_series, author_ids, author_term_ids, date, slug)",
-              "start_line": 1003,
-              "end_line": 1100,
+              "sig": "update_post(self, post_id, content, title, excerpt, status, category_ids, featured_media_id, meta, podcast_series, author_ids, author_term_ids, date, slug, tag_ids)",
+              "start_line": 1132,
+              "end_line": 1232,
               "doc": "Update an existing post in WordPress."
             }
           ]
@@ -14371,64 +14406,64 @@
           "bases": [
             "QDialog"
           ],
-          "start_line": 1103,
-          "end_line": 1390,
+          "start_line": 1235,
+          "end_line": 1522,
           "doc": "Dialog for entering and testing WordPress site credentials.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent)",
-              "start_line": 1106,
-              "end_line": 1280,
+              "start_line": 1238,
+              "end_line": 1412,
               "doc": ""
             },
             {
               "name": "_test_connection",
               "sig": "_test_connection(self)",
-              "start_line": 1282,
-              "end_line": 1312,
+              "start_line": 1414,
+              "end_line": 1444,
               "doc": ""
             },
             {
               "name": "_on_test_connection_done",
               "sig": "_on_test_connection_done(self, ok, msg)",
-              "start_line": 1314,
-              "end_line": 1325,
+              "start_line": 1446,
+              "end_line": 1457,
               "doc": ""
             },
             {
               "name": "_cleanup_workers",
               "sig": "_cleanup_workers(self)",
-              "start_line": 1327,
-              "end_line": 1343,
+              "start_line": 1459,
+              "end_line": 1475,
               "doc": ""
             },
             {
               "name": "accept",
               "sig": "accept(self)",
-              "start_line": 1345,
-              "end_line": 1347,
+              "start_line": 1477,
+              "end_line": 1479,
               "doc": ""
             },
             {
               "name": "reject",
               "sig": "reject(self)",
-              "start_line": 1349,
-              "end_line": 1351,
+              "start_line": 1481,
+              "end_line": 1483,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 1353,
-              "end_line": 1355,
+              "start_line": 1485,
+              "end_line": 1487,
               "doc": ""
             },
             {
               "name": "_save_settings",
               "sig": "_save_settings(self)",
-              "start_line": 1357,
-              "end_line": 1390,
+              "start_line": 1489,
+              "end_line": 1522,
               "doc": ""
             }
           ]
@@ -14438,57 +14473,57 @@
           "bases": [
             "QWidget"
           ],
-          "start_line": 1407,
-          "end_line": 1661,
+          "start_line": 1539,
+          "end_line": 1793,
           "doc": "Preferences page widget for WordPress integration inside the application Preferences dialog.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent, app)",
-              "start_line": 1410,
-              "end_line": 1414,
+              "start_line": 1542,
+              "end_line": 1546,
               "doc": ""
             },
             {
               "name": "setup_ui",
               "sig": "setup_ui(self)",
-              "start_line": 1416,
-              "end_line": 1561,
+              "start_line": 1548,
+              "end_line": 1693,
               "doc": ""
             },
             {
               "name": "_test_connection",
               "sig": "_test_connection(self)",
-              "start_line": 1563,
-              "end_line": 1589,
+              "start_line": 1695,
+              "end_line": 1721,
               "doc": ""
             },
             {
               "name": "_on_test_connection_done",
               "sig": "_on_test_connection_done(self, ok, msg)",
-              "start_line": 1591,
-              "end_line": 1602,
+              "start_line": 1723,
+              "end_line": 1734,
               "doc": ""
             },
             {
               "name": "_cleanup_workers",
               "sig": "_cleanup_workers(self)",
-              "start_line": 1604,
-              "end_line": 1620,
+              "start_line": 1736,
+              "end_line": 1752,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 1622,
-              "end_line": 1624,
+              "start_line": 1754,
+              "end_line": 1756,
               "doc": ""
             },
             {
               "name": "save_preferences",
               "sig": "save_preferences(self, dialog)",
-              "start_line": 1626,
-              "end_line": 1661,
+              "start_line": 1758,
+              "end_line": 1793,
               "doc": ""
             }
           ]
@@ -14568,29 +14603,29 @@
         {
           "name": "get_wp_client",
           "sig": "get_wp_client()",
-          "start_line": 1396,
-          "end_line": 1404,
+          "start_line": 1528,
+          "end_line": 1536,
           "doc": "Instantiate WordPressClient from stored settings if configured."
         },
         {
           "name": "_group_segments_into_paragraphs",
           "sig": "_group_segments_into_paragraphs(segments, min_words)",
-          "start_line": 1664,
-          "end_line": 1726,
+          "start_line": 1796,
+          "end_line": 1858,
           "doc": "Group consecutive segments with same speaker into natural paragraph blocks."
         },
         {
           "name": "_build_audio_fade_filter",
           "sig": "_build_audio_fade_filter(duration, fade_in, fade_out, fade_curve)",
-          "start_line": 1729,
-          "end_line": 1757,
+          "start_line": 1861,
+          "end_line": 1889,
           "doc": "Construct FFmpeg afade audio filter chain for story clips."
         },
         {
           "name": "execute_wordpress_upload",
-          "sig": "execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, update_scope, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement, save_local_mp3_dir, mp3_quality)",
-          "start_line": 1760,
-          "end_line": 2548,
+          "sig": "execute_wordpress_upload(main_window, client, post_title, post_excerpt, start, end, task_label, include_english, include_spanish, spanish_presentation, primary_language, author_ids, author_term_ids, category_ids, show_completion_dialog, media_filename, progress_callback, featured_image_path, parent_episode_info, link_parent_episode, parent_episode_template, parent_episode_pos, include_audio, fade_in, fade_out, fade_curve, apply_fades, accordion_pos, is_podcast, podcast_feed, podcast_feed_id, podcast_feed_ids, podcast_feeds, podcast_episode_type, podcast_season, podcast_episode_number, youtube_url, youtube_stop_at_end, youtube_placement, youtube_use_story_time, existing_post_id, replace_existing_audio_and_podcast, update_scope, post_status, publication_date, post_slug, featured_image_caption, featured_image_alt_text, custom_notice, notice_placement, save_local_mp3_dir, mp3_quality, tags, tag_ids)",
+          "start_line": 1892,
+          "end_line": 2721,
           "doc": "Extract media clip, upload to WordPress media library, and create or update a post."
         }
       ]
@@ -14959,7 +14994,7 @@
     },
     "plugins/wordpress/export_destination.py": {
       "path": "plugins/wordpress/export_destination.py",
-      "lines": 976,
+      "lines": 977,
       "summary": "WordPress Export Destination for UnifiedExportDialog.",
       "exports": [
         "WordPressExportDestination",
@@ -14989,7 +15024,7 @@
             "ExportDestination"
           ],
           "start_line": 46,
-          "end_line": 838,
+          "end_line": 839,
           "doc": "Export destination handler for WordPress REST API Draft Posts.",
           "methods": [
             {
@@ -15087,7 +15122,7 @@
               "name": "execute_export",
               "sig": "execute_export(self, main_window, export_data, progress_dialog)",
               "start_line": 225,
-              "end_line": 838,
+              "end_line": 839,
               "doc": ""
             }
           ]
@@ -15097,50 +15132,50 @@
           "bases": [
             "QDialog"
           ],
-          "start_line": 841,
-          "end_line": 938,
+          "start_line": 842,
+          "end_line": 939,
           "doc": "Full-featured WordPress post & story metadata editor dialog.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, parent, main_window, target_story_index)",
-              "start_line": 844,
-              "end_line": 900,
+              "start_line": 845,
+              "end_line": 901,
               "doc": ""
             },
             {
               "name": "_on_save_clicked",
               "sig": "_on_save_clicked(self)",
-              "start_line": 902,
-              "end_line": 907,
+              "start_line": 903,
+              "end_line": 908,
               "doc": ""
             },
             {
               "name": "_on_close_clicked",
               "sig": "_on_close_clicked(self)",
-              "start_line": 909,
-              "end_line": 911,
+              "start_line": 910,
+              "end_line": 912,
               "doc": ""
             },
             {
               "name": "_on_save_and_close",
               "sig": "_on_save_and_close(self)",
-              "start_line": 913,
-              "end_line": 914,
+              "start_line": 914,
+              "end_line": 915,
               "doc": ""
             },
             {
               "name": "done",
               "sig": "done(self, r)",
-              "start_line": 916,
-              "end_line": 926,
+              "start_line": 917,
+              "end_line": 927,
               "doc": ""
             },
             {
               "name": "closeEvent",
               "sig": "closeEvent(self, event)",
-              "start_line": 928,
-              "end_line": 938,
+              "start_line": 929,
+              "end_line": 939,
               "doc": ""
             }
           ]
@@ -18073,7 +18108,7 @@
     },
     "preferences_reset.py": {
       "path": "preferences_reset.py",
-      "lines": 833,
+      "lines": 834,
       "summary": "Radio & TV Story Segmenter \u2014 Preferences Reset & Factory Defaults Engine.",
       "exports": null,
       "classes": [
@@ -18120,21 +18155,21 @@
           "name": "PreferencesResetMixin",
           "bases": [],
           "start_line": 170,
-          "end_line": 833,
+          "end_line": 834,
           "doc": "Provides methods for resetting settings to defaults across all app categories.",
           "methods": [
             {
               "name": "apply_settings_reset",
               "sig": "apply_settings_reset(self, selected_ids, live_widgets)",
               "start_line": 173,
-              "end_line": 822,
+              "end_line": 823,
               "doc": "Apply factory default settings to the requested categories and update live widgets if present."
             },
             {
               "name": "open_restore_system_defaults_dialog",
               "sig": "open_restore_system_defaults_dialog(self)",
-              "start_line": 824,
-              "end_line": 833,
+              "start_line": 825,
+              "end_line": 834,
               "doc": "Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center."
             }
           ]
@@ -18144,7 +18179,7 @@
     },
     "preferences_reset_dialog.py": {
       "path": "preferences_reset_dialog.py",
-      "lines": 659,
+      "lines": 660,
       "summary": "Radio & TV Segmenter \u2014 Preferences reset and factory default restore engine.",
       "exports": null,
       "classes": [
@@ -18191,21 +18226,21 @@
           "name": "PreferencesResetMixin",
           "bases": [],
           "start_line": 167,
-          "end_line": 658,
+          "end_line": 659,
           "doc": "Mixin providing settings reset and restore dialog actions.",
           "methods": [
             {
               "name": "apply_settings_reset",
               "sig": "apply_settings_reset(self, selected_ids, live_widgets)",
               "start_line": 170,
-              "end_line": 647,
+              "end_line": 648,
               "doc": "Apply factory default settings to the requested categories and update live widgets if present."
             },
             {
               "name": "open_restore_system_defaults_dialog",
               "sig": "open_restore_system_defaults_dialog(self)",
-              "start_line": 649,
-              "end_line": 658,
+              "start_line": 650,
+              "end_line": 659,
               "doc": "Open the Restore System Defaults dialog directly from Settings menu or Backup & Restore Center."
             }
           ]
@@ -23163,7 +23198,7 @@
     },
     "scripts/layout_audit.py": {
       "path": "scripts/layout_audit.py",
-      "lines": 435,
+      "lines": 440,
       "summary": "Responsive Layout, DPI Scaling & Text-Clipping Audit Engine for Radio & TV Story Segmenter.",
       "exports": null,
       "classes": [],
@@ -23214,42 +23249,42 @@
           "name": "_scan_file_static",
           "sig": "_scan_file_static(path, root_dir)",
           "start_line": 99,
-          "end_line": 238,
+          "end_line": 243,
           "doc": ""
         },
         {
           "name": "check_responsive_layout_static",
           "sig": "check_responsive_layout_static(root_dir, strict)",
-          "start_line": 241,
-          "end_line": 267,
+          "start_line": 246,
+          "end_line": 272,
           "doc": "Run static AST scan for brittle fixed-size patterns and dialog probe registry integrity."
         },
         {
           "name": "check_live_responsive_layout_e2e",
           "sig": "check_live_responsive_layout_e2e(root_dir, viewports, scale_factor, lang, strict, dialog_filter)",
-          "start_line": 270,
-          "end_line": 335,
+          "start_line": 275,
+          "end_line": 340,
           "doc": "Run an offscreen Qt multi-resolution, multi-dialog responsive layout & clipping probe."
         },
         {
           "name": "check_live_responsive_layout_matrix",
           "sig": "check_live_responsive_layout_matrix(root_dir, scales, langs, strict, dialog_filter)",
-          "start_line": 338,
-          "end_line": 371,
+          "start_line": 343,
+          "end_line": 376,
           "doc": "Sweep all languages x DPI scale factors (default EN/ES at 100% and 150% DPI)."
         },
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 374,
-          "end_line": 430,
+          "start_line": 379,
+          "end_line": 435,
           "doc": ""
         }
       ]
     },
     "scripts/layout_audit_dialogs.py": {
       "path": "scripts/layout_audit_dialogs.py",
-      "lines": 820,
+      "lines": 905,
       "summary": "Dialog Probe Registry & Live Offscreen Qt Probe Runner for Layout Audits.",
       "exports": null,
       "classes": [
@@ -23304,7 +23339,7 @@
           "name": "run_live_offscreen_probe",
           "sig": "run_live_offscreen_probe()",
           "start_line": 518,
-          "end_line": 816,
+          "end_line": 901,
           "doc": "Execute the live offscreen PySide6 multi-viewport & multi-dialog geometry audit."
         }
       ]
@@ -23341,50 +23376,50 @@
     },
     "scripts/modular_audit.py": {
       "path": "scripts/modular_audit.py",
-      "lines": 771,
+      "lines": 851,
       "summary": "scripts/modular_audit.py \u2014 AST Decomposition Suggester & Modular Budget Guard.",
       "exports": null,
       "classes": [
         {
           "name": "ModuleStructure",
           "bases": [],
-          "start_line": 76,
-          "end_line": 249,
+          "start_line": 109,
+          "end_line": 282,
           "doc": "Detailed structural metrics extracted from a Python module.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, file_path)",
-              "start_line": 79,
-              "end_line": 96,
+              "start_line": 112,
+              "end_line": 129,
               "doc": ""
             },
             {
               "name": "_analyze",
               "sig": "_analyze(self)",
-              "start_line": 98,
-              "end_line": 172,
+              "start_line": 131,
+              "end_line": 205,
               "doc": ""
             },
             {
               "name": "_extract_class_info",
               "sig": "_extract_class_info(self, node, lines)",
-              "start_line": 174,
-              "end_line": 202,
+              "start_line": 207,
+              "end_line": 235,
               "doc": ""
             },
             {
               "name": "_extract_func_info",
               "sig": "_extract_func_info(self, node, lines)",
-              "start_line": 204,
-              "end_line": 213,
+              "start_line": 237,
+              "end_line": 246,
               "doc": ""
             },
             {
               "name": "_classify_domain",
               "sig": "_classify_domain(name, bases, method_names)",
-              "start_line": 216,
-              "end_line": 249,
+              "start_line": 249,
+              "end_line": 282,
               "doc": "Classifies a class or function into a logical domain based on naming and signatures."
             }
           ]
@@ -23392,36 +23427,36 @@
         {
           "name": "DecompositionPlan",
           "bases": [],
-          "start_line": 256,
-          "end_line": 418,
+          "start_line": 289,
+          "end_line": 451,
           "doc": "Proposed modular decomposition plan for a monolithic source file.",
           "methods": [
             {
               "name": "__init__",
               "sig": "__init__(self, structure)",
-              "start_line": 259,
-              "end_line": 267,
+              "start_line": 292,
+              "end_line": 300,
               "doc": ""
             },
             {
               "name": "_classify_method_domain",
               "sig": "_classify_method_domain(m_name)",
-              "start_line": 270,
-              "end_line": 280,
+              "start_line": 303,
+              "end_line": 313,
               "doc": ""
             },
             {
               "name": "_build_plan",
               "sig": "_build_plan(self)",
-              "start_line": 282,
-              "end_line": 385,
+              "start_line": 315,
+              "end_line": 418,
               "doc": ""
             },
             {
               "name": "render_markdown_blueprint",
               "sig": "render_markdown_blueprint(self)",
-              "start_line": 387,
-              "end_line": 418,
+              "start_line": 420,
+              "end_line": 451,
               "doc": ""
             }
           ]
@@ -23429,45 +23464,59 @@
       ],
       "functions": [
         {
+          "name": "_is_grandfathered_legacy",
+          "sig": "_is_grandfathered_legacy(structure)",
+          "start_line": 84,
+          "end_line": 90,
+          "doc": ""
+        },
+        {
+          "name": "_is_test_or_diagnostic_module",
+          "sig": "_is_test_or_diagnostic_module(structure)",
+          "start_line": 93,
+          "end_line": 102,
+          "doc": ""
+        },
+        {
           "name": "scan_repository",
           "sig": "scan_repository(root_dir)",
-          "start_line": 425,
-          "end_line": 437,
+          "start_line": 458,
+          "end_line": 470,
           "doc": "Scans all Python modules in the repository, excluding build/venv directories."
         },
         {
           "name": "print_audit_report",
           "sig": "print_audit_report(structures, warn_threshold, hard_ceiling, sort_by)",
-          "start_line": 440,
-          "end_line": 481,
+          "start_line": 473,
+          "end_line": 514,
           "doc": "Prints a formatted terminal table showing modularity compliance."
         },
         {
           "name": "check_budget_guard",
-          "sig": "check_budget_guard(structures, hard_ceiling, warn_threshold, exempt_paths)",
-          "start_line": 484,
-          "end_line": 517,
-          "doc": "Programmatic budget check suitable for test runner and CI pipelines."
+          "sig": "check_budget_guard(structures, hard_ceiling, warn_threshold, exempt_paths, strict, cohesive_ceiling)",
+          "start_line": 517,
+          "end_line": 587,
+          "doc": "Programmatic budget check aligned with AGENTS.md Section 10."
         },
         {
           "name": "check_single_responsibility",
           "sig": "check_single_responsibility(structure, strict)",
-          "start_line": 520,
-          "end_line": 608,
+          "start_line": 590,
+          "end_line": 673,
           "doc": "Analyzes AST domain classification to verify Single Responsibility & Domain Separation."
         },
         {
           "name": "print_srp_report",
           "sig": "print_srp_report(results, strict)",
-          "start_line": 611,
-          "end_line": 655,
+          "start_line": 676,
+          "end_line": 720,
           "doc": "Prints a structured terminal report for Single Responsibility & Domain Separation."
         },
         {
           "name": "main",
           "sig": "main()",
-          "start_line": 658,
-          "end_line": 767,
+          "start_line": 723,
+          "end_line": 847,
           "doc": ""
         }
       ]
@@ -29728,7 +29777,7 @@
     "transcript_story.py": {
       "path": "transcript_story.py",
       "lines": 990,
-      "summary": "Radio & TV Segmenter v3.13.38-beta \u2014 transcript story responsibilities.",
+      "summary": "Radio & TV Segmenter v3.13.39-beta \u2014 transcript story responsibilities.",
       "exports": [
         "TranscriptStoryMixin",
         "Story",
@@ -30522,7 +30571,7 @@
     },
     "ui_i18n.py": {
       "path": "ui_i18n.py",
-      "lines": 758,
+      "lines": 764,
       "summary": "Centralized bidirectional English / Spanish UI localization for Radio & TV Segmenter.",
       "exports": null,
       "classes": [],
@@ -30530,29 +30579,29 @@
         {
           "name": "normalize_ui_language",
           "sig": "normalize_ui_language(lang)",
-          "start_line": 602,
-          "end_line": 605,
+          "start_line": 608,
+          "end_line": 611,
           "doc": "Normalize any UI language code to 'en' or 'es'."
         },
         {
           "name": "get_ui_language",
           "sig": "get_ui_language(obj)",
-          "start_line": 608,
-          "end_line": 625,
+          "start_line": 614,
+          "end_line": 631,
           "doc": "Resolve active UI language ('en' or 'es') from widget ancestry or QSettings."
         },
         {
           "name": "tr_ui",
           "sig": "tr_ui(text, lang)",
-          "start_line": 628,
-          "end_line": 640,
+          "start_line": 634,
+          "end_line": 646,
           "doc": "Translate a known UI string into the target UI language ('en' or 'es')."
         },
         {
           "name": "localize_widget_tree",
           "sig": "localize_widget_tree(root, lang)",
-          "start_line": 643,
-          "end_line": 758,
+          "start_line": 649,
+          "end_line": 764,
           "doc": "Idempotently translate all matching UI widgets under `root` to `lang` ('en' or 'es')."
         }
       ]

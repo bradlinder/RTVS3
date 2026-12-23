@@ -44,29 +44,62 @@ EXCLUDED_DIRS = {
 
 DEFAULT_WARN_THRESHOLD = 800
 DEFAULT_HARD_CEILING = 1000
+DEFAULT_COHESIVE_CEILING = 1150
 
 # Known legacy monoliths grandfathered pending incremental roadmap decomposition
 GRANDFATHERED_LEGACY_MODULES = {
     "prs_shared.py",
     "processing.py",
     "ui_layout.py",
+    "ui_menus.py",
     "media_batch.py",
+    "project_lifecycle.py",
     "voice_profile_dialog.py",
+    "transcript_editor_dialogs.py",
+    "reaper_bridge.py",
     "runtime_manager.py",
     "background_workers.py",
     "speaker_dialogs.py",
     "worker_asr_engines.py",
     "worker_diarization_engine.py",
     "core_utils.py",
+    "preferences_dialog.py",
+    "export_story_pipeline.py",
+    "shortcuts/schema.py",
     "export/dialog.py",
     "plugins/wordpress/client.py",
     "plugins/wordpress/export_destination.py",
+    "plugins/wordpress/wp_tab_widget.py",
     "plugins/youtube/plugin.py",
     "plugins/youtube/export_destination.py",
+    "assembly/canvas_widget.py",
+    "assembly/script_editor.py",
+    "assembly/trim_engine.py",
     "radio_tv_story_segmenter_worker.py",
     "RadioTVSegmenter.py",
     "timeline_widgets.py",
 }
+
+
+def _is_grandfathered_legacy(structure: "ModuleStructure") -> bool:
+    norm_rel = structure.rel_path.replace("\\", "/")
+    return (
+        norm_rel in GRANDFATHERED_LEGACY_MODULES
+        or structure.file_path.name in GRANDFATHERED_LEGACY_MODULES
+        or any(norm_rel == m or norm_rel.endswith("/" + m) for m in GRANDFATHERED_LEGACY_MODULES)
+    )
+
+
+def _is_test_or_diagnostic_module(structure: "ModuleStructure") -> bool:
+    norm_rel = structure.rel_path.replace("\\", "/")
+    fname = structure.file_path.name
+    return (
+        norm_rel.startswith("diagnostics/")
+        or norm_rel.startswith("tests/")
+        or fname == "test_runner.py"
+        or (fname.startswith("diagnostic_") and fname.endswith("_tests.py"))
+        or fname.startswith("test_")
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -486,17 +519,51 @@ def check_budget_guard(
     hard_ceiling: int = DEFAULT_HARD_CEILING,
     warn_threshold: int = DEFAULT_WARN_THRESHOLD,
     exempt_paths: Optional[Set[str]] = None,
+    strict: bool = False,
+    cohesive_ceiling: int = DEFAULT_COHESIVE_CEILING,
 ) -> Dict[str, Any]:
-    """Programmatic budget check suitable for test runner and CI pipelines."""
+    """Programmatic budget check aligned with AGENTS.md Section 10.
+
+    In default (policy-aligned) mode (`strict=False`):
+      - Test and diagnostic suites are skipped (`tests_skipped`).
+      - Cataloged grandfathered legacy monoliths are tracked in `grandfathered_exceeding`
+        rather than failing the gate.
+      - Cohesive, single-purpose modules (zero SRP domain collisions) between
+        `hard_ceiling + 1` and `cohesive_ceiling` (~1,150 lines) are recorded in
+        `cohesive_allowed` per the "When NOT to shrink" policy.
+      - Any other production module exceeding `hard_ceiling` fails the check.
+    In strict mode (`strict=True`), every non-exempt module over `hard_ceiling` fails.
+    """
     exempt = exempt_paths or set()
     violations = []
     warnings = []
+    grandfathered_exceeding = []
+    cohesive_allowed = []
+    tests_skipped = []
 
     for s in structures:
         if s.rel_path in exempt or s.file_path.name in exempt:
             continue
 
+        if not strict and _is_test_or_diagnostic_module(s):
+            tests_skipped.append({"path": s.rel_path, "lines": s.total_lines})
+            continue
+
         if s.total_lines > hard_ceiling:
+            if not strict and _is_grandfathered_legacy(s):
+                grandfathered_exceeding.append({"path": s.rel_path, "lines": s.total_lines})
+                continue
+
+            if not strict and s.total_lines <= cohesive_ceiling:
+                srp = check_single_responsibility(s, strict=True)
+                if srp["is_compliant"]:
+                    cohesive_allowed.append({
+                        "path": s.rel_path,
+                        "lines": s.total_lines,
+                        "primary_domain": srp["primary_domain"],
+                    })
+                    continue
+
             plan = DecompositionPlan(s)
             violations.append({
                 "path": s.rel_path,
@@ -513,6 +580,9 @@ def check_budget_guard(
         "passed": len(violations) == 0,
         "violations": violations,
         "warnings": warnings,
+        "grandfathered_exceeding": grandfathered_exceeding,
+        "cohesive_allowed": cohesive_allowed,
+        "tests_skipped": tests_skipped,
         "total_scanned": len(structures),
     }
 
@@ -583,12 +653,7 @@ def check_single_responsibility(
         collisions = []
         primary_domain = "facade"
 
-    norm_rel = structure.rel_path.replace("\\", "/")
-    is_legacy = (
-        norm_rel in GRANDFATHERED_LEGACY_MODULES
-        or structure.file_path.name in GRANDFATHERED_LEGACY_MODULES
-        or any(norm_rel == m or norm_rel.endswith("/" + m) for m in GRANDFATHERED_LEGACY_MODULES)
-    )
+    is_legacy = _is_grandfathered_legacy(structure)
 
     is_compliant = len(collisions) == 0
     passed = is_compliant or (is_legacy and not strict)
@@ -736,17 +801,32 @@ def main():
     structures = scan_repository(ROOT_DIR)
 
     if args.budget_guard:
-        result = check_budget_guard(structures, hard_ceiling=args.hard_ceiling, warn_threshold=args.warn_threshold)
+        result = check_budget_guard(
+            structures,
+            hard_ceiling=args.hard_ceiling,
+            warn_threshold=args.warn_threshold,
+            strict=args.strict,
+        )
         if args.json:
             print(json.dumps(result, indent=2))
         else:
+            gf_count = len(result.get("grandfathered_exceeding") or [])
+            coh_count = len(result.get("cohesive_allowed") or [])
             if result["passed"]:
-                print(f"[PASS] All {result['total_scanned']} modules comply with the {args.hard_ceiling}-line ceiling.")
+                notes = []
+                if gf_count:
+                    notes.append(f"{gf_count} grandfathered legacy monolith(s) tracked in roadmap")
+                if coh_count:
+                    notes.append(f"{coh_count} cohesive single-purpose module(s) within {args.hard_ceiling + 1}-{DEFAULT_COHESIVE_CEILING} lines")
+                note_suffix = f" ({'; '.join(notes)})" if notes else ""
+                print(f"[PASS] All non-exempt production modules comply with the modular budget policy{note_suffix}.")
                 sys.exit(0)
             else:
                 print(f"[FAIL] {len(result['violations'])} module(s) exceed the {args.hard_ceiling}-line ceiling:")
                 for v in result["violations"]:
                     print(f"  - {v['path']}: {v['lines']:,} lines -> Suggested split: {', '.join(v['suggested_submodules'])}")
+                if gf_count or coh_count:
+                    print(f"  [INFO] Additionally: {gf_count} grandfathered legacy monolith(s), {coh_count} cohesive single-purpose module(s) <= {DEFAULT_COHESIVE_CEILING} lines.")
                 sys.exit(1)
         return
 

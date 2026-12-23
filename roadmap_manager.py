@@ -135,12 +135,13 @@ class RoadmapManager:
         if bad_checkboxes:
             issues.append(f"Found invalid status checkboxes in roadmap: {set(bad_checkboxes)}")
 
-        # 5. Check dual-section consistency: TOC and Detailed Specifications headers
+        # 5. Check dual-section consistency: upcoming TOC milestones (3+) have Detailed Specifications headers
+        # (Completed N-1 / N release summaries live in the TOC and CHANGELOG.md so they cannot drift.)
         if "DETAILED MILESTONE SPECIFICATIONS" not in self.content:
             issues.append("Missing 'DETAILED MILESTONE SPECIFICATIONS' heading.")
         else:
             details_section = self.content.split("DETAILED MILESTONE SPECIFICATIONS", 1)[1]
-            for entry in info["entries"]:
+            for entry in info["upcoming_milestones"]:
                 num = entry["number"]
                 if not re.search(rf'(?m)^{num}\.\s+[A-Z0-9\s/&,()_-]+:', details_section):
                     issues.append(f"Detailed Specifications header for Section {num} is missing or malformed.")

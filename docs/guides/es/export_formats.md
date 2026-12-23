@@ -14,8 +14,10 @@ En la parte superior del Centro de exportación unificado, usa la barra compacta
 3. **Intercambio de línea de tiempo y DAW**: Secuencias multipista no destructivas para estaciones de trabajo de audio digital y editores no lineales (NLE).
 4. **Publicador de video de YouTube**: Paquetes de exportación asistida sin autenticación (MP4, miniatura, subtítulos y capítulos copiados al portapapeles para YouTube Studio).
 
-### Alcance de exportación y selección personalizada
+### Alcance de exportación, selección personalizada y perfiles de programa
 Usa el selector en línea **Alcance de exportación:** para exportar **Selección personalizada**, **Todos los segmentos**, **Episodio completo** o **Episodio completo y todos los segmentos**. Al elegir **Selección personalizada** aparece la barra lateral **Elementos a exportar:** a la izquierda (**Episodio completo** más cada segmento, con botones **Seleccionar todo** y **Limpiar**) para combinar libremente el episodio completo con cualquier subconjunto de segmentos en los cuatro destinos.
+
+Si produces varios programas, usa el selector en línea **Perfil de programa:** (y el botón **Administrar...**) en la barra superior del Centro de exportación—o configura perfiles en **Configuración > Preferencias... > Perfiles de programa**—para cambiar de programa con un clic. Todos los campos salvo el nombre son opcionales: los campos en blanco (*Dejar sin cambios*) nunca sobrescriben presentadores rotativos ni metadatos propios del episodio.
 
 ---
 
@@ -71,8 +73,9 @@ En lugar de exportar archivos manualmente, puedes copiar selecciones directament
 
 ---
 
-## 5. Metadatos de emisión, capítulos MP3 y exportaciones del Constructor de notas
+## 5. Perfiles de programa unificados, metadatos de emisión, capítulos MP3 y Constructor de notas
 
-- **Preajustes reutilizables de ID3 por programa**: En el **Editor de etiquetas ID3** (`Ctrl+Shift+I`), guarda metadatos recurrentes de tu emisora o programa (*Artista/Presentador*, *Álbum/Programa*, *Género*, *Emisora/Indicativo*, *Compositor*, *Comentarios* y *Carátula*) como preajustes reutilizables (`id3_presets.json`). Al aplicar un preajuste se rellenan los campos del programa conservando *Título*, *Año* y *Pista* de cada episodio.
-- **Marcadores de capítulo MP3 incrustados (`CHAP` / `CTOC`)**: Activa **Incrustar capítulos MP3** al exportar el episodio completo en MP3 desde la Vista estándar (a partir de los límites de notas detectadas) o cortes preliminares MP3 del Constructor de notas (alineados con los clips reproducibles) para que los reproductores de pódcast muestren navegación clicable por capítulos.
+- **Perfiles de programa unificados (`show_profiles.json`)**: En **Configuración > Preferencias... > Perfiles de programa** (o mediante **Perfil de programa > Administrar...** en el Centro de exportación), agrupa valores predeterminados opcionales por programa —**Calidad MP3**, **Incrustar capítulos MP3**, un **Preajuste ID3 por programa** (con carátula) y valores predeterminados de **WordPress** (categorías, etiquetas predeterminadas, autores, modo episodio de pódcast y canal de pódcast)— bajo un único perfil seleccionable. También puedes definir un perfil predeterminado al inicio que completa suavemente los campos vacíos sin sobrescribir cambios manuales.
+- **Preajustes reutilizables de ID3 por programa**: En el **Editor de etiquetas ID3** (`Ctrl+Shift+I`), guarda metadatos recurrentes de tu emisora o programa (*Artista/Presentador*, *Álbum/Programa*, *Género*, *Emisora/Indicativo*, *Compositor*, *Comentarios* y *Carátula*, optimizada automáticamente) como preajustes reutilizables (`id3_presets.json`). Al aplicar un preajuste se rellenan los campos del programa conservando *Título*, *Año* y *Pista* de cada episodio.
+- **Marcadores de capítulo MP3 incrustados (`CHAP` / `CTOC`)**: Activa **Incrustar capítulos MP3** al exportar el episodio completo en MP3 desde la Vista estándar (a partir de los límites de notas detectadas) o cortes preliminares MP3 del Constructor de notas (a partir de los divisores de sección o clips reproducibles) para que los reproductores de pódcast muestren navegación clicable por capítulos.
 - **Guiones con formato y cortes preliminares del Constructor de notas**: El Constructor de notas exporta **WAV/MP3** con **Relleno de tono de sala** y **nivelación EBU R128 por clip**, multipista **REAPER (`.rpp`) / EDL / FCPXML**, y documentos listos para estudio en **DOCX** (con **Negrita**, *Cursiva*, Subrayado, **Resaltado** de color y comentarios nativos OpenXML de Word) y **PDF** (con formato de énfasis y recuadros ámbar de Notas de producción).

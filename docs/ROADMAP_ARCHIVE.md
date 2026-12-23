@@ -127,3 +127,16 @@ This document preserves completed milestones archived out of `roadmap.txt` under
   - **9.1 REAPER Sidecars & Superseded Render Detection (`v3.13.19-beta`):** Expanded **Reclaim Project WAV Space...** with opt-in previewed pruning for regenerable `.reapeaks`, `.rpp-bak`, and `.rpp-undo` files plus automatic detection of superseded `*_reaper_processed.wav` renders when a newer lossless `.flac` render is already linked.
   - **9.2 One-Click "Archive Finished Episode" Cleanup Mode (`v3.13.19-beta`):** Added a post-publish cleanup flow that converts remaining raw `.wav` masters to lossless stereo `.flac` (safely rewriting `.rtvs`, `.rtvs-story`, and `.rpp` `<SOURCE FLAC` references), removes unreferenced/superseded WAVs and REAPER sidecars, and preserves `.rtvs`, `.rpp`, lossless `.flac`, and final `.mp3` files.
 
+---
+
+## Milestone 10 — Unified Show Profiles for Multi-Show Producers (`v3.13.36-beta` – `v3.13.37-beta`)
+
+- **Status:** `[x] COMPLETED in v3.13.36-beta` *(audit fixes, localization & packaging polish completed in `v3.13.37-beta`)*
+- **Purpose:** Let multi-show producers switch between recurring shows (e.g., daily news brief vs. weekly feature show) in one click using sparse, rotating-host-safe defaults where every field except the profile name is optional (`(Leave unchanged)` / blank never overwrites episode-specific metadata).
+- **Files:** `show_profiles.py`, `show_profile_dialog.py`, `preferences_tab_show_profiles.py`, `preferences_dialog.py`, `export/show_profile_bar.py`, `export/dialog.py`, `plugin_base.py`, `plugins/wordpress/wp_show_profile.py`, `plugins/wordpress/export_destination.py`, `installer/build_tools/config.py`, `ui_i18n.py`, `diagnostics/show_profiles_tests.py`
+- **Completed Deliverables:**
+  - **10.1 Core Show Profile Storage & Sparse Application (`v3.13.36-beta`):** Added atomic `show_profiles.json` CRUD (`show_profiles.py`), optional MP3 bitrate/channel preset, optional MP3 chapter embedding toggle, optional linked ID3 Show Preset (merging show-wide tags & cover art without overwriting rotating-host/episode fields), and optional default startup Show Profile (`only_if_empty=True`).
+  - **10.2 Preferences & Unified Export Center Integration (`v3.13.36-beta`):** Added **Preferences → Show Profiles** (`preferences_tab_show_profiles.py`, `show_profile_dialog.py`) and an inline **Show Profile** selector + **Manage...** bar (`export/show_profile_bar.py`) inside `UnifiedExportDialog`, plus decoupled `apply_show_profile()` hook on `ExportDestination` (`plugins/wordpress/wp_show_profile.py`).
+  - **10.3 Audit Fixes, Spanish Localization & Installer Registration (`v3.13.37-beta`):** Registered Show Profile modules in `HIDDEN_IMPORTS`, fixed case-insensitive save/delete key collisions, propagated dirty state on profile apply without spurious dirties on `only_if_empty=True`, preserved uncached WordPress IDs on edit, synced open Export Center on project/scope switch, and localized `ShowProfileEditorDialog` and dynamic dropdown items in Spanish.
+
+

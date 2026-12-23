@@ -45,6 +45,8 @@ Abre el Centro de exportación unificado (**Archivo > Exportar y publicar...** o
 2. **Actualizar episodio existente y completar notas** (al abrir un episodio existente mediante **Archivo > Abrir > Abrir episodio existente de WordPress...**):
    - Conserva el enlace permanente, el MP3 de **Castos / Seriously Simple Podcasting** y los metadatos RSS del episodio original, mientras añade la transcripción estructurada, actualiza los enlaces del índice y crea las notas individuales faltantes.
    - Usa la **Fecha de publicación** compartida y los selectores de estado independientes por entrada (**Borrador**, **Pendiente**, **Programado**, **Publicado**) para coordinar lanzamientos simultáneos.
+3. **Cambio rápido entre programas con Perfiles de programa unificados**:
+   - Configura **Perfiles de programa** en **Configuración > Preferencias... > Perfiles de programa** (o haz clic en **Administrar...** junto al selector **Perfil de programa:** en el Centro de exportación). Al elegir un perfil se aplican solo los valores configurados —**Categorías**, **Etiquetas predeterminadas**, **Autores**, opción de **Episodio de pódcast** y **Canal de pódcast**, junto con calidad MP3 y preajuste ID3— dejando sin cambios los campos en blanco para proteger a los presentadores rotativos y metadatos de cada episodio.
 
 ---
 
@@ -63,7 +65,7 @@ En la columna izquierda (**Entradas a exportar:**), haz clic en cualquier elemen
 ### Pestaña 2: Taxonomía y autores (Taxonomy & Authors)
 ![Pestaña de taxonomía de WordPress](../../images/wordpress_export_taxonomy_tab.png)
 
-- **Categorías y etiquetas**: Marca las categorías existentes de tu sitio y escribe etiquetas separadas por comas (las etiquetas nuevas se crean automáticamente si tienes permisos).
+- **Categorías y etiquetas predeterminadas**: Marca las categorías existentes de tu sitio. Las **Etiquetas predeterminadas** definidas en un **Perfil de programa** se buscan automáticamente en `/wp/v2/tags` (creando las etiquetas que falten si tu cuenta tiene permisos) y se adjuntan al crear o actualizar entradas completas.
 - **Autores estándar y PublishPress Authors / Autores invitados**: Selecciona uno o varios autores de WordPress o autores invitados de **PublishPress Authors** por cada nota individual (útil para programas con múltiples reporteros).
 - **Aplicar a todas las entradas**: Copia rápidamente categorías, etiquetas o autores seleccionados a todas las notas de la lista.
 

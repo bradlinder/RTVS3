@@ -589,6 +589,129 @@ class WordPressClient:
                 pass
         return []
 
+    def resolve_or_create_tag_ids(self, tags: list[str | int] | None) -> list[int]:
+        """Resolve tag names or integer IDs to WordPress term IDs via /wp/v2/tags.
+
+        Matches existing tags case-insensitively (name or slug), creates missing
+        tags when permissions allow, handles WordPress `term_exists` responses,
+        caches results on the client instance, and skips unresolvable tags
+        gracefully rather than aborting post publishing.
+        """
+        if not tags:
+            return []
+        self._ensure_canonical_base()
+
+        cache: dict[str, int] = getattr(self, "_tag_id_cache", None)
+        if not isinstance(cache, dict):
+            cache = {}
+            self._tag_id_cache = cache
+
+        endpoints = [
+            f"{self.api_base}/tags",
+            f"{self.site_url}/?rest_route=/wp/v2/tags",
+        ]
+
+        resolved: list[int] = []
+        seen_ids: set[int] = set()
+        seen_names: set[str] = set()
+
+        def _append_id(tid: Any) -> bool:
+            try:
+                iv = int(tid)
+            except (TypeError, ValueError):
+                return False
+            if iv <= 0:
+                return False
+            if iv not in seen_ids:
+                seen_ids.add(iv)
+                resolved.append(iv)
+            return True
+
+        for raw in tags:
+            if isinstance(raw, bool) or raw is None:
+                continue
+            if isinstance(raw, int):
+                _append_id(raw)
+                continue
+            name = str(raw).strip()
+            if not name:
+                continue
+            if name.isdigit():
+                _append_id(int(name))
+                continue
+
+            key = name.casefold()
+            if key in seen_names:
+                continue
+            seen_names.add(key)
+
+            cached_id = cache.get(key)
+            if cached_id:
+                _append_id(cached_id)
+                continue
+
+            expected_slug = re.sub(r"[^a-z0-9]+", "-", key).strip("-")
+            found_id: int | None = None
+
+            # 1. Search existing tags
+            for url in endpoints:
+                try:
+                    resp = self._get_request(
+                        url,
+                        params={"search": name, "per_page": 100, "_fields": "id,name,slug"},
+                        timeout=15,
+                    )
+                    if resp.status_code == 200:
+                        items = resp.json()
+                        if isinstance(items, list):
+                            for item in items:
+                                if not isinstance(item, dict):
+                                    continue
+                                iname = html.unescape(str(item.get("name") or "")).strip().casefold()
+                                islug = str(item.get("slug") or "").strip().casefold()
+                                if iname == key or (expected_slug and islug == expected_slug):
+                                    try:
+                                        cid = int(item.get("id") or 0)
+                                    except (TypeError, ValueError):
+                                        cid = 0
+                                    if cid > 0:
+                                        found_id = cid
+                                        break
+                        break
+                except Exception:
+                    continue
+
+            # 2. Create tag if it does not exist yet
+            if not found_id:
+                for url in endpoints:
+                    try:
+                        resp = self._post_request(url, json_data={"name": name}, timeout=15)
+                        if resp.status_code in (200, 201):
+                            data = resp.json()
+                            if isinstance(data, dict) and data.get("id"):
+                                found_id = int(data["id"])
+                            break
+                        if resp.status_code == 400:
+                            try:
+                                err_data = resp.json()
+                            except Exception:
+                                err_data = None
+                            if isinstance(err_data, dict) and err_data.get("code") == "term_exists":
+                                inner = err_data.get("data")
+                                if isinstance(inner, dict) and inner.get("term_id"):
+                                    found_id = int(inner["term_id"])
+                                    break
+                        if resp.status_code in (401, 403):
+                            break
+                    except Exception:
+                        continue
+
+            if found_id and found_id > 0:
+                cache[key] = found_id
+                _append_id(found_id)
+
+        return resolved
+
     def get_authors(self) -> list[dict]:
         """Fetch PublishPress Authors profiles, including guest authors without users."""
         self._ensure_canonical_base()
@@ -830,6 +953,7 @@ class WordPressClient:
         podcast_series: list[int] | None = None,
         date: str | None = None,
         slug: str | None = None,
+        tag_ids: list[int] | None = None,
     ) -> dict:
         """Create a post in WordPress."""
         payload: dict[str, Any] = {
@@ -848,6 +972,9 @@ class WordPressClient:
             payload["slug"] = str(slug).strip()
         if category_ids:
             payload["categories"] = category_ids
+        clean_tag_ids = [int(t) for t in (tag_ids or []) if int(t) > 0]
+        if clean_tag_ids:
+            payload["tags"] = clean_tag_ids
         if author_ids:
             payload["author"] = author_ids[0]
         if author_term_ids:
@@ -915,6 +1042,8 @@ class WordPressClient:
                             update_payload["podcast_series"] = series_ids
                         if category_ids:
                             update_payload["category_ids"] = category_ids
+                        if clean_tag_ids:
+                            update_payload["tag_ids"] = clean_tag_ids
                         if author_ids:
                             update_payload["author_ids"] = author_ids
                         if author_term_ids:
@@ -1015,6 +1144,7 @@ class WordPressClient:
         author_term_ids: list[int] | None = None,
         date: str | None = None,
         slug: str | None = None,
+        tag_ids: list[int] | None = None,
     ) -> dict:
         """Update an existing post in WordPress."""
         payload: dict[str, Any] = {}
@@ -1036,6 +1166,8 @@ class WordPressClient:
             payload["slug"] = str(slug).strip()
         if category_ids is not None:
             payload["categories"] = category_ids
+        if tag_ids is not None:
+            payload["tags"] = [int(t) for t in tag_ids if int(t) > 0]
         if author_ids:
             payload["author"] = int(author_ids[0])
         if author_term_ids:
@@ -1810,6 +1942,8 @@ def execute_wordpress_upload(
     notice_placement: str | None = None,
     save_local_mp3_dir: str | Path | None = None,
     mp3_quality: str | None = None,
+    tags: list[str | int] | None = None,
+    tag_ids: list[int] | None = None,
 ) -> dict:
     """Extract media clip, upload to WordPress media library, and create or update a post."""
     def report_progress(step: int, description: str) -> None:
@@ -2432,6 +2566,41 @@ def execute_wordpress_upload(
             except Exception:
                 pass
 
+    resolved_tag_ids: list[int] = []
+    if eff_update_scope == "full" and (tag_ids or tags):
+        seen_tids: set[int] = set()
+        for tid in (tag_ids or []):
+            try:
+                iv = int(tid)
+            except (TypeError, ValueError):
+                continue
+            if iv > 0 and iv not in seen_tids:
+                seen_tids.add(iv)
+                resolved_tag_ids.append(iv)
+        if tags:
+            try:
+                if hasattr(client, "resolve_or_create_tag_ids") and callable(client.resolve_or_create_tag_ids):
+                    for tid in (client.resolve_or_create_tag_ids(list(tags)) or []):
+                        iv = int(tid)
+                        if iv > 0 and iv not in seen_tids:
+                            seen_tids.add(iv)
+                            resolved_tag_ids.append(iv)
+                else:
+                    for raw_t in tags:
+                        try:
+                            iv = int(raw_t)
+                        except (TypeError, ValueError):
+                            continue
+                        if iv > 0 and iv not in seen_tids:
+                            seen_tids.add(iv)
+                            resolved_tag_ids.append(iv)
+            except Exception as tag_exc:
+                if hasattr(main_window, "log_activity"):
+                    main_window.log_activity(
+                        f"[WORDPRESS WARNING] Could not resolve tags for '{post_title}': {tag_exc}",
+                        "warning",
+                    )
+
     if is_updating_existing and eff_update_scope in ("transcript_only", "audio_only"):
         from plugins.wordpress.episode_lookup import (
             replace_wp_audio_in_content,
@@ -2489,6 +2658,8 @@ def execute_wordpress_upload(
         }
         if category_ids:
             update_kwargs["category_ids"] = category_ids
+        if resolved_tag_ids:
+            update_kwargs["tag_ids"] = resolved_tag_ids
         if author_ids:
             update_kwargs["author_ids"] = author_ids
         if author_term_ids:
@@ -2517,6 +2688,8 @@ def execute_wordpress_upload(
             "author_term_ids": author_term_ids,
             "featured_media_id": featured_media_id,
         }
+        if resolved_tag_ids:
+            create_kwargs["tag_ids"] = resolved_tag_ids
         if iso_date:
             create_kwargs["date"] = iso_date
         if post_slug:

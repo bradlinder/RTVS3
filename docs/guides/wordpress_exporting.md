@@ -66,6 +66,9 @@ In the inline **Export Scope** dropdown right below the **Export To:** bar, choo
 - **Full Episode**: Generates one post containing the complete episode transcript.
 - **Full Episode & All Segments**: Generates one master episode post plus individual segment posts.
 
+### Multi-Show Switching with Unified Show Profiles:
+If you publish multiple shows to WordPress, configure **Show Profiles** under **Settings > Preferences... > Show Profiles** (or click **Manage...** beside the **Show Profile:** dropdown at the top of the Unified Export Center). Selecting a Show Profile applies only the fields configured in that profile—such as default WordPress **Categories**, **Default Tags**, **Authors**, **Podcast Episode** toggle, and **Podcast Feed**, alongside your show's MP3 quality and ID3 Show Preset—while leaving blank fields untouched so rotating hosts and episode-specific details are never overwritten.
+
 ---
 
 ## 4. Customizing Individual Post Details Across the 5 Tabs
@@ -86,7 +89,7 @@ Configure each post across the 5 editor tabs:
 
 - **Authors**: Search, filter, and check registered **WordPress Users** and **PublishPress Guest Authors** to assign bylines (you can mix WordPress Users and Guest Authors cleanly on the same post). When updating an existing post, checking one or more authors overwrites the post's existing authors, whereas leaving Authors unchecked preserves the authors already assigned on WordPress.
 - **Categories**: Search, filter, and assign one or more WordPress categories (e.g., *News*, *Interviews*, *Local*). When editing a segment, check **Apply to all stories (excludes Full Episode)** to copy your selected categories across every segment without altering the Full Episode's categories.
-- **Tags**: Enter comma-separated tag keywords.
+- **Default Tags (via Show Profiles)**: Tag names configured in a **Show Profile** are automatically matched against your site's existing WordPress tags (`/wp/v2/tags`)—creating any missing tags when your account has permission—and attached when creating or fully updating posts.
 
 ### Tab 3: Media
 

@@ -437,5 +437,98 @@ class DiagnosticShowProfilesTestsMixin:
                 assert freed_files >= 1
                 assert not norm_file.exists()
 
+            # 13. WordPress tag resolution, creation, term_exists handling, caching, and publish/update payloads
+            from plugins.wordpress.client import WordPressClient, execute_wordpress_upload
+
+            class _FakeResp:
+                def __init__(self, status_code: int, body: Any):
+                    self.status_code = status_code
+                    self._body = body
+                    self.text = _json.dumps(body)
+
+                def json(self):
+                    return self._body
+
+            wp_client = WordPressClient("https://radio.example.org", "editor", "app-pass")
+            wp_client._canonical_discovered = True
+            get_calls: list[tuple[str, dict]] = []
+            post_calls: list[tuple[str, dict]] = []
+
+            def _fake_get(url: str, params=None, headers=None, timeout=15):
+                get_calls.append((url, dict(params or {})))
+                q = str((params or {}).get("search") or "").casefold()
+                if q == "arts & culture":
+                    return _FakeResp(200, [{"id": 101, "name": "Arts &amp; Culture", "slug": "arts-culture"}])
+                return _FakeResp(200, [])
+
+            def _fake_post(url: str, json_data=None, headers=None, timeout=15):
+                payload_in = dict(json_data or {})
+                post_calls.append((url, payload_in))
+                if "/tags" in url:
+                    tname = str(payload_in.get("name") or "")
+                    if tname == "New Show Tag":
+                        return _FakeResp(201, {"id": 202, "name": tname, "slug": "new-show-tag"})
+                    if tname == "Existing Slug":
+                        return _FakeResp(400, {"code": "term_exists", "data": {"term_id": 303}})
+                    if tname == "Forbidden Tag":
+                        return _FakeResp(403, {"code": "rest_cannot_create"})
+                if "/posts" in url:
+                    return _FakeResp(201, {"id": 555, "link": "https://radio.example.org/?p=555", "status": payload_in.get("status", "draft")})
+                return _FakeResp(404, {})
+
+            wp_client._get_request = _fake_get
+            wp_client._post_request = _fake_post
+
+            tids = wp_client.resolve_or_create_tag_ids(
+                ["Arts & Culture", "New Show Tag", "Existing Slug", "Forbidden Tag", 404, "arts & culture"]
+            )
+            assert tids == [101, 202, 303, 404], f"Unexpected resolved tag IDs: {tids}"
+            prev_get_count = len(get_calls)
+            tids_cached = wp_client.resolve_or_create_tag_ids(["Arts & Culture", "New Show Tag"])
+            assert tids_cached == [101, 202]
+            assert len(get_calls) == prev_get_count  # Served from client cache
+
+            post_calls.clear()
+            wp_client.create_post("Tagged Post", "<p>Body</p>", tag_ids=[101, 202])
+            assert post_calls[-1][1].get("tags") == [101, 202]
+
+            post_calls.clear()
+            wp_client.update_post(555, content="<p>Updated</p>")
+            assert "tags" not in post_calls[-1][1]  # None preserves existing WP tags
+
+            post_calls.clear()
+            wp_client.update_post(555, content="<p>Updated</p>", tag_ids=[202])
+            assert post_calls[-1][1].get("tags") == [202]
+
+            # execute_wordpress_upload resolves string tags and forwards tag_ids on create & full update
+            mw_wp = SimpleNamespace(
+                audio_file=None,
+                transcript={"segments": [{"start": 0.0, "end": 5.0, "text": "Hello world.", "speaker": "Host"}]},
+                translations={},
+                source_language_code=lambda: "en",
+            )
+            post_calls.clear()
+            execute_wordpress_upload(
+                main_window=mw_wp,
+                client=wp_client,
+                post_title="Morning Brief Ep 1",
+                include_audio=False,
+                tags=["Arts & Culture", "New Show Tag"],
+            )
+            create_payloads = [p for u, p in post_calls if "/posts" in u]
+            assert create_payloads and create_payloads[-1].get("tags") == [101, 202]
+
+            post_calls.clear()
+            execute_wordpress_upload(
+                main_window=mw_wp,
+                client=wp_client,
+                post_title="Morning Brief Ep 1",
+                include_audio=False,
+                existing_post_id=555,
+                tags=["Existing Slug"],
+            )
+            update_payloads = [p for u, p in post_calls if "/posts/555" in u]
+            assert update_payloads and update_payloads[-1].get("tags") == [303]
+
         item.status = "PASS"
-        item.message = "Unified Show Profiles CRUD, sparse rotating-host defaults, WordPress resolution, and decoupling verified."
+        item.message = "Unified Show Profiles CRUD, sparse rotating-host defaults, WordPress tag publishing, and decoupling verified."

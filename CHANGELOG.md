@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.13.39-beta
+- **Fixed & Improved — WordPress Default Tags Publishing & Updated User Guides**:
+  - **WordPress Default Tags Publishing**: Default Tags configured in a **Show Profile** are now matched automatically against your WordPress site's existing tags (creating missing tags when your account has permission) and attached when creating or updating posts, with caching across multi-post exports and graceful handling if tag creation is restricted.
+  - **Updated Bilingual EN/ES User Guides**: Refreshed both the English and Spanish in-app and offline user guides to cover **Unified Show Profiles**, **Story Builder Section Dividers** and two-way timeline/script navigation, and the expanded **Backup Settings** and **Restore System Defaults** workflows.
+
 ## v3.13.38-beta
 - **Improved — Complete Settings Backup & Restore, Cache Cleanup & Reset Defaults**:
   - **Backup & Restore Center (Schema `3.9.0`)**: Settings backups (`.rtvs-settings`) now include **Station Voice Profiles**, **ID3 Show Presets** (with embedded cover art), and **Show Profiles** alongside Preferences, Keyboard Shortcuts, Glossary Rules, and Plugin States. Restoring onto another computer automatically skips missing local folder/file paths and stays backward-compatible with older `3.8.0` backup files.
